@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class QuestionResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     */
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'question_text' => $this->question_text,
+            'question_image' => $this->question_image,
+            'question_type' => $this->question_type,
+            'topic_id' => $this->topic_id,
+            'created_by' => $this->created_by,
+            'approved' => $this->approved,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            
+            // Include relationships when loaded
+            'topic' => $this->whenLoaded('topic', function () {
+                return [
+                    'id' => $this->topic->id,
+                    'subject' => $this->topic->subject,
+                    'topic_name' => $this->topic->topic_name,
+                ];
+            }),
+            
+            'options' => $this->whenLoaded('options', function () {
+                return $this->options->map(function ($option) {
+                    return [
+                        'id' => $option->id,
+                        'option_text' => $option->option_text,
+                        'is_correct' => $option->is_correct,
+                    ];
+                });
+            }),
+            
+            'creator' => $this->whenLoaded('createdBy', function () {
+                return [
+                    'id' => $this->createdBy->id,
+                    'name' => $this->createdBy->name,
+                    'email' => $this->createdBy->email,
+                    'role' => $this->createdBy->role,
+                ];
+            }),
+            
+            // Computed properties
+            'is_approved' => $this->approved,
+            'has_image' => !empty($this->question_image),
+            'has_options' => $this->whenLoaded('options', function () {
+                return $this->options->isNotEmpty();
+            }),
+            'option_count' => $this->whenLoaded('options', function () {
+                return $this->options->count();
+            }),
+            'correct_option_count' => $this->whenLoaded('options', function () {
+                return $this->options->where('is_correct', true)->count();
+            }),
+            'question_type_label' => $this->getQuestionTypeLabel(),
+            'approval_status' => $this->getApprovalStatus(),
+            'is_multiple_choice' => $this->question_type === 'multiple_choice',
+            'is_true_false' => $this->question_type === 'true_false',
+            'is_essay' => $this->question_type === 'essay',
+            
+            // Additional metadata for different contexts
+            'summary' => $this->when($request->routeIs('questions.index'), function () {
+                return [
+                    'id' => $this->id,
+                    'question_text' => $this->question_text,
+                    'type' => $this->question_type,
+                    'approved' => $this->approved,
+                    'topic' => $this->whenLoaded('topic', function () {
+                        return $this->topic->topic_name;
+                    }),
+                    'created_at' => $this->created_at,
+                ];
+            }),
+            
+            'detailed' => $this->when($request->routeIs('questions.show'), function () {
+                return [
+                    'full_question' => $this->question_text,
+                    'question_image' => $this->question_image,
+                    'type_details' => [
+                        'type' => $this->question_type,
+                        'label' => $this->getQuestionTypeLabel(),
+                        'requires_options' => in_array($this->question_type, ['multiple_choice', 'true_false']),
+                    ],
+                    'topic_info' => $this->whenLoaded('topic'),
+                    'options_info' => $this->whenLoaded('questionOptions', function () {
+                        return [
+                            'has_options' => $this->questionOptions->isNotEmpty(),
+                            'total_options' => $this->questionOptions->count(),
+                            'correct_options' => $this->questionOptions->where('is_correct', true)->count(),
+                        ];
+                    }),
+                    'creator_info' => $this->whenLoaded('creator'),
+                    'approval_info' => [
+                        'approved' => $this->approved,
+                        'status' => $this->getApprovalStatus(),
+                    ],
+                ];
+            }),
+            
+            'exam_ready' => $this->when($request->routeIs('questions.exam-prep') || $request->routeIs('questions.random'), function () {
+                return [
+                    'id' => $this->id,
+                    'question_text' => $this->question_text,
+                    'question_image' => $this->question_image,
+                    'type' => $this->question_type,
+                    'options' => $this->whenLoaded('options', function () {
+                        return $this->options->map(function ($option) {
+                            return [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                                // Don't include is_correct for exam questions
+                            ];
+                        });
+                    }),
+                ];
+            }),
+            
+            'management' => $this->when($request->routeIs('content.questions') || $request->routeIs('questions.approved') || $request->routeIs('questions.pending'), function () {
+                return [
+                    'id' => $this->id,
+                    'question_text' => substr($this->question_text, 0, 100) . (strlen($this->question_text) > 100 ? '...' : ''),
+                    'type' => $this->question_type,
+                    'approved' => $this->approved,
+                    'has_options' => $this->whenLoaded('questionOptions', function () {
+                        return $this->questionOptions->isNotEmpty();
+                    }),
+                    'topic' => $this->whenLoaded('topic', function () {
+                        return $this->topic->topic_name;
+                    }),
+                    'creator' => $this->whenLoaded('creator', function () {
+                        return $this->creator->name;
+                    }),
+                    'created_at' => $this->created_at,
+                    'approval_status' => $this->getApprovalStatus(),
+                ];
+            }),
+        ];
+    }
+    
+    /**
+     * Get human-readable question type label.
+     *
+     * @return string
+     */
+    private function getQuestionTypeLabel()
+    {
+        $labels = [
+            'multiple_choice' => 'Multiple Choice',
+            'true_false' => 'True/False',
+            'essay' => 'Essay',
+        ];
+        
+        return $labels[$this->question_type] ?? 'Unknown';
+    }
+    
+    /**
+     * Get approval status with human-readable text.
+     *
+     * @return array
+     */
+    private function getApprovalStatus()
+    {
+        return [
+            'approved' => $this->approved,
+            'status' => $this->approved ? 'Approved' : 'Pending',
+            'badge_color' => $this->approved ? 'green' : 'yellow',
+            'can_be_used_in_exams' => $this->approved,
+        ];
+    }
+}

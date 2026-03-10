@@ -1,0 +1,509 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\StudentAnswerResource;
+use App\Models\StudentAnswer;
+use App\Models\User;
+use App\Models\Question;
+use App\Models\ExamAttempt;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class StudentAnswerController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $studentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])->orderBy('created_at', 'desc')->get();
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'student_id' => 'required|exists:users,id',
+            'question_id' => 'required|exists:questions,id',
+            'exam_attempt_id' => 'nullable|exists:exam_attempts,id',
+            'selected_option_id' => 'nullable|exists:question_options,id',
+            'answer_text' => 'nullable|string|max:1000',
+            'is_correct' => 'nullable|boolean',
+            'time_taken_seconds' => 'nullable|integer|min:0',
+            'confidence_level' => 'nullable|integer|min:1|max:5',
+            'metadata' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Validate that either selected_option_id or answer_text is provided
+        if (!$request->has('selected_option_id') && !$request->has('answer_text')) {
+            return response()->json(['errors' => ['Either selected_option_id or answer_text is required']], 422);
+        }
+
+        $studentAnswer = StudentAnswer::create($request->all());
+        return new StudentAnswerResource($studentAnswer);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        $studentAnswer = StudentAnswer::with(['student', 'question', 'examAttempt'])->findOrFail($id);
+        return new StudentAnswerResource($studentAnswer);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'selected_option_id' => 'nullable|exists:question_options,id',
+            'answer_text' => 'nullable|string|max:1000',
+            'is_correct' => 'nullable|boolean',
+            'time_taken_seconds' => 'nullable|integer|min:0',
+            'confidence_level' => 'nullable|integer|min:1|max:5',
+            'metadata' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswer = StudentAnswer::findOrFail($id);
+        $studentAnswer->update($request->all());
+        
+        return new StudentAnswerResource($studentAnswer);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $studentAnswer = StudentAnswer::findOrFail($id);
+        $studentAnswer->delete();
+
+        return response()->json(['message' => 'Student answer deleted successfully']);
+    }
+
+    /**
+     * Get answers for a specific student.
+     *
+     * @param  int  $studentId
+     * @return \Illuminate\Http\Response
+     */
+    public function getStudentAnswers($studentId)
+    {
+        $validator = Validator::make(['student_id' => $studentId], [
+            'student_id' => 'required|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::where('student_id', $studentId)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get answers for a specific question.
+     *
+     * @param  int  $questionId
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionAnswers($questionId)
+    {
+        $validator = Validator::make(['question_id' => $questionId], [
+            'question_id' => 'required|exists:questions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::where('question_id', $questionId)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get answers for a specific exam attempt.
+     *
+     * @param  int  $examAttemptId
+     * @return \Illuminate\Http\Response
+     */
+    public function getExamAttemptAnswers($examAttemptId)
+    {
+        $validator = Validator::make(['exam_attempt_id' => $examAttemptId], [
+            'exam_attempt_id' => 'required|exists:exam_attempts,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::where('exam_attempt_id', $examAttemptId)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get correct answers.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getCorrectAnswers()
+    {
+        $studentAnswers = StudentAnswer::where('is_correct', true)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get incorrect answers.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getIncorrectAnswers()
+    {
+        $studentAnswers = StudentAnswer::where('is_correct', false)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get answers by confidence level.
+     *
+     * @param  int  $confidenceLevel
+     * @return \Illuminate\Http\Response
+     */
+    public function getByConfidenceLevel($confidenceLevel)
+    {
+        $validator = Validator::make(['confidence_level' => $confidenceLevel], [
+            'confidence_level' => 'required|integer|min:1|max:5',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::where('confidence_level', $confidenceLevel)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get answer statistics.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getStatistics(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $query = StudentAnswer::query();
+
+        if ($request->has('start_date')) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date')) {
+            $query->where('created_at', '<=', $request->end_date . ' 23:59:59');
+        }
+
+        $totalAnswers = $query->count();
+        $correctAnswers = $query->where('is_correct', true)->count();
+        $incorrectAnswers = $query->where('is_correct', false)->count();
+        $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
+
+        $answersByConfidence = $query->select('confidence_level')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('confidence_level')
+            ->get();
+
+        $answersByStudent = $query->select('student_id')
+            ->selectRaw('COUNT(*) as count')
+            ->with(['student:id,name'])
+            ->groupBy('student_id')
+            ->limit(10)
+            ->get();
+
+        $averageTimeTaken = $query->whereNotNull('time_taken_seconds')->avg('time_taken_seconds');
+        $averageConfidence = $query->whereNotNull('confidence_level')->avg('confidence_level');
+
+        return response()->json([
+            'total_answers' => $totalAnswers,
+            'correct_answers' => $correctAnswers,
+            'incorrect_answers' => $incorrectAnswers,
+            'accuracy_rate' => $accuracyRate,
+            'answers_by_confidence' => $answersByConfidence,
+            'top_students_by_answers' => $answersByStudent,
+            'performance_metrics' => [
+                'average_time_taken_seconds' => round($averageTimeTaken, 2),
+                'average_confidence_level' => round($averageConfidence, 2),
+                'average_time_formatted' => $this->formatDuration($averageTimeTaken),
+            ],
+        ]);
+    }
+
+    /**
+     * Get student performance summary.
+     *
+     * @param  int  $studentId
+     * @return \Illuminate\Http\Response
+     */
+    public function getStudentPerformance($studentId)
+    {
+        $validator = Validator::make(['student_id' => $studentId], [
+            'student_id' => 'required|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $student = User::findOrFail($studentId);
+        
+        $totalAnswers = StudentAnswer::where('student_id', $studentId)->count();
+        $correctAnswers = StudentAnswer::where('student_id', $studentId)->where('is_correct', true)->count();
+        $incorrectAnswers = StudentAnswer::where('student_id', $studentId)->where('is_correct', false)->count();
+        $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
+
+        $answersByConfidence = StudentAnswer::where('student_id', $studentId)
+            ->select('confidence_level')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('confidence_level')
+            ->get();
+
+        $recentAnswers = StudentAnswer::where('student_id', $studentId)
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $averageTimeTaken = StudentAnswer::where('student_id', $studentId)
+            ->whereNotNull('time_taken_seconds')
+            ->avg('time_taken_seconds');
+
+        $averageConfidence = StudentAnswer::where('student_id', $studentId)
+            ->whereNotNull('confidence_level')
+            ->avg('confidence_level');
+
+        return response()->json([
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
+            ],
+            'performance_summary' => [
+                'total_answers' => $totalAnswers,
+                'correct_answers' => $correctAnswers,
+                'incorrect_answers' => $incorrectAnswers,
+                'accuracy_rate' => $accuracyRate,
+                'performance_grade' => $this->getPerformanceGrade($accuracyRate),
+            ],
+            'confidence_distribution' => $answersByConfidence,
+            'performance_metrics' => [
+                'average_time_taken_seconds' => round($averageTimeTaken, 2),
+                'average_confidence_level' => round($averageConfidence, 2),
+                'average_time_formatted' => $this->formatDuration($averageTimeTaken),
+            ],
+            'recent_answers' => StudentAnswerResource::collection($recentAnswers),
+        ]);
+    }
+
+    /**
+     * Search student answers.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function search(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'query' => 'required|string|min:2',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::whereHas('student', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->query . '%')
+                    ->orWhere('email', 'like', '%' . $request->query . '%');
+            })
+            ->orWhereHas('question', function ($query) use ($request) {
+                $query->where('question_text', 'like', '%' . $request->query . '%');
+            })
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get answers by date range.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getByDateRange(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $studentAnswers = StudentAnswer::whereBetween('created_at', [
+            $request->start_date,
+            $request->end_date . ' 23:59:59'
+        ])
+            ->with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get dashboard overview.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getDashboardOverview()
+    {
+        $totalAnswers = StudentAnswer::count();
+        $todayAnswers = StudentAnswer::whereDate('created_at', today())->count();
+        $correctAnswers = StudentAnswer::where('is_correct', true)->count();
+        $incorrectAnswers = StudentAnswer::where('is_correct', false)->count();
+        $overallAccuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
+
+        $answersByConfidence = StudentAnswer::select('confidence_level')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('confidence_level')
+            ->get();
+
+        $recentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $activeStudentsToday = StudentAnswer::whereDate('created_at', today())
+            ->distinct('student_id')
+            ->count();
+
+        return response()->json([
+            'overview' => [
+                'total_answers' => $totalAnswers,
+                'today_answers' => $todayAnswers,
+                'correct_answers' => $correctAnswers,
+                'incorrect_answers' => $incorrectAnswers,
+                'overall_accuracy_rate' => $overallAccuracyRate,
+                'active_students_today' => $activeStudentsToday,
+            ],
+            'confidence_distribution' => $answersByConfidence,
+            'recent_answers' => StudentAnswerResource::collection($recentAnswers),
+        ]);
+    }
+
+    /**
+     * Get performance grade based on accuracy.
+     *
+     * @param  float  $accuracyRate
+     * @return string
+     */
+    private function getPerformanceGrade($accuracyRate)
+    {
+        if ($accuracyRate >= 95) return 'A+';
+        if ($accuracyRate >= 90) return 'A';
+        if ($accuracyRate >= 85) return 'B+';
+        if ($accuracyRate >= 80) return 'B';
+        if ($accuracyRate >= 75) return 'C+';
+        if ($accuracyRate >= 70) return 'C';
+        if ($accuracyRate >= 65) return 'D+';
+        if ($accuracyRate >= 60) return 'D';
+        return 'F';
+    }
+
+    /**
+     * Format duration in human readable format.
+     *
+     * @param  int  $seconds
+     * @return string
+     */
+    private function formatDuration($seconds)
+    {
+        if (!$seconds) {
+            return '0s';
+        }
+
+        if ($seconds < 60) {
+            return round($seconds) . 's';
+        } elseif ($seconds < 3600) {
+            $minutes = floor($seconds / 60);
+            $remainingSeconds = $seconds % 60;
+            return $minutes . 'm ' . round($remainingSeconds) . 's';
+        } else {
+            $hours = floor($seconds / 3600);
+            $minutes = floor(($seconds % 3600) / 60);
+            return $hours . 'h ' . $minutes . 'm';
+        }
+    }
+}

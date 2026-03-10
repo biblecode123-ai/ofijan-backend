@@ -1,0 +1,431 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\StudentActivityLogResource;
+use App\Models\StudentActivityLog;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class StudentActivityLogController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $activityLogs = StudentActivityLog::with(['student'])->orderBy('created_at', 'desc')->get();
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'student_id' => 'required|exists:users,id',
+            'activity_type' => 'required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_description' => 'required|string|max:500',
+            'ip_address' => 'nullable|ip',
+            'user_agent' => 'nullable|string|max:500',
+            'session_id' => 'nullable|string|max:255',
+            'duration_seconds' => 'nullable|integer|min:0',
+            'metadata' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLog = StudentActivityLog::create($request->all());
+        return new StudentActivityLogResource($activityLog);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        $activityLog = StudentActivityLog::with(['student'])->findOrFail($id);
+        return new StudentActivityLogResource($activityLog);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'activity_type' => 'sometimes|required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_description' => 'sometimes|required|string|max:500',
+            'ip_address' => 'nullable|ip',
+            'user_agent' => 'nullable|string|max:500',
+            'session_id' => 'nullable|string|max:255',
+            'duration_seconds' => 'nullable|integer|min:0',
+            'metadata' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLog = StudentActivityLog::findOrFail($id);
+        $activityLog->update($request->all());
+        
+        return new StudentActivityLogResource($activityLog);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $activityLog = StudentActivityLog::findOrFail($id);
+        $activityLog->delete();
+
+        return response()->json(['message' => 'Student activity log deleted successfully']);
+    }
+
+    /**
+     * Get activity logs for a specific student.
+     *
+     * @param  int  $studentId
+     * @return \Illuminate\Http\Response
+     */
+    public function getStudentLogs($studentId)
+    {
+        $validator = Validator::make(['student_id' => $studentId], [
+            'student_id' => 'required|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLogs = StudentActivityLog::where('student_id', $studentId)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get activity logs by type.
+     *
+     * @param  string  $activityType
+     * @return \Illuminate\Http\Response
+     */
+    public function getByType($activityType)
+    {
+        $validator = Validator::make(['activity_type' => $activityType], [
+            'activity_type' => 'required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLogs = StudentActivityLog::where('activity_type', $activityType)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get activity logs by date range.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getByDateRange(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLogs = StudentActivityLog::whereBetween('created_at', [
+            $request->start_date,
+            $request->end_date . ' 23:59:59'
+        ])
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get recent activity logs.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getRecent(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'limit' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $limit = $request->get('limit', 50);
+
+        $activityLogs = StudentActivityLog::with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->limit($limit)
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get activity statistics.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getStatistics(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $query = StudentActivityLog::query();
+
+        if ($request->has('start_date')) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date')) {
+            $query->where('created_at', '<=', $request->end_date . ' 23:59:59');
+        }
+
+        $totalActivities = $query->count();
+        
+        $activitiesByType = $query->select('activity_type')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('activity_type')
+            ->get();
+
+        $activitiesByStudent = $query->select('student_id')
+            ->selectRaw('COUNT(*) as count')
+            ->with(['student:id,name'])
+            ->groupBy('student_id')
+            ->limit(10)
+            ->get();
+
+        $averageDuration = $query->whereNotNull('duration_seconds')->avg('duration_seconds');
+        $totalDuration = $query->whereNotNull('duration_seconds')->sum('duration_seconds');
+
+        return response()->json([
+            'total_activities' => $totalActivities,
+            'activities_by_type' => $activitiesByType,
+            'top_students_by_activity' => $activitiesByStudent,
+            'duration_statistics' => [
+                'average_duration_seconds' => round($averageDuration, 2),
+                'total_duration_seconds' => $totalDuration,
+                'average_duration_formatted' => $this->formatDuration($averageDuration),
+                'total_duration_formatted' => $this->formatDuration($totalDuration),
+            ],
+        ]);
+    }
+
+    /**
+     * Get student activity summary.
+     *
+     * @param  int  $studentId
+     * @return \Illuminate\Http\Response
+     */
+    public function getStudentSummary($studentId)
+    {
+        $validator = Validator::make(['student_id' => $studentId], [
+            'student_id' => 'required|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $student = User::findOrFail($studentId);
+        
+        $totalActivities = StudentActivityLog::where('student_id', $studentId)->count();
+        
+        $activitiesByType = StudentActivityLog::where('student_id', $studentId)
+            ->select('activity_type')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('activity_type')
+            ->get();
+
+        $recentActivities = StudentActivityLog::where('student_id', $studentId)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $averageDuration = StudentActivityLog::where('student_id', $studentId)
+            ->whereNotNull('duration_seconds')
+            ->avg('duration_seconds');
+
+        $totalDuration = StudentActivityLog::where('student_id', $studentId)
+            ->whereNotNull('duration_seconds')
+            ->sum('duration_seconds');
+
+        return response()->json([
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
+            ],
+            'summary' => [
+                'total_activities' => $totalActivities,
+                'activities_by_type' => $activitiesByType,
+                'average_duration_seconds' => round($averageDuration, 2),
+                'total_duration_seconds' => $totalDuration,
+                'average_duration_formatted' => $this->formatDuration($averageDuration),
+                'total_duration_formatted' => $this->formatDuration($totalDuration),
+            ],
+            'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+        ]);
+    }
+
+    /**
+     * Search activity logs.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function search(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'query' => 'required|string|min:2',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $activityLogs = StudentActivityLog::where('activity_description', 'like', '%' . $request->query . '%')
+            ->orWhereHas('student', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->query . '%')
+                    ->orWhere('email', 'like', '%' . $request->query . '%');
+            })
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get activity logs by session.
+     *
+     * @param  string  $sessionId
+     * @return \Illuminate\Http\Response
+     */
+    public function getBySession($sessionId)
+    {
+        $activityLogs = StudentActivityLog::where('session_id', $sessionId)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return StudentActivityLogResource::collection($activityLogs);
+    }
+
+    /**
+     * Get dashboard overview.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getDashboardOverview()
+    {
+        $totalActivities = StudentActivityLog::count();
+        $todayActivities = StudentActivityLog::whereDate('created_at', today())->count();
+        $thisWeekActivities = StudentActivityLog::whereBetween('created_at', [
+            now()->startOfWeek(),
+            now()->endOfWeek()
+        ])->count();
+        
+        $activitiesByType = StudentActivityLog::select('activity_type')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('activity_type')
+            ->get();
+
+        $recentActivities = StudentActivityLog::with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $activeStudentsToday = StudentActivityLog::whereDate('created_at', today())
+            ->distinct('student_id')
+            ->count();
+
+        return response()->json([
+            'overview' => [
+                'total_activities' => $totalActivities,
+                'today_activities' => $todayActivities,
+                'this_week_activities' => $thisWeekActivities,
+                'active_students_today' => $activeStudentsToday,
+            ],
+            'activities_by_type' => $activitiesByType,
+            'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+        ]);
+    }
+
+    /**
+     * Format duration in human readable format.
+     *
+     * @param  int  $seconds
+     * @return string
+     */
+    private function formatDuration($seconds)
+    {
+        if (!$seconds) {
+            return '0s';
+        }
+
+        if ($seconds < 60) {
+            return round($seconds) . 's';
+        } elseif ($seconds < 3600) {
+            $minutes = floor($seconds / 60);
+            $remainingSeconds = $seconds % 60;
+            return $minutes . 'm ' . round($remainingSeconds) . 's';
+        } else {
+            $hours = floor($seconds / 3600);
+            $minutes = floor(($seconds % 3600) / 60);
+            return $hours . 'h ' . $minutes . 'm';
+        }
+    }
+}

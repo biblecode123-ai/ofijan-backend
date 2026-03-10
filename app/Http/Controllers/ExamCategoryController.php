@@ -1,0 +1,258 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\ExamCategoryResource;
+use App\Models\ExamCategory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class ExamCategoryController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $categories = ExamCategory::with(['topics', 'exams'])->get();
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $category = ExamCategory::create($request->all());
+        return new ExamCategoryResource($category);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        $category = ExamCategory::with(['topics', 'exams'])->findOrFail($id);
+        return new ExamCategoryResource($category);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $category = ExamCategory::findOrFail($id);
+        $category->update($request->all());
+        
+        return new ExamCategoryResource($category);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $category = ExamCategory::findOrFail($id);
+        $category->delete();
+
+        return response()->json(['message' => 'Exam category deleted successfully']);
+    }
+
+    /**
+     * Get categories with statistics.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getWithStatistics()
+    {
+        $categories = ExamCategory::withCount(['topics', 'exams'])
+            ->with(['topics' => function ($query) {
+                $query->withCount('questions');
+            }])
+            ->with(['exams' => function ($query) {
+                $query->withCount('examQuestions');
+            }])
+            ->get();
+
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get category by name.
+     *
+     * @param  string  $name
+     * @return \Illuminate\Http\Response
+     */
+    public function getByName($name)
+    {
+        $category = ExamCategory::where('name', 'like', '%' . $name . '%')
+            ->with(['topics', 'exams'])
+            ->firstOrFail();
+
+        return new ExamCategoryResource($category);
+    }
+
+    /**
+     * Get categories with their topics and question counts.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getWithTopicsAndQuestions()
+    {
+        $categories = ExamCategory::with(['topics' => function ($query) {
+            $query->withCount('questions')
+                  ->with(['questions' => function ($subQuery) {
+                      $subQuery->select('id', 'question_text', 'topic_id', 'question_type');
+                  }]);
+        }])
+        ->get();
+
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get categories with their exams and exam question counts.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getWithExamsAndQuestions()
+    {
+        $categories = ExamCategory::with(['exams' => function ($query) {
+            $query->withCount('examQuestions')
+                  ->with(['examQuestions' => function ($subQuery) {
+                      $subQuery->select('id', 'exam_id', 'question_id', 'order_number');
+                  }]);
+        }])
+        ->get();
+
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get category overview for dashboard.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getDashboardOverview()
+    {
+        $totalCategories = ExamCategory::count();
+        $categoriesWithTopics = ExamCategory::has('topics')->count();
+        $categoriesWithExams = ExamCategory::has('exams')->count();
+        
+        $categories = ExamCategory::select('id', 'name', 'description')
+            ->withCount(['topics', 'exams'])
+            ->orderBy('exams_count', 'desc')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'total_categories' => $totalCategories,
+            'categories_with_topics' => $categoriesWithTopics,
+            'categories_with_exams' => $categoriesWithExams,
+            'top_categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Search categories by name or description.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function search(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'query' => 'required|string|min:2',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $categories = ExamCategory::where('name', 'like', '%' . $request->query . '%')
+            ->orWhere('description', 'like', '%' . $request->query . '%')
+            ->with(['topics', 'exams'])
+            ->get();
+
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get categories that have available exams.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getWithAvailableExams()
+    {
+        $categories = ExamCategory::whereHas('exams')
+            ->with(['exams' => function ($query) {
+                $query->where('status', 'active') // Assuming there's a status field
+                      ->withCount('examQuestions');
+            }])
+            ->get();
+
+        return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get category performance statistics.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function getPerformanceStatistics($id)
+    {
+        $category = ExamCategory::findOrFail($id);
+        
+        $totalExams = $category->exams()->count();
+        $totalTopics = $category->topics()->count();
+        $totalQuestions = $category->topics()->withCount('questions')->get()->sum('questions_count');
+        
+        $examAttempts = \App\Models\ExamAttempt::whereHas('exam', function ($query) use ($id) {
+            $query->where('category_id', $id);
+        })->count();
+
+        return response()->json([
+            'category' => new ExamCategoryResource($category),
+            'total_exams' => $totalExams,
+            'total_topics' => $totalTopics,
+            'total_questions' => $totalQuestions,
+            'exam_attempts' => $examAttempts,
+            'average_questions_per_topic' => $totalTopics > 0 ? round($totalQuestions / $totalTopics, 2) : 0,
+            'average_questions_per_exam' => $totalExams > 0 ? round($totalQuestions / $totalExams, 2) : 0,
+        ]);
+    }
+}
