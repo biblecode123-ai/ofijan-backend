@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\SystemSetting;
