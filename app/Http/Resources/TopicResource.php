@@ -16,7 +16,6 @@ class TopicResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'subject' => $this->subject,
             'topic_name' => $this->topic_name,
             'category_id' => $this->category_id,
             'description' => $this->description,
@@ -88,7 +87,6 @@ class TopicResource extends JsonResource
             'summary' => $this->when($request->routeIs('topics.index'), function () {
                 return [
                     'id' => $this->id,
-                    'subject' => $this->subject,
                     'topic_name' => $this->topic_name,
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
@@ -108,7 +106,6 @@ class TopicResource extends JsonResource
                 return [
                     'basic_info' => [
                         'id' => $this->id,
-                        'subject' => $this->subject,
                         'topic_name' => $this->topic_name,
                         'description' => $this->description,
                         'description_preview' => $this->getDescriptionPreview(),
@@ -159,7 +156,6 @@ class TopicResource extends JsonResource
             'analytics' => $this->when($request->routeIs('topics.statistics') || $request->routeIs('topics.dashboard'), function () {
                 return [
                     'id' => $this->id,
-                    'subject' => $this->subject,
                     'topic_name' => $this->topic_name,
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
@@ -203,7 +199,6 @@ class TopicResource extends JsonResource
             'with_counts' => $this->when($request->routeIs('topics.get-with-questions-count'), function () {
                 return [
                     'id' => $this->id,
-                    'subject' => $this->subject,
                     'topic_name' => $this->topic_name,
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
@@ -313,7 +308,6 @@ class TopicResource extends JsonResource
     private function getTopicSummary()
     {
         return [
-            'subject' => $this->subject,
             'topic_name' => $this->topic_name,
             'difficulty_level' => $this->getDifficultyLevelLabel(),
             'estimated_hours' => $this->getEstimatedHoursFormatted(),

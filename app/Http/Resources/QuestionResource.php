@@ -22,6 +22,9 @@ class QuestionResource extends JsonResource
             'topic_id' => $this->topic_id,
             'created_by' => $this->created_by,
             'approved' => $this->approved,
+            'answer' => $this->when($this->shouldIncludeAnswer($request), $this->answer),
+            'points' => $this->points ?? 1,
+            'explanation' => $this->explanation,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             
@@ -29,7 +32,6 @@ class QuestionResource extends JsonResource
             'topic' => $this->whenLoaded('topic', function () {
                 return [
                     'id' => $this->topic->id,
-                    'subject' => $this->topic->subject,
                     'topic_name' => $this->topic->topic_name,
                 ];
             }),
@@ -159,11 +161,33 @@ class QuestionResource extends JsonResource
     {
         $labels = [
             'multiple_choice' => 'Multiple Choice',
+            'mcq' => 'Multiple Choice',
             'true_false' => 'True/False',
+            'matching' => 'Matching',
+            'blank' => 'Fill-in-the-Blank',
             'essay' => 'Essay',
         ];
         
         return $labels[$this->question_type] ?? 'Unknown';
+    }
+    
+    /**
+     * Determine if the answer should be included in the response.
+     * Answer is ONLY shown for admin and encoder users - never exposed to students.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return bool
+     */
+    private function shouldIncludeAnswer($request)
+    {
+        // CRITICAL: Answer is only shown for admin and encoder roles
+        // Never expose answers to students, even via query parameters
+        if ($request->user() && in_array($request->user()->role, ['admin', 'encoder'])) {
+            return true;
+        }
+        
+        // Never include answer for any other case
+        return false;
     }
     
     /**

@@ -41,6 +41,13 @@ class DatabaseSeeder extends Seeder
             AdSeeder::class,
             LeaderboardSeeder::class,
             FeedbackSeeder::class,
+            // New Seeders for Tutor Marketplace & Analytics
+            TutorProfileSeeder::class,
+            TutorGradeSeeder::class,
+            ShowcasedStudentSeeder::class,
+            TutorMessageSeeder::class,
+            QuestionStatisticSeeder::class,
+            OptionStatisticSeeder::class,
         ]);
     }
 }

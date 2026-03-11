@@ -31,8 +31,9 @@ class StudentActivityLogController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
-            'activity_type' => 'required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
-            'activity_description' => 'required|string|max:500',
+            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'description' => 'required|string|max:500',
+            'reference_id' => 'nullable|integer',
             'ip_address' => 'nullable|ip',
             'user_agent' => 'nullable|string|max:500',
             'session_id' => 'nullable|string|max:255',
@@ -70,8 +71,9 @@ class StudentActivityLogController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'activity_type' => 'sometimes|required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_type' => 'sometimes|required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
             'activity_description' => 'sometimes|required|string|max:500',
+            'reference_id' => 'nullable|integer',
             'ip_address' => 'nullable|ip',
             'user_agent' => 'nullable|string|max:500',
             'session_id' => 'nullable|string|max:255',
@@ -136,7 +138,7 @@ class StudentActivityLogController extends Controller
     public function getByType($activityType)
     {
         $validator = Validator::make(['activity_type' => $activityType], [
-            'activity_type' => 'required|in:login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
         ]);
 
         if ($validator->fails()) {
@@ -427,5 +429,26 @@ class StudentActivityLogController extends Controller
             $minutes = floor(($seconds % 3600) / 60);
             return $hours . 'h ' . $minutes . 'm';
         }
+    }
+    
+    /**
+     * Log an activity (helper method for other controllers).
+     *
+     * @param  int  $studentId
+     * @param  string  $activityType
+     * @param  string  $description
+     * @param  int|null  $referenceId
+     * @param  array|null  $metadata
+     * @return \App\Models\StudentActivityLog
+     */
+    public static function logActivity($studentId, $activityType, $description, $referenceId = null, $metadata = null)
+    {
+        return StudentActivityLog::create([
+            'student_id' => $studentId,
+            'activity_type' => $activityType,
+            'description' => $description,
+            'reference_id' => $referenceId,
+            'metadata' => $metadata,
+        ]);
     }
 }

@@ -10,7 +10,6 @@ class Topic extends Model
     use HasFactory;
 
     protected $fillable = [
-        'subject',
         'topic_name',
         'category_id',
     ];

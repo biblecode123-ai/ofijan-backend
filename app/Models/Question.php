@@ -16,10 +16,13 @@ class Question extends Model
         'created_by',
         'approved',
         'explanation',
+        'answer',
+        'points',
     ];
 
     protected $casts = [
         'approved' => 'boolean',
+        'points' => 'integer',
     ];
 
     public function topic()

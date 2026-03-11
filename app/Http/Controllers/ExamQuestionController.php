@@ -280,9 +280,9 @@ class ExamQuestionController extends Controller
         $questionsByTopic = ExamQuestion::where('exam_id', $examId)
             ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
             ->join('topics', 'questions.topic_id', '=', 'topics.id')
-            ->select('topics.subject', 'topics.topic_name')
+            ->select('topics.topic_name')
             ->selectRaw('COUNT(*) as count')
-            ->groupBy('topics.id', 'topics.subject', 'topics.topic_name')
+            ->groupBy('topics.id', 'topics.topic_name')
             ->get();
 
         $questionsByDifficulty = ExamQuestion::where('exam_id', $examId)

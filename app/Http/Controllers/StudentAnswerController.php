@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\StudentAnswerResource;
 use App\Models\StudentAnswer;
+use App\Models\StudentActivityLog;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\ExamAttempt;
@@ -12,6 +13,132 @@ use Illuminate\Support\Facades\Validator;
 
 class StudentAnswerController extends Controller
 {
+    /**
+     * Submit an answer for an exam question.
+     * 
+     * In study mode: returns immediate feedback (correct/incorrect, correct answer, explanation)
+     * In test mode: returns confirmation only, no feedback until exam is completed
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function submitAnswer(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'attempt_id' => 'required|exists:exam_attempts,id',
+            'question_id' => 'required|exists:questions,id',
+            'selected_option' => 'nullable|string|max:500',
+            'answer_text' => 'nullable|string|max:1000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Validate that either selected_option or answer_text is provided
+        if (!$request->has('selected_option') && !$request->has('answer_text')) {
+            return response()->json(['errors' => ['Either selected_option or answer_text is required']], 422);
+        }
+
+        // Get the exam attempt to determine the mode
+        $attempt = ExamAttempt::with('exam')->findOrFail($request->attempt_id);
+        
+        // Get the question with its answer and options
+        $question = Question::with('options')->findOrFail($request->question_id);
+
+        // Determine if the answer is correct
+        $isCorrect = false;
+        $correctAnswer = null;
+        $pointsEarned = 0;
+
+        // Check based on question type
+        if ($question->question_type === 'true_false' || $question->question_type === 'mcq') {
+            // For MCQ and True/False, check against question_options
+            $selectedOption = $request->selected_option;
+            
+            // Find the correct option
+            $correctOption = $question->options->where('is_correct', true)->first();
+            
+            if ($correctOption) {
+                $correctAnswer = $correctOption->option_text;
+                // Compare selected option with correct option
+                $isCorrect = ($selectedOption === $correctOption->option_label || 
+                              $selectedOption === $correctOption->option_text ||
+                              $selectedOption === (string)$correctOption->id);
+            }
+        } elseif ($question->question_type === 'blank' || $question->question_type === 'essay') {
+            // For blank and essay, check against the answer field
+            $correctAnswer = $question->answer;
+            $studentAnswer = strtolower(trim($request->answer_text ?? ''));
+            $correct = strtolower(trim($question->answer ?? ''));
+            
+            // For essay, we don't auto-check (needs manual grading)
+            if ($question->question_type === 'essay') {
+                $isCorrect = null; // Manual grading required
+            } else {
+                // For blank, do a case-insensitive comparison
+                $isCorrect = ($studentAnswer === $correct);
+            }
+        } elseif ($question->question_type === 'matching') {
+            // For matching, check against the answer field (stored as JSON)
+            $correctAnswer = $question->answer;
+            $studentAnswer = $request->answer_text ?? '';
+            $isCorrect = ($studentAnswer === $question->answer);
+        }
+
+        // Calculate points if correct
+        $questionPoints = $question->points ?? 1;
+        if ($isCorrect === true) {
+            $pointsEarned = $questionPoints;
+        }
+
+        // Create the student answer record
+        $studentAnswer = StudentAnswer::create([
+            'attempt_id' => $request->attempt_id,
+            'question_id' => $request->question_id,
+            'selected_option' => $request->selected_option ?? $request->answer_text,
+            'is_correct' => $isCorrect,
+            'points' => $pointsEarned,
+            'answered_at' => now(),
+        ]);
+
+        // Log question answered activity
+        StudentActivityLog::create([
+            'student_id' => $attempt->student_id,
+            'activity_type' => 'question_answered',
+            'description' => 'Answered question: ' . substr($question->question_text, 0, 50) . '...',
+            'reference_id' => $studentAnswer->id,
+            'metadata' => [
+                'is_correct' => $isCorrect,
+                'points_earned' => $pointsEarned,
+                'question_type' => $question->question_type,
+                'exam_mode' => $attempt->mode,
+            ],
+        ]);
+
+        // Return response based on exam mode
+        if ($attempt->mode === 'study') {
+            // Study mode: return immediate feedback
+            return response()->json([
+                'message' => 'Answer submitted successfully',
+                'feedback' => [
+                    'is_correct' => $isCorrect,
+                    'correct_answer' => $correctAnswer,
+                    'explanation' => $question->explanation,
+                    'points_earned' => $pointsEarned,
+                    'total_points' => $questionPoints,
+                ],
+                'answer' => new StudentAnswerResource($studentAnswer),
+            ]);
+        } else {
+            // Test mode: return confirmation only, no feedback
+            return response()->json([
+                'message' => 'Answer submitted successfully',
+                'answer_id' => $studentAnswer->id,
+            ]);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      *

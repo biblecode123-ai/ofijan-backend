@@ -27,27 +27,22 @@ class TopicSeeder extends Seeder
         // Create topics with relationships using actual category IDs
         $topics = [
             [
-                'subject' => 'Mathematics',
                 'topic_name' => 'Algebra Basics',
                 'category_id' => $categories->where('name', 'Mathematics')->first()?->id ?? 1,
             ],
             [
-                'subject' => 'Mathematics',
                 'topic_name' => 'Calculus',
                 'category_id' => $categories->where('name', 'Mathematics')->first()?->id ?? 1,
             ],
             [
-                'subject' => 'Computer Science',
                 'topic_name' => 'Web Development',
                 'category_id' => $categories->where('name', 'Computer Science')->first()?->id ?? 3,
             ],
             [
-                'subject' => 'Science',
                 'topic_name' => 'Physics Fundamentals',
                 'category_id' => $categories->where('name', 'Science')->first()?->id ?? 2,
             ],
             [
-                'subject' => 'Languages',
                 'topic_name' => 'English Grammar',
                 'category_id' => $categories->where('name', 'Languages')->first()?->id ?? 4,
             ],

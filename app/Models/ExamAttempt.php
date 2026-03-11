@@ -16,12 +16,17 @@ class ExamAttempt extends Model
         'score',
         'start_time',
         'end_time',
+        'session_id',
+        'extra_time_used',
+        'time_expired',
     ];
 
     protected $casts = [
         'score' => 'decimal:2',
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'extra_time_used' => 'integer',
+        'time_expired' => 'boolean',
     ];
 
     public function student()

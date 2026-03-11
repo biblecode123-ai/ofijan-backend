@@ -31,10 +31,13 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'required|in:multiple_choice,true_false,essay',
+            'question_type' => 'required|in:true_false,mcq,matching,blank,essay',
             'topic_id' => 'required|exists:topics,id',
             'created_by' => 'required|exists:users,id',
             'approved' => 'boolean',
+            'answer' => 'required|string',
+            'points' => 'nullable|integer|min:1',
+            'explanation' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -69,9 +72,12 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'sometimes|required|in:multiple_choice,true_false,essay',
+            'question_type' => 'sometimes|required|in:true_false,mcq,matching,blank,essay',
             'topic_id' => 'sometimes|required|exists:topics,id',
             'approved' => 'boolean',
+            'answer' => 'sometimes|required|string',
+            'points' => 'nullable|integer|min:1',
+            'explanation' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {

@@ -23,6 +23,9 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\TelegramCampaignController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
+use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PublicExamController;
+use App\Http\Controllers\TutorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +44,23 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// Google OAuth routes
+Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+
+// Public exam routes (guest and non-premium users)
+Route::get('/exams/public', [PublicExamController::class, 'index']);
+Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
+Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
+Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
+Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
+
+// Tutor Marketplace routes (public)
+Route::get('/tutors/marketplace', [TutorController::class, 'getMarketplace']);
+Route::get('/tutors', [TutorController::class, 'getTutors']);
+
 // Protected routes (authentication required)
 Route::middleware(['auth:api'])->group(function () {
     // Authentication routes - All authenticated users
@@ -49,6 +69,12 @@ Route::middleware(['auth:api'])->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+    
+    // Google account linking (authenticated users)
+    Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
+    Route::get('/auth/google/link/callback', [GoogleAuthController::class, 'handleLinkCallback']);
+    Route::post('/auth/google/unlink', [GoogleAuthController::class, 'unlinkGoogleAccount']);
+    Route::post('/auth/google/check', [GoogleAuthController::class, 'checkGoogleLink']);
     
     // Student only routes
     Route::middleware('role:student')->group(function () {
@@ -60,6 +86,14 @@ Route::middleware(['auth:api'])->group(function () {
         // Student can view their own exam attempts and answers
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'studentAttempts']);
         Route::get('/student/answers', [StudentAnswerController::class, 'studentAnswers']);
+        Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer']);
+        
+        // Tutor marketplace - Student routes
+        Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
+        Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
+        Route::get('/messages/{userId}', [TutorController::class, 'getMessages']);
+        Route::post('/messages/send', [TutorController::class, 'sendMessage']);
+        Route::put('/messages/{id}/read', [TutorController::class, 'markMessageAsRead']);
     });
     
     // Encoder only routes
@@ -90,6 +124,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/exam-attempts/start', [ExamAttemptController::class, 'startExam']);
         Route::post('/exam-attempts/{id}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::post('/exam-attempts/{id}/abandon', [ExamAttemptController::class, 'abandonAttempt']);
+        Route::get('/exam-attempts/{id}/result', [ExamAttemptController::class, 'getResult']);
     });
     
     // Admin only routes
@@ -101,6 +136,12 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/admin/dashboard', function () {
             return response()->json(['message' => 'Admin dashboard accessible']);
         });
+        
+        // Admin tutor marketplace management
+        Route::get('/admin/showcased-students', [TutorController::class, 'getShowcasedStudents']);
+        Route::post('/admin/showcased-students', [TutorController::class, 'createShowcase']);
+        Route::put('/admin/showcased-students/{id}', [TutorController::class, 'updateShowcase']);
+        Route::delete('/admin/showcased-students/{id}', [TutorController::class, 'deleteShowcase']);
         
         // Admin feedback management
         Route::put('/feedback/{id}', [FeedbackController::class, 'update']);
@@ -242,7 +283,6 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/topics/category/{categoryId}', [TopicController::class, 'getByCategory']);
         Route::get('/topics/difficulty/{difficulty}', [TopicController::class, 'getByDifficulty']);
         Route::get('/topics/active', [TopicController::class, 'getActive']);
-        Route::get('/topics/subject/{subject}', [TopicController::class, 'getBySubject']);
         Route::get('/topics/search', [TopicController::class, 'search']);
         Route::get('/topics/statistics', [TopicController::class, 'getStatistics']);
         Route::get('/topics/dashboard', [TopicController::class, 'getDashboardOverview']);
@@ -310,6 +350,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
         Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
         Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
+        Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
         
         // View specific items
         Route::apiResource('questions', QuestionController::class)->only(['show']);
@@ -376,6 +417,12 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/feedback/user/{userId}', [FeedbackController::class, 'getUserFeedback']);
         Route::get('/feedback/exam/{examId}', [FeedbackController::class, 'getExamFeedback']);
         Route::get('/feedback/question/{questionId}', [FeedbackController::class, 'getQuestionFeedback']);
+        
+        // Student Activity Log - Track activities
+        Route::post('/activities/log', [StudentActivityLogController::class, 'store']);
+        Route::get('/activities/recent', [StudentActivityLogController::class, 'getRecent']);
+        Route::get('/activities/student/{studentId}', [StudentActivityLogController::class, 'getStudentLogs']);
+        Route::get('/activities/type/{type}', [StudentActivityLogController::class, 'getByType']);
         
         // Leaderboard endpoints for all authenticated users
         Route::get('/leaderboard', [LeaderboardController::class, 'index']);

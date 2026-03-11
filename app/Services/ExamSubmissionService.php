@@ -1,0 +1,244 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ExamAttempt;
+use App\Models\ExamQuestion;
+use App\Models\OptionStatistic;
+use App\Models\Question;
+use App\Models\QuestionStatistic;
+use App\Models\StudentAnswer;
+use Illuminate\Support\Facades\DB;
+
+class ExamSubmissionService
+{
+    /**
+     * Process exam submission with all answers and update analytics.
+     *
+     * @return array
+     */
+    public function processSubmission(ExamAttempt $attempt, array $answers)
+    {
+        return DB::transaction(function () use ($attempt, $answers) {
+            // Get all questions for this exam
+            $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
+                ->pluck('question_id')
+                ->toArray();
+
+            $totalQuestions = count($examQuestions);
+            $correctAnswers = 0;
+            $wrongAnswers = 0;
+            $skippedAnswers = 0;
+            $totalScore = 0;
+
+            // Create a map of questions in this attempt for validation
+            $validQuestionIds = array_flip($examQuestions);
+
+            // Process each answer
+            foreach ($answers as $answerData) {
+                $questionId = $answerData['question_id'] ?? null;
+
+                // Skip if question is not part of this exam
+                if (! $questionId || ! isset($validQuestionIds[$questionId])) {
+                    continue;
+                }
+
+                // Check if student skipped this question
+                $isSkipped = ! isset($answerData['selected_option_id']) && ! isset($answerData['answer_text']);
+
+                // Store the answer
+                $studentAnswer = $this->storeAnswer($attempt->id, $questionId, $answerData);
+
+                if ($studentAnswer) {
+                    // Evaluate the answer
+                    $isCorrect = $studentAnswer->evaluate();
+                    $studentAnswer->is_correct = $isCorrect;
+                    $studentAnswer->points = $studentAnswer->calculatePoints();
+                    $studentAnswer->save();
+
+                    // Update option statistics for MCQ questions
+                    if ($studentAnswer->selected_option_id && ! $isSkipped) {
+                        $this->updateOptionStatistics($questionId, $studentAnswer->selected_option_id);
+                    }
+
+                    // Update question statistics
+                    $this->updateQuestionStatistics(
+                        $attempt->exam_id,
+                        $questionId,
+                        $isCorrect,
+                        $isSkipped
+                    );
+
+                    if ($isSkipped) {
+                        $skippedAnswers++;
+                    } elseif ($isCorrect) {
+                        $correctAnswers++;
+                        $totalScore += $studentAnswer->points;
+                    } else {
+                        $wrongAnswers++;
+                    }
+                }
+            }
+
+            // Count questions that weren't answered as skipped
+            $answeredQuestionIds = array_column($answers, 'question_id');
+            foreach ($examQuestions as $qId) {
+                if (! in_array($qId, $answeredQuestionIds)) {
+                    $skippedAnswers++;
+                    // Update question statistics for skipped question
+                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true);
+                }
+            }
+
+            // Update the exam attempt with final score
+            $this->updateAttemptScore($attempt, $totalScore, $correctAnswers, $wrongAnswers, $skippedAnswers, $totalQuestions);
+
+            return [
+                'score' => $totalScore,
+                'correct_answers' => $correctAnswers,
+                'wrong_answers' => $wrongAnswers,
+                'skipped_answers' => $skippedAnswers,
+                'total_questions' => $totalQuestions,
+            ];
+        });
+    }
+
+    /**
+     * Store a student answer.
+     *
+     * @param  int  $attemptId
+     * @param  int  $questionId
+     * @param  array  $answerData
+     * @return StudentAnswer|null
+     */
+    private function storeAnswer($attemptId, $questionId, $answerData)
+    {
+        $answer = StudentAnswer::create([
+            'attempt_id' => $attemptId,
+            'question_id' => $questionId,
+            'selected_option' => $answerData['selected_option'] ?? null,
+            'selected_option_id' => $answerData['selected_option_id'] ?? null,
+            'answer_text' => $answerData['answer_text'] ?? null,
+            'answered_at' => now(),
+        ]);
+
+        return $answer;
+    }
+
+    /**
+     * Update option statistics when an option is selected.
+     *
+     * @param  int  $questionId
+     * @param  int  $optionId
+     * @return void
+     */
+    private function updateOptionStatistics($questionId, $optionId)
+    {
+        $stat = OptionStatistic::firstOrNew([
+            'question_id' => $questionId,
+            'option_id' => $optionId,
+        ]);
+
+        $stat->selected_count = ($stat->selected_count ?? 0) + 1;
+        $stat->save();
+    }
+
+    /**
+     * Update question statistics.
+     *
+     * @param  int  $examId
+     * @param  int  $questionId
+     * @param  bool  $isCorrect
+     * @param  bool  $isSkipped
+     * @return void
+     */
+    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped)
+    {
+        $stat = QuestionStatistic::firstOrNew([
+            'exam_id' => $examId,
+            'question_id' => $questionId,
+        ]);
+
+        $stat->total_attempts = ($stat->total_attempts ?? 0) + 1;
+
+        if ($isSkipped) {
+            $stat->skipped_answers = ($stat->skipped_answers ?? 0) + 1;
+        } elseif ($isCorrect) {
+            $stat->correct_answers = ($stat->correct_answers ?? 0) + 1;
+        } else {
+            $stat->wrong_answers = ($stat->wrong_answers ?? 0) + 1;
+        }
+
+        // Recalculate difficulty index
+        if ($stat->total_attempts > 0) {
+            $stat->difficulty_index = $stat->correct_answers / $stat->total_attempts;
+        }
+
+        $stat->save();
+    }
+
+    /**
+     * Update the exam attempt with final score.
+     *
+     * @param  int  $score
+     * @param  int  $correctAnswers
+     * @param  int  $wrongAnswers
+     * @param  int  $skippedAnswers
+     * @param  int  $totalQuestions
+     * @return void
+     */
+    private function updateAttemptScore(
+        ExamAttempt $attempt,
+        $score,
+        $correctAnswers,
+        $wrongAnswers,
+        $skippedAnswers,
+        $totalQuestions
+    ) {
+        // Get the exam questions with their actual points
+        $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
+            ->with('question')
+            ->get();
+        
+        // Calculate maximum possible points based on each question's points value
+        $maxPoints = $examQuestions->sum(function ($eq) {
+            return $eq->question->points ?? 1;
+        });
+
+        // Calculate percentage score
+        $percentageScore = $maxPoints > 0
+            ? round(($score / $maxPoints) * 100, 2)
+            : 0;
+
+        $attempt->update([
+            'score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $wrongAnswers,
+            'skipped_answers' => $skippedAnswers,
+            'total_questions' => $totalQuestions,
+            'end_time' => now(),
+            'status' => 'completed',
+        ]);
+    }
+
+    /**
+     * Get the difficulty classification based on difficulty index.
+     *
+     * @param  float  $difficultyIndex
+     * @return string
+     */
+    public static function getDifficultyClassification($difficultyIndex)
+    {
+        if ($difficultyIndex >= 0.80) {
+            return 'very easy';
+        } elseif ($difficultyIndex >= 0.60) {
+            return 'easy';
+        } elseif ($difficultyIndex >= 0.40) {
+            return 'medium';
+        } elseif ($difficultyIndex >= 0.20) {
+            return 'difficult';
+        } else {
+            return 'very difficult';
+        }
+    }
+}

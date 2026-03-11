@@ -13,10 +13,12 @@ class ExamQuestion extends Model
         'exam_id',
         'question_id',
         'order_number',
+        'points',
     ];
 
     protected $casts = [
         'order_number' => 'integer',
+        'points' => 'integer',
     ];
 
     public function exam()

@@ -32,7 +32,6 @@ class TopicController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'subject' => 'required|string|max:255',
             'topic_name' => 'required|string|max:255|unique:topics,topic_name',
             'category_id' => 'required|exists:exam_categories,id',
             'description' => 'nullable|string|max:1000',
@@ -75,7 +74,6 @@ class TopicController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'subject' => 'sometimes|required|string|max:255',
             'topic_name' => 'sometimes|required|string|max:255|unique:topics,topic_name,' . $id,
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'description' => 'nullable|string|max:1000',
@@ -176,30 +174,6 @@ class TopicController extends Controller
     }
 
     /**
-     * Get topics by subject.
-     *
-     * @param  string  $subject
-     * @return \Illuminate\Http\Response
-     */
-    public function getBySubject($subject)
-    {
-        $validator = Validator::make(['subject' => $subject], [
-            'subject' => 'required|string|max:255',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $topics = Topic::where('subject', $subject)
-            ->with(['category', 'questions', 'dailyQuizzes'])
-            ->orderBy('topic_name', 'asc')
-            ->get();
-
-        return TopicResource::collection($topics);
-    }
-
-    /**
      * Search topics.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -216,7 +190,6 @@ class TopicController extends Controller
         }
 
         $topics = Topic::where('topic_name', 'like', '%' . $request->query . '%')
-            ->orWhere('subject', 'like', '%' . $request->query . '%')
             ->orWhere('description', 'like', '%' . $request->query . '%')
             ->orWhereHas('category', function ($query) use ($request) {
                 $query->where('category_name', 'like', '%' . $request->query . '%');
@@ -251,11 +224,7 @@ class TopicController extends Controller
             ->groupBy('difficulty_level')
             ->get();
 
-        $topicsBySubject = Topic::select('subject')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('subject')
-            ->limit(10)
-            ->get();
+        $topicsBySubject = [];
 
         $recentTopics = Topic::with(['category', 'questions', 'dailyQuizzes'])
             ->orderBy('created_at', 'desc')
