@@ -192,7 +192,7 @@ class TopicController extends Controller
         $topics = Topic::where('topic_name', 'like', '%' . $request->query . '%')
             ->orWhere('description', 'like', '%' . $request->query . '%')
             ->orWhereHas('category', function ($query) use ($request) {
-                $query->where('category_name', 'like', '%' . $request->query . '%');
+                $query->where('name', 'like', '%' . $request->query . '%');
             })
             ->with(['category', 'questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
@@ -215,7 +215,7 @@ class TopicController extends Controller
 
         $topicsByCategory = Topic::select('category_id')
             ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,category_name'])
+            ->with(['category:id,name'])
             ->groupBy('category_id')
             ->get();
 
@@ -258,7 +258,7 @@ class TopicController extends Controller
         
         $topicsByCategory = Topic::select('category_id')
             ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,category_name'])
+            ->with(['category:id,name'])
             ->groupBy('category_id')
             ->get();
 

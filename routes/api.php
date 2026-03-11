@@ -50,12 +50,12 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleC
 
 // Public exam routes (guest and non-premium users)
 Route::get('/exams/public', [PublicExamController::class, 'index']);
+Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
+Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
 Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
-Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
-Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 
 // Tutor Marketplace routes (public)
 Route::get('/tutors/marketplace', [TutorController::class, 'getMarketplace']);

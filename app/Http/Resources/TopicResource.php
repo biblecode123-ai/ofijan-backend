@@ -33,7 +33,7 @@ class TopicResource extends JsonResource
             'category' => $this->whenLoaded('category', function () {
                 return [
                     'id' => $this->category->id,
-                    'category_name' => $this->category->category_name,
+                    'category_name' => $this->category->name,
                     'description' => $this->category->description,
                     'icon' => $this->category->icon,
                     'color' => $this->category->color,
@@ -91,7 +91,7 @@ class TopicResource extends JsonResource
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
                     'category_name' => $this->whenLoaded('category', function () {
-                        return $this->category->category_name;
+                        return $this->category->name;
                     }),
                     'description_preview' => $this->getDescriptionPreview(),
                     'estimated_hours' => $this->estimated_hours,
@@ -160,7 +160,7 @@ class TopicResource extends JsonResource
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
                     'category_name' => $this->whenLoaded('category', function () {
-                        return $this->category->category_name;
+                        return $this->category->name;
                     }),
                     'is_active' => $this->is_active,
                     'analytics_data' => [
@@ -203,7 +203,7 @@ class TopicResource extends JsonResource
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
                     'category_name' => $this->whenLoaded('category', function () {
-                        return $this->category->category_name;
+                        return $this->category->name;
                     }),
                     'is_active' => $this->is_active,
                     'content_counts' => [
@@ -312,7 +312,7 @@ class TopicResource extends JsonResource
             'difficulty_level' => $this->getDifficultyLevelLabel(),
             'estimated_hours' => $this->getEstimatedHoursFormatted(),
             'category' => $this->whenLoaded('category', function () {
-                return $this->category->category_name;
+                return $this->category->name;
             }),
             'tag_count' => $this->tag_count,
             'completeness' => $this->getTopicCompleteness() . '%',

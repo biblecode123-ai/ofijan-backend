@@ -276,7 +276,7 @@ class StudentExamPreferenceController extends Controller
 
         $preferencesByCategory = StudentExamPreference::select('exam_category_id')
             ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,category_name'])
+            ->with(['category:id,name'])
             ->groupBy('exam_category_id')
             ->get();
 
@@ -401,7 +401,7 @@ class StudentExamPreferenceController extends Controller
                     ->orWhere('email', 'like', '%' . $request->query . '%');
             })
             ->orWhereHas('category', function ($query) use ($request) {
-                $query->where('category_name', 'like', '%' . $request->query . '%');
+                $query->where('name', 'like', '%' . $request->query . '%');
             })
             ->orWhereHas('topic', function ($query) use ($request) {
                 $query->where('topic_name', 'like', '%' . $request->query . '%');

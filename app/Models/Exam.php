@@ -28,6 +28,7 @@ class Exam extends Model
         return $this->belongsTo(ExamCategory::class, 'category_id');
     }
 
+
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');

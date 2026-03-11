@@ -47,7 +47,7 @@ class StudentExamPreferenceResource extends JsonResource
             'category' => $this->whenLoaded('category', function () {
                 return [
                     'id' => $this->category->id,
-                    'category_name' => $this->category->category_name,
+                    'category_name' => $this->category->name,
                     'description' => $this->category->description,
                 ];
             }),
@@ -89,7 +89,7 @@ class StudentExamPreferenceResource extends JsonResource
                         return $this->student->name;
                     }),
                     'category_name' => $this->whenLoaded('category', function () {
-                        return $this->category->category_name;
+                        return $this->category->name;
                     }),
                     'topic_name' => $this->whenLoaded('topic', function () {
                         return $this->topic->topic_name;
@@ -167,7 +167,7 @@ class StudentExamPreferenceResource extends JsonResource
                     'preferred_time_limit' => $this->preferred_time_limit,
                     'preferred_question_count' => $this->preferred_question_count,
                     'category_name' => $this->whenLoaded('category', function () {
-                        return $this->category->category_name;
+                        return $this->category->name;
                     }),
                     'topic_name' => $this->whenLoaded('topic', function () {
                         return $this->topic->topic_name;
@@ -202,7 +202,7 @@ class StudentExamPreferenceResource extends JsonResource
                     'category_info' => $this->whenLoaded('category', function () {
                         return [
                             'id' => $this->category->id,
-                            'category_name' => $this->category->category_name,
+                            'category_name' => $this->category->name,
                         ];
                     }),
                     'topic_info' => $this->whenLoaded('topic', function () {

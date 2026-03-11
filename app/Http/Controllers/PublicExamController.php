@@ -128,7 +128,7 @@ class PublicExamController extends Controller
                     'points_per_question' => $exam->points_per_question,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
-                        'category_name' => $exam->category->category_name,
+                        'category_name' => $exam->category->name,
                     ] : null,
                     'creator' => $exam->createdBy ? [
                         'id' => $exam->createdBy->id,
@@ -161,7 +161,7 @@ class PublicExamController extends Controller
             'points_per_question' => $exam->points_per_question,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
-                'category_name' => $exam->category->category_name,
+                'category_name' => $exam->category->name,
             ] : null,
             'question_count' => $exam->exam_questions_count,
             'created_at' => $exam->created_at,
@@ -472,14 +472,14 @@ class PublicExamController extends Controller
     public function getCategories()
     {
         $categories = \App\Models\ExamCategory::withCount('topics')
-            ->orderBy('category_name', 'asc')
+            ->orderBy('name', 'asc')
             ->get();
 
         return response()->json([
             'categories' => $categories->map(function ($category) {
                 return [
                     'id' => $category->id,
-                    'category_name' => $category->category_name,
+                    'category_name' => $category->name,
                     'description' => $category->description,
                     'topic_count' => $category->topics_count,
                 ];
