@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\TopicResource;
 use App\Models\Topic;
-use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\DailyQuiz;
 use Illuminate\Http\Request;
@@ -19,7 +18,7 @@ class TopicController extends Controller
      */
     public function index()
     {
-        $topics = Topic::with(['category', 'questions', 'dailyQuizzes'])->orderBy('topic_name', 'asc')->get();
+        $topics = Topic::with(['questions', 'dailyQuizzes'])->orderBy('topic_name', 'asc')->get();
         return TopicResource::collection($topics);
     }
 
@@ -33,7 +32,6 @@ class TopicController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'topic_name' => 'required|string|max:255|unique:topics,topic_name',
-            'category_id' => 'required|exists:exam_categories,id',
             'description' => 'nullable|string|max:1000',
             'difficulty_level' => 'nullable|in:beginner,intermediate,advanced',
             'estimated_hours' => 'nullable|integer|min:1|max:1000',
@@ -60,7 +58,7 @@ class TopicController extends Controller
      */
     public function show($id)
     {
-        $topic = Topic::with(['category', 'questions', 'dailyQuizzes'])->findOrFail($id);
+        $topic = Topic::with(['questions', 'dailyQuizzes'])->findOrFail($id);
         return new TopicResource($topic);
     }
 
@@ -75,7 +73,6 @@ class TopicController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'topic_name' => 'sometimes|required|string|max:255|unique:topics,topic_name,' . $id,
-            'category_id' => 'sometimes|required|exists:exam_categories,id',
             'description' => 'nullable|string|max:1000',
             'difficulty_level' => 'nullable|in:beginner,intermediate,advanced',
             'estimated_hours' => 'nullable|integer|min:1|max:1000',
@@ -115,6 +112,7 @@ class TopicController extends Controller
      *
      * @param  int  $categoryId
      * @return \Illuminate\Http\Response
+     * @deprecated This method is deprecated as topics no longer belong to categories. Use topic filtering by other means.
      */
     public function getByCategory($categoryId)
     {
@@ -126,12 +124,13 @@ class TopicController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $topics = Topic::where('category_id', $categoryId)
-            ->with(['category', 'questions', 'dailyQuizzes'])
-            ->orderBy('topic_name', 'asc')
-            ->get();
-
-        return TopicResource::collection($topics);
+        // Return empty collection as topics no longer have category_id
+        // This maintains API compatibility while indicating the feature is deprecated
+        return response()->json([
+            'message' => 'Topics are no longer associated with categories. This endpoint is deprecated.',
+            'data' => [],
+            'deprecated' => true,
+        ], 410);
     }
 
     /**
@@ -151,7 +150,7 @@ class TopicController extends Controller
         }
 
         $topics = Topic::where('difficulty_level', $difficulty)
-            ->with(['category', 'questions', 'dailyQuizzes'])
+            ->with(['questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -166,7 +165,7 @@ class TopicController extends Controller
     public function getActive()
     {
         $topics = Topic::where('is_active', true)
-            ->with(['category', 'questions', 'dailyQuizzes'])
+            ->with(['questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -191,10 +190,7 @@ class TopicController extends Controller
 
         $topics = Topic::where('topic_name', 'like', '%' . $request->query . '%')
             ->orWhere('description', 'like', '%' . $request->query . '%')
-            ->orWhereHas('category', function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->query . '%');
-            })
-            ->with(['category', 'questions', 'dailyQuizzes'])
+            ->with(['questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -213,12 +209,6 @@ class TopicController extends Controller
         $totalQuestions = Question::count();
         $totalQuizzes = DailyQuiz::count();
 
-        $topicsByCategory = Topic::select('category_id')
-            ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,name'])
-            ->groupBy('category_id')
-            ->get();
-
         $topicsByDifficulty = Topic::select('difficulty_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('difficulty_level')
@@ -226,7 +216,7 @@ class TopicController extends Controller
 
         $topicsBySubject = [];
 
-        $recentTopics = Topic::with(['category', 'questions', 'dailyQuizzes'])
+        $recentTopics = Topic::with(['questions', 'dailyQuizzes'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
@@ -238,7 +228,6 @@ class TopicController extends Controller
                 'total_questions' => $totalQuestions,
                 'total_quizzes' => $totalQuizzes,
             ],
-            'topics_by_category' => $topicsByCategory,
             'topics_by_difficulty' => $topicsByDifficulty,
             'topics_by_subject' => $topicsBySubject,
             'recent_topics' => TopicResource::collection($recentTopics),
@@ -256,23 +245,17 @@ class TopicController extends Controller
         $todayTopics = Topic::whereDate('created_at', today())->count();
         $activeTopics = Topic::where('is_active', true)->count();
         
-        $topicsByCategory = Topic::select('category_id')
-            ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,name'])
-            ->groupBy('category_id')
-            ->get();
-
         $topicsByDifficulty = Topic::select('difficulty_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('difficulty_level')
             ->get();
 
-        $recentTopics = Topic::with(['category', 'questions', 'dailyQuizzes'])
+        $recentTopics = Topic::with(['questions', 'dailyQuizzes'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $popularTopics = Topic::with(['category', 'questions', 'dailyQuizzes'])
+        $popularTopics = Topic::with(['questions', 'dailyQuizzes'])
             ->withCount(['questions', 'dailyQuizzes'])
             ->orderBy('questions_count', 'desc')
             ->limit(5)
@@ -284,7 +267,6 @@ class TopicController extends Controller
                 'today_topics' => $todayTopics,
                 'active_topics' => $activeTopics,
             ],
-            'topics_by_category' => $topicsByCategory,
             'topics_by_difficulty' => $topicsByDifficulty,
             'recent_topics' => TopicResource::collection($recentTopics),
             'popular_topics' => TopicResource::collection($popularTopics),
@@ -350,7 +332,7 @@ class TopicController extends Controller
      */
     public function getWithQuestionsCount()
     {
-        $topics = Topic::with(['category', 'questions', 'dailyQuizzes'])
+        $topics = Topic::with(['questions', 'dailyQuizzes'])
             ->withCount(['questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
             ->get();
@@ -376,7 +358,7 @@ class TopicController extends Controller
         }
 
         $topics = Topic::whereJsonContains('tags', $request->tags)
-            ->with(['category', 'questions', 'dailyQuizzes'])
+            ->with(['questions', 'dailyQuizzes'])
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -399,7 +381,7 @@ class TopicController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $topic = Topic::with(['category', 'questions', 'dailyQuizzes'])
+        $topic = Topic::with(['questions', 'dailyQuizzes'])
             ->withCount(['questions', 'dailyQuizzes'])
             ->findOrFail($id);
 
@@ -431,6 +413,93 @@ class TopicController extends Controller
                 'estimated_completion_time' => $topic->estimated_hours ?? 'Not specified',
                 'difficulty_level' => $topic->difficulty_level ?? 'Not specified',
             ],
+        ]);
+    }
+
+    /**
+     * Get all questions for a specific topic.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestions($id)
+    {
+        $topic = Topic::findOrFail($id);
+        
+        $questions = Question::where('topic_id', $id)
+            ->with(['options', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'topic' => [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+            ],
+            'questions' => $questions,
+            'question_count' => $questions->count(),
+        ]);
+    }
+
+    /**
+     * Get approved questions for a specific topic (for students).
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function getApprovedQuestions($id)
+    {
+        $topic = Topic::findOrFail($id);
+        
+        $questions = Question::where('topic_id', $id)
+            ->where('approved', true)
+            ->with(['options', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'topic' => [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+            ],
+            'questions' => $questions,
+            'question_count' => $questions->count(),
+        ]);
+    }
+
+    /**
+     * Get questions by topic and difficulty level.
+     *
+     * @param  int  $id
+     * @param  string  $difficulty
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionsByDifficulty($id, $difficulty)
+    {
+        $topic = Topic::findOrFail($id);
+        
+        $validator = Validator::make(['difficulty' => $difficulty], [
+            'difficulty' => 'required|in:beginner,intermediate,advanced',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $questions = Question::where('topic_id', $id)
+            ->where('difficulty_level', $difficulty)
+            ->with(['options', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'topic' => [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+            ],
+            'difficulty' => $difficulty,
+            'questions' => $questions,
+            'question_count' => $questions->count(),
         ]);
     }
 }

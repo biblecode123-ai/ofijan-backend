@@ -29,7 +29,7 @@ class ExamQuestionResource extends JsonResource
                     'exam_title' => $this->exam->exam_title,
                     'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
-                    'points_per_question' => $this->exam->points_per_question,
+                    'points_per_question' => 1,
                     'category_id' => $this->exam->category_id,
                     'created_by' => $this->exam->created_by,
                 ];
@@ -104,7 +104,7 @@ class ExamQuestionResource extends JsonResource
                 return $this->getDifficultyLabel($this->question->difficulty_level);
             }),
             'points_earned' => $this->whenLoaded('question', function () {
-                return $this->exam->points_per_question ?? 0;
+                return $this->points ?? $this->exam->points_per_question ?? 1;
             }),
             'is_approved' => $this->whenLoaded('question', function () {
                 return $this->question->approved;
@@ -158,7 +158,7 @@ class ExamQuestionResource extends JsonResource
                             ];
                         });
                     }),
-                    'points' => $this->exam->points_per_question ?? 0,
+                    'points' => $this->points ?? $this->exam->points_per_question ?? 1,
                     'position_info' => [
                         'order' => $this->order_number,
                         'label' => "Question {$this->order_number}",
@@ -210,7 +210,7 @@ class ExamQuestionResource extends JsonResource
                         ];
                     }),
                     'performance_metrics' => [
-                        'points_value' => $this->exam->points_per_question ?? 0,
+                        'points_value' => $this->points ?? $this->exam->points_per_question ?? 1,
                         'difficulty_weight' => $this->getDifficultyWeight($this->question->difficulty_level),
                     ],
                 ];

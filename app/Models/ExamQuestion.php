@@ -21,6 +21,11 @@ class ExamQuestion extends Model
         'points' => 'integer',
     ];
 
+    // Default points value
+    protected $attributes = [
+        'points' => 1,
+    ];
+
     public function exam()
     {
         return $this->belongsTo(Exam::class, 'exam_id');

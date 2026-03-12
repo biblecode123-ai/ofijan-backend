@@ -44,7 +44,7 @@ class ExamAttemptResource extends JsonResource
                     'exam_title' => $this->exam->exam_title,
                     'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
-                    'points_per_question' => $this->exam->points_per_question,
+                    'points_per_question' => $this->exam->points_per_question ?? 1,
                 ];
             }),
             

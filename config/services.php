@@ -37,4 +37,10 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'chapa' => [
+        'base_url' => env('CHAPA_BASE_URL', 'https://api.chapa.co/v1'),
+        'secret_key' => env('CHAPA_SECRET_KEY'),
+        'public_key' => env('CHAPA_PUBLIC_KEY'),
+    ],
+
 ];

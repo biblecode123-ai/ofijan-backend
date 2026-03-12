@@ -14,12 +14,22 @@ class DailyQuiz extends Model
         'topic_id',
         'quiz_date',
         'number_of_questions',
+        'total_time',
+        'source_type',
+        'source_id',
+        'is_published',
+        'send_telegram',
+        'telegram_sent_at',
         'created_by',
     ];
 
     protected $casts = [
         'quiz_date' => 'date',
         'number_of_questions' => 'integer',
+        'total_time' => 'integer',
+        'is_published' => 'boolean',
+        'send_telegram' => 'boolean',
+        'telegram_sent_at' => 'datetime',
     ];
 
     public function category()

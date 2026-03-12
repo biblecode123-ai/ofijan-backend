@@ -26,6 +26,14 @@ use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\TutorController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\PostMediaController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\FeatureSettingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +52,13 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// Password reset routes (no auth required) - rate limited to prevent abuse
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
+
+// Protected test route - only in non-production (DISABLED - exposes mail config)
+// Route::get('/test-email', function (Request $request) { ... });
+
 // Google OAuth routes
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
@@ -60,6 +75,39 @@ Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, '
 // Tutor Marketplace routes (public)
 Route::get('/tutors/marketplace', [TutorController::class, 'getMarketplace']);
 Route::get('/tutors', [TutorController::class, 'getTutors']);
+
+// Blog/Posts Public Routes
+// Get all published posts
+Route::get('/posts', [PostController::class, 'index']);
+// Get single post by slug
+Route::get('/posts/{slug}', [PostController::class, 'show']);
+// Get featured posts for homepage
+Route::get('/posts/featured', [PostController::class, 'featured']);
+// Get related posts
+Route::get('/posts/{slug}/related', [PostController::class, 'related']);
+
+// Categories - Public
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+
+// Tags - Public
+Route::get('/tags', [TagController::class, 'index']);
+Route::get('/tags/{slug}', [TagController::class, 'show']);
+
+// Post Media - Public
+Route::get('/posts/{postId}/media', [PostMediaController::class, 'index']);
+
+// Post Comments - Public (view only)
+Route::get('/posts/{postId}/comments', [CommentController::class, 'index']);
+
+// Payment routes - Public (verification and webhook)
+Route::get('/payments/public-key', [PaymentController::class, 'getPublicKey']);
+Route::get('/payments/verify/{reference}', [PaymentController::class, 'verify']);
+Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
+
+// Feature settings - Public
+Route::get('/features/active', [FeatureSettingController::class, 'active']);
+Route::get('/features/{feature_name}', [FeatureSettingController::class, 'show']);
 
 // Protected routes (authentication required)
 Route::middleware(['auth:api'])->group(function () {
@@ -169,6 +217,21 @@ Route::middleware(['auth:api'])->group(function () {
         Route::apiResource('exams', ExamController::class);
         Route::apiResource('exam-questions', ExamQuestionController::class);
         Route::apiResource('daily-quizzes', DailyQuizController::class);
+        // Additional daily quiz endpoints
+        Route::get('/daily-quizzes/today', [DailyQuizController::class, 'getTodayQuizzes']);
+        Route::get('/daily-quizzes/by-date-range', [DailyQuizController::class, 'getQuizzesByDateRange']);
+        Route::get('/daily-quizzes/category/{categoryId}', [DailyQuizController::class, 'getQuizzesByCategory']);
+        Route::get('/daily-quizzes/topic/{topicId}', [DailyQuizController::class, 'getQuizzesByTopic']);
+        Route::get('/daily-quizzes/statistics', [DailyQuizController::class, 'getStatistics']);
+        Route::post('/daily-quizzes/from-exam', [DailyQuizController::class, 'createFromExam']);
+        Route::post('/daily-quizzes/from-topic', [DailyQuizController::class, 'createFromTopic']);
+        Route::post('/daily-quizzes/{id}/publish', [DailyQuizController::class, 'publish']);
+        Route::post('/daily-quizzes/{id}/send-telegram', [DailyQuizController::class, 'sendViaTelegram']);
+        Route::get('/daily-quizzes/available-questions', [DailyQuizController::class, 'getAvailableQuestions']);
+        Route::post('/daily-quizzes/create-questions', [DailyQuizController::class, 'createQuizQuestions']);
+        Route::post('/daily-quizzes/add-questions', [DailyQuizController::class, 'addQuestionsToQuiz']);
+        Route::post('/daily-quizzes/{id}/submit', [DailyQuizController::class, 'submitQuiz']);
+        Route::get('/daily-quizzes/{id}/leaderboard', [DailyQuizController::class, 'getQuizLeaderboard']);
         Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class);
         Route::apiResource('daily-quiz-answers', DailyQuizAnswerController::class);
         
@@ -291,6 +354,26 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/topics/with-questions-count', [TopicController::class, 'getWithQuestionsCount']);
         Route::post('/topics/by-tags', [TopicController::class, 'getByTags']);
         Route::get('/topics/{id}/analytics', [TopicController::class, 'getWithAnalytics']);
+        // Questions by topic endpoints
+        Route::get('/topics/{id}/questions', [TopicController::class, 'getQuestions']);
+        Route::get('/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
+        Route::get('/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class, 'getQuestionsByDifficulty']);
+
+        // Payment settings - Admin only
+        Route::get('/admin/payment-settings', [PaymentController::class, 'getSettings']);
+        Route::post('/admin/payment-settings', [PaymentController::class, 'storeSetting']);
+        Route::put('/admin/payment-settings/{id}', [PaymentController::class, 'updateSetting']);
+        Route::delete('/admin/payment-settings/{id}', [PaymentController::class, 'deleteSetting']);
+
+        // Feature settings - Admin only
+        Route::get('/admin/feature-settings', [FeatureSettingController::class, 'index']);
+        Route::post('/admin/feature-settings', [FeatureSettingController::class, 'store']);
+        Route::put('/admin/feature-settings/{id}', [FeatureSettingController::class, 'update']);
+        Route::delete('/admin/feature-settings/{id}', [FeatureSettingController::class, 'destroy']);
+        Route::post('/admin/feature-settings/{id}/toggle', [FeatureSettingController::class, 'toggle']);
+        Route::post('/admin/feature-settings/{id}/set-premium', [FeatureSettingController::class, 'setPremium']);
+        Route::post('/admin/feature-settings/{id}/set-free', [FeatureSettingController::class, 'setFree']);
+        Route::post('/admin/feature-settings/seed-defaults', [FeatureSettingController::class, 'seedDefaults']);
     });
     
     // Multi-role routes (Admin and Encoder)
@@ -344,6 +427,11 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/exams/search', [ExamController::class, 'search']);
         Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
         Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
+        // New endpoints for questions by topic
+        Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
+        Route::get('/exams/questions/by-title/{title}', [ExamController::class, 'getQuestionsByExamTitle']);
+        Route::get('/exams/{examId}/questions/by-topic', [ExamController::class, 'getQuestionsByTopicForExam']);
+        Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class, 'getTopTopicsByCategory']);
         Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
         Route::get('/exams/dashboard', [ExamController::class, 'getDashboardOverview']);
         Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
@@ -434,6 +522,43 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/leaderboard/exam/{examId}', [LeaderboardController::class, 'getExamLeaderboard']);
         Route::get('/leaderboard/user/{userId}', [LeaderboardController::class, 'getUserPositions']);
         Route::get('/leaderboard/top', [LeaderboardController::class, 'getTopPerformers']);
+
+        // Blog - All authenticated users can like posts and comment
+        Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
+        Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
+        Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
+
+        // Comments - All authenticated users
+        Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
+        Route::put('/comments/{id}', [CommentController::class, 'update']);
+        Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+
+        // Payments - All authenticated users
+        Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
+        Route::get('/user/payments', [PaymentController::class, 'userPayments']);
+    });
+
+    // Multi-role routes (Admin and Encoder) - Blog management
+    Route::middleware('roles:admin,encoder')->group(function () {
+        // Blog Posts CRUD
+        Route::post('/posts', [PostController::class, 'store']);
+        Route::put('/posts/{id}', [PostController::class, 'update']);
+        Route::delete('/posts/{id}', [PostController::class, 'destroy']);
+
+        // Blog Categories CRUD
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::put('/categories/{id}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+
+        // Blog Tags CRUD
+        Route::post('/tags', [TagController::class, 'store']);
+        Route::put('/tags/{id}', [TagController::class, 'update']);
+        Route::delete('/tags/{id}', [TagController::class, 'destroy']);
+
+        // Post Media CRUD
+        Route::post('/posts/{postId}/media', [PostMediaController::class, 'store']);
+        Route::put('/post-media/{id}', [PostMediaController::class, 'update']);
+        Route::delete('/post-media/{id}', [PostMediaController::class, 'destroy']);
     });
 });
 

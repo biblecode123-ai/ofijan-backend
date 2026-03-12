@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -35,6 +36,19 @@ class User extends Authenticatable
         'premium_expires_at' => 'datetime',
         'email_verified' => 'boolean',
     ];
+
+    /**
+     * Send the password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $url = config('app.url') . '/reset-password?token=' . $token . '&email=' . urlencode($this->email);
+        
+        $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));
+    }
 
     /**
      * Check if user has premium status.
@@ -126,4 +140,37 @@ class User extends Authenticatable
     {
         return $this->hasMany(TutorMessage::class, 'receiver_id');
     }
+
+    /**
+     * Get posts authored by this user.
+     */
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'author_id');
+    }
+
+    /**
+     * Get post likes by this user.
+     */
+    public function postLikes()
+    {
+        return $this->hasMany(PostLike::class);
+    }
+
+    /**
+     * Get post comments by this user.
+     */
+    public function postComments()
+    {
+        return $this->hasMany(PostComment::class);
+    }
+
+    /**
+     * Check if user can publish posts (Admin or Data Encoder).
+     */
+    public function canPublishPosts(): bool
+    {
+        return in_array($this->role, ['admin', 'data_encoder']);
+    }
 }
+ 

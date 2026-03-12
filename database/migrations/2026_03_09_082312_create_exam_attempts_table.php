@@ -15,7 +15,7 @@ return new class extends Migration
     {
        Schema::create('exam_attempts', function (Blueprint $table) {
     $table->id();
-    $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
+    $table->foreignId('student_id')->nullable()->constrained('users')->cascadeOnDelete();
     $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
     $table->enum('mode', ['study','test','gaming']);
     $table->decimal('score', 8, 2)->nullable();

@@ -11,7 +11,6 @@ class Topic extends Model
 
     protected $fillable = [
         'topic_name',
-        'category_id',
     ];
 
     protected $casts = [
@@ -21,11 +20,6 @@ class Topic extends Model
         'metadata' => 'array',
         'is_active' => 'boolean',
     ];
-
-    public function category()
-    {
-        return $this->belongsTo(ExamCategory::class, 'category_id');
-    }
 
     public function questions()
     {

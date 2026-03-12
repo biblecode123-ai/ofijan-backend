@@ -2,20 +2,25 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\ExamCategory;
+use Illuminate\Database\Seeder;
 
 class ExamCategorySeeder extends Seeder
 {
     public function run()
     {
         $categories = [
-            ['name' => 'Mathematics', 'description' => 'Mathematical reasoning, algebra, calculus, and statistics'],
-            ['name' => 'Science', 'description' => 'Physics, chemistry, biology, and natural sciences'],
-            ['name' => 'Computer Science', 'description' => 'Programming, algorithms, and computer systems'],
-            ['name' => 'Languages', 'description' => 'English, literature, and communication skills'],
-            ['name' => 'History', 'description' => 'World history, geography, and social sciences'],
-            ['name' => 'General Knowledge', 'description' => 'Mixed topics and general aptitude'],
+            ['name' => 'Grade 6 Exam', 'description' => 'Grade 6 national examination'],
+            ['name' => 'Grade 8 Model Exam', 'description' => 'Grade 8 model examination'],
+            ['name' => 'Grade 8 Ministry Exam', 'description' => 'Grade 8 ministry examination'],
+            ['name' => 'Grade 12 Model Exam', 'description' => 'Grade 12 model examination'],
+            ['name' => 'GRADE 12 EUEE', 'description' => 'Ethiopian University Entrance Examination'],
+            ['name' => 'Coc Exam', 'description' => 'Certificate of Competency examination'],
+            ['name' => 'Exit Exam', 'description' => 'Exit examination'],
+            ['name' => 'Mock Exam', 'description' => 'Mock examination for practice'],
+            ['name' => 'Exit Model Exam', 'description' => 'Exit model examination'],
+            ['name' => 'GAT', 'description' => 'General Aptitude Test'],
+            ['name' => 'Job Question', 'description' => 'Job recruitment questions'],
         ];
 
         foreach ($categories as $category) {

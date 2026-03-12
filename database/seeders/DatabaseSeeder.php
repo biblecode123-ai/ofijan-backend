@@ -48,6 +48,9 @@ class DatabaseSeeder extends Seeder
             TutorMessageSeeder::class,
             QuestionStatisticSeeder::class,
             OptionStatisticSeeder::class,
+            // Feature Settings
+            FeatureSettingSeeder::class,
+            PaymentSettingSeeder::class,
         ]);
     }
 }

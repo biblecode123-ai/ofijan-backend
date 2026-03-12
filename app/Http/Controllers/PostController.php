@@ -1,0 +1,314 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PostController extends Controller
+{
+    /**
+     * Display a listing of the posts.
+     */
+    public function index(Request $request)
+    {
+        $query = Post::with(['author', 'categories', 'tags', 'media']);
+
+        // Filter by status
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        } else {
+            // Default to published only for public access
+            $query->published();
+        }
+
+        // Filter by category
+        if ($request->has('category')) {
+            $query->whereHas('categories', function ($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
+
+        // Filter by tag
+        if ($request->has('tag')) {
+            $query->whereHas('tags', function ($q) use ($request) {
+                $q->where('slug', $request->tag);
+            });
+        }
+
+        // Featured posts
+        if ($request->has('featured') && $request->featured) {
+            $query->featured();
+        }
+
+        // Sorting
+        $sortBy = $request->sort ?? 'published_at';
+        $sortOrder = $request->order ?? 'desc';
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->per_page ?? 15;
+        $posts = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
+
+    /**
+     * Display the specified post by slug.
+     */
+    public function show(Request $request, string $slug)
+    {
+        $post = Post::with([
+            'author:id,name,email,avatar',
+            'categories',
+            'tags',
+            'media',
+            'comments' => function ($query) {
+                $query->whereNull('parent_id')->with(['user', 'replies.user']);
+            },
+        ])->where('slug', $slug)->first();
+
+        if (! $post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        // Check if user has liked this post
+        $post->is_liked = $post->isLikedBy($request->user());
+
+        // Get related posts
+        $relatedPosts = $post->getRelatedPosts(5);
+
+        return response()->json([
+            'success' => true,
+            'data' => $post,
+            'related_posts' => $relatedPosts,
+        ]);
+    }
+
+    /**
+     * Store a newly created post.
+     */
+    public function store(Request $request)
+    {
+        // Check if user can publish posts
+        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can publish posts.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'excerpt' => 'nullable|string|max:500',
+            'featured_image' => 'nullable|string',
+            'status' => 'nullable|in:draft,published',
+            'seo_title' => 'nullable|string|max:70',
+            'seo_description' => 'nullable|string|max:160',
+            'seo_keywords' => 'nullable|string|max:255',
+            'is_featured' => 'nullable|boolean',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'exists:categories,id',
+            'tag_ids' => 'nullable|array',
+            'tag_ids.*' => 'exists:tags,id',
+        ]);
+
+        // Generate slug
+        $slug = Str::slug($request->title);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        while (Post::where('slug', $slug)->exists()) {
+            $slug = $originalSlug.'-'.$counter;
+            $counter++;
+        }
+
+        $post = new Post($validated);
+        $post->slug = $slug;
+        $post->author_id = $request->user()->id;
+
+        // Set published_at if status is published
+        if ($request->status === 'published' && ! $post->published_at) {
+            $post->published_at = now();
+        }
+
+        // Use transaction to ensure data consistency
+        DB::transaction(function () use ($post, $request) {
+            $post->save();
+
+            // Attach categories
+            if ($request->has('category_ids')) {
+                $post->categories()->attach($request->category_ids);
+            }
+
+            // Attach tags
+            if ($request->has('tag_ids')) {
+                $post->tags()->attach($request->tag_ids);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Post created successfully',
+            'data' => $post->load(['author', 'categories', 'tags']),
+        ], 201);
+    }
+
+    /**
+     * Update the specified post.
+     */
+    public function update(Request $request, int $id)
+    {
+        // Check if user can publish posts
+        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can update posts.',
+            ], 403);
+        }
+
+        $post = Post::find($id);
+
+        if (! $post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'title' => 'sometimes|string|max:255',
+            'content' => 'sometimes|string',
+            'excerpt' => 'nullable|string|max:500',
+            'featured_image' => 'nullable|string',
+            'status' => 'sometimes|in:draft,published',
+            'seo_title' => 'nullable|string|max:70',
+            'seo_description' => 'nullable|string|max:160',
+            'seo_keywords' => 'nullable|string|max:255',
+            'is_featured' => 'nullable|boolean',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'exists:categories,id',
+            'tag_ids' => 'nullable|array',
+            'tag_ids.*' => 'exists:tags,id',
+        ]);
+
+        // Update slug if title changed
+        if (isset($validated['title']) && $validated['title'] !== $post->title) {
+            $slug = Str::slug($validated['title']);
+            $originalSlug = $slug;
+            $counter = 1;
+
+            while (Post::where('slug', $slug)->where('id', '!=', $id)->exists()) {
+                $slug = $originalSlug.'-'.$counter;
+                $counter++;
+            }
+
+            $validated['slug'] = $slug;
+        }
+
+        // Set published_at if status changed to published
+        if (isset($validated['status']) && $validated['status'] === 'published' && ! $post->published_at) {
+            $validated['published_at'] = now();
+        }
+
+        $post->update($validated);
+
+        // Update categories
+        if ($request->has('category_ids')) {
+            $post->categories()->sync($request->category_ids);
+        }
+
+        // Update tags
+        if ($request->has('tag_ids')) {
+            $post->tags()->sync($request->tag_ids);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Post updated successfully',
+            'data' => $post->load(['author', 'categories', 'tags']),
+        ]);
+    }
+
+    /**
+     * Remove the specified post.
+     */
+    public function destroy(Request $request, int $id)
+    {
+        // Check if user can publish posts
+        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can delete posts.',
+            ], 403);
+        }
+
+        $post = Post::find($id);
+
+        if (! $post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $post->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Post deleted successfully',
+        ]);
+    }
+
+    /**
+     * Get featured posts for homepage.
+     */
+    public function featured()
+    {
+        $posts = Post::with(['author', 'categories'])
+            ->published()
+            ->featured()
+            ->latest('published_at')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
+
+    /**
+     * Get related posts for a specific post.
+     *
+     * @param  string  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function related(string $slug)
+    {
+        $post = Post::where('slug', $slug)->first();
+
+        if (! $post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $relatedPosts = $post->getRelatedPosts(5);
+
+        return response()->json([
+            'success' => true,
+            'data' => $relatedPosts,
+        ]);
+    }
+}

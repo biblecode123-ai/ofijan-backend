@@ -16,45 +16,24 @@ class TopicSeeder extends Seeder
      */
     public function run()
     {
-        // Get exam categories - they should be seeded by ExamCategorySeeder
-        $categories = ExamCategory::all();
+        // Note: category_id was removed from topics table by migration
+        // 2026_03_12_000009_drop_category_id_from_topics_table
+        // Topics are now related to categories through post_categories table
         
-        if ($categories->isEmpty()) {
-            $this->command->warn('No exam categories found. Please run ExamCategorySeeder first.');
-            return;
-        }
-
-        // Create topics with relationships using actual category IDs
+        // Create topics without category_id (it was removed)
         $topics = [
-            [
-                'topic_name' => 'Algebra Basics',
-                'category_id' => $categories->where('name', 'Mathematics')->first()?->id ?? 1,
-            ],
-            [
-                'topic_name' => 'Calculus',
-                'category_id' => $categories->where('name', 'Mathematics')->first()?->id ?? 1,
-            ],
-            [
-                'topic_name' => 'Web Development',
-                'category_id' => $categories->where('name', 'Computer Science')->first()?->id ?? 3,
-            ],
-            [
-                'topic_name' => 'Physics Fundamentals',
-                'category_id' => $categories->where('name', 'Science')->first()?->id ?? 2,
-            ],
-            [
-                'topic_name' => 'English Grammar',
-                'category_id' => $categories->where('name', 'Languages')->first()?->id ?? 4,
-            ],
+            ['topic_name' => 'Algebra Basics'],
+            ['topic_name' => 'Calculus'],
+            ['topic_name' => 'Web Development'],
+            ['topic_name' => 'Physics Fundamentals'],
+            ['topic_name' => 'English Grammar'],
         ];
 
         foreach ($topics as $topic) {
-            if ($topic['category_id']) {
-                Topic::firstOrCreate(
-                    ['topic_name' => $topic['topic_name']],
-                    $topic
-                );
-            }
+            Topic::firstOrCreate(
+                ['topic_name' => $topic['topic_name']],
+                $topic
+            );
         }
     }
 }

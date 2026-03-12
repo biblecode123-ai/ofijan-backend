@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
+use App\Models\ExamQuestion;
+use App\Models\Question;
+use App\Models\Topic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -32,7 +35,7 @@ class ExamController extends Controller
             'exam_title' => 'required|string|max:255',
             'exam_type' => 'required|in:normal,gaming',
             'total_time' => 'required|integer|min:1',
-            'points_per_question' => 'required|integer|min:1',
+            'points_per_question' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
             'created_by' => 'required|exists:users,id',
         ]);
@@ -70,7 +73,7 @@ class ExamController extends Controller
             'exam_title' => 'sometimes|required|string|max:255',
             'exam_type' => 'sometimes|required|in:normal,gaming',
             'total_time' => 'sometimes|required|integer|min:1',
-            'points_per_question' => 'sometimes|required|integer|min:1',
+            'points_per_question' => 'sometimes|nullable|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
         ]);
 
@@ -334,5 +337,192 @@ class ExamController extends Controller
         $exams = $query->orderBy('exam_questions_count', 'desc')->get();
 
         return ExamResource::collection($exams);
+    }
+
+    /**
+     * Get questions with similar topic across exams in the same category.
+     *
+     * @param  int  $topicId
+     * @param  int  $categoryId
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionsByTopicAndCategory($topicId, $categoryId)
+    {
+        $validator = Validator::make(
+            ['topic_id' => $topicId, 'category_id' => $categoryId],
+            ['topic_id' => 'required|exists:topics,id', 'category_id' => 'required|exists:exam_categories,id']
+        );
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $topic = Topic::findOrFail($topicId);
+
+        // Get all exams in the same category
+        $exams = Exam::where('category_id', $categoryId)
+            ->with(['examQuestions.question', 'examQuestions.question.topic'])
+            ->get();
+
+        // Filter questions by topic
+        $questions = [];
+        $examTitles = [];
+
+        foreach ($exams as $exam) {
+            $examTitles[] = $exam->exam_title;
+            foreach ($exam->examQuestions as $examQuestion) {
+                if ($examQuestion->question && $examQuestion->question->topic_id == $topicId) {
+                    $questions[] = [
+                        'question_id' => $examQuestion->question->id,
+                        'question_text' => $examQuestion->question->question_text,
+                        'question_type' => $examQuestion->question->question_type,
+                        'difficulty_level' => $examQuestion->question->difficulty_level,
+                        'exam_title' => $exam->exam_title,
+                        'exam_id' => $exam->id,
+                        'points' => $examQuestion->points ?? 1,
+                    ];
+                }
+            }
+        }
+
+        return response()->json([
+            'topic' => [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+            ],
+            'category_id' => $categoryId,
+            'exam_titles' => array_unique($examTitles),
+            'total_questions' => count($questions),
+            'questions' => $questions,
+        ]);
+    }
+
+    /**
+     * Get all questions from a specific exam title.
+     *
+     * @param  string  $title
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionsByExamTitle($title)
+    {
+        $exams = Exam::where('exam_title', 'like', '%' . $title . '%')
+            ->with(['examQuestions.question', 'examQuestions.question.topic', 'category'])
+            ->get();
+
+        $allQuestions = [];
+
+        foreach ($exams as $exam) {
+            foreach ($exam->examQuestions as $examQuestion) {
+                if ($examQuestion->question) {
+                    $allQuestions[] = [
+                        'question_id' => $examQuestion->question->id,
+                        'question_text' => $examQuestion->question->question_text,
+                        'question_type' => $examQuestion->question->question_type,
+                        'difficulty_level' => $examQuestion->question->difficulty_level,
+                        'topic' => $examQuestion->question->topic ? [
+                            'id' => $examQuestion->question->topic->id,
+                            'topic_name' => $examQuestion->question->topic->topic_name,
+                        ] : null,
+                        'exam_id' => $exam->id,
+                        'exam_title' => $exam->exam_title,
+                        'category' => $exam->category ? $exam->category->name : null,
+                        'points' => $examQuestion->points ?? 1,
+                    ];
+                }
+            }
+        }
+
+        return response()->json([
+            'search_title' => $title,
+            'matching_exams' => $exams->count(),
+            'total_questions' => count($allQuestions),
+            'questions' => $allQuestions,
+        ]);
+    }
+
+    /**
+     * Get total questions count grouped by topic for a specific exam.
+     *
+     * @param  int  $examId
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionsByTopicForExam($examId)
+    {
+        $exam = Exam::with(['category'])
+            ->findOrFail($examId);
+
+        $topicStats = ExamQuestion::where('exam_id', $examId)
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->join('topics', 'questions.topic_id', '=', 'topics.id')
+            ->select('topics.id as topic_id', 'topics.topic_name')
+            ->selectRaw('COUNT(exam_questions.id) as question_count')
+            ->groupBy('topics.id', 'topics.topic_name')
+            ->orderBy('question_count', 'desc')
+            ->get();
+
+        $totalQuestions = $topicStats->sum('question_count');
+
+        return response()->json([
+            'exam' => [
+                'id' => $exam->id,
+                'exam_title' => $exam->exam_title,
+                'category' => $exam->category ? $exam->category->name : null,
+            ],
+            'total_questions' => $totalQuestions,
+            'topics' => $topicStats,
+        ]);
+    }
+
+    /**
+     * Get top topics (with most questions) for each exam title in a category.
+     *
+     * @param  int  $categoryId
+     * @return \Illuminate\Http\Response
+     */
+    public function getTopTopicsByCategory($categoryId)
+    {
+        $validator = Validator::make(['category_id' => $categoryId], [
+            'category_id' => 'required|exists:exam_categories,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Get all exams in the category
+        $exams = Exam::where('category_id', $categoryId)
+            ->with(['category'])
+            ->get();
+
+        $result = [];
+
+        foreach ($exams as $exam) {
+            $topicStats = ExamQuestion::where('exam_id', $exam->id)
+                ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+                ->join('topics', 'questions.topic_id', '=', 'topics.id')
+                ->select('topics.id as topic_id', 'topics.topic_name')
+                ->selectRaw('COUNT(exam_questions.id) as question_count')
+                ->groupBy('topics.id', 'topics.topic_name')
+                ->orderBy('question_count', 'desc')
+                ->limit(5) // Top 5 topics per exam
+                ->get();
+
+            $result[] = [
+                'exam_id' => $exam->id,
+                'exam_title' => $exam->exam_title,
+                'total_questions' => $topicStats->sum('question_count'),
+                'top_topics' => $topicStats,
+            ];
+        }
+
+        // Sort by total questions descending
+        usort($result, function ($a, $b) {
+            return $b['total_questions'] - $a['total_questions'];
+        });
+
+        return response()->json([
+            'category_id' => $categoryId,
+            'exams' => $result,
+        ]);
     }
 }

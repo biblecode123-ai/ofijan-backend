@@ -19,7 +19,7 @@ class ExamResource extends JsonResource
             'exam_title' => $this->exam_title,
             'exam_type' => $this->exam_type,
             'total_time' => $this->total_time,
-            'points_per_question' => $this->points_per_question,
+            'points_per_question' => $this->points_per_question ?? 1,
             'category_id' => $this->category_id,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
