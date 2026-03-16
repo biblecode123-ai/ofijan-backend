@@ -13,6 +13,8 @@ return [
     | using this caching library. This connection is used when another is
     | not explicitly specified when executing a given caching function.
     |
+    | For production, use 'redis' for best performance.
+    |
     */
 
     'default' => env('CACHE_DRIVER', 'file'),
@@ -28,6 +30,8 @@ return [
     |
     | Supported drivers: "apc", "array", "database", "file",
     |         "memcached", "redis", "dynamodb", "octane", "null"
+    |
+    | Redis is recommended for production - it's in-memory and extremely fast.
     |
     */
 
@@ -73,11 +77,46 @@ return [
             ],
         ],
 
+        /*
+        |--------------------------------------------------------------------------
+        | Redis Cache Configuration
+        |--------------------------------------------------------------------------
+        |
+        | Redis is recommended for production environments due to its speed
+        | and support for clustering.
+        |
+        | Configuration options:
+        | - host: Redis server hostname
+        | - password: Redis password (optional)
+        | - port: Redis port (default 6379)
+        | - database: Redis database number (0-15)
+        |
+        | For local development, you can use Redis Desktop Manager or similar.
+        |
+        */
         'redis' => [
             'driver' => 'redis',
             'connection' => 'cache',
             'lock_connection' => 'default',
         ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Redis Cache with Cluster Support
+        |--------------------------------------------------------------------------
+        |
+        | For high-traffic applications, use Redis cluster.
+        | Uncomment and configure below for cluster mode.
+        |
+        */
+        // 'redis-cluster' => [
+        //     'driver' => 'redis',
+        //     'connection' => 'cache',
+        //     'options' => [
+        //         'cluster' => 'redis',
+        //         'prefix' => env('CACHE_PREFIX', 'ofijan_cache_'),
+        //     ],
+        // ],
 
         'dynamodb' => [
             'driver' => 'dynamodb',

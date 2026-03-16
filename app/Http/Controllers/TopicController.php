@@ -16,9 +16,23 @@ class TopicController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $topics = Topic::with(['questions', 'dailyQuizzes'])->orderBy('topic_name', 'asc')->get();
+        $includes = $request->query('include', '');
+        $relations = [];
+        
+        // Backward compatibility: allow clients to include questions and dailyQuizzes
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
+        }
+        if (str_contains($includes, 'dailyQuizzes')) {
+            $relations[] = 'dailyQuizzes';
+        }
+        
+        $topics = !empty($relations) 
+            ? Topic::with($relations)->orderBy('topic_name', 'asc')->paginate(15)
+            : Topic::orderBy('topic_name', 'asc')->paginate(15);
+            
         return TopicResource::collection($topics);
     }
 

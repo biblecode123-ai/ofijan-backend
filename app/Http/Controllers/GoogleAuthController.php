@@ -18,7 +18,7 @@ class GoogleAuthController extends Controller
      */
     public function redirectToGoogle()
     {
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')->stateless()->redirect();
     }
 
     /**
@@ -29,7 +29,7 @@ class GoogleAuthController extends Controller
     public function handleGoogleCallback()
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to authenticate with Google',
@@ -153,7 +153,7 @@ class GoogleAuthController extends Controller
         try {
             // Get the Google user from the OAuth redirect
             // This will redirect to Google and come back
-            return Socialite::driver('google')->redirect();
+            return Socialite::driver('google')->stateless()->redirect();
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to connect Google',
@@ -170,7 +170,7 @@ class GoogleAuthController extends Controller
     public function handleLinkCallback()
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to authenticate with Google',

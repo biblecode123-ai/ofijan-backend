@@ -17,9 +17,17 @@ class ExamController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $exams = Exam::with(['category', 'creator', 'examQuestions'])->get();
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+        
+        $exams = Exam::with($relations)->paginate(15);
         return ExamResource::collection($exams);
     }
 
@@ -54,9 +62,17 @@ class ExamController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show($id, Request $request)
     {
-        $exam = Exam::with(['category', 'creator', 'examQuestions'])->findOrFail($id);
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+        
+        $exam = Exam::with($relations)->findOrFail($id);
         return new ExamResource($exam);
     }
 
@@ -107,7 +123,7 @@ class ExamController extends Controller
      * @param  int  $categoryId
      * @return \Illuminate\Http\Response
      */
-    public function getByCategory($categoryId)
+    public function getByCategory($categoryId, Request $request)
     {
         $validator = Validator::make(['category_id' => $categoryId], [
             'category_id' => 'required|exists:exam_categories,id',
@@ -117,10 +133,18 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
         $exams = Exam::where('category_id', $categoryId)
-            ->with(['category', 'creator', 'examQuestions'])
+            ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -131,7 +155,7 @@ class ExamController extends Controller
      * @param  string  $type
      * @return \Illuminate\Http\Response
      */
-    public function getByType($type)
+    public function getByType($type, Request $request)
     {
         $validator = Validator::make(['exam_type' => $type], [
             'exam_type' => 'required|in:normal,gaming',
@@ -141,10 +165,18 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
         $exams = Exam::where('exam_type', $type)
-            ->with(['category', 'creator', 'examQuestions'])
+            ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -180,10 +212,18 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
         $exams = Exam::where('exam_title', 'like', '%' . $request->query . '%')
-            ->with(['category', 'creator', 'examQuestions'])
+            ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -211,12 +251,20 @@ class ExamController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getAvailableExams()
+    public function getAvailableExams(Request $request)
     {
-        $exams = Exam::with(['category', 'creator', 'examQuestions'])
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+        
+        $exams = Exam::with($relations)
             ->withCount(['examQuestions'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -288,7 +336,7 @@ class ExamController extends Controller
      * @param  int  $userId
      * @return \Illuminate\Http\Response
      */
-    public function getByCreator($userId)
+    public function getByCreator($userId, Request $request)
     {
         $validator = Validator::make(['created_by' => $userId], [
             'created_by' => 'required|exists:users,id',
@@ -298,10 +346,18 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
         $exams = Exam::where('created_by', $userId)
-            ->with(['category', 'creator', 'examQuestions'])
+            ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -323,7 +379,15 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $query = Exam::with(['category', 'creator', 'examQuestions'])
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        // Backward compatibility: allow clients to include examQuestions
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
+        $query = Exam::with($relations)
             ->withCount('examQuestions');
 
         if ($request->has('min_questions')) {
@@ -334,7 +398,7 @@ class ExamController extends Controller
             $query->having('exam_questions_count', '<=', $request->max_questions);
         }
 
-        $exams = $query->orderBy('exam_questions_count', 'desc')->get();
+        $exams = $query->orderBy('exam_questions_count', 'desc')->paginate(15);
 
         return ExamResource::collection($exams);
     }
