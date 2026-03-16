@@ -191,12 +191,15 @@ class ExamAttemptController extends Controller
 
         $exam = Exam::findOrFail($request->exam_id);
 
+        // Get the actual number of questions in this exam
+        $questionCount = ExamQuestion::where('exam_id', $exam->id)->count();
+
         $attempt = ExamAttempt::create([
             'student_id' => $request->student_id,
             'exam_id' => $request->exam_id,
             'start_time' => now(),
             'status' => 'started',
-            'total_questions' => $exam->total_time,
+            'total_questions' => $questionCount,
         ]);
 
         // Log exam started activity

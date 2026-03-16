@@ -19,6 +19,12 @@ class ExamAttempt extends Model
         'session_id',
         'extra_time_used',
         'time_expired',
+        'status',
+        'total_questions',
+        'correct_answers',
+        'wrong_answers',
+        'skipped_answers',
+        'time_taken',
     ];
 
     protected $casts = [

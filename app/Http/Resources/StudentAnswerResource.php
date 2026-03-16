@@ -16,9 +16,8 @@ class StudentAnswerResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'student_id' => $this->student_id,
+            'attempt_id' => $this->attempt_id,
             'question_id' => $this->question_id,
-            'exam_attempt_id' => $this->exam_attempt_id,
             'selected_option_id' => $this->selected_option_id,
             'answer_text' => $this->answer_text,
             'is_correct' => $this->is_correct,
@@ -29,13 +28,12 @@ class StudentAnswerResource extends JsonResource
             'updated_at' => $this->updated_at,
             
             // Include relationships when loaded
-            'student' => $this->whenLoaded('student', function () {
+            'attempt' => $this->whenLoaded('attempt', function () {
                 return [
-                    'id' => $this->student->id,
-                    'name' => $this->student->name,
-                    'email' => $this->student->email,
-                    'role' => $this->student->role,
-                    'telegram_username' => $this->student->telegram_username,
+                    'id' => $this->attempt->id,
+                    'exam_id' => $this->attempt->exam_id,
+                    'score' => $this->attempt->score,
+                    'status' => $this->attempt->status,
                 ];
             }),
             
@@ -50,14 +48,14 @@ class StudentAnswerResource extends JsonResource
                 ];
             }),
             
-            'exam_attempt' => $this->whenLoaded('examAttempt', function () {
+            'exam_attempt' => $this->whenLoaded('attempt', function () {
                 return [
-                    'id' => $this->examAttempt->id,
-                    'exam_id' => $this->examAttempt->exam_id,
-                    'score' => $this->examAttempt->score,
-                    'status' => $this->examAttempt->status,
-                    'started_at' => $this->examAttempt->started_at,
-                    'submitted_at' => $this->examAttempt->submitted_at,
+                    'id' => $this->attempt->id,
+                    'exam_id' => $this->attempt->exam_id,
+                    'score' => $this->attempt->score,
+                    'status' => $this->attempt->status,
+                    'started_at' => $this->attempt->start_time,
+                    'submitted_at' => $this->attempt->end_time,
                 ];
             }),
             
@@ -82,9 +80,6 @@ class StudentAnswerResource extends JsonResource
                     'answer_type' => $this->getAnswerType(),
                     'confidence_level' => $this->confidence_level,
                     'confidence_label' => $this->getConfidenceLabel(),
-                    'student_name' => $this->whenLoaded('student', function () {
-                        return $this->student->name;
-                    }),
                     'question_preview' => $this->whenLoaded('question', function () {
                         return substr($this->question->question_text, 0, 50) . (strlen($this->question->question_text) > 50 ? '...' : '');
                     }),
@@ -109,9 +104,8 @@ class StudentAnswerResource extends JsonResource
                         'performance_indicator' => $this->getPerformanceIndicator(),
                     ],
                     'context_info' => [
-                        'student_details' => $this->whenLoaded('student'),
                         'question_details' => $this->whenLoaded('question'),
-                        'exam_attempt_details' => $this->whenLoaded('examAttempt'),
+                        'exam_attempt_details' => $this->whenLoaded('attempt'),
                     ],
                     'metadata_info' => [
                         'metadata' => $this->metadata,
@@ -128,9 +122,6 @@ class StudentAnswerResource extends JsonResource
                     'answer_type' => $this->getAnswerType(),
                     'confidence_level' => $this->confidence_level,
                     'time_taken_seconds' => $this->time_taken_seconds,
-                    'student_name' => $this->whenLoaded('student', function () {
-                        return $this->student->name;
-                    }),
                     'question_type' => $this->whenLoaded('question', function () {
                         return $this->question->question_type;
                     }),

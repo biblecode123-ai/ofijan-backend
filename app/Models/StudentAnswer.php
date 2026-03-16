@@ -18,12 +18,18 @@ class StudentAnswer extends Model
         'is_correct',
         'points',
         'answered_at',
+        'time_taken_seconds',
+        'confidence_level',
+        'metadata',
     ];
 
     protected $casts = [
         'is_correct' => 'boolean',
         'points' => 'integer',
         'answered_at' => 'datetime',
+        'time_taken_seconds' => 'integer',
+        'confidence_level' => 'integer',
+        'metadata' => 'array',
     ];
 
     public function attempt()
@@ -104,16 +110,15 @@ class StudentAnswer extends Model
      */
     public function calculatePoints()
     {
-        $question = $this->question;
-        
-        if (!$question) {
+        if (!$this->is_correct) {
             return 0;
         }
 
-        if ($this->is_correct) {
-            return $question->points ?? 0;
-        }
+        // Points are stored in the exam_questions pivot table
+        $examQuestion = ExamQuestion::where('exam_id', $this->attempt->exam_id)
+            ->where('question_id', $this->question_id)
+            ->first();
 
-        return 0;
+        return $examQuestion ? $examQuestion->points : 1;
     }
 }
