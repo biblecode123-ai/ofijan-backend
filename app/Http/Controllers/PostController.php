@@ -59,19 +59,32 @@ class PostController extends Controller
     }
 
     /**
-     * Display the specified post by slug.
+     * Display the specified post by slug or ID.
      */
-    public function show(Request $request, string $slug)
+    public function show(Request $request, string $slugOrId)
     {
-        $post = Post::with([
-            'author:id,name,email,avatar',
-            'categories',
-            'tags',
-            'media',
-            'comments' => function ($query) {
-                $query->whereNull('parent_id')->with(['user', 'replies.user']);
-            },
-        ])->where('slug', $slug)->first();
+        // Check if the parameter is numeric (ID) or string (slug)
+        if (is_numeric($slugOrId)) {
+            $post = Post::with([
+                'author:id,name,email,avatar',
+                'categories',
+                'tags',
+                'media',
+                'comments' => function ($query) {
+                    $query->whereNull('parent_id')->with(['user', 'replies.user']);
+                },
+            ])->find($slugOrId);
+        } else {
+            $post = Post::with([
+                'author:id,name,email,avatar',
+                'categories',
+                'tags',
+                'media',
+                'comments' => function ($query) {
+                    $query->whereNull('parent_id')->with(['user', 'replies.user']);
+                },
+            ])->where('slug', $slugOrId)->first();
+        }
 
         if (! $post) {
             return response()->json([
