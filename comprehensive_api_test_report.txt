@@ -10,3 +10,13 @@
 [SERVER_ERROR] | PUT    | /profile                                      | HTTP:0    | 
 [SERVER_ERROR] | POST   | /change-password                              | HTTP:0    | 
 [SERVER_ERROR] | POST   | /logout                                       | HTTP:0    | 
+[SERVER_ERROR] | POST   | /logout-all                                   | HTTP:0    | 
+[SERVER_ERROR] | GET    | /users                                        | HTTP:0    | 
+[SERVER_ERROR] | POST   | /users                                        | HTTP:0    | 
+[SERVER_ERROR] | GET    | /users/1                                      | HTTP:0    | 
+[SERVER_ERROR] | PUT    | /users/1                                      | HTTP:0    | 
+[SERVER_ERROR] | DELETE | /users/1                                      | HTTP:0    | 
+[SERVER_ERROR] | GET    | /auth/google/link                             | HTTP:0    | 
+[SERVER_ERROR] | GET    | /auth/google/link/callback                    | HTTP:0    | 
+[SERVER_ERROR] | POST   | /auth/google/unlink                           | HTTP:0    | 
+[SERVER_ERROR] | POST   | /auth/google/check                            | HTTP:0    | 
