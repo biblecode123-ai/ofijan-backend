@@ -9,10 +9,17 @@ class ScholarshipType extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'name',
+        'type_name',
+        'description',
+        'icon',
+        'color',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function scholarships()

@@ -131,9 +131,9 @@ class ScholarshipTypeController extends Controller
     {
         $scholarshipTypes = ScholarshipType::whereHas('scholarships')
             ->with(['scholarships' => function ($query) {
-                $query->where('status', 'active')
-                    ->where('application_deadline', '>', now())
-                    ->orderBy('application_deadline', 'asc')
+                $query->where('is_active', true)
+                    ->where('deadline', '>', now())
+                    ->orderBy('deadline', 'asc')
                     ->limit(5);
             }])
             ->withCount('scholarships')

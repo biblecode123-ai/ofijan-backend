@@ -12,23 +12,26 @@ class Scholarship extends Model
     protected $fillable = [
         'title',
         'description',
+        'country',
         'deadline',
-        'amount',
-        'requirements',
-        'provider',
-        'contact_info',
         'application_link',
         'scholarship_type_id',
+        'created_by',
+        'is_active',
     ];
 
     protected $casts = [
         'deadline' => 'date',
-        'amount' => 'decimal:2',
     ];
 
     public function scholarshipType()
     {
         return $this->belongsTo(ScholarshipType::class, 'scholarship_type_id');
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function telegramScholarshipNotifications()

@@ -109,3 +109,28 @@ OFIJAN FULL TEST REPORT - 2026-03-16 14:36:07
 [BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
 [BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
 [BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
+[AUTH      ] | Login                     | /login                                   | SUCCESS
+[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
+[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
+[PASS      ] | System Route              | /features/active                         | HTTP: 200
+[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
+[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
+[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
+[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
+[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
+[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
+[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
+[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
+[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
+[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
+[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
+[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
+[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
+[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
+[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
+[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
+[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
+[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
+[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
+[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
+[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
