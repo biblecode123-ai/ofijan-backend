@@ -159,7 +159,7 @@ class TutorController extends Controller
             'profile_type' => 'required|in:competition,top-achiever',
             'tutor_profile_id' => 'nullable|exists:tutor_profiles,id',
             'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after:start_date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
         ]);
 
         if ($validator->fails()) {

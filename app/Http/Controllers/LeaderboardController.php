@@ -32,12 +32,10 @@ class LeaderboardController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'user_id' => 'required|exists:users,id',
+            'student_id' => 'required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
-            'score' => 'required|integer|min:0',
+            'score' => 'required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
-            'accuracy_rate' => 'nullable|numeric|min:0|max:100',
-            'leaderboard_type' => 'required|in:daily,weekly,monthly,all_time,exam_specific',
             'rank' => 'nullable|integer|min:1',
         ]);
 
@@ -71,12 +69,10 @@ class LeaderboardController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'user_id' => 'sometimes|required|exists:users,id',
+            'student_id' => 'sometimes|required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
-            'score' => 'sometimes|required|integer|min:0',
+            'score' => 'sometimes|required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
-            'accuracy_rate' => 'nullable|numeric|min:0|max:100',
-            'leaderboard_type' => 'sometimes|required|in:daily,weekly,monthly,all_time,exam_specific',
             'rank' => 'nullable|integer|min:1',
         ]);
 
@@ -98,7 +94,7 @@ class LeaderboardController extends Controller
      */
     public function destroy($id)
     {
-        $leaderboard = Leaderboard::findOrFail($id);
+        $leaderboard   = Leaderboard::findOrFail($id);
         $leaderboard->delete();
 
         return response()->json(['message' => 'Leaderboard entry deleted successfully']);

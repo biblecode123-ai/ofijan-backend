@@ -110,7 +110,7 @@ Route::get('/features/active', [FeatureSettingController::class, 'active']);
 Route::get('/features/{feature_name}', [FeatureSettingController::class, 'show']);
 
 // Protected routes (authentication required)
-Route::middleware(['auth:api'])->group(function () {
+Route::middleware(['sanctum', 'auth:api'])->group(function () {
     // Authentication routes - All authenticated users
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);

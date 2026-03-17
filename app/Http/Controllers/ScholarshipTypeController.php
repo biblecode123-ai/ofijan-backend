@@ -29,11 +29,12 @@ class ScholarshipTypeController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
+            'name' => 'nullable|string|max:255',
             'type_name' => 'required|string|max:255|unique:scholarship_types,type_name',
             'description' => 'required|string',
             'icon' => 'nullable|string|max:50',
             'color' => 'nullable|string|max:20',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -66,11 +67,12 @@ class ScholarshipTypeController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
+            'name' => 'nullable|string|max:255',
             'type_name' => 'sometimes|required|string|max:255|unique:scholarship_types,type_name,' . $id,
             'description' => 'sometimes|required|string',
             'icon' => 'nullable|string|max:50',
             'color' => 'nullable|string|max:20',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {

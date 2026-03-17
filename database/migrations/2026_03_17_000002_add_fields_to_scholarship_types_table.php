@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('scholarship_types', function (Blueprint $table) {
-            $table->string('type_name')->nullable()->change();
+            $table->string('type_name')->nullable()->after('name');
             $table->text('description')->nullable()->after('type_name');
             $table->string('icon', 50)->nullable()->after('description');
             $table->string('color', 20)->nullable()->after('icon');

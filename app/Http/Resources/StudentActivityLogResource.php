@@ -18,7 +18,7 @@ class StudentActivityLogResource extends JsonResource
             'id' => $this->id,
             'student_id' => $this->student_id,
             'activity_type' => $this->activity_type,
-            'activity_description' => $this->activity_description ?? $this->description,
+            'activity_description' => $this->activity_description ?? $this->description ?? null,
             'ip_address' => $this->ip_address,
             'user_agent' => $this->user_agent,
             'session_id' => $this->session_id,
@@ -54,7 +54,7 @@ class StudentActivityLogResource extends JsonResource
                     'id' => $this->id,
                     'activity_type' => $this->activity_type,
                     'activity_type_label' => $this->getActivityTypeLabel(),
-                    'description' => substr($this->activity_description ?? $this->description, 0, 100),
+                    'description' => substr($this->activity_description ?? $this->description ?? '', 0, 100),
                     'student_name' => $this->whenLoaded('student', function () {
                         return $this->student->name;
                     }),
@@ -66,7 +66,7 @@ class StudentActivityLogResource extends JsonResource
             
             'detailed' => $this->when($request->routeIs('student-activity-logs.show'), function () {
                 return [
-                    'full_description' => $this->activity_description ?? $this->description,
+                    'full_description' => $this->activity_description ?? $this->description ?? null,
                     'student_details' => $this->whenLoaded('student'),
                     'technical_info' => [
                         'ip_address' => $this->ip_address,
@@ -125,7 +125,7 @@ class StudentActivityLogResource extends JsonResource
                     'id' => $this->id,
                     'activity_type' => $this->activity_type,
                     'activity_type_label' => $this->getActivityTypeLabel(),
-                    'description' => $this->activity_description ?? $this->description,
+                    'description' => $this->activity_description ?? $this->description ?? null,
                     'duration_seconds' => $this->duration_seconds,
                     'duration_formatted' => $this->when($this->duration_seconds, $this->formatDuration($this->duration_seconds)),
                     'created_at' => $this->created_at,

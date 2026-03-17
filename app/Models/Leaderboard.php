@@ -14,13 +14,13 @@ class Leaderboard extends Model
         'exam_id',
         'score',
         'rank',
-        'total_time_taken',
+        'time_taken',
     ];
 
     protected $casts = [
         'score' => 'decimal:2',
         'rank' => 'integer',
-        'total_time_taken' => 'integer',
+        'time_taken' => 'integer',
     ];
 
     public function student()

@@ -11,18 +11,15 @@ class Question extends Model
 
     protected $fillable = [
         'question_text',
+        'question_image',
         'question_type',
         'topic_id',
         'created_by',
         'approved',
-        'explanation',
-        'answer',
-        'points',
     ];
 
     protected $casts = [
         'approved' => 'boolean',
-        'points' => 'integer',
     ];
 
     public function topic()

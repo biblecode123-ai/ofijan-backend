@@ -67,6 +67,7 @@ class ScholarshipController extends Controller
             'scholarship_type_id' => 'sometimes|required|exists:scholarship_types,id',
             'created_by' => 'sometimes|required|exists:users,id',
             'country' => 'nullable|string|max:100',
+            'is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
