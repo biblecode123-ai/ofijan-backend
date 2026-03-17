@@ -15,12 +15,15 @@ class Leaderboard extends Model
         'score',
         'rank',
         'time_taken',
+        'leaderboard_type',
+        'accuracy_rate',
     ];
 
     protected $casts = [
         'score' => 'decimal:2',
         'rank' => 'integer',
         'time_taken' => 'integer',
+        'accuracy_rate' => 'decimal:2',
     ];
 
     public function student()

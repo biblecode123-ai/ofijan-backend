@@ -19,7 +19,7 @@ class LeaderboardController extends Controller
      */
     public function index()
     {
-        $leaderboard = Leaderboard::with(['user'])->orderBy('rank', 'asc')->get();
+        $leaderboard = Leaderboard::with(['student'])->orderBy('rank', 'asc')->get();
         return LeaderboardResource::collection($leaderboard);
     }
 
@@ -37,6 +37,8 @@ class LeaderboardController extends Controller
             'score' => 'required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',
+            'leaderboard_type' => 'nullable|string|max:50',
+            'accuracy_rate' => 'nullable|numeric|min:0|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -55,7 +57,7 @@ class LeaderboardController extends Controller
      */
     public function show($id)
     {
-        $leaderboard = Leaderboard::with(['user', 'exam'])->findOrFail($id);
+        $leaderboard = Leaderboard::with(['student', 'exam'])->findOrFail($id);
         return new LeaderboardResource($leaderboard);
     }
 
@@ -74,6 +76,8 @@ class LeaderboardController extends Controller
             'score' => 'sometimes|required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',
+            'leaderboard_type' => 'nullable|string|max:50',
+            'accuracy_rate' => 'nullable|numeric|min:0|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -108,7 +112,7 @@ class LeaderboardController extends Controller
     public function getDailyLeaderboard()
     {
         $dailyLeaderboard = Leaderboard::where('leaderboard_type', 'daily')
-            ->with(['user'])
+            ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->get()
@@ -128,7 +132,7 @@ class LeaderboardController extends Controller
     public function getWeeklyLeaderboard()
     {
         $weeklyLeaderboard = Leaderboard::where('leaderboard_type', 'weekly')
-            ->with(['user'])
+            ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->get()
@@ -148,7 +152,7 @@ class LeaderboardController extends Controller
     public function getMonthlyLeaderboard()
     {
         $monthlyLeaderboard = Leaderboard::where('leaderboard_type', 'monthly')
-            ->with(['user'])
+            ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->get()
@@ -168,7 +172,7 @@ class LeaderboardController extends Controller
     public function getAllTimeLeaderboard()
     {
         $allTimeLeaderboard = Leaderboard::where('leaderboard_type', 'all_time')
-            ->with(['user'])
+            ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->get()
@@ -198,7 +202,7 @@ class LeaderboardController extends Controller
 
         $examLeaderboard = Leaderboard::where('leaderboard_type', 'exam_specific')
             ->where('exam_id', $examId)
-            ->with(['user', 'exam'])
+            ->with(['student', 'exam'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->get()
@@ -234,13 +238,13 @@ class LeaderboardController extends Controller
                 ->where('score', '>', function ($query) use ($userId, $type) {
                     $query->select('score')
                         ->from('leaderboards')
-                        ->where('user_id', $userId)
+                        ->where('student_id', $userId)
                         ->where('leaderboard_type', $type);
                 })
                 ->count() + 1;
 
             $userEntry = Leaderboard::where('leaderboard_type', $type)
-                ->where('user_id', $userId)
+                ->where('student_id', $userId)
                 ->first();
 
             $userPositions[$type] = [
@@ -279,7 +283,7 @@ class LeaderboardController extends Controller
         // Get exam attempts and create leaderboard entries
         $examAttempts = ExamAttempt::where('exam_id', $request->exam_id)
             ->where('status', 'completed')
-            ->with('user')
+            ->with('student')
             ->get();
 
         $leaderboardEntries = [];
@@ -287,13 +291,10 @@ class LeaderboardController extends Controller
 
         foreach ($examAttempts as $attempt) {
             $leaderboardEntry = Leaderboard::create([
-                'user_id' => $attempt->student_id,
+                'student_id' => $attempt->student_id,
                 'exam_id' => $request->exam_id,
                 'score' => $attempt->score,
                 'time_taken' => $attempt->time_taken,
-                'accuracy_rate' => $attempt->correct_answers > 0 ? 
-                    ($attempt->correct_answers / $attempt->total_questions) * 100 : 0,
-                'leaderboard_type' => $request->leaderboard_type,
                 'rank' => $rank++,
             ]);
 
@@ -320,7 +321,7 @@ class LeaderboardController extends Controller
             ->groupBy('leaderboard_type')
             ->get();
 
-        $topPerformers = Leaderboard::with(['user'])
+        $topPerformers = Leaderboard::with(['student'])
             ->orderBy('score', 'desc')
             ->limit(10)
             ->get();
@@ -355,7 +356,7 @@ class LeaderboardController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $query = Leaderboard::with(['user'])
+        $query = Leaderboard::with(['student'])
             ->whereBetween('created_at', [$request->start_date, $request->end_date]);
 
         if ($request->has('leaderboard_type')) {
@@ -391,7 +392,7 @@ class LeaderboardController extends Controller
         }
 
         $limit = $request->get('limit', 10);
-        $query = Leaderboard::with(['user']);
+        $query = Leaderboard::with(['student']);
 
         if ($request->has('leaderboard_type')) {
             $query->where('leaderboard_type', $request->leaderboard_type);

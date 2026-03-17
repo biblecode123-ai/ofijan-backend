@@ -16,7 +16,7 @@ class LeaderboardResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
+            'student_id' => $this->student_id,
             'exam_id' => $this->exam_id,
             'score' => $this->score,
             'time_taken' => $this->time_taken,
@@ -27,14 +27,14 @@ class LeaderboardResource extends JsonResource
             'updated_at' => $this->updated_at,
             
             // Include relationships when loaded
-            'user' => $this->whenLoaded('user', function () {
+            'student' => $this->whenLoaded('student', function () {
                 return [
-                    'id' => $this->user->id,
-                    'name' => $this->user->name,
-                    'email' => $this->user->email,
-                    'role' => $this->user->role,
-                    'telegram_username' => $this->user->telegram_username,
-                    'profile_image' => $this->user->profile_image ?? null,
+                    'id' => $this->student->id,
+                    'name' => $this->student->name,
+                    'email' => $this->student->email,
+                    'role' => $this->student->role,
+                    'telegram_username' => $this->student->telegram_username,
+                    'profile_image' => $this->student->profile_image ?? null,
                 ];
             }),
             
@@ -82,8 +82,8 @@ class LeaderboardResource extends JsonResource
                 return [
                     'rank' => $this->rank,
                     'score' => $this->score,
-                    'user_name' => $this->whenLoaded('user', function () {
-                        return $this->user->name;
+                    'user_name' => $this->whenLoaded('student', function () {
+                        return $this->student->name;
                     }),
                     'type' => $this->leaderboard_type,
                     'performance_level' => $this->getPerformanceLevel(),
@@ -101,7 +101,7 @@ class LeaderboardResource extends JsonResource
                         'efficiency' => $this->calculateEfficiency(),
                         'grade' => $this->getPerformanceGrade(),
                     ],
-                    'user_details' => $this->whenLoaded('user'),
+                    'user_details' => $this->whenLoaded('student'),
                     'exam_details' => $this->whenLoaded('exam'),
                     'achievements' => $this->getAchievements(),
                     'performance_metrics' => [
@@ -121,10 +121,10 @@ class LeaderboardResource extends JsonResource
                     'position' => $this->rank,
                     'score' => $this->score,
                     'time_taken' => $this->time_taken,
-                    'user_info' => $this->whenLoaded('user', function () {
+                    'user_info' => $this->whenLoaded('student', function () {
                         return [
-                            'name' => $this->user->name,
-                            'telegram_username' => $this->user->telegram_username,
+                            'name' => $this->student->name,
+                            'telegram_username' => $this->student->telegram_username,
                         ];
                     }),
                     'performance_metrics' => [
@@ -189,10 +189,10 @@ class LeaderboardResource extends JsonResource
                         'speed_tier' => $this->getSpeedTier(),
                         'overall_rating' => $this->calculateOverallRating(),
                     ],
-                    'user_context' => $this->whenLoaded('user', function () {
+                    'user_context' => $this->whenLoaded('student', function () {
                         return [
-                            'name' => $this->user->name,
-                            'role' => $this->user->role,
+                            'name' => $this->student->name,
+                            'role' => $this->student->role,
                         ];
                     }),
                     'analytics_metrics' => [
