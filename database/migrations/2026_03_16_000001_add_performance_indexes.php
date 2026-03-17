@@ -190,7 +190,7 @@ return new class extends Migration
 
         // Composite index for exam question ordering
         Schema::table('exam_questions', function (Blueprint $table) {
-            $table->index(['exam_id', 'order'], 'exam_questions_exam_order_index');
+            $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
         });
 
         // ============================================

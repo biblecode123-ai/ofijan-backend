@@ -15,7 +15,13 @@
  * - Update TEST_USER credentials for authentication tests
  */
 
-$baseUrl = 'http://localhost:8000/api';
+// ============================================================
+// CONFIGURATION - UPDATE THESE VALUES FOR YOUR ENVIRONMENT
+// ============================================================
+
+// Base URL - Change this to your production domain
+$baseUrl = 'http://localhost:8000/api';  // Local development
+// $baseUrl = 'https://your-production-domain.com/api';  // Production
 
 /**
  * Test Configuration
