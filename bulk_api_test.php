@@ -20,7 +20,7 @@
 // ============================================================
 
 // Base URL - Your production domain
-$baseUrl = 'https://ofijan.barakaagroplc.com/api';
+$baseUrl = getenv('API_BASE_URL') ?: 'https://ofijan.barakaagroplc.com/api';
 
 /**
  * Test Configuration
@@ -29,6 +29,8 @@ $config = [
     'base_url' => $baseUrl,
     'timeout' => 30,
     'verbose' => true,
+    'ssl_verify' => false,  // Set to false for self-signed certificates
+    'debug' => true,        // Enable debug output
 ];
 
 /**
@@ -37,17 +39,17 @@ $config = [
 $testUsers = [
     'admin' => [
         'email' => 'admin@ofijan.com',
-        'password' => 'password',
+        'password' => getenv('TEST_ADMIN_PASSWORD') ?: 'password123',
         'role' => 'admin',
     ],
     'encoder' => [
         'email' => 'encoder@ofijan.com',
-        'password' => 'password',
+        'password' => getenv('TEST_ENCODER_PASSWORD') ?: 'password123',
         'role' => 'encoder',
     ],
     'student' => [
         'email' => 'student@ofijan.com',
-        'password' => 'password',
+        'password' => getenv('TEST_STUDENT_PASSWORD') ?: 'password123',
         'role' => 'student',
     ],
 ];
@@ -73,6 +75,9 @@ function makeRequest($method, $endpoint, $data = null, $headers = [], $baseUrl =
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => $config['timeout'],
         CURLOPT_HTTPHEADER => $headers,
+        // SSL Verification (disabled for self-signed certs)
+        CURLOPT_SSL_VERIFYPEER => $config['ssl_verify'] ?? false,
+        CURLOPT_SSL_VERIFYHOST => ($config['ssl_verify'] ?? false) ? 2 : 0,
     ]);
     
     switch (strtoupper($method)) {
