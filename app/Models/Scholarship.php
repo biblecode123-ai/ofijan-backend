@@ -22,6 +22,7 @@ class Scholarship extends Model
 
     protected $casts = [
         'deadline' => 'date',
+        'is_active' => 'boolean',
     ];
 
     public function scholarshipType()
