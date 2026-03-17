@@ -109,6 +109,10 @@ Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
 Route::get('/features/active', [FeatureSettingController::class, 'active']);
 Route::get('/features/{feature_name}', [FeatureSettingController::class, 'show']);
 
+// Public Scholarship routes (no authentication required)
+Route::get('/scholarships', [ScholarshipController::class, 'index']);
+Route::get('/scholarships/{id}', [ScholarshipController::class, 'show']);
+
 // Protected routes (authentication required)
 Route::middleware(['sanctum', 'auth:api'])->group(function () {
     // Authentication routes - All authenticated users
@@ -486,14 +490,13 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::get('/topics', [TopicController::class, 'index']);
         Route::get('/topics/{id}', [TopicController::class, 'show']);
         
-        // View scholarships
+        // View scholarships (protected - requires authentication)
         Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
         Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class, 'show']);
         Route::get('/scholarship-types/active', [ScholarshipTypeController::class, 'getActive']);
         Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
         Route::get('/scholarship-types/search', [ScholarshipTypeController::class, 'search']);
-        Route::get('/scholarships', [ScholarshipController::class, 'index']);
-        Route::get('/scholarships/{id}', [ScholarshipController::class, 'show']);
+        // Note: /scholarships and /scholarships/{id} are now public routes outside the auth group
         
         // View daily quizzes and answers
         Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class, 'index']);
