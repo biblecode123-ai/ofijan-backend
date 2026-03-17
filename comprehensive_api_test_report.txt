@@ -20,3 +20,6 @@
 [SERVER_ERROR] | GET    | /auth/google/link/callback                    | HTTP:0    | 
 [SERVER_ERROR] | POST   | /auth/google/unlink                           | HTTP:0    | 
 [SERVER_ERROR] | POST   | /auth/google/check                            | HTTP:0    | 
+[SERVER_ERROR] | GET    | /exams/public                                 | HTTP:0    | Public
+[SERVER_ERROR] | GET    | /exams/public/categories                      | HTTP:0    | Public
+[SERVER_ERROR] | GET    | /exams/public/category/1                      | HTTP:0    | Public
