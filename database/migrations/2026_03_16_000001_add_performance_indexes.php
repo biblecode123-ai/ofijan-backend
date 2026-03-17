@@ -209,23 +209,6 @@ return new class extends Migration
             $table->index('exam_id', 'leaderboards_exam_id_index');
         });
 
-        // Index on leaderboard_type for daily/weekly/monthly/all-time filtering
-        // WHY: Essential for type-based leaderboard queries
-        Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index('leaderboard_type', 'leaderboards_type_index');
-        });
-
-        // Composite index on (leaderboard_type, score) for top performers
-        // WHY: Optimizes "get top 10" queries for each leaderboard type
-        Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index(['leaderboard_type', 'score'], 'leaderboards_type_score_index');
-        });
-
-        // Composite index on (leaderboard_type, exam_id) for exam-specific leaderboards
-        Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index(['leaderboard_type', 'exam_id'], 'leaderboards_type_exam_index');
-        });
-
         // Index on rank for ordered leaderboard retrieval
         // WHY: Speeds up rank-based sorting
         Schema::table('leaderboards', function (Blueprint $table) {
@@ -432,9 +415,6 @@ return new class extends Migration
         Schema::table('leaderboards', function (Blueprint $table) {
             $table->dropIndex('leaderboards_student_id_index');
             $table->dropIndex('leaderboards_exam_id_index');
-            $table->dropIndex('leaderboards_type_index');
-            $table->dropIndex('leaderboards_type_score_index');
-            $table->dropIndex('leaderboards_type_exam_index');
             $table->dropIndex('leaderboards_rank_index');
         });
 

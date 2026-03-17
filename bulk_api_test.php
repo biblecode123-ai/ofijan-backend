@@ -19,9 +19,8 @@
 // CONFIGURATION - UPDATE THESE VALUES FOR YOUR ENVIRONMENT
 // ============================================================
 
-// Base URL - Change this to your production domain
-$baseUrl = 'http://localhost:8000/api';  // Local development
-// $baseUrl = 'https://your-production-domain.com/api';  // Production
+// Base URL - Your production domain
+$baseUrl = 'https://ofijan.barakaagroplc.com/api';
 
 /**
  * Test Configuration
