@@ -110,6 +110,7 @@ Route::get('/features/active', [FeatureSettingController::class, 'active']);
 Route::get('/features/{feature_name}', [FeatureSettingController::class, 'show']);
 
 // Public Scholarship routes (no authentication required)
+// GET requests - anyone can browse scholarships
 Route::get('/scholarships', [ScholarshipController::class, 'index']);
 Route::get('/scholarships/{id}', [ScholarshipController::class, 'show']);
 
@@ -154,6 +155,11 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::get('/encoder/dashboard', function () {
             return response()->json(['message' => 'Encoder dashboard accessible']);
         });
+        
+        // Scholarship management - Encoder can create, edit, delete scholarships
+        Route::apiResource('scholarships', ScholarshipController::class)->except(['index', 'show']);
+        Route::put('/scholarships/{id}/activate', [ScholarshipController::class, 'activate']);
+        Route::put('/scholarships/{id}/deactivate', [ScholarshipController::class, 'deactivate']);
         
         // Content management - Encoder can create and edit
         Route::apiResource('questions', QuestionController::class)->except(['index', 'show']);
