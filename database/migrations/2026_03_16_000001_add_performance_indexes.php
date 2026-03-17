@@ -130,6 +130,8 @@ return new class extends Migration
 
         // ============================================
         // EXAM_ATTEMPTS TABLE INDEXES
+        // NOTE: The exam_attempts table does not have a 'status' column
+        // Only adding indexes for columns that actually exist
         // ============================================
 
         // Index on student_id for fetching student's exam history
@@ -144,21 +146,10 @@ return new class extends Migration
             $table->index('exam_id', 'exam_attempts_exam_id_index');
         });
 
-        // Index on status for filtering attempts by status
-        // WHY: Separates completed, ongoing, and abandoned attempts
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index('status', 'exam_attempts_status_index');
-        });
-
         // Composite index on (student_id, exam_id) for student exam progress
         // WHY: Optimizes "has student completed this exam?" queries
         Schema::table('exam_attempts', function (Blueprint $table) {
             $table->index(['student_id', 'exam_id'], 'exam_attempts_student_exam_index');
-        });
-
-        // Composite index on (exam_id, status) for exam completion analytics
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index(['exam_id', 'status'], 'exam_attempts_exam_status_index');
         });
 
         // Composite index on (student_id, created_at) for recent student activity
@@ -288,10 +279,10 @@ return new class extends Migration
             $table->index('category_id', 'daily_quizzes_category_id_index');
         });
 
-        // Index on scheduled_date for today's quizzes
+        // Index on quiz_date for today's quizzes
         // WHY: Critical for fetching daily quiz content
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->index('scheduled_date', 'daily_quizzes_scheduled_date_index');
+            $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
         });
 
         // Index on is_published for published quiz filtering
@@ -301,22 +292,9 @@ return new class extends Migration
 
         // ============================================
         // POSTS TABLE INDEXES (Blog)
+        // NOTE: status, slug, and published_at indexes already exist from table creation
+        // Only adding composite index for (status, published_at) for published posts sorted by date
         // ============================================
-
-        // Index on status for draft/published filtering
-        Schema::table('posts', function (Blueprint $table) {
-            $table->index('status', 'posts_status_index');
-        });
-
-        // Index on author_id for posts by author
-        Schema::table('posts', function (Blueprint $table) {
-            $table->index('author_id', 'posts_author_id_index');
-        });
-
-        // Index on slug for SEO-friendly lookups
-        Schema::table('posts', function (Blueprint $table) {
-            $table->index('slug', 'posts_slug_index');
-        });
 
         // Composite index for published posts sorted by date
         Schema::table('posts', function (Blueprint $table) {
@@ -325,17 +303,9 @@ return new class extends Migration
 
         // ============================================
         // PAYMENTS TABLE INDEXES
+        // NOTE: user_id and payment_status indexes already exist from table creation
+        // Only adding composite index for user payment history by date
         // ============================================
-
-        // Index on user_id for user payment history
-        Schema::table('payments', function (Blueprint $table) {
-            $table->index('user_id', 'payments_user_id_index');
-        });
-
-        // Index on status for payment status filtering
-        Schema::table('payments', function (Blueprint $table) {
-            $table->index('status', 'payments_status_index');
-        });
 
         // Composite index for user payment history by date
         Schema::table('payments', function (Blueprint $table) {
@@ -344,22 +314,10 @@ return new class extends Migration
 
         // ============================================
         // TELEGRAM_CAMPAIGNS TABLE INDEXES
+        // NOTE: The telegram_campaigns table does not have status, campaign_type, or scheduled_at columns
+        // Only foreign key indexes exist from table creation
         // ============================================
-
-        // Index on status for campaign status filtering
-        Schema::table('telegram_campaigns', function (Blueprint $table) {
-            $table->index('status', 'telegram_campaigns_status_index');
-        });
-
-        // Index on campaign_type for campaign type filtering
-        Schema::table('telegram_campaigns', function (Blueprint $table) {
-            $table->index('campaign_type', 'telegram_campaigns_type_index');
-        });
-
-        // Index on scheduled_at for upcoming campaigns
-        Schema::table('telegram_campaigns', function (Blueprint $table) {
-            $table->index('scheduled_at', 'telegram_campaigns_scheduled_index');
-        });
+        // No additional indexes can be added - columns do not exist in the table
     }
 
     /**
@@ -393,13 +351,11 @@ return new class extends Migration
             $table->dropIndex('exams_type_date_index');
         });
 
-        // Exam attempts table
+        // Exam attempts table - only drop indexes for columns that exist
         Schema::table('exam_attempts', function (Blueprint $table) {
             $table->dropIndex('exam_attempts_student_id_index');
             $table->dropIndex('exam_attempts_exam_id_index');
-            $table->dropIndex('exam_attempts_status_index');
             $table->dropIndex('exam_attempts_student_exam_index');
-            $table->dropIndex('exam_attempts_exam_status_index');
             $table->dropIndex('exam_attempts_student_date_index');
             $table->dropIndex('exam_attempts_score_index');
         });
@@ -442,30 +398,21 @@ return new class extends Migration
         // Daily quizzes table
         Schema::table('daily_quizzes', function (Blueprint $table) {
             $table->dropIndex('daily_quizzes_category_id_index');
-            $table->dropIndex('daily_quizzes_scheduled_date_index');
+            $table->dropIndex('daily_quizzes_quiz_date_index');
             $table->dropIndex('daily_quizzes_published_index');
         });
 
-        // Posts table
+        // Posts table - only drop composite index (single-column indexes already exist from table creation)
         Schema::table('posts', function (Blueprint $table) {
-            $table->dropIndex('posts_status_index');
-            $table->dropIndex('posts_author_id_index');
-            $table->dropIndex('posts_slug_index');
             $table->dropIndex('posts_status_published_index');
         });
 
-        // Payments table
+        // Payments table - only drop composite index (single-column indexes already exist from table creation)
         Schema::table('payments', function (Blueprint $table) {
-            $table->dropIndex('payments_user_id_index');
-            $table->dropIndex('payments_status_index');
             $table->dropIndex('payments_user_date_index');
         });
 
-        // Telegram campaigns table
-        Schema::table('telegram_campaigns', function (Blueprint $table) {
-            $table->dropIndex('telegram_campaigns_status_index');
-            $table->dropIndex('telegram_campaigns_type_index');
-            $table->dropIndex('telegram_campaigns_scheduled_index');
-        });
+        // Telegram campaigns table - no indexes to drop (none were added as columns don't exist)
+        // Original table has only foreign key indexes from creation
     }
 };
