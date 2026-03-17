@@ -1,411 +1,101 @@
-OFIJAN FULL TEST REPORT - 2026-03-16 14:36:07
-=================================================================
+=== OFIJAN API BULK TEST REPORT === 2026-03-17 15:36:28
 [AUTH      ] | Login                     | /login                                   | SUCCESS
-[CRAWL     ] | Queued 0 items            | /exams/public                            | OK
-[CRAWL     ] | Queued 0 items            | /posts                                   | OK
-[CRAWL-FAIL] | Route Blocked             | /topics                                  | HTTP: 503
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[FAIL      ] | System Route              | /users                                   | HTTP: 503
-[FAIL      ] | System Route              | /leaderboard/top                         | HTTP: 503
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #6                  | /exams/6                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #7                  | /exams/7                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #8                  | /exams/8                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #9                  | /exams/9                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #10                 | /exams/10                                | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 404
-[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 404
-[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 404
-[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 404
-[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #6                 | /topics/6                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #7                 | /topics/7                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #8                 | /topics/8                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #9                 | /topics/9                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #10                | /topics/10                               | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #6              | /questions/6                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #7              | /questions/7                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #8              | /questions/8                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #9              | /questions/9                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #10             | /questions/10                            | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #6                  | /exams/6                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #7                  | /exams/7                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #8                  | /exams/8                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #9                  | /exams/9                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #10                 | /exams/10                                | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 404
-[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 404
-[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 404
-[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 404
-[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #6                 | /topics/6                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #7                 | /topics/7                                | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[BLOCK     ] | Topics #8                 | /topics/8                                | Site Maintenance Filter Active
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[BLOCK     ] | Topics #9                 | /topics/9                                | Site Maintenance Filter Active
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Topics #10                | /topics/10                               | Site Maintenance Filter Active
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #6                  | /exams/6                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #6              | /questions/6                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #7                  | /exams/7                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #7              | /questions/7                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #8                  | /exams/8                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #8              | /questions/8                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #9                  | /exams/9                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #9              | /questions/9                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #10                 | /exams/10                                | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[BLOCK     ] | Questions #10             | /questions/10                            | Site Maintenance Filter Active
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 404
-[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 404
-[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 404
-[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 404
-[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #6                 | /topics/6                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #7                 | /topics/7                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #8                 | /topics/8                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #9                 | /topics/9                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #10                | /topics/10                               | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #6              | /questions/6                             | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[BLOCK     ] | Questions #7              | /questions/7                             | Site Maintenance Filter Active
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[BLOCK     ] | Questions #8              | /questions/8                             | Site Maintenance Filter Active
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Questions #9              | /questions/9                             | Site Maintenance Filter Active
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Questions #10             | /questions/10                            | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
+[EXPECTED  ] | Public API                | POST /register                           | HTTP: 422
+[PASS      ] | Public API                | POST /login                              | HTTP: 200
+[EXPECTED  ] | Public API                | POST /forgot-password                    | HTTP: 422 | We could not find a user with that email address.
+[PASS      ] | Public API                | GET /exams/public                        | HTTP: 200
+[PASS      ] | Public API                | GET /exams/public/categories             | HTTP: 200
+[PASS      ] | Public API                | GET /exams/public/category/1             | HTTP: 200
+[PASS      ] | Public API                | GET /exams/public/1                      | HTTP: 200
+[PASS      ] | Public API                | GET /exams/public/1/questions            | HTTP: 200
+[PASS      ] | Public API                | GET /posts                               | HTTP: 200
+[EXPECTED  ] | Public API                | GET /posts/test-post                     | HTTP: 404 | Post not found
+[EXPECTED  ] | Public API                | GET /posts/featured                      | HTTP: 404 | Post not found
+[EXPECTED  ] | Public API                | GET /posts/test-post/related             | HTTP: 404 | Post not found
+[PASS      ] | Public API                | GET /categories                          | HTTP: 200
+[EXPECTED  ] | Public API                | GET /categories/test-category            | HTTP: 404 | Category not found
+[PASS      ] | Public API                | GET /tags                                | HTTP: 200
+[EXPECTED  ] | Public API                | GET /tags/test-tag                       | HTTP: 404 | Tag not found
+[WARN      ] | Public API                | GET /scholarships                        | HTTP: 0
+[WARN      ] | Public API                | GET /scholarships/1                      | HTTP: 0
+[WARN      ] | Public API                | GET /tutors/marketplace                  | HTTP: 0
+[WARN      ] | Public API                | GET /tutors                              | HTTP: 0
+[WARN      ] | Public API                | GET /payments/public-key                 | HTTP: 0
+[WARN      ] | Public API                | GET /payments/verify/test123             | HTTP: 0
+[WARN      ] | Public API                | GET /features/active                     | HTTP: 0
+[WARN      ] | Public API                | GET /features/test_feature               | HTTP: 0
+[WARN      ] | Auth API                  | GET /profile                             | HTTP: 0
+[WARN      ] | Auth API                  | PUT /profile                             | HTTP: 0
+[WARN      ] | Auth API                  | POST /change-password                    | HTTP: 0
+[WARN      ] | Auth API                  | POST /logout                             | HTTP: 0
+[WARN      ] | Admin API                 | GET /admin/dashboard                     | HTTP: 0
+[WARN      ] | Admin API                 | GET /admin/stats                         | HTTP: 0
+[WARN      ] | Auth API                  | GET /users                               | HTTP: 0
+[WARN      ] | Auth API                  | GET /exam-categories                     | HTTP: 0
+[WARN      ] | Auth API                  | GET /topics                              | HTTP: 0
+[WARN      ] | Auth API                  | POST /exam-categories                    | HTTP: 0
+[WARN      ] | Auth API                  | POST /topics                             | HTTP: 0
+[WARN      ] | Auth API                  | GET /questions                           | HTTP: 0
+[WARN      ] | Auth API                  | GET /exams                               | HTTP: 0
+[WARN      ] | Auth API                  | GET /scholarship-types                   | HTTP: 0
+[WARN      ] | Auth API                  | GET /daily-quizzes                       | HTTP: 0
+[WARN      ] | Encoder API               | GET /content/questions                   | HTTP: 0
+[WARN      ] | Encoder API               | GET /content/exams                       | HTTP: 0
+[WARN      ] | Auth API                  | GET /scholarship-types/active            | HTTP: 0
+[WARN      ] | Auth API                  | GET /questions/approved                  | HTTP: 0
+[WARN      ] | Auth API                  | GET /exams/statistics                    | HTTP: 0
+[WARN      ] | Student API               | GET /student/dashboard                   | HTTP: 0
+[WARN      ] | Student API               | GET /student/exam-attempts               | HTTP: 0
+[WARN      ] | Student API               | POST /student/answers/submit             | HTTP: 0
+[WARN      ] | Encoder API               | GET /content/questions                   | HTTP: 0
+[WARN      ] | Encoder API               | GET /content/exams                       | HTTP: 0
+[WARN      ] | Auth API                  | GET /scholarship-types/with-scholarships | HTTP: 0
+[WARN      ] | Auth API                  | GET /questions/topic/1                   | HTTP: 0
+[WARN      ] | Auth API                  | GET /exams/category/1                    | HTTP: 0
+[WARN      ] | Auth API                  | GET /reports/performance                 | HTTP: 0
+[WARN      ] | Auth API                  | GET /exam-attempts                       | HTTP: 0
+[WARN      ] | Student API               | GET /student-answers                     | HTTP: 0
+[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 0
+[FAIL      ] | System Route              | /admin/stats                             | HTTP: 0
+[FAIL      ] | System Route              | /features/active                         | HTTP: 0
+[FAIL      ] | System Route              | /payments/public-key                     | HTTP: 0
+[MISS      ] | Exams #1                  | /exams/1                                 | HTTP: 0
+[MISS      ] | Exams #2                  | /exams/2                                 | HTTP: 0
 [MISS      ] | Exams #3                  | /exams/3                                 | HTTP: 0
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #6                  | /exams/6                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #7                  | /exams/7                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #8                  | /exams/8                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #9                  | /exams/9                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #10                 | /exams/10                                | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 404
-[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 404
-[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 404
-[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 404
-[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #6                 | /topics/6                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #7                 | /topics/7                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #8                 | /topics/8                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #9                 | /topics/9                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #10                | /topics/10                               | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #6              | /questions/6                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #7              | /questions/7                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #8              | /questions/8                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #9              | /questions/9                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #10             | /questions/10                            | Site Maintenance Filter Active
-[AUTH      ] | Login                     | /login                                   | SUCCESS
-[FAIL      ] | System Route              | /admin/dashboard                         | HTTP: 503
-[FAIL      ] | System Route              | /admin/stats                             | HTTP: 503
-[PASS      ] | System Route              | /features/active                         | HTTP: 200
-[PASS      ] | System Route              | /payments/public-key                     | HTTP: 200
-[BLOCK     ] | Exams #1                  | /exams/1                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #2                  | /exams/2                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #3                  | /exams/3                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #4                  | /exams/4                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #5                  | /exams/5                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #6                  | /exams/6                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #7                  | /exams/7                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #8                  | /exams/8                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #9                  | /exams/9                                 | Site Maintenance Filter Active
-[BLOCK     ] | Exams #10                 | /exams/10                                | Site Maintenance Filter Active
-[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 404
-[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 404
-[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 404
-[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 404
-[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 404
-[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 404
-[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 404
-[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 404
-[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 404
-[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 404
-[BLOCK     ] | Topics #1                 | /topics/1                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #2                 | /topics/2                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #3                 | /topics/3                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #4                 | /topics/4                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #5                 | /topics/5                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #6                 | /topics/6                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #7                 | /topics/7                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #8                 | /topics/8                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #9                 | /topics/9                                | Site Maintenance Filter Active
-[BLOCK     ] | Topics #10                | /topics/10                               | Site Maintenance Filter Active
-[BLOCK     ] | Questions #1              | /questions/1                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #2              | /questions/2                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #3              | /questions/3                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #4              | /questions/4                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #5              | /questions/5                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #6              | /questions/6                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #7              | /questions/7                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #8              | /questions/8                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #9              | /questions/9                             | Site Maintenance Filter Active
-[BLOCK     ] | Questions #10             | /questions/10                            | Site Maintenance Filter Active
+[MISS      ] | Exams #4                  | /exams/4                                 | HTTP: 0
+[MISS      ] | Exams #5                  | /exams/5                                 | HTTP: 0
+[MISS      ] | Exams #6                  | /exams/6                                 | HTTP: 0
+[MISS      ] | Exams #7                  | /exams/7                                 | HTTP: 0
+[MISS      ] | Exams #8                  | /exams/8                                 | HTTP: 0
+[MISS      ] | Exams #9                  | /exams/9                                 | HTTP: 0
+[MISS      ] | Exams #10                 | /exams/10                                | HTTP: 0
+[MISS      ] | Posts #1                  | /posts/1                                 | HTTP: 0
+[MISS      ] | Posts #2                  | /posts/2                                 | HTTP: 0
+[MISS      ] | Posts #3                  | /posts/3                                 | HTTP: 0
+[MISS      ] | Posts #4                  | /posts/4                                 | HTTP: 0
+[MISS      ] | Posts #5                  | /posts/5                                 | HTTP: 0
+[MISS      ] | Posts #6                  | /posts/6                                 | HTTP: 0
+[MISS      ] | Posts #7                  | /posts/7                                 | HTTP: 0
+[MISS      ] | Posts #8                  | /posts/8                                 | HTTP: 0
+[MISS      ] | Posts #9                  | /posts/9                                 | HTTP: 0
+[MISS      ] | Posts #10                 | /posts/10                                | HTTP: 0
+[MISS      ] | Topics #1                 | /topics/1                                | HTTP: 0
+[MISS      ] | Topics #2                 | /topics/2                                | HTTP: 0
+[MISS      ] | Topics #3                 | /topics/3                                | HTTP: 0
+[MISS      ] | Topics #4                 | /topics/4                                | HTTP: 0
+[MISS      ] | Topics #5                 | /topics/5                                | HTTP: 0
+[MISS      ] | Topics #6                 | /topics/6                                | HTTP: 0
+[MISS      ] | Topics #7                 | /topics/7                                | HTTP: 0
+[MISS      ] | Topics #8                 | /topics/8                                | HTTP: 0
+[MISS      ] | Topics #9                 | /topics/9                                | HTTP: 0
+[MISS      ] | Topics #10                | /topics/10                               | HTTP: 0
+[MISS      ] | Questions #1              | /questions/1                             | HTTP: 0
+[MISS      ] | Questions #2              | /questions/2                             | HTTP: 0
+[MISS      ] | Questions #3              | /questions/3                             | HTTP: 0
+[MISS      ] | Questions #4              | /questions/4                             | HTTP: 0
+[MISS      ] | Questions #5              | /questions/5                             | HTTP: 0
+[MISS      ] | Questions #6              | /questions/6                             | HTTP: 0
+[MISS      ] | Questions #7              | /questions/7                             | HTTP: 0
+[MISS      ] | Questions #8              | /questions/8                             | HTTP: 0
+[MISS      ] | Questions #9              | /questions/9                             | HTTP: 0
+[MISS      ] | Questions #10             | /questions/10                            | HTTP: 0

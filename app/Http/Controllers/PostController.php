@@ -93,8 +93,8 @@ class PostController extends Controller
             ], 404);
         }
 
-        // Check if user has liked this post
-        $post->is_liked = $post->isLikedBy($request->user());
+        // Check if user has liked this post (only if user is authenticated)
+        $post->is_liked = $request->user() ? $post->isLikedBy($request->user()) : false;
 
         // Get related posts
         $relatedPosts = $post->getRelatedPosts(5);
