@@ -1,0 +1,12 @@
+=== COMPREHENSIVE API TEST REPORT === 2026-03-17 15:44:55
+[PASS        ] | POST   | /login                                        | HTTP:200  | Login successful
+[EXPECTED    ] | POST   | /register                                     | HTTP:422  | 
+[PASS        ] | POST   | /login                                        | HTTP:200  | 
+[EXPECTED    ] | POST   | /forgot-password                              | HTTP:422  | 
+[EXPECTED    ] | POST   | /reset-password                               | HTTP:422  | 
+[WARN        ] | GET    | /auth/google                                  | HTTP:302  | 
+[SERVER_ERROR] | GET    | /auth/google/callback                         | HTTP:0    | 
+[SERVER_ERROR] | GET    | /profile                                      | HTTP:0    | 
+[SERVER_ERROR] | PUT    | /profile                                      | HTTP:0    | 
+[SERVER_ERROR] | POST   | /change-password                              | HTTP:0    | 
+[SERVER_ERROR] | POST   | /logout                                       | HTTP:0    | 
