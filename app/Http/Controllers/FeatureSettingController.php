@@ -28,12 +28,21 @@ class FeatureSettingController extends Controller
      */
     public function active()
     {
-        $features = FeatureSetting::active()->orderBy('feature_name')->get();
+        try {
+            $features = FeatureSetting::active()->orderBy('feature_name')->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $features,
-        ], 200);
+            return response()->json([
+                'success' => true,
+                'data' => $features,
+                'message' => 'Active features retrieved successfully'
+            ], 200);
+        } catch (\Exception $e) {
+            \Log::error('FeatureSettingController active error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving active features'
+            ], 500);
+        }
     }
 
     /**

@@ -527,9 +527,7 @@ class PublicExamController extends Controller
      */
     public function getCategories()
     {
-        $categories = \App\Models\ExamCategory::withCount('topics')
-            ->orderBy('name', 'asc')
-            ->get();
+        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->get();
 
         return response()->json([
             'categories' => $categories->map(function ($category) {
@@ -537,7 +535,6 @@ class PublicExamController extends Controller
                     'id' => $category->id,
                     'category_name' => $category->name,
                     'description' => $category->description,
-                    'topic_count' => $category->topics_count,
                 ];
             }),
         ]);

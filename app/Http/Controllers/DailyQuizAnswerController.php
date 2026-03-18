@@ -126,6 +126,29 @@ class DailyQuizAnswerController extends Controller
     }
 
     /**
+     * Get current authenticated user's daily quiz answers.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyAnswers(Request $request)
+    {
+        $user = $request->user();
+        
+        $answers = DailyQuizAnswer::where('student_id', $user->id)
+            ->with(['dailyQuiz', 'dailyQuizQuestion', 'questionOption'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => DailyQuizAnswerResource::collection($answers),
+            'message' => 'Your daily quiz answers retrieved successfully'
+        ]);
+    }
+
+    /**
      * Get answers for a specific daily quiz.
      *
      * @param  int  $quizId

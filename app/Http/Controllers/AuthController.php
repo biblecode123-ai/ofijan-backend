@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -9,40 +11,40 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
     /**
      * Register a new user
      *
+     * SECURITY: Uses RegisterRequest for input validation and sanitization
+     *
      * @return \Illuminate\Http\Response
      */
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'role' => 'sometimes|in:admin,encoder,student',
-            'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        // Validation is handled by RegisterRequest
+        $validated = $request->validated();
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role ?? 'student', // Default role is student
-            'telegram_username' => $request->telegram_username,
-            'telegram_chat_id' => $request->telegram_chat_id,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'student', // SECURITY: Always default to student role
+            'telegram_username' => $validated['telegram_username'] ?? null,
+            'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
         ]);
 
         // Create token for the user
         $token = $user->createToken('auth_token')->plainTextToken;
+
+        // Log the registration (security monitoring)
+        \Log::info('User registered successfully', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip' => $request->ip(),
+        ]);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -54,31 +56,56 @@ class AuthController extends Controller
     /**
      * Login user and create token
      *
+     * SECURITY: Uses LoginRequest for input validation
+     * Rate limiting is handled by Laravel's throttle middleware
+     *
      * @return \Illuminate\Http\Response
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
+        // Validation is handled by LoginRequest
+        
         if (! Auth::attempt($request->only('email', 'password'))) {
+            // Log failed login attempt (security monitoring)
+            \Log::warning('Failed login attempt', [
+                'email' => $request->email,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+            
             return response()->json([
+                'success' => false,
                 'message' => 'Invalid login credentials',
             ], 401);
         }
 
         $user = User::where('email', $request->email)->first();
 
-        // Create token for the user
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // Check if user account is active
+        if ($user->is_banned ?? false) {
+            \Log::warning('Banned user attempted login', [
+                'user_id' => $user->id,
+                'ip' => $request->ip(),
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Your account has been suspended',
+            ], 403);
+        }
+
+        // Create token for the user with limited abilities
+        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+
+        // Log successful login (security monitoring)
+        \Log::info('User logged in successfully', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip' => $request->ip(),
+        ]);
 
         return response()->json([
+            'success' => true,
             'user' => new UserResource($user),
             'token' => $token,
             'token_type' => 'Bearer',

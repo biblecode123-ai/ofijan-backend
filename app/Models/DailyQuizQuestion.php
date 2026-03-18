@@ -10,13 +10,13 @@ class DailyQuizQuestion extends Model
     use HasFactory;
 
     protected $fillable = [
-        'quiz_id',
+        'daily_quiz_id',
         'question_id',
     ];
 
-    public function quiz()
+    public function dailyQuiz()
     {
-        return $this->belongsTo(DailyQuiz::class, 'quiz_id');
+        return $this->belongsTo(DailyQuiz::class, 'daily_quiz_id');
     }
 
     public function question()

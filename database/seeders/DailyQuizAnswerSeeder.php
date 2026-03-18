@@ -2,46 +2,103 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\DailyQuiz;
 use App\Models\DailyQuizAnswer;
-use App\Models\DailyQuizQuestion;
+use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class DailyQuizAnswerSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     *
+     * Creates sample daily quiz answers for testing.
+     *
+     * @return void
+     */
     public function run()
     {
+        // Get existing quizzes, users, questions and options
+        $quizzes = DailyQuiz::all();
         $students = User::where('role', 'student')->get();
-        $quizQuestions = DailyQuizQuestion::all();
-        
-        if ($students->isEmpty()) {
-            $this->command->warn('No student users found. Please run UserSeeder first.');
+
+        if ($quizzes->isEmpty() || $students->isEmpty()) {
+            $this->command->warn('No quizzes or students found. Please run Quiz and User seeders first.');
+
             return;
         }
 
-        if ($quizQuestions->isEmpty()) {
-            $this->command->warn('No daily quiz questions found. Please run DailyQuizQuestionSeeder first.');
-            return;
-        }
+        // Sample answers data
+        $answersData = [
+            [
+                'points' => 10,
+                'is_correct' => true,
+            ],
+            [
+                'points' => 0,
+                'is_correct' => false,
+            ],
+            [
+                'points' => 5,
+                'is_correct' => true,
+            ],
+            [
+                'points' => 10,
+                'is_correct' => true,
+            ],
+            [
+                'points' => 0,
+                'is_correct' => false,
+            ],
+        ];
 
-        $answers = [];
-        foreach ($students as $student) {
-            foreach ($quizQuestions as $quizQuestion) {
-                $isCorrect = rand(0, 1) == 1;
-                $answers[] = [
-                    'quiz_id' => $quizQuestion->quiz_id,
-                    'student_id' => $student->id,
-                    'question_id' => $quizQuestion->question_id,
-                    'selected_option' => $isCorrect ? 'Correct Answer' : 'Wrong Answer',
-                    'is_correct' => $isCorrect,
-                    'points' => rand(1, 5),
-                    'answered_at' => now()->subMinutes(rand(1, 1440)),
-                ];
+        foreach ($quizzes as $quiz) {
+            // Get questions for this quiz through the dailyQuizQuestions relationship
+            $dailyQuizQuestions = $quiz->dailyQuizQuestions()->get();
+            
+            // Get the actual questions from the daily quiz questions
+            $questions = $dailyQuizQuestions->map(function ($dailyQuizQuestion) {
+                return $dailyQuizQuestion->question;
+            })->filter();
+
+            if ($questions->isEmpty()) {
+                continue;
+            }
+
+            // Create answers for each student
+            foreach ($students->take(5) as $student) {
+                foreach ($questions->take(3) as $question) {
+                    // Get options for this question
+                    $options = QuestionOption::where('question_id', $question->id)->get();
+
+                    $answerData = $answersData[array_rand($answersData)];
+
+                    // Select a random option if available
+                    $selectedOption = null;
+                    $selectedOptionId = null;
+
+                    if ($options->isNotEmpty()) {
+                        $selectedOptionObj = $options->random();
+                        $selectedOption = $selectedOptionObj->option_text;
+                        $selectedOptionId = $selectedOptionObj->id;
+                    }
+
+                    DailyQuizAnswer::create([
+                        'daily_quiz_id' => $quiz->id,
+                        'student_id' => $student->id,
+                        'question_id' => $question->id,
+                        'selected_option' => $selectedOption,
+                        'selected_option_id' => $selectedOptionId,
+                        'is_correct' => $answerData['is_correct'],
+                        'points' => $answerData['points'],
+                        'answered_at' => now()->subMinutes(rand(1, 120)),
+                    ]);
+                }
             }
         }
 
-        foreach (array_chunk($answers, 50) as $chunk) {
-            DailyQuizAnswer::insert($chunk);
-        }
+        $this->command->info('Daily quiz answers seeded successfully!');
     }
 }

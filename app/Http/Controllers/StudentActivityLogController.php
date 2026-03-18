@@ -133,6 +133,29 @@ class StudentActivityLogController extends Controller
     }
 
     /**
+     * Get current authenticated user's activity logs.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyLogs(Request $request)
+    {
+        $user = $request->user();
+        
+        $activityLogs = StudentActivityLog::where('student_id', $user->id)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => StudentActivityLogResource::collection($activityLogs),
+            'message' => 'Your activity logs retrieved successfully'
+        ]);
+    }
+
+    /**
      * Get activity logs by type.
      *
      * @param  string  $activityType
@@ -322,6 +345,56 @@ class StudentActivityLogController extends Controller
                 'total_duration_formatted' => $this->formatDuration($totalDuration),
             ],
             'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+        ]);
+    }
+
+    /**
+     * Get current authenticated user's activity summary.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMySummary(Request $request)
+    {
+        $user = $request->user();
+        
+        $totalActivities = StudentActivityLog::where('student_id', $user->id)->count();
+        
+        $activitiesByType = StudentActivityLog::where('student_id', $user->id)
+            ->select('activity_type')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('activity_type')
+            ->get();
+
+        $recentActivities = StudentActivityLog::where('student_id', $user->id)
+            ->with(['student'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $averageDuration = StudentActivityLog::where('student_id', $user->id)
+            ->whereNotNull('duration_seconds')
+            ->avg('duration_seconds');
+
+        $totalDuration = StudentActivityLog::where('student_id', $user->id)
+            ->whereNotNull('duration_seconds')
+            ->sum('duration_seconds');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'summary' => [
+                    'total_activities' => $totalActivities,
+                    'activities_by_type' => $activitiesByType,
+                    'average_duration_seconds' => round($averageDuration, 2),
+                    'total_duration_seconds' => $totalDuration,
+                    'average_duration_formatted' => $this->formatDuration($averageDuration),
+                    'total_duration_formatted' => $this->formatDuration($totalDuration),
+                ],
+                'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+            ],
+            'message' => 'Your activity summary retrieved successfully'
         ]);
     }
 

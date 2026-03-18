@@ -44,9 +44,12 @@ return [
     | considered expired. If this value is null, personal access tokens do
     | not expire. This won't tweak the lifetime of first-party sessions.
     |
+    | SECURITY: Tokens should expire to limit the damage if a token is compromised.
+    | Set to 60 minutes (1 hour) for production use.
+    |
     */
 
-    'expiration' => null,
+    'expiration' => env('SANCTUM_TOKEN_EXPIRATION', 60),
 
     /*
     |--------------------------------------------------------------------------

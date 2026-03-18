@@ -137,6 +137,28 @@ class ExamAttemptController extends Controller
     }
 
     /**
+     * Get current authenticated user's exam attempts.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyAttempts(Request $request)
+    {
+        $user = $request->user();
+        
+        $attempts = ExamAttempt::where('student_id', $user->id)
+            ->with(['exam', 'exam.category'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => ExamAttemptResource::collection($attempts),
+            'message' => 'Your exam attempts retrieved successfully'
+        ]);
+    }
+
+    /**
      * Get exam attempts for a specific exam.
      *
      * @param  int  $examId
@@ -176,7 +198,6 @@ class ExamAttemptController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Check if student has an ongoing attempt for this exam
         $ongoingAttempt = ExamAttempt::where('student_id', $request->student_id)
             ->where('exam_id', $request->exam_id)
             ->whereIn('status', ['started', 'in_progress'])
@@ -190,8 +211,6 @@ class ExamAttemptController extends Controller
         }
 
         $exam = Exam::findOrFail($request->exam_id);
-
-        // Get the actual number of questions in this exam
         $questionCount = ExamQuestion::where('exam_id', $exam->id)->count();
 
         $attempt = ExamAttempt::create([
@@ -202,7 +221,6 @@ class ExamAttemptController extends Controller
             'total_questions' => $questionCount,
         ]);
 
-        // Log exam started activity
         StudentActivityLog::create([
             'student_id' => $request->student_id,
             'activity_type' => 'exam_started',
@@ -214,12 +232,7 @@ class ExamAttemptController extends Controller
     }
 
     /**
-     * Submit/complete an exam attempt with all answers.
-     * This endpoint processes answers on the server, calculates scores,
-     * and updates analytics.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Submit/complete an exam attempt.
      */
     public function submitExam(Request $request, $id)
     {
@@ -237,48 +250,27 @@ class ExamAttemptController extends Controller
 
         $attempt = ExamAttempt::findOrFail($id);
 
-        // Check if attempt is already completed
         if ($attempt->status === 'completed') {
             return response()->json(['message' => 'This exam attempt is already completed'], 422);
         }
 
-        // Validate that the attempt belongs to the student making the request
         $studentId = $request->user()->id ?? $request->student_id;
         if ($attempt->student_id != $studentId) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        // Check if exam time has expired (for test/gaming mode)
         $exam = Exam::findOrFail($attempt->exam_id);
         if (in_array($attempt->mode, ['test', 'gaming']) && $exam->total_time) {
             $elapsedTime = $attempt->start_time ? now()->diffInMinutes($attempt->start_time) : 0;
             if ($elapsedTime > $exam->total_time) {
                 $attempt->update(['status' => 'expired', 'end_time' => now()]);
-
                 return response()->json(['message' => 'Exam time has expired'], 422);
             }
         }
 
-        // Get valid question IDs for this exam
-        $examQuestionIds = ExamQuestion::where('exam_id', $attempt->exam_id)
-            ->pluck('question_id')
-            ->toArray();
-        $validQuestionIds = array_flip($examQuestionIds);
-
-        // Validate that all questions belong to this exam
-        foreach ($request->answers as $answer) {
-            if (! isset($validQuestionIds[$answer['question_id']])) {
-                return response()->json([
-                    'message' => 'Question '.$answer['question_id'].' does not belong to this exam',
-                ], 422);
-            }
-        }
-
-        // Process the submission using the service
         $submissionService = new ExamSubmissionService();
         $result = $submissionService->processSubmission($attempt, $request->answers);
 
-        // Log exam completed activity
         StudentActivityLog::create([
             'student_id' => $attempt->student_id,
             'activity_type' => 'exam_completed',
@@ -292,7 +284,6 @@ class ExamAttemptController extends Controller
             ],
         ]);
 
-        // Reload the attempt with updated values
         $attempt->refresh();
 
         return response()->json([
@@ -345,16 +336,15 @@ class ExamAttemptController extends Controller
         return response()->json([
             'total_attempts' => $totalAttempts,
             'completed_attempts' => $completedAttempts,
-            'completion_rate' => $totalAttempts > 0 ? round(($completedAttempts / $totalAttempts) * 100, 2) : 0,
             'average_score' => round($averageScore ?? 0, 2),
             'average_time' => round($averageTime ?? 0, 2),
             'attempts_by_status' => $attemptsByStatus,
-            'top_performers' => ExamAttemptResource::collection($topPerformers),
+            'top_performers' => $topPerformers,
         ]);
     }
 
     /**
-     * Get student's exam performance overview.
+     * Get performance for a specific student.
      *
      * @param  int  $studentId
      * @return \Illuminate\Http\Response
@@ -402,8 +392,6 @@ class ExamAttemptController extends Controller
 
     /**
      * Get ongoing exam attempts.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function getOngoingAttempts()
     {
@@ -417,9 +405,6 @@ class ExamAttemptController extends Controller
 
     /**
      * Abandon an exam attempt.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function abandonAttempt($id)
     {
@@ -434,7 +419,6 @@ class ExamAttemptController extends Controller
             'status' => 'abandoned',
         ]);
 
-        // Log exam abandoned activity
         StudentActivityLog::create([
             'student_id' => $attempt->student_id,
             'activity_type' => 'exam_abandoned',
@@ -447,18 +431,13 @@ class ExamAttemptController extends Controller
 
     /**
      * Get the result of an exam attempt.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function getResult($id)
     {
         $attempt = ExamAttempt::with(['exam'])->findOrFail($id);
 
         if ($attempt->status !== 'completed') {
-            return response()->json([
-                'message' => 'This exam attempt is not yet completed',
-            ], 422);
+            return response()->json(['message' => 'This exam attempt is not yet completed'], 422);
         }
 
         return response()->json([
@@ -474,9 +453,6 @@ class ExamAttemptController extends Controller
 
     /**
      * Get question analytics for an exam.
-     *
-     * @param  int  $examId
-     * @return \Illuminate\Http\Response
      */
     public function getQuestionAnalytics($examId)
     {
@@ -488,7 +464,6 @@ class ExamAttemptController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Get all question statistics for this exam
         $statistics = QuestionStatistic::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type'])
             ->get();
@@ -515,9 +490,6 @@ class ExamAttemptController extends Controller
 
     /**
      * Get option statistics for a specific question.
-     *
-     * @param  int  $questionId
-     * @return \Illuminate\Http\Response
      */
     public function getOptionAnalytics($questionId)
     {

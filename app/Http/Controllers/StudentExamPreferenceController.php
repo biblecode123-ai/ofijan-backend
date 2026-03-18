@@ -160,6 +160,29 @@ class StudentExamPreferenceController extends Controller
     }
 
     /**
+     * Get current authenticated user's preferences.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyPreferences(Request $request)
+    {
+        $user = $request->user();
+        
+        $examPreferences = StudentExamPreference::where('student_id', $user->id)
+            ->with(['category', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => StudentExamPreferenceResource::collection($examPreferences),
+            'message' => 'Your exam preferences retrieved successfully'
+        ]);
+    }
+
+    /**
      * Get preferences by exam category.
      *
      * @param  int  $categoryId
@@ -377,6 +400,64 @@ class StudentExamPreferenceController extends Controller
                 ],
             ],
             'recent_preferences' => StudentExamPreferenceResource::collection($recentPreferences),
+        ]);
+    }
+
+    /**
+     * Get current authenticated user's preference summary.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMySummary(Request $request)
+    {
+        $user = $request->user();
+        
+        $totalPreferences = StudentExamPreference::where('student_id', $user->id)->count();
+        
+        $preferencesByDifficulty = StudentExamPreference::where('student_id', $user->id)
+            ->select('preferred_difficulty')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('preferred_difficulty')
+            ->get();
+
+        $preferencesByExamType = StudentExamPreference::where('student_id', $user->id)
+            ->select('preferred_exam_type')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('preferred_exam_type')
+            ->get();
+
+        $recentPreferences = StudentExamPreference::where('student_id', $user->id)
+            ->with(['category', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $featureUsage = StudentExamPreference::where('student_id', $user->id)
+            ->selectRaw('SUM(CASE WHEN auto_submit_enabled = 1 THEN 1 ELSE 0 END) as auto_submit_enabled')
+            ->selectRaw('SUM(CASE WHEN show_hints_enabled = 1 THEN 1 ELSE 0 END) as show_hints_enabled')
+            ->selectRaw('SUM(CASE WHEN allow_review_enabled = 1 THEN 1 ELSE 0 END) as allow_review_enabled')
+            ->selectRaw('SUM(CASE WHEN randomize_questions_enabled = 1 THEN 1 ELSE 0 END) as randomize_questions_enabled')
+            ->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'summary' => [
+                    'total_preferences' => $totalPreferences,
+                    'preferences_by_difficulty' => $preferencesByDifficulty,
+                    'preferences_by_exam_type' => $preferencesByExamType,
+                    'feature_usage' => [
+                        'auto_submit_enabled' => $featureUsage->auto_submit_enabled ?? 0,
+                        'show_hints_enabled' => $featureUsage->show_hints_enabled ?? 0,
+                        'allow_review_enabled' => $featureUsage->allow_review_enabled ?? 0,
+                        'randomize_questions_enabled' => $featureUsage->randomize_questions_enabled ?? 0,
+                    ],
+                ],
+                'recent_preferences' => StudentExamPreferenceResource::collection($recentPreferences),
+            ],
+            'message' => 'Your exam preference summary retrieved successfully'
         ]);
     }
 

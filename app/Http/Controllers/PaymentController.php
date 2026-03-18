@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CacheHelper;
+use App\Jobs\ProcessPaymentJob;
+use App\Jobs\SendEmailJob;
+use App\Jobs\SendNotificationJob;
+use App\Mail\PaymentConfirmationMail;
 use App\Models\Payment;
 use App\Models\PaymentSetting;
 use App\Models\User;
 use App\Services\ChapaService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -25,12 +31,23 @@ class PaymentController extends Controller
      */
     public function getPublicKey()
     {
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'public_key' => $this->chapaService->getPublicKey(),
-            ],
-        ], 200);
+        try {
+            $publicKey = $this->chapaService->getPublicKey();
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'public_key' => $publicKey,
+                ],
+                'message' => 'Public key retrieved successfully'
+            ], 200);
+        } catch (\Exception $e) {
+            \Log::error('PaymentController getPublicKey error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving public key'
+            ], 500);
+        }
     }
 
     /**
@@ -133,15 +150,35 @@ class PaymentController extends Controller
 
     /**
      * Verify a payment by transaction reference.
+     * Only the payment owner can verify their payment.
      *
      * GET /api/payments/verify/{reference}
      */
     public function verify(Request $request, string $reference)
     {
+        // Validate authenticated user
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Authentication required',
+            ], 401);
+        }
+
         // Find payment by transaction reference
         $payment = Payment::where('transaction_reference', $reference)->first();
 
         if (! $payment) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Payment not found',
+            ], 404);
+        }
+
+        // Security: Verify ownership (IDOR prevention)
+        if ($payment->user_id !== $user->id) {
+            \Log::warning('IDOR attempt: User ' . $user->id . ' tried to access payment ' . $payment->id);
             return response()->json([
                 'success' => false,
                 'message' => 'Payment not found',
@@ -228,6 +265,7 @@ class PaymentController extends Controller
 
     /**
      * Get user's payment history.
+     * Uses caching for improved performance.
      *
      * GET /api/user/payments
      */
@@ -242,10 +280,23 @@ class PaymentController extends Controller
             ], 401);
         }
 
-        $perPage = $request->per_page ?? 15;
-        $payments = Payment::where('user_id', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+        $perPage = min((int) ($request->per_page ?? 15), 100);
+        $page = (int) ($request->page ?? 1);
+
+        // Generate cache key based on user, page, and perPage
+        $cacheKey = CacheHelper::paginatedKey(
+            'user_payments',
+            $page,
+            $perPage,
+            ['user_id' => $user->id]
+        );
+
+        // Use cached result if available (TTL: 5 minutes for payments)
+        $payments = CacheHelper::remember($cacheKey, function () use ($user, $perPage) {
+            return Payment::where('user_id', $user->id)
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage);
+        }, 5);
 
         return response()->json([
             'success' => true,
@@ -263,12 +314,16 @@ class PaymentController extends Controller
 
     /**
      * Get all payment settings (admin only).
+     * Uses caching for improved performance.
      *
      * GET /api/admin/payment-settings
      */
     public function getSettings(Request $request)
     {
-        $settings = PaymentSetting::orderBy('service_name')->get();
+        // Cache payment settings for 30 minutes
+        $settings = CacheHelper::remember('payment_settings_all', function () {
+            return PaymentSetting::orderBy('service_name')->get();
+        }, 30);
 
         return response()->json([
             'success' => true,
@@ -278,6 +333,7 @@ class PaymentController extends Controller
 
     /**
      * Create or update payment setting (admin only).
+     * Invalidates cache after modification.
      *
      * POST /api/admin/payment-settings
      */
@@ -307,6 +363,9 @@ class PaymentController extends Controller
             'status' => $request->status ?? 'active',
         ]);
 
+        // Invalidate payment settings cache
+        CacheHelper::invalidate('PaymentSetting');
+
         return response()->json([
             'success' => true,
             'message' => 'Payment setting created successfully',
@@ -316,6 +375,7 @@ class PaymentController extends Controller
 
     /**
      * Update payment setting (admin only).
+     * Invalidates cache after modification.
      *
      * PUT /api/admin/payment-settings/{id}
      */
@@ -354,6 +414,9 @@ class PaymentController extends Controller
             'status',
         ]));
 
+        // Invalidate payment settings cache
+        CacheHelper::invalidate('PaymentSetting');
+
         return response()->json([
             'success' => true,
             'message' => 'Payment setting updated successfully',
@@ -363,6 +426,7 @@ class PaymentController extends Controller
 
     /**
      * Delete payment setting (admin only).
+     * Invalidates cache after deletion.
      *
      * DELETE /api/admin/payment-settings/{id}
      */
@@ -379,6 +443,9 @@ class PaymentController extends Controller
 
         $setting->delete();
 
+        // Invalidate payment settings cache
+        CacheHelper::invalidate('PaymentSetting');
+
         return response()->json([
             'success' => true,
             'message' => 'Payment setting deleted successfully',
@@ -387,6 +454,7 @@ class PaymentController extends Controller
 
     /**
      * Grant access to the purchased service after successful payment.
+     * Sends email and notification asynchronously.
      */
     private function grantServiceAccess(Payment $payment): void
     {
@@ -434,10 +502,29 @@ class PaymentController extends Controller
             ]);
         }
         
-        // TODO: Add more service access logic here as needed
-        // For example:
-        // - If service_name is 'exam_access', grant access to specific exam
-        // - If service_name is 'gaming_mode', add gaming features
+        // Invalidate user cache after payment
+        CacheHelper::invalidate('User', $user->id);
+        CacheHelper::invalidate('Payment', $payment->id);
+
+        // Dispatch notification job asynchronously
+        SendNotificationJob::dispatch(
+            $user->id,
+            'payment_success',
+            'Payment Successful',
+            "Your payment of {$payment->currency} {$payment->amount} for {$payment->service_name} has been processed successfully.",
+            [
+                'payment_id' => $payment->id,
+                'service_name' => $payment->service_name,
+                'amount' => $payment->amount,
+            ]
+        )->onQueue('notifications');
+
+        // Dispatch confirmation email asynchronously
+        SendEmailJob::dispatch(
+            $user->email,
+            'Payment Confirmed - Thank You!',
+            ['view' => 'emails.payment-confirmation', 'data' => ['payment' => $payment]]
+        )->onQueue('emails');
 
         \Log::info('Service access processed', [
             'user_id' => $payment->user_id,
@@ -467,7 +554,7 @@ class PaymentController extends Controller
         }
         
         // Verify signature using HMAC-SHA256
-        $expectedSignature = hash_hmac('sha256', $payload, env('CHAPA_SECRET_KEY', ''));
+        $expectedSignature = hash_hmac('sha256', $payload, config('services.chapa.secret_key', ''));
         
         if (!hash_equals($expectedSignature, $signature)) {
             \Log::warning('Chapa webhook: Invalid signature', [

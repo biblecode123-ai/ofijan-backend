@@ -39,8 +39,11 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
-            'throttle:api',
+            \Illuminate\Http\Middleware\HandleCors::class,
+            'throttle:60,1', // Rate limiting: 60 requests per minute
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // SECURITY: Add security headers middleware
+            \App\Http\Middleware\SecurityHeaders::class,
         ],
     ];
 

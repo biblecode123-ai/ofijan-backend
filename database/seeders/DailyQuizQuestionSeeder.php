@@ -29,7 +29,7 @@ class DailyQuizQuestionSeeder extends Seeder
             $randomQuestions = $questions->random(min(5, $questions->count()));
             foreach ($randomQuestions as $question) {
                 $quizQuestions[] = [
-                    'quiz_id' => $quiz->id,
+                    'daily_quiz_id' => $quiz->id,
                     'question_id' => $question->id,
                 ];
             }

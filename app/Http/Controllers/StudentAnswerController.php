@@ -239,6 +239,7 @@ class StudentAnswerController extends Controller
 
     /**
      * Get answers for a specific student.
+     * Note: Uses examAttempt relationship to get student_id (no direct student_id column)
      *
      * @param  int  $studentId
      * @return \Illuminate\Http\Response
@@ -253,12 +254,40 @@ class StudentAnswerController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $studentAnswers = StudentAnswer::where('student_id', $studentId)
-            ->with(['student', 'question', 'examAttempt'])
+        // Use whereHas to query through examAttempt relationship
+        $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })
+            ->with(['examAttempt', 'question', 'examAttempt.student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
         return StudentAnswerResource::collection($studentAnswers);
+    }
+
+    /**
+     * Get current authenticated user's answers.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyAnswers(Request $request)
+    {
+        $user = $request->user();
+        
+        $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })
+            ->with(['question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => StudentAnswerResource::collection($studentAnswers),
+            'message' => 'Your answers retrieved successfully'
+        ]);
     }
 
     /**
@@ -427,6 +456,7 @@ class StudentAnswerController extends Controller
 
     /**
      * Get student performance summary.
+     * Note: Uses examAttempt relationship to get student_id (no direct student_id column)
      *
      * @param  int  $studentId
      * @return \Illuminate\Http\Response
@@ -443,28 +473,46 @@ class StudentAnswerController extends Controller
 
         $student = User::findOrFail($studentId);
         
-        $totalAnswers = StudentAnswer::where('student_id', $studentId)->count();
-        $correctAnswers = StudentAnswer::where('student_id', $studentId)->where('is_correct', true)->count();
-        $incorrectAnswers = StudentAnswer::where('student_id', $studentId)->where('is_correct', false)->count();
+        // Use whereHas to query through examAttempt relationship
+        $totalAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })->count();
+        
+        $correctAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })->where('is_correct', true)->count();
+        
+        $incorrectAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })->where('is_correct', false)->count();
+        
         $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
 
-        $answersByConfidence = StudentAnswer::where('student_id', $studentId)
+        $answersByConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
             ->get();
 
-        $recentAnswers = StudentAnswer::where('student_id', $studentId)
-            ->with(['student', 'question', 'examAttempt'])
+        $recentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })
+            ->with(['question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $averageTimeTaken = StudentAnswer::where('student_id', $studentId)
+        $averageTimeTaken = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })
             ->whereNotNull('time_taken_seconds')
             ->avg('time_taken_seconds');
 
-        $averageConfidence = StudentAnswer::where('student_id', $studentId)
+        $averageConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
+            $query->where('student_id', $studentId);
+        })
             ->whereNotNull('confidence_level')
             ->avg('confidence_level');
 
@@ -488,6 +536,81 @@ class StudentAnswerController extends Controller
                 'average_time_formatted' => $this->formatDuration($averageTimeTaken),
             ],
             'recent_answers' => StudentAnswerResource::collection($recentAnswers),
+        ]);
+    }
+
+    /**
+     * Get current authenticated user's performance summary.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyPerformance(Request $request)
+    {
+        $user = $request->user();
+        
+        $totalAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })->count();
+        
+        $correctAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })->where('is_correct', true)->count();
+        
+        $incorrectAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })->where('is_correct', false)->count();
+        
+        $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
+
+        $answersByConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })
+            ->select('confidence_level')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('confidence_level')
+            ->get();
+
+        $recentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })
+            ->with(['question', 'examAttempt'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $averageTimeTaken = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })
+            ->whereNotNull('time_taken_seconds')
+            ->avg('time_taken_seconds');
+
+        $averageConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
+            $query->where('student_id', $user->id);
+        })
+            ->whereNotNull('confidence_level')
+            ->avg('confidence_level');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'performance_summary' => [
+                    'total_answers' => $totalAnswers,
+                    'correct_answers' => $correctAnswers,
+                    'incorrect_answers' => $incorrectAnswers,
+                    'accuracy_rate' => $accuracyRate,
+                    'performance_grade' => $this->getPerformanceGrade($accuracyRate),
+                ],
+                'confidence_distribution' => $answersByConfidence,
+                'performance_metrics' => [
+                    'average_time_taken_seconds' => round($averageTimeTaken, 2),
+                    'average_confidence_level' => round($averageConfidence, 2),
+                    'average_time_formatted' => $this->formatDuration($averageTimeTaken),
+                ],
+                'recent_answers' => StudentAnswerResource::collection($recentAnswers),
+            ],
+            'message' => 'Your performance retrieved successfully'
         ]);
     }
 

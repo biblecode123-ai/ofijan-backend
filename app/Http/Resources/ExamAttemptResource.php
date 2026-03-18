@@ -69,7 +69,7 @@ class ExamAttemptResource extends JsonResource
             
             // Computed properties
             'accuracy_rate' => $this->when($this->total_questions > 0, 
-                round(($this->correct_answers / $this->total_questions) * 100, 2)
+                round(($this->correct_answers / max($this->total_questions, 1)) * 100, 2)
             ),
             'is_completed' => $this->status === 'completed',
             'is_ongoing' => in_array($this->status, ['started', 'in_progress']),

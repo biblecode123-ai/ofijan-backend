@@ -275,6 +275,32 @@ class TutorController extends Controller
     }
 
     /**
+     * Get current authenticated user's messages.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyMessages(Request $request)
+    {
+        $user = $request->user();
+        
+        $messages = TutorMessage::where(function ($query) use ($user) {
+            $query->where('receiver_id', $user->id)
+                  ->orWhere('sender_id', $user->id);
+        })
+            ->with(['sender:id,name,email', 'receiver:id,name,email'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $messages,
+            'message' => 'Your messages retrieved successfully'
+        ]);
+    }
+
+    /**
      * Mark message as read.
      *
      * @param  int  $id
@@ -295,29 +321,39 @@ class TutorController extends Controller
      */
     public function getMarketplace(Request $request)
     {
-        // Get active tutors with their grades
-        $tutors = TutorProfile::where('status', 'active')
-            ->with(['student:id,name', 'grades'])
-            ->get();
+        try {
+            // Get active tutors with their grades
+            $tutors = TutorProfile::where('status', 'active')
+                ->with(['student:id,name', 'grades'])
+                ->get();
 
-        // Get active showcases
-        $showcases = ShowcasedStudent::where('status', 'active')
-            ->where(function ($query) {
-                $now = now()->toDateString();
-                $query->whereNull('start_date')
-                    ->orWhere('start_date', '<=', $now);
-            })
-            ->where(function ($query) {
-                $now = now()->toDateString();
-                $query->whereNull('end_date')
-                    ->orWhere('end_date', '>=', $now);
-            })
-            ->with(['student:id,name', 'tutorProfile.grades'])
-            ->get();
+            // Get active showcases
+            $showcases = ShowcasedStudent::where('status', 'active')
+                ->where(function ($query) {
+                    $now = now()->toDateString();
+                    $query->whereNull('start_date')
+                        ->orWhere('start_date', '<=', $now);
+                })
+                ->where(function ($query) {
+                    $now = now()->toDateString();
+                    $query->whereNull('end_date')
+                        ->orWhere('end_date', '>=', $now);
+                })
+                ->with(['student:id,name', 'tutorProfile.grades'])
+                ->get();
 
-        return response()->json([
-            'tutors' => $tutors,
-            'showcases' => $showcases,
-        ]);
+            return response()->json([
+                'success' => true,
+                'tutors' => $tutors,
+                'showcases' => $showcases,
+                'message' => 'Tutor marketplace retrieved successfully'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('TutorController getMarketplace error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving tutor marketplace'
+            ], 500);
+        }
     }
 }

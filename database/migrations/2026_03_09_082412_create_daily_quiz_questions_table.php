@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('daily_quiz_questions', function (Blueprint $table) {
     $table->id();
-    $table->foreignId('quiz_id')->constrained('daily_quizzes')->cascadeOnDelete();
+    $table->foreignId('daily_quiz_id')->constrained('daily_quizzes')->cascadeOnDelete();
     $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
 });
     }

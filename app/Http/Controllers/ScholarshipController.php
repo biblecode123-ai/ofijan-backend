@@ -11,12 +11,39 @@ class ScholarshipController extends Controller
 {
     /**
      * Display a listing of the resource.
+     * 
+     * IMPORTANT: By default, only active scholarships are returned.
+     * Use ?include_inactive=true to include inactive scholarships.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $scholarships = Scholarship::with(['scholarshipType', 'createdBy'])->get();
+        try {
+            $query = Scholarship::with(['scholarshipType', 'createdBy']);
+            
+            // Filter by active status - default to only active scholarships (breaking change)
+            // Use ?include_inactive=true to include inactive scholarships
+            $includeInactive = $request->boolean('include_inactive', false);
+            if (!$includeInactive) {
+                $query->where('is_active', true);
+            }
+            
+            $scholarships = $query->orderBy('created_at', 'desc')->get();
 
-        return ScholarshipResource::collection($scholarships);
+            return response()->json([
+                'success' => true,
+                'data' => ScholarshipResource::collection($scholarships),
+                'message' => 'Scholarships retrieved successfully'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('ScholarshipController index error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error retrieving scholarships'
+            ], 500);
+        }
     }
 
     /**

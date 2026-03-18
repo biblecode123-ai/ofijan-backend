@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ExamAttempt extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes, DeltaSyncable;
 
     protected $fillable = [
         'student_id',
@@ -33,7 +35,33 @@ class ExamAttempt extends Model
         'end_time' => 'datetime',
         'extra_time_used' => 'integer',
         'time_expired' => 'boolean',
+        'deleted_at' => 'datetime',
     ];
+
+    /**
+     * Get the columns to sync for delta sync.
+     * Only returns essential columns to minimize data transfer.
+     */
+    public function getSyncColumns(): array
+    {
+        return [
+            'id',
+            'student_id',
+            'exam_id',
+            'mode',
+            'score',
+            'start_time',
+            'end_time',
+            'status',
+            'total_questions',
+            'correct_answers',
+            'wrong_answers',
+            'skipped_answers',
+            'time_taken',
+            'created_at',
+            'updated_at',
+        ];
+    }
 
     public function student()
     {

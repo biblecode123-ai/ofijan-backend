@@ -170,6 +170,29 @@ class StudentScholarshipPreferenceController extends Controller
     }
 
     /**
+     * Get current authenticated user's preferences.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMyPreferences(Request $request)
+    {
+        $user = $request->user();
+        
+        $scholarshipPreferences = StudentScholarshipPreference::where('student_id', $user->id)
+            ->with(['scholarshipType'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => StudentScholarshipPreferenceResource::collection($scholarshipPreferences),
+            'message' => 'Your scholarship preferences retrieved successfully'
+        ]);
+    }
+
+    /**
      * Get preferences by scholarship type.
      *
      * @param  int  $typeId
@@ -401,6 +424,65 @@ class StudentScholarshipPreferenceController extends Controller
                 ],
             ],
             'recent_preferences' => StudentScholarshipPreferenceResource::collection($recentPreferences),
+        ]);
+    }
+
+    /**
+     * Get current authenticated user's preference summary.
+     * Secured endpoint - prevents IDOR vulnerability.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getMySummary(Request $request)
+    {
+        $user = $request->user();
+        
+        $totalPreferences = StudentScholarshipPreference::where('student_id', $user->id)->count();
+        
+        $preferencesByType = StudentScholarshipPreference::where('student_id', $user->id)
+            ->select('scholarship_type_id')
+            ->selectRaw('COUNT(*) as count')
+            ->with(['scholarshipType:id,type_name'])
+            ->groupBy('scholarship_type_id')
+            ->get();
+
+        $preferencesByEducationLevel = StudentScholarshipPreference::where('student_id', $user->id)
+            ->select('preferred_education_level')
+            ->selectRaw('COUNT(*) as count')
+            ->groupBy('preferred_education_level')
+            ->get();
+
+        $recentPreferences = StudentScholarshipPreference::where('student_id', $user->id)
+            ->with(['scholarshipType'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $featureUsage = StudentScholarshipPreference::where('student_id', $user->id)
+            ->selectRaw('SUM(CASE WHEN application_reminder_enabled = 1 THEN 1 ELSE 0 END) as application_reminder_enabled')
+            ->selectRaw('SUM(CASE WHEN deadline_alert_enabled = 1 THEN 1 ELSE 0 END) as deadline_alert_enabled')
+            ->selectRaw('SUM(CASE WHEN new_scholarship_alert_enabled = 1 THEN 1 ELSE 0 END) as new_scholarship_alert_enabled')
+            ->selectRaw('SUM(CASE WHEN auto_apply_enabled = 1 THEN 1 ELSE 0 END) as auto_apply_enabled')
+            ->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'summary' => [
+                    'total_preferences' => $totalPreferences,
+                    'preferences_by_type' => $preferencesByType,
+                    'preferences_by_education_level' => $preferencesByEducationLevel,
+                    'feature_usage' => [
+                        'application_reminder_enabled' => $featureUsage->application_reminder_enabled ?? 0,
+                        'deadline_alert_enabled' => $featureUsage->deadline_alert_enabled ?? 0,
+                        'new_scholarship_alert_enabled' => $featureUsage->new_scholarship_alert_enabled ?? 0,
+                        'auto_apply_enabled' => $featureUsage->auto_apply_enabled ?? 0,
+                    ],
+                ],
+                'recent_preferences' => StudentScholarshipPreferenceResource::collection($recentPreferences),
+            ],
+            'message' => 'Your scholarship preference summary retrieved successfully'
         ]);
     }
 

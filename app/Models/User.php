@@ -24,17 +24,25 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
-        'email_verified',
     ];
 
+    /**
+     * The attributes that should be hidden for serialization.
+     * SECURITY: Password and tokens must always be hidden.
+     */
     protected $hidden = [
         'password',
+        'remember_token',
     ];
 
+    /**
+     * The attributes that should be cast.
+     */
     protected $casts = [
         'is_premium' => 'boolean',
         'premium_expires_at' => 'datetime',
-        'email_verified' => 'boolean',
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
     ];
 
     /**
@@ -45,7 +53,8 @@ class User extends Authenticatable
      */
     public function sendPasswordResetNotification($token)
     {
-        $url = config('app.url') . '/reset-password?token=' . $token . '&email=' . urlencode($this->email);
+        $baseUrl = config('app.url') ?? url('/');
+        $url = $baseUrl . '/reset-password?token=' . $token . '&email=' . urlencode($this->email);
         
         $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));
     }
