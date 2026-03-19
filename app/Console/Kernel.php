@@ -10,12 +10,26 @@ class Kernel extends ConsoleKernel
     /**
      * Define the application's command schedule.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Run hourly to check and expire subscriptions
+        $schedule->call(function () {
+            // Find users whose premium has expired
+            $expiredUsers = \App\Models\User::where('is_premium', true)
+                ->where('premium_expires_at', '<', now())
+                ->get();
+
+            foreach ($expiredUsers as $user) {
+                $user->update(['is_premium' => false]);
+            }
+
+            // Update expired subscriptions
+            \App\Models\Subscription::where('status', 'active')
+                ->where('end_date', '<', now())
+                ->update(['status' => 'expired']);
+        })->hourly();
     }
 
     /**

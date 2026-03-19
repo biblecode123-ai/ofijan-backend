@@ -4,11 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\AdResource;
 use App\Models\Ad;
+use App\Models\AdMedia;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class AdController extends Controller
 {
+    protected $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,7 +24,7 @@ class AdController extends Controller
      */
     public function index()
     {
-        $ads = Ad::with(['creator'])->get();
+        $ads = Ad::with(['createdBy', 'media'])->get();
         return AdResource::collection($ads);
     }
 
@@ -37,14 +45,44 @@ class AdController extends Controller
             'start_date' => 'required|date',
             'expiration_date' => 'required|date|after:start_date',
             'created_by' => 'required|exists:users,id',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
+            'slideshow_timer' => 'nullable|integer|min:1000|max:30000',
+            'is_slideshow' => 'nullable|boolean',
+            'media' => 'nullable|array',
+            'media.*' => 'nullable|image|max:10240|mimes:jpg,jpeg,png,gif,webp,svg,mp4,mov,avi,webm',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $ad = Ad::create($request->all());
+        // Create the ad
+        $adData = $request->except(['media']);
+        $ad = Ad::create($adData);
+
+        // Handle multiple media files (images/videos)
+        if ($request->hasFile('media')) {
+            $mediaFiles = $request->file('media');
+            foreach ($mediaFiles as $index => $file) {
+                if ($file instanceof \Illuminate\Http\UploadedFile) {
+                    $path = $this->imageService->uploadAdMedia($file, $ad->id);
+                    
+                    // Determine media type based on file extension
+                    $extension = strtolower($file->getClientOriginalExtension());
+                    $mediaType = in_array($extension, ['mp4', 'mov', 'avi', 'webm']) ? 'video' : 'image';
+                    
+                    AdMedia::create([
+                        'ad_id' => $ad->id,
+                        'url' => $path,
+                        'media_type' => $mediaType,
+                        'sort_order' => $index,
+                    ]);
+                }
+            }
+        }
+
+        // Load relationships for response
+        $ad->load(['createdBy', 'media']);
         return new AdResource($ad);
     }
 
@@ -56,7 +94,7 @@ class AdController extends Controller
      */
     public function show($id)
     {
-        $ad = Ad::with(['creator'])->findOrFail($id);
+        $ad = Ad::with(['createdBy', 'media'])->findOrFail($id);
         return new AdResource($ad);
     }
 
@@ -124,7 +162,7 @@ class AdController extends Controller
             ->where('is_active', true)
             ->where('start_date', '<=', now())
             ->where('expiration_date', '>=', now())
-            ->with(['creator'])
+            ->with(['createdBy'])
             ->get();
 
         return AdResource::collection($ads);

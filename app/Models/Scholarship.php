@@ -39,4 +39,12 @@ class Scholarship extends Model
     {
         return $this->hasMany(TelegramScholarshipNotification::class, 'scholarship_id');
     }
+
+    /**
+     * Get the images for this scholarship.
+     */
+    public function images()
+    {
+        return $this->hasMany(ScholarshipImage::class, 'scholarship_id')->orderBy('sort_order');
+    }
 }

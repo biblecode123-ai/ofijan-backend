@@ -55,6 +55,26 @@ class QuestionResource extends JsonResource
                 ];
             }),
             
+            // Multiple images support
+            'images' => $this->whenLoaded('images', function () {
+                return $this->images->map(function ($image) {
+                    return [
+                        'id' => $image->id,
+                        'url' => asset('storage/' . $image->image_url),
+                        'image_url' => $image->image_url,
+                        'sort_order' => $image->sort_order,
+                    ];
+                });
+            }),
+            
+            'has_multiple_images' => $this->whenLoaded('images', function () {
+                return $this->images->isNotEmpty();
+            }),
+            
+            'image_count' => $this->whenLoaded('images', function () {
+                return $this->images->count();
+            }),
+            
             // Computed properties
             'is_approved' => $this->approved,
             'has_image' => !empty($this->question_image),

@@ -4,11 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
+use App\Models\ScholarshipImage;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class ScholarshipController extends Controller
 {
+    protected $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+    }
     /**
      * Display a listing of the resource.
      * 
@@ -60,14 +68,35 @@ class ScholarshipController extends Controller
             'created_by' => 'required|exists:users,id',
             'country' => 'nullable|string|max:100',
             'is_active' => 'nullable|boolean',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $scholarship = Scholarship::create($request->all());
+        // Create the scholarship
+        $scholarshipData = $request->except(['images']);
+        $scholarship = Scholarship::create($scholarshipData);
 
+        // Handle multiple images
+        if ($request->hasFile('images')) {
+            $images = $request->file('images');
+            foreach ($images as $index => $image) {
+                if ($image instanceof \Illuminate\Http\UploadedFile) {
+                    $path = $this->imageService->uploadScholarshipImage($image, $scholarship->id);
+                    ScholarshipImage::create([
+                        'scholarship_id' => $scholarship->id,
+                        'image_url' => $path,
+                        'sort_order' => $index,
+                    ]);
+                }
+            }
+        }
+
+        // Load relationships for response
+        $scholarship->load(['scholarshipType', 'createdBy', 'images']);
         return new ScholarshipResource($scholarship);
     }
 
@@ -76,7 +105,7 @@ class ScholarshipController extends Controller
      */
     public function show($id)
     {
-        $scholarship = Scholarship::with(['scholarshipType', 'createdBy'])->findOrFail($id);
+        $scholarship = Scholarship::with(['scholarshipType', 'createdBy', 'images'])->findOrFail($id);
 
         return new ScholarshipResource($scholarship);
     }

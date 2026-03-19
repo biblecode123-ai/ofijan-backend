@@ -51,6 +51,8 @@ class DatabaseSeeder extends Seeder
             // Feature Settings
             FeatureSettingSeeder::class,
             PaymentSettingSeeder::class,
+            // Subscription Plans
+            PlanSeeder::class,
         ]);
     }
 }

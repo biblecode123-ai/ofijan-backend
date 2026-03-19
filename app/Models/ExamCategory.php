@@ -17,8 +17,16 @@ class ExamCategory extends Model
     public function topics()
     {
         // Note: category_id was removed from topics table in migration 2026_03_12_000009
-        // This relationship is kept for reference but won't work
-        return $this->hasMany(Topic::class, 'category_id');
+        // Topics are no longer directly linked to exam categories
+        // Instead, topics are linked through exams which have category_id
+        return $this->hasManyThrough(
+            Topic::class,
+            Exam::class,
+            'category_id',
+            'id',
+            'id',
+            'id'
+        )->distinct();
     }
 
     public function exams()

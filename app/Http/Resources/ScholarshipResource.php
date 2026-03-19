@@ -51,6 +51,27 @@ class ScholarshipResource extends JsonResource
                 ];
             }),
             
+            // Multiple images support
+            'images' => $this->whenLoaded('images', function () {
+                return $this->images->map(function ($image) {
+                    return [
+                        'id' => $image->id,
+                        'url' => asset('storage/' . $image->image_url),
+                        'image_url' => $image->image_url,
+                        'caption' => $image->caption,
+                        'sort_order' => $image->sort_order,
+                    ];
+                });
+            }),
+            
+            'has_multiple_images' => $this->whenLoaded('images', function () {
+                return $this->images->isNotEmpty();
+            }),
+            
+            'image_count' => $this->whenLoaded('images', function () {
+                return $this->images->count();
+            }),
+            
             // Computed properties
             'is_active' => $this->status === 'active',
             'is_expired' => $this->application_deadline <= now(),

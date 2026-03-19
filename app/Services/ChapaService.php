@@ -9,9 +9,9 @@ class ChapaService
 {
     private string $baseUrl;
 
-    private string $secretKey;
+    private ?string $secretKey;
 
-    private string $publicKey;
+    private ?string $publicKey;
 
     public function __construct()
     {

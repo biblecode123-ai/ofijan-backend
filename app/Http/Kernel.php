@@ -70,5 +70,6 @@ class Kernel extends HttpKernel
         'auth.api' => \Illuminate\Auth\Middleware\Authenticate::class,
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'roles' => \App\Http\Middleware\MultiRoleMiddleware::class,
+        'premium' => \App\Http\Middleware\CheckPremiumAccess::class,
     ];
 }

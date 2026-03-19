@@ -25,6 +25,8 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\ScholarshipTypeController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\StudentActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
@@ -190,10 +192,10 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     });
 
     // ==============================================================
-    // 4. ENCODER-ONLY ROUTES
+    // 4. ENCODER-ONLY ROUTES (Admin also has access)
     // ==============================================================
 
-    Route::middleware('role:encoder')->group(function () {
+    Route::middleware('roles:admin,encoder')->group(function () {
         // Encoder dashboard
         Route::get('/encoder/dashboard', function () {
             return response()->json(['message' => 'Encoder dashboard accessible']);
@@ -625,5 +627,46 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         // Payments (initialize/view own)
         Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
         Route::get('/user/payments', [PaymentController::class, 'userPayments']);
+
+        // ==============================================================
+        // 9. SUBSCRIPTION & PREMIUM ROUTES
+        // ==============================================================
+
+        // User payment flow
+        Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
+        Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
+        Route::get('/payments/my', [PaymentController::class, 'myPayments']);
+
+        // User subscription
+        Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+
+        // Public plans
+        Route::get('/plans', [PlanController::class, 'index']);
+    });
+
+    // ==============================================================
+    // ADMIN SUBSCRIPTION MANAGEMENT ROUTES
+    // ==============================================================
+
+    Route::middleware(['sanctum', 'auth:api', 'role:admin'])->group(function () {
+        // Plan management
+        Route::post('/admin/plans', [PlanController::class, 'store']);
+        Route::put('/admin/plans/{id}', [PlanController::class, 'update']);
+        Route::delete('/admin/plans/{id}', [PlanController::class, 'destroy']);
+
+        // Payment management
+        Route::get('/admin/payments', [PaymentController::class, 'index']);
+        Route::get('/admin/payments/pending', [PaymentController::class, 'pending']);
+        Route::post('/admin/payments/{id}/approve', [PaymentController::class, 'approve']);
+        Route::post('/admin/payments/{id}/reject', [PaymentController::class, 'reject']);
+
+        // User premium control
+        Route::post('/admin/users/{id}/make-premium', [SubscriptionController::class, 'makePremium']);
+        Route::post('/admin/users/{id}/remove-premium', [SubscriptionController::class, 'removePremium']);
+        Route::post('/admin/users/{id}/giveaway', [SubscriptionController::class, 'giveaway']);
+
+        // Subscription management
+        Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
+        Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
     });
 });

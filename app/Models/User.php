@@ -174,11 +174,54 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user can publish posts (Admin or Data Encoder).
+     * Check if user can publish posts (Admin or Encoder).
      */
     public function canPublishPosts(): bool
     {
-        return in_array($this->role, ['admin', 'data_encoder']);
+        return in_array($this->role, ['admin', 'encoder']);
+    }
+
+    /**
+     * Check if user can create questions (Admin or Encoder).
+     */
+    public function canCreateQuestions(): bool
+    {
+        return in_array($this->role, ['admin', 'encoder']);
+    }
+
+    /**
+     * Check if user can create scholarships (Admin or Encoder).
+     */
+    public function canCreateScholarships(): bool
+    {
+        return in_array($this->role, ['admin', 'encoder']);
+    }
+
+    /**
+     * Get subscription payments for this user.
+     */
+    public function subscriptionPayments()
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    /**
+     * Get subscriptions for this user.
+     */
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * Get active subscription for this user.
+     */
+    public function activeSubscription()
+    {
+        return $this->hasOne(Subscription::class)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->latest('end_date');
     }
 }
  
