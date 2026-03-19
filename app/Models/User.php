@@ -42,7 +42,6 @@ class User extends Authenticatable
         'is_premium' => 'boolean',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
-        'password' => 'hashed',
     ];
 
     /**
