@@ -15,9 +15,26 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with(['questions', 'exams', 'examAttempts'])->get();
+        // Get pagination parameters
+        $perPage = $request->input('per_page', 15);
+        $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
+        
+        // Get optional relationships to load
+        $relationships = explode(',', $request->input('with', ''));
+        $allowedRelationships = ['questions', 'exams', 'examAttempts'];
+        $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
+        
+        // Build query with optional eager loading
+        $query = User::query();
+        if (!empty($relationshipsToLoad)) {
+            $query->with($relationshipsToLoad);
+        }
+        
+        // Paginate results
+        $users = $query->paginate($perPage);
+        
         return UserResource::collection($users);
     }
 
@@ -70,9 +87,27 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $user = User::with(['questions', 'exams', 'examAttempts', 'studentScholarshipPreferences', 'studentExamPreferences', 'studentActivityLogs'])->findOrFail($id);
+        // Get optional relationships to load
+        $relationships = explode(',', $request->input('with', ''));
+        $allowedRelationships = [
+            'questions', 
+            'exams', 
+            'examAttempts', 
+            'studentScholarshipPreferences', 
+            'studentExamPreferences', 
+            'studentActivityLogs'
+        ];
+        $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
+        
+        // Build query with optional eager loading
+        $query = User::query();
+        if (!empty($relationshipsToLoad)) {
+            $query->with($relationshipsToLoad);
+        }
+        
+        $user = $query->findOrFail($id);
         return new UserResource($user);
     }
 
