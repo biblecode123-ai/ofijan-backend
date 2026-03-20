@@ -255,6 +255,44 @@ Check if user's Google account is linked.
 
 ## 4. Public Endpoints
 
+### GET /api/exams
+List all exams (public - no authentication required).
+
+**Response Columns:
+| Column | Type | Description |
+|--------|------|-------------|
+| id | integer | Exam ID |
+| exam_title | string | Exam title |
+| exam_type | string | normal or gaming |
+| total_time | integer | Time limit in minutes |
+| points_per_question | integer | Points per question |
+| category_id | integer | Category ID |
+| created_by | integer | Creator user ID |
+| created_at | timestamp | Creation date |
+| category | object | Category details {id, name, description} |
+| exam_questions_count | integer | Number of questions |
+
+---
+
+### GET /api/exams/{id}
+Get exam details (public - no authentication required).
+
+**Response Columns:
+| Column | Type | Description |
+|--------|------|-------------|
+| id | integer | Exam ID |
+| exam_title | string | Exam title |
+| exam_type | string | normal or gaming |
+| total_time | integer | Time limit |
+| points_per_question | integer | Points per question |
+| category_id | integer | Category ID |
+| created_by | integer | Creator ID |
+| category | object | Category details |
+| creator | object | Creator details |
+| exam_questions | array | Questions in exam |
+
+---
+
 ### GET /api/exams/public
 List public exams (no authentication required).
 
@@ -616,10 +654,13 @@ Mark a message as read.
 
 ## 9. Exam Categories
 
-### GET /api/exam-categories
-List all exam categories.
+> **Note:** The following endpoints are now PUBLIC (no authentication required):
+> - GET /api/exam-categories
+> - GET /api/exam-categories/{id}
+> - GET /api/exam-categories/statistics
 
-**Headers:** `Authorization: Bearer {token}`
+### GET /api/exam-categories
+List all exam categories (public - no authentication required).
 
 **Response Columns:**
 | Column | Type | Description |
@@ -634,18 +675,14 @@ List all exam categories.
 ---
 
 ### GET /api/exam-categories/{id}
-Get exam category details.
-
-**Headers:** `Authorization: Bearer {token}`
+Get exam category details (public - no authentication required).
 
 **Response:** Category with related topics and exams.
 
 ---
 
 ### GET /api/exam-categories/statistics
-Get exam category statistics.
-
-**Headers:** `Authorization: Bearer {token}`
+Get exam category statistics (public - no authentication required).
 
 **Response Columns:**
 | Column | Type | Description |
@@ -725,10 +762,13 @@ Get statistics for a specific category.
 
 ## 10. Exams
 
-### GET /api/exams
-List all exams (paginated).
+> **Note:** Basic exam endpoints are now PUBLIC (no authentication required):
+> - GET /api/exams
+> - GET /api/exams/{id}
 
-**Headers:** `Authorization: Bearer {token}`
+### GET /api/exams
+List all exams (public - no authentication required).
+
 **Query Parameters:**
 - `include` (optional): Comma-separated relationships (e.g., `include=category,creator,examQuestions`)
 
@@ -781,9 +821,7 @@ Create a new exam.
 ---
 
 ### GET /api/exams/{id}
-Get exam details.
-
-**Headers:** `Authorization: Bearer {token}`
+Get exam details (public - no authentication required).
 
 **Response Columns:**
 | Column | Type | Description |
@@ -4378,6 +4416,6 @@ Common filter parameters:
 
 ---
 
-*Last Updated: 2026*
+*Last Updated: March 2026*
 *API Version: v1*
 *Domain: ofijan.barakaagroplc.com*

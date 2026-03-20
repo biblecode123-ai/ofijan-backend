@@ -55,6 +55,14 @@ class Exam extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * Alias for createdBy relationship for backward compatibility
+     */
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function examQuestions()
     {
         return $this->hasMany(ExamQuestion::class, 'exam_id');

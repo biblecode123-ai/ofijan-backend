@@ -324,4 +324,31 @@ class PostController extends Controller
             'data' => $relatedPosts,
         ]);
     }
+
+    /**
+     * Get all posts for admin panel (without pagination)
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function all(Request $request)
+    {
+        $query = Post::with(['author', 'categories', 'tags', 'media']);
+
+        // Filter by status
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Sorting
+        $sortBy = $request->sort ?? 'created_at';
+        $sortOrder = $request->order ?? 'desc';
+        $query->orderBy($sortBy, $sortOrder);
+
+        $posts = $query->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
 }

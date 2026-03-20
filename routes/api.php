@@ -542,6 +542,8 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::post('/posts', [PostController::class, 'store']);
         Route::put('/posts/{id}', [PostController::class, 'update']);
         Route::delete('/posts/{id}', [PostController::class, 'destroy']);
+        // Admin: Get all posts without pagination (for admin panel)
+        Route::get('/posts/all', [PostController::class, 'all']);
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
@@ -571,10 +573,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     // ==============================================================
 
     Route::middleware('roles:admin,encoder,student')->group(function () {
-        // Exam categories (read)
-        Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
-        Route::get('/exam-categories/{id}', [ExamCategoryController::class, 'show']);
-        Route::get('/exam-categories/statistics', [ExamCategoryController::class, 'getWithStatistics']);
+        // Exam categories (additional read endpoints for authenticated users)
         Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
         Route::get('/exam-categories/name/{name}', [ExamCategoryController::class, 'getByName']);
         Route::get('/exam-categories/topics-questions', [ExamCategoryController::class, 'getWithTopicsAndQuestions']);
