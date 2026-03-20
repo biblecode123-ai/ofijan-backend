@@ -11,6 +11,16 @@ use Carbon\Carbon;
 class AdminController extends Controller
 {
     /**
+     * Admin dashboard endpoint.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function dashboard()
+    {
+        return response()->json(['message' => 'Admin dashboard accessible']);
+    }
+
+    /**
      * Get dashboard statistics with percentage change vs last month.
      *
      * @return \Illuminate\Http\JsonResponse

@@ -72,9 +72,7 @@ Route::get('/health', function () {
     ]);
 });
 
-Route::get('/general/info', function () {
-    return response()->json(['message' => 'General information accessible']);
-});
+Route::get('/general/info', [UserController::class, 'generalInfo']);
 
 // ---------- AUTHENTICATION (Public) ----------
 // SECURITY: Rate limited to prevent brute force attacks
@@ -154,9 +152,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
+    Route::get('/user', [UserController::class, 'user']);
 
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
@@ -170,9 +166,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
     Route::middleware('role:student')->group(function () {
         // Student dashboard
-        Route::get('/student/dashboard', function () {
-            return response()->json(['message' => 'Student dashboard accessible']);
-        });
+        Route::get('/student/dashboard', [UserController::class, 'studentDashboard']);
 
         // Student exam attempts (SECURED - prevents IDOR)
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
@@ -211,9 +205,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
     Route::middleware('roles:admin,encoder')->group(function () {
         // Encoder dashboard
-        Route::get('/encoder/dashboard', function () {
-            return response()->json(['message' => 'Encoder dashboard accessible']);
-        });
+        Route::get('/encoder/dashboard', [UserController::class, 'encoderDashboard']);
 
         // Scholarship management (CRUD)
         Route::post('/scholarships', [ScholarshipController::class, 'store']);
@@ -276,9 +268,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         // Admin dashboard
-        Route::get('/admin/dashboard', function () {
-            return response()->json(['message' => 'Admin dashboard accessible']);
-        });
+        Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
         Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
 
         // User management (Full CRUD)
@@ -476,7 +466,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
         Route::get('/scholarship-types/search', [ScholarshipTypeController::class, 'search']);
         Route::get('/scholarship-types/statistics', [ScholarshipTypeController::class, 'getStatistics']);
-        Route::get('/scholarship-types/dashboard', [ExamCategoryController::class, 'getDashboardOverview']);
+        Route::get('/scholarship-types/dashboard', [ScholarshipTypeController::class, 'getDashboardOverview']);
         Route::get('/scholarship-types/status/{status}', [ScholarshipTypeController::class, 'getByStatus']);
 
         // Questions - additional endpoints
@@ -561,9 +551,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
     Route::middleware('roles:admin,student')->group(function () {
         // Reports and analytics
-        Route::get('/reports/performance', function () {
-            return response()->json(['message' => 'Performance reports accessible']);
-        });
+        Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
 
         // View exam attempts (admin) / own attempts (student via secure route)
         Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);

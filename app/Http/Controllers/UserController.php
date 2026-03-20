@@ -11,6 +11,45 @@ use Illuminate\Support\Facades\Validator;
 class UserController extends Controller
 {
     /**
+     * Get current authenticated user info.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function user(Request $request)
+    {
+        return response()->json($request->user());
+    }
+
+    /**
+     * Get general info for authenticated users.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function generalInfo()
+    {
+        return response()->json(['message' => 'General information accessible']);
+    }
+
+    /**
+     * Student dashboard endpoint.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function studentDashboard()
+    {
+        return response()->json(['message' => 'Student dashboard accessible']);
+    }
+
+    /**
+     * Encoder dashboard endpoint.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function encoderDashboard()
+    {
+        return response()->json(['message' => 'Encoder dashboard accessible']);
+    }
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response

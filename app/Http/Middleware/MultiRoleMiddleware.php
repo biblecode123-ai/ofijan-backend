@@ -19,10 +19,11 @@ class MultiRoleMiddleware
     public function handle(Request $request, Closure $next, ...$roles)
     {
         try {
-            // Prevent recursive calls by checking if user is already loaded
-            if (!$request->attributes->has('_role_check_done')) {
-                $request->attributes->set('_role_check_done', true);
+            // Prevent recursive calls by checking if role check was already done
+            if ($request->attributes->has('_role_check_done')) {
+                return $next($request); // Already checked, skip to avoid recursion
             }
+            $request->attributes->set('_role_check_done', true);
 
             if (!Auth::check()) {
                 return response()->json([
