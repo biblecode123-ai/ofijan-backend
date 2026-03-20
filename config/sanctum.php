@@ -33,6 +33,8 @@ return [
     |
     */
 
+    // Set to empty array to rely only on token authentication
+    // This prevents guard conflicts with stateful authentication
     'guard' => [],
 
     /*

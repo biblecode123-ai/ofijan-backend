@@ -18,11 +18,8 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            // Prevent potential relation recursion loop
-            'role' => $this->when(
-                $this->relationLoaded('role') || !method_exists($this, 'role'),
-                $this->role
-            ),
+            // role is a direct attribute, not a relation
+            'role' => $this->role,
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
             'created_at' => $this->created_at,

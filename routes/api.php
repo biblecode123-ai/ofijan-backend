@@ -161,9 +161,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
-    Route::get('/user', function (Request $request) {
-    return new UserResource($request->user());
-});
+    Route::get('/user', [UserController::class, 'user']);
 
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
