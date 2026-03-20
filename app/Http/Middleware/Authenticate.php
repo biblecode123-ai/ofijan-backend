@@ -16,7 +16,7 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         // For API requests, always return null to trigger unauthorized response
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->is('api/*')) {
             return null;
         }
         
@@ -38,8 +38,10 @@ class Authenticate extends Middleware
      */
     protected function unauthenticated($request, array $guards)
     {
-        abort(response()->json([
+        // Always return JSON for API requests to prevent HTML redirect crashes
+        response()->json([
             'message' => 'Unauthenticated. Please login to access this resource.'
-        ], 401));
+        ], 401)->send();
+        exit;
     }
 }

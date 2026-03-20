@@ -91,6 +91,9 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 
 // ---------- PUBLIC EXAMS (Public) ----------
+// Public exam browsing
+Route::get('/exams', [ExamController::class, 'index']);
+Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
@@ -137,7 +140,7 @@ Route::get('/features/{feature_name}', [FeatureSettingController::class, 'show']
 // ---------- DELTA SYNC (Mobile API Optimization) ----------
 // These endpoints enable efficient mobile synchronization
 // by returning only changed records since last sync
-Route::middleware(['sanctum', 'auth:api'])->group(function () {
+Route::middleware(['sanctum', 'auth'])->group(function () {
     Route::post('/exams/sync', [DeltaSyncController::class, 'syncExams']);
     Route::post('/competitions/sync', [DeltaSyncController::class, 'syncCompetitions']);
     Route::post('/submissions/sync', [DeltaSyncController::class, 'syncSubmissions']);
@@ -145,7 +148,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     Route::get('/sync/status', [DeltaSyncController::class, 'getSyncStatus']);
 });
 
-Route::middleware(['sanctum', 'auth:api'])->group(function () {
+Route::middleware(['sanctum', 'auth'])->group(function () {
     // ---------- USER PROFILE (All Authenticated Users) ----------
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
@@ -643,7 +646,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     // ADMIN SUBSCRIPTION MANAGEMENT ROUTES
     // ==============================================================
 
-    Route::middleware(['sanctum', 'auth:api', 'role:admin'])->group(function () {
+    Route::middleware(['sanctum', 'auth', 'role:admin'])->group(function () {
         // Plan management
         Route::post('/admin/plans', [PlanController::class, 'store']);
         Route::put('/admin/plans/{id}', [PlanController::class, 'update']);
