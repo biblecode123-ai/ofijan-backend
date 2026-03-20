@@ -40,8 +40,6 @@ class RegisterRequest extends FormRequest
                 'email',
                 'max:255',
                 'unique:users,email',
-                // Ensure email is lowercase
-                'email:rfc,dns',
             ],
             'password' => [
                 'required',
