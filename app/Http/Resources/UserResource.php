@@ -18,7 +18,11 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'role' => $this->role,
+            // Prevent potential relation recursion loop
+            'role' => $this->when(
+                $this->relationLoaded('role') || !method_exists($this, 'role'),
+                $this->role
+            ),
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
             'created_at' => $this->created_at,
@@ -67,7 +71,10 @@ class UserResource extends JsonResource
                     return [
                         'id' => $preference->id,
                         'scholarship_type_id' => $preference->scholarship_type_id,
-                        'scholarship_type' => $preference->scholarshipType ? $preference->scholarshipType->name : null,
+                        // Use relationLoaded() check to prevent lazy-loading queries
+                        'scholarship_type' => $preference->relationLoaded('scholarshipType')
+                            ? $preference->scholarshipType?->name
+                            : null,
                     ];
                 });
             }),

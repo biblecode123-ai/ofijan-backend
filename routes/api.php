@@ -38,6 +38,7 @@ use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
+use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -160,7 +161,9 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
-    Route::get('/user', [UserController::class, 'user']);
+    Route::get('/user', function (Request $request) {
+    return new UserResource($request->user());
+});
 
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
@@ -278,6 +281,9 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         // Admin dashboard
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
         Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
+
+        // Admin questions management (list all questions)
+        Route::get('/admin/questions', [QuestionController::class, 'index']);
 
         // User management (Full CRUD)
         Route::apiResource('users', UserController::class);
