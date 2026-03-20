@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
@@ -265,9 +266,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::get('/admin/dashboard', function () {
             return response()->json(['message' => 'Admin dashboard accessible']);
         });
-        Route::get('/admin/stats', function () {
-            return response()->json(['message' => 'System statistics accessible']);
-        });
+        Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
 
         // User management (Full CRUD)
         Route::apiResource('users', UserController::class);

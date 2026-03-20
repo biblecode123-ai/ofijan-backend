@@ -4074,11 +4074,18 @@ Get admin dashboard overview.
 ---
 
 ### GET /api/admin/stats
-Get application statistics.
+Get admin dashboard statistics with percentage change vs last month.
 
 **Headers:** `Authorization: Bearer {token} (admin only)**
 
-**Response:** Detailed statistics object.
+**Response Columns:**
+| Column | Type | Description |
+|--------|------|-------------|
+| success | boolean | Request success status |
+| data.total_users | object | User statistics {count, percentage, vs_last_month} |
+| data.total_questions | object | Question statistics |
+| data.active_exams | object | Active exam statistics |
+| data.scholarships | object | Active scholarship statistics |
 
 ---
 

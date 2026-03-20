@@ -219,7 +219,7 @@ class ExamCategoryController extends Controller
     {
         $categories = ExamCategory::whereHas('exams')
             ->with(['exams' => function ($query) {
-                $query->where('status', 'active') // Assuming there's a status field
+                $query->whereNull('deleted_at')
                       ->withCount('examQuestions');
             }])
             ->get();
