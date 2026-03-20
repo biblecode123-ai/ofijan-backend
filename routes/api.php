@@ -63,6 +63,19 @@ use Illuminate\Support\Facades\Route;
 // 1. PUBLIC ROUTES - No Authentication Required
 // ==============================================================
 
+// ---------- HEALTH CHECK (Always accessible - no middleware) ----------
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'message' => 'API is running',
+        'timestamp' => now()->toIso8601String()
+    ]);
+});
+
+Route::get('/general/info', function () {
+    return response()->json(['message' => 'General information accessible']);
+});
+
 // ---------- AUTHENTICATION (Public) ----------
 // SECURITY: Rate limited to prevent brute force attacks
 Route::post('/register', [AuthController::class, 'register'])
@@ -562,11 +575,6 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
     // ==============================================================
 
     Route::middleware('roles:admin,encoder,student')->group(function () {
-        // General info
-        Route::get('/general/info', function () {
-            return response()->json(['message' => 'General information accessible']);
-        });
-
         // Exam categories (read)
         Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
         Route::get('/exam-categories/{id}', [ExamCategoryController::class, 'show']);

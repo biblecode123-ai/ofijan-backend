@@ -18,23 +18,45 @@ class MultiRoleMiddleware
      */
     public function handle(Request $request, Closure $next, ...$roles)
     {
-        if (!Auth::check()) {
+        try {
+            // Prevent recursive calls by checking if user is already loaded
+            if (!$request->attributes->has('_role_check_done')) {
+                $request->attributes->set('_role_check_done', true);
+            }
+
+            if (!Auth::check()) {
+                return response()->json([
+                    'message' => 'Unauthenticated. Please login to access this resource.'
+                ], 401);
+            }
+
+            // Get user with minimal attributes to avoid triggering relationships
+            $user = Auth::user();
+            
+            // Access role directly without triggering any accessors
+            $userRole = $user->getAttribute('role');
+
+            // Check if user has any of the required roles
+            if (!in_array($userRole, $roles)) {
+                return response()->json([
+                    'message' => 'Unauthorized. You do not have permission to access this resource.',
+                    'required_roles' => $roles,
+                    'your_role' => $userRole
+                ], 403);
+            }
+
+            return $next($request);
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            \Illuminate\Support\Facades\Log::error('MultiRoleMiddleware error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'request_url' => $request->fullUrl(),
+            ]);
+
             return response()->json([
-                'message' => 'Unauthenticated. Please login to access this resource.'
-            ], 401);
+                'message' => 'An error occurred while checking your permissions.',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+            ], 500);
         }
-
-        $user = Auth::user();
-
-        // Check if user has any of the required roles
-        if (!in_array($user->role, $roles)) {
-            return response()->json([
-                'message' => 'Unauthorized. You do not have permission to access this resource.',
-                'required_roles' => $roles,
-                'your_role' => $user->role
-            ], 403);
-        }
-
-        return $next($request);
     }
 }

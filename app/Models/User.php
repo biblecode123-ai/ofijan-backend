@@ -13,6 +13,12 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    /**
+     * The relationships that should always be loaded.
+     * Setting to empty array to prevent automatic eager loading that could cause loops.
+     */
+    protected $with = [];
+
     protected $fillable = [
         'name',
         'email',
