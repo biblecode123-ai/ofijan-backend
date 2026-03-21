@@ -720,6 +720,8 @@ class DailyQuizController extends Controller
             'quiz_id' => $quizId,
             'leaderboard' => $leaderboard,
         ]);
+    }
+
     /**
      * Update aggregate leaderboards (daily, weekly, monthly).
      */
