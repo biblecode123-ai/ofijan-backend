@@ -13,9 +13,8 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->foreignId('topic_id')->nullable()->change();
-        });
+        // Use raw SQL to bypass doctrine/dbal requirement for column modification
+        \DB::statement('ALTER TABLE daily_quizzes MODIFY topic_id BIGINT UNSIGNED NULL');
     }
 
     /**
@@ -25,8 +24,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->foreignId('topic_id')->nullable(false)->change();
-        });
+        \DB::statement('ALTER TABLE daily_quizzes MODIFY topic_id BIGINT UNSIGNED NOT NULL');
     }
 };
