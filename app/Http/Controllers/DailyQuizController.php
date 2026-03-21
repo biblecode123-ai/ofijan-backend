@@ -11,12 +11,20 @@ use App\Models\Leaderboard;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class DailyQuizController extends Controller
 {
+    protected $telegramService;
+
+    public function __construct(TelegramService $telegramService)
+    {
+        $this->telegramService = $telegramService;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -128,26 +136,46 @@ class DailyQuizController extends Controller
     }
 
     /**
-     * Send Telegram notification to students.
+     * Send Telegram notification to premium students.
      */
     private function sendTelegramNotification($quiz)
     {
-        $users = User::whereNotNull('telegram_username')
-            ->where('telegram_username', '!=', '')
+        // Filter: Active premium users with a registered telegram_chat_id
+        $users = User::where('is_premium', true)
+            ->where(function($query) {
+                $query->whereNull('premium_expires_at')
+                      ->orWhere('premium_expires_at', '>', now());
+            })
+            ->whereNotNull('telegram_chat_id')
+            ->where('telegram_chat_id', '!=', '')
             ->get();
 
-        $message = "New Daily Quiz Available!\n\n";
-        $message .= '📝 Quiz Date: '.$quiz->quiz_date->format('Y-m-d')."\n";
-        $message .= '❓ Questions: '.$quiz->number_of_questions."\n";
-        if ($quiz->total_time) {
-            $message .= '⏱ Time Limit: '.$quiz->total_time." minutes\n";
+        if ($users->isEmpty()) {
+            Log::info('No premium users with telegram_chat_id found for broadcast.');
+            return;
         }
-        $message .= '📚 Category: '.($quiz->category ? $quiz->category->name : 'N/A')."\n\n";
-        $message .= 'Start your quiz now!';
 
-        foreach ($users as $user) {
-            Log::info('Telegram message would be sent to: '.$user->telegram_username);
+        $message = "<b>🚀 New Daily Quiz Available!</b>\n\n";
+        $message .= "📝 <b>Quiz Date:</b> " . $quiz->quiz_date->format('Y-m-d') . "\n";
+        $message .= "❓ <b>Questions:</b> " . $quiz->number_of_questions . "\n";
+        if ($quiz->total_time) {
+            $message .= "⏱ <b>Time Limit:</b> " . $quiz->total_time . " minutes\n";
         }
+        $message .= "📚 <b>Category:</b> " . ($quiz->category ? $quiz->category->name : 'N/A') . "\n\n";
+        $message .= "<i>Get ahead with our premium daily challenge!</i>\n";
+        
+        // Add link if frontend URL is configured
+        $appUrl = config('app.frontend_url') ?? env('NEXT_PUBLIC_FRONTEND_URL') ?? 'https://ofijan.com';
+        $message .= "\n<a href=\"{$appUrl}/quizzes\">Start Quiz Now</a>";
+
+        $successCount = 0;
+        foreach ($users as $user) {
+            if ($this->telegramService->sendMessage($user->telegram_chat_id, $message)) {
+                $successCount++;
+            }
+        }
+
+        Log::info("Telegram broadcast sent to {$successCount} premium users for quiz #{$quiz->id}.");
 
         $quiz->update([
             'telegram_sent_at' => now(),

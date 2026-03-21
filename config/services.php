@@ -43,4 +43,8 @@ return [
         'public_key' => env('CHAPA_PUBLIC_KEY'),
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+    ],
+
 ];

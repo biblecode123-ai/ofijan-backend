@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class TelegramService
+{
+    protected $token;
+    protected $baseUrl;
+
+    public function __construct()
+    {
+        $this->token = config('services.telegram.bot_token');
+        $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
+    }
+
+    /**
+     * Send a text message to a specific chat ID.
+     *
+     * @param string $chatId
+     * @param string $text
+     * @param array $options
+     * @return bool
+     */
+    public function sendMessage($chatId, $text, $options = [])
+    {
+        if (empty($this->token)) {
+            Log::error('Telegram Bot Token is missing. Please configure it in .env');
+            return false;
+        }
+
+        try {
+            $response = Http::post("{$this->baseUrl}/sendMessage", array_merge([
+                'chat_id' => $chatId,
+                'text' => $text,
+                'parse_mode' => 'HTML',
+            ], $options));
+
+            if ($response->successful()) {
+                return true;
+            }
+
+            Log::error('Telegram API error: ' . $response->body());
+            return false;
+        } catch (\Exception $e) {
+            Log::error('Telegram Service Exception: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
