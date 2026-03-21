@@ -92,11 +92,13 @@ class DailyQuizController extends Controller
                 ->limit($numberOfQuestions)
                 ->get();
 
+            $order = 1;
             foreach ($examQuestions as $eq) {
                 if ($eq->question) {
                     $questions[] = [
                         'daily_quiz_id' => $quiz->id,
                         'question_id' => $eq->question->id,
+                        'order_number' => $order++,
                     ];
                 }
             }
