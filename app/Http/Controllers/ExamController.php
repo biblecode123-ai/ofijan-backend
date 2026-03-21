@@ -45,20 +45,31 @@ class ExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'points_per_question' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
-            'created_by' => 'sometimes|required|exists:users,id',
+            'created_by' => 'nullable|exists:users,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->all();
-        if (!isset($data['created_by']) && auth()->check()) {
-            $data['created_by'] = auth()->id();
-        }
+        try {
+            $data = $validator->validated();
+            
+            // If created_by is not provided or is empty/null, use authenticated user ID
+            if (empty($data['created_by']) && auth()->check()) {
+                $data['created_by'] = auth()->id();
+            }
 
-        $exam = Exam::create($data);
-        return new ExamResource($exam);
+            $exam = Exam::create($data);
+            return new ExamResource($exam->load(['category', 'creator']));
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Server Error: ' . $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ], 500);
+        }
     }
 
     /**
