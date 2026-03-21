@@ -45,14 +45,19 @@ class ExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'points_per_question' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
-            'created_by' => 'required|exists:users,id',
+            'created_by' => 'sometimes|required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $exam = Exam::create($request->all());
+        $data = $request->all();
+        if (!isset($data['created_by']) && auth()->check()) {
+            $data['created_by'] = auth()->id();
+        }
+
+        $exam = Exam::create($data);
         return new ExamResource($exam);
     }
 
@@ -240,7 +245,9 @@ class ExamController extends Controller
             'category', 
             'creator', 
             'examQuestions.question',
-            'examQuestions.question.questionOptions'
+            'examQuestions.question.questionOptions',
+            'examQuestions.question.topic',
+            'examQuestions.question.images'
         ])->findOrFail($id);
 
         return new ExamResource($exam);

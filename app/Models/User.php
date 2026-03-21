@@ -26,6 +26,7 @@ class User extends Authenticatable
         'role',
         'telegram_username',
         'telegram_chat_id',
+        'is_active',
         'is_premium',
         'premium_expires_at',
         'google_id',
@@ -45,6 +46,7 @@ class User extends Authenticatable
      * The attributes that should be cast.
      */
     protected $casts = [
+        'is_active' => 'boolean',
         'is_premium' => 'boolean',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',

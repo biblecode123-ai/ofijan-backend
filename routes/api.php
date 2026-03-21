@@ -285,6 +285,8 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
         // User management (Full CRUD)
         Route::apiResource('users', UserController::class);
+        Route::put('/users/{id}/activate', [UserController::class, 'activate']);
+        Route::put('/users/{id}/deactivate', [UserController::class, 'deactivate']);
 
         // Admin tutor marketplace management
         Route::get('/admin/showcased-students', [TutorController::class, 'getShowcasedStudents']);

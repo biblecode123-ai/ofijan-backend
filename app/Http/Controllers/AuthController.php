@@ -32,6 +32,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'student', // SECURITY: Always default to student role
+            'is_active' => true, // SET TO ACTIVE BY DEFAULT
             'telegram_username' => $validated['telegram_username'] ?? null,
             'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
         ]);
@@ -82,15 +83,15 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // Check if user account is active
-        if ($user->is_banned ?? false) {
-            \Log::warning('Banned user attempted login', [
+        if (!$user->is_active) {
+            \Log::warning('Inactive user attempted login', [
                 'user_id' => $user->id,
                 'ip' => $request->ip(),
             ]);
             
             return response()->json([
                 'success' => false,
-                'message' => 'Your account has been suspended',
+                'message' => 'Your account is currently inactive. Please contact the administrator.',
             ], 403);
         }
 

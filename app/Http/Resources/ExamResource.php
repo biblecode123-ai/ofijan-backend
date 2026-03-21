@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\QuestionResource;
 
 class ExamResource extends JsonResource
 {
@@ -48,6 +49,8 @@ class ExamResource extends JsonResource
                         'id' => $examQuestion->id,
                         'question_id' => $examQuestion->question_id,
                         'order_number' => $examQuestion->order_number,
+                        'points' => $examQuestion->points ?? 1,
+                        'question' => new QuestionResource($examQuestion->question),
                     ];
                 });
             }),

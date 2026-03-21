@@ -70,6 +70,24 @@ class UserController extends Controller
         if (!empty($relationshipsToLoad)) {
             $query->with($relationshipsToLoad);
         }
+
+        // Filter by premium status if requested
+        if ($request->has('is_premium')) {
+            $isPremium = filter_var($request->input('is_premium'), FILTER_VALIDATE_BOOLEAN);
+            if ($isPremium) {
+                $query->where('is_premium', true)
+                      ->where(function($q) {
+                          $q->whereNull('premium_expires_at')
+                            ->orWhere('premium_expires_at', '>', now());
+                      });
+            } else {
+                $query->where('is_premium', false)
+                      ->orWhere(function($q) {
+                          $q->whereNotNull('premium_expires_at')
+                            ->where('premium_expires_at', '<=', now());
+                      });
+            }
+        }
         
         // Paginate results
         $users = $query->paginate($perPage);
@@ -206,5 +224,33 @@ class UserController extends Controller
         $user->delete();
 
         return response()->json(['message' => 'User deleted successfully']);
+    }
+
+    /**
+     * Activate the specified user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function activate($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update(['is_active' => true]);
+
+        return new UserResource($user);
+    }
+
+    /**
+     * Deactivate the specified user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function deactivate($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update(['is_active' => false]);
+
+        return new UserResource($user);
     }
 }
