@@ -256,7 +256,7 @@ class ExamController extends Controller
             'category', 
             'creator', 
             'examQuestions.question',
-            'examQuestions.question.questionOptions',
+            'examQuestions.question.options',
             'examQuestions.question.topic',
             'examQuestions.question.images'
         ])->findOrFail($id);
