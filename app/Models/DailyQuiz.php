@@ -42,7 +42,7 @@ class DailyQuiz extends Model
         return $this->belongsTo(Topic::class, 'topic_id');
     }
 
-    public function createdBy()
+    public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
     }
