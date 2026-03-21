@@ -54,6 +54,11 @@ class DailyQuizResource extends JsonResource
                     return [
                         'id' => $quizQuestion->id,
                         'question_id' => $quizQuestion->question_id,
+                        'question' => $quizQuestion->question ? [
+                            'id' => $quizQuestion->question->id,
+                            'question_text' => $quizQuestion->question->question_text,
+                            'question_type' => $quizQuestion->question->question_type,
+                        ] : null,
                     ];
                 });
             }),

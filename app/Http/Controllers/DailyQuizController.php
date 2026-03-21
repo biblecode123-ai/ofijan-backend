@@ -472,7 +472,7 @@ class DailyQuizController extends Controller
      */
     public function show($id)
     {
-        $quiz = DailyQuiz::with(['category', 'topic', 'creator', 'dailyQuizQuestions'])->findOrFail($id);
+        $quiz = DailyQuiz::with(['category', 'topic', 'creator', 'dailyQuizQuestions.question'])->findOrFail($id);
 
         return new DailyQuizResource($quiz);
     }
