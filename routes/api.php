@@ -242,6 +242,9 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
         // Exam questions management
         Route::post('/exam-questions', [ExamQuestionController::class, 'store']);
+        Route::post('/exam-questions/batch', [ExamQuestionController::class, 'batchAddQuestions']);
+        Route::post('/exam-questions/batch-remove', [ExamQuestionController::class, 'batchRemoveQuestions']);
+        Route::post('/exam-questions/reorder', [ExamQuestionController::class, 'reorderQuestions']);
         Route::put('/exam-questions/{id}', [ExamQuestionController::class, 'update']);
         Route::delete('/exam-questions/{id}', [ExamQuestionController::class, 'destroy']);
 
