@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class DailyQuizQuestion extends Model
 {
     use HasFactory;
+ 
+    public $timestamps = false;
 
     protected $fillable = [
         'daily_quiz_id',
