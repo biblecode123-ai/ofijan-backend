@@ -53,6 +53,7 @@ class QuestionController extends Controller
         ]);
 
         if ($validator->fails()) {
+            \Illuminate\Support\Facades\Log::error('VAL_FAIL QuestionController::store: ' . json_encode($validator->errors()));
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
