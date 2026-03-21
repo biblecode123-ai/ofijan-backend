@@ -12,6 +12,7 @@ class Topic extends Model
 
     protected $fillable = [
         'topic_name',
+        'is_active',
     ];
 
     protected $casts = [

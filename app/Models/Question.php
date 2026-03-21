@@ -16,6 +16,9 @@ class Question extends Model
         'topic_id',
         'created_by',
         'approved',
+        'answer',
+        'explanation',
+        'points',
     ];
 
     protected $casts = [

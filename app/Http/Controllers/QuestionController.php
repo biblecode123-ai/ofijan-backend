@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\QuestionResource;
 use App\Models\Question;
 use App\Models\QuestionImage;
+use App\Models\Topic;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -39,8 +40,12 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'required|in:multiple_choice,true_false,matching,essay',
-            'topic_id' => 'required|exists:topics,id',
+            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'topic_id' => 'nullable|exists:topics,id',
+            'topic' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'explanation' => 'nullable|string',
+            'points' => 'nullable|integer|min:1',
             'created_by' => 'required|exists:users,id',
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
@@ -51,7 +56,20 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $questionData = $request->except(['images']);
+        $questionData = $request->except(['images', 'topic']);
+
+        // Auto-resolve or create topic by name if 'topic' text is provided without topic_id
+        if (!isset($questionData['topic_id']) && $request->filled('topic')) {
+            $topicName = trim($request->input('topic'));
+            $topic = Topic::where('topic_name', $topicName)->first();
+            if (!$topic) {
+                $topic = Topic::create([
+                    'topic_name' => $topicName,
+                    'is_active' => true,
+                ]);
+            }
+            $questionData['topic_id'] = $topic->id;
+        }
 
         // Handle base64 question_image
         if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
