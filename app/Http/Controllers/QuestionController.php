@@ -71,7 +71,6 @@ class QuestionController extends Controller
             if (!$topic) {
                 $topic = Topic::create([
                     'topic_name' => $topicName,
-                    'is_active' => true,
                 ]);
             }
             $questionData['topic_id'] = $topic->id;
