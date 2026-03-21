@@ -19,6 +19,10 @@ class Leaderboard extends Model
         'time_taken',
         'leaderboard_type',
         'accuracy_rate',
+        'quiz_id',
+        'mode',
+        'correct_answers',
+        'total_questions',
     ];
 
     protected $casts = [

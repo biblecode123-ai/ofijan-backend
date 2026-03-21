@@ -38,11 +38,13 @@ class DailyQuizController extends Controller
             'total_time' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
             'topic_id' => 'nullable|exists:topics,id',
-            'source_type' => 'nullable|in:exam,topic,new_question',
+            'source_type' => 'nullable|in:exam,topic,new_question,manual',
             'source_id' => 'nullable|integer',
             'is_published' => 'boolean',
             'send_telegram' => 'boolean',
             'created_by' => 'required|exists:users,id',
+            'question_ids' => 'nullable|array',
+            'question_ids.*' => 'exists:questions,id',
         ]);
 
         if ($validator->fails()) {
@@ -52,8 +54,20 @@ class DailyQuizController extends Controller
         $quiz = DailyQuiz::create($request->all());
 
         // If source_type is specified, auto-populate questions
-        if ($request->source_type && $request->source_id) {
+        if ($request->source_type && $request->source_id && $request->source_type !== 'manual') {
             $this->populateQuizQuestions($quiz, $request->source_type, $request->source_id, $request->number_of_questions);
+        }
+
+        // If manual question_ids are provided, add them
+        if ($request->has('question_ids') && is_array($request->question_ids)) {
+            $order = 1;
+            foreach ($request->question_ids as $questionId) {
+                DailyQuizQuestion::create([
+                    'daily_quiz_id' => $quiz->id,
+                    'question_id' => $questionId,
+                    'order_number' => $order++,
+                ]);
+            }
         }
 
         // Send Telegram notification if requested
@@ -680,17 +694,8 @@ class DailyQuizController extends Controller
         // Calculate percentage score
         $percentageScore = $totalQuestions > 0 ? ($score / $totalQuestions) * 100 : 0;
 
-        // Add to leaderboard
-        Leaderboard::create([
-            'student_id' => $request->student_id,
-            'exam_id' => null, // Daily quiz doesn't have exam_id
-            'quiz_id' => $quizId,
-            'score' => $percentageScore,
-            'correct_answers' => $score,
-            'total_questions' => $totalQuestions,
-            'time_taken' => $request->time_taken,
-            'mode' => 'study',
-        ]);
+        // Add/Update to leaderboards (Daily, Weekly, Monthly)
+        $this->updateAggregateLeaderboards($quizId, $request->student_id, $percentageScore, $score, $totalQuestions, $request->time_taken);
 
         return response()->json([
             'message' => 'Quiz submitted successfully',
@@ -715,5 +720,60 @@ class DailyQuizController extends Controller
             'quiz_id' => $quizId,
             'leaderboard' => $leaderboard,
         ]);
+    /**
+     * Update aggregate leaderboards (daily, weekly, monthly).
+     */
+    private function updateAggregateLeaderboards($quizId, $studentId, $percentageScore, $correctAnswers, $totalQuestions, $timeTaken)
+    {
+        // 1. Always create the specific quiz entry first
+        Leaderboard::create([
+            'student_id' => $studentId,
+            'quiz_id' => $quizId,
+            'score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'total_questions' => $totalQuestions,
+            'time_taken' => $timeTaken,
+            'leaderboard_type' => 'quiz_specific',
+            'mode' => 'study',
+            'rank' => 0, // Rank will be calculated on retrieval or by a scheduled task
+        ]);
+
+        // 2. Update/Create Aggregate types: daily, weekly, monthly, all_time
+        $periods = [
+            'daily' => now()->startOfDay(),
+            'weekly' => now()->startOfWeek(),
+            'monthly' => now()->startOfMonth(),
+            'all_time' => null
+        ];
+
+        foreach ($periods as $type => $startDate) {
+            $entry = Leaderboard::where('student_id', $studentId)
+                ->where('leaderboard_type', $type)
+                ->when($startDate, function ($query) use ($startDate) {
+                    return $query->where('created_at', '>=', $startDate);
+                })
+                ->first();
+
+            if ($entry) {
+                // Increment existing entry
+                $entry->score += $percentageScore;
+                $entry->correct_answers += $correctAnswers;
+                $entry->total_questions += $totalQuestions;
+                $entry->time_taken += $timeTaken;
+                $entry->save();
+            } else {
+                // Create new aggregate entry
+                Leaderboard::create([
+                    'student_id' => $studentId,
+                    'leaderboard_type' => $type,
+                    'score' => $percentageScore,
+                    'correct_answers' => $correctAnswers,
+                    'total_questions' => $totalQuestions,
+                    'time_taken' => $timeTaken,
+                    'rank' => 0,
+                    'mode' => 'study'
+                ]);
+            }
+        }
     }
 }
