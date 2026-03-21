@@ -46,7 +46,7 @@ class QuestionController extends Controller
             'answer' => 'nullable|string',
             'explanation' => 'nullable|string',
             'points' => 'nullable|integer|min:1',
-            'created_by' => 'required|exists:users,id',
+            'created_by' => 'sometimes|nullable|exists:users,id',
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
@@ -57,6 +57,11 @@ class QuestionController extends Controller
         }
 
         $questionData = $request->except(['images', 'topic']);
+
+        // Auto-set created_by from the authenticated user if not provided
+        if (empty($questionData['created_by']) && $request->user()) {
+            $questionData['created_by'] = $request->user()->id;
+        }
 
         // Auto-resolve or create topic by name if 'topic' text is provided without topic_id
         if (!isset($questionData['topic_id']) && $request->filled('topic')) {
