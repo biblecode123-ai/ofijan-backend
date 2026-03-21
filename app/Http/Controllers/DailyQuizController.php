@@ -170,7 +170,8 @@ class DailyQuizController extends Controller
 
         $successCount = 0;
         foreach ($users as $user) {
-            if ($this->telegramService->sendMessage($user->telegram_chat_id, $message)) {
+            $personalizedMessage = "Hello <b>" . ($user->name ?? 'Premium Student') . "</b>,\n\n" . $message;
+            if ($this->telegramService->sendMessage($user->telegram_chat_id, $personalizedMessage)) {
                 $successCount++;
             }
         }
