@@ -12,7 +12,9 @@ class Scholarship extends Model
     protected $fillable = [
         'title',
         'description',
+        'funding_type',
         'country',
+        'target_countries',
         'deadline',
         'application_link',
         'scholarship_type_id',
