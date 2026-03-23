@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
 use App\Models\ScholarshipImage;
+<<<<<<< HEAD
 use App\Models\StudentScholarshipPreference;
+=======
+use App\Models\StudentActivityLog;
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
 use App\Services\ImageService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -68,9 +72,11 @@ class ScholarshipController extends Controller
             'description' => 'required|string',
             'deadline' => 'required|date',
             'application_link' => 'required|url',
-            'scholarship_type_id' => 'required|exists:scholarship_types,id',
+            'scholarship_type_id' => 'nullable|exists:scholarship_types,id',
             'created_by' => 'required|exists:users,id',
             'country' => 'nullable|string|max:100',
+            'target_countries' => 'nullable|string',
+            'funding_type' => 'nullable|in:fully_funded,partially_funded,paid',
             'is_active' => 'nullable|boolean',
             'requirements' => 'nullable|string',
             'benefits' => 'nullable|string',
@@ -112,6 +118,15 @@ class ScholarshipController extends Controller
 
         // Load relationships for response
         $scholarship->load(['scholarshipType', 'createdBy', 'images']);
+
+        // Log activity
+        StudentActivityLog::create([
+            'student_id' => $request->user()->id ?? $request->created_by,
+            'activity_type' => 'scholarship_creation',
+            'description' => 'Created scholarship: ' . $scholarship->title,
+            'reference_id' => $scholarship->id,
+        ]);
+
         return new ScholarshipResource($scholarship);
     }
 
@@ -136,9 +151,11 @@ class ScholarshipController extends Controller
             'description' => 'sometimes|required|string',
             'deadline' => 'sometimes|required|date',
             'application_link' => 'sometimes|required|url',
-            'scholarship_type_id' => 'sometimes|required|exists:scholarship_types,id',
+            'scholarship_type_id' => 'sometimes|nullable|exists:scholarship_types,id',
             'created_by' => 'sometimes|required|exists:users,id',
             'country' => 'nullable|string|max:100',
+            'target_countries' => 'nullable|string',
+            'funding_type' => 'nullable|in:fully_funded,partially_funded,paid',
             'is_active' => 'nullable|boolean',
             'requirements' => 'nullable|string',
             'benefits' => 'nullable|string',

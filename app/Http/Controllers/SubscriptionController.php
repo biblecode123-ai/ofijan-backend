@@ -165,7 +165,7 @@ class SubscriptionController extends Controller
     {
         $subscriptions = Subscription::with(['user', 'plan', 'creator'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return response()->json(['subscriptions' => $subscriptions]);
     }
@@ -177,7 +177,7 @@ class SubscriptionController extends Controller
     public function userSubscriptions($id)
     {
         $user = User::findOrFail($id);
-        $subscriptions = $user->subscriptions()->with('plan')->orderBy('created_at', 'desc')->get();
+        $subscriptions = $user->subscriptions()->with('plan')->orderBy('created_at', 'desc')->paginate(20);
 
         return response()->json(['subscriptions' => $subscriptions]);
     }

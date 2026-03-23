@@ -25,19 +25,29 @@ class TelegramScholarshipNotificationSeeder extends Seeder
             return;
         }
 
+        $creators = User::where('role', 'admin')->get();
         $notifications = [];
-        foreach ($students as $student) {
-            $randomScholarships = $scholarships->random(min(3, $scholarships->count()));
-            foreach ($randomScholarships as $scholarship) {
-                $notifications[] = [
-                    'scholarship_id' => $scholarship->id,
-                    'student_id' => $student->id,
-                    'sent_at' => rand(0, 1) == 1 ? now()->subDays(rand(1, 15)) : null,
-                ];
-            }
-        }
         
-        foreach (array_chunk($notifications, 100) as $chunk) {
+        foreach ($scholarships as $scholarship) {
+            $type = ['new_scholarship', 'deadline_reminder', 'deadline_alert'][rand(0, 2)];
+            $status = ['pending', 'sent', 'failed'][rand(0, 2)];
+            
+            $notifications[] = [
+                'scholarship_id' => $scholarship->id,
+                'scholarship_type_id' => $scholarship->scholarship_type_id,
+                'notification_type' => $type,
+                'message_template' => "Notification for scholarship: {$scholarship->title}",
+                'target_audience' => 'all',
+                'priority' => ['low', 'normal', 'high'][rand(0, 2)],
+                'status' => $status,
+                'sent_by' => $creators->random()->id,
+                'sent_at' => $status === 'sent' ? now()->subHours(rand(1, 48)) : null,
+                'created_at' => now()->subDays(rand(1, 10)),
+                'updated_at' => now()->subDays(rand(1, 10)),
+            ];
+        }
+
+        foreach (array_chunk($notifications, 50) as $chunk) {
             TelegramScholarshipNotification::insert($chunk);
         }
     }

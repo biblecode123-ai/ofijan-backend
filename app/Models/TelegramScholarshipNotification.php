@@ -13,12 +13,31 @@ class TelegramScholarshipNotification extends Model
 
     protected $fillable = [
         'scholarship_id',
-        'student_id',
+        'scholarship_type_id',
+        'notification_type',
+        'message_template',
+        'custom_message',
+        'target_audience',
+        'target_user_ids',
+        'scheduled_at',
         'sent_at',
+        'priority',
+        'status',
+        'sent_by',
+        'include_scholarship_details',
+        'include_deadline_info',
+        'include_application_link',
+        'metadata',
     ];
 
     protected $casts = [
+        'target_user_ids' => 'array',
+        'scheduled_at' => 'datetime',
         'sent_at' => 'datetime',
+        'include_scholarship_details' => 'boolean',
+        'include_deadline_info' => 'boolean',
+        'include_application_link' => 'boolean',
+        'metadata' => 'array',
         'deleted_at' => 'datetime',
     ];
 
@@ -43,8 +62,13 @@ class TelegramScholarshipNotification extends Model
         return $this->belongsTo(Scholarship::class, 'scholarship_id');
     }
 
-    public function student()
+    public function scholarshipType()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(ScholarshipType::class, 'scholarship_type_id');
+    }
+
+    public function sentBy()
+    {
+        return $this->belongsTo(User::class, 'sent_by');
     }
 }

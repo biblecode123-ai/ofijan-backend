@@ -25,17 +25,18 @@ class LeaderboardSeeder extends Seeder
         }
 
         $leaderboardEntries = [];
-        foreach ($students as $student) {
-            $randomExams = $exams->random(min(3, $exams->count()));
-            foreach ($randomExams as $exam) {
+        foreach ($exams as $exam) {
+            // Get 15 random students for each exam to create a real leaderboard
+            $randomStudents = $students->random(min(15, $students->count()));
+            foreach ($randomStudents as $index => $student) {
                 $leaderboardEntries[] = [
                     'exam_id' => $exam->id,
                     'student_id' => $student->id,
-                    'score' => rand(60, 95),
-                    'rank' => rand(1, 50),
-                    'time_taken' => rand(1800, 7200), // seconds
-                    'created_at' => now()->subDays(rand(1, 30)),
-                    'updated_at' => now()->subDays(rand(1, 30)),
+                    'score' => rand(50, 100),
+                    'rank' => $index + 1,
+                    'time_taken' => rand(600, 3600), // 10 to 60 minutes
+                    'created_at' => now()->subDays(rand(1, 60)),
+                    'updated_at' => now()->subDays(rand(1, 60)),
                 ];
             }
         }

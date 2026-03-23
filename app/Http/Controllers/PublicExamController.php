@@ -131,7 +131,7 @@ class PublicExamController extends Controller
         $exams = Exam::with(['category', 'createdBy'])
             ->withCount('examQuestions')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return response()->json([
             'exams' => $exams->map(function ($exam) {
@@ -195,11 +195,7 @@ class PublicExamController extends Controller
         $user = $request->user();
 
         // Load exam first to check type
-        $exam = Exam::with([
-            'examQuestions.question',
-            'examQuestions.question.questionOptions',
-            'examQuestions.question.topic',
-        ])->findOrFail($id);
+        $exam = Exam::findOrFail($id);
 
         // Check if exam is gaming type - requires login and premium
         // Use feature settings instead of hardcoded exam_type check
@@ -235,18 +231,15 @@ class PublicExamController extends Controller
             ], 403);
         }
 
-        $exam = Exam::with([
-            'examQuestions.question',
-            'examQuestions.question.questionOptions',
-            'examQuestions.question.topic',
-        ])->findOrFail($id);
-
         $questionLimit = $this->getQuestionLimit($user);
-        $totalQuestions = $exam->examQuestions->count();
+        $totalQuestions = \App\Models\ExamQuestion::where('exam_id', $id)->count();
 
-        // Apply limit if user is not premium
+        $query = \App\Models\ExamQuestion::where('exam_id', $id)
+            ->with(['question.questionOptions', 'question.topic'])
+            ->orderBy('order_number', 'asc');
+
         if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
-            $limitedQuestions = $exam->examQuestions->take($questionLimit);
+            $limitedQuestions = $query->limit($questionLimit)->get();
 
             return response()->json([
                 'exam' => [
@@ -291,6 +284,8 @@ class PublicExamController extends Controller
         }
 
         // No limit or premium user - show all questions
+        $allQuestions = $query->get();
+
         return response()->json([
             'exam' => [
                 'id' => $exam->id,
@@ -298,7 +293,7 @@ class PublicExamController extends Controller
                 'total_time' => $exam->total_time,
                 'points_per_question' => $exam->points_per_question ?? 1,
             ],
-            'questions' => $exam->examQuestions->map(function ($examQuestion) {
+            'questions' => $allQuestions->map(function ($examQuestion) {
                 return [
                     'id' => $examQuestion->id,
                     'order_number' => $examQuestion->order_number,
@@ -552,7 +547,7 @@ class PublicExamController extends Controller
             ->with(['category', 'createdBy'])
             ->withCount('examQuestions')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return response()->json([
             'exams' => $exams->map(function ($exam) {

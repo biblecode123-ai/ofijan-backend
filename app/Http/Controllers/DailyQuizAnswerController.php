@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\DailyQuizAnswerResource;
 use App\Models\DailyQuizAnswer;
+use App\Models\StudentActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -268,6 +269,14 @@ class DailyQuizAnswerController extends Controller
             $answer = DailyQuizAnswer::create($answerData);
             $submittedAnswers[] = new DailyQuizAnswerResource($answer);
         }
+
+        // Log to Activity Log (once for the whole quiz)
+        StudentActivityLog::create([
+            'student_id' => $request->student_id,
+            'activity_type' => 'quiz_submit',
+            'description' => 'Completed a daily quiz session',
+            'reference_id' => $request->quiz_id,
+        ]);
 
         return response()->json([
             'message' => 'Daily quiz answers submitted successfully',

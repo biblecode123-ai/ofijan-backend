@@ -17,20 +17,23 @@ class AdSeeder extends Seeder
             return;
         }
 
+        $faker = \Faker\Factory::create();
         $ads = [];
+        
         foreach ($creators as $creator) {
-            for ($i = 1; $i <= 5; $i++) {
+            for ($i = 1; $i <= 20; $i++) {
+                $type = $faker->randomElement(['banner', 'popup', 'video', 'text']);
                 $ads[] = [
-                    'title' => "Advertisement $i",
-                    'description' => "This is advertisement $i for promotion",
-                    'ad_type' => ['image', 'video', 'text'][rand(0, 2)],
-                    'media_url' => 'https://example.com/ad' . $i . '.jpg',
-                    'placement' => ['header', 'sidebar', 'footer'][rand(0, 2)],
-                    'start_date' => now()->subDays(rand(1, 30)),
-                    'expiration_date' => now()->addDays(rand(30, 90)),
+                    'title' => $faker->catchPhrase,
+                    'description' => $faker->paragraph(2),
+                    'ad_type' => $type,
+                    'media_url' => $type === 'video' ? 'https://example.com/video.mp4' : $faker->imageUrl(800, 600, 'business'),
+                    'placement' => $faker->randomElement(['header', 'sidebar', 'footer', 'content']),
+                    'start_date' => now()->subDays(rand(1, 60)),
+                    'expiration_date' => now()->addDays(rand(30, 365)),
                     'created_by' => $creator->id,
-                    'created_at' => now()->subDays(rand(1, 60)),
-                    'updated_at' => now()->subDays(rand(1, 60)),
+                    'created_at' => now()->subDays(rand(1, 90)),
+                    'updated_at' => now()->subDays(rand(1, 90)),
                 ];
             }
         }

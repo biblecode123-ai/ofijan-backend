@@ -6,7 +6,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.0.2",
+<<<<<<< HEAD
         "doctrine/dbal": "^3.10",
+=======
+        "doctrine/dbal": "*",
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
         "guzzlehttp/guzzle": "^7.2",
         "laravel/framework": "^9.19",
         "laravel/sanctum": "^3.3",

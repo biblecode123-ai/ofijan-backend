@@ -10,6 +10,7 @@ use App\Models\Question;
 use App\Models\ExamAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Cache;
 
 class StudentAnswerController extends Controller
 {
@@ -146,7 +147,7 @@ class StudentAnswerController extends Controller
      */
     public function index()
     {
-        $studentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])->orderBy('created_at', 'desc')->get();
+        $studentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])->orderBy('created_at', 'desc')->paginate(20);
         return StudentAnswerResource::collection($studentAnswers);
     }
 
@@ -254,13 +255,12 @@ class StudentAnswerController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Use whereHas to query through examAttempt relationship
         $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
             $query->where('student_id', $studentId);
         })
             ->with(['examAttempt', 'question', 'examAttempt.student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -281,7 +281,7 @@ class StudentAnswerController extends Controller
         })
             ->with(['question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return response()->json([
             'success' => true,
@@ -309,7 +309,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('question_id', $questionId)
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -333,7 +333,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('exam_attempt_id', $examAttemptId)
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -348,7 +348,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('is_correct', true)
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -363,7 +363,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('is_correct', false)
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -387,7 +387,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('confidence_level', $confidenceLevel)
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -409,49 +409,55 @@ class StudentAnswerController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $query = StudentAnswer::query();
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+        $cacheKey = 'student_answer_stats_' . ($startDate ?? 'all') . '_' . ($endDate ?? 'all');
 
-        if ($request->has('start_date')) {
-            $query->where('created_at', '>=', $request->start_date);
-        }
+        return Cache::remember($cacheKey, 600, function () use ($startDate, $endDate) {
+            $query = StudentAnswer::query();
 
-        if ($request->has('end_date')) {
-            $query->where('created_at', '<=', $request->end_date . ' 23:59:59');
-        }
+            if ($startDate) {
+                $query->where('created_at', '>=', $startDate);
+            }
 
-        $totalAnswers = $query->count();
-        $correctAnswers = $query->where('is_correct', true)->count();
-        $incorrectAnswers = $query->where('is_correct', false)->count();
-        $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
+            if ($endDate) {
+                $query->where('created_at', '<=', $endDate . ' 23:59:59');
+            }
 
-        $answersByConfidence = $query->select('confidence_level')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('confidence_level')
-            ->get();
+            $totalAnswers = $query->count();
+            $correctAnswers = (clone $query)->where('is_correct', true)->count();
+            $incorrectAnswers = (clone $query)->where('is_correct', false)->count();
+            $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
 
-        $answersByStudent = $query->select('student_id')
-            ->selectRaw('COUNT(*) as count')
-            ->with(['student:id,name'])
-            ->groupBy('student_id')
-            ->limit(10)
-            ->get();
+            $answersByConfidence = (clone $query)->select('confidence_level')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('confidence_level')
+                ->get();
 
-        $averageTimeTaken = $query->whereNotNull('time_taken_seconds')->avg('time_taken_seconds');
-        $averageConfidence = $query->whereNotNull('confidence_level')->avg('confidence_level');
+            $answersByStudent = (clone $query)->select('student_id')
+                ->selectRaw('COUNT(*) as count')
+                ->with(['student:id,name'])
+                ->groupBy('student_id')
+                ->limit(10)
+                ->get();
 
-        return response()->json([
-            'total_answers' => $totalAnswers,
-            'correct_answers' => $correctAnswers,
-            'incorrect_answers' => $incorrectAnswers,
-            'accuracy_rate' => $accuracyRate,
-            'answers_by_confidence' => $answersByConfidence,
-            'top_students_by_answers' => $answersByStudent,
-            'performance_metrics' => [
-                'average_time_taken_seconds' => round($averageTimeTaken, 2),
-                'average_confidence_level' => round($averageConfidence, 2),
-                'average_time_formatted' => $this->formatDuration($averageTimeTaken),
-            ],
-        ]);
+            $averageTimeTaken = (clone $query)->whereNotNull('time_taken_seconds')->avg('time_taken_seconds');
+            $averageConfidence = (clone $query)->whereNotNull('confidence_level')->avg('confidence_level');
+
+            return response()->json([
+                'total_answers' => $totalAnswers,
+                'correct_answers' => $correctAnswers,
+                'incorrect_answers' => $incorrectAnswers,
+                'accuracy_rate' => $accuracyRate,
+                'answers_by_confidence' => $answersByConfidence,
+                'top_students_by_answers' => $answersByStudent,
+                'performance_metrics' => [
+                    'average_time_taken_seconds' => round($averageTimeTaken, 2),
+                    'average_confidence_level' => round($averageConfidence, 2),
+                    'average_time_formatted' => $this->formatDuration($averageTimeTaken),
+                ],
+            ]);
+        });
     }
 
     /**
@@ -639,7 +645,7 @@ class StudentAnswerController extends Controller
             })
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -667,7 +673,7 @@ class StudentAnswerController extends Controller
         ])
             ->with(['student', 'question', 'examAttempt'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(20);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
