@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\StudentActivityLog;
 use App\Services\AIManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -168,6 +169,14 @@ class PostController extends Controller
             if ($request->has('tag_ids')) {
                 $post->tags()->attach($request->tag_ids);
             }
+
+            // Log activity
+            StudentActivityLog::create([
+                'student_id' => $request->user()->id,
+                'activity_type' => 'post_creation',
+                'description' => 'Created blog post: ' . $post->title,
+                'reference_id' => $post->id,
+            ]);
         });
 
         return response()->json([

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
 use App\Models\ScholarshipImage;
+use App\Models\StudentActivityLog;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -99,6 +100,15 @@ class ScholarshipController extends Controller
 
         // Load relationships for response
         $scholarship->load(['scholarshipType', 'createdBy', 'images']);
+
+        // Log activity
+        StudentActivityLog::create([
+            'student_id' => $request->user()->id ?? $request->created_by,
+            'activity_type' => 'scholarship_creation',
+            'description' => 'Created scholarship: ' . $scholarship->title,
+            'reference_id' => $scholarship->id,
+        ]);
+
         return new ScholarshipResource($scholarship);
     }
 

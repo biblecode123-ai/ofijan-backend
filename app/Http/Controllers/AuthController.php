@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Models\StudentActivityLog;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,6 +51,13 @@ class AuthController extends Controller
 
         // Notify admins via Telegram
         $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: {$user->role}");
+
+        // Log to Activity Log
+        StudentActivityLog::create([
+            'student_id' => $user->id,
+            'activity_type' => 'registration',
+            'description' => 'User registered a new account',
+        ]);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -107,6 +115,15 @@ class AuthController extends Controller
             'user_id' => $user->id,
             'email' => $user->email,
             'ip' => $request->ip(),
+        ]);
+
+        // Log to Activity Log
+        StudentActivityLog::create([
+            'student_id' => $user->id,
+            'activity_type' => 'login',
+            'description' => 'User logged into the system',
+            'user_agent' => $request->userAgent(),
+            'ip_address' => $request->ip(),
         ]);
 
         return response()->json([
@@ -279,6 +296,13 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        // Log to Activity Log before revoking token
+        StudentActivityLog::create([
+            'student_id' => $request->user()->id,
+            'activity_type' => 'logout',
+            'description' => 'User logged out of the system',
+        ]);
+
         // Revoke the token that was used to authenticate the current request
         $request->user()->currentAccessToken()->delete();
 
