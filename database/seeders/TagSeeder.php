@@ -31,7 +31,12 @@ class TagSeeder extends Seeder
         ];
 
         foreach ($tags as $tag) {
-            Tag::create($tag);
+            Tag::firstOrCreate(
+                ['slug' => $tag['slug']],
+                ['name' => $tag['name']]
+            );
         }
+        
+        $this->command->info('Tags seeded successfully!');
     }
 }

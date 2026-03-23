@@ -139,17 +139,23 @@ class PostSeeder extends Seeder
             unset($postData['categories'], $postData['tags']);
 
             $postData['author_id'] = $author->id;
-            $post = Post::create($postData);
+            
+            $post = Post::firstOrCreate(
+                ['slug' => $postData['slug']],
+                $postData
+            );
 
-            // Attach categories
-            if (! empty($categories)) {
+            // Attach categories (only if post was just created)
+            if (! empty($categories) && $post->wasRecentlyCreated) {
                 $post->categories()->attach(array_filter($categories));
             }
 
-            // Attach tags
-            if (! empty($tags)) {
+            // Attach tags (only if post was just created)
+            if (! empty($tags) && $post->wasRecentlyCreated) {
                 $post->tags()->attach(array_filter($tags));
             }
         }
+        
+        $this->command->info('Posts seeded successfully!');
     }
 }
