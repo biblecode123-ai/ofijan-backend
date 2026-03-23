@@ -17,6 +17,31 @@ class TelegramService
     }
 
     /**
+     * Set the Webhook URL for Telegram to post updates to.
+     *
+     * @param string $url
+     * @return array|bool
+     */
+    public function setWebhook($url)
+    {
+        if (empty($this->token)) {
+            Log::error('Telegram Bot Token is missing. Please configure it in .env');
+            return false;
+        }
+
+        try {
+            $response = Http::get("{$this->baseUrl}/setWebhook", [
+                'url' => $url
+            ]);
+
+            return $response->json();
+        } catch (\Exception $e) {
+            Log::error('Telegram Service Exception: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Send a text message to a specific chat ID.
      *
      * @param string $chatId

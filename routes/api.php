@@ -75,6 +75,11 @@ Route::get('/health', function () {
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
 
+// ---------- TELEGRAM WEBHOOK (Public) ----------
+// Accessible by Telegram without auth tokens.
+Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handleWebhook']);
+Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'setWebhook']);
+
 // ---------- AUTHENTICATION (Public) ----------
 // SECURITY: Rate limited to prevent brute force attacks
 Route::post('/register', [AuthController::class, 'register'])
