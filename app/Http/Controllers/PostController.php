@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Services\AIManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -350,5 +351,35 @@ class PostController extends Controller
             'success' => true,
             'data' => $posts,
         ]);
+    }
+    /**
+     * Enhance blog content using AI.
+     */
+    public function enhanceBlog(Request $request, AIManager $aiManager)
+    {
+        $validated = $request->validate([
+            'content' => 'required|string|max:10000',
+            'mode' => 'nullable|string|in:general,seo,professional,shorter',
+        ]);
+
+        $content = $validated['content'];
+        $mode = $validated['mode'] ?? 'general';
+
+        $result = $aiManager->enhanceContent($content, $mode);
+
+        if ($result['success']) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'enhanced_content' => $result['content'],
+                    'provider' => $result['provider'],
+                ]
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => $result['message'],
+        ], 500);
     }
 }

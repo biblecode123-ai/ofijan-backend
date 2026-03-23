@@ -36,19 +36,17 @@ class TelegramCampaignSeeder extends Seeder
         $campaigns = [];
         
         foreach ($creators as $creator) {
-            $randomCategories = $categories->random(min(3, $categories->count()));
-            foreach ($randomCategories as $category) {
-                $topicId = null;
-                if ($topics->isNotEmpty() && rand(0, 1) == 1) {
-                    $randomTopic = $topics->random();
-                    $topicId = $randomTopic->id;
-                }
+            for ($i = 0; $i < 5; $i++) {
+                $type = ['announcement', 'promotional', 'reminder', 'notification', 'survey'][rand(0, 4)];
+                $audience = ['all', 'students', 'teachers', 'admins'][rand(0, 3)];
+                
                 $campaigns[] = [
-                    'admin_id' => $creator->id,
-                    'category_id' => $category->id,
-                    'topic_id' => $topicId,
-                    'number_of_questions' => rand(5, 20),
-                    'message_text' => "Daily quiz for {$category->name}! Test your knowledge.",
+                    'campaign_name' => "Campaign " . ($i + 1) . " for " . $creator->name,
+                    'campaign_type' => $type,
+                    'target_audience' => $audience,
+                    'message_content' => $this->getCampaignMessage($type),
+                    'is_active' => (bool)rand(0, 1),
+                    'created_by' => $creator->id,
                     'created_at' => now()->subDays(rand(1, 60)),
                     'updated_at' => now()->subDays(rand(1, 60)),
                 ];

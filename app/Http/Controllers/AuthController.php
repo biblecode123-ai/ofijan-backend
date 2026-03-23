@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -22,7 +23,7 @@ class AuthController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function register(RegisterRequest $request)
+    public function register(RegisterRequest $request, TelegramService $telegramService)
     {
         // Validation is handled by RegisterRequest
         $validated = $request->validated();
@@ -46,6 +47,9 @@ class AuthController extends Controller
             'email' => $user->email,
             'ip' => $request->ip(),
         ]);
+
+        // Notify admins via Telegram
+        $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: {$user->role}");
 
         return response()->json([
             'user' => new UserResource($user),

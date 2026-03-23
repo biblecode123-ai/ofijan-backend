@@ -13,15 +13,25 @@ return new class extends Migration
      */
     public function up()
     {
-       Schema::create('telegram_campaigns', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('admin_id')->constrained('users')->cascadeOnDelete();
-    $table->foreignId('category_id')->constrained('exam_categories')->cascadeOnDelete();
-    $table->foreignId('topic_id')->nullable()->constrained('topics')->nullOnDelete();
-    $table->integer('number_of_questions');
-    $table->text('message_text');
-    $table->timestamps();
-});
+        Schema::create('telegram_campaigns', function (Blueprint $table) {
+            $table->id();
+            $table->string('campaign_name');
+            $table->enum('campaign_type', ['announcement', 'promotional', 'reminder', 'notification', 'survey']);
+            $table->enum('target_audience', ['all', 'students', 'teachers', 'admins', 'specific_roles', 'specific_users']);
+            $table->text('message_content');
+            $table->string('media_url')->nullable();
+            $table->string('button_text', 50)->nullable();
+            $table->string('button_url')->nullable();
+            $table->timestamp('scheduled_at')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->boolean('is_active')->default(false);
+            $table->boolean('send_immediately')->default(false);
+            $table->json('target_roles')->nullable();
+            $table->json('target_specific_users')->nullable();
+            $table->json('metadata')->nullable();
+            $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
+            $table->timestamps();
+        });
     }
 
     /**

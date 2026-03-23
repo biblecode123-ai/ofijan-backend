@@ -278,6 +278,10 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
 
         // All answers - View all
         Route::get('/answers', [StudentAnswerController::class, 'index']);
+
+        // AI Blog Enhancer
+        Route::post('/posts/enhance', [PostController::class, 'enhanceBlog'])
+            ->middleware('throttle:5,1440'); // 5 requests per 24 hours
     });
 
     // ==============================================================
@@ -309,6 +313,19 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::put('/feedback/{id}/status', [FeedbackController::class, 'updateStatus']);
 
         // Admin leaderboard management
+        Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+        Route::get('/leaderboards/period/daily', [LeaderboardController::class, 'getDailyLeaderboard'])->name('leaderboard.daily');
+        Route::get('/leaderboards/period/weekly', [LeaderboardController::class, 'getWeeklyLeaderboard'])->name('leaderboard.weekly');
+        Route::get('/leaderboards/period/monthly', [LeaderboardController::class, 'getMonthlyLeaderboard'])->name('leaderboard.monthly');
+        Route::get('/leaderboards/period/all-time', [LeaderboardController::class, 'getAllTimeLeaderboard'])->name('leaderboard.all-time');
+        Route::get('/leaderboards/statistics', [LeaderboardController::class, 'getStatistics'])->name('leaderboard.statistics');
+        Route::get('/leaderboards/top-performers', [LeaderboardController::class, 'getTopPerformers'])->name('leaderboard.top');
+        Route::get('/leaderboards/date-range', [LeaderboardController::class, 'getByDateRange'])->name('leaderboard.date-range');
+        Route::get('/leaderboards/exam/{examId}', [LeaderboardController::class, 'getExamLeaderboard'])->name('leaderboard.exam');
+        Route::get('/leaderboards/user/{userId}/positions', [LeaderboardController::class, 'getUserPositions'])->name('leaderboard.user');
+        Route::post('/leaderboards/generate', [LeaderboardController::class, 'generateFromExamAttempts'])->name('leaderboard.generate');
+        
+        // Singular routes for backward compatibility or direct resource access
         Route::post('/leaderboard', [LeaderboardController::class, 'store']);
         Route::put('/leaderboard/{id}', [LeaderboardController::class, 'update']);
         Route::delete('/leaderboard/{id}', [LeaderboardController::class, 'destroy']);

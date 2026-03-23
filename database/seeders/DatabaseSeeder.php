@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             TopicSeeder::class,
             ScholarshipTypeSeeder::class,
             ScholarshipSeeder::class,
+            ScholarshipImageSeeder::class,
             QuestionSeeder::class,
             QuestionOptionSeeder::class,
             QuestionImageSeeder::class,
@@ -41,18 +42,25 @@ class DatabaseSeeder extends Seeder
             AdSeeder::class,
             LeaderboardSeeder::class,
             FeedbackSeeder::class,
-            // New Seeders for Tutor Marketplace & Analytics
             TutorProfileSeeder::class,
             TutorGradeSeeder::class,
             ShowcasedStudentSeeder::class,
             TutorMessageSeeder::class,
             QuestionStatisticSeeder::class,
             OptionStatisticSeeder::class,
-            // Feature Settings
             FeatureSettingSeeder::class,
             PaymentSettingSeeder::class,
-            // Subscription Plans
+            SystemSettingSeeder::class,
             PlanSeeder::class,
+            SubscriptionSeeder::class,
+            SubscriptionPaymentSeeder::class,
+            PaymentSeeder::class,
+            CategorySeeder::class,
+            TagSeeder::class,
+            PostSeeder::class,
+            PostLikeSeeder::class,
+            PostCommentSeeder::class,
+            PostMediaSeeder::class,
         ]);
     }
 }

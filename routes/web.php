@@ -16,3 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/posts/enhance', function () {
+    return view('posts.enhance');
+})->middleware(['auth', 'roles:admin,encoder']);

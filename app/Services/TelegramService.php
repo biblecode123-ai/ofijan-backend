@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -72,6 +73,37 @@ class TelegramService
         } catch (\Exception $e) {
             Log::error('Telegram Service Exception: ' . $e->getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Send a formatted scholarship alert.
+     */
+    public function sendScholarshipAlert($chatId, $scholarship)
+    {
+        $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
+        
+        $text = "🎓 <b>New Scholarship Match!</b>\n\n";
+        $text .= "<b>Title:</b> {$scholarship->title}\n";
+        $text .= "<b>Type:</b> " . ($scholarship->scholarshipType->type_name ?? 'Scholarship') . "\n";
+        $text .= "<b>Deadline:</b> {$deadline}\n\n";
+        $text .= "Check it out here:\n<a href='{$scholarship->application_link}'>Apply Now</a>";
+
+        return $this->sendMessage($chatId, $text);
+    }
+
+
+    /**
+     * Notify all administrators via Telegram.
+     */
+    public function notifyAdmins($message)
+    {
+        $admins = User::where('role', 'admin')
+            ->whereNotNull('telegram_chat_id')
+            ->get();
+
+        foreach ($admins as $admin) {
+            $this->sendMessage($admin->telegram_chat_id, "🔔 <b>Admin Alert</b>\n\n{$message}");
         }
     }
 }

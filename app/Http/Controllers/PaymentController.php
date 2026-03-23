@@ -6,6 +6,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -58,7 +59,7 @@ class PaymentController extends Controller
      * Upload payment proof/screenshot.
      * POST /api/payments/upload-proof
      */
-    public function uploadProof(Request $request)
+    public function uploadProof(Request $request, TelegramService $telegramService)
     {
         $validator = Validator::make($request->all(), [
             'payment_id' => 'required|exists:subscription_payments,id',
@@ -92,6 +93,9 @@ class PaymentController extends Controller
             'message' => 'Payment proof uploaded successfully',
             'payment' => $payment,
         ]);
+
+        // Notify admins
+        $telegramService->notifyAdmins("💰 <b>New Payment Proof Uploaded!</b>\n\nUser: {$payment->user->name}\nAmount: {$payment->amount} ETB\nPlan: " . ($payment->plan->name ?? 'N/A') . "\n\nPlease review it in the Admin Panel.");
     }
 
     /**
@@ -125,7 +129,7 @@ class PaymentController extends Controller
      * Approve a payment (admin).
      * POST /api/admin/payments/{id}/approve
      */
-    public function approve(Request $request, $id)
+    public function approve(Request $request, $id, TelegramService $telegramService)
     {
         $payment = SubscriptionPayment::findOrFail($id);
 
@@ -173,6 +177,9 @@ class PaymentController extends Controller
                 'end_date' => $endDate,
             ],
         ]);
+
+        // Notify admins of the success
+        $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
     }
 
     /**
