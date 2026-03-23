@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Models\Question;
+use App\Models\Exam;
+use App\Models\DailyQuiz;
+use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -45,9 +49,79 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function encoderDashboard()
+    public function encoderDashboard(Request $request)
     {
-        return response()->json(['message' => 'Encoder dashboard accessible']);
+        $user = $request->user();
+        
+        $questionsCount = Question::where('created_by', $user->id)->count();
+        $examsCount = Exam::where('created_by', $user->id)->count();
+        $quizzesCount = DailyQuiz::where('created_by', $user->id)->count();
+        $pendingQuestions = Question::where('created_by', $user->id)->where('status', 'pending')->count();
+        $postsCount = Post::where('author_id', $user->id)->count();
+
+        // Get recent content
+        $recentQuestions = Question::where('created_by', $user->id)
+            ->latest()
+            ->limit(3)
+            ->get()
+            ->map(fn($q) => [
+                'id' => $q->id,
+                'title' => substr($q->question_text, 0, 40) . '...',
+                'type' => 'question',
+                'status' => $q->status,
+                'createdAt' => $q->created_at->toISOString(),
+            ]);
+
+        $recentExams = Exam::where('created_by', $user->id)
+            ->latest()
+            ->limit(2)
+            ->get()
+            ->map(fn($e) => [
+                'id' => $e->id,
+                'title' => $e->title,
+                'type' => 'exam',
+                'status' => 'approved', // Exams usually don't have pending status in this schema
+                'createdAt' => $e->created_at->toISOString(),
+            ]);
+
+        $recentPosts = Post::where('author_id', $user->id)
+            ->latest()
+            ->limit(2)
+            ->get()
+            ->map(fn($p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'type' => 'post',
+                'status' => $p->status,
+                'createdAt' => $p->created_at->toISOString(),
+            ]);
+
+        $recentContent = $recentQuestions->concat($recentExams)->concat($recentPosts)
+            ->sortByDesc('createdAt')
+            ->values();
+
+        return response()->json([
+            'stats' => [
+                'questionsCreated' => $questionsCount,
+                'examsCreated' => $examsCount,
+                'quizzesCreated' => $quizzesCount,
+                'pendingApprovals' => $pendingQuestions,
+                'postsCreated' => $postsCount,
+            ],
+            'recentContent' => $recentContent,
+            'productivityData' => [
+                ['label' => 'Questions Created', 'value' => $questionsCount, 'target' => 50, 'percentage' => min(100, round(($questionsCount / 50) * 100))],
+                ['label' => 'Exams Created', 'value' => $examsCount, 'target' => 20, 'percentage' => min(100, round(($examsCount / 20) * 100))],
+                ['label' => 'Posts Written', 'value' => $postsCount, 'target' => 10, 'percentage' => min(100, round(($postsCount / 10) * 100))],
+                ['label' => 'Pending Reviews', 'value' => $pendingQuestions, 'target' => 10, 'percentage' => $pendingQuestions == 0 ? 100 : max(0, 100 - ($pendingQuestions * 10))],
+            ],
+            'contentTypeDistribution' => [
+                ['type' => 'Questions', 'count' => $questionsCount, 'color' => '#8B5CF6'],
+                ['type' => 'Exams', 'count' => $examsCount, 'color' => '#F59E0B'],
+                ['type' => 'Quizzes', 'count' => $quizzesCount, 'color' => '#3B82F6'],
+                ['type' => 'Posts', 'count' => $postsCount, 'color' => '#10B981'],
+            ],
+        ]);
     }
     /**
      * Display a listing of the resource.

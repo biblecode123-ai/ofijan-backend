@@ -31,10 +31,13 @@ class ScholarshipSeeder extends Seeder
                     'scholarship_type_id' => $type->id,
                     'title' => ucfirst($type->name) . " Award $i",
                     'description' => "Scholarship for outstanding " . strtolower($type->name) . " achievement",
+                    'funding_type' => ['fully_funded', 'partially_funded', 'paid'][rand(0, 2)],
+                    'target_countries' => 'Ethiopia, Kenya, USA, Germany',
                     'country' => 'USA',
                     'deadline' => now()->addMonths(rand(1, 12)),
                     'application_link' => 'https://example.com/apply',
                     'created_by' => $admin->id,
+                    'is_active' => true,
                     'created_at' => now()->subDays(rand(1, 180)),
                     'updated_at' => now()->subDays(rand(1, 180)),
                 ];

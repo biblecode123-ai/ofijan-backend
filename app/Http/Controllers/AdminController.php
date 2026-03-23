@@ -6,6 +6,9 @@ use App\Models\Exam;
 use App\Models\Question;
 use App\Models\Scholarship;
 use App\Models\User;
+use App\Models\ExamCategory;
+use App\Models\ExamAttempt;
+use App\Models\StudentActivityLog;
 use Carbon\Carbon;
 
 class AdminController extends Controller
@@ -17,7 +20,25 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        return response()->json(['message' => 'Admin dashboard accessible']);
+        $totalUsers = User::count();
+        $totalQuestions = Question::count();
+        $totalExams = Exam::count();
+        $totalCategories = ExamCategory::count();
+        $activeStudents = User::where('role', 'student')->count();
+        $pendingQuestions = Question::where('status', 'pending')->count();
+        $totalAttempts = ExamAttempt::count();
+        $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+
+        return response()->json([
+            'total_users' => $totalUsers,
+            'total_questions' => $totalQuestions,
+            'total_exams' => $totalExams,
+            'total_categories' => $totalCategories,
+            'active_students' => $activeStudents,
+            'pending_questions' => $pendingQuestions,
+            'total_exam_attempts' => $totalAttempts,
+            'completed_attempts' => $completedAttempts,
+        ]);
     }
 
     /**
@@ -107,5 +128,30 @@ class AdminController extends Controller
         $sign = $percentage >= 0 ? '+' : '';
 
         return $sign.number_format($percentage, 2).'%';
+    }
+    /**
+     * Get recent activity logs for the dashboard.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getRecentActivity()
+    {
+        $logs = StudentActivityLog::with('student')
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        $formattedLogs = $logs->map(function ($log) {
+            return [
+                'id' => $log->id,
+                'user_name' => $log->student->name ?? 'System',
+                'description' => $log->activity_description ?: $log->description,
+                'activity_type' => $log->activity_type,
+                'created_at' => $log->created_at->toISOString(),
+                'status' => 'success',
+            ];
+        });
+
+        return response()->json($formattedLogs);
     }
 }

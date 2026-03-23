@@ -23,9 +23,9 @@ class AdSeeder extends Seeder
                 $ads[] = [
                     'title' => "Advertisement $i",
                     'description' => "This is advertisement $i for promotion",
-                    'ad_type' => ['image', 'video', 'text'][rand(0, 2)],
+                    'ad_type' => ['banner', 'popup', 'video', 'text'][rand(0, 3)],
                     'media_url' => 'https://example.com/ad' . $i . '.jpg',
-                    'placement' => ['header', 'sidebar', 'footer'][rand(0, 2)],
+                    'placement' => ['header', 'sidebar', 'footer', 'content'][rand(0, 3)],
                     'start_date' => now()->subDays(rand(1, 30)),
                     'expiration_date' => now()->addDays(rand(30, 90)),
                     'created_by' => $creator->id,

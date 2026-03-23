@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,9 +12,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('scholarships', function (Blueprint $table) {
-            $table->foreignId('scholarship_type_id')->nullable()->change();
-        });
+        // Use raw SQL to make scholarship_type_id nullable to avoid doctrine/dbal dependency
+        DB::statement('ALTER TABLE scholarships MODIFY scholarship_type_id BIGINT UNSIGNED NULL');
     }
 
     /**
@@ -21,8 +21,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('scholarships', function (Blueprint $table) {
-            $table->foreignId('scholarship_type_id')->nullable(false)->change();
-        });
+        DB::statement('ALTER TABLE scholarships MODIFY scholarship_type_id BIGINT UNSIGNED NOT NULL');
     }
 };

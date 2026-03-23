@@ -292,6 +292,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         // Admin dashboard
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
         Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
+    Route::get('/student-activity-logs/recent', [AdminController::class, 'getRecentActivity']);
 
         // Admin questions management (list all questions)
         Route::get('/admin/questions', [QuestionController::class, 'index']);
