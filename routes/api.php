@@ -99,6 +99,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleC
 // ---------- PUBLIC EXAMS (Public) ----------
 // Public exam browsing
 Route::get('/exams', [ExamController::class, 'index']);
+Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 
