@@ -21,8 +21,13 @@ class TelegramWebhookController extends Controller
      */
     public function setWebhook(Request $request)
     {
-        // For security, you can require a simple token passed to this endpoint: /api/telegram/set-webhook?secret=123
-        // Removing complex auth so it can be hit easily from browser after deploying to cPanel.
+        $secret = config('services.telegram.webhook_secret');
+        
+        if ($request->get('secret') !== $secret) {
+            return response()->json([
+                'message' => 'Unauthorized. Invalid secret token.',
+            ], 401);
+        }
         
         $url = config('app.url') . '/api/telegram/webhook';
         
@@ -30,8 +35,7 @@ class TelegramWebhookController extends Controller
 
         return response()->json([
             'message' => 'Requested webhook setup',
-            'url' => $url,
-            'telegram_response' => $response
+            'status' => $response['ok'] ?? false,
         ]);
     }
 

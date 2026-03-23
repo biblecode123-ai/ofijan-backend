@@ -45,6 +45,7 @@ return [
 
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET', 'ofijan_secret_123'),
     ],
 
     'gemini' => [

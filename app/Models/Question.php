@@ -14,8 +14,6 @@ class Question extends Model
         'question_image',
         'question_type',
         'topic_id',
-        'created_by',
-        'approved',
         'answer',
         'explanation',
         'points',
