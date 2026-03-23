@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
                     'telegram_username' => $faker->userName,
                     'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
                     'is_premium' => $faker->boolean(30), // 30% are premium
-                    'premium_until' => $faker->boolean(30) ? now()->addDays(rand(1, 90)) : null,
+                    'premium_expires_at' => $faker->boolean(30) ? now()->addDays(rand(1, 90)) : null,
                 ]
             );
         }
