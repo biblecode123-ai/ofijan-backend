@@ -269,6 +269,30 @@ class ExamController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    public function getDailyQuizzes(Request $request)
+    {
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+        
+        $exams = Exam::where('exam_type', 'daily_quiz')
+            ->orWhere('is_daily_quiz', true)
+            ->with($relations)
+            ->withCount(['examQuestions'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return ExamResource::collection($exams);
+    }
+
+    /**
+     * Get available exams for students.
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function getAvailableExams(Request $request)
     {
         $includes = $request->query('include', '');
