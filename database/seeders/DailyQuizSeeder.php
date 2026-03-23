@@ -33,17 +33,16 @@ class DailyQuizSeeder extends Seeder
 
         $quizzes = [];
         foreach ($topics as $topic) {
-            for ($i = 1; $i <= 5; $i++) {
-                // Get a random category since topics no longer have category_id
+            for ($i = 0; $i < 10; $i++) {
                 $randomCategory = $categories->random();
                 $quizzes[] = [
                     'category_id' => $randomCategory->id,
                     'topic_id' => $topic->id,
-                    'quiz_date' => now()->subDays(rand(1, 30)),
-                    'number_of_questions' => rand(5, 20),
+                    'quiz_date' => now()->subDays($i), // One quiz per day for last 10 days
+                    'number_of_questions' => rand(10, 20),
                     'created_by' => $admin->id,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(1, 90)),
+                    'created_at' => now()->subDays(90),
+                    'updated_at' => now()->subDays(90),
                 ];
             }
         }

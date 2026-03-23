@@ -16,64 +16,28 @@ class UserSeeder extends Seeder
      */
     public function run()
     {
-        // Create admin user
-        User::firstOrCreate(
-            ['email' => 'admin@ofijan.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'telegram_username' => 'admin_telegram',
-                'telegram_chat_id' => '123456789',
-            ]
-        );
+        $faker = \Faker\Factory::create();
 
-        // Create encoder user
-        User::firstOrCreate(
-            ['email' => 'encoder@ofijan.com'],
-            [
-                'name' => 'Encoder User',
-                'password' => Hash::make('password123'),
-                'role' => 'encoder',
-                'telegram_username' => 'encoder_telegram',
-                'telegram_chat_id' => '987654321',
-            ]
-        );
-
-        // Create student users
-        $students = [
-            [
-                'name' => 'John Student',
-                'email' => 'john@ofijan.com',
-                'password' => Hash::make('password123'),
-                'role' => 'student',
-                'telegram_username' => 'john_telegram',
-                'telegram_chat_id' => '111111111',
-            ],
-            [
-                'name' => 'Jane Student',
-                'email' => 'jane@ofijan.com',
-                'password' => Hash::make('password123'),
-                'role' => 'student',
-                'telegram_username' => 'jane_telegram',
-                'telegram_chat_id' => '222222222',
-            ],
-            [
-                'name' => 'Bob Student',
-                'email' => 'bob@ofijan.com',
-                'password' => Hash::make('password123'),
-                'role' => 'student',
-                'telegram_username' => 'bob_telegram',
-                'telegram_chat_id' => '333333333',
-            ],
-        ];
-
-        foreach ($students as $student) {
+        // Create 30 random students
+        for ($i = 0; $i < 30; $i++) {
             User::firstOrCreate(
-                ['email' => $student['email']],
-                $student
+                ['email' => $faker->unique()->safeEmail],
+                [
+                    'name' => $faker->name,
+                    'password' => Hash::make('password123'),
+                    'role' => 'student',
+                    'telegram_username' => $faker->userName,
+                    'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
+                    'is_premium' => $faker->boolean(30), // 30% are premium
+                    'premium_until' => $faker->boolean(30) ? now()->addDays(rand(1, 90)) : null,
+                ]
             );
         }
+
+        $this->command->info('30 extra students seeded successfully!');
+        $this->command->info('Admin: admin@ofijan.com / password123');
+        $this->command->info('Encoder: encoder@ofijan.com / password123');
+        $this->command->info('Sample Students: john@ofijan.com, jane@ofijan.com, bob@ofijan.com / password123');
 
         $this->command->info('Users seeded successfully!');
         $this->command->info('Admin: admin@ofijan.com / password123');
