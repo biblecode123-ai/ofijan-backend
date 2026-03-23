@@ -6,13 +6,13 @@ use App\Models\Post;
 use App\Models\PostComment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Faker\Factory as Faker;
+use Faker\Factory;
 
 class PostCommentSeeder extends Seeder
 {
     public function run()
     {
-        $faker = Faker::create();
+        $faker = Factory::create();
         $users = User::all();
         $posts = Post::all();
 
