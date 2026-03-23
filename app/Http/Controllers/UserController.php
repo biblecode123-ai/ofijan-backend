@@ -162,6 +162,17 @@ class UserController extends Controller
                       });
             }
         }
+        // Filter by telegram availability if requested
+        if ($request->has('has_telegram')) {
+            $hasTelegram = filter_var($request->input('has_telegram'), FILTER_VALIDATE_BOOLEAN);
+            if ($hasTelegram) {
+                $query->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', '');
+            } else {
+                $query->where(function($q) {
+                    $q->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', '');
+                });
+            }
+        }
         
         // Paginate results
         $users = $query->paginate($perPage);

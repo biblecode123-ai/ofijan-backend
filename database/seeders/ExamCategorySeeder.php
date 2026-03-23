@@ -21,6 +21,7 @@ class ExamCategorySeeder extends Seeder
             ['name' => 'Exit Model Exam', 'description' => 'Exit model examination'],
             ['name' => 'GAT', 'description' => 'General Aptitude Test'],
             ['name' => 'Job Question', 'description' => 'Job recruitment questions'],
+            ['name' => 'Quiz', 'description' => 'Daily quiz and challenge exams'],
         ];
 
         foreach ($categories as $category) {

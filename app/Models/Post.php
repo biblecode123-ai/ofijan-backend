@@ -26,6 +26,7 @@ class Post extends Model
         'seo_keywords',
         'is_featured',
         'published_at',
+        'references',
     ];
 
     protected $casts = [

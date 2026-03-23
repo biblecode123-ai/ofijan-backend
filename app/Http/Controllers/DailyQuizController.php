@@ -138,17 +138,23 @@ class DailyQuizController extends Controller
     /**
      * Send Telegram notification to premium students.
      */
-    private function sendTelegramNotification($quiz)
+    private function sendTelegramNotification($quiz, $userIds = null)
     {
         // Filter: Active premium users with a registered telegram_chat_id
-        $users = User::where('is_premium', true)
+        $query = User::where('is_premium', true)
             ->where(function($query) {
                 $query->whereNull('premium_expires_at')
                       ->orWhere('premium_expires_at', '>', now());
             })
             ->whereNotNull('telegram_chat_id')
-            ->where('telegram_chat_id', '!=', '')
-            ->get();
+            ->where('telegram_chat_id', '!=', '');
+
+        // If specific user IDs are provided, filter the query further
+        if ($userIds && is_array($userIds)) {
+            $query->whereIn('id', $userIds);
+        }
+
+        $users = $query->get();
 
         if ($users->isEmpty()) {
             Log::info('No premium users with telegram_chat_id found for broadcast.');
@@ -315,15 +321,17 @@ class DailyQuizController extends Controller
     /**
      * Send quiz via Telegram.
      */
-    public function sendViaTelegram($id)
+    public function sendViaTelegram(Request $request, $id)
     {
         $quiz = DailyQuiz::with(['category', 'dailyQuizQuestions.question'])
             ->findOrFail($id);
 
-        $this->sendTelegramNotification($quiz);
+        $userIds = $request->input('user_ids');
+
+        $this->sendTelegramNotification($quiz, $userIds);
 
         return response()->json([
-            'message' => 'Telegram notification sent successfully',
+            'message' => 'Telegram notification process initiated',
         ]);
     }
 

@@ -135,6 +135,7 @@ class PostController extends Controller
             'category_ids.*' => 'exists:categories,id',
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id',
+            'references' => 'nullable|string',
         ]);
 
         // Generate slug
@@ -222,6 +223,7 @@ class PostController extends Controller
             'category_ids.*' => 'exists:categories,id',
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id',
+            'references' => 'nullable|string',
         ]);
 
         // Update slug if title changed

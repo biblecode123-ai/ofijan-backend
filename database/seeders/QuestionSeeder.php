@@ -25,7 +25,7 @@ class QuestionSeeder extends Seeder
             return;
         }
 
-        $questionTypes = ['multiple_choice', 'true_false', 'matching', 'essay'];
+        $questionTypes = ['multiple_choice', 'true_false', 'matching', 'essay', 'blank'];
         
         $questions = [];
         

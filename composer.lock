@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
+    "content-hash": "3a4c01f535ca17c2d6500432176adcac",
+=======
     "content-hash": "23cd043c666b34885c5958906c8e1c14",
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
     "packages": [
         {
             "name": "brick/math",
@@ -369,6 +373,23 @@
         },
         {
             "name": "doctrine/event-manager",
+<<<<<<< HEAD
+            "version": "1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/doctrine/event-manager.git",
+                "reference": "95aa4cb529f1e96576f3fda9f5705ada4056a520"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/doctrine/event-manager/zipball/95aa4cb529f1e96576f3fda9f5705ada4056a520",
+                "reference": "95aa4cb529f1e96576f3fda9f5705ada4056a520",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/deprecations": "^0.5.3 || ^1",
+                "php": "^7.1 || ^8.0"
+=======
             "version": "2.1.1",
             "source": {
                 "type": "git",
@@ -383,15 +404,23 @@
             },
             "require": {
                 "php": "^8.1"
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
             },
             "conflict": {
                 "doctrine/common": "<2.9"
             },
             "require-dev": {
+<<<<<<< HEAD
+                "doctrine/coding-standard": "^9 || ^10",
+                "phpstan/phpstan": "~1.4.10 || ^1.8.8",
+                "phpunit/phpunit": "^7.5 || ^8.5 || ^9.5",
+                "vimeo/psalm": "^4.24"
+=======
                 "doctrine/coding-standard": "^14",
                 "phpdocumentor/guides-cli": "^1.4",
                 "phpstan/phpstan": "^2.1.32",
                 "phpunit/phpunit": "^10.5.58"
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
             },
             "type": "library",
             "autoload": {
@@ -440,7 +469,11 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/event-manager/issues",
+<<<<<<< HEAD
+                "source": "https://github.com/doctrine/event-manager/tree/1.2.0"
+=======
                 "source": "https://github.com/doctrine/event-manager/tree/2.1.1"
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
             },
             "funding": [
                 {
@@ -456,7 +489,11 @@
                     "type": "tidelift"
                 }
             ],
+<<<<<<< HEAD
+            "time": "2022-10-12T20:51:15+00:00"
+=======
             "time": "2026-01-29T07:11:08+00:00"
+>>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
         },
         {
             "name": "doctrine/inflector",
