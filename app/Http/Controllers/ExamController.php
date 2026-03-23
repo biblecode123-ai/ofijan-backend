@@ -7,7 +7,10 @@ use App\Models\Exam;
 use App\Models\ExamQuestion;
 use App\Models\Question;
 use App\Models\Topic;
+use App\Models\User;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class ExamController extends Controller
@@ -41,11 +44,13 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
-            'exam_type' => 'required|in:normal,gaming',
+            'exam_type' => 'required|in:normal,gaming,daily_quiz',
             'total_time' => 'required|integer|min:1',
             'points_per_question' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
             'created_by' => 'nullable|exists:users,id',
+            'is_daily_quiz' => 'nullable|boolean',
+            'quiz_date' => 'nullable|date',
         ]);
 
         if ($validator->fails()) {
@@ -58,6 +63,11 @@ class ExamController extends Controller
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
                 $data['created_by'] = auth()->id();
+            }
+
+            // Auto-set is_daily_quiz if exam_type is daily_quiz
+            if (($data['exam_type'] ?? '') === 'daily_quiz') {
+                $data['is_daily_quiz'] = true;
             }
 
             $exam = Exam::create($data);
@@ -103,10 +113,12 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
-            'exam_type' => 'sometimes|required|in:normal,gaming',
+            'exam_type' => 'sometimes|required|in:normal,gaming,daily_quiz',
             'total_time' => 'sometimes|required|integer|min:1',
             'points_per_question' => 'sometimes|nullable|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
+            'is_daily_quiz' => 'sometimes|boolean',
+            'quiz_date' => 'nullable|date',
         ]);
 
         if ($validator->fails()) {
@@ -114,7 +126,14 @@ class ExamController extends Controller
         }
 
         $exam = Exam::findOrFail($id);
-        $exam->update($request->all());
+        $data = $request->all();
+        
+        // Auto-set is_daily_quiz if exam_type changes to daily_quiz
+        if (($data['exam_type'] ?? '') === 'daily_quiz') {
+            $data['is_daily_quiz'] = true;
+        }
+        
+        $exam->update($data);
         
         return new ExamResource($exam);
     }
@@ -174,7 +193,7 @@ class ExamController extends Controller
     public function getByType($type, Request $request)
     {
         $validator = Validator::make(['exam_type' => $type], [
-            'exam_type' => 'required|in:normal,gaming',
+            'exam_type' => 'required|in:normal,gaming,daily_quiz',
         ]);
 
         if ($validator->fails()) {
@@ -374,6 +393,29 @@ class ExamController extends Controller
 
         $exams = Exam::where('created_by', $userId)
             ->with($relations)
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return ExamResource::collection($exams);
+    }
+
+    /**
+     * Get all daily quiz exams.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getDailyQuizzes(Request $request)
+    {
+        $includes = $request->query('include', '');
+        $relations = ['category', 'creator'];
+        
+        if (str_contains($includes, 'examQuestions')) {
+            $relations[] = 'examQuestions';
+        }
+
+        $exams = Exam::dailyQuiz()
+            ->with($relations)
+            ->orderBy('quiz_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
@@ -606,5 +648,75 @@ class ExamController extends Controller
             'category_id' => $categoryId,
             'exams' => $result,
         ]);
+    }
+
+    /**
+     * Send exam quiz via Telegram.
+     */
+    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService)
+    {
+        $exam = Exam::with(['category', 'examQuestions.question'])
+            ->findOrFail($id);
+
+        $userIds = $request->input('user_ids');
+
+        $this->sendTelegramNotification($exam, $telegramService, $userIds);
+
+        return response()->json([
+            'message' => 'Telegram notification process initiated for Exam',
+        ]);
+    }
+
+    /**
+     * Send Telegram notification for an Exam to premium students.
+     */
+    private function sendTelegramNotification($exam, TelegramService $telegramService, $userIds = null)
+    {
+        // Filter: Active premium users with a registered telegram_chat_id
+        $query = User::where('is_premium', true)
+            ->where(function($query) {
+                $query->whereNull('premium_expires_at')
+                      ->orWhere('premium_expires_at', '>', now());
+            })
+            ->whereNotNull('telegram_chat_id')
+            ->where('telegram_chat_id', '!=', '');
+
+        // If specific user IDs are provided, filter the query further
+        if ($userIds && is_array($userIds)) {
+            $query->whereIn('id', $userIds);
+        }
+
+        $users = $query->get();
+
+        if ($users->isEmpty()) {
+            Log::info('No premium users with telegram_chat_id found for exam broadcast.');
+            return;
+        }
+
+        $message = "<b>🚀 New Quiz Available!</b>\n\n";
+        $message .= "📝 <b>Exam Title:</b> " . $exam->exam_title . "\n";
+        if ($exam->quiz_date) {
+            $message .= "📅 <b>Date:</b> " . \Carbon\Carbon::parse($exam->quiz_date)->format('Y-m-d') . "\n";
+        }
+        $message .= "❓ <b>Questions:</b> " . $exam->examQuestions()->count() . "\n";
+        if ($exam->total_time) {
+            $message .= "⏱ <b>Time Limit:</b> " . $exam->total_time . " minutes\n";
+        }
+        $message .= "📚 <b>Category:</b> " . ($exam->category ? ($exam->category->name ?? $exam->category->category_name) : 'N/A') . "\n\n";
+        $message .= "<i>Get ahead with our premium challenges!</i>\n";
+        
+        // Add link if frontend URL is configured
+        $appUrl = config('app.frontend_url') ?? env('NEXT_PUBLIC_FRONTEND_URL') ?? 'https://ofijan.com';
+        $message .= "\n<a href=\"{$appUrl}/client/exams/{$exam->id}\">Start Exam Now</a>";
+
+        $successCount = 0;
+        foreach ($users as $user) {
+            $personalizedMessage = "Hello <b>" . ($user->name ?? 'Premium Student') . "</b>,\n\n" . $message;
+            if ($telegramService->sendMessage($user->telegram_chat_id, $personalizedMessage)) {
+                $successCount++;
+            }
+        }
+
+        Log::info("Telegram broadcast sent to {$successCount} premium users for exam #{$exam->id}.");
     }
 }

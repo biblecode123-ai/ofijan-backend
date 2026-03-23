@@ -18,11 +18,24 @@ class Scholarship extends Model
         'scholarship_type_id',
         'created_by',
         'is_active',
+        'requirements',
+        'benefits',
+        'amount',
+        'currency',
+        'status',
+        'max_applicants',
+        'contact_email',
+        'contact_phone',
+        'education_level',
+        'is_fully_funded',
+        'image',
     ];
 
     protected $casts = [
         'deadline' => 'date',
         'is_active' => 'boolean',
+        'is_fully_funded' => 'boolean',
+        'amount' => 'decimal:2',
     ];
 
     public function scholarshipType()

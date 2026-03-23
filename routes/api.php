@@ -239,6 +239,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::post('/exams', [ExamController::class, 'store']);
         Route::put('/exams/{id}', [ExamController::class, 'update']);
         Route::delete('/exams/{id}', [ExamController::class, 'destroy']);
+        Route::post('/exams/{id}/send-telegram', [ExamController::class, 'sendViaTelegram']);
 
         // Exam questions management
         Route::post('/exam-questions', [ExamQuestionController::class, 'store']);
@@ -343,6 +344,20 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::put('/scholarship-types/{id}/activate', [ScholarshipTypeController::class, 'activate']);
         Route::put('/scholarship-types/{id}/deactivate', [ScholarshipTypeController::class, 'deactivate']);
 
+        // Scholarships (Full CRUD)
+        Route::apiResource('scholarships', ScholarshipController::class);
+        Route::put('/scholarships/{id}/activate', [ScholarshipController::class, 'activate']);
+        Route::put('/scholarships/{id}/deactivate', [ScholarshipController::class, 'deactivate']);
+        Route::get('/scholarships/type/{typeId}', [ScholarshipController::class, 'getByType']);
+        Route::get('/scholarships/creator/{creatorId}', [ScholarshipController::class, 'getByCreator']);
+        Route::get('/scholarships/upcoming-deadlines', [ScholarshipController::class, 'getUpcomingDeadlines']);
+        Route::get('/scholarships/expired', [ScholarshipController::class, 'getExpired']);
+        Route::get('/scholarships/search', [ScholarshipController::class, 'search']);
+        Route::get('/scholarships/statistics', [ScholarshipController::class, 'getStatistics']);
+        Route::get('/scholarships/featured', [ScholarshipController::class, 'getFeatured']);
+        Route::get('/scholarships/dashboard', [ScholarshipController::class, 'getDashboardOverview']);
+        Route::post('/scholarships/{id}/send-telegram', [ScholarshipController::class, 'sendViaTelegram']);
+
         // Daily quizzes (Full CRUD)
         Route::apiResource('daily-quizzes', DailyQuizController::class);
         Route::get('/daily-quizzes/today', [DailyQuizController::class, 'getTodayQuizzes']);
@@ -363,6 +378,19 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         // Daily quiz questions (Full CRUD)
         Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class);
         Route::apiResource('daily-quiz-answers', DailyQuizAnswerController::class);
+
+        // Leaderboard (Full CRUD + Period Endpoints)
+        Route::apiResource('leaderboards', LeaderboardController::class);
+        Route::get('/leaderboards/period/daily', [LeaderboardController::class, 'getDailyLeaderboard']);
+        Route::get('/leaderboards/period/weekly', [LeaderboardController::class, 'getWeeklyLeaderboard']);
+        Route::get('/leaderboards/period/monthly', [LeaderboardController::class, 'getMonthlyLeaderboard']);
+        Route::get('/leaderboards/period/all-time', [LeaderboardController::class, 'getAllTimeLeaderboard']);
+        Route::get('/leaderboards/exam/{examId}', [LeaderboardController::class, 'getExamLeaderboard']);
+        Route::get('/leaderboards/user/{userId}/positions', [LeaderboardController::class, 'getUserPositions']);
+        Route::post('/leaderboards/generate', [LeaderboardController::class, 'generateFromExamAttempts']);
+        Route::get('/leaderboards/statistics', [LeaderboardController::class, 'getStatistics']);
+        Route::get('/leaderboards/date-range', [LeaderboardController::class, 'getByDateRange']);
+        Route::get('/leaderboards/top-performers', [LeaderboardController::class, 'getTopPerformers']);
 
         // Telegram campaigns (Full CRUD)
         Route::apiResource('telegram-campaigns', TelegramCampaignController::class);
@@ -530,6 +558,7 @@ Route::middleware(['sanctum', 'auth:api'])->group(function () {
         Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
         Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
         Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
+        Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 
         // Topics - additional endpoints
         Route::get('/topics/category/{categoryId}', [TopicController::class, 'getByCategory']);

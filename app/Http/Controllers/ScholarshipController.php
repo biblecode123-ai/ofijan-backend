@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
 use App\Models\ScholarshipImage;
+use App\Models\StudentScholarshipPreference;
 use App\Services\ImageService;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class ScholarshipController extends Controller
@@ -28,6 +31,7 @@ class ScholarshipController extends Controller
      */
     public function index(Request $request)
     {
+        $this->checkExpirations();
         try {
             $query = Scholarship::with(['scholarshipType', 'createdBy']);
             
@@ -68,6 +72,17 @@ class ScholarshipController extends Controller
             'created_by' => 'required|exists:users,id',
             'country' => 'nullable|string|max:100',
             'is_active' => 'nullable|boolean',
+            'requirements' => 'nullable|string',
+            'benefits' => 'nullable|string',
+            'amount' => 'nullable|numeric|min:0',
+            'currency' => 'nullable|string|max:10',
+            'status' => 'nullable|string|max:20',
+            'max_applicants' => 'nullable|integer|min:1',
+            'contact_email' => 'nullable|email|max:255',
+            'contact_phone' => 'nullable|string|max:50',
+            'education_level' => 'nullable|string|max:50',
+            'is_fully_funded' => 'nullable|boolean',
+            'image' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
         ]);
@@ -105,6 +120,7 @@ class ScholarshipController extends Controller
      */
     public function show($id)
     {
+        $this->checkExpirations();
         $scholarship = Scholarship::with(['scholarshipType', 'createdBy', 'images'])->findOrFail($id);
 
         return new ScholarshipResource($scholarship);
@@ -124,6 +140,17 @@ class ScholarshipController extends Controller
             'created_by' => 'sometimes|required|exists:users,id',
             'country' => 'nullable|string|max:100',
             'is_active' => 'nullable|boolean',
+            'requirements' => 'nullable|string',
+            'benefits' => 'nullable|string',
+            'amount' => 'nullable|numeric|min:0',
+            'currency' => 'nullable|string|max:10',
+            'status' => 'nullable|string|max:20',
+            'max_applicants' => 'nullable|integer|min:1',
+            'contact_email' => 'nullable|email|max:255',
+            'contact_phone' => 'nullable|string|max:50',
+            'education_level' => 'nullable|string|max:50',
+            'is_fully_funded' => 'nullable|boolean',
+            'image' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
         ]);
 
         if ($validator->fails()) {
@@ -152,6 +179,7 @@ class ScholarshipController extends Controller
      */
     public function getByType($typeId)
     {
+        $this->checkExpirations();
         $validator = Validator::make(['scholarship_type_id' => $typeId], [
             'scholarship_type_id' => 'required|exists:scholarship_types,id',
         ]);
@@ -310,6 +338,7 @@ class ScholarshipController extends Controller
      */
     public function getDashboardOverview()
     {
+        $this->checkExpirations();
         $totalScholarships = Scholarship::count();
         $expiredScholarships = Scholarship::where('deadline', '<=', now())->count();
         $upcomingDeadlines = Scholarship::where('deadline', '>', now())
@@ -356,7 +385,118 @@ class ScholarshipController extends Controller
     {
         $scholarship = Scholarship::findOrFail($id);
         $scholarship->update(['is_active' => false]);
+        $scholarship->update(['status' => 'inactive']);
 
         return new ScholarshipResource($scholarship);
+    }
+
+    /**
+     * Send scholarhip via Telegram based on student preferences
+     */
+    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService)
+    {
+        try {
+            $scholarship = Scholarship::with('scholarshipType')->findOrFail($id);
+
+            // Optional targeted audience or we default to matching preferences
+            $userIds = $request->input('user_ids', []);
+
+            $this->sendTelegramNotification($scholarship, $telegramService, $userIds);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Scholarship broadcast to matching preference students initiated successfully'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Scholarship Telegram send error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send Telegram notification: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Internal method to process and send the Telegram notification
+     */
+    private function sendTelegramNotification($scholarship, TelegramService $telegramService, $userIds = [])
+    {
+        // Find matching preferences
+        $query = StudentScholarshipPreference::with('student')
+            ->whereHas('student', function ($q) {
+                // Must have linked telegram chat id
+                $q->whereNotNull('telegram_chat_id');
+            });
+
+        // Filter by Scholarship Type if exists (matching the scholarship type)
+        if ($scholarship->scholarship_type_id) {
+            // Also include students who have NO strictly defined type (open to all)
+            $query->where(function ($q) use ($scholarship) {
+                $q->where('scholarship_type_id', $scholarship->scholarship_type_id)
+                  ->orWhereNull('scholarship_type_id');
+            });
+        }
+
+        // If amount exists on scholarship, filter out preferences wanting strictly MORE minimum amount than offered
+        if ($scholarship->amount) {
+            $query->where(function ($q) use ($scholarship) {
+                $q->whereNull('preferred_amount_min')
+                  ->orWhere('preferred_amount_min', '<=', $scholarship->amount);
+            });
+        }
+
+        // If education_level exists on scholarship, match preferences
+        if ($scholarship->education_level) {
+            $query->where(function ($q) use ($scholarship) {
+                $q->whereNull('preferred_education_level')
+                  ->orWhere('preferred_education_level', $scholarship->education_level);
+            });
+        }
+
+        $matchingPreferences = $query->get();
+        // Use unique students to avoid sending duplicates if they have multiple matching rows
+        $students = collect();
+        foreach ($matchingPreferences as $preference) {
+            if ($preference->student && !empty($preference->student->telegram_chat_id)) {
+                $students->put($preference->student->id, $preference->student);
+            }
+        }
+
+        // Only send specifically to these IDs if requested (manual broadcast subset)
+        if (!empty($userIds)) {
+             $students = collect($students->filter(function($student) use ($userIds) {
+                 return in_array($student->id, $userIds);
+             }));
+        }
+
+        // Build the message
+        $applyLink = $scholarship->application_link ? "\n\n🔗 *Apply Here:* {$scholarship->application_link}" : "";
+        $amountInfo = $scholarship->amount ? "\n💰 *Amount:* {$scholarship->currency} {$scholarship->amount}" : "";
+        $deadlineInfo = $scholarship->deadline ? "\n⏰ *Deadline:* " . $scholarship->deadline->format('Y-m-d') : "";
+        
+        $baseMessage = "🎓 *New Matching Scholarship Alert!*\n\n" .
+            "*{$scholarship->title}*\n" .
+            "Type: " . ($scholarship->scholarshipType->type_name ?? 'General') . 
+            $amountInfo .
+            $deadlineInfo .
+            "\n\n📝 *Description:*\n{$scholarship->description}" .
+            $applyLink;
+
+        // Send messages
+        $successCount = 0;
+        $failCount = 0;
+
+         foreach ($students as $user) {
+            $personalizedMessage = "Hello {$user->name},\n\n" . $baseMessage;
+
+            if ($telegramService->sendMessage($user->telegram_chat_id, $personalizedMessage)) {
+                $successCount++;
+            } else {
+                $failCount++;
+                Log::warning("Failed to send scholarship {$scholarship->id} to user {$user->id}");
+            }
+        }
+
+        Log::info("Scholarship {$scholarship->id} broadcast completed. Success: {$successCount}, Failed: {$failCount}");
     }
 }
