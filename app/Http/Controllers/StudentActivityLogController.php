@@ -15,9 +15,40 @@ class StudentActivityLogController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $activityLogs = StudentActivityLog::with(['student'])->orderBy('created_at', 'desc')->get();
+        $query = StudentActivityLog::with(['student']);
+
+        // Filter by date range
+        if ($request->has('start_date')) {
+            $query->where('created_at', '>=', $request->start_date . ' 00:00:00');
+        }
+        if ($request->has('end_date')) {
+            $query->where('created_at', '<=', $request->end_date . ' 23:59:59');
+        }
+
+        // Filter by activity type
+        if ($request->has('activity_type')) {
+            $query->where('activity_type', $request->activity_type);
+        }
+
+        // Search by student name or email
+        if ($request->has('query')) {
+            $searchTerm = $request->get('query');
+            $query->where(function($q) use ($searchTerm) {
+                $q->whereHas('student', function($sq) use ($searchTerm) {
+                    $sq->where('name', 'like', '%' . $searchTerm . '%')
+                       ->orWhere('email', 'like', '%' . $searchTerm . '%');
+                })->orWhere('description', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        $query->orderBy('created_at', 'desc');
+
+        // Default to pagination unless explicitly requested otherwise
+        $perPage = $request->get('per_page', 15);
+        $activityLogs = $query->paginate($perPage);
+
         return StudentActivityLogResource::collection($activityLogs);
     }
 
@@ -262,6 +293,19 @@ class StudentActivityLogController extends Controller
 
         $totalActivities = $query->count();
         
+        // Specific activity counts
+        $examsStarted = (clone $query)->where(function($q) {
+            $q->where('activity_type', 'like', '%exam_start%')
+              ->orWhere('activity_type', 'like', '%exam_started%');
+        })->count();
+
+        $quizzesDone = (clone $query)->where(function($q) {
+            $q->where('activity_type', 'like', '%quiz_submit%')
+              ->orWhere('activity_type', 'like', '%quiz_complete%');
+        })->count();
+
+        $todayActivities = StudentActivityLog::whereDate('created_at', today())->count();
+
         $activitiesByType = $query->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
@@ -279,6 +323,9 @@ class StudentActivityLogController extends Controller
 
         return response()->json([
             'total_activities' => $totalActivities,
+            'today_activities' => $todayActivities,
+            'exams_started' => $examsStarted,
+            'quizzes_done' => $quizzesDone,
             'activities_by_type' => $activitiesByType,
             'top_students_by_activity' => $activitiesByStudent,
             'duration_statistics' => [

@@ -30,7 +30,8 @@ class ExamController extends Controller
             $relations[] = 'examQuestions';
         }
 
-        $exams = Exam::with($relations)->paginate(15);
+        // Only return active exams for students
+        $exams = Exam::active()->with($relations)->paginate(15);
         return ExamResource::collection($exams);
     }
 
@@ -51,6 +52,7 @@ class ExamController extends Controller
             'created_by' => 'nullable|exists:users,id',
             'is_daily_quiz' => 'nullable|boolean',
             'quiz_date' => 'nullable|date',
+            'is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -68,6 +70,11 @@ class ExamController extends Controller
             // Auto-set is_daily_quiz if exam_type is daily_quiz
             if (($data['exam_type'] ?? '') === 'daily_quiz') {
                 $data['is_daily_quiz'] = true;
+            }
+
+            // Set is_active to true by default if not provided
+            if (!isset($data['is_active'])) {
+                $data['is_active'] = true;
             }
 
             $exam = Exam::create($data);
@@ -120,6 +127,7 @@ class ExamController extends Controller
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'is_daily_quiz' => 'sometimes|boolean',
             'quiz_date' => 'nullable|date',
+            'is_active' => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -299,7 +307,9 @@ class ExamController extends Controller
             $relations[] = 'examQuestions';
         }
 
-        $exams = Exam::with($relations)
+        // Only return active exams for students
+        $exams = Exam::active()
+            ->with($relations)
             ->withCount(['examQuestions'])
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -719,5 +729,49 @@ class ExamController extends Controller
         }
 
         Log::info("Telegram broadcast sent to {$successCount} premium users for exam #{$exam->id}.");
+    }
+
+    /**
+     * Activate an exam.
+     */
+    public function activate($id)
+    {
+        $exam = Exam::findOrFail($id);
+        $exam->update(['is_active' => true]);
+
+        return response()->json([
+            'message' => 'Exam activated successfully',
+            'exam' => new ExamResource($exam),
+        ]);
+    }
+
+    /**
+     * Deactivate an exam.
+     */
+    public function deactivate($id)
+    {
+        $exam = Exam::findOrFail($id);
+        $exam->update(['is_active' => false]);
+
+        return response()->json([
+            'message' => 'Exam deactivated successfully',
+            'exam' => new ExamResource($exam),
+        ]);
+    }
+
+    /**
+     * Toggle exam active status.
+     */
+    public function toggleStatus($id)
+    {
+        $exam = Exam::findOrFail($id);
+        $newStatus = !$exam->is_active;
+        $exam->update(['is_active' => $newStatus]);
+
+        return response()->json([
+            'message' => $newStatus ? 'Exam activated successfully' : 'Exam deactivated successfully',
+            'is_active' => $newStatus,
+            'exam' => new ExamResource($exam),
+        ]);
     }
 }

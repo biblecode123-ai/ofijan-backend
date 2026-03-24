@@ -52,7 +52,7 @@ class UserController extends Controller
     public function encoderDashboard(Request $request)
     {
         $user = $request->user();
-        
+
         $questionsCount = Question::where('created_by', $user->id)->count();
         $examsCount = Exam::where('created_by', $user->id)->count();
         $quizzesCount = DailyQuiz::where('created_by', $user->id)->count();
@@ -65,36 +65,36 @@ class UserController extends Controller
             ->limit(3)
             ->get()
             ->map(fn($q) => [
-                'id' => $q->id,
-                'title' => substr($q->question_text, 0, 40) . '...',
-                'type' => 'question',
-                'status' => $q->status,
-                'createdAt' => $q->created_at->toISOString(),
-            ]);
+        'id' => $q->id,
+        'title' => substr($q->question_text, 0, 40) . '...',
+        'type' => 'question',
+        'status' => $q->status,
+        'createdAt' => $q->created_at->toISOString(),
+        ]);
 
         $recentExams = Exam::where('created_by', $user->id)
             ->latest()
             ->limit(2)
             ->get()
             ->map(fn($e) => [
-                'id' => $e->id,
-                'title' => $e->title,
-                'type' => 'exam',
-                'status' => 'approved', // Exams usually don't have pending status in this schema
-                'createdAt' => $e->created_at->toISOString(),
-            ]);
+        'id' => $e->id,
+        'title' => $e->title,
+        'type' => 'exam',
+        'status' => 'approved', // Exams usually don't have pending status in this schema
+        'createdAt' => $e->created_at->toISOString(),
+        ]);
 
         $recentPosts = Post::where('author_id', $user->id)
             ->latest()
             ->limit(2)
             ->get()
             ->map(fn($p) => [
-                'id' => $p->id,
-                'title' => $p->title,
-                'type' => 'post',
-                'status' => $p->status,
-                'createdAt' => $p->created_at->toISOString(),
-            ]);
+        'id' => $p->id,
+        'title' => $p->title,
+        'type' => 'post',
+        'status' => $p->status,
+        'createdAt' => $p->created_at->toISOString(),
+        ]);
 
         $recentContent = $recentQuestions->concat($recentExams)->concat($recentPosts)
             ->sortByDesc('createdAt')
@@ -133,12 +133,12 @@ class UserController extends Controller
         // Get pagination parameters
         $perPage = $request->input('per_page', 15);
         $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
-        
+
         // Get optional relationships to load
         $relationships = explode(',', $request->input('with', ''));
         $allowedRelationships = ['questions', 'exams', 'examAttempts'];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
-        
+
         // Build query with optional eager loading
         $query = User::query();
         if (!empty($relationshipsToLoad)) {
@@ -150,16 +150,17 @@ class UserController extends Controller
             $isPremium = filter_var($request->input('is_premium'), FILTER_VALIDATE_BOOLEAN);
             if ($isPremium) {
                 $query->where('is_premium', true)
-                      ->where(function($q) {
-                          $q->whereNull('premium_expires_at')
-                            ->orWhere('premium_expires_at', '>', now());
-                      });
-            } else {
+                    ->where(function ($q) {
+                    $q->whereNull('premium_expires_at')
+                        ->orWhere('premium_expires_at', '>', now());
+                });
+            }
+            else {
                 $query->where('is_premium', false)
-                      ->orWhere(function($q) {
-                          $q->whereNotNull('premium_expires_at')
-                            ->where('premium_expires_at', '<=', now());
-                      });
+                    ->orWhere(function ($q) {
+                    $q->whereNotNull('premium_expires_at')
+                        ->where('premium_expires_at', '<=', now());
+                });
             }
         }
         // Filter by telegram availability if requested
@@ -167,16 +168,17 @@ class UserController extends Controller
             $hasTelegram = filter_var($request->input('has_telegram'), FILTER_VALIDATE_BOOLEAN);
             if ($hasTelegram) {
                 $query->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', '');
-            } else {
-                $query->where(function($q) {
+            }
+            else {
+                $query->where(function ($q) {
                     $q->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', '');
                 });
             }
         }
-        
+
         // Paginate results
         $users = $query->paginate($perPage);
-        
+
         return UserResource::collection($users);
     }
 
@@ -187,7 +189,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+    //
     }
 
     /**
@@ -211,16 +213,65 @@ class UserController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-            'telegram_username' => $request->telegram_username,
-            'telegram_chat_id' => $request->telegram_chat_id,
-        ]);
+        try {
+            // Prepare user data with proper sanitization
+            $userData = [
+                'name' => trim($request->name),
+                'email' => strtolower(trim($request->email)),
+                'password' => Hash::make($request->password),
+                'role' => $request->role,
+                'is_active' => true,
+            ];
 
-        return new UserResource($user);
+            // Add optional fields
+            if ($request->filled('telegram_username')) {
+                $userData['telegram_username'] = trim($request->telegram_username);
+            }
+            if ($request->filled('telegram_chat_id')) {
+                $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
+            }
+
+            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $userData['role']]);
+
+            // Create the user
+            $user = User::create($userData);
+
+            if (!$user || !$user->id) {
+                \Log::error('User::create returned invalid result', ['userData' => $userData]);
+                return response()->json(['error' => 'Failed to create user. Please try again.'], 500);
+            }
+
+            // Verify the user was actually saved in database
+            $savedUser = User::find($user->id);
+
+            if (!$savedUser) {
+                \Log::error('User was created but not found in database after save', [
+                    'user_id' => $user->id,
+                    'email' => $request->email
+                ]);
+                return response()->json(['error' => 'User was not saved to database. Please check server logs.'], 500);
+            }
+
+            \Log::info('User created successfully', ['user_id' => $user->id, 'email' => $user->email]);
+
+            return new UserResource($user);
+        }
+        catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Database error creating user: ' . $e->getMessage(), [
+                'email' => $request->email,
+                'role' => $request->role,
+                'exception' => $e
+            ]);
+            return response()->json(['error' => 'Database error: ' . $e->getMessage()], 500);
+        }
+        catch (\Exception $e) {
+            \Log::error('Error creating user: ' . $e->getMessage(), [
+                'email' => $request->email,
+                'role' => $request->role,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['error' => 'Error creating user: ' . $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -234,21 +285,21 @@ class UserController extends Controller
         // Get optional relationships to load
         $relationships = explode(',', $request->input('with', ''));
         $allowedRelationships = [
-            'questions', 
-            'exams', 
-            'examAttempts', 
-            'studentScholarshipPreferences', 
-            'studentExamPreferences', 
+            'questions',
+            'exams',
+            'examAttempts',
+            'studentScholarshipPreferences',
+            'studentExamPreferences',
             'studentActivityLogs'
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
-        
+
         // Build query with optional eager loading
         $query = User::query();
         if (!empty($relationshipsToLoad)) {
             $query->with($relationshipsToLoad);
         }
-        
+
         $user = $query->findOrFail($id);
         return new UserResource($user);
     }
@@ -261,7 +312,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        //
+    //
     }
 
     /**

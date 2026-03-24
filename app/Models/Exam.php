@@ -20,6 +20,7 @@ class Exam extends Model
         'created_by',
         'is_daily_quiz',
         'quiz_date',
+        'is_active',
     ];
 
     protected $casts = [
@@ -28,6 +29,14 @@ class Exam extends Model
         'deleted_at' => 'datetime',
         'is_daily_quiz' => 'boolean',
         'quiz_date' => 'date',
+        'is_active' => 'boolean',
+    ];
+
+    /**
+     * The attributes that should be default values.
+     */
+    protected $attributes = [
+        'is_active' => true,
     ];
 
     /**
@@ -51,12 +60,12 @@ class Exam extends Model
 
     public function category()
     {
-        return $this->belongsTo(ExamCategory::class, 'category_id');
+        return $this->belongsTo(ExamCategory::class , 'category_id');
     }
 
     public function createdBy()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class , 'created_by');
     }
 
     /**
@@ -64,17 +73,17 @@ class Exam extends Model
      */
     public function creator()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class , 'created_by');
     }
 
     public function examQuestions()
     {
-        return $this->hasMany(ExamQuestion::class, 'exam_id');
+        return $this->hasMany(ExamQuestion::class , 'exam_id');
     }
 
     public function examAttempts()
     {
-        return $this->hasMany(ExamAttempt::class, 'exam_id');
+        return $this->hasMany(ExamAttempt::class , 'exam_id');
     }
 
     /**
@@ -91,10 +100,26 @@ class Exam extends Model
      */
     public function scopeDailyQuiz($query)
     {
-        return $query->where(function($q) {
+        return $query->where(function ($q) {
             $q->where('exam_type', 'daily_quiz')
-              ->orWhere('is_daily_quiz', true);
+                ->orWhere('is_daily_quiz', true);
         });
+    }
+
+    /**
+     * Scope to filter only active exams.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope to filter inactive exams (for admin).
+     */
+    public function scopeInactive($query)
+    {
+        return $query->where('is_active', false);
     }
 
     /**
