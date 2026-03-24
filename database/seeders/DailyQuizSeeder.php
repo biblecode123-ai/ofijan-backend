@@ -50,7 +50,7 @@ class DailyQuizSeeder extends Seeder
                     'source_id' => rand(1, 20), // Mock ID
                     'is_published' => $isPublished,
                     'send_telegram' => $isPublished && rand(0, 1),
-                    'telegram_sent_at' => $isPublished ?Carbon::now()->subDays($i)->subHours(rand(1, 10)) : null,
+                    'telegram_sent_at' => $isPublished ? Carbon::now()->subDays($i)->subHours(rand(1, 10)) : null,
                     'created_by' => $admin->id,
                     'created_at' => Carbon::now()->subDays(90),
                     'updated_at' => Carbon::now()->subDays(90),

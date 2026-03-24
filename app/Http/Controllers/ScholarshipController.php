@@ -5,11 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
 use App\Models\ScholarshipImage;
-<<<<<<< HEAD
 use App\Models\StudentScholarshipPreference;
-=======
 use App\Models\StudentActivityLog;
->>>>>>> dcd8a30d5944b9fb513404872f7e9ae3a54d6d0a
 use App\Services\ImageService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;

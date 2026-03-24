@@ -102,6 +102,56 @@ class AdminController extends Controller
     }
 
     /**
+     * Get detailed exam analytics including temporal breakdowns and category stats.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getDetailedAnalytics()
+    {
+        $now = Carbon::now();
+        
+        // 1. Temporal Exam Attempt Analytics
+        $stats = [
+            'attempts' => [
+                'daily' => ExamAttempt::whereDate('created_at', $now->toDateString())->count(),
+                'weekly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])->count(),
+                'monthly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])->count(),
+                'lifetime' => ExamAttempt::count(),
+            ],
+            'categories' => []
+        ];
+
+        // 2. Category-based Analytics
+        $categories = ExamCategory::withCount(['exams', 'questions'])->get();
+        
+        foreach ($categories as $category) {
+            // Count unique students who attempted exams in this category
+            $uniqueStudents = ExamAttempt::whereHas('exam', function($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->distinct('student_id')->count('student_id');
+
+            // Total attempts for this category
+            $totalAttempts = ExamAttempt::whereHas('exam', function($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->count();
+
+            $stats['categories'][] = [
+                'id' => $category->id,
+                'name' => $category->category_name,
+                'exam_count' => $category->exams_count,
+                'question_count' => $category->questions_count,
+                'student_engagement' => $uniqueStudents,
+                'total_attempts' => $totalAttempts,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $stats
+        ]);
+    }
+
+    /**
      * Calculate percentage change between last month and current month.
      *
      * @param  int  $lastMonthCount
