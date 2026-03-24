@@ -19,12 +19,14 @@ class PostCommentSeeder extends Seeder
         foreach ($posts as $post) {
             $numComments = rand(2, 5);
             for ($i = 0; $i < $numComments; $i++) {
-                PostComment::create([
+                PostComment::firstOrCreate([
                     'post_id' => $post->id,
                     'user_id' => $users->random()->id,
                     'comment' => $faker->paragraph,
                 ]);
             }
         }
+        
+        $this->command->info('Post comments seeded successfully!');
     }
 }

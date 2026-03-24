@@ -15,7 +15,15 @@ class SystemSettingSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
-            SystemSetting::create($setting);
+            SystemSetting::firstOrCreate(
+                ['setting_key' => $setting['setting_key']],
+                [
+                    'setting_value' => $setting['setting_value'],
+                    'description' => $setting['description']
+                ]
+            );
         }
+        
+        $this->command->info('System settings seeded successfully!');
     }
 }

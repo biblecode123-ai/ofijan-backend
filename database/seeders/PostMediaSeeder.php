@@ -14,7 +14,7 @@ class PostMediaSeeder extends Seeder
 
         foreach ($posts as $post) {
             if (rand(0, 1)) {
-                PostMedia::create([
+                PostMedia::firstOrCreate([
                     'post_id' => $post->id,
                     'media_url' => 'https://example.com/posts/media/sample' . rand(1, 5) . '.jpg',
                     'media_type' => 'image',
@@ -23,5 +23,7 @@ class PostMediaSeeder extends Seeder
                 ]);
             }
         }
+        
+        $this->command->info('Post media seeded successfully!');
     }
 }

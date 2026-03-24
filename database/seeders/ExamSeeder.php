@@ -43,5 +43,7 @@ class ExamSeeder extends Seeder
         foreach (array_chunk($exams, 50) as $chunk) {
             Exam::insert($chunk);
         }
+        
+        $this->command->info('Exams seeded successfully!');
     }
 }

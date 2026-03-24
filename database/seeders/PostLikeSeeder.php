@@ -17,11 +17,13 @@ class PostLikeSeeder extends Seeder
         foreach ($posts as $post) {
             $randomUsers = $users->random(min(5, $users->count()));
             foreach ($randomUsers as $user) {
-                PostLike::create([
+                PostLike::firstOrCreate([
                     'post_id' => $post->id,
                     'user_id' => $user->id,
                 ]);
             }
         }
+        
+        $this->command->info('Post likes seeded successfully!');
     }
 }

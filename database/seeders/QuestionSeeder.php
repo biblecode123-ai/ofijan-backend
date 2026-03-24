@@ -52,6 +52,8 @@ class QuestionSeeder extends Seeder
 
         // Create options for multiple choice questions
         $this->createQuestionOptions($questionTypes);
+        
+        $this->command->info('Questions seeded successfully!');
     }
 
     private function createQuestionOptions($questionTypes)
