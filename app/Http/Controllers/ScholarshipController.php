@@ -56,7 +56,6 @@ class ScholarshipController extends Controller
                 'success' => false,
                 'message' => 'Error retrieving scholarships'
             ], 500);
-        }
     }
 
     /**
@@ -512,5 +511,16 @@ class ScholarshipController extends Controller
         }
 
         Log::info("Scholarship {$scholarship->id} broadcast completed. Success: {$successCount}, Failed: {$failCount}");
+    /**
+     * Check for expired scholarships and update their status.
+     */
+    private function checkExpirations()
+    {
+        Scholarship::where('deadline', '<', now())
+            ->where('is_active', true)
+            ->update([
+                'is_active' => false,
+                'status' => 'expired'
+            ]);
     }
 }
