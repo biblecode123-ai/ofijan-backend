@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Ad;
-use App\Models\User; // assuming the User model is in the same namespace
+use App\Models\User;
 use Faker\Factory;
 use Carbon\Carbon;
 

@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Faker\Factory as Faker;
+use Carbon\Carbon;
 
 class UserSeeder extends Seeder
 {
@@ -16,7 +18,7 @@ class UserSeeder extends Seeder
      */
     public function run()
     {
-        $faker = \Faker\Factory::create();
+        $faker = Faker::create();
 
         // Create admin user (using updateOrCreate to ensure correct role is set)
         User::updateOrCreate(
@@ -60,24 +62,29 @@ class UserSeeder extends Seeder
                     'role' => 'student',
                     'telegram_username' => strtolower(str_replace(' ', '.', $student['name'])),
                     'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
+                    'phone_number' => $faker->phoneNumber,
+                    'avatar' => 'https://i.pravatar.cc/150?u=' . md5($student['email']),
                     'is_active' => true,
                 ]
             );
         }
 
-        // Create 30 random students (using updateOrCreate to ensure correct role is set)
-        for ($i = 0; $i < 30; $i++) {
+        // Create 50 random students (using updateOrCreate to ensure correct role is set)
+        for ($i = 0; $i < 50; $i++) {
+            $email = $faker->unique()->safeEmail;
             User::updateOrCreate(
-                ['email' => $faker->unique()->safeEmail],
+                ['email' => $email],
                 [
                     'name' => $faker->name,
                     'password' => Hash::make('password123'),
                     'role' => 'student',
                     'telegram_username' => $faker->userName,
-                    'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
+                    'telegram_chat_id' => $faker->boolean(80) ? $faker->numberBetween(100000000, 999999999) : null,
+                    'phone_number' => $faker->boolean(70) ? $faker->phoneNumber : null,
+                    'avatar' => $faker->boolean(50) ? 'https://i.pravatar.cc/150?u=' . md5($email) : null,
                     'is_premium' => $faker->boolean(30), // 30% are premium
-                    'premium_expires_at' => $faker->boolean(30) ? now()->addDays(rand(1, 90)) : null,
-                    'is_active' => true,
+                    'premium_expires_at' => $faker->boolean(30) ? Carbon::now()->addDays(rand(1, 90)) : null,
+                    'is_active' => $faker->boolean(95),
                 ]
             );
         }

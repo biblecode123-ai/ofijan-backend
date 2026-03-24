@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Leaderboard;
 use App\Models\Exam;
 use App\Models\User;
+use Carbon\Carbon;
 
 class LeaderboardSeeder extends Seeder
 {
@@ -13,7 +14,7 @@ class LeaderboardSeeder extends Seeder
     {
         $students = User::where('role', 'student')->get();
         $exams = Exam::all();
-        
+
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
             return;
@@ -28,14 +29,14 @@ class LeaderboardSeeder extends Seeder
         foreach ($exams as $exam) {
             // Get 20 random students for each exam to create a real leaderboard
             $randomStudents = $students->random(min(20, $students->count()));
-            
+
             $examEntries = [];
             foreach ($randomStudents as $student) {
                 // Better score simulation
                 $isTopStudent = rand(1, 10) > 8; // 20% chance of high score
                 $score = $isTopStudent ? rand(80, 100) : rand(40, 85);
                 $timeTaken = $isTopStudent ? rand(600, 1800) : rand(1200, 3600); // 10-30 mins vs 20-60 mins
-                
+
                 $examEntries[] = [
                     'exam_id' => $exam->id,
                     'student_id' => $student->id,
@@ -43,11 +44,11 @@ class LeaderboardSeeder extends Seeder
                     'time_taken' => $timeTaken,
                     'correct_answers' => round($score / 10), // Mock data
                     'total_questions' => 10,
-                    'created_at' => now()->subDays(rand(1, 60)),
-                    'updated_at' => now()->subDays(rand(1, 60)),
+                    'created_at' => Carbon::now()->subDays(rand(1, 60)),
+                    'updated_at' => Carbon::now()->subDays(rand(1, 60)),
                 ];
             }
-            
+
             // Sort to determine ranks: highest score first, then lowest time taken
             usort($examEntries, function ($a, $b) {
                 if ($a['score'] == $b['score']) {
@@ -55,7 +56,7 @@ class LeaderboardSeeder extends Seeder
                 }
                 return $b['score'] <=> $a['score'];
             });
-            
+
             // Assign ranks
             foreach ($examEntries as $index => &$entry) {
                 $entry['rank'] = $index + 1;
