@@ -26,18 +26,40 @@ class LeaderboardSeeder extends Seeder
 
         $leaderboardEntries = [];
         foreach ($exams as $exam) {
-            // Get 15 random students for each exam to create a real leaderboard
-            $randomStudents = $students->random(min(15, $students->count()));
-            foreach ($randomStudents as $index => $student) {
-                $leaderboardEntries[] = [
+            // Get 20 random students for each exam to create a real leaderboard
+            $randomStudents = $students->random(min(20, $students->count()));
+            
+            $examEntries = [];
+            foreach ($randomStudents as $student) {
+                // Better score simulation
+                $isTopStudent = rand(1, 10) > 8; // 20% chance of high score
+                $score = $isTopStudent ? rand(80, 100) : rand(40, 85);
+                $timeTaken = $isTopStudent ? rand(600, 1800) : rand(1200, 3600); // 10-30 mins vs 20-60 mins
+                
+                $examEntries[] = [
                     'exam_id' => $exam->id,
                     'student_id' => $student->id,
-                    'score' => rand(50, 100),
-                    'rank' => $index + 1,
-                    'time_taken' => rand(600, 3600), // 10 to 60 minutes
+                    'score' => $score,
+                    'time_taken' => $timeTaken,
+                    'correct_answers' => round($score / 10), // Mock data
+                    'total_questions' => 10,
                     'created_at' => now()->subDays(rand(1, 60)),
                     'updated_at' => now()->subDays(rand(1, 60)),
                 ];
+            }
+            
+            // Sort to determine ranks: highest score first, then lowest time taken
+            usort($examEntries, function ($a, $b) {
+                if ($a['score'] == $b['score']) {
+                    return $a['time_taken'] <=> $b['time_taken'];
+                }
+                return $b['score'] <=> $a['score'];
+            });
+            
+            // Assign ranks
+            foreach ($examEntries as $index => &$entry) {
+                $entry['rank'] = $index + 1;
+                $leaderboardEntries[] = $entry;
             }
         }
 

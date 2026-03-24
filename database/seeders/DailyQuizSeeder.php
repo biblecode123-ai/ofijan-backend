@@ -32,14 +32,24 @@ class DailyQuizSeeder extends Seeder
         }
 
         $quizzes = [];
+        $sourceTypes = ['exam', 'topic', 'new_question'];
+        
         foreach ($topics as $topic) {
             for ($i = 0; $i < 10; $i++) {
                 $randomCategory = $categories->random();
+                $isPublished = rand(1, 10) > 2; // 80% chance of being published
+                
                 $quizzes[] = [
                     'category_id' => $randomCategory->id,
                     'topic_id' => $topic->id,
                     'quiz_date' => now()->subDays($i), // One quiz per day for last 10 days
-                    'number_of_questions' => rand(10, 20),
+                    'number_of_questions' => rand(5, 15),
+                    'total_time' => rand(10, 30), // Time limit in minutes
+                    'source_type' => $sourceTypes[array_rand($sourceTypes)],
+                    'source_id' => rand(1, 20), // Mock ID
+                    'is_published' => $isPublished,
+                    'send_telegram' => $isPublished && rand(0, 1),
+                    'telegram_sent_at' => $isPublished ? now()->subDays($i)->subHours(rand(1, 10)) : null,
                     'created_by' => $admin->id,
                     'created_at' => now()->subDays(90),
                     'updated_at' => now()->subDays(90),
