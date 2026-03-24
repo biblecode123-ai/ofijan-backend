@@ -663,6 +663,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/activities/student/{studentId}', [StudentActivityLogController::class , 'getStudentLogs']);
             Route::get('/activities/type/{type}', [StudentActivityLogController::class , 'getByType']);
 
+            // Notifications
+            Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+            Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
+            Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+            Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
+            Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy']);
+
             // Leaderboards (read)
             Route::get('/leaderboard', [LeaderboardController::class , 'index']);
             Route::get('/leaderboard/{id}', [LeaderboardController::class , 'show']);

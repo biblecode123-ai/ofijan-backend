@@ -231,5 +231,13 @@ class User extends Authenticatable
             ->where('end_date', '>', now())
             ->latest('end_date');
     }
+
+    /**
+     * Get the notifications for the user.
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
 }
  
