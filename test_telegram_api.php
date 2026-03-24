@@ -55,7 +55,6 @@ echo "-------------------------------------\n";
 $user->telegram_username = 'testuser99';
 $user->save();
 
-$request = new \Illuminate\Http\Request();
 $request->merge([
     'message' => [
         'chat' => ['id' => '123456789'],
