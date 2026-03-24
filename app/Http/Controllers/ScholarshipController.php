@@ -35,14 +35,14 @@ class ScholarshipController extends Controller
         $this->checkExpirations();
         try {
             $query = Scholarship::with(['scholarshipType', 'createdBy']);
-            
+
             // Filter by active status - default to only active scholarships (breaking change)
             // Use ?include_inactive=true to include inactive scholarships
             $includeInactive = $request->boolean('include_inactive', false);
             if (!$includeInactive) {
                 $query->where('is_active', true);
             }
-            
+
             $scholarships = $query->orderBy('created_at', 'desc')->get();
 
             return response()->json([
@@ -50,12 +50,14 @@ class ScholarshipController extends Controller
                 'data' => ScholarshipResource::collection($scholarships),
                 'message' => 'Scholarships retrieved successfully'
             ]);
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             \Log::error('ScholarshipController index error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Error retrieving scholarships'
             ], 500);
+        }
     }
 
     /**
@@ -281,8 +283,8 @@ class ScholarshipController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $scholarships = Scholarship::where('title', 'like', '%'.$request->query.'%')
-            ->orWhere('description', 'like', '%'.$request->query.'%')
+        $scholarships = Scholarship::where('title', 'like', '%' . $request->query . '%')
+            ->orWhere('description', 'like', '%' . $request->query . '%')
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'asc')
             ->get();
@@ -420,7 +422,8 @@ class ScholarshipController extends Controller
                 'success' => true,
                 'message' => 'Scholarship broadcast to matching preference students initiated successfully'
             ]);
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             Log::error('Scholarship Telegram send error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
@@ -437,16 +440,16 @@ class ScholarshipController extends Controller
         // Find matching preferences
         $query = StudentScholarshipPreference::with('student')
             ->whereHas('student', function ($q) {
-                // Must have linked telegram chat id
-                $q->whereNotNull('telegram_chat_id');
-            });
+            // Must have linked telegram chat id
+            $q->whereNotNull('telegram_chat_id');
+        });
 
         // Filter by Scholarship Type if exists (matching the scholarship type)
         if ($scholarship->scholarship_type_id) {
             // Also include students who have NO strictly defined type (open to all)
             $query->where(function ($q) use ($scholarship) {
                 $q->where('scholarship_type_id', $scholarship->scholarship_type_id)
-                  ->orWhereNull('scholarship_type_id');
+                    ->orWhereNull('scholarship_type_id');
             });
         }
 
@@ -454,7 +457,7 @@ class ScholarshipController extends Controller
         if ($scholarship->amount) {
             $query->where(function ($q) use ($scholarship) {
                 $q->whereNull('preferred_amount_min')
-                  ->orWhere('preferred_amount_min', '<=', $scholarship->amount);
+                    ->orWhere('preferred_amount_min', '<=', $scholarship->amount);
             });
         }
 
@@ -462,7 +465,7 @@ class ScholarshipController extends Controller
         if ($scholarship->education_level) {
             $query->where(function ($q) use ($scholarship) {
                 $q->whereNull('preferred_education_level')
-                  ->orWhere('preferred_education_level', $scholarship->education_level);
+                    ->orWhere('preferred_education_level', $scholarship->education_level);
             });
         }
 
@@ -477,19 +480,19 @@ class ScholarshipController extends Controller
 
         // Only send specifically to these IDs if requested (manual broadcast subset)
         if (!empty($userIds)) {
-             $students = collect($students->filter(function($student) use ($userIds) {
-                 return in_array($student->id, $userIds);
-             }));
+            $students = collect($students->filter(function ($student) use ($userIds) {
+                return in_array($student->id, $userIds);
+            }));
         }
 
         // Build the message
         $applyLink = $scholarship->application_link ? "\n\n🔗 *Apply Here:* {$scholarship->application_link}" : "";
         $amountInfo = $scholarship->amount ? "\n💰 *Amount:* {$scholarship->currency} {$scholarship->amount}" : "";
         $deadlineInfo = $scholarship->deadline ? "\n⏰ *Deadline:* " . $scholarship->deadline->format('Y-m-d') : "";
-        
+
         $baseMessage = "🎓 *New Matching Scholarship Alert!*\n\n" .
             "*{$scholarship->title}*\n" .
-            "Type: " . ($scholarship->scholarshipType->type_name ?? 'General') . 
+            "Type: " . ($scholarship->scholarshipType->type_name ?? 'General') .
             $amountInfo .
             $deadlineInfo .
             "\n\n📝 *Description:*\n{$scholarship->description}" .
@@ -499,18 +502,21 @@ class ScholarshipController extends Controller
         $successCount = 0;
         $failCount = 0;
 
-         foreach ($students as $user) {
+        foreach ($students as $user) {
             $personalizedMessage = "Hello {$user->name},\n\n" . $baseMessage;
 
             if ($telegramService->sendMessage($user->telegram_chat_id, $personalizedMessage)) {
                 $successCount++;
-            } else {
+            }
+            else {
                 $failCount++;
                 Log::warning("Failed to send scholarship {$scholarship->id} to user {$user->id}");
             }
         }
 
         Log::info("Scholarship {$scholarship->id} broadcast completed. Success: {$successCount}, Failed: {$failCount}");
+    }
+
     /**
      * Check for expired scholarships and update their status.
      */
@@ -519,8 +525,8 @@ class ScholarshipController extends Controller
         Scholarship::where('deadline', '<', now())
             ->where('is_active', true)
             ->update([
-                'is_active' => false,
-                'status' => 'expired'
-            ]);
+            'is_active' => false,
+            'status' => 'expired'
+        ]);
     }
 }

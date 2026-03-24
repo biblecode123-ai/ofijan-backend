@@ -24,12 +24,12 @@ class ExamController extends Controller
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
         }
-        
+
         $exams = Exam::with($relations)->paginate(15);
         return ExamResource::collection($exams);
     }
@@ -59,7 +59,7 @@ class ExamController extends Controller
 
         try {
             $data = $validator->validated();
-            
+
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
                 $data['created_by'] = auth()->id();
@@ -72,7 +72,8 @@ class ExamController extends Controller
 
             $exam = Exam::create($data);
             return new ExamResource($exam->load(['category', 'creator']));
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             return response()->json([
                 'error' => 'Server Error: ' . $e->getMessage(),
                 'file' => $e->getFile(),
@@ -92,12 +93,12 @@ class ExamController extends Controller
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
         }
-        
+
         $exam = Exam::with($relations)->findOrFail($id);
         return new ExamResource($exam);
     }
@@ -127,14 +128,14 @@ class ExamController extends Controller
 
         $exam = Exam::findOrFail($id);
         $data = $request->all();
-        
+
         // Auto-set is_daily_quiz if exam_type changes to daily_quiz
         if (($data['exam_type'] ?? '') === 'daily_quiz') {
             $data['is_daily_quiz'] = true;
         }
-        
+
         $exam->update($data);
-        
+
         return new ExamResource($exam);
     }
 
@@ -170,7 +171,7 @@ class ExamController extends Controller
 
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
@@ -202,7 +203,7 @@ class ExamController extends Controller
 
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
@@ -249,7 +250,7 @@ class ExamController extends Controller
 
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
@@ -272,8 +273,8 @@ class ExamController extends Controller
     public function getWithQuestions($id)
     {
         $exam = Exam::with([
-            'category', 
-            'creator', 
+            'category',
+            'creator',
             'examQuestions.question',
             'examQuestions.question.options',
             'examQuestions.question.topic',
@@ -288,40 +289,16 @@ class ExamController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getDailyQuizzes(Request $request)
-    {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-        
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
-        }
-        
-        $exams = Exam::where('exam_type', 'daily_quiz')
-            ->orWhere('is_daily_quiz', true)
-            ->with($relations)
-            ->withCount(['examQuestions'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return ExamResource::collection($exams);
-    }
-
-    /**
-     * Get available exams for students.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getAvailableExams(Request $request)
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
         }
-        
+
         $exams = Exam::with($relations)
             ->withCount(['examQuestions'])
             ->orderBy('created_at', 'desc')
@@ -378,7 +355,7 @@ class ExamController extends Controller
     public function getPerformanceStatistics($id)
     {
         $exam = Exam::findOrFail($id);
-        
+
         $totalAttempts = \App\Models\ExamAttempt::where('exam_id', $id)->count();
         $averageScore = \App\Models\ExamAttempt::where('exam_id', $id)->avg('score');
         $averageTime = \App\Models\ExamAttempt::where('exam_id', $id)->avg('time_taken');
@@ -409,7 +386,7 @@ class ExamController extends Controller
 
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
@@ -432,7 +409,7 @@ class ExamController extends Controller
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
         }
@@ -465,7 +442,7 @@ class ExamController extends Controller
 
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
-        
+
         // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
@@ -497,8 +474,8 @@ class ExamController extends Controller
     public function getQuestionsByTopicAndCategory($topicId, $categoryId)
     {
         $validator = Validator::make(
-            ['topic_id' => $topicId, 'category_id' => $categoryId],
-            ['topic_id' => 'required|exists:topics,id', 'category_id' => 'required|exists:exam_categories,id']
+        ['topic_id' => $topicId, 'category_id' => $categoryId],
+        ['topic_id' => 'required|exists:topics,id', 'category_id' => 'required|exists:exam_categories,id']
         );
 
         if ($validator->fails()) {
@@ -698,10 +675,10 @@ class ExamController extends Controller
     {
         // Filter: Active premium users with a registered telegram_chat_id
         $query = User::where('is_premium', true)
-            ->where(function($query) {
-                $query->whereNull('premium_expires_at')
-                      ->orWhere('premium_expires_at', '>', now());
-            })
+            ->where(function ($query) {
+            $query->whereNull('premium_expires_at')
+                ->orWhere('premium_expires_at', '>', now());
+        })
             ->whereNotNull('telegram_chat_id')
             ->where('telegram_chat_id', '!=', '');
 
@@ -728,7 +705,7 @@ class ExamController extends Controller
         }
         $message .= "📚 <b>Category:</b> " . ($exam->category ? ($exam->category->name ?? $exam->category->category_name) : 'N/A') . "\n\n";
         $message .= "<i>Get ahead with our premium challenges!</i>\n";
-        
+
         // Add link if frontend URL is configured
         $appUrl = config('app.frontend_url') ?? env('NEXT_PUBLIC_FRONTEND_URL') ?? 'https://ofijan.com';
         $message .= "\n<a href=\"{$appUrl}/client/exams/{$exam->id}\">Start Exam Now</a>";
