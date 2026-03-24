@@ -318,6 +318,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboards/user/{userId}/positions', [LeaderboardController::class , 'getUserPositions'])->name('leaderboard.user');
             Route::post('/leaderboards/generate', [LeaderboardController::class , 'generateFromExamAttempts'])->name('leaderboard.generate');
 
+            // New enhanced leaderboard endpoints
+            Route::get('/leaderboards/ranked', [LeaderboardController::class , 'getRankedLeaderboard'])->name('leaderboard.ranked');
+            Route::get('/leaderboards/stats', [LeaderboardController::class , 'getLeaderboardStats'])->name('leaderboard.stats');
+            Route::get('/leaderboards/exam/{examId}/details', [LeaderboardController::class , 'getExamLeaderboardWithDetails'])->name('leaderboard.exam-details');
+
             // Singular routes for backward compatibility or direct resource access
             Route::post('/leaderboard', [LeaderboardController::class , 'store']);
             Route::put('/leaderboard/{id}', [LeaderboardController::class , 'update']);
@@ -664,11 +669,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/activities/type/{type}', [StudentActivityLogController::class , 'getByType']);
 
             // Notifications
-            Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
-            Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
-            Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
-            Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
-            Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy']);
+            Route::get('/notifications', [\App\Http\Controllers\NotificationController::class , 'index']);
+            Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class , 'unreadCount']);
+            Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class , 'markAsRead']);
+            Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class , 'markAllAsRead']);
+            Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class , 'destroy']);
 
             // Leaderboards (read)
             Route::get('/leaderboard', [LeaderboardController::class , 'index']);
@@ -735,4 +740,5 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/subscriptions', [SubscriptionController::class , 'index']);
             Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class , 'userSubscriptions']);
         }
-        );    });
+        );
+    });

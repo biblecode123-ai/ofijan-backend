@@ -3,296 +3,106 @@
 namespace App\Http\Controllers;
 
 use App\Models\FeatureSetting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class FeatureSettingController extends Controller
 {
     /**
      * Get all feature settings.
-     * GET /api/admin/feature-settings
      */
-    public function index()
+    public function index(): JsonResponse
     {
-        $features = FeatureSetting::orderBy('feature_name')->get();
+        $features = FeatureSetting::orderBy('feature_name')->get()->map(function ($feature) {
+            return [
+                'id'           => $feature->id,
+                'feature_name' => $feature->feature_name,
+                'display_name' => $this->formatDisplayName($feature->feature_name),
+                'description'  => $feature->description,
+                'is_premium'   => $feature->access_type === 'premium',
+                'is_active'    => $feature->is_active,
+                'access_type'  => $feature->access_type,
+            ];
+        });
+
+        return response()->json($features);
+    }
+
+    /**
+     * Toggle a feature's active status.
+     */
+    public function toggle(int $id): JsonResponse
+    {
+        $feature = FeatureSetting::findOrFail($id);
+        $feature->update(['is_active' => !$feature->is_active]);
 
         return response()->json([
-            'success' => true,
-            'data' => $features,
-        ], 200);
-    }
-
-    /**
-     * Get all active features.
-     * GET /api/features/active
-     */
-    public function active()
-    {
-        try {
-            $features = FeatureSetting::active()->orderBy('feature_name')->get();
-
-            return response()->json([
-                'success' => true,
-                'data' => $features,
-                'message' => 'Active features retrieved successfully'
-            ], 200);
-        } catch (\Exception $e) {
-            \Log::error('FeatureSettingController active error: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Error retrieving active features'
-            ], 500);
-        }
-    }
-
-    /**
-     * Get feature by name.
-     * GET /api/features/{feature_name}
-     */
-    public function show(string $featureName)
-    {
-        $feature = FeatureSetting::where('feature_name', $featureName)->first();
-
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $feature,
-        ], 200);
-    }
-
-    /**
-     * Create a new feature setting.
-     * POST /api/admin/feature-settings
-     */
-    public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'feature_name' => 'required|string|max:255|unique:feature_settings,feature_name',
-            'description' => 'nullable|string',
-            'access_type' => 'required|in:free,premium',
-            'price' => 'nullable|numeric|min:0',
-            'is_active' => 'nullable|boolean',
+            'message'   => 'Feature status updated.',
+            'is_active' => $feature->fresh()->is_active,
         ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $feature = FeatureSetting::create([
-            'feature_name' => $request->feature_name,
-            'description' => $request->description,
-            'access_type' => $request->access_type,
-            'price' => $request->price,
-            'is_active' => $request->is_active ?? true,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Feature setting created successfully',
-            'data' => $feature,
-        ], 201);
     }
 
     /**
-     * Update a feature setting.
-     * PUT /api/admin/feature-settings/{id}
+     * Set a feature to premium (only premium users can access).
      */
-    public function update(Request $request, int $id)
+    public function setPremium(int $id): JsonResponse
     {
-        $feature = FeatureSetting::find($id);
+        $feature = FeatureSetting::findOrFail($id);
+        $feature->update(['access_type' => 'premium']);
 
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'feature_name' => 'sometimes|string|max:255|unique:feature_settings,feature_name,'.$id,
-            'description' => 'nullable|string',
-            'access_type' => 'sometimes|in:free,premium',
-            'price' => 'nullable|numeric|min:0',
-            'is_active' => 'nullable|boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $feature->update($request->only([
-            'feature_name',
-            'description',
-            'access_type',
-            'price',
-            'is_active',
-        ]));
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Feature setting updated successfully',
-            'data' => $feature,
-        ], 200);
+        return response()->json(['message' => 'Feature set to premium.', 'is_premium' => true]);
     }
 
     /**
-     * Toggle feature between free and premium.
-     * POST /api/admin/feature-settings/{id}/toggle
+     * Set a feature to free (all users can access).
      */
-    public function toggle(Request $request, int $id)
+    public function setFree(int $id): JsonResponse
     {
-        $feature = FeatureSetting::find($id);
+        $feature = FeatureSetting::findOrFail($id);
+        $feature->update(['access_type' => 'free']);
 
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        $newAccessType = $feature->access_type === 'premium' ? 'free' : 'premium';
-
-        $feature->update([
-            'access_type' => $newAccessType,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => "Feature toggled to {$newAccessType}",
-            'data' => $feature,
-        ], 200);
+        return response()->json(['message' => 'Feature set to free.', 'is_premium' => false]);
     }
 
     /**
-     * Set feature as premium.
-     * POST /api/admin/feature-settings/{id}/set-premium
+     * Seed default features if none exist.
      */
-    public function setPremium(Request $request, int $id)
-    {
-        $feature = FeatureSetting::find($id);
-
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'price' => 'nullable|numeric|min:0',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $feature->update([
-            'access_type' => 'premium',
-            'price' => $request->price ?? $feature->price,
-            'is_active' => true,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Feature set to premium',
-            'data' => $feature,
-        ], 200);
-    }
-
-    /**
-     * Set feature as free.
-     * POST /api/admin/feature-settings/{id}/set-free
-     */
-    public function setFree(int $id)
-    {
-        $feature = FeatureSetting::find($id);
-
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        $feature->update([
-            'access_type' => 'free',
-            'price' => null,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Feature set to free',
-            'data' => $feature,
-        ], 200);
-    }
-
-    /**
-     * Delete a feature setting.
-     * DELETE /api/admin/feature-settings/{id}
-     */
-    public function destroy(int $id)
-    {
-        $feature = FeatureSetting::find($id);
-
-        if (! $feature) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Feature not found',
-            ], 404);
-        }
-
-        $feature->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Feature setting deleted successfully',
-        ], 200);
-    }
-
-    /**
-     * Seed default features.
-     * POST /api/admin/feature-settings/seed-defaults
-     */
-    public function seedDefaults()
+    public function seedDefaults(): JsonResponse
     {
         $defaults = FeatureSetting::defaultFeatures();
-
-        $created = 0;
-        $updated = 0;
+        $seeded = 0;
 
         foreach ($defaults as $default) {
-            $feature = FeatureSetting::where('feature_name', $default['feature_name'])->first();
-
-            if ($feature) {
-                $feature->update($default);
-                $updated++;
-            } else {
-                FeatureSetting::create($default);
-                $created++;
-            }
+            FeatureSetting::firstOrCreate(
+                ['feature_name' => $default['feature_name']],
+                $default
+            );
+            $seeded++;
         }
 
         return response()->json([
-            'success' => true,
-            'message' => "Default features seeded. Created: {$created}, Updated: {$updated}",
-        ], 200);
+            'message' => "Seeded {$seeded} default features.",
+            'count'   => $seeded,
+        ]);
+    }
+
+    /**
+     * Check if a specific feature is accessible for the current user.
+     * Used by the student-facing app to gate features.
+     */
+    public function checkAccess(Request $request, string $featureName): JsonResponse
+    {
+        $user = $request->user();
+        $result = FeatureSetting::isFeatureAccessible($featureName, $user);
+
+        return response()->json($result);
+    }
+
+    /**
+     * Format feature_name into a human-readable display name.
+     */
+    private function formatDisplayName(string $featureName): string
+    {
+        return ucwords(str_replace('_', ' ', $featureName));
     }
 }
