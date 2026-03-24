@@ -15,8 +15,14 @@ return new class extends Migration
     {
         Schema::table('leaderboards', function (Blueprint $table) {
             // Make exam_id nullable for daily/weekly/monthly leaderboard entries
-            // This is the fix for "Column 'exam_id' cannot be null" error
-            $table->foreignId('exam_id')->nullable()->constrained('exams')->cascadeOnDelete()->change();
+            // Check if column exists first - if so, just change it; if not, add it
+            if (Schema::hasColumn('leaderboards', 'exam_id')) {
+                // Column exists, just make it nullable
+                $table->foreignId('exam_id')->nullable()->constrained('exams')->cascadeOnDelete()->change();
+            } else {
+                // Column doesn't exist, add it as nullable
+                $table->foreignId('exam_id')->nullable()->constrained('exams')->cascadeOnDelete();
+            }
 
             // Add quiz_id column if it doesn't exist (for daily/weekly/monthly leaderboards)
             if (! Schema::hasColumn('leaderboards', 'quiz_id')) {
