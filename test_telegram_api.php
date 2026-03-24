@@ -18,7 +18,7 @@ echo "1. Testing GET /api/telegram-campaigns/dashboard\n";
 echo "------------------------------------------------\n";
 $request = new \Illuminate\Http\Request();
 $request->setUserResolver(function () use ($user) { return $user; });
-$controller = new App\Http\Controllers\TelegramCampaignController();
+$controller = $app->make(App\Http\Controllers\TelegramCampaignController::class);
 $result = $controller->getDashboardOverview();
 if ($result instanceof \Illuminate\Http\JsonResponse) {
     echo 'Status Code: '.$result->getStatusCode()."\n";

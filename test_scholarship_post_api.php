@@ -29,7 +29,7 @@ $request->merge([
     'deadline' => '2026-12-31',
 ]);
 
-$controller = new App\Http\Controllers\ScholarshipController();
+$controller = $app->make(App\Http\Controllers\ScholarshipController::class);
 $result = $controller->store($request);
 
 if ($result instanceof \Illuminate\Http\Resources\Json\JsonResource) {
