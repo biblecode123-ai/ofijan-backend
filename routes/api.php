@@ -111,6 +111,11 @@ Route::get('/posts/{slug}/related', [PostController::class , 'related']);
 Route::get('/posts/{postId}/media', [PostMediaController::class , 'index']);
 Route::get('/posts/{postId}/comments', [CommentController::class , 'index']);
 
+// ---------- AI BLOG FEATURES (Public) ----------
+Route::post('/posts/{id}/ai/summary', [PostController::class , 'generateSummary']);
+Route::post('/posts/{id}/ai/questions', [PostController::class , 'generateStudyQuestions']);
+Route::post('/posts/{id}/ai/ask', [PostController::class , 'askAI']);
+
 // ---------- CATEGORIES & TAGS (Public) ----------
 Route::get('/categories', [CategoryController::class , 'index']);
 Route::get('/categories/{slug}', [CategoryController::class , 'show']);
