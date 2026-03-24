@@ -116,6 +116,14 @@ Route::post('/posts/{id}/ai/summary', [PostController::class , 'generateSummary'
 Route::post('/posts/{id}/ai/questions', [PostController::class , 'generateStudyQuestions']);
 Route::post('/posts/{id}/ai/ask', [PostController::class , 'askAI']);
 
+// ---------- AI CONTENT ENHANCEMENT (Authenticated) ----------
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/ai/optimize-headline', [PostController::class , 'optimizeHeadline']);
+    Route::post('/ai/fix-grammar', [PostController::class , 'fixGrammar']);
+    Route::post('/ai/validate-content', [PostController::class , 'validateContent']);
+    Route::post('/ai/enhance-content', [PostController::class , 'enhanceContent']);
+});
+
 // ---------- CATEGORIES & TAGS (Public) ----------
 Route::get('/categories', [CategoryController::class , 'index']);
 Route::get('/categories/{slug}', [CategoryController::class , 'show']);
