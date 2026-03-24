@@ -21,7 +21,8 @@ class PostController extends Controller
         // Filter by status
         if ($request->has('status')) {
             $query->where('status', $request->status);
-        } else {
+        }
+        else {
             // Default to published only for public access
             $query->published();
         }
@@ -73,22 +74,23 @@ class PostController extends Controller
                 'tags',
                 'media',
                 'comments' => function ($query) {
-                    $query->whereNull('parent_id')->with(['user', 'replies.user']);
-                },
+                $query->whereNull('parent_id')->with(['user', 'replies.user']);
+            },
             ])->find($slugOrId);
-        } else {
+        }
+        else {
             $post = Post::with([
                 'author:id,name,email,avatar',
                 'categories',
                 'tags',
                 'media',
                 'comments' => function ($query) {
-                    $query->whereNull('parent_id')->with(['user', 'replies.user']);
-                },
+                $query->whereNull('parent_id')->with(['user', 'replies.user']);
+            },
             ])->where('slug', $slugOrId)->first();
         }
 
-        if (! $post) {
+        if (!$post) {
             return response()->json([
                 'success' => false,
                 'message' => 'Post not found',
@@ -114,7 +116,7 @@ class PostController extends Controller
     public function store(Request $request)
     {
         // Check if user can publish posts
-        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized. Only Admin and Data Encoder can publish posts.',
@@ -144,7 +146,7 @@ class PostController extends Controller
         $counter = 1;
 
         while (Post::where('slug', $slug)->exists()) {
-            $slug = $originalSlug.'-'.$counter;
+            $slug = $originalSlug . '-' . $counter;
             $counter++;
         }
 
@@ -153,7 +155,7 @@ class PostController extends Controller
         $post->author_id = $request->user()->id;
 
         // Set published_at if status is published
-        if ($request->status === 'published' && ! $post->published_at) {
+        if ($request->status === 'published' && !$post->published_at) {
             $post->published_at = now();
         }
 
@@ -193,7 +195,7 @@ class PostController extends Controller
     public function update(Request $request, int $id)
     {
         // Check if user can publish posts
-        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized. Only Admin and Data Encoder can update posts.',
@@ -202,7 +204,7 @@ class PostController extends Controller
 
         $post = Post::find($id);
 
-        if (! $post) {
+        if (!$post) {
             return response()->json([
                 'success' => false,
                 'message' => 'Post not found',
@@ -233,7 +235,7 @@ class PostController extends Controller
             $counter = 1;
 
             while (Post::where('slug', $slug)->where('id', '!=', $id)->exists()) {
-                $slug = $originalSlug.'-'.$counter;
+                $slug = $originalSlug . '-' . $counter;
                 $counter++;
             }
 
@@ -241,7 +243,7 @@ class PostController extends Controller
         }
 
         // Set published_at if status changed to published
-        if (isset($validated['status']) && $validated['status'] === 'published' && ! $post->published_at) {
+        if (isset($validated['status']) && $validated['status'] === 'published' && !$post->published_at) {
             $validated['published_at'] = now();
         }
 
@@ -270,7 +272,7 @@ class PostController extends Controller
     public function destroy(Request $request, int $id)
     {
         // Check if user can publish posts
-        if (! $request->user() || ! $request->user()->canPublishPosts()) {
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized. Only Admin and Data Encoder can delete posts.',
@@ -279,7 +281,7 @@ class PostController extends Controller
 
         $post = Post::find($id);
 
-        if (! $post) {
+        if (!$post) {
             return response()->json([
                 'success' => false,
                 'message' => 'Post not found',
@@ -322,7 +324,7 @@ class PostController extends Controller
     {
         $post = Post::where('slug', $slug)->first();
 
-        if (! $post) {
+        if (!$post) {
             return response()->json([
                 'success' => false,
                 'message' => 'Post not found',
@@ -392,5 +394,110 @@ class PostController extends Controller
             'success' => false,
             'message' => $result['message'],
         ], 500);
+    }
+
+    /**
+     * Generate AI summary for a blog post.
+     */
+    public function generateSummary(int $id)
+    {
+        $post = Post::find($id);
+
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        // Use mock response for demo - replace with real AI call
+        $summary = $this->generateMockSummary($post->content, $post->title);
+
+        return response()->json([
+            'success' => true,
+            'summary' => $summary,
+        ]);
+    }
+
+    /**
+     * Generate study questions from blog post.
+     */
+    public function generateStudyQuestions(int $id)
+    {
+        $post = Post::find($id);
+
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        // Generate mock questions based on content
+        $questions = [
+            "What are the main concepts covered in this article about {$post->title}?",
+            "How can students apply this knowledge in their studies?",
+            "What are the key takeaways from this post?",
+            "How does this content relate to exam preparation?",
+            "What are the practical applications of these concepts?"
+        ];
+
+        return response()->json([
+            'success' => true,
+            'questions' => $questions,
+        ]);
+    }
+
+    /**
+     * Answer questions about a blog post via AI.
+     */
+    public function askAI(Request $request, int $id)
+    {
+        $post = Post::find($id);
+
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $question = $request->input('question');
+
+        if (!$question) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Question is required',
+            ], 422);
+        }
+
+        // Generate mock answer - replace with real AI call
+        $answer = $this->generateMockAnswer($question, $post->content);
+
+        return response()->json([
+            'success' => true,
+            'answer' => $answer,
+        ]);
+    }
+
+    /**
+     * Helper to generate mock summary.
+     */
+    private function generateMockSummary(string $content, string $title): string
+    {
+        $excerpt = strlen($content) > 200 ? substr($content, 0, 200) . '...' : $content;
+
+        return "## AI-Generated Summary\n\n**{$title}**\n\n{$excerpt}\n\n**Key Points:**\n1. This article covers important educational concepts\n2. The content provides valuable insights for students\n3. Practical applications are discussed throughout\n\n*This summary was generated by AI to help you quickly grasp the main ideas.*";
+    }
+
+    /**
+     * Helper to generate mock answer.
+     */
+    private function generateMockAnswer(string $question, string $content): string
+    {
+        return "Based on the article, here's my answer to your question: \"{$question}\"\n\n" .
+            "The content discusses key concepts that relate to your question. " .
+            "For a more detailed explanation, please refer to the full article above. " .
+            "If you need further clarification, feel free to ask more specific questions!";
     }
 }
