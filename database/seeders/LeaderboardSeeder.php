@@ -127,8 +127,12 @@ class LeaderboardSeeder extends Seeder
                 'leaderboard_type' => $leaderboardType,
                 'mode' => 'practice',
                 'correct_answers' => $correctAnswers,
+                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'skipped_answers' => 0,
                 'total_questions' => $totalQuestions,
                 'accuracy_rate' => ($correctAnswers / $totalQuestions) * 100,
+                'participation_count' => 1,
+                'average_score' => $score,
                 'created_at' => Carbon::now()->subDays(rand(1, 90)),
                 'updated_at' => Carbon::now()->subDays(rand(1, 90)),
             ];
@@ -178,8 +182,14 @@ class LeaderboardSeeder extends Seeder
                 'leaderboard_type' => $type,
                 'mode' => 'practice',
                 'correct_answers' => $correctAnswers,
+                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'skipped_answers' => 0,
                 'total_questions' => $totalQuestions,
                 'accuracy_rate' => ($correctAnswers / max(1, $totalQuestions)) * 100,
+                'participation_count' => 1,
+                'average_score' => $score,
+                'period_start' => Carbon::now()->subDays($days)->toDateString(),
+                'period_end' => Carbon::now()->toDateString(),
                 'created_at' => Carbon::now()->subDays(rand(1, $days)),
                 'updated_at' => Carbon::now()->subDays(rand(1, $days)),
             ];
@@ -214,11 +224,15 @@ class LeaderboardSeeder extends Seeder
                 'score' => $score,
                 'time_taken' => $timeTaken,
                 'rank' => 0,
-                'leaderboard_type' => 'all_time',
+                'leaderboard_type' => 'lifetime',
                 'mode' => 'practice',
                 'correct_answers' => $correctAnswers,
+                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'skipped_answers' => 0,
                 'total_questions' => $totalQuestions,
                 'accuracy_rate' => ($correctAnswers / max(1, $totalQuestions)) * 100,
+                'participation_count' => 1,
+                'average_score' => $score,
                 'created_at' => Carbon::now()->subDays(rand(1, 365)),
                 'updated_at' => Carbon::now()->subDays(rand(1, 365)),
             ];
@@ -295,7 +309,7 @@ class LeaderboardSeeder extends Seeder
         $this->command->info('\nLeaderboard Summary:');
         $this->command->info('------------------');
 
-        $types = ['daily', 'weekly', 'monthly', 'all_time', 'exam_specific'];
+        $types = ['daily', 'weekly', 'monthly', 'yearly', 'lifetime', 'exam_specific'];
 
         foreach ($types as $type) {
             $count = Leaderboard::where('leaderboard_type', $type)->count();
@@ -311,8 +325,8 @@ class LeaderboardSeeder extends Seeder
             ));
         }
 
-        $this->command->info('\nTop 5 Performers (All-Time):');
-        $topPerformers = Leaderboard::where('leaderboard_type', 'all_time')
+        $this->command->info('\nTop 5 Performers (Lifetime):');
+        $topPerformers = Leaderboard::where('leaderboard_type', 'lifetime')
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
             ->limit(5)
