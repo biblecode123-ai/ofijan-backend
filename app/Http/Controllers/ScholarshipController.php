@@ -10,6 +10,7 @@ use App\Models\StudentActivityLog;
 use App\Services\ImageService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
+use App\Models\Milestone;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
@@ -98,6 +99,16 @@ class ScholarshipController extends Controller
         // Create the scholarship
         $scholarshipData = $request->except(['images']);
         $scholarship = Scholarship::create($scholarshipData);
+
+        // Update milestone progress if the creator is an encoder
+        if ($scholarship->created_by) {
+            Milestone::where('encoder_id', $scholarship->created_by)
+                ->where('target_type', 'scholarships')
+                ->where('status', 'active')
+                ->whereDate('period_start', '<=', now())
+                ->whereDate('period_end', '>=', now())
+                ->increment('current_count');
+        }
 
         // Handle multiple images
         if ($request->hasFile('images')) {

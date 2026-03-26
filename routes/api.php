@@ -38,6 +38,7 @@ use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MilestoneController;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -285,6 +286,12 @@ Route::middleware('auth:sanctum')->group(function () {
             // AI Blog Enhancer
             Route::post('/posts/enhance', [PostController::class , 'enhanceBlog'])
                 ->middleware('throttle:5,1440'); // 5 requests per 24 hours
+
+            // Milestones management
+            Route::get('/milestones/encoder/{encoderId}', [MilestoneController::class, 'getByEncoder']);
+            Route::get('/encoder/milestones', function (Request $request) {
+                return (new MilestoneController)->getByEncoder($request->user()->id);
+            });
         }
         );
 
@@ -298,6 +305,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/stats', [AdminController::class , 'getDashboardStats']);
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
             Route::get('/student-activity-logs/recent', [AdminController::class , 'getRecentActivity']);
+
+            // Milestones administration (Full CRUD)
+            Route::apiResource('milestones', MilestoneController::class);
 
             // Admin questions management (list all questions)
             Route::get('/admin/questions', [QuestionController::class , 'index']);

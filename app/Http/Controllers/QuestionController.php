@@ -102,6 +102,14 @@ class QuestionController extends Controller
         // Create the question
         $question = Question::create($questionData);
 
+        // Update active milestones for the encoder
+        Milestone::where('encoder_id', $question->created_by)
+            ->where('target_type', 'questions')
+            ->where('status', 'active')
+            ->whereDate('period_start', '<=', now())
+            ->whereDate('period_end', '>=', now())
+            ->increment('current_count');
+
         // Handle multiple images
         if ($request->hasFile('images')) {
             $images = $request->file('images');

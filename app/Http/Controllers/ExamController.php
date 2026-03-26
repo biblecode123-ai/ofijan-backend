@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
 use App\Models\ExamQuestion;
+use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
@@ -78,6 +79,17 @@ class ExamController extends Controller
             }
 
             $exam = Exam::create($data);
+
+            // Update milestone progress if the creator is an encoder
+            if ($exam->created_by) {
+                Milestone::where('encoder_id', $exam->created_by)
+                    ->where('target_type', 'exams')
+                    ->where('status', 'active')
+                    ->whereDate('period_start', '<=', now())
+                    ->whereDate('period_end', '>=', now())
+                    ->increment('current_count');
+            }
+
             return new ExamResource($exam->load(['category', 'creator']));
         }
         catch (\Exception $e) {

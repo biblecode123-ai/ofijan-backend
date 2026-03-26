@@ -7,6 +7,7 @@ use App\Models\DailyQuiz;
 use App\Models\DailyQuizAnswer;
 use App\Models\DailyQuizQuestion;
 use App\Models\Exam;
+use App\Models\Milestone;
 use App\Models\Leaderboard;
 use App\Models\Question;
 use App\Models\Topic;
@@ -60,6 +61,16 @@ class DailyQuizController extends Controller
         }
 
         $quiz = DailyQuiz::create($request->all());
+
+        // Update milestone progress if the creator is an encoder
+        if ($quiz->created_by) {
+            Milestone::where('encoder_id', $quiz->created_by)
+                ->where('target_type', 'quizzes')
+                ->where('status', 'active')
+                ->whereDate('period_start', '<=', now())
+                ->whereDate('period_end', '>=', now())
+                ->increment('current_count');
+        }
 
         // If source_type is specified, auto-populate questions
         if ($request->source_type && $request->source_id && $request->source_type !== 'manual') {
@@ -218,6 +229,16 @@ class DailyQuizController extends Controller
             'created_by' => $request->created_by,
         ]);
 
+        // Update milestone progress if the creator is an encoder
+        if ($quiz->created_by) {
+            Milestone::where('encoder_id', $quiz->created_by)
+                ->where('target_type', 'quizzes')
+                ->where('status', 'active')
+                ->whereDate('period_start', '<=', now())
+                ->whereDate('period_end', '>=', now())
+                ->increment('current_count');
+        }
+
         $order = 1;
         foreach ($exam->examQuestions as $eq) {
             if ($eq->question) {
@@ -287,6 +308,16 @@ class DailyQuizController extends Controller
             'source_id' => $topic->id,
             'created_by' => $request->created_by,
         ]);
+
+        // Update milestone progress if the creator is an encoder
+        if ($quiz->created_by) {
+            Milestone::where('encoder_id', $quiz->created_by)
+                ->where('target_type', 'quizzes')
+                ->where('status', 'active')
+                ->whereDate('period_start', '<=', now())
+                ->whereDate('period_end', '>=', now())
+                ->increment('current_count');
+        }
 
         $order = 1;
         foreach ($questions as $q) {
