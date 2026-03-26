@@ -595,6 +595,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/exams/questions/by-title/{title}', [ExamController::class , 'getQuestionsByExamTitle']);
             Route::get('/exams/{examId}/questions/by-topic', [ExamController::class , 'getQuestionsByTopicForExam']);
             Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class , 'getTopTopicsByCategory']);
+            Route::get('/exams/questions-by-topic', [ExamController::class , 'getQuestionsWithSameTopicAcrossExams']);
+            Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
+            Route::post('/exams/from-questions', [ExamController::class , 'createFromQuestions']);
             Route::get('/exams/available', [ExamController::class , 'getAvailableExams']);
             Route::get('/exams/dashboard', [ExamController::class , 'getDashboardOverview']);
             Route::get('/exams/creator/{userId}', [ExamController::class , 'getByCreator']);
