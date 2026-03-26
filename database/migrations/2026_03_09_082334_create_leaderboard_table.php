@@ -15,7 +15,7 @@ return new class extends Migration
     {
        Schema::create('leaderboards', function (Blueprint $table) {
     $table->id();
-    $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
+    $table->foreignId('exam_id')->nullable()->constrained('exams')->cascadeOnDelete();
     $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
     $table->decimal('score', 8, 2);
     $table->integer('rank');
