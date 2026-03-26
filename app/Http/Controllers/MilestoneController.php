@@ -34,8 +34,8 @@ class MilestoneController extends Controller
             'description' => 'nullable|string',
             'target_type' => 'required|in:questions,exams,quizzes,scholarships',
             'target_count' => 'required|integer|min:1',
-            'period_start' => 'required|date',
-            'period_end' => 'required|date|after_or_equal:period_start',
+            'period_start' => 'nullable|date',
+            'period_end' => 'nullable|date|after_or_equal:period_start',
         ]);
 
         if ($validator->fails()) {
@@ -77,8 +77,8 @@ class MilestoneController extends Controller
             'description' => 'nullable|string',
             'target_type' => 'sometimes|required|in:questions,exams,quizzes,scholarships',
             'target_count' => 'sometimes|required|integer|min:1',
-            'period_start' => 'sometimes|required|date',
-            'period_end' => 'sometimes|required|date|after_or_equal:period_start',
+            'period_start' => 'sometimes|nullable|date',
+            'period_end' => 'sometimes|nullable|date|after_or_equal:period_start',
             'status' => 'sometimes|required|in:active,completed,failed',
         ]);
 
