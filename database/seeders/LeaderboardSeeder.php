@@ -233,6 +233,8 @@ class LeaderboardSeeder extends Seeder
                 'accuracy_rate' => ($attempt->correct_answers ?? 0) / max(1, $attempt->total_questions ?? 1) * 100,
                 'participation_count' => 1,
                 'average_score' => $attempt->score ?? 0,
+                'period_start' => null,
+                'period_end' => null,
                 'created_at' => $attempt->created_at ?? Carbon::now(),
                 'updated_at' => $attempt->updated_at ?? Carbon::now(),
             ];
@@ -364,6 +366,8 @@ class LeaderboardSeeder extends Seeder
                 'accuracy_rate' => ($bestAttempt->correct_answers ?? 0) / max(1, $bestAttempt->total_questions ?? 1) * 100,
                 'participation_count' => $participationCount,
                 'average_score' => round($avgScore ?? 0, 2),
+                'period_start' => null,
+                'period_end' => null,
                 'created_at' => $bestAttempt->created_at ?? Carbon::now(),
                 'updated_at' => $bestAttempt->updated_at ?? Carbon::now(),
             ];
