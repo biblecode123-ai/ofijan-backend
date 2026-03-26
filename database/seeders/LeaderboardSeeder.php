@@ -7,6 +7,7 @@ use App\Models\Leaderboard;
 use App\Models\Exam;
 use App\Models\User;
 use App\Models\DailyQuiz;
+use App\Models\ExamAttempt;
 use Carbon\Carbon;
 
 class LeaderboardSeeder extends Seeder
@@ -14,12 +15,11 @@ class LeaderboardSeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * This seeder creates realistic leaderboard entries with:
-     * - Normal distribution scores
-     * - Multiple leaderboard types (daily, weekly, monthly, yearly, lifetime, exam_specific)
-     * - Proper foreign key relationships
-     * - Historical timestamps
-     * - Tie handling
+     * This seeder creates realistic leaderboard entries following the proper workflow:
+     * 1. Filter premium users only (non-premium users can't participate in quizzes/leaderboard)
+     * 2. Ensure quizzes exist (create if needed)
+     * 3. Ensure users have attempted the quiz exam before adding to leaderboard
+     * 4. Generate leaderboard entries with proper relationships
      *
      * Run with: php artisan db:seed --class=LeaderboardSeeder
      *
@@ -29,21 +29,41 @@ class LeaderboardSeeder extends Seeder
     {
         $this->command->info('Starting LeaderboardSeeder...');
 
-        // Get all student users
-        $students = User::where('role', 'student')->where('is_active', true)->get();
+        // =============================================
+        // STEP 1: Get only premium students
+        // =============================================
+        $students = User::where('role', 'student')
+            ->where('is_active', true)
+            ->where('is_premium', true)
+            ->get();
 
         if ($students->isEmpty()) {
-            $this->command->warn('No student users found. Please run UserSeeder first.');
+            $this->command->warn('No premium student users found. Please run UserSeeder and ensure users have premium status.');
             return;
         }
 
-        $this->command->info("Found {$students->count()} active students.");
+        $this->command->info("Found {$students->count()} active premium students.");
 
-        // Get exams and daily quizzes
-        $exams = Exam::all();
+        // =============================================
+        // STEP 2: Ensure quizzes exist
+        // =============================================
         $dailyQuizzes = DailyQuiz::all();
 
-        $this->command->info("Found {$exams->count()} exams and {$dailyQuizzes->count()} daily quizzes.");
+        if ($dailyQuizzes->isEmpty()) {
+            $this->command->warn('No daily quizzes found. Please run DailyQuizSeeder first.');
+            // Still proceed with exam-specific leaderboards
+        } else {
+            $this->command->info("Found {$dailyQuizzes->count()} daily quizzes.");
+        }
+
+        // Get exams
+        $exams = Exam::all();
+        $this->command->info("Found {$exams->count()} exams.");
+
+        // =============================================
+        // STEP 3: Ensure exam attempts exist for students
+        // =============================================
+        $this->ensureExamAttemptsExist($students, $exams, $dailyQuizzes);
 
         // Clear existing leaderboard entries
         Leaderboard::truncate();
@@ -52,7 +72,7 @@ class LeaderboardSeeder extends Seeder
         $leaderboardEntries = [];
 
         // =============================================
-        // 1. Generate Exam-specific leaderboard entries
+        // 4. Generate Exam-specific leaderboard entries
         // =============================================
         foreach ($exams as $exam) {
             $examEntries = $this->generateExamLeaderboardEntries($students, $exam->id, 'exam_specific');
@@ -60,28 +80,34 @@ class LeaderboardSeeder extends Seeder
         }
 
         // =============================================
-        // 2. Generate Daily leaderboard (last 7 days)
+        // 5. Generate Daily leaderboard (last 7 days)
         // =============================================
-        $dailyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'daily', 7);
-        $leaderboardEntries = array_merge($leaderboardEntries, $dailyEntries);
+        if ($dailyQuizzes->isNotEmpty()) {
+            $dailyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'daily', 7);
+            $leaderboardEntries = array_merge($leaderboardEntries, $dailyEntries);
+        }
 
         // =============================================
-        // 3. Generate Weekly leaderboard (last 30 days)
+        // 6. Generate Weekly leaderboard (last 30 days)
         // =============================================
-        $weeklyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'weekly', 30);
-        $leaderboardEntries = array_merge($leaderboardEntries, $weeklyEntries);
+        if ($dailyQuizzes->isNotEmpty()) {
+            $weeklyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'weekly', 30);
+            $leaderboardEntries = array_merge($leaderboardEntries, $weeklyEntries);
+        }
 
         // =============================================
-        // 4. Generate Monthly leaderboard (last 90 days)
+        // 7. Generate Monthly leaderboard (last 90 days)
         // =============================================
-        $monthlyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'monthly', 90);
-        $leaderboardEntries = array_merge($leaderboardEntries, $monthlyEntries);
+        if ($dailyQuizzes->isNotEmpty()) {
+            $monthlyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'monthly', 90);
+            $leaderboardEntries = array_merge($leaderboardEntries, $monthlyEntries);
+        }
 
         // =============================================
-        // 5. Generate All-time leaderboard
+        // 8. Generate Lifetime leaderboard (all time)
         // =============================================
-        $allTimeEntries = $this->generateAllTimeLeaderboard($students);
-        $leaderboardEntries = array_merge($leaderboardEntries, $allTimeEntries);
+        $lifetimeEntries = $this->generateAllTimeLeaderboard($students);
+        $leaderboardEntries = array_merge($leaderboardEntries, $lifetimeEntries);
 
         // Insert in chunks for better performance
         $chunks = array_chunk($leaderboardEntries, 100);
@@ -96,104 +122,186 @@ class LeaderboardSeeder extends Seeder
     }
 
     /**
+     * Ensure students have attempted exams before appearing on leaderboard.
+     * This follows the proper workflow where a user must attempt a quiz before being ranked.
+     */
+    private function ensureExamAttemptsExist($students, $exams, $dailyQuizzes): void
+    {
+        $this->command->info('Ensuring students have exam attempts...');
+
+        $attemptCount = 0;
+
+        // Create attempts for each student with exams
+        foreach ($students as $student) {
+            // Random number of attempts (1-5 per student)
+            $numAttempts = rand(1, 5);
+
+            for ($i = 0; $i < $numAttempts; $i++) {
+                // Randomly choose between exam or daily quiz
+                if ($exams->isNotEmpty() && rand(0, 1)) {
+                    $exam = $exams->random();
+                    $this->createExamAttempt($student, $exam, null);
+                    $attemptCount++;
+                } elseif ($dailyQuizzes->isNotEmpty()) {
+                    $quiz = $dailyQuizzes->random();
+                    $this->createExamAttempt($student, null, $quiz);
+                    $attemptCount++;
+                }
+            }
+        }
+
+        $this->command->info("Created {$attemptCount} exam attempts for leaderboard participants.");
+    }
+
+    /**
+     * Create an exam attempt for a student.
+     */
+    private function createExamAttempt(User $student, ?Exam $exam, ?DailyQuiz $quiz): ExamAttempt
+    {
+        $score = rand(30, 100);
+        $totalQuestions = $exam ? $exam->questions_count ?? 10 : rand(5, 15);
+        $correctAnswers = (int)round($score / 100 * $totalQuestions);
+        $timeTaken = rand(300, 3600);
+
+        return ExamAttempt::create([
+            'user_id' => $student->id,
+            'exam_id' => $exam?->id,
+            'quiz_id' => $quiz?->id,
+            'score' => $score,
+            'total_questions' => $totalQuestions,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $totalQuestions - $correctAnswers,
+            'time_taken' => $timeTaken,
+            'status' => 'completed',
+            'started_at' => Carbon::now()->subMinutes($timeTaken / 60),
+            'completed_at' => Carbon::now(),
+            'created_at' => Carbon::now()->subDays(rand(0, 90)),
+        ]);
+    }
+
+    /**
      * Generate leaderboard entries for a specific exam using normal distribution.
+     * Only includes students who have attempted the exam.
      */
     private function generateExamLeaderboardEntries($students, $examId, $leaderboardType): array
     {
-        // Select 15-30 random students for this exam
-        $numStudents = rand(15, min(30, $students->count()));
-        $selectedStudents = $students->random($numStudents);
+        // Get students who have attempted this specific exam
+        $attemptedStudentIds = ExamAttempt::where('exam_id', $examId)
+            ->distinct()
+            ->pluck('user_id')
+            ->toArray();
+
+        // Filter to only students who attempted this exam
+        $eligibleStudents = $students->filter(function ($student) use ($attemptedStudentIds) {
+            return in_array($student->id, $attemptedStudentIds);
+        });
+
+        if ($eligibleStudents->isEmpty()) {
+            return [];
+        }
+
+        // Select 15-30 random students from those who attempted
+        $numStudents = min(rand(15, 30), $eligibleStudents->count());
+        $selectedStudents = $eligibleStudents->random($numStudents);
 
         $entries = [];
 
         foreach ($selectedStudents as $student) {
-            // Generate score using normal distribution (mean: 65, std: 15)
-            $score = $this->generateNormalDistributedScore(65, 15, 30, 100);
+            // Get actual attempt data for this student and exam
+            $attempt = ExamAttempt::where('exam_id', $examId)
+                ->where('user_id', $student->id)
+                ->orderBy('score', 'desc')
+                ->first();
 
-            // Time taken inversely related to score (better score = less time)
-            $baseTime = rand(900, 3600); // 15-60 minutes
-            $timeTaken = (int)($baseTime * (1 - ($score - 50) / 200));
-            $timeTaken = max(300, min(5400, $timeTaken)); // 5-90 minutes
-
-            // Calculate correct answers based on score
-            $totalQuestions = 10;
-            $correctAnswers = (int)round($score / 10);
+            if (!$attempt) {
+                continue;
+            }
 
             $entries[] = [
                 'exam_id' => $examId,
                 'quiz_id' => null,
                 'student_id' => $student->id,
-                'score' => $score,
-                'time_taken' => $timeTaken,
-                'rank' => 0, // Will be calculated later
+                'score' => $attempt->score,
+                'time_taken' => $attempt->time_taken,
+                'rank' => 0,
                 'leaderboard_type' => $leaderboardType,
                 'mode' => 'practice',
-                'correct_answers' => $correctAnswers,
-                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'correct_answers' => $attempt->correct_answers,
+                'wrong_answers' => $attempt->wrong_answers ?? 0,
                 'skipped_answers' => 0,
-                'total_questions' => $totalQuestions,
-                'accuracy_rate' => ($correctAnswers / $totalQuestions) * 100,
+                'total_questions' => $attempt->total_questions,
+                'accuracy_rate' => ($attempt->correct_answers / max(1, $attempt->total_questions)) * 100,
                 'participation_count' => 1,
-                'average_score' => $score,
-                'created_at' => Carbon::now()->subDays(rand(1, 90)),
-                'updated_at' => Carbon::now()->subDays(rand(1, 90)),
+                'average_score' => $attempt->score,
+                'created_at' => $attempt->created_at,
+                'updated_at' => $attempt->updated_at,
             ];
         }
 
-        // Sort and assign ranks with tie handling
         return $this->sortAndAssignRanks($entries);
     }
 
     /**
      * Generate time-based leaderboard entries (daily, weekly, monthly).
+     * Only includes students who have attempted quizzes in that period.
      */
     private function generateTimeBasedLeaderboard($students, $quizzes, $type, $days): array
     {
         $entries = [];
 
+        // Get student IDs who have attempted quizzes in the given period
+        $startDate = Carbon::now()->subDays($days);
+        $attemptedStudentIds = ExamAttempt::where('quiz_id', '!=', null)
+            ->where('created_at', '>=', $startDate)
+            ->distinct()
+            ->pluck('user_id')
+            ->toArray();
+
+        // Filter to only students who attempted quizzes in this period
+        $eligibleStudents = $students->filter(function ($student) use ($attemptedStudentIds) {
+            return in_array($student->id, $attemptedStudentIds);
+        });
+
+        if ($eligibleStudents->isEmpty()) {
+            return [];
+        }
+
         // Select 20-40 random students
-        $numStudents = rand(20, min(40, $students->count()));
-        $selectedStudents = $students->random($numStudents);
+        $numStudents = min(rand(20, 40), $eligibleStudents->count());
+        $selectedStudents = $eligibleStudents->random($numStudents);
 
         foreach ($selectedStudents as $student) {
-            // Generate score using normal distribution
-            $meanScore = match ($type) {
-                    'daily' => 70,
-                    'weekly' => 65,
-                    'monthly' => 60,
-                    default => 65,
-                };
+            // Get the best attempt for this student in the given period
+            $attempt = ExamAttempt::where('user_id', $student->id)
+                ->where('quiz_id', '!=', null)
+                ->where('created_at', '>=', $startDate)
+                ->orderBy('score', 'desc')
+                ->first();
 
-            $score = $this->generateNormalDistributedScore($meanScore, 18, 20, 100);
-
-            // Time taken
-            $timeTaken = rand(300, 3600);
-
-            // Quiz and questions
-            $quiz = $quizzes->random();
-            $totalQuestions = $quiz ? rand(5, 15) : 10;
-            $correctAnswers = (int)round($score / 100 * $totalQuestions);
+            if (!$attempt) {
+                continue;
+            }
 
             $entries[] = [
                 'exam_id' => null,
-                'quiz_id' => $quiz ? $quiz->id : null,
+                'quiz_id' => $attempt->quiz_id,
                 'student_id' => $student->id,
-                'score' => $score,
-                'time_taken' => $timeTaken,
+                'score' => $attempt->score,
+                'time_taken' => $attempt->time_taken,
                 'rank' => 0,
                 'leaderboard_type' => $type,
                 'mode' => 'practice',
-                'correct_answers' => $correctAnswers,
-                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'correct_answers' => $attempt->correct_answers,
+                'wrong_answers' => $attempt->wrong_answers ?? 0,
                 'skipped_answers' => 0,
-                'total_questions' => $totalQuestions,
-                'accuracy_rate' => ($correctAnswers / max(1, $totalQuestions)) * 100,
+                'total_questions' => $attempt->total_questions,
+                'accuracy_rate' => ($attempt->correct_answers / max(1, $attempt->total_questions)) * 100,
                 'participation_count' => 1,
-                'average_score' => $score,
+                'average_score' => $attempt->score,
                 'period_start' => Carbon::now()->subDays($days)->toDateString(),
                 'period_end' => Carbon::now()->toDateString(),
-                'created_at' => Carbon::now()->subDays(rand(1, $days)),
-                'updated_at' => Carbon::now()->subDays(rand(1, $days)),
+                'created_at' => $attempt->created_at,
+                'updated_at' => $attempt->updated_at,
             ];
         }
 
@@ -201,42 +309,63 @@ class LeaderboardSeeder extends Seeder
     }
 
     /**
-     * Generate all-time leaderboard entries.
+     * Generate lifetime leaderboard entries.
+     * Only includes students who have any exam attempts.
      */
     private function generateAllTimeLeaderboard($students): array
     {
         $entries = [];
 
-        // All students participate in all-time
-        $selectedStudents = $students->random(min(50, $students->count()));
+        // Get all student IDs who have any attempts
+        $attemptedStudentIds = ExamAttempt::distinct()
+            ->pluck('user_id')
+            ->toArray();
+
+        // Filter to only students who have attempted
+        $eligibleStudents = $students->filter(function ($student) use ($attemptedStudentIds) {
+            return in_array($student->id, $attemptedStudentIds);
+        });
+
+        if ($eligibleStudents->isEmpty()) {
+            return [];
+        }
+
+        // All eligible students participate in lifetime
+        $selectedStudents = $eligibleStudents->random(min(50, $eligibleStudents->count()));
 
         foreach ($selectedStudents as $student) {
-            // All-time scores tend to be higher as they represent best performance
-            $score = $this->generateNormalDistributedScore(72, 20, 25, 100);
+            // Get the best score across all attempts
+            $bestAttempt = ExamAttempt::where('user_id', $student->id)
+                ->orderBy('score', 'desc')
+                ->first();
 
-            $timeTaken = rand(180, 3000);
+            if (!$bestAttempt) {
+                continue;
+            }
 
-            $totalQuestions = rand(5, 20);
-            $correctAnswers = (int)round($score / 100 * $totalQuestions);
+            // Calculate lifetime stats
+            $allAttempts = ExamAttempt::where('user_id', $student->id)->get();
+            $participationCount = $allAttempts->count();
+            $avgScore = $allAttempts->avg('score');
 
             $entries[] = [
                 'exam_id' => null,
                 'quiz_id' => null,
                 'student_id' => $student->id,
-                'score' => $score,
-                'time_taken' => $timeTaken,
+                'score' => $bestAttempt->score,
+                'time_taken' => $bestAttempt->time_taken,
                 'rank' => 0,
                 'leaderboard_type' => 'lifetime',
                 'mode' => 'practice',
-                'correct_answers' => $correctAnswers,
-                'wrong_answers' => $totalQuestions - $correctAnswers,
+                'correct_answers' => $bestAttempt->correct_answers,
+                'wrong_answers' => $bestAttempt->wrong_answers ?? 0,
                 'skipped_answers' => 0,
-                'total_questions' => $totalQuestions,
-                'accuracy_rate' => ($correctAnswers / max(1, $totalQuestions)) * 100,
-                'participation_count' => 1,
-                'average_score' => $score,
-                'created_at' => Carbon::now()->subDays(rand(1, 365)),
-                'updated_at' => Carbon::now()->subDays(rand(1, 365)),
+                'total_questions' => $bestAttempt->total_questions,
+                'accuracy_rate' => ($bestAttempt->correct_answers / max(1, $bestAttempt->total_questions)) * 100,
+                'participation_count' => $participationCount,
+                'average_score' => round($avgScore, 2),
+                'created_at' => $bestAttempt->created_at,
+                'updated_at' => $bestAttempt->updated_at,
             ];
         }
 
@@ -329,19 +458,18 @@ class LeaderboardSeeder extends Seeder
 
         $this->command->info('\nTop 5 Performers (Lifetime):');
         $topPerformers = Leaderboard::where('leaderboard_type', 'lifetime')
-            ->orderBy('score', 'desc')
-            ->orderBy('time_taken', 'asc')
+            ->orderBy('rank')
             ->limit(5)
             ->get();
 
-        foreach ($topPerformers as $index => $performer) {
+        foreach ($topPerformers as $performer) {
             $student = User::find($performer->student_id);
             $this->command->info(sprintf(
-                "  #%d: %s - Score: %.2f (Time: %d seconds)",
-                $index + 1,
-                $student ? $student->name : 'Unknown',
+                "  #%d: %s (Score: %.2f, Attempts: %d)",
+                $performer->rank,
+                $student?->name ?? 'Unknown',
                 $performer->score,
-                $performer->time_taken
+                $performer->participation_count
             ));
         }
     }
