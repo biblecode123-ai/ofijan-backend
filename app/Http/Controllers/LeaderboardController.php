@@ -696,4 +696,302 @@ class LeaderboardController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Generate or update leaderboard for a specific period.
+     * Calculates aggregated statistics from exam attempts.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function generateLeaderboard(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'leaderboard_type' => 'required|in:daily,weekly,monthly,yearly,lifetime',
+            'period_date' => 'nullable|date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $type = $request->input('leaderboard_type');
+        $periodDate = $request->input('period_date', now());
+
+        // Determine date range based on type
+        $startDate = $this->getStartDateForType($type, $periodDate);
+        $endDate = $this->getEndDateForType($type, $periodDate);
+
+        // Get all exam attempts within the period
+        $attempts = ExamAttempt::whereBetween('created_at', [$startDate, $endDate])
+            ->where('status', 'completed')
+            ->get();
+
+        // Group by student and aggregate
+        $studentStats = [];
+        foreach ($attempts as $attempt) {
+            $studentId = $attempt->student_id;
+            if (!isset($studentStats[$studentId])) {
+                $studentStats[$studentId] = [
+                    'student_id' => $studentId,
+                    'total_score' => 0,
+                    'participation_count' => 0,
+                    'total_correct' => 0,
+                    'total_wrong' => 0,
+                    'total_skipped' => 0,
+                    'total_questions' => 0,
+                    'total_time_taken' => 0,
+                    'best_score' => 0,
+                ];
+            }
+
+            $studentStats[$studentId]['total_score'] += $attempt->score;
+            $studentStats[$studentId]['participation_count']++;
+            $studentStats[$studentId]['total_correct'] += $attempt->correct_answers;
+            $studentStats[$studentId]['total_wrong'] += $attempt->wrong_answers;
+            $studentStats[$studentId]['total_skipped'] += $attempt->skipped_answers;
+            $studentStats[$studentId]['total_questions'] += $attempt->total_questions;
+            $studentStats[$studentId]['total_time_taken'] += $attempt->time_taken;
+            $studentStats[$studentId]['best_score'] = max($studentStats[$studentId]['best_score'], $attempt->score);
+        }
+
+        // Calculate final metrics and create/update leaderboard entries
+        $leaderboardEntries = [];
+        foreach ($studentStats as $studentId => $stats) {
+            $totalQuestions = $stats['total_questions'];
+            $correctAnswers = $stats['total_correct'];
+            $wrongAnswers = $stats['total_wrong'];
+            $skippedAnswers = $stats['total_skipped'];
+            $participationCount = $stats['participation_count'];
+            
+            // Calculate averages
+            $averageScore = $participationCount > 0 ? $stats['total_score'] / $participationCount : 0;
+            $averageCorrect = $participationCount > 0 ? $correctAnswers / $participationCount : 0;
+            $averageTime = $participationCount > 0 ? $stats['total_time_taken'] / $participationCount : 0;
+            
+            // Calculate accuracy rate
+            $accuracyRate = $totalQuestions > 0 ? ($correctAnswers / $totalQuestions) * 100 : 0;
+
+            // Create or update leaderboard entry
+            $entry = Leaderboard::updateOrCreate(
+                [
+                    'student_id' => $studentId,
+                    'leaderboard_type' => $type,
+                ],
+                [
+                    'score' => $stats['total_score'],
+                    'rank' => 0, // Will be calculated after sorting
+                    'time_taken' => $averageTime,
+                    'accuracy_rate' => $accuracyRate,
+                    'correct_answers' => $correctAnswers,
+                    'wrong_answers' => $wrongAnswers,
+                    'skipped_answers' => $skippedAnswers,
+                    'total_questions' => $totalQuestions,
+                    'participation_count' => $participationCount,
+                    'average_score' => $averageScore,
+                    'period_start' => $startDate,
+                    'period_end' => $endDate,
+                ]
+            );
+
+            $leaderboardEntries[] = $entry;
+        }
+
+        // Sort by score and assign ranks
+        $sortedEntries = collect($leaderboardEntries)->sortByDesc('score');
+        $rank = 1;
+        foreach ($sortedEntries as $entry) {
+            Leaderboard::where('id', $entry->id)->update(['rank' => $rank]);
+            $rank++;
+        }
+
+        return response()->json([
+            'message' => 'Leaderboard generated successfully',
+            'leaderboard_type' => $type,
+            'period_start' => $startDate->toDateString(),
+            'period_end' => $endDate->toDateString(),
+            'total_participants' => count($studentStats),
+        ]);
+    }
+
+    /**
+     * Get detailed user statistics for a specific leaderboard type.
+     *
+     * @param  int  $userId
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getUserStatistics(int $userId, Request $request)
+    {
+        $validator = Validator::make(
+            ['user_id' => $userId] + $request->all(),
+            [
+                'user_id' => 'required|exists:users,id',
+                'leaderboard_type' => 'nullable|in:daily,weekly,monthly,yearly,lifetime',
+            ]
+        );
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $type = $request->input('leaderboard_type', 'lifetime');
+
+        // Get the user's leaderboard entry for this type
+        $leaderboardEntry = Leaderboard::where('student_id', $userId)
+            ->where('leaderboard_type', $type)
+            ->first();
+
+        // Get user's exam attempts
+        $query = ExamAttempt::where('student_id', $userId)
+            ->where('status', 'completed');
+
+
+        // Filter by period if not lifetime
+        if ($type !== 'lifetime') {
+            $startDate = $this->getStartDateForType($type, now());
+            $endDate = $this->getEndDateForType($type, now());
+            $query->whereBetween('created_at', [$startDate, $endDate]);
+        }
+
+        $attempts = $query->get();
+
+        // Calculate statistics
+        $totalAttempts = $attempts->count();
+        $totalScore = $attempts->sum('score');
+        $totalCorrect = $attempts->sum('correct_answers');
+        $totalWrong = $attempts->sum('wrong_answers');
+        $totalSkipped = $attempts->sum('skipped_answers');
+        $totalQuestions = $attempts->sum('total_questions');
+        $totalTime = $attempts->sum('time_taken');
+
+        // Calculate averages
+        $averageScore = $totalAttempts > 0 ? $totalScore / $totalAttempts : 0;
+        $averageCorrect = $totalAttempts > 0 ? $totalCorrect / $totalAttempts : 0;
+        $averageTime = $totalAttempts > 0 ? $totalTime / $totalAttempts : 0;
+        $accuracyRate = $totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0;
+
+        return response()->json([
+            'user_id' => $userId,
+            'leaderboard_type' => $type,
+            'rank' => $leaderboardEntry->rank ?? null,
+            'total_score' => $totalScore,
+            'statistics' => [
+                'participation_count' => $totalAttempts,
+                'total_correct_answers' => $totalCorrect,
+                'total_wrong_answers' => $totalWrong,
+                'total_skipped_answers' => $totalSkipped,
+                'total_questions_answered' => $totalQuestions,
+                'average_score' => round($averageScore, 2),
+                'average_correct_answers' => round($averageCorrect, 2),
+                'average_time_taken' => round($averageTime, 2),
+                'accuracy_rate' => round($accuracyRate, 2),
+                'best_score' => $attempts->max('score') ?? 0,
+                'worst_score' => $attempts->min('score') ?? 0,
+            ],
+            'period' => [
+                'start' => $type !== 'lifetime' ? $this->getStartDateForType($type, now())->toDateString() : null,
+                'end' => $type !== 'lifetime' ? $this->getEndDateForType($type, now())->toDateString() : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Get all leaderboard types with aggregated statistics.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getAllLeaderboardsSummary(Request $request)
+    {
+        $types = ['daily', 'weekly', 'monthly', 'yearly', 'lifetime'];
+        $summaries = [];
+
+        foreach ($types as $type) {
+            $startDate = $this->getStartDateForType($type, now());
+            $endDate = $this->getEndDateForType($type, now());
+
+            $query = ExamAttempt::where('status', 'completed');
+            if ($type !== 'lifetime') {
+                $query->whereBetween('created_at', [$startDate, $endDate]);
+            }
+
+            $attempts = $query->get();
+            $totalParticipants = $attempts->pluck('student_id')->unique()->count();
+            $totalQuizzes = $attempts->count();
+            $totalCorrect = $attempts->sum('correct_answers');
+            $totalWrong = $attempts->sum('wrong_answers');
+            $totalQuestions = $attempts->sum('total_questions');
+            $accuracyRate = $totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0;
+
+            $summaries[$type] = [
+                'period_start' => $type !== 'lifetime' ? $startDate->toDateString() : null,
+                'period_end' => $type !== 'lifetime' ? $endDate->toDateString() : null,
+                'total_quizzes_participated' => $totalQuizzes,
+                'total_participants' => $totalParticipants,
+                'total_correct_answers' => $totalCorrect,
+                'total_wrong_answers' => $totalWrong,
+                'total_questions_answered' => $totalQuestions,
+                'accuracy_rate' => round($accuracyRate, 2),
+            ];
+        }
+
+        return response()->json([
+            'summaries' => $summaries,
+        ]);
+    }
+
+    /**
+     * Get start date based on leaderboard type.
+     *
+     * @param  string  $type
+     * @param  \Carbon\Carbon|string  $date
+     * @return \Carbon\Carbon
+     */
+    private function getStartDateForType(string $type, $date = null): \Carbon\Carbon
+    {
+        $date = \Carbon\Carbon::parse($date ?? now());
+        
+        switch ($type) {
+            case 'daily':
+                return $date->copy()->startOfDay();
+            case 'weekly':
+                return $date->copy()->startOfWeek();
+            case 'monthly':
+                return $date->copy()->startOfMonth();
+            case 'yearly':
+                return $date->copy()->startOfYear();
+            case 'lifetime':
+                return \Carbon\Carbon::createFromTimestamp(0);
+            default:
+                return $date->copy()->startOfDay();
+        }
+    }
+
+    /**
+     * Get end date based on leaderboard type.
+     *
+     * @param  string  $type
+     * @param  \Carbon\Carbon|string  $date
+     * @return \Carbon\Carbon
+     */
+    private function getEndDateForType(string $type, $date = null): \Carbon\Carbon
+    {
+        $date = \Carbon\Carbon::parse($date ?? now());
+        
+        switch ($type) {
+            case 'daily':
+                return $date->copy()->endOfDay();
+            case 'weekly':
+                return $date->copy()->endOfWeek();
+            case 'monthly':
+                return $date->copy()->endOfMonth();
+            case 'yearly':
+                return $date->copy()->endOfYear();
+            case 'lifetime':
+                return now();
+            default:
+                return $date->copy()->endOfDay();
+        }
+    }
 }

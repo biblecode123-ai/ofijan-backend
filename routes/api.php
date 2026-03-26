@@ -345,6 +345,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboards/ranked', [LeaderboardController::class , 'getRankedLeaderboard'])->name('leaderboard.ranked');
             Route::get('/leaderboards/stats', [LeaderboardController::class , 'getLeaderboardStats'])->name('leaderboard.stats');
             Route::get('/leaderboards/exam/{examId}/details', [LeaderboardController::class , 'getExamLeaderboardWithDetails'])->name('leaderboard.exam-details');
+            Route::post('/leaderboards/generate-period', [LeaderboardController::class , 'generateLeaderboard']);
+            Route::get('/leaderboards/user/{userId}/statistics', [LeaderboardController::class , 'getUserStatistics']);
+            Route::get('/leaderboards/summary', [LeaderboardController::class , 'getAllLeaderboardsSummary']);
 
             // Singular routes for backward compatibility or direct resource access
             Route::post('/leaderboard', [LeaderboardController::class , 'store']);

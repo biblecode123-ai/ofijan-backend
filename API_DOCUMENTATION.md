@@ -2581,6 +2581,64 @@ Get questions by topic for exam.
 
 ---
 
+### GET /exams/questions-by-topic
+Get questions with same topic across all exams with counts.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/exams/questions-by-topic`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| topic_id | integer | No | Filter by specific topic ID |
+| category_id | integer | No | Filter by specific category ID |
+
+**Authentication:** Required (Bearer token)
+
+---
+
+### GET /exams/topics-with-counts
+Get all unique topics with question counts across all exams.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/exams/topics-with-counts`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| category_id | integer | No | Filter by specific category ID |
+
+**Authentication:** Required (Bearer token)
+
+---
+
+### POST /exams/from-questions
+Create an exam from selected questions. Exam title defaults to "{Topic Name} Exam".
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/exams/from-questions`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| question_ids | array | Yes | Array of question IDs to add to exam |
+| category_id | integer | Yes | The exam category ID |
+| exam_title | string | No | Custom exam title (defaults to "{Topic Name} Exam") |
+| exam_type | string | No | Type: normal, gaming, or daily_quiz (default: normal) |
+| total_time | integer | No | Time in minutes (default: 30) |
+| points_per_question | integer | No | Points per question (default: 1) |
+| is_active | boolean | No | Whether exam is active (default: true) |
+
+**Example Request:**
+```json
+{
+    "question_ids": [101, 102, 103],
+    "category_id": 1,
+    "exam_title": "Advanced Math Exam",
+    "exam_type": "normal",
+    "total_time": 45,
+    "points_per_question": 2
+}
+```
+
+**Authentication:** Required (Bearer token, role: encoder)
+
+---
+
 ### GET /exams/category/{categoryId}/top-topics
 Get top topics by category.
 
@@ -2727,6 +2785,28 @@ Delete exam question.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | id | integer | Yes | Exam Question ID |
+
+**Authentication:** Required (Bearer token, role: admin)
+
+---
+
+### POST /exam-questions/batch
+Add multiple questions to an exam.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/exam-questions/batch`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| exam_id | integer | Yes | The exam ID |
+| question_ids | array | Yes | Array of question IDs to add |
+
+**Example Request:**
+```json
+{
+    "exam_id": 15,
+    "question_ids": [101, 102, 103, 104]
+}
+```
 
 **Authentication:** Required (Bearer token, role: admin)
 
@@ -3912,6 +3992,238 @@ Get top performers.
 **Full URL:** `https://ofijan.barakaagroplc.com/api/leaderboard/top`
 
 **Authentication:** Required (Bearer token)
+
+---
+
+### POST /leaderboards/generate-period
+Generate or update leaderboard for a specific period. This endpoint calculates aggregated statistics from all exam attempts within the specified period.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/leaderboards/generate-period`
+
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| leaderboard_type | string | Yes | Type: daily, weekly, monthly, yearly, or lifetime |
+| period_date | date | No | Reference date for period (defaults to current date) |
+
+**Example Request:**
+```json
+{
+    "leaderboard_type": "weekly",
+    "period_date": "2024-01-15"
+}
+```
+
+**Response Example:**
+```json
+{
+    "message": "Leaderboard generated successfully",
+    "leaderboard_type": "weekly",
+    "period_start": "2024-01-08",
+    "period_end": "2024-01-14",
+    "total_participants": 25
+}
+```
+
+**Authentication:** Required (Bearer token, role: admin)
+
+
+---
+
+### GET /leaderboards/user/{userId}/statistics
+Get detailed statistics for a specific user in a leaderboard type. This provides comprehensive participation and performance data.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/leaderboards/user/{userId}/statistics`
+
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| userId | integer | Yes | User ID |
+| leaderboard_type | string | No | Type: daily, weekly, monthly, yearly, or lifetime (defaults to lifetime) |
+
+**Example Request:**
+```
+GET /leaderboards/user/5/statistics?leaderboard_type=weekly
+```
+
+**Response Example:**
+```json
+{
+    "user_id": 5,
+    "leaderboard_type": "weekly",
+    "rank": 3,
+    "total_score": 450,
+    "statistics": {
+        "participation_count": 12,
+        "total_correct_answers": 85,
+        "total_wrong_answers": 23,
+        "total_skipped_answers": 7,
+        "total_questions_answered": 115,
+        "average_score": 37.5,
+        "average_correct_answers": 7.08,
+        "average_time_taken": 245,
+        "accuracy_rate": 73.91,
+        "best_score": 50,
+        "worst_score": 25
+    },
+    "period": {
+        "start": "2024-01-08",
+        "end": "2024-01-14"
+    }
+}
+```
+
+**Response Fields Explanation:**
+- `rank`: User's position in the leaderboard (1 = top)
+- `total_score`: Sum of all scores in the period
+- `participation_count`: Number of quizzes/tests user participated in
+- `total_correct_answers`: Total number of correct answers
+- `total_wrong_answers`: Total number of wrong answers
+- `total_skipped_answers`: Total number of skipped answers
+- `total_questions_answered`: Total questions attempted (correct + wrong + skipped)
+- `average_score`: Mean score per quiz/test
+- `average_correct_answers`: Mean correct answers per quiz/test
+- `average_time_taken`: Mean time in seconds per quiz/test
+- `accuracy_rate`: Percentage of correct answers (0-100)
+- `best_score`: Highest score achieved
+- `worst_score`: Lowest score achieved
+
+**Authentication:** Required (Bearer token)
+
+---
+
+### GET /leaderboards/summary
+Get aggregated statistics for all leaderboard types at once. This provides a quick overview of participation and performance across all periods.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/leaderboards/summary`
+
+**Example Request:**
+```
+GET /leaderboards/summary
+```
+
+**Response Example:**
+```json
+{
+    "summaries": {
+        "daily": {
+            "period_start": "2024-01-14",
+            "period_end": "2024-01-14",
+            "total_quizzes_participated": 45,
+            "total_participants": 18,
+            "total_correct_answers": 320,
+            "total_wrong_answers": 95,
+            "total_questions_answered": 415,
+            "accuracy_rate": 77.11
+        },
+        "weekly": {
+            "period_start": "2024-01-08",
+            "period_end": "2024-01-14",
+            "total_quizzes_participated": 280,
+            "total_participants": 25,
+            "total_correct_answers": 2100,
+            "total_wrong_answers": 650,
+            "total_questions_answered": 2750,
+            "accuracy_rate": 76.36
+        },
+        "monthly": {
+            "period_start": "2024-01-01",
+            "period_end": "2024-01-31",
+            "total_quizzes_participated": 1200,
+            "total_participants": 42,
+            "total_correct_answers": 8500,
+            "total_wrong_answers": 2800,
+            "total_questions_answered": 11300,
+            "accuracy_rate": 75.22
+        },
+        "yearly": {
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "total_quizzes_participated": 15000,
+            "total_participants": 85,
+            "total_correct_answers": 105000,
+            "total_wrong_answers": 35000,
+            "total_questions_answered": 140000,
+            "accuracy_rate": 75.0
+        },
+        "lifetime": {
+            "period_start": null,
+            "period_end": null,
+            "total_quizzes_participated": 25000,
+            "total_participants": 120,
+            "total_correct_answers": 175000,
+            "total_wrong_answers": 58000,
+            "total_questions_answered": 233000,
+            "accuracy_rate": 75.11
+        }
+    }
+}
+```
+
+**Authentication:** Required (Bearer token)
+
+---
+
+### GET /leaderboards/ranked
+Get paginated and ranked leaderboard with proper tie handling. This provides detailed leaderboard data with pagination support.
+
+**Full URL:** `https://ofijan.barakaagroplc.com/api/leaderboards/ranked`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| leaderboard_type | string | Yes | Type: daily, weekly, monthly, yearly, lifetime, or exam_specific |
+| exam_id | integer | No | Required if leaderboard_type is exam_specific |
+| page | integer | No | Page number (default: 1) |
+| per_page | integer | No | Results per page (default: 20, max: 100) |
+| include_user_rank | boolean | No | Include current user's rank in response |
+| user_id | integer | No | User ID for rank inclusion |
+
+**Example Request:**
+```
+GET /leaderboards/ranked?leaderboard_type=weekly&page=1&per_page=20
+```
+**Response Example:**
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "id": 15,
+            "student_id": 5,
+            "score": 450,
+            "rank": 1,
+            "time_taken": 1200,
+            "leaderboard_type": "weekly",
+            "accuracy_rate": 85.5,
+            "correct_answers": 45,
+            "wrong_answers": 5,
+            "total_questions": 50,
+            "participation_count": 10,
+            "average_score": 45,
+            "student": {
+                "id": 5,
+                "name": "John Doe",
+                "email": "john@example.com"
+            }
+        }
+    ],
+    "meta": {
+        "current_page": 1,
+        "per_page": 20,
+        "total": 25,
+        "total_pages": 2,
+        "leaderboard_type": "weekly",
+        "exam_id": null
+    },
+    "user_rank": {
+        "rank": 3,
+        "score": 380
+    }
+}
+```
+
+**Authentication:** Required (Bearer token)
+
 
 ---
 
