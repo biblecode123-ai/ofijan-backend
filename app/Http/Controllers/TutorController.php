@@ -129,6 +129,46 @@ class TutorController extends Controller
     }
 
     /**
+     * Get tutor statistics for admin dashboard.
+     * Returns total count of tutors and grouped by grade levels.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getTutorStats(Request $request)
+    {
+        // Get total count of active tutors
+        $totalTutors = TutorProfile::where('status', 'active')->count();
+
+        // Get tutors grouped by grade level
+        $tutorsByGrade = TutorGrade::select('grade_level')
+            ->selectRaw('COUNT(DISTINCT tutor_profile_id) as tutor_count')
+            ->groupBy('grade_level')
+            ->orderBy('grade_level')
+            ->get();
+
+        // Get full tutor profiles grouped by grade
+        $tutorsByGradeProfiles = [];
+        foreach (range(6, 12) as $grade) {
+            $tutorIds = TutorGrade::where('grade_level', $grade)
+                ->pluck('tutor_profile_id')
+                ->unique();
+            
+            $tutors = TutorProfile::where('status', 'active')
+                ->whereIn('id', $tutorIds)
+                ->with(['student:id,name,email', 'grades'])
+                ->get();
+            
+            $tutorsByGradeProfiles[$grade] = $tutors;
+        }
+
+        return response()->json([
+            'total_tutors' => $totalTutors,
+            'tutors_by_grade' => $tutorsByGrade,
+            'tutor_profiles_by_grade' => $tutorsByGradeProfiles,
+        ]);
+    }
+
+    /**
      * Get showcased students (admin can manage, all can view).
      *
      * @return \Illuminate\Http\Response

@@ -25,6 +25,7 @@ class StudentScholarshipPreferenceController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     * Only premium users can set scholarship preferences.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -60,6 +61,21 @@ class StudentScholarshipPreferenceController extends Controller
             }
         }
 
+        // Check if the user is a premium user
+        $user = User::find($request->student_id);
+        if (!$user) {
+            return response()->json(['message' => 'User not found'], 404);
+        }
+
+        // Premium check using the isPremium() method
+        if (!$user->isPremium()) {
+            return response()->json([
+                'message' => 'Premium subscription required to set scholarship preferences',
+                'requires_premium' => true,
+                'reason' => 'Only premium users can access scholarship preference features'
+            ], 403);
+        }
+
         // Check if preference already exists for this student and scholarship type
         $existingPreference = StudentScholarshipPreference::where('student_id', $request->student_id)
             ->where('scholarship_type_id', $request->scholarship_type_id)
@@ -90,6 +106,7 @@ class StudentScholarshipPreferenceController extends Controller
 
     /**
      * Update the specified resource in storage.
+     * Only premium users can update scholarship preferences.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
@@ -125,7 +142,18 @@ class StudentScholarshipPreferenceController extends Controller
             }
         }
 
-        $scholarshipPreference = StudentScholarshipPreference::findOrFail($id);
+        $scholarshipPreference = StudentScholarshipPreference::with('student')->findOrFail($id);
+        
+        // Check if the user is a premium user
+        $user = $scholarshipPreference->student;
+        if (!$user || !$user->isPremium()) {
+            return response()->json([
+                'message' => 'Premium subscription required to update scholarship preferences',
+                'requires_premium' => true,
+                'reason' => 'Only premium users can access scholarship preference features'
+            ], 403);
+        }
+
         $scholarshipPreference->update($request->all());
         
         return new StudentScholarshipPreferenceResource($scholarshipPreference);

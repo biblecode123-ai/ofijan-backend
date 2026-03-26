@@ -322,6 +322,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/admin/showcased-students', [TutorController::class , 'createShowcase']);
             Route::put('/admin/showcased-students/{id}', [TutorController::class , 'updateShowcase']);
             Route::delete('/admin/showcased-students/{id}', [TutorController::class , 'deleteShowcase']);
+            Route::get('/admin/tutor-stats', [TutorController::class , 'getTutorStats']);
 
             // Admin feedback management
             Route::put('/feedback/{id}', [FeedbackController::class , 'update']);

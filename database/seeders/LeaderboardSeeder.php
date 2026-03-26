@@ -140,11 +140,11 @@ class LeaderboardSeeder extends Seeder
                 // Randomly choose between exam or daily quiz
                 if ($exams->isNotEmpty() && rand(0, 1)) {
                     $exam = $exams->random();
-                    $this->createExamAttempt($student, $exam, null);
+                    $this->createExamAttempt($student, $exam);
                     $attemptCount++;
                 } elseif ($dailyQuizzes->isNotEmpty()) {
-                    $quiz = $dailyQuizzes->random();
-                    $this->createExamAttempt($student, null, $quiz);
+                    // For daily quizzes, we'll still create an attempt (the quiz is associated via exam_id being null)
+                    $this->createExamAttempt($student, null);
                     $attemptCount++;
                 }
             }
@@ -156,25 +156,26 @@ class LeaderboardSeeder extends Seeder
     /**
      * Create an exam attempt for a student.
      */
-    private function createExamAttempt(User $student, ?Exam $exam, ?DailyQuiz $quiz): ExamAttempt
+    private function createExamAttempt(User $student, ?Exam $exam): ExamAttempt
     {
         $score = rand(30, 100);
         $totalQuestions = $exam ? $exam->questions_count ?? 10 : rand(5, 15);
         $correctAnswers = (int)round($score / 100 * $totalQuestions);
         $timeTaken = rand(300, 3600);
+        $startTime = Carbon::now()->subMinutes($timeTaken / 60);
+        $endTime = Carbon::now();
 
         return ExamAttempt::create([
-            'user_id' => $student->id,
+            'student_id' => $student->id,
             'exam_id' => $exam?->id,
-            'quiz_id' => $quiz?->id,
             'score' => $score,
             'total_questions' => $totalQuestions,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $totalQuestions - $correctAnswers,
             'time_taken' => $timeTaken,
             'status' => 'completed',
-            'started_at' => Carbon::now()->subMinutes($timeTaken / 60),
-            'completed_at' => Carbon::now(),
+            'start_time' => $startTime,
+            'end_time' => $endTime,
             'created_at' => Carbon::now()->subDays(rand(0, 90)),
         ]);
     }
@@ -209,7 +210,7 @@ class LeaderboardSeeder extends Seeder
         foreach ($selectedStudents as $student) {
             // Get actual attempt data for this student and exam
             $attempt = ExamAttempt::where('exam_id', $examId)
-                ->where('user_id', $student->id)
+                ->where('student_id', $student->id)
                 ->orderBy('score', 'desc')
                 ->first();
 
@@ -251,10 +252,10 @@ class LeaderboardSeeder extends Seeder
 
         // Get student IDs who have attempted quizzes in the given period
         $startDate = Carbon::now()->subDays($days);
-        $attemptedStudentIds = ExamAttempt::where('quiz_id', '!=', null)
+        $attemptedStudentIds = ExamAttempt::where('exam_id', '!=', null)
             ->where('created_at', '>=', $startDate)
             ->distinct()
-            ->pluck('user_id')
+            ->pluck('student_id')
             ->toArray();
 
         // Filter to only students who attempted quizzes in this period
@@ -272,8 +273,8 @@ class LeaderboardSeeder extends Seeder
 
         foreach ($selectedStudents as $student) {
             // Get the best attempt for this student in the given period
-            $attempt = ExamAttempt::where('user_id', $student->id)
-                ->where('quiz_id', '!=', null)
+            $attempt = ExamAttempt::where('student_id', $student->id)
+                ->where('exam_id', '!=', null)
                 ->where('created_at', '>=', $startDate)
                 ->orderBy('score', 'desc')
                 ->first();
@@ -318,7 +319,7 @@ class LeaderboardSeeder extends Seeder
 
         // Get all student IDs who have any attempts
         $attemptedStudentIds = ExamAttempt::distinct()
-            ->pluck('user_id')
+            ->pluck('student_id')
             ->toArray();
 
         // Filter to only students who have attempted
@@ -335,7 +336,7 @@ class LeaderboardSeeder extends Seeder
 
         foreach ($selectedStudents as $student) {
             // Get the best score across all attempts
-            $bestAttempt = ExamAttempt::where('user_id', $student->id)
+            $bestAttempt = ExamAttempt::where('student_id', $student->id)
                 ->orderBy('score', 'desc')
                 ->first();
 
@@ -344,7 +345,7 @@ class LeaderboardSeeder extends Seeder
             }
 
             // Calculate lifetime stats
-            $allAttempts = ExamAttempt::where('user_id', $student->id)->get();
+            $allAttempts = ExamAttempt::where('student_id', $student->id)->get();
             $participationCount = $allAttempts->count();
             $avgScore = $allAttempts->avg('score');
 
