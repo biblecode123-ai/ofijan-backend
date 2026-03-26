@@ -18,11 +18,17 @@ class LeaderboardResource extends JsonResource
             'id' => $this->id,
             'student_id' => $this->student_id,
             'exam_id' => $this->exam_id,
+            'quiz_id' => $this->quiz_id,
             'score' => $this->score,
             'time_taken' => $this->time_taken,
             'accuracy_rate' => $this->accuracy_rate,
             'leaderboard_type' => $this->leaderboard_type,
             'rank' => $this->rank,
+            'mode' => $this->mode,
+            'correct_answers' => $this->correct_answers,
+            'total_questions' => $this->total_questions,
+            'wrong_answers' => $this->wrong_answers,
+            'skipped_answers' => $this->skipped_answers,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             
@@ -46,6 +52,15 @@ class LeaderboardResource extends JsonResource
                     'total_time' => $this->exam->total_time,
                     'points_per_question' => $this->exam->points_per_question ?? 1,
                     'category_id' => $this->exam->category_id,
+                ];
+            }),
+            
+            'quiz' => $this->whenLoaded('quiz', function () {
+                return [
+                    'id' => $this->quiz->id,
+                    'title' => $this->quiz->title,
+                    'date' => $this->quiz->date,
+                    'total_questions' => $this->quiz->total_questions,
                 ];
             }),
             

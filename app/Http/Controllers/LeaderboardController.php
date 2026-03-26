@@ -35,11 +35,19 @@ class LeaderboardController extends Controller
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'quiz_id' => 'nullable|exists:daily_quizzes,id',
             'score' => 'required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',
             'leaderboard_type' => 'nullable|string|max:50',
             'accuracy_rate' => 'nullable|numeric|min:0|max:100',
+            'mode' => 'nullable|string|in:study,test,gaming,practice',
+            'correct_answers' => 'nullable|integer|min:0',
+            'total_questions' => 'nullable|integer|min:0',
+            'wrong_answers' => 'nullable|integer|min:0',
+            'skipped_answers' => 'nullable|integer|min:0',
+            'participation_count' => 'nullable|integer|min:1',
+            'average_score' => 'nullable|numeric|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -74,11 +82,19 @@ class LeaderboardController extends Controller
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'quiz_id' => 'nullable|exists:daily_quizzes,id',
             'score' => 'sometimes|required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',
             'leaderboard_type' => 'nullable|string|max:50',
             'accuracy_rate' => 'nullable|numeric|min:0|max:100',
+            'mode' => 'nullable|string|in:study,test,gaming,practice',
+            'correct_answers' => 'nullable|integer|min:0',
+            'total_questions' => 'nullable|integer|min:0',
+            'wrong_answers' => 'nullable|integer|min:0',
+            'skipped_answers' => 'nullable|integer|min:0',
+            'participation_count' => 'nullable|integer|min:1',
+            'average_score' => 'nullable|numeric|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -268,6 +284,7 @@ class LeaderboardController extends Controller
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
             'leaderboard_type' => 'required|in:daily,weekly,monthly,all_time,exam_specific',
+            'mode' => 'nullable|string|in:study,test,gaming,practice',
         ]);
 
         if ($validator->fails()) {
@@ -291,12 +308,24 @@ class LeaderboardController extends Controller
         $rank = 1;
 
         foreach ($examAttempts as $attempt) {
+            // Calculate accuracy rate from exam attempt data
+            $totalQuestions = $attempt->total_questions ?? 0;
+            $correctAnswers = $attempt->correct_answers ?? 0;
+            $accuracyRate = $totalQuestions > 0 ? round(($correctAnswers / $totalQuestions) * 100, 2) : 0;
+
             $leaderboardEntry = Leaderboard::create([
                 'student_id' => $attempt->student_id,
                 'exam_id' => $request->exam_id,
                 'score' => $attempt->score,
                 'time_taken' => $attempt->time_taken,
                 'rank' => $rank++,
+                'mode' => $request->input('mode', $attempt->mode ?? 'practice'),
+                'leaderboard_type' => $request->leaderboard_type,
+                'correct_answers' => $correctAnswers,
+                'total_questions' => $totalQuestions,
+                'wrong_answers' => $attempt->wrong_answers ?? 0,
+                'skipped_answers' => $attempt->skipped_answers ?? 0,
+                'accuracy_rate' => $accuracyRate,
             ]);
 
             $leaderboardEntries[] = new LeaderboardResource($leaderboardEntry);
