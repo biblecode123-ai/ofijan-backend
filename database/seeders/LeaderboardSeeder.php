@@ -16,12 +16,14 @@ class LeaderboardSeeder extends Seeder
      *
      * This seeder creates realistic leaderboard entries with:
      * - Normal distribution scores
-     * - Multiple leaderboard types (daily, weekly, monthly, all_time, exam_specific)
+     * - Multiple leaderboard types (daily, weekly, monthly, yearly, lifetime, exam_specific)
      * - Proper foreign key relationships
      * - Historical timestamps
      * - Tie handling
      *
      * Run with: php artisan db:seed --class=LeaderboardSeeder
+     *
+     * NOTE: Run migration 2026_03_26_000001_add_leaderboard_enhanced_fields first!
      */
     public function run(): void
     {
