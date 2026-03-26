@@ -129,6 +129,11 @@ class LeaderboardSeeder extends Seeder
     {
         $this->command->info('Ensuring students have exam attempts...');
 
+        if ($exams->isEmpty()) {
+            $this->command->warn('No exams found. Skipping exam attempt creation.');
+            return;
+        }
+
         $attemptCount = 0;
 
         // Create attempts for each student with exams
@@ -137,16 +142,10 @@ class LeaderboardSeeder extends Seeder
             $numAttempts = rand(1, 5);
 
             for ($i = 0; $i < $numAttempts; $i++) {
-                // Randomly choose between exam or daily quiz
-                if ($exams->isNotEmpty() && rand(0, 1)) {
-                    $exam = $exams->random();
-                    $this->createExamAttempt($student, $exam);
-                    $attemptCount++;
-                } elseif ($dailyQuizzes->isNotEmpty()) {
-                    // For daily quizzes, we'll still create an attempt (the quiz is associated via exam_id being null)
-                    $this->createExamAttempt($student, null);
-                    $attemptCount++;
-                }
+                // Only create attempts for actual exams (exam_id cannot be null)
+                $exam = $exams->random();
+                $this->createExamAttempt($student, $exam);
+                $attemptCount++;
             }
         }
 
@@ -189,7 +188,7 @@ class LeaderboardSeeder extends Seeder
         // Get students who have attempted this specific exam
         $attemptedStudentIds = ExamAttempt::where('exam_id', $examId)
             ->distinct()
-            ->pluck('user_id')
+            ->pluck('student_id')
             ->toArray();
 
         // Filter to only students who attempted this exam
