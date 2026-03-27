@@ -255,4 +255,36 @@ class ExamCategoryController extends Controller
             'average_questions_per_exam' => $totalExams > 0 ? round($totalQuestions / $totalExams, 2) : 0,
         ]);
     }
+
+    /**
+     * Get per-category distribution: exam count + total question count.
+     * Used by the Admin Dashboard "Exam & Question Distribution" table.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCategoryDistribution()
+    {
+        $categories = ExamCategory::select('id', 'name')
+            ->withCount('exams')
+            ->get()
+            ->map(function ($category) {
+                // Sum question counts across all topics that belong to this category
+                $questionCount = \App\Models\Topic::where('category_id', $category->id)
+                    ->withCount('questions')
+                    ->get()
+                    ->sum('questions_count');
+
+                return [
+                    'id'             => $category->id,
+                    'name'           => $category->name,
+                    'exam_count'     => $category->exams_count,
+                    'question_count' => $questionCount,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data'    => $categories,
+        ]);
+    }
 }
