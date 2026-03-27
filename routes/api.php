@@ -336,6 +336,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboards/period/monthly', [LeaderboardController::class , 'getMonthlyLeaderboard'])->name('leaderboard.monthly');
             Route::get('/leaderboards/period/yearly', [LeaderboardController::class , 'getYearlyLeaderboard'])->name('leaderboard.yearly');
             Route::get('/leaderboards/period/all-time', [LeaderboardController::class , 'getAllTimeLeaderboard'])->name('leaderboard.all-time');
+            Route::get('/leaderboards/period/lifetime', [LeaderboardController::class , 'getAllTimeLeaderboard'])->name('leaderboard.lifetime');
             Route::get('/leaderboards/statistics', [LeaderboardController::class , 'getStatistics'])->name('leaderboard.statistics');
             Route::get('/leaderboards/top-performers', [LeaderboardController::class , 'getTopPerformers'])->name('leaderboard.top');
             Route::get('/leaderboards/date-range', [LeaderboardController::class , 'getByDateRange'])->name('leaderboard.date-range');
@@ -438,6 +439,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboards/period/monthly', [LeaderboardController::class , 'getMonthlyLeaderboard']);
             Route::get('/leaderboards/period/yearly', [LeaderboardController::class , 'getYearlyLeaderboard']);
             Route::get('/leaderboards/period/all-time', [LeaderboardController::class , 'getAllTimeLeaderboard']);
+            Route::get('/leaderboards/period/lifetime', [LeaderboardController::class , 'getAllTimeLeaderboard']);
             Route::get('/leaderboards/exam/{examId}', [LeaderboardController::class , 'getExamLeaderboard']);
             Route::get('/leaderboards/user/{userId}/positions', [LeaderboardController::class , 'getUserPositions']);
             Route::post('/leaderboards/generate', [LeaderboardController::class , 'generateFromExamAttempts']);
@@ -713,15 +715,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Leaderboards (read)
             Route::get('/leaderboard', [LeaderboardController::class , 'index']);
-            Route::get('/leaderboard/{id}', [LeaderboardController::class , 'show']);
             Route::get('/leaderboard/daily', [LeaderboardController::class , 'getDailyLeaderboard']);
             Route::get('/leaderboard/weekly', [LeaderboardController::class , 'getWeeklyLeaderboard']);
             Route::get('/leaderboard/monthly', [LeaderboardController::class , 'getMonthlyLeaderboard']);
             Route::get('/leaderboard/yearly', [LeaderboardController::class , 'getYearlyLeaderboard']);
             Route::get('/leaderboard/all-time', [LeaderboardController::class , 'getAllTimeLeaderboard']);
+            Route::get('/leaderboard/lifetime', [LeaderboardController::class , 'getAllTimeLeaderboard']);
             Route::get('/leaderboard/exam/{examId}', [LeaderboardController::class , 'getExamLeaderboard']);
             Route::get('/leaderboard/user/{userId}', [LeaderboardController::class , 'getUserPositions']);
             Route::get('/leaderboard/top', [LeaderboardController::class , 'getTopPerformers']);
+            Route::get('/leaderboard/{id}', [LeaderboardController::class , 'show']);
 
             // Blog interactions (like/comment)
             Route::post('/posts/{postId}/like', [LikeController::class , 'toggle']);
