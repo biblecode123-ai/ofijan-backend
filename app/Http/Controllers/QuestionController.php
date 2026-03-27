@@ -605,7 +605,7 @@ class QuestionController extends Controller
             $popularityScore = $questionCount * 10;
             
             // Additional score from exam usage (if questions are used in exams)
-            $examUsage = \App\Models\ExamQuestion::whereIn('question_id', $topic->questions->pluck('id'))->count();
+            $examUsage = \App\Models\ExamQuestion::whereIn('question_id', $topic->questions->pluck('id'))->distinct('exam_id')->count('exam_id');
             $popularityScore += $examUsage * 5;
             
             // Additional score from topic metadata (tags, learning objectives)
