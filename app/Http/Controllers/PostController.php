@@ -329,7 +329,7 @@ class PostController extends Controller
      * Get related posts for a specific post.
      *
      * @param  string  $slug
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function related(string $slug)
     {
@@ -353,7 +353,7 @@ class PostController extends Controller
     /**
      * Get all posts for admin panel (without pagination)
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function all(Request $request)
     {
