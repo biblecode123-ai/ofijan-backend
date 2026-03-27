@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ExamCategoryResource;
 use App\Models\ExamCategory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
 
 class ExamCategoryController extends Controller
