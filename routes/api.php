@@ -376,15 +376,19 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('exam-categories', ExamCategoryController::class);
 
             // Topics (Full CRUD)
-            Route::apiResource('topics', TopicController::class);
-            Route::post('/topics/{id}/activate', [TopicController::class , 'activate']);
-            Route::post('/topics/{id}/deactivate', [TopicController::class , 'deactivate']);
-            Route::get('/topics/with-questions-count', [TopicController::class , 'getWithQuestionsCount']);
-            Route::post('/topics/by-tags', [TopicController::class , 'getByTags']);
-            Route::get('/topics/{id}/analytics', [TopicController::class , 'getWithAnalytics']);
-            Route::get('/topics/{id}/questions', [TopicController::class , 'getQuestions']);
-            Route::get('/topics/{id}/questions/approved', [TopicController::class , 'getApprovedQuestions']);
-            Route::get('/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class , 'getQuestionsByDifficulty']);
+            Route::get('/admin/topics', [TopicController::class, 'index'])->name('topics.index');
+            Route::post('/admin/topics', [TopicController::class, 'store'])->name('topics.store');
+            Route::get('/admin/topics/{id}', [TopicController::class, 'show'])->name('topics.show');
+            Route::put('/admin/topics/{id}', [TopicController::class, 'update'])->name('topics.update');
+            Route::delete('/admin/topics/{id}', [TopicController::class, 'destroy'])->name('topics.destroy');
+            Route::post('/admin/topics/{id}/activate', [TopicController::class, 'activate']);
+            Route::post('/admin/topics/{id}/deactivate', [TopicController::class, 'deactivate']);
+            Route::get('/admin/topics/with-questions-count', [TopicController::class, 'getWithQuestionsCount']);
+            Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
+            Route::get('/admin/topics/{id}/analytics', [TopicController::class, 'getWithAnalytics']);
+            Route::get('/admin/topics/{id}/questions', [TopicController::class, 'getQuestions']);
+            Route::get('/admin/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
+            Route::get('/admin/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class, 'getQuestionsByDifficulty']);
 
             // Scholarship types (Full CRUD)
             Route::apiResource('scholarship-types', ScholarshipTypeController::class);
