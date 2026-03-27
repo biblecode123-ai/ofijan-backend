@@ -29,7 +29,7 @@ class ScholarshipController extends Controller
      * Use ?include_inactive=true to include inactive scholarships.
      * 
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function index(Request $request)
     {
@@ -130,7 +130,7 @@ class ScholarshipController extends Controller
 
         // Log activity
         StudentActivityLog::create([
-            'student_id' => $request->user()->id ?? $request->created_by,
+            'student_id' => optional($request->user())->id ?? $request->created_by,
             'activity_type' => 'scholarship_creation',
             'description' => 'Created scholarship: ' . $scholarship->title,
             'reference_id' => $scholarship->id,
@@ -294,8 +294,8 @@ class ScholarshipController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $scholarships = Scholarship::where('title', 'like', '%' . $request->query . '%')
-            ->orWhere('description', 'like', '%' . $request->query . '%')
+        $scholarships = Scholarship::where('title', 'like', '%' . $request->input('query') . '%')
+            ->orWhere('description', 'like', '%' . $request->input('query') . '%')
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'asc')
             ->get();
