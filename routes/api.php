@@ -392,6 +392,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
             Route::get('/admin/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class, 'getQuestionsByDifficulty']);
 
+            // Questions Analytics and Topic Management
+            Route::get('/admin/questions/by-topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
+            Route::get('/admin/questions/topic/{topicId}', [QuestionController::class, 'getTopicQuestions']);
+            Route::post('/admin/topics/{topicId}/create-exam', [QuestionController::class, 'createExamFromTopic']);
+
             // Scholarship types (Full CRUD)
             Route::apiResource('scholarship-types', ScholarshipTypeController::class);
             Route::put('/scholarship-types/{id}/activate', [ScholarshipTypeController::class , 'activate']);

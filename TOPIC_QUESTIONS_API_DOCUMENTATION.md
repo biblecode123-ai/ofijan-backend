@@ -1,6 +1,6 @@
 # Topic-Based Question Selection API Documentation
 
-This document provides detailed API documentation for fetching questions by topic and creating exams from selected questions.
+This document provides detailed API documentation for fetching questions grouped by topic, viewing topic questions, and creating exams from topics.
 
 ## Base URL
 ```
@@ -8,307 +8,254 @@ https://ofijan.barakaagroplc.com/api
 ```
 
 ## Authentication
-All endpoints require Bearer token authentication.
+All endpoints require Bearer token authentication with admin role.
 - Header: `Authorization: Bearer {token}`
-- Role: Some endpoints require encoder/admin role
+- Role: Admin only
 
 ---
 
 ## Endpoints
 
-### 1. Get Questions with Same Topic Across All Exams
-Fetch questions with the same topic across all exams, with question counts per exam.
+### 1. Get Questions Grouped by Topic Analytics
+Fetch topics with question counts and popularity metrics. Returns top 5 most popular topics by default.
 
-**Endpoint:** `GET /exams/questions-by-topic`
+**Endpoint:** `GET /admin/questions/by-topic-analytics`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| topic_id | integer | No | Filter by specific topic ID |
-| category_id | integer | No | Filter by specific category ID |
+| limit | integer | No | Number of top topics to return (default: 5, max: 100) |
+| include_inactive | boolean | No | Include inactive topics and unapproved questions (default: false) |
 
 **Example Request:**
 ```
-GET /exams/questions-by-topic?topic_id=5&category_id=1
+GET /admin/questions/by-topic-analytics?limit=5&include_inactive=false
 ```
 
 **Response:**
 ```json
 {
-    "topics": [
-        {
-            "topic_id": 5,
-            "topic_name": "Mathematics",
-            "exams": [
-                {
-                    "exam_id": 1,
-                    "exam_title": "Math Quiz 1",
-                    "question_count": 10,
-                    "questions": [
-                        {
-                            "question_id": 101,
-                            "question_text": "What is 2+2?",
-                            "question_type": "multiple_choice",
-                            "difficulty_level": "easy",
-                            "points": 1,
-                            "order_number": 1
-                        }
-                    ]
-                },
-                {
-                    "exam_id": 2,
-                    "exam_title": "Math Exam",
-                    "question_count": 5,
-                    "questions": [...]
-                }
-            ]
-        }
-    ],
-    "total_topics": 1
-}
-```
-
----
-
-### 2. Get Topics with Exam Counts
-Get all unique topics with their question counts across all exams.
-
-**Endpoint:** `GET /exams/topics-with-counts`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| category_id | integer | No | Filter by specific category ID |
-
-**Example Request:**
-```
-GET /exams/topics-with-counts?category_id=1
-```
-
-**Response:**
-```json
-{
-    "topics": [
-        {
-            "topic_id": 5,
-            "topic_name": "Mathematics",
-            "exams": [
-                {
-                    "exam_id": 1,
-                    "exam_title": "Math Quiz 1",
-                    "question_count": 10
-                },
-                {
-                    "exam_id": 2,
-                    "exam_title": "Math Exam",
-                    "question_count": 5
-                }
-            ]
-        },
-        {
-            "topic_id": 3,
-            "topic_name": "Science",
-            "exams": [...]
-        }
-    ],
-    "total_topics": 2
-}
-```
-
----
-
-### 3. Get Questions By Topic For Specific Exam
-Get total questions count grouped by topic for a specific exam.
-
-**Endpoint:** `GET /exams/{examId}/questions/by-topic`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| examId | integer | Yes | The exam ID |
-
-**Example Request:**
-```
-GET /exams/1/questions/by-topic
-```
-
-**Response:**
-```json
-{
-    "exam": {
-        "id": 1,
-        "exam_title": "Math Quiz 1",
-        "category": "Mathematics"
-    },
-    "total_questions": 15,
-    "topics": [
-        {
-            "topic_id": 5,
-            "topic_name": "Mathematics",
-            "question_count": 10
-        },
-        {
-            "topic_id": 3,
-            "topic_name": "Science",
-            "question_count": 5
-        }
-    ]
-}
-```
-
----
-
-### 4. Get Questions By Topic and Category
-Get questions with similar topic across exams in the same category.
-
-**Endpoint:** `GET /exams/topic/{topicId}/category/{categoryId}/questions`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| topicId | integer | Yes | The topic ID |
-| categoryId | integer | Yes | The category ID |
-
-**Example Request:**
-```
-GET /exams/topic/5/category/1/questions
-```
-
-**Response:**
-```json
-{
-    "topic": {
-        "id": 5,
-        "topic_name": "Mathematics"
-    },
-    "category_id": 1,
-    "exam_titles": ["Math Quiz 1", "Math Exam"],
-    "total_questions": 15,
-    "questions": [
-        {
-            "question_id": 101,
-            "question_text": "What is 2+2?",
-            "question_type": "multiple_choice",
-            "difficulty_level": "easy",
-            "exam_title": "Math Quiz 1",
-            "exam_id": 1,
-            "points": 1
-        }
-    ]
-}
-```
-
----
-
-### 5. Create Exam from Selected Questions
-Create an exam using selected questions. The exam title is automatically generated from the topic name of the first question.
-
-**Endpoint:** `POST /exams/from-questions`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| question_ids | array | Yes | Array of question IDs to add to exam |
-| category_id | integer | Yes | The exam category ID |
-| exam_title | string | No | Custom exam title (defaults to "{Topic Name} Exam") |
-| exam_type | string | No | normal, gaming, or daily_quiz (default: normal) |
-| total_time | integer | No | Time in minutes (default: 30) |
-| points_per_question | integer | No | Points per question (default: 1) |
-| is_active | boolean | No | Whether exam is active (default: true) |
-
-**Example Request:**
-```json
-POST /exams/from-questions
-{
-    "question_ids": [101, 102, 103],
-    "category_id": 1,
-    "exam_title": "Advanced Math Exam",
-    "exam_type": "normal",
-    "total_time": 45,
-    "points_per_question": 2
-}
-```
-
-**Response:**
-```json
-{
-    "message": "Exam created successfully",
-    "exam": {
-        "id": 15,
-        "exam_title": "Advanced Math Exam",
-        "exam_type": "normal",
-        "total_time": 45,
-        "points_per_question": 2,
-        "category_id": 1,
-        "is_active": true,
-        "created_at": "2024-01-15T10:30:00Z"
-    },
-    "questions_count": 3
-}
-```
-
----
-
-### 6. Get Questions By Topic
-Get all questions belonging to a specific topic.
-
-**Endpoint:** `GET /questions/topic/{topicId}`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| topicId | integer | Yes | The topic ID |
-
-**Example Request:**
-```
-GET /questions/topic/5
-```
-
-**Response:**
-```json
-{
-    "data": [
-        {
-            "id": 101,
-            "question_text": "What is 2+2?",
-            "question_type": "multiple_choice",
-            "topic_id": 5,
-            "topic": {
+    "success": true,
+    "data": {
+        "popular_topics": [
+            {
                 "id": 5,
-                "topic_name": "Mathematics"
+                "topic_name": "Mathematics",
+                "question_count": 45,
+                "popularity_score": 520,
+                "category": {
+                    "id": 1,
+                    "category_name": "Science"
+                },
+                "tags": ["algebra", "geometry", "calculus"],
+                "learning_objectives_count": 8,
+                "recent_activity": 12,
+                "exam_usage_count": 15,
+                "created_at": "2024-01-10T08:00:00Z",
+                "updated_at": "2024-03-15T14:30:00Z"
             },
-            "points": 1
+            {
+                "id": 3,
+                "topic_name": "Physics",
+                "question_count": 38,
+                "popularity_score": 445,
+                "category": {
+                    "id": 1,
+                    "category_name": "Science"
+                },
+                "tags": ["mechanics", "thermodynamics"],
+                "learning_objectives_count": 6,
+                "recent_activity": 8,
+                "exam_usage_count": 12,
+                "created_at": "2024-01-12T09:00:00Z",
+                "updated_at": "2024-03-14T10:15:00Z"
+            }
+        ],
+        "total_topics_analyzed": 25,
+        "parameters": {
+            "limit": 5,
+            "include_inactive": false
         }
-    ],
-    "meta": {
-        "current_page": 1,
-        "total": 10,
-        "per_page": 20
+    }
+}
+```
+
+**Popularity Score Calculation:**
+- Base score: Question count × 10
+- Exam usage bonus: Number of exam questions × 5
+- Tags bonus: Number of tags × 2
+- Learning objectives bonus: Number of objectives × 3
+- Recent activity bonus: Questions created in last 30 days × 15
+
+---
+
+### 2. Get Questions for a Specific Topic
+Fetch all questions belonging to a specific topic with pagination and sorting options.
+
+**Endpoint:** `GET /admin/topics/{topicId}/questions`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| topicId | integer | Yes | The topic ID (path parameter) |
+| page | integer | No | Page number (default: 1) |
+| per_page | integer | No | Items per page (default: 20, max: 100) |
+| include_unapproved | boolean | No | Include unapproved questions (default: false) |
+| sort_by | string | No | Sort field: created_at, updated_at, points, question_text (default: created_at) |
+| sort_order | string | No | Sort order: asc, desc (default: desc) |
+
+**Example Request:**
+```
+GET /admin/topics/5/questions?page=1&per_page=20&sort_by=created_at&sort_order=desc
+```
+
+**Response:**
+```json
+{
+    "success": true,
+    "data": {
+        "topic": {
+            "id": 5,
+            "topic_name": "Mathematics",
+            "category": {
+                "id": 1,
+                "category_name": "Science"
+            },
+            "is_active": true,
+            "tags": ["algebra", "geometry", "calculus"],
+            "learning_objectives": [
+                "Understand basic algebraic equations",
+                "Solve linear inequalities",
+                "Apply geometric formulas"
+            ]
+        },
+        "questions": [
+            {
+                "id": 101,
+                "question_text": "What is the value of x in the equation 2x + 5 = 15?",
+                "question_type": "multiple_choice",
+                "question_image": null,
+                "answer": "5",
+                "explanation": "Subtract 5 from both sides: 2x = 10. Then divide by 2: x = 5",
+                "points": 1,
+                "approved": true,
+                "created_by": {
+                    "id": 1,
+                    "name": "Admin User"
+                },
+                "topic": {
+                    "id": 5,
+                    "topic_name": "Mathematics"
+                },
+                "options": [
+                    {
+                        "id": 1,
+                        "option_text": "3",
+                        "is_correct": false
+                    },
+                    {
+                        "id": 2,
+                        "option_text": "5",
+                        "is_correct": true
+                    },
+                    {
+                        "id": 3,
+                        "option_text": "7",
+                        "is_correct": false
+                    },
+                    {
+                        "id": 4,
+                        "option_text": "10",
+                        "is_correct": false
+                    }
+                ],
+                "created_at": "2024-03-10T08:00:00Z",
+                "updated_at": "2024-03-10T08:00:00Z"
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 3,
+            "per_page": 20,
+            "total": 45,
+            "from": 1,
+            "to": 20
+        }
     }
 }
 ```
 
 ---
 
-### 7. Batch Add Questions to Exam
-Add multiple questions to an existing exam.
+### 3. Create Exam from Topic
+Create a new exam using questions from a specific topic. The exam title can be customized or defaults to the topic name.
 
-**Endpoint:** `POST /exam-questions/batch`
+**Endpoint:** `POST /admin/topics/{topicId}/create-exam`
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| exam_id | integer | Yes | The exam ID |
-| question_ids | array | Yes | Array of question IDs to add |
+| topicId | integer | Yes | The topic ID (path parameter) |
+| exam_title | string | Yes | Custom exam title |
+| category_id | integer | Yes | The exam category ID |
+| exam_type | string | Yes | Exam type: practice, test, gaming, study |
+| total_time | integer | Yes | Time in minutes |
+| points_per_question | integer | No | Points per question (default: 1) |
+| use_all_questions | boolean | No | Use all approved questions from topic (default: true) |
+| question_count | integer | No | Number of questions to use (if not using all) |
+| randomize_questions | boolean | No | Randomize question order (default: false) |
+| is_active | boolean | No | Whether exam is active (default: true) |
 
 **Example Request:**
 ```json
-POST /exam-questions/batch
+POST /admin/topics/5/create-exam
 {
-    "exam_id": 15,
-    "question_ids": [101, 102, 103, 104]
+    "exam_title": "Mathematics Fundamentals Exam",
+    "category_id": 1,
+    "exam_type": "practice",
+    "total_time": 60,
+    "points_per_question": 2,
+    "use_all_questions": false,
+    "question_count": 20,
+    "randomize_questions": true,
+    "is_active": true
 }
 ```
 
 **Response:**
 ```json
 {
-    "message": "Questions added to exam successfully",
-    "added_questions": [...],
-    "total_added": 4
+    "success": true,
+    "message": "Exam created successfully from topic",
+    "data": {
+        "exam": {
+            "id": 15,
+            "exam_title": "Mathematics Fundamentals Exam",
+            "category_id": 1,
+            "exam_type": "practice",
+            "total_time": 60,
+            "points_per_question": 2,
+            "is_active": true,
+            "created_at": "2024-03-15T10:30:00Z"
+        },
+        "topic": {
+            "id": 5,
+            "topic_name": "Mathematics"
+        },
+        "questions_used": 20,
+        "total_questions_available": 45,
+        "exam_questions": [
+            {
+                "id": 101,
+                "question_text": "What is the value of x in the equation 2x + 5 = 15?",
+                "question_type": "multiple_choice",
+                "points": 1
+            },
+            {
+                "id": 102,
+                "question_text": "What is the area of a circle with radius 5?",
+                "question_type": "multiple_choice",
+                "points": 1
+            }
+        ]
+    }
 }
 ```
 
@@ -316,66 +263,150 @@ POST /exam-questions/batch
 
 ## Workflow Summary
 
-### 1. Browse Questions by Topic
-- Use `GET /exams/questions-by-topic` to see all topics and their questions across exams
-- Use `GET /exams/topics-with-counts` for summary view with question counts
-- Use `GET /questions/topic/{topicId}` to get all questions for a specific topic
+### 1. Browse Popular Topics
+- Use `GET /admin/questions/by-topic-analytics` to see top 5 most popular topics
+- Review question counts, popularity scores, and metadata
+- Identify topics with sufficient questions for exam creation
 
-### 2. Select Questions for Exam
-- Review questions from the APIs above
-- Collect question IDs you want to include
+### 2. View Topic Questions
+- Use `GET /admin/topics/{topicId}/questions` to view all questions for a topic
+- Review question content, types, and difficulty
+- Use pagination to navigate through large question sets
 
-### 3. Create Exam from Selected Questions
-- Call `POST /exams/from-questions` with the selected question IDs
-- The exam title will automatically use the topic name (e.g., "Mathematics Exam")
-- Or provide custom exam title
-
-### 4. Alternative: Add to Existing Exam
-- Use `POST /exam-questions/batch` to add questions to an existing exam
-- Useful for updating exam question pools
+### 3. Create Exam from Topic
+- Use `POST /admin/topics/{topicId}/create-exam` to create an exam
+- Specify exam title, category, type, and time limit
+- Choose to use all questions or select a specific count
+- Optionally randomize question order
 
 ---
 
 ## Response Field Reference
 
-### Topic Object
+### Topic Analytics Object
 | Field | Type | Description |
 |-------|------|-------------|
-| topic_id | integer | Topic ID |
+| id | integer | Topic ID |
 | topic_name | string | Name of the topic |
-
-### Exam Object
-| Field | Type | Description |
-|-------|------|-------------|
-| exam_id | integer | Exam ID |
-| exam_title | string | Exam title |
-| question_count | integer | Number of questions |
-| questions | array | Array of question objects |
+| question_count | integer | Number of questions in topic |
+| popularity_score | integer | Calculated popularity score |
+| category | object | Associated exam category |
+| tags | array | Topic tags |
+| learning_objectives_count | integer | Number of learning objectives |
+| recent_activity | integer | Questions created in last 30 days |
+| exam_usage_count | integer | Number of times questions used in exams |
 
 ### Question Object
 | Field | Type | Description |
 |-------|------|-------------|
-| question_id | integer | Question ID |
+| id | integer | Question ID |
 | question_text | string | Question content |
-| question_type | string | multiple_choice, true_false, essay, etc. |
-| difficulty_level | string | easy, medium, hard |
+| question_type | string | multiple_choice, true_false, essay, matching, blank |
+| question_image | string | Question image URL (if any) |
+| answer | string | Correct answer |
+| explanation | string | Answer explanation |
 | points | integer | Question points |
-| order_number | integer | Order in exam |
+| approved | boolean | Approval status |
+| created_by | object | User who created the question |
+| topic | object | Associated topic |
+| options | array | Question options (for multiple choice) |
+
+### Exam Object
+| Field | Type | Description |
+|-------|------|-------------|
+| id | integer | Exam ID |
+| exam_title | string | Exam title |
+| category_id | integer | Exam category ID |
+| exam_type | string | practice, test, gaming, study |
+| total_time | integer | Time in minutes |
+| points_per_question | integer | Points per question |
+| is_active | boolean | Active status |
+| created_at | datetime | Creation timestamp |
 
 ---
 
 ## Use Cases
 
-1. **Teacher creates topic-based exam:**
-   - Browse questions with `GET /exams/topics-with-counts`
-   - Select questions for a specific topic
-   - Create exam with `POST /exams/from-questions`
+### 1. Admin Creates Topic-Based Exam
+```
+1. GET /admin/questions/by-topic-analytics?limit=10
+   → Review top 10 popular topics with question counts
 
-2. **Admin analyzes question distribution:**
-   - View all topics and their questions across exams
-   - See which topics have more questions
-   - Identify gaps in question coverage
+2. GET /admin/topics/5/questions
+   → View all questions for "Mathematics" topic
 
-3. **Update existing exam:**
-   - Get questions by topic with `GET /questions/topic/{topicId}`
-   - Add questions to exam with `POST /exam-questions/batch`
+3. POST /admin/topics/5/create-exam
+   {
+       "exam_title": "Mathematics Fundamentals",
+       "category_id": 1,
+       "exam_type": "practice",
+       "total_time": 60,
+       "question_count": 20,
+       "randomize_questions": true
+   }
+   → Creates exam with 20 randomized questions from Mathematics topic
+```
+
+### 2. Admin Analyzes Question Distribution
+```
+1. GET /admin/questions/by-topic-analytics?limit=50
+   → View all topics with their question counts and popularity
+
+2. Identify topics with low question counts
+   → Add more questions to underrepresented topics
+
+3. Create exams for well-populated topics
+   → Ensure balanced exam coverage across subjects
+```
+
+### 3. Admin Updates Existing Exam
+```
+1. GET /admin/topics/5/questions?per_page=50
+   → Get all questions for a topic
+
+2. POST /exam-questions/batch
+   {
+       "exam_id": 15,
+       "question_ids": [101, 102, 103, 104, 105]
+   }
+   → Add selected questions to existing exam
+```
+
+---
+
+## Error Responses
+
+### 404 Not Found
+```json
+{
+    "error": "Topic not found"
+}
+```
+
+### 400 Bad Request
+```json
+{
+    "error": "No approved questions found for this topic"
+}
+```
+
+### 422 Validation Error
+```json
+{
+    "errors": {
+        "exam_title": ["The exam title field is required."],
+        "category_id": ["The selected category id is invalid."]
+    }
+}
+```
+
+---
+
+## Notes
+
+- All endpoints require admin authentication
+- Only approved questions are used by default
+- Popularity scores are calculated dynamically based on multiple factors
+- Question counts reflect only approved questions unless `include_inactive` is true
+- Exam creation automatically associates questions with the new exam
+- Question order can be randomized for varied exam experiences
