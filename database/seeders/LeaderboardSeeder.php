@@ -104,7 +104,15 @@ class LeaderboardSeeder extends Seeder
         }
 
         // =============================================
-        // 8. Generate Lifetime leaderboard (all time)
+        // 8. Generate Yearly leaderboard (last 365 days)
+        // =============================================
+        if ($dailyQuizzes->isNotEmpty()) {
+            $yearlyEntries = $this->generateTimeBasedLeaderboard($students, $dailyQuizzes, 'yearly', 365);
+            $leaderboardEntries = array_merge($leaderboardEntries, $yearlyEntries);
+        }
+
+        // =============================================
+        // 9. Generate Lifetime leaderboard (all time)
         // =============================================
         $lifetimeEntries = $this->generateAllTimeLeaderboard($students);
         $leaderboardEntries = array_merge($leaderboardEntries, $lifetimeEntries);
