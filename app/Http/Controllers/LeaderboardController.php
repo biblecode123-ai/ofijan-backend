@@ -182,13 +182,33 @@ class LeaderboardController extends Controller
     }
 
     /**
+     * Get yearly leaderboard.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getYearlyLeaderboard()
+    {
+        $yearlyLeaderboard = Leaderboard::where('leaderboard_type', 'yearly')
+            ->with(['student'])
+            ->orderBy('score', 'desc')
+            ->orderBy('time_taken', 'asc')
+            ->get()
+            ->map(function ($entry, $index) {
+            $entry->rank = $index + 1;
+            return $entry;
+        });
+
+        return LeaderboardResource::collection($yearlyLeaderboard);
+    }
+
+    /**
      * Get all-time leaderboard.
      *
      * @return \Illuminate\Http\Response
      */
     public function getAllTimeLeaderboard()
     {
-        $allTimeLeaderboard = Leaderboard::where('leaderboard_type', 'all_time')
+        $allTimeLeaderboard = Leaderboard::where('leaderboard_type', 'lifetime')
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
