@@ -393,6 +393,42 @@ class PostController extends Controller
             'data' => $posts,
         ]);
     }
+
+    /**
+     * Get paginated posts for admin panel (all statuses)
+     */
+    public function adminIndex(Request $request)
+    {
+        $query = Post::with(['author', 'categories', 'tags', 'media']);
+
+        // Filter by status if provided
+        if ($request->has('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        // Search
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                  ->orWhere('content', 'LIKE', "%{$search}%")
+                  ->orWhere('slug', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Sorting
+        $sortBy = $request->sort ?? 'created_at';
+        $sortOrder = $request->order ?? 'desc';
+        $query->orderBy($sortBy, $sortOrder);
+
+        $perPage = $request->per_page ?? 15;
+        $posts = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
     /**
      * Enhance blog content using AI.
      */

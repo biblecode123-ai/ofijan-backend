@@ -106,8 +106,8 @@ Route::get('/tutors/marketplace', [TutorController::class , 'getMarketplace']);
 Route::get('/tutors', [TutorController::class , 'getTutors']);
 
 // ---------- BLOG/CONTENT (Public - Read Only) ----------
-Route::get('/posts', [PostController::class , 'index']);
-Route::get('/posts/{slug}', [PostController::class , 'show']);
+Route::get('/posts', [PostController::class , 'index'])->name('blog.index');
+Route::get('/posts/{slug}', [PostController::class , 'show'])->name('blog.show');
 Route::get('/posts/featured', [PostController::class , 'featured']);
 Route::get('/posts/{slug}/related', [PostController::class , 'related']);
 Route::get('/posts/{postId}/media', [PostMediaController::class , 'index']);
@@ -658,8 +658,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/posts', [PostController::class , 'store']);
             Route::put('/posts/{id}', [PostController::class , 'update']);
             Route::delete('/posts/{id}', [PostController::class , 'destroy']);
-            // Admin: Get all posts without pagination (for admin panel)
+            // Admin: Get all posts without pagination (for select boxes etc.)
             Route::get('/posts/all', [PostController::class , 'all']);
+            // Admin: Get paginated posts for admin panel
+            Route::get('/admin/posts', [PostController::class , 'adminIndex']);
             Route::post('/categories', [CategoryController::class , 'store']);
             Route::put('/categories/{id}', [CategoryController::class , 'update']);
             Route::delete('/categories/{id}', [CategoryController::class , 'destroy']);
