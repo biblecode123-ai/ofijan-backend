@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\ExamAttempt;
+use App\Models\ExamMode;
 use App\Models\Exam;
 use App\Models\User;
 
@@ -13,7 +14,7 @@ class ExamAttemptSeeder extends Seeder
     {
         $students = User::where('role', 'student')->get();
         $exams = Exam::all();
-        
+
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
             return;
@@ -24,16 +25,30 @@ class ExamAttemptSeeder extends Seeder
             return;
         }
 
+        // Load exam mode IDs by name (replaces the old enum string)
+        $modeIds = ExamMode::pluck('id', 'name');
+
+        if ($modeIds->isEmpty()) {
+            $this->command->warn('No exam modes found. Please run ExamModeSeeder first.');
+            return;
+        }
+
+        $availableModes = $modeIds->keys()->all(); // ['study', 'test', 'gaming', 'real_state']
+
         $attempts = [];
         foreach ($students as $student) {
             foreach ($exams as $exam) {
+                $modeName = $availableModes[array_rand($availableModes)];
+
                 $attempts[] = [
-                    'student_id' => $student->id,
-                    'exam_id' => $exam->id,
-                    'mode' => ['study', 'test', 'gaming'][rand(0, 2)],
-                    'score' => rand(60, 95),
-                    'start_time' => now()->subHours(rand(1, 24)),
-                    'end_time' => now()->addMinutes(rand(60, 120)),
+                    'student_id'   => $student->id,
+                    'exam_id'      => $exam->id,
+                    'exam_mode_id' => $modeIds[$modeName],
+                    'score'        => rand(60, 95),
+                    'start_time'   => now()->subHours(rand(1, 24)),
+                    'end_time'     => now()->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
+                    'created_at'   => now()->subDays(rand(1, 60)),
+                    'updated_at'   => now()->subDays(rand(1, 60)),
                 ];
             }
         }
@@ -41,5 +56,7 @@ class ExamAttemptSeeder extends Seeder
         foreach (array_chunk($attempts, 100) as $chunk) {
             ExamAttempt::insert($chunk);
         }
+
+        $this->command->info('Exam attempts seeded successfully!');
     }
 }

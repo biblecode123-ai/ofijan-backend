@@ -172,20 +172,25 @@ class LeaderboardSeeder extends Seeder
         $startTime = Carbon::now()->subMinutes($timeTaken / 60);
         $endTime = Carbon::now();
 
+        // Resolve exam_mode_id — fall back to 'study' (id=1) if exam_modes table is empty
+        $modeId = \App\Models\ExamMode::where('name', 'study')->value('id') ?? 1;
+
         return ExamAttempt::create([
-            'student_id' => $student->id,
-            'exam_id' => $exam?->id,
-            'score' => $score,
+            'student_id'      => $student->id,
+            'exam_id'         => $exam?->id,
+            'exam_mode_id'    => $modeId,
+            'score'           => $score,
             'total_questions' => $totalQuestions,
             'correct_answers' => $correctAnswers,
-            'wrong_answers' => $totalQuestions - $correctAnswers,
-            'time_taken' => $timeTaken,
-            'status' => 'completed',
-            'start_time' => $startTime,
-            'end_time' => $endTime,
-            'created_at' => Carbon::now()->subDays(rand(0, 90)),
+            'wrong_answers'   => $totalQuestions - $correctAnswers,
+            'time_taken'      => $timeTaken,
+            'status'          => 'completed',
+            'start_time'      => $startTime,
+            'end_time'        => $endTime,
+            'created_at'      => Carbon::now()->subDays(rand(0, 90)),
         ]);
     }
+
 
     /**
      * Generate leaderboard entries for a specific exam using normal distribution.

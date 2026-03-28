@@ -31,6 +31,7 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
+        'cv_data',
     ];
 
     /**
@@ -50,6 +51,7 @@ class User extends Authenticatable
         'is_premium' => 'boolean',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'cv_data' => 'array',
     ];
 
     /**
@@ -238,6 +240,14 @@ class User extends Authenticatable
     public function notifications()
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Get the job preferences for the user.
+     */
+    public function jobPreferences()
+    {
+        return $this->hasMany(JobPreference::class);
     }
 }
  

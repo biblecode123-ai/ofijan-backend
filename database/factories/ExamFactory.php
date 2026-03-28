@@ -23,7 +23,6 @@ class ExamFactory extends Factory
             'category_id' => ExamCategory::factory(),
             'exam_type' => 'normal',
             'total_time' => 60,
-            'points_per_question' => 1,
             'created_by' => User::factory(),
         ];
     }

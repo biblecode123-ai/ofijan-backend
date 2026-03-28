@@ -19,6 +19,7 @@ class QuestionOption extends Model
 
     protected $casts = [
         'is_correct' => 'boolean',
+        'option_text' => 'encrypted',
     ];
 
     public function question()

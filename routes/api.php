@@ -168,6 +168,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class , 'logout']);
     Route::post('/logout-all', [AuthController::class , 'logoutAll']);
     Route::get('/user', [UserController::class , 'user']);
+    Route::post('/user/cv-data', [UserController::class, 'saveCvData']);
+    Route::get('/user/cv-data', [UserController::class, 'getCvData']);
+    Route::post('/user/job-preferences', [UserController::class, 'saveJobPreferences']);
+    Route::get('/user/job-preferences', [UserController::class, 'getJobPreferences']);
+    Route::post('/user/refine-cv-content', [UserController::class, 'refineCvContent']);
+    Route::post('/ai/generate-application-letter', [UserController::class, 'generateApplicationLetter']);
 
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class , 'linkGoogleAccount']);
@@ -283,6 +289,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // All answers - View all
             Route::get('/answers', [StudentAnswerController::class , 'index']);
+            
+            // Exam Reports
+            Route::get('/exams/{exam}/results', [ExamController::class, 'getResults']);
 
             // AI Blog Enhancer
             Route::post('/posts/enhance', [PostController::class , 'enhanceBlog'])
@@ -306,6 +315,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/stats', [AdminController::class , 'getDashboardStats']);
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
             Route::get('/student-activity-logs/recent', [AdminController::class , 'getRecentActivity']);
+            Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
 
             // Milestones administration (Full CRUD)
             Route::apiResource('milestones', MilestoneController::class);
@@ -317,6 +327,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('users', UserController::class);
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
+
 
             // Admin tutor marketplace management
             Route::get('/admin/showcased-students', [TutorController::class , 'getShowcasedStudents']);

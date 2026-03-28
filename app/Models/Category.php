@@ -11,6 +11,8 @@ class Category extends Model
 {
     use HasFactory;
 
+    protected $table = 'blog_categories';
+
     protected $fillable = [
         'name',
         'slug',

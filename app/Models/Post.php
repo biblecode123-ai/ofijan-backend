@@ -27,11 +27,13 @@ class Post extends Model
         'is_featured',
         'published_at',
         'references',
+        'metadata',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'published_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     /**

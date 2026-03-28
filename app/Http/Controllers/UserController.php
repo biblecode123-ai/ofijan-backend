@@ -389,4 +389,131 @@ class UserController extends Controller
 
         return new UserResource($user);
     }
+
+    /**
+     * Save CV data for the authenticated user.
+     */
+    public function saveCvData(Request $request)
+    {
+        $request->validate([
+            'cv_data' => 'required|array',
+        ]);
+
+        $user = $request->user();
+        $user->cv_data = $request->cv_data;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'CV data saved successfully',
+            'data' => $user->cv_data,
+        ]);
+    }
+
+    /**
+     * Get CV data for the authenticated user.
+     */
+    public function getCvData(Request $request)
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $request->user()->cv_data,
+        ]);
+    }
+
+    /**
+     * Save job preferences for the authenticated user.
+     */
+    public function saveJobPreferences(Request $request)
+    {
+        $request->validate([
+            'preferences' => 'required|array',
+            'preferences.position' => 'nullable|string',
+            'preferences.department' => 'nullable|array',
+            'preferences.min_salary' => 'nullable|numeric',
+            'preferences.location' => 'nullable|array',
+            'preferences.categories' => 'nullable|array',
+            'preferences.skills' => 'nullable|array',
+            'preferences.telegram_id' => 'nullable|string',
+            'preferences.telegram_notifications' => 'nullable|boolean',
+        ]);
+
+        $user = $request->user();
+        
+        $pref = $user->jobPreferences()->firstOrCreate(['user_id' => $user->id]);
+        $pref->update($request->preferences);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Job preferences saved successfully',
+            'data' => $user->jobPreferences,
+        ]);
+    }
+
+    /**
+     * Get job preferences for the authenticated user.
+     */
+    public function getJobPreferences(Request $request)
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $request->user()->jobPreferences,
+        ]);
+    }
+
+    /**
+     * Generate application letter using AI.
+     */
+    public function generateApplicationLetter(Request $request, \App\Services\GeminiService $gemini)
+    {
+        $request->validate([
+            'job_description' => 'required|string',
+        ]);
+
+        $user = $request->user();
+        if (!$user->cv_data) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please complete your CV profile first',
+            ], 422);
+        }
+
+        $letter = $gemini->generateApplicationLetter($user->cv_data, $request->job_description);
+
+        if ($letter) {
+            return response()->json([
+                'success' => true,
+                'data' => ['letter' => $letter],
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'AI generation failed. Please try again.',
+        ], 500);
+    }
+
+    /**
+     * Refine CV content using AI.
+     */
+    public function refineCvContent(Request $request, \App\Services\GeminiService $gemini)
+    {
+        $request->validate([
+            'content' => 'required|string',
+        ]);
+
+        $refined = $gemini->refineCvContent($request->content);
+
+        if ($refined) {
+            return response()->json([
+                'success' => true,
+                'data' => $refined,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'AI refinement failed. Please try again.',
+        ], 500);
+    }
 }

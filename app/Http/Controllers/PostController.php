@@ -149,6 +149,9 @@ class PostController extends Controller
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id',
             'references' => 'nullable|string',
+            'metadata' => 'nullable|array',
+            'additional_images' => 'nullable|array',
+            'additional_images.*' => 'string',
         ]);
 
         // Generate slug
@@ -182,6 +185,20 @@ class PostController extends Controller
             // Attach tags
             if ($request->has('tag_ids')) {
                 $post->tags()->attach($request->tag_ids);
+            }
+
+            // Handle additional images in metadata if present
+            if ($request->has('additional_images')) {
+                $meta = $post->metadata ?? [];
+                $meta['additional_images'] = $request->additional_images;
+                $post->metadata = $meta;
+                $post->save();
+            }
+
+            // Check for job category and notify
+            $isJobPost = $post->categories()->where('name', 'Jobs')->exists();
+            if ($isJobPost && $post->status === 'published') {
+                $this->notifyMatchingUsers($post);
             }
 
             // Log activity
@@ -717,5 +734,122 @@ class PostController extends Controller
         $content = ucfirst(trim($content));
 
         return $content;
+    }
+
+    /**
+     * Get analytics for job posts.
+     */
+    public function jobAnalytics()
+    {
+        $posts = \App\Models\Post::whereHas('categories', function($q) {
+            $q->where('name', 'Jobs');
+        })->get();
+
+        $departments = [];
+        $skills = [];
+        $locations = [];
+        $salaries = [];
+
+        foreach ($posts as $post) {
+            $metadata = $post->metadata ?? [];
+            
+            if (isset($metadata['department'])) {
+                $dept = $metadata['department'];
+                $departments[$dept] = ($departments[$dept] ?? 0) + 1;
+            }
+
+            if (isset($metadata['skills'])) {
+                $skillList = explode(',', $metadata['skills']);
+                foreach ($skillList as $s) {
+                    $s = trim($s);
+                    if ($s) {
+                        $skills[$s] = ($skills[$s] ?? 0) + 1;
+                    }
+                }
+            }
+
+            if (isset($metadata['location'])) {
+                $loc = $metadata['location'];
+                $locations[$loc] = ($locations[$loc] ?? 0) + 1;
+            }
+            
+            if (isset($metadata['salary'])) {
+                $salaries[] = $metadata['salary'];
+            }
+        }
+
+        // Sort departments and skills by count descending
+        arsort($departments);
+        arsort($skills);
+        arsort($locations);
+
+        return response()->json([
+            'total_jobs' => $posts->count(),
+            'departments' => array_slice($departments, 0, 10),
+            'skills' => array_slice($skills, 0, 15),
+            'locations' => array_slice($locations, 0, 10),
+            'salaries' => array_slice($salaries, 0, 10),
+            'recent_jobs' => $posts->sortByDesc('created_at')->take(5)->values()->map(function($p) {
+                return [
+                    'id' => $p->id,
+                    'title' => $p->title,
+                    'department' => $p->metadata['department'] ?? 'N/A',
+                    'date' => $p->created_at->format('Y-m-d')
+                ];
+            })
+        ]);
+    }
+
+    /**
+     * Notify users whose preferences match the new job post.
+     */
+    protected function notifyMatchingUsers($post)
+    {
+        $metadata = $post->metadata ?? [];
+        $department = $metadata['department'] ?? null;
+        $location = $metadata['location'] ?? null;
+        $skills = isset($metadata['skills']) ? explode(',', $metadata['skills']) : [];
+        $skills = array_map('trim', $skills);
+
+        $query = \App\Models\JobPreference::where('telegram_notifications', true)
+            ->whereNotNull('telegram_id');
+
+        try {
+            $matchingPreferences = $query->get()->filter(function($pref) use ($department, $location, $skills) {
+                // Match department if specified
+                if ($department && $pref->department && stripos($pref->department, $department) === false) {
+                    return false;
+                }
+                
+                // Match location if specified
+                if ($location && $pref->location && stripos($pref->location, $location) === false) {
+                    return false;
+                }
+
+                // Match at least one skill if both have skills
+                if (!empty($skills) && !empty($pref->skills)) {
+                    $prefSkills = array_map('strtolower', $pref->skills);
+                    $postSkills = array_map('strtolower', $skills);
+                    $intersect = array_intersect($postSkills, $prefSkills);
+                    if (empty($intersect)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            if ($matchingPreferences->isEmpty()) {
+                return;
+            }
+
+            $telegram = app(\App\Services\TelegramService::class);
+            foreach ($matchingPreferences as $pref) {
+                \Log::info("Sending job alert to user {$pref->user_id} via Telegram ID: {$pref->telegram_id}");
+                $telegram->sendJobAlert($pref->telegram_id, $post);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Job Notification Error: ' . $e->getMessage());
+        }
     }
 }

@@ -50,7 +50,6 @@ class LeaderboardResource extends JsonResource
                     'exam_title' => $this->exam->exam_title,
                     'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
-                    'points_per_question' => $this->exam->points_per_question ?? 1,
                     'category_id' => $this->exam->category_id,
                 ];
             }),
@@ -169,7 +168,6 @@ class LeaderboardResource extends JsonResource
                         ];
                     }),
                     'performance_analysis' => [
-                        'score_vs_max' => $this->score . '/' . (($this->exam->points_per_question ?? 1) * 10),
                         'time_efficiency' => $this->getTimeEfficiency(),
                         'accuracy_level' => $this->getAccuracyLevel(),
                     ],

@@ -38,13 +38,18 @@ class ExamAttemptResource extends JsonResource
                 ];
             }),
             
+            'exam_mode' => $this->whenLoaded('examMode', function () {
+                return [
+                    'id' => $this->examMode->id,
+                    'name' => $this->examMode->name,
+                ];
+            }),
+
             'exam' => $this->whenLoaded('exam', function () {
                 return [
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
-                    'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
-                    'points_per_question' => $this->exam->points_per_question ?? 1,
                 ];
             }),
             

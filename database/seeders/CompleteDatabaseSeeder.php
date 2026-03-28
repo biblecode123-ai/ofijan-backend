@@ -21,9 +21,10 @@ class CompleteDatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             ExamCategorySeeder::class,
+            ExamModeSeeder::class,
             TopicSeeder::class,
             ScholarshipTypeSeeder::class,
-            FeatureSettingSeeder::class,
+
             PaymentSettingSeeder::class,
             SystemSettingSeeder::class,
             PlanSeeder::class,
@@ -46,7 +47,7 @@ class CompleteDatabaseSeeder extends Seeder
             DailyQuizSeeder::class,
             PostSeeder::class,
             TutorProfileSeeder::class,
-            TelegramCampaignSeeder::class,
+
             AdSeeder::class,
         ]);
 

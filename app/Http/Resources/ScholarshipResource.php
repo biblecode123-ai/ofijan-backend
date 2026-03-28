@@ -26,7 +26,6 @@ class ScholarshipResource extends JsonResource
             'scholarship_type_id' => $this->scholarship_type_id,
             'created_by' => $this->created_by,
             'status' => $this->status,
-            'max_applicants' => $this->max_applicants,
             'application_link' => $this->application_link,
             'contact_email' => $this->contact_email,
             'contact_phone' => $this->contact_phone,
@@ -166,7 +165,6 @@ class ScholarshipResource extends JsonResource
                         'is_expired' => $this->application_deadline <= now(),
                         'has_contact_info' => !empty($this->contact_email) || !empty($this->contact_phone),
                         'has_application_link' => !empty($this->application_link),
-                        'max_applicants' => $this->max_applicants,
                     ],
                 ];
             }),

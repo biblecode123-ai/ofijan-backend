@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\FeatureSetting;
+
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ExamSubmissionService;
@@ -20,25 +20,13 @@ class PublicExamController extends Controller
      */
     private function getQuestionLimit($user)
     {
-        // Check if user has unlimited questions feature
-        $unlimitedAccess = FeatureSetting::isFeatureAccessible('unlimited_questions', $user);
-        
-        if ($unlimitedAccess['accessible']) {
-            return -1; // Unlimited
-        }
-
         if ($user === null) {
-            // Guest user
             return SystemSetting::getGuestQuestionLimit();
         }
-
-        if (! $user->isPremium()) {
-            // Non-premium user
-            return SystemSetting::getNonPremiumQuestionLimit();
+        if ($user->subscriptions()->where('status', 'active')->exists()) {
+            return -1; // Premium user — unlimited
         }
-
-        // Premium user - no limit
-        return -1; // -1 means unlimited
+        return SystemSetting::getNonPremiumQuestionLimit();
     }
 
     /**
@@ -49,25 +37,13 @@ class PublicExamController extends Controller
      */
     private function getExamAttemptLimit($user)
     {
-        // Check if user has unlimited exams feature
-        $unlimitedAccess = FeatureSetting::isFeatureAccessible('unlimited_exams', $user);
-        
-        if ($unlimitedAccess['accessible']) {
-            return -1; // Unlimited
-        }
-
         if ($user === null) {
-            // Guest user
             return SystemSetting::getGuestExamLimitPerDay();
         }
-
-        if (! $user->isPremium()) {
-            // Non-premium user
-            return SystemSetting::getNonPremiumExamLimitPerDay();
+        if ($user->subscriptions()->where('status', 'active')->exists()) {
+            return -1; // Premium user — unlimited
         }
-
-        // Premium user - no limit
-        return -1; // -1 means unlimited
+        return SystemSetting::getNonPremiumExamLimitPerDay();
     }
 
     /**
@@ -140,7 +116,6 @@ class PublicExamController extends Controller
                     'exam_title' => $exam->exam_title,
                     'exam_type' => $exam->exam_type,
                     'total_time' => $exam->total_time,
-                    'points_per_question' => $exam->points_per_question ?? 1,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
@@ -173,7 +148,6 @@ class PublicExamController extends Controller
             'exam_title' => $exam->exam_title,
             'exam_type' => $exam->exam_type,
             'total_time' => $exam->total_time,
-            'points_per_question' => $exam->points_per_question ?? 1,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
@@ -197,12 +171,9 @@ class PublicExamController extends Controller
         // Load exam first to check type
         $exam = Exam::findOrFail($id);
 
-        // Check if exam is gaming type - requires login and premium
-        // Use feature settings instead of hardcoded exam_type check
-        $featureAccess = FeatureSetting::isFeatureAccessible('gaming_mode', $user);
-        
-        if ($exam->exam_type === 'gaming' && !$featureAccess['accessible']) {
-            if ($featureAccess['requires_premium'] && !$user) {
+        // Gaming exams require authentication and a premium subscription
+        if ($exam->isGaming()) {
+            if (!$user) {
                 return response()->json([
                     'message' => 'Login required',
                     'error' => 'Gaming exams require authentication. Please log in to continue.',
@@ -210,15 +181,17 @@ class PublicExamController extends Controller
                     'require_login' => true,
                 ], 401);
             }
-
-            return response()->json([
-                'message' => 'Premium required',
-                'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
-                'code' => 'GAMING_REQUIRES_PREMIUM',
-                'require_premium' => true,
-                'price' => $featureAccess['price'] ?? null,
-            ], 403);
+            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+            if (!$isPremium) {
+                return response()->json([
+                    'message' => 'Premium required',
+                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                    'code' => 'GAMING_REQUIRES_PREMIUM',
+                    'require_premium' => true,
+                ], 403);
+            }
         }
+
 
         // Check daily attempt limit
         if ($this->hasExceededDailyLimit($user)) {
@@ -246,7 +219,6 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'points_per_question' => $exam->points_per_question ?? 1,
                 ],
                 'questions' => $limitedQuestions->map(function ($examQuestion) {
                     return [
@@ -265,7 +237,6 @@ class PublicExamController extends Controller
                                 return [
                                     'id' => $option->id,
                                     'option_text' => $option->option_text,
-                                    'is_correct' => $option->is_correct,
                                 ];
                             }),
                         ],
@@ -291,7 +262,6 @@ class PublicExamController extends Controller
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
                 'total_time' => $exam->total_time,
-                'points_per_question' => $exam->points_per_question ?? 1,
             ],
             'questions' => $allQuestions->map(function ($examQuestion) {
                 return [
@@ -310,7 +280,6 @@ class PublicExamController extends Controller
                             return [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
                             ];
                         }),
                     ],
@@ -341,12 +310,9 @@ class PublicExamController extends Controller
         // Load exam first to check type
         $exam = Exam::findOrFail($id);
 
-        // Check if exam is gaming type - requires login and premium
-        // Use feature settings instead of hardcoded exam_type check
-        $featureAccess = FeatureSetting::isFeatureAccessible('gaming_mode', $user);
-        
-        if ($exam->exam_type === 'gaming' && !$featureAccess['accessible']) {
-            if ($featureAccess['requires_premium'] && !$user) {
+        // Gaming exams require authentication and a premium subscription
+        if ($exam->isGaming()) {
+            if (!$user) {
                 return response()->json([
                     'message' => 'Login required',
                     'error' => 'Gaming exams require authentication. Please log in to continue.',
@@ -354,14 +320,15 @@ class PublicExamController extends Controller
                     'require_login' => true,
                 ], 401);
             }
-
-            return response()->json([
-                'message' => 'Premium required',
-                'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
-                'code' => 'GAMING_REQUIRES_PREMIUM',
-                'require_premium' => true,
-                'price' => $featureAccess['price'] ?? null,
-            ], 403);
+            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+            if (!$isPremium) {
+                return response()->json([
+                    'message' => 'Premium required',
+                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                    'code' => 'GAMING_REQUIRES_PREMIUM',
+                    'require_premium' => true,
+                ], 403);
+            }
         }
 
         // Check daily attempt limit
@@ -373,6 +340,19 @@ class PublicExamController extends Controller
                 'limit' => $limit,
                 'remaining_attempts' => 0,
             ], 403);
+        }
+
+        // Check password for protected exams
+        if ($exam->password) {
+            $providedPassword = $request->input('password');
+            if (!$providedPassword || $providedPassword !== $exam->password) {
+                return response()->json([
+                    'message' => 'Password required',
+                    'error' => 'This exam is password protected. Please enter the correct password to continue.',
+                    'code' => 'PASSWORD_REQUIRED',
+                    'require_password' => true,
+                ], 403);
+            }
         }
 
         $exam = Exam::findOrFail($id);
@@ -556,7 +536,6 @@ class PublicExamController extends Controller
                     'exam_title' => $exam->exam_title,
                     'exam_type' => $exam->exam_type,
                     'total_time' => $exam->total_time,
-                    'points_per_question' => $exam->points_per_question ?? 1,
                     'question_count' => $exam->exam_questions_count,
                     'created_at' => $exam->created_at,
                 ];

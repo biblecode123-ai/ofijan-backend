@@ -11,6 +11,7 @@ class ExamCategory extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'description',
     ];
 

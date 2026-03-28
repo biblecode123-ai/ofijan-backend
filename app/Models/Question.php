@@ -21,6 +21,9 @@ class Question extends Model
 
     protected $casts = [
         'approved' => 'boolean',
+        'question_text' => 'encrypted',
+        'answer' => 'encrypted',
+        'explanation' => 'encrypted',
     ];
 
     public function topic()

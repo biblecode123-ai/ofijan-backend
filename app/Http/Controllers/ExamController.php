@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\ExamQuestion;
 use App\Models\Milestone;
 use App\Models\Question;
@@ -11,6 +12,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
@@ -46,13 +48,10 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
-            'exam_type' => 'required|in:normal,gaming,daily_quiz',
+            'password' => 'nullable|string|max:255',
             'total_time' => 'required|integer|min:1',
-            'points_per_question' => 'nullable|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
             'created_by' => 'nullable|exists:users,id',
-            'is_daily_quiz' => 'nullable|boolean',
-            'quiz_date' => 'nullable|date',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -66,11 +65,6 @@ class ExamController extends Controller
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
                 $data['created_by'] = auth()->id();
-            }
-
-            // Auto-set is_daily_quiz if exam_type is daily_quiz
-            if (($data['exam_type'] ?? '') === 'daily_quiz') {
-                $data['is_daily_quiz'] = true;
             }
 
             // Set is_active to true by default if not provided
@@ -117,7 +111,6 @@ class ExamController extends Controller
             'category_id' => 'required|exists:exam_categories,id',
             'exam_type' => 'nullable|in:normal,gaming,daily_quiz',
             'total_time' => 'nullable|integer|min:1',
-            'points_per_question' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -142,9 +135,8 @@ class ExamController extends Controller
             // Create the exam
             $exam = Exam::create([
                 'exam_title' => $examTitle,
-                'exam_type' => $request->exam_type ?? 'normal',
+                'password' => $request->password,
                 'total_time' => $request->total_time ?? 30,
-                'points_per_question' => $request->points_per_question ?? 1,
                 'category_id' => $categoryId,
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
@@ -222,10 +214,7 @@ class ExamController extends Controller
             'exam_title' => 'sometimes|required|string|max:255',
             'exam_type' => 'sometimes|required|in:normal,gaming,daily_quiz',
             'total_time' => 'sometimes|required|integer|min:1',
-            'points_per_question' => 'sometimes|nullable|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
-            'is_daily_quiz' => 'sometimes|boolean',
-            'quiz_date' => 'nullable|date',
             'is_active' => 'sometimes|boolean',
         ]);
 
@@ -235,11 +224,6 @@ class ExamController extends Controller
 
         $exam = Exam::findOrFail($id);
         $data = $request->all();
-
-        // Auto-set is_daily_quiz if exam_type changes to daily_quiz
-        if (($data['exam_type'] ?? '') === 'daily_quiz') {
-            $data['is_daily_quiz'] = true;
-        }
 
         $exam->update($data);
 
@@ -478,6 +462,51 @@ class ExamController extends Controller
     }
 
     /**
+     * Get exam results (attempts) for the creator.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function getResults($id, Request $request)
+    {
+        $exam = Exam::findOrFail($id);
+        $user = $request->user();
+
+        // Check permission (must be creator or admin)
+        if ($user->role !== 'admin' && $exam->created_by !== $user->id) {
+            return response()->json(['message' => 'Unauthorized access'], 403);
+        }
+
+        $attempts = \App\Models\ExamAttempt::where('exam_id', $id)
+            ->with(['student:id,name,email'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'exam' => [
+                'id' => $exam->id,
+                'exam_title' => $exam->exam_title,
+                'total_questions' => $exam->examQuestions()->count(),
+            ],
+            'results' => $attempts->map(function ($attempt) {
+                return [
+                    'id' => $attempt->id,
+                    'student_name' => $attempt->student ? $attempt->student->name : 'Guest',
+                    'student_email' => $attempt->student ? $attempt->student->email : null,
+                    'score' => $attempt->score,
+                    'correct_answers' => $attempt->correct_answers,
+                    'wrong_answers' => $attempt->wrong_answers,
+                    'skipped_answers' => $attempt->skipped_answers,
+                    'total_questions' => $attempt->total_questions,
+                    'time_taken' => $attempt->time_taken,
+                    'status' => $attempt->status,
+                    'submitted_at' => $attempt->end_time,
+                ];
+            }),
+        ]);
+    }
+
+    /**
      * Get exams created by a specific user.
      *
      * @param  int  $userId
@@ -525,7 +554,6 @@ class ExamController extends Controller
 
         $exams = Exam::dailyQuiz()
             ->with($relations)
-            ->orderBy('quiz_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 

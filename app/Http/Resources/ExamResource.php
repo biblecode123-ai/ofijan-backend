@@ -18,10 +18,9 @@ class ExamResource extends JsonResource
         return [
             'id' => $this->id,
             'exam_title' => $this->exam_title,
-            'exam_type' => $this->exam_type,
+            'has_password' => $this->password ? true : false,
             'is_active' => $this->is_active ?? true,
             'total_time' => $this->total_time,
-            'points_per_question' => $this->points_per_question ?? 1,
             'category_id' => $this->category_id,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
@@ -29,12 +28,13 @@ class ExamResource extends JsonResource
 
             // Include relationships when loaded
             'category' => $this->whenLoaded('category', function () {
-            return [
+                return [
                     'id' => $this->category->id,
                     'name' => $this->category->name,
+                    'slug' => $this->category->slug,
                     'description' => $this->category->description,
                 ];
-        }),
+            }),
 
             'creator' => $this->whenLoaded('creator', function () {
             return [

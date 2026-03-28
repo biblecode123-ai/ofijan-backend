@@ -53,6 +53,41 @@ class CategorySeeder extends Seeder
                 'slug' => 'past-exam-questions',
                 'description' => 'Previous years exam questions and answers',
             ],
+            [
+                'name' => 'Sport',
+                'slug' => 'sport',
+                'description' => 'Latest news and updates from the world of sports',
+            ],
+            [
+                'name' => 'News',
+                'slug' => 'news',
+                'description' => 'Breaking news and current events',
+            ],
+            [
+                'name' => 'Jobs',
+                'slug' => 'jobs',
+                'description' => 'Latest job openings and career opportunities',
+            ],
+            [
+                'name' => 'Science',
+                'slug' => 'science',
+                'description' => 'Scientific discoveries, research, and educational content',
+            ],
+            [
+                'name' => 'Academics',
+                'slug' => 'academics',
+                'description' => 'Academic resources and educational guidance',
+            ],
+            [
+                'name' => 'Healthy',
+                'slug' => 'healthy',
+                'description' => 'Health tips, wellness, and medical advice',
+            ],
+            [
+                'name' => 'Tech Tips',
+                'slug' => 'tech-tips',
+                'description' => 'Useful technology tips, tricks, and tutorials',
+            ],
         ];
 
         foreach ($categories as $category) {

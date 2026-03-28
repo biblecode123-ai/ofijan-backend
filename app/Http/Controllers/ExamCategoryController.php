@@ -270,11 +270,11 @@ class ExamCategoryController extends Controller
             ->withCount('exams')
             ->get()
             ->map(function ($category) {
-                // Sum question counts across all topics that belong to this category
-                $questionCount = \App\Models\Topic::where('category_id', $category->id)
-                    ->withCount('questions')
-                    ->get()
-                    ->sum('questions_count');
+                // Count distinct questions linked to exams in this category
+                $questionCount = \Illuminate\Support\Facades\DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->where('exams.category_id', $category->id)
+                    ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
 
                 return [
                     'id'             => $category->id,

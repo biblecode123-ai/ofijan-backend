@@ -14,7 +14,7 @@ class ExamAttempt extends Model
     protected $fillable = [
         'student_id',
         'exam_id',
-        'mode',
+        'exam_mode_id',
         'score',
         'start_time',
         'end_time',
@@ -48,7 +48,7 @@ class ExamAttempt extends Model
             'id',
             'student_id',
             'exam_id',
-            'mode',
+            'exam_mode_id',
             'score',
             'start_time',
             'end_time',
@@ -66,6 +66,14 @@ class ExamAttempt extends Model
     public function student()
     {
         return $this->belongsTo(User::class, 'student_id');
+    }
+
+    /**
+     * Get the exam mode (study, test, gaming, real_state).
+     */
+    public function examMode()
+    {
+        return $this->belongsTo(ExamMode::class, 'exam_mode_id');
     }
 
     public function exam()

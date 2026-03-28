@@ -14,22 +14,20 @@ class Exam extends Model
     protected $fillable = [
         'exam_title',
         'category_id',
-        'exam_type',
+        'password',
         'total_time',
-        'points_per_question',
         'created_by',
-        'is_daily_quiz',
-        'quiz_date',
         'is_active',
     ];
 
     protected $casts = [
         'total_time' => 'integer',
-        'points_per_question' => 'integer',
         'deleted_at' => 'datetime',
-        'is_daily_quiz' => 'boolean',
-        'quiz_date' => 'date',
         'is_active' => 'boolean',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     /**
@@ -49,9 +47,7 @@ class Exam extends Model
             'id',
             'exam_title',
             'category_id',
-            'exam_type',
             'total_time',
-            'points_per_question',
             'created_by',
             'created_at',
             'updated_at',
@@ -88,21 +84,29 @@ class Exam extends Model
 
     /**
      * Check if this exam is a daily quiz exam.
-     * Can be identified by either exam_type = 'daily_quiz' or is_daily_quiz = true
+     * Identified by category slug = 'daily-quiz' or 'quiz'
      */
     public function isDailyQuiz(): bool
     {
-        return $this->exam_type === 'daily_quiz' || $this->is_daily_quiz === true;
+        return $this->category && in_array($this->category->slug, ['daily-quiz', 'quiz']);
     }
 
     /**
-     * Scope to filter only daily quiz exams.
+     * Check if this exam is a gaming mode exam.
+     * Identified by category slug = 'gaming'
+     */
+    public function isGaming(): bool
+    {
+        return $this->category && $this->category->slug === 'gaming';
+    }
+
+    /**
+     * Scope to filter only daily quiz exams (by category slug).
      */
     public function scopeDailyQuiz($query)
     {
-        return $query->where(function ($q) {
-            $q->where('exam_type', 'daily_quiz')
-                ->orWhere('is_daily_quiz', true);
+        return $query->whereHas('category', function ($q) {
+            $q->whereIn('slug', ['daily-quiz', 'quiz']);
         });
     }
 
@@ -123,25 +127,18 @@ class Exam extends Model
     }
 
     /**
-     * Get the display label for the exam type.
+     * Get the display label for the exam category.
      */
     public function getExamTypeLabelAttribute(): string
     {
-        $labels = [
-            'normal' => 'Normal Exam',
-            'gaming' => 'Gaming Mode',
-            'daily_quiz' => 'Daily Quiz',
-        ];
-
-        return $labels[$this->exam_type] ?? 'Unknown';
+        return $this->category ? $this->category->name : 'Unknown';
     }
 
     /**
-     * Check if this exam can be converted to a daily quiz.
+     * Check if this exam has questions attached.
      */
-    public function canBeDailyQuiz(): bool
+    public function hasQuestions(): bool
     {
-        // Must have questions to be a daily quiz
         return $this->examQuestions()->count() > 0;
     }
 
