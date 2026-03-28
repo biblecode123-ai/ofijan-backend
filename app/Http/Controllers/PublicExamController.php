@@ -114,7 +114,6 @@ class PublicExamController extends Controller
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
-                    'exam_type' => $exam->exam_type,
                     'total_time' => $exam->total_time,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
@@ -146,7 +145,6 @@ class PublicExamController extends Controller
         return response()->json([
             'id' => $exam->id,
             'exam_title' => $exam->exam_title,
-            'exam_type' => $exam->exam_type,
             'total_time' => $exam->total_time,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
@@ -406,12 +404,15 @@ class PublicExamController extends Controller
             }
         }
 
+        $examMode = \App\Models\ExamMode::where('name', $mode)->first();
+        $examModeId = $examMode ? $examMode->id : 1; // Default to study mode if not found
+
         $attemptData = [
             'exam_id' => $id,
             'start_time' => now(),
             'status' => 'started',
             'total_questions' => $questionsToAttempt,
-            'mode' => $mode,
+            'exam_mode_id' => $examModeId,
             'session_id' => $user === null ? $request->ip() : null,
             'student_id' => $user ? $user->id : null,
         ];
@@ -425,7 +426,8 @@ class PublicExamController extends Controller
                 'exam_id' => $attempt->exam_id,
                 'total_questions' => $attempt->total_questions,
                 'status' => $attempt->status,
-                'mode' => $attempt->mode,
+                'exam_mode_id' => $attempt->exam_mode_id,
+                'mode' => $mode, // Keep for backward compatibility in response
                 'start_time' => $attempt->start_time,
             ],
             'remaining_attempts' => $this->getRemainingAttempts($user) - 1,
@@ -534,7 +536,6 @@ class PublicExamController extends Controller
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
-                    'exam_type' => $exam->exam_type,
                     'total_time' => $exam->total_time,
                     'question_count' => $exam->exam_questions_count,
                     'created_at' => $exam->created_at,

@@ -19,28 +19,24 @@ class ExamModeSeeder extends Seeder
             [
                 'name'        => 'study',
                 'description' => 'Relaxed mode for learning — answers are shown after each question.',
-                'is_active'   => true,
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ],
             [
                 'name'        => 'test',
                 'description' => 'Classic timed exam — results are revealed at the end.',
-                'is_active'   => true,
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ],
             [
                 'name'        => 'gaming',
                 'description' => 'Competitive, streak-based mode for premium users.',
-                'is_active'   => true,
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ],
             [
                 'name'        => 'real_state',
                 'description' => 'Password-protected, strictly timed mode that simulates an official exam.',
-                'is_active'   => true,
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ],

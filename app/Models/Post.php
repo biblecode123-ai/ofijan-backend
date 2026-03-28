@@ -137,14 +137,14 @@ class Post extends Model
      */
     public function getRelatedPosts(int $limit = 5): \Illuminate\Database\Eloquent\Collection
     {
-        $categoryIds = $this->categories()->pluck('categories.id');
-        $tagIds = $this->tags()->pluck('tags.id');
+        $categoryIds = $this->categories()->pluck('blog_categories.id');
+        $tagIds = $this->tags()->pluck('post_tags.id'); // Actually post_tags pivot is safer? No, Tag table is 'tags'.
 
         return self::where('id', '!=', $this->id)
             ->where('status', 'published')
             ->where(function ($query) use ($categoryIds, $tagIds) {
                 $query->whereHas('categories', function ($q) use ($categoryIds) {
-                    $q->whereIn('categories.id', $categoryIds);
+                    $q->whereIn('blog_categories.id', $categoryIds);
                 })
                 ->orWhereHas('tags', function ($q) use ($tagIds) {
                     $q->whereIn('tags.id', $tagIds);

@@ -145,7 +145,7 @@ class PostController extends Controller
             'seo_keywords' => 'nullable|string|max:255',
             'is_featured' => 'nullable|boolean',
             'category_ids' => 'nullable|array',
-            'category_ids.*' => 'exists:categories,id',
+            'category_ids.*' => 'exists:blog_categories,id',
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id',
             'references' => 'nullable|string',

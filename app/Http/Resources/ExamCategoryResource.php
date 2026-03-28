@@ -37,7 +37,6 @@ class ExamCategoryResource extends JsonResource
                     return [
                         'id' => $exam->id,
                         'exam_title' => $exam->exam_title,
-                        'exam_type' => $exam->exam_type,
                         'total_time' => $exam->total_time,
                     ];
                 });

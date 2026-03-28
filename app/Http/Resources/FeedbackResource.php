@@ -44,7 +44,6 @@ class FeedbackResource extends JsonResource
                 return [
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
-                    'exam_type' => $this->exam->exam_type,
                     'category_id' => $this->exam->category_id,
                     'total_time' => $this->exam->total_time,
                     'created_by' => $this->exam->created_by,

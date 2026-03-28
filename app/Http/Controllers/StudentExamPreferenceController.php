@@ -19,7 +19,7 @@ class StudentExamPreferenceController extends Controller
      */
     public function index()
     {
-        $examPreferences = StudentExamPreference::with(['student', 'category', 'topic'])->orderBy('created_at', 'desc')->get();
+        $examPreferences = StudentExamPreference::with(['student'])->orderBy('created_at', 'desc')->get();
         return StudentExamPreferenceResource::collection($examPreferences);
     }
 
@@ -33,39 +33,24 @@ class StudentExamPreferenceController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
-            'exam_category_id' => 'nullable|exists:exam_categories,id',
-            'topic_id' => 'nullable|exists:topics,id',
             'preferred_difficulty' => 'nullable|in:easy,medium,hard',
+            'preferred_topics' => 'nullable|array',
+            'preferred_topics.*' => 'integer|exists:topics,id',
             'preferred_time_limit' => 'nullable|integer|min:1|max:300',
-            'preferred_question_count' => 'nullable|integer|min:1|max:100',
-            'preferred_exam_type' => 'nullable|in:practice,competitive,assessment',
-            'notification_preferences' => 'nullable|array',
-            'study_reminder_time' => 'nullable|string|max:50',
-            'auto_submit_enabled' => 'boolean',
-            'show_hints_enabled' => 'boolean',
-            'allow_review_enabled' => 'boolean',
-            'randomize_questions_enabled' => 'boolean',
-            'metadata' => 'nullable|array',
+            'notification_settings' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Validate that at least one category or topic is provided
-        if (!$request->has('exam_category_id') && !$request->has('topic_id')) {
-            return response()->json(['errors' => ['Either exam_category_id or topic_id is required']], 422);
-        }
-
-        // Check if preference already exists for this student and combination
+        // Check if preference already exists for this student
         $existingPreference = StudentExamPreference::where('student_id', $request->student_id)
-            ->where('exam_category_id', $request->exam_category_id)
-            ->where('topic_id', $request->topic_id)
             ->first();
 
         if ($existingPreference) {
             return response()->json([
-                'message' => 'Preference already exists for this student and category/topic combination',
+                'message' => 'Preference already exists for this student',
                 'existing_preference' => new StudentExamPreferenceResource($existingPreference)
             ], 422);
         }
@@ -82,7 +67,7 @@ class StudentExamPreferenceController extends Controller
      */
     public function show($id)
     {
-        $examPreference = StudentExamPreference::with(['student', 'category', 'topic'])->findOrFail($id);
+        $examPreference = StudentExamPreference::with(['student'])->findOrFail($id);
         return new StudentExamPreferenceResource($examPreference);
     }
 
@@ -96,19 +81,11 @@ class StudentExamPreferenceController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'exam_category_id' => 'nullable|exists:exam_categories,id',
-            'topic_id' => 'nullable|exists:topics,id',
             'preferred_difficulty' => 'nullable|in:easy,medium,hard',
+            'preferred_topics' => 'nullable|array',
+            'preferred_topics.*' => 'integer|exists:topics,id',
             'preferred_time_limit' => 'nullable|integer|min:1|max:300',
-            'preferred_question_count' => 'nullable|integer|min:1|max:100',
-            'preferred_exam_type' => 'nullable|in:practice,competitive,assessment',
-            'notification_preferences' => 'nullable|array',
-            'study_reminder_time' => 'nullable|string|max:50',
-            'auto_submit_enabled' => 'boolean',
-            'show_hints_enabled' => 'boolean',
-            'allow_review_enabled' => 'boolean',
-            'randomize_questions_enabled' => 'boolean',
-            'metadata' => 'nullable|array',
+            'notification_settings' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -152,7 +129,7 @@ class StudentExamPreferenceController extends Controller
         }
 
         $examPreferences = StudentExamPreference::where('student_id', $studentId)
-            ->with(['student', 'category', 'topic'])
+            ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -171,7 +148,6 @@ class StudentExamPreferenceController extends Controller
         $user = $request->user();
         
         $examPreferences = StudentExamPreference::where('student_id', $user->id)
-            ->with(['category', 'topic'])
             ->orderBy('created_at', 'desc')
             ->get();
 

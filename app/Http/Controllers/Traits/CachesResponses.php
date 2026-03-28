@@ -100,24 +100,20 @@ trait CachesResponses
      *
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    protected function getCachedExams(?int $categoryId = null, ?string $type = null)
+    protected function getCachedExams(?int $categoryId = null)
     {
         $env = config('app.env', 'production');
         $key = $this->cacheKey('exams:listing', [
             $categoryId ?? 'all',
-            $type ?? 'all',
         ]);
 
-        return $this->remember($env.':'.$key, self::$ttlMedium, function () use ($categoryId, $type) {
+        return $this->remember($env.':'.$key, self::$ttlMedium, function () use ($categoryId) {
             $query = \App\Models\Exam::with(['category', 'creator']);
 
             if ($categoryId) {
                 $query->where('category_id', $categoryId);
             }
 
-            if ($type) {
-                $query->where('exam_type', $type);
-            }
 
             return $query->orderBy('created_at', 'desc')->get();
         });
@@ -154,9 +150,7 @@ trait CachesResponses
         $this->forget($env.':dashboard:stats');
 
         // Clear exam caches
-        $this->forget($env.':exams:all:all');
-        $this->forget($env.':exams:all:normal');
-        $this->forget($env.':exams:all:gaming');
+        $this->forget($env.':exams:all');
 
         // Clear leaderboard caches
         foreach (['daily', 'weekly', 'monthly', 'all_time', 'exam_specific'] as $type) {

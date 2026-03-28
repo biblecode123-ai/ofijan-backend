@@ -37,19 +37,16 @@ class CacheServiceProvider extends ServiceProvider
         $prefix = 'ofijan_'.$env.'_';
 
         // Cache macro for exam listings with relationships
-        Cache::macro('rememberExams', function ($categoryId = null, $type = null, $limit = 15, $ttl = 3600) use ($prefix) {
-            $cacheKey = $prefix.'exams:'.($categoryId ?? 'all').':'.($type ?? 'all');
+        Cache::macro('rememberExams', function ($categoryId = null, $limit = 15, $ttl = 3600) use ($prefix) {
+            $cacheKey = $prefix.'exams:'.($categoryId ?? 'all');
 
-            return Cache::remember($cacheKey, $ttl, function () use ($categoryId, $type, $limit) {
+            return Cache::remember($cacheKey, $ttl, function () use ($categoryId, $limit) {
                 $query = Exam::with(['category', 'creator']);
 
                 if ($categoryId) {
                     $query->where('category_id', $categoryId);
                 }
 
-                if ($type) {
-                    $query->where('exam_type', $type);
-                }
 
                 return $query->orderBy('created_at', 'desc')
                     ->limit($limit)
@@ -110,10 +107,8 @@ class CacheServiceProvider extends ServiceProvider
             }
 
             // Clear exam listing caches
-            Cache::forget($prefix.'exams:all:all');
-            Cache::forget($prefix.'exams:1:all'); // Clear common category IDs
-            Cache::forget($prefix.'exams:all:normal');
-            Cache::forget($prefix.'exams:all:gaming');
+            Cache::forget($prefix.'exams:all');
+            Cache::forget($prefix.'exams:1'); // Clear common category IDs
         });
 
         Cache::macro('invalidateLeaderboardCache', function ($type = null) use ($prefix) {

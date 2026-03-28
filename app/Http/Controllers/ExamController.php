@@ -109,7 +109,6 @@ class ExamController extends Controller
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
-            'exam_type' => 'nullable|in:normal,gaming,daily_quiz',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
         ]);
@@ -212,7 +211,6 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
-            'exam_type' => 'sometimes|required|in:normal,gaming,daily_quiz',
             'total_time' => 'sometimes|required|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'is_active' => 'sometimes|boolean',
@@ -284,23 +282,16 @@ class ExamController extends Controller
      */
     public function getByType($type, Request $request)
     {
-        $validator = Validator::make(['exam_type' => $type], [
-            'exam_type' => 'required|in:normal,gaming,daily_quiz',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
         if (str_contains($includes, 'examQuestions')) {
             $relations[] = 'examQuestions';
         }
 
-        $exams = Exam::where('exam_type', $type)
+        $exams = Exam::whereHas('category', function ($q) use ($type) {
+                $q->where('slug', $type);
+            })
             ->with($relations)
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -408,9 +399,10 @@ class ExamController extends Controller
     public function getDashboardOverview()
     {
         $totalExams = Exam::count();
-        $examsByType = Exam::select('exam_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('exam_type')
+        $examsByType = Exam::join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+            ->select('exam_categories.slug as type', 'exam_categories.name')
+            ->selectRaw('COUNT(exams.id) as count')
+            ->groupBy('exam_categories.slug', 'exam_categories.name')
             ->get();
 
         $examsByCategory = Exam::select('category_id')
@@ -432,8 +424,8 @@ class ExamController extends Controller
 
         return response()->json([
             'total_exams' => $totalExams,
-            'exams_by_type' => $examsByType,
             'exams_by_category' => $examsByCategory,
+            'exams_by_type' => $examsByType,
             'recent_exams' => ExamResource::collection($recentExams),
             'popular_exams' => ExamResource::collection($popularExams),
         ]);
@@ -987,9 +979,6 @@ class ExamController extends Controller
 
         $message = "<b>🚀 New Quiz Available!</b>\n\n";
         $message .= "📝 <b>Exam Title:</b> " . $exam->exam_title . "\n";
-        if ($exam->quiz_date) {
-            $message .= "📅 <b>Date:</b> " . \Carbon\Carbon::parse($exam->quiz_date)->format('Y-m-d') . "\n";
-        }
         $message .= "❓ <b>Questions:</b> " . $exam->examQuestions()->count() . "\n";
         if ($exam->total_time) {
             $message .= "⏱ <b>Time Limit:</b> " . $exam->total_time . " minutes\n";

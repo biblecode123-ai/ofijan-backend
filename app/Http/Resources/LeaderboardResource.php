@@ -48,7 +48,6 @@ class LeaderboardResource extends JsonResource
                 return [
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
-                    'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
                     'category_id' => $this->exam->category_id,
                 ];
@@ -163,7 +162,6 @@ class LeaderboardResource extends JsonResource
                     'exam_info' => $this->whenLoaded('exam', function () {
                         return [
                             'title' => $this->exam->exam_title,
-                            'type' => $this->exam->exam_type,
                             'total_time' => $this->exam->total_time,
                         ];
                     }),

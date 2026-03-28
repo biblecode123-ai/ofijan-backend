@@ -44,11 +44,8 @@ class UserResource extends JsonResource
             'exams' => $this->whenLoaded('exams', function () {
                 return $this->exams->map(function ($exam) {
                     return [
-                        'id' => $exam->id,
                         'exam_title' => $exam->exam_title,
-                        'exam_type' => $exam->exam_type,
                         'total_time' => $exam->total_time,
-                        'created_at' => $exam->created_at,
                     ];
                 });
             }),
@@ -58,7 +55,8 @@ class UserResource extends JsonResource
                     return [
                         'id' => $attempt->id,
                         'exam_id' => $attempt->exam_id,
-                        'mode' => $attempt->mode,
+                        'exam_mode_id' => $attempt->exam_mode_id,
+                        'mode' => $attempt->examMode ? $attempt->examMode->name : null,
                         'score' => $attempt->score,
                         'start_time' => $attempt->start_time,
                         'end_time' => $attempt->end_time,

@@ -749,7 +749,6 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
             'category_id' => 'required|exists:exam_categories,id',
-            'exam_type' => 'required|in:practice,test,gaming,study',
             'total_time' => 'required|integer|min:1',
             'use_all_questions' => 'nullable|boolean',
             'question_count' => 'nullable|integer|min:1',
@@ -792,7 +791,6 @@ class QuestionController extends Controller
         $exam = \App\Models\Exam::create([
             'exam_title' => $request->exam_title,
             'category_id' => $request->category_id,
-            'exam_type' => $request->exam_type,
             'created_by' => $request->user()->id,
             'is_active' => $request->get('is_active', true),
         ]);

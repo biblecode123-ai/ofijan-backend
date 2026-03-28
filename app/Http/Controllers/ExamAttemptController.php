@@ -260,7 +260,8 @@ class ExamAttemptController extends Controller
         }
 
         $exam = Exam::findOrFail($attempt->exam_id);
-        if (in_array($attempt->mode, ['test', 'gaming']) && $exam->total_time) {
+        $modeName = $attempt->examMode ? $attempt->examMode->name : null;
+        if (in_array($modeName, ['test', 'gaming']) && $exam->total_time) {
             $elapsedTime = $attempt->start_time ? now()->diffInMinutes($attempt->start_time) : 0;
             if ($elapsedTime > $exam->total_time) {
                 $attempt->update(['status' => 'expired', 'end_time' => now()]);
@@ -373,10 +374,11 @@ class ExamAttemptController extends Controller
         $performanceByExam = ExamAttempt::where('student_id', $studentId)
             ->where('status', 'completed')
             ->join('exams', 'exam_attempts.exam_id', '=', 'exams.id')
-            ->select('exams.exam_title', 'exams.exam_type')
+            ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+            ->select('exams.exam_title', 'exam_categories.name as category_name')
             ->selectRaw('AVG(exam_attempts.score) as avg_score')
             ->selectRaw('COUNT(*) as attempts')
-            ->groupBy('exams.id', 'exams.exam_title', 'exams.exam_type')
+            ->groupBy('exams.id', 'exams.exam_title', 'exam_categories.name')
             ->get();
 
         return response()->json([

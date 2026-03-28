@@ -27,7 +27,6 @@ class ExamQuestionResource extends JsonResource
                 return [
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
-                    'exam_type' => $this->exam->exam_type,
                     'total_time' => $this->exam->total_time,
                     'category_id' => $this->exam->category_id,
                     'created_by' => $this->exam->created_by,
@@ -116,7 +115,6 @@ class ExamQuestionResource extends JsonResource
                     'exam_title' => $this->exam->exam_title ?? 'Unknown Exam',
                     'question_order' => $this->order_number,
                     'total_questions' => \App\Models\ExamQuestion::where('exam_id', $this->exam_id)->count(),
-                    'exam_type' => $this->exam->exam_type ?? 'unknown',
                 ];
             }),
             
@@ -184,7 +182,6 @@ class ExamQuestionResource extends JsonResource
                         return [
                             'id' => $this->exam->id,
                             'title' => $this->exam->exam_title,
-                            'type' => $this->exam->exam_type,
                         ];
                     }),
                     'options_count' => $this->whenLoaded('question.questionOptions', function () {
