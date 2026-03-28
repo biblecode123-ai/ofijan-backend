@@ -28,13 +28,13 @@ class ExamSeeder extends Seeder
         foreach ($categories as $category) {
             for ($i = 1; $i <= 3; $i++) {
                 $exams[] = [
-                    'exam_title' => ucfirst($category->name) . " Exam $i",
+                    'exam_title'  => ucfirst($category->name) . " Exam $i",
                     'category_id' => $category->id,
-                    'total_time' => rand(60, 180),
-                    'created_by' => $admin->id,
-                    'is_active' => true,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(1, 90)),
+                    'total_time'  => rand(60, 180),
+                    'created_by'  => $admin->id,
+                    'is_active'   => true,
+                    'created_at'  => now()->subDays(rand(1, 90)),
+                    'updated_at'  => now()->subDays(rand(1, 90)),
                 ];
             }
         }

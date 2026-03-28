@@ -18,7 +18,6 @@ class ExamModeSeeder extends Seeder
         $modes = [
             [
                 'name'        => 'study',
-                'label'       => 'Study Mode',
                 'description' => 'Relaxed mode for learning — answers are shown after each question.',
                 'is_active'   => true,
                 'created_at'  => now(),
@@ -26,7 +25,6 @@ class ExamModeSeeder extends Seeder
             ],
             [
                 'name'        => 'test',
-                'label'       => 'Test Mode',
                 'description' => 'Classic timed exam — results are revealed at the end.',
                 'is_active'   => true,
                 'created_at'  => now(),
@@ -34,7 +32,6 @@ class ExamModeSeeder extends Seeder
             ],
             [
                 'name'        => 'gaming',
-                'label'       => 'Gaming Mode',
                 'description' => 'Competitive, streak-based mode for premium users.',
                 'is_active'   => true,
                 'created_at'  => now(),
@@ -42,7 +39,6 @@ class ExamModeSeeder extends Seeder
             ],
             [
                 'name'        => 'real_state',
-                'label'       => 'Real Exam Mode',
                 'description' => 'Password-protected, strictly timed mode that simulates an official exam.',
                 'is_active'   => true,
                 'created_at'  => now(),
