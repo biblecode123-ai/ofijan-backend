@@ -812,7 +812,6 @@ class QuestionController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'category_id' => $exam->category_id,
-                    'exam_type' => $exam->exam_type,
                     'is_active' => $exam->is_active,
                     'created_at' => $exam->created_at,
                 ],

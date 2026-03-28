@@ -47,4 +47,3 @@ class StudentExamPreferenceResource extends JsonResource
         ];
     }
 }
-}

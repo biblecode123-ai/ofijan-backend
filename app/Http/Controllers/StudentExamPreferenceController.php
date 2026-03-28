@@ -158,53 +158,7 @@ class StudentExamPreferenceController extends Controller
         ]);
     }
 
-    /**
-     * Get preferences by exam category.
-     *
-     * @param  int  $categoryId
-     * @return \Illuminate\Http\Response
-     */
-    public function getByCategory($categoryId)
-    {
-        $validator = Validator::make(['exam_category_id' => $categoryId], [
-            'exam_category_id' => 'required|exists:exam_categories,id',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $examPreferences = StudentExamPreference::where('exam_category_id', $categoryId)
-            ->with(['student', 'category', 'topic'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return StudentExamPreferenceResource::collection($examPreferences);
-    }
-
-    /**
-     * Get preferences by topic.
-     *
-     * @param  int  $topicId
-     * @return \Illuminate\Http\Response
-     */
-    public function getByTopic($topicId)
-    {
-        $validator = Validator::make(['topic_id' => $topicId], [
-            'topic_id' => 'required|exists:topics,id',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $examPreferences = StudentExamPreference::where('topic_id', $topicId)
-            ->with(['student', 'category', 'topic'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return StudentExamPreferenceResource::collection($examPreferences);
-    }
+    // Removed getByCategory and getByTopic as relationships/columns no longer exist
 
     /**
      * Get preferences by difficulty level.
@@ -223,36 +177,14 @@ class StudentExamPreferenceController extends Controller
         }
 
         $examPreferences = StudentExamPreference::where('preferred_difficulty', $difficulty)
-            ->with(['student', 'category', 'topic'])
+            ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
         return StudentExamPreferenceResource::collection($examPreferences);
     }
 
-    /**
-     * Get preferences by exam type.
-     *
-     * @param  string  $examType
-     * @return \Illuminate\Http\Response
-     */
-    public function getByExamType($examType)
-    {
-        $validator = Validator::make(['preferred_exam_type' => $examType], [
-            'preferred_exam_type' => 'required|in:practice,competitive,assessment',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $examPreferences = StudentExamPreference::where('preferred_exam_type', $examType)
-            ->with(['student', 'category', 'topic'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return StudentExamPreferenceResource::collection($examPreferences);
-    }
+    // Removed getByExamType as column no longer exists
 
     /**
      * Get preference statistics.
@@ -268,17 +200,6 @@ class StudentExamPreferenceController extends Controller
             ->groupBy('preferred_difficulty')
             ->get();
 
-        $preferencesByExamType = StudentExamPreference::select('preferred_exam_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('preferred_exam_type')
-            ->get();
-
-        $preferencesByCategory = StudentExamPreference::select('exam_category_id')
-            ->selectRaw('COUNT(*) as count')
-            ->with(['category:id,name'])
-            ->groupBy('exam_category_id')
-            ->get();
-
         $preferencesByStudent = StudentExamPreference::select('student_id')
             ->selectRaw('COUNT(*) as count')
             ->with(['student:id,name'])
@@ -287,28 +208,13 @@ class StudentExamPreferenceController extends Controller
             ->get();
 
         $averageTimeLimit = StudentExamPreference::whereNotNull('preferred_time_limit')->avg('preferred_time_limit');
-        $averageQuestionCount = StudentExamPreference::whereNotNull('preferred_question_count')->avg('preferred_question_count');
-
-        $autoSubmitEnabled = StudentExamPreference::where('auto_submit_enabled', true)->count();
-        $showHintsEnabled = StudentExamPreference::where('show_hints_enabled', true)->count();
-        $allowReviewEnabled = StudentExamPreference::where('allow_review_enabled', true)->count();
-        $randomizeEnabled = StudentExamPreference::where('randomize_questions_enabled', true)->count();
 
         return response()->json([
             'total_preferences' => $totalPreferences,
             'preferences_by_difficulty' => $preferencesByDifficulty,
-            'preferences_by_exam_type' => $preferencesByExamType,
-            'preferences_by_category' => $preferencesByCategory,
             'top_students_by_preferences' => $preferencesByStudent,
             'average_preferences' => [
                 'average_time_limit' => round($averageTimeLimit, 2),
-                'average_question_count' => round($averageQuestionCount, 2),
-            ],
-            'feature_usage' => [
-                'auto_submit_enabled' => $autoSubmitEnabled,
-                'show_hints_enabled' => $showHintsEnabled,
-                'allow_review_enabled' => $allowReviewEnabled,
-                'randomize_questions_enabled' => $randomizeEnabled,
             ],
         ]);
     }
@@ -339,24 +245,11 @@ class StudentExamPreferenceController extends Controller
             ->groupBy('preferred_difficulty')
             ->get();
 
-        $preferencesByExamType = StudentExamPreference::where('student_id', $studentId)
-            ->select('preferred_exam_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('preferred_exam_type')
-            ->get();
-
         $recentPreferences = StudentExamPreference::where('student_id', $studentId)
-            ->with(['student', 'category', 'topic'])
+            ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
-
-        $featureUsage = StudentExamPreference::where('student_id', $studentId)
-            ->selectRaw('SUM(CASE WHEN auto_submit_enabled = 1 THEN 1 ELSE 0 END) as auto_submit_enabled')
-            ->selectRaw('SUM(CASE WHEN show_hints_enabled = 1 THEN 1 ELSE 0 END) as show_hints_enabled')
-            ->selectRaw('SUM(CASE WHEN allow_review_enabled = 1 THEN 1 ELSE 0 END) as allow_review_enabled')
-            ->selectRaw('SUM(CASE WHEN randomize_questions_enabled = 1 THEN 1 ELSE 0 END) as randomize_questions_enabled')
-            ->first();
 
         return response()->json([
             'student' => [
@@ -367,13 +260,6 @@ class StudentExamPreferenceController extends Controller
             'summary' => [
                 'total_preferences' => $totalPreferences,
                 'preferences_by_difficulty' => $preferencesByDifficulty,
-                'preferences_by_exam_type' => $preferencesByExamType,
-                'feature_usage' => [
-                    'auto_submit_enabled' => $featureUsage->auto_submit_enabled ?? 0,
-                    'show_hints_enabled' => $featureUsage->show_hints_enabled ?? 0,
-                    'allow_review_enabled' => $featureUsage->allow_review_enabled ?? 0,
-                    'randomize_questions_enabled' => $featureUsage->randomize_questions_enabled ?? 0,
-                ],
             ],
             'recent_preferences' => StudentExamPreferenceResource::collection($recentPreferences),
         ]);
@@ -398,24 +284,10 @@ class StudentExamPreferenceController extends Controller
             ->groupBy('preferred_difficulty')
             ->get();
 
-        $preferencesByExamType = StudentExamPreference::where('student_id', $user->id)
-            ->select('preferred_exam_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('preferred_exam_type')
-            ->get();
-
         $recentPreferences = StudentExamPreference::where('student_id', $user->id)
-            ->with(['category', 'topic'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
-
-        $featureUsage = StudentExamPreference::where('student_id', $user->id)
-            ->selectRaw('SUM(CASE WHEN auto_submit_enabled = 1 THEN 1 ELSE 0 END) as auto_submit_enabled')
-            ->selectRaw('SUM(CASE WHEN show_hints_enabled = 1 THEN 1 ELSE 0 END) as show_hints_enabled')
-            ->selectRaw('SUM(CASE WHEN allow_review_enabled = 1 THEN 1 ELSE 0 END) as allow_review_enabled')
-            ->selectRaw('SUM(CASE WHEN randomize_questions_enabled = 1 THEN 1 ELSE 0 END) as randomize_questions_enabled')
-            ->first();
 
         return response()->json([
             'success' => true,
@@ -423,13 +295,6 @@ class StudentExamPreferenceController extends Controller
                 'summary' => [
                     'total_preferences' => $totalPreferences,
                     'preferences_by_difficulty' => $preferencesByDifficulty,
-                    'preferences_by_exam_type' => $preferencesByExamType,
-                    'feature_usage' => [
-                        'auto_submit_enabled' => $featureUsage->auto_submit_enabled ?? 0,
-                        'show_hints_enabled' => $featureUsage->show_hints_enabled ?? 0,
-                        'allow_review_enabled' => $featureUsage->allow_review_enabled ?? 0,
-                        'randomize_questions_enabled' => $featureUsage->randomize_questions_enabled ?? 0,
-                    ],
                 ],
                 'recent_preferences' => StudentExamPreferenceResource::collection($recentPreferences),
             ],
@@ -457,13 +322,7 @@ class StudentExamPreferenceController extends Controller
                 $query->where('name', 'like', '%' . $request->query . '%')
                     ->orWhere('email', 'like', '%' . $request->query . '%');
             })
-            ->orWhereHas('category', function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->query . '%');
-            })
-            ->orWhereHas('topic', function ($query) use ($request) {
-                $query->where('topic_name', 'like', '%' . $request->query . '%');
-            })
-            ->with(['student', 'category', 'topic'])
+            ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -485,12 +344,7 @@ class StudentExamPreferenceController extends Controller
             ->groupBy('preferred_difficulty')
             ->get();
 
-        $preferencesByExamType = StudentExamPreference::select('preferred_exam_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('preferred_exam_type')
-            ->get();
-
-        $recentPreferences = StudentExamPreference::with(['student', 'category', 'topic'])
+        $recentPreferences = StudentExamPreference::with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
@@ -506,7 +360,6 @@ class StudentExamPreferenceController extends Controller
                 'active_students_today' => $activeStudentsToday,
             ],
             'preferences_by_difficulty' => $preferencesByDifficulty,
-            'preferences_by_exam_type' => $preferencesByExamType,
             'recent_preferences' => StudentExamPreferenceResource::collection($recentPreferences),
         ]);
     }

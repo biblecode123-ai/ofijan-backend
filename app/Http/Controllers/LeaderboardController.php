@@ -733,8 +733,8 @@ class LeaderboardController extends Controller
             'success' => true,
             'exam' => [
                 'id' => $exam->id,
-                'title' => $exam->title ?? $exam->exam_title,
-                'exam_type' => $exam->exam_type,
+                'exam_title' => $exam->title ?? $exam->exam_title,
+                'category_id' => $exam->category_id,
             ],
             'data' => LeaderboardResource::collection($entries),
             'meta' => [

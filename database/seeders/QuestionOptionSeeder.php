@@ -27,9 +27,9 @@ class QuestionOptionSeeder extends Seeder
             }
         }
 
-        // Insert options in batches
-        foreach (array_chunk($options, 100) as $chunk) {
-            QuestionOption::insert($chunk);
+        // Create options
+        foreach ($options as $optionData) {
+            QuestionOption::create($optionData);
         }
     }
 }

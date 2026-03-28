@@ -45,30 +45,11 @@ class QuestionSeeder extends Seeder
             }
         }
 
-        // Create questions in batches
-        foreach (array_chunk($questions, 100) as $chunk) {
-            Question::insert($chunk);
+        // Create questions
+        foreach ($questions as $questionData) {
+            Question::create($questionData);
         }
-
-        // Create options for multiple choice questions
-        $this->createQuestionOptions($questionTypes);
         
         $this->command->info('Questions seeded successfully!');
-    }
-
-    private function createQuestionOptions($questionTypes)
-    {
-        // Get all multiple choice questions
-        $multipleChoiceQuestions = Question::where('question_type', 'multiple_choice')->get();
-        
-        foreach ($multipleChoiceQuestions as $question) {
-            for ($i = 1; $i <= 4; $i++) {
-                QuestionOption::create([
-                    'question_id' => $question->id,
-                    'option_text' => "Option " . chr(64 + $i) . " for question " . $question->id,
-                    'is_correct' => $i === 1,
-                ]);
-            }
-        }
     }
 }
