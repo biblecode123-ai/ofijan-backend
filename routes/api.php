@@ -124,6 +124,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/fix-grammar', [PostController::class , 'fixGrammar']);
     Route::post('/ai/validate-content', [PostController::class , 'validateContent']);
     Route::post('/ai/enhance-content', [PostController::class , 'enhanceContent']);
+    Route::post('/ai/explain-question', [PostController::class , 'explainQuestion']);
 });
 
 // ---------- CATEGORIES & TAGS (Public) ----------
@@ -316,6 +317,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
             Route::get('/student-activity-logs/recent', [AdminController::class , 'getRecentActivity']);
             Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
+            Route::get('/admin/career/analytics', [AdminController::class, 'getCareerAnalytics']);
 
             // Milestones administration (Full CRUD)
             Route::apiResource('milestones', MilestoneController::class);

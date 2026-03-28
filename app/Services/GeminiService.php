@@ -132,6 +132,24 @@ class GeminiService
     }
 
     /**
+     * Generate an explanation for a question.
+     */
+    public function explainQuestion(string $question, string $answer, array $options = [], string $level = 'detailed'): ?string
+    {
+        $optionsText = !empty($options) ? "Options:\n" . implode("\n", array_map(fn($o) => "- " . ($o['text'] ?? $o), $options)) : "";
+        
+        $prompts = [
+            'brief' => "Provide a brief, 1-2 sentence explanation of why '{$answer}' is the correct answer to the question: '{$question}'. {$optionsText}",
+            'detailed' => "Provide a detailed explanation of why '{$answer}' is the correct answer to the question: '{$question}'. {$optionsText}\nInclude key concepts and common pitfalls. Format with markdown.",
+            'comprehensive' => "Provide a comprehensive breakdown and analysis of the question: '{$question}'.\nCorrect Answer: '{$answer}'.\n{$optionsText}\nInclude:\n1. Question Breakdown\n2. Why the correct answer is right\n3. Why other options might be wrong\n4. Key Takeaways\n5. Study Tips\nFormat with beautiful markdown.",
+        ];
+
+        $prompt = $prompts[$level] ?? $prompts['detailed'];
+
+        return $this->callApi($prompt);
+    }
+
+    /**
      * Internal method to call Gemini API.
      */
     protected function callApi(string $prompt): ?string

@@ -30,9 +30,9 @@ class ExamSeeder extends Seeder
                 $exams[] = [
                     'exam_title' => ucfirst($category->name) . " Exam $i",
                     'category_id' => $category->id,
-                    'exam_type' => ['normal', 'gaming'][rand(0, 1)],
                     'total_time' => rand(60, 180),
                     'created_by' => $admin->id,
+                    'is_active' => true,
                     'created_at' => now()->subDays(rand(1, 90)),
                     'updated_at' => now()->subDays(rand(1, 90)),
                 ];

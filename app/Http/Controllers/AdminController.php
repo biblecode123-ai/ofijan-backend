@@ -152,6 +152,67 @@ class AdminController extends Controller
     }
 
     /**
+     * Get aggregate career analytics.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCareerAnalytics()
+    {
+        $totalCvs = User::whereNotNull('cv_data')->count();
+        
+        // Count job preferences entries as a proxy for engagement
+        $totalPreferences = \DB::table('job_preferences')->count();
+
+        // Get monthly CV creation trends
+        $trends = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $count = User::whereNotNull('cv_data')
+                ->whereYear('updated_at', $date->year)
+                ->whereMonth('updated_at', $date->month)
+                ->count();
+            
+            $trends[] = [
+                'month' => $date->format('M'),
+                'cvs' => $count
+            ];
+        }
+
+        // Aggregate top categories from job_preferences
+        $preferences = \DB::table('job_preferences')->get();
+        $categories = [];
+        foreach ($preferences as $p) {
+            $cats = json_decode($p->categories ?? '[]', true);
+            if (is_array($cats)) {
+                foreach ($cats as $cat) {
+                    $categories[$cat] = ($categories[$cat] ?? 0) + 1;
+                }
+            }
+        }
+        arsort($categories);
+        $topCategories = array_slice($categories, 0, 8);
+        $formattedCategories = [];
+        foreach ($topCategories as $name => $count) {
+            $formattedCategories[] = ['name' => $name, 'value' => $count];
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_cvs' => $totalCvs,
+                'total_preferences' => $totalPreferences,
+                'cv_activity_trends' => $trends,
+                'top_career_categories' => $formattedCategories,
+                'summary' => [
+                    'active_profiles' => $totalCvs,
+                    'market_interest' => $totalPreferences,
+                    'completion_rate' => $totalCvs > 0 ? round(($totalPreferences / $totalCvs) * 100) : 0
+                ]
+            ]
+        ]);
+    }
+
+    /**
      * Calculate percentage change between last month and current month.
      *
      * @param  int  $lastMonthCount

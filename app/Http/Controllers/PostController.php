@@ -597,6 +597,38 @@ class PostController extends Controller
     }
 
     /**
+     * Explain a question using AI.
+     */
+    public function explainQuestion(Request $request)
+    {
+        $validated = $request->validate([
+            'question' => 'required|string',
+            'answer' => 'required|string',
+            'options' => 'nullable|array',
+            'level' => 'nullable|string|in:brief,detailed,comprehensive',
+        ]);
+
+        $question = $validated['question'];
+        $answer = $validated['answer'];
+        $options = $validated['options'] ?? [];
+        $level = $validated['level'] ?? 'detailed';
+
+        $result = $this->geminiService->explainQuestion($question, $answer, $options, $level);
+
+        if ($result) {
+            return response()->json([
+                'success' => true,
+                'data' => ['explanation' => $result]
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to generate explanation',
+        ], 500);
+    }
+
+    /**
      * Validate content for originality and value.
      */
     public function validateContent(Request $request)
@@ -783,12 +815,53 @@ class PostController extends Controller
         arsort($skills);
         arsort($locations);
 
+        // Generate hiring trends (last 6 months)
+        $hiringTrends = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $monthName = $date->format('M');
+            $count = \App\Models\Post::whereHas('categories', function($q) {
+                $q->where('name', 'Jobs');
+            })->whereYear('created_at', $date->year)
+              ->whereMonth('created_at', $date->month)
+              ->count();
+            
+            $hiringTrends[] = [
+                'month' => $monthName,
+                'jobs' => $count
+            ];
+        }
+
+        // Format salary distribution into buckets
+        $salaryBuckets = [
+            '0-50k' => 0,
+            '50k-100k' => 0,
+            '100k-150k' => 0,
+            '150k-200k' => 0,
+            '200k+' => 0
+        ];
+
+        foreach ($salaries as $salary) {
+            $val = floatval($salary);
+            if ($val < 50000) $salaryBuckets['0-50k']++;
+            elseif ($val < 100000) $salaryBuckets['50k-100k']++;
+            elseif ($val < 150000) $salaryBuckets['100k-150k']++;
+            elseif ($val < 200000) $salaryBuckets['150k-200k']++;
+            else $salaryBuckets['200k+']++;
+        }
+
+        $formattedSalaries = [];
+        foreach ($salaryBuckets as $range => $count) {
+            $formattedSalaries[] = ['range' => $range, 'count' => $count];
+        }
+
         return response()->json([
             'total_jobs' => $posts->count(),
             'departments' => array_slice($departments, 0, 10),
             'skills' => array_slice($skills, 0, 15),
             'locations' => array_slice($locations, 0, 10),
-            'salaries' => array_slice($salaries, 0, 10),
+            'salaries' => $formattedSalaries,
+            'hiring_trends' => $hiringTrends,
             'recent_jobs' => $posts->sortByDesc('created_at')->take(5)->values()->map(function($p) {
                 return [
                     'id' => $p->id,
