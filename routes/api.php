@@ -662,6 +662,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/posts/all', [PostController::class , 'all']);
             // Admin: Get paginated posts for admin panel
             Route::get('/admin/posts', [PostController::class , 'adminIndex']);
+            // Admin: Get a single post for editing
+            Route::get('/admin/posts/{id}', [PostController::class , 'adminShow']);
             Route::post('/categories', [CategoryController::class , 'store']);
             Route::put('/categories/{id}', [CategoryController::class , 'update']);
             Route::delete('/categories/{id}', [CategoryController::class , 'destroy']);

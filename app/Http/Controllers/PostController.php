@@ -429,6 +429,27 @@ class PostController extends Controller
             'data' => $posts,
         ]);
     }
+    
+    /**
+     * Get a single post for admin (regardless of status)
+     */
+    public function adminShow($id)
+    {
+        $post = Post::with(['author', 'categories', 'tags', 'media'])->find($id);
+
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $post,
+        ]);
+    }
+
     /**
      * Enhance blog content using AI.
      */
