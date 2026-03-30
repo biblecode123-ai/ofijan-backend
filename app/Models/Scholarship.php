@@ -4,6 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\ScholarshipType;
+use App\Models\User;
+use App\Models\TelegramScholarshipNotification;
+use App\Models\ScholarshipImage;
 
 class Scholarship extends Model
 {
@@ -39,17 +45,17 @@ class Scholarship extends Model
         'is_fully_funded' => 'boolean',
     ];
 
-    public function scholarshipType()
+    public function scholarshipType(): BelongsTo
     {
         return $this->belongsTo(ScholarshipType::class, 'scholarship_type_id');
     }
 
-    public function createdBy()
+    public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function telegramScholarshipNotifications()
+    public function telegramScholarshipNotifications(): HasMany
     {
         return $this->hasMany(TelegramScholarshipNotification::class, 'scholarship_id');
     }
@@ -57,7 +63,7 @@ class Scholarship extends Model
     /**
      * Get the images for this scholarship.
      */
-    public function images()
+    public function images(): HasMany
     {
         return $this->hasMany(ScholarshipImage::class, 'scholarship_id')->orderBy('sort_order');
     }
