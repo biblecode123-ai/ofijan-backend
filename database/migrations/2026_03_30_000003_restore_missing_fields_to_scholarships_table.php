@@ -16,9 +16,6 @@ return new class extends Migration
             if (!Schema::hasColumn('scholarships', 'is_fully_funded')) {
                 $table->boolean('is_fully_funded')->nullable()->default(false)->after('education_level');
             }
-            if (!Schema::hasColumn('scholarships', 'max_applicants')) {
-                $table->integer('max_applicants')->nullable()->after('is_fully_funded');
-            }
         });
 
         Schema::table('exams', function (Blueprint $table) {
@@ -27,6 +24,9 @@ return new class extends Migration
             }
             if (!Schema::hasColumn('exams', 'quiz_date')) {
                 $table->date('quiz_date')->nullable()->after('is_daily_quiz');
+            }
+            if (Schema::hasColumn('exams', 'points_per_question')) {
+                $table->dropColumn('points_per_question');
             }
         });
     }
@@ -39,9 +39,6 @@ return new class extends Migration
         Schema::table('scholarships', function (Blueprint $table) {
             if (Schema::hasColumn('scholarships', 'is_fully_funded')) {
                 $table->dropColumn('is_fully_funded');
-            }
-            if (Schema::hasColumn('scholarships', 'max_applicants')) {
-                $table->dropColumn('max_applicants');
             }
         });
 
