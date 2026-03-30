@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Post;
 use App\Models\Scholarship;
+use App\Models\SystemSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +16,8 @@ class TelegramService
 
     public function __construct()
     {
-        $this->token = config('services.telegram.bot_token');
+        // Try to get token from database first, fallback to config
+        $this->token = SystemSetting::get('telegram_bot_token', config('services.telegram.bot_token'));
         $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
     }
 
@@ -102,20 +104,38 @@ class TelegramService
     {
         $categories = $post->categories;
         $sentCount = 0;
+        
+        // Get default channel from settings
+        $defaultChannel = SystemSetting::get('telegram_default_channel_id');
 
-        foreach ($categories as $category) {
-            if ($category->telegram_channel_id) {
-                $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
-                if ($post->excerpt) {
-                    $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
-                }
+        if ($categories->isEmpty() && $defaultChannel) {
+            $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
+            if ($post->excerpt) {
+                $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
+            }
+            $url = config('app.frontend_url') . "/blog/{$post->slug}";
+            $text .= "🔗 <a href='{$url}'>Read full article</a>";
+            
+            if ($this->sendMessage($defaultChannel, $text)) {
+                $sentCount++;
+            }
+        } else {
+            foreach ($categories as $category) {
+                $channelId = $category->telegram_channel_id ?: $defaultChannel;
                 
-                $url = config('app.frontend_url') . "/blog/{$post->slug}";
-                $text .= "🔗 <a href='{$url}'>Read full article</a>\n\n";
-                $text .= "#" . str_replace(' ', '', $category->name);
+                if ($channelId) {
+                    $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
+                    if ($post->excerpt) {
+                        $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
+                    }
+                    
+                    $url = config('app.frontend_url') . "/blog/{$post->slug}";
+                    $text .= "🔗 <a href='{$url}'>Read full article</a>\n\n";
+                    $text .= "#" . str_replace(' ', '', $category->name);
 
-                if ($this->sendMessage($category->telegram_channel_id, $text)) {
-                    $sentCount++;
+                    if ($this->sendMessage($channelId, $text)) {
+                        $sentCount++;
+                    }
                 }
             }
         }
@@ -129,8 +149,11 @@ class TelegramService
     public function sendScholarshipToChannel(Scholarship $scholarship)
     {
         $type = $scholarship->scholarshipType;
+        $defaultChannel = SystemSetting::get('telegram_default_channel_id');
         
-        if ($type && $type->telegram_channel_id) {
+        $channelId = ($type && $type->telegram_channel_id) ? $type->telegram_channel_id : $defaultChannel;
+        
+        if ($channelId) {
             $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
             
             $text = "🎓 <b>New Scholarship Opportunity!</b>\n\n";
@@ -142,9 +165,11 @@ class TelegramService
             
             $url = config('app.frontend_url') . "/scholarships/{$scholarship->id}";
             $text .= "🔗 <a href='{$url}'>View Details & Apply</a>\n\n";
-            $text .= "#" . str_replace(' ', '', $type->type_name);
+            if ($type) {
+                $text .= "#" . str_replace(' ', '', $type->type_name);
+            }
 
-            return $this->sendMessage($type->telegram_channel_id, $text);
+            return $this->sendMessage($channelId, $text);
         }
 
         return false;
