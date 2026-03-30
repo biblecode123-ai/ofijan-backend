@@ -18,6 +18,7 @@ class Category extends Model
         'slug',
         'description',
         'telegram_channel_id',
+        'telegram_channel_username',
     ];
 
     /**

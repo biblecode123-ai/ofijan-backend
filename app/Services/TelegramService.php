@@ -105,8 +105,11 @@ class TelegramService
         $categories = $post->categories;
         $sentCount = 0;
         
-        // Get default channel from settings
-        $defaultChannel = SystemSetting::get('telegram_default_channel_id');
+        // Get default channel from settings (ID or Username)
+        $defaultChannelId = SystemSetting::get('telegram_default_channel_id');
+        $defaultChannelUser = SystemSetting::get('telegram_default_channel_username');
+        
+        $defaultChannel = $defaultChannelId ?: ($defaultChannelUser ? '@' . ltrim($defaultChannelUser, '@') : null);
 
         if ($categories->isEmpty() && $defaultChannel) {
             $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
@@ -121,7 +124,9 @@ class TelegramService
             }
         } else {
             foreach ($categories as $category) {
-                $channelId = $category->telegram_channel_id ?: $defaultChannel;
+                // Priority: Category ID > Category Username > Default ID > Default Username
+                $channelId = $category->telegram_channel_id 
+                    ?: ($category->telegram_channel_username ? '@' . ltrim($category->telegram_channel_username, '@') : $defaultChannel);
                 
                 if ($channelId) {
                     $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
@@ -149,9 +154,16 @@ class TelegramService
     public function sendScholarshipToChannel(Scholarship $scholarship)
     {
         $type = $scholarship->scholarshipType;
-        $defaultChannel = SystemSetting::get('telegram_default_channel_id');
         
-        $channelId = ($type && $type->telegram_channel_id) ? $type->telegram_channel_id : $defaultChannel;
+        // Get default channel from settings
+        $defaultChannelId = SystemSetting::get('telegram_default_channel_id');
+        $defaultChannelUser = SystemSetting::get('telegram_default_channel_username');
+        $defaultChannel = $defaultChannelId ?: ($defaultChannelUser ? '@' . ltrim($defaultChannelUser, '@') : null);
+        
+        // Priority: Type ID > Type Username > Default ID > Default Username
+        $channelId = ($type && $type->telegram_channel_id) 
+            ? $type->telegram_channel_id 
+            : (($type && $type->telegram_channel_username) ? '@' . ltrim($type->telegram_channel_username, '@') : $defaultChannel);
         
         if ($channelId) {
             $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
