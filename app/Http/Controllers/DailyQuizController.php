@@ -12,6 +12,7 @@ use App\Models\Leaderboard;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
+use App\Models\StudentActivityLog;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -766,6 +767,15 @@ class DailyQuizController extends Controller
 
         // Add/Update to leaderboards (Daily, Weekly, Monthly)
         $this->updateAggregateLeaderboards($quizId, $request->student_id, $percentageScore, $score, $totalQuestions, $request->time_taken);
+
+        // Log the activity
+        StudentActivityLog::create([
+            'student_id' => $request->student_id,
+            'activity_type' => 'quiz_submit',
+            'activity_details' => "Submitted quiz #{$quizId}. Score: {$percentageScore}%",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return response()->json([
             'message' => 'Quiz submitted successfully',

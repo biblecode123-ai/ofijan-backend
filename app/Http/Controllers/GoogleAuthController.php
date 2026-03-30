@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\StudentActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +46,15 @@ class GoogleAuthController extends Controller
             Auth::login($user);
             $token = $user->createToken('auth-token')->plainTextToken;
 
+            // Log activity
+            StudentActivityLog::create([
+                'student_id' => $user->id,
+                'activity_type' => 'login',
+                'activity_details' => 'Logged in with Google',
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+
             return response()->json([
                 'message' => 'Successfully logged in with Google',
                 'user' => [
@@ -84,6 +94,15 @@ class GoogleAuthController extends Controller
             Auth::login($existingUser);
             $token = $existingUser->createToken('auth-token')->plainTextToken;
 
+            // Log activity
+            StudentActivityLog::create([
+                'student_id' => $existingUser->id,
+                'activity_type' => 'login',
+                'activity_details' => 'Linked and logged in with Google',
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+
             return response()->json([
                 'message' => 'Successfully linked Google account',
                 'user' => [
@@ -111,6 +130,15 @@ class GoogleAuthController extends Controller
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
+
+        // Log activity
+        StudentActivityLog::create([
+            'student_id' => $user->id,
+            'activity_type' => 'registration',
+            'activity_details' => 'Registered with Google',
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
 
         return response()->json([
             'message' => 'Successfully registered with Google',
