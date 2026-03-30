@@ -783,7 +783,12 @@ Route::middleware('auth:sanctum')->group(function () {
         // ==============================================================
     
         Route::middleware(['sanctum', 'auth:api', 'role:admin'])->group(function () {
+            // System Settings
+            Route::get('/admin/settings', [AdminController::class, 'getSettings']);
+            Route::put('/admin/settings', [AdminController::class, 'updateSettings']);
+
             // Plan management
+            Route::get('/admin/plans', [PlanController::class , 'adminIndex']);
             Route::post('/admin/plans', [PlanController::class , 'store']);
             Route::put('/admin/plans/{id}', [PlanController::class , 'update']);
             Route::delete('/admin/plans/{id}', [PlanController::class , 'destroy']);

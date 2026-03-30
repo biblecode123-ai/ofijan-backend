@@ -20,6 +20,17 @@ class PlanController extends Controller
     }
 
     /**
+     * List all plans (admin).
+     * GET /api/admin/plans
+     */
+    public function adminIndex()
+    {
+        $plans = Plan::orderBy('price')->get();
+
+        return response()->json(['plans' => $plans]);
+    }
+
+    /**
      * Create a new plan (admin).
      * POST /api/admin/plans
      */

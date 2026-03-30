@@ -11,8 +11,46 @@ use App\Models\ExamAttempt;
 use App\Models\StudentActivityLog;
 use Carbon\Carbon;
 
+use App\Models\SystemSetting;
+use Illuminate\Http\Request;
+
 class AdminController extends Controller
 {
+    /**
+     * Get platform settings.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getSettings()
+    {
+        $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
+        
+        return response()->json($settings);
+    }
+
+    /**
+     * Update platform settings.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateSettings(Request $request)
+    {
+        $settings = $request->all();
+        
+        foreach ($settings as $key => $value) {
+            SystemSetting::updateOrCreate(
+                ['setting_key' => $key],
+                ['setting_value' => $value]
+            );
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Settings updated successfully'
+        ]);
+    }
+
     /**
      * Admin dashboard endpoint.
      *

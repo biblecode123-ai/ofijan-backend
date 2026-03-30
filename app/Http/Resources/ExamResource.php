@@ -28,20 +28,20 @@ class ExamResource extends JsonResource
 
             // Include relationships when loaded
             'category' => $this->whenLoaded('category', function () {
-                return $this->category ? [
+                return [
                     'id' => $this->category->id,
                     'name' => $this->category->name,
                     'slug' => $this->category->slug,
                     'description' => $this->category->description,
-                ] : null;
+                ];
             }),
 
             'creator' => $this->whenLoaded('creator', function () {
-            return $this->creator ? [
+            return [
                     'id' => $this->creator->id,
                     'name' => $this->creator->name,
                     'email' => $this->creator->email,
-                ] : null;
+                ];
         }),
 
             'exam_questions' => $this->whenLoaded('examQuestions', function () {
@@ -51,7 +51,7 @@ class ExamResource extends JsonResource
                             'question_id' => $examQuestion->question_id,
                             'order_number' => $examQuestion->order_number,
                             'points' => $examQuestion->points ?? 1,
-                            'question' => $examQuestion->question ? new QuestionResource($examQuestion->question) : null,
+                            'question' => new QuestionResource($examQuestion->question),
                         ];
                 }
                 );

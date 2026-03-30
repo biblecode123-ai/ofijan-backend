@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Plan;
 use Illuminate\Database\Seeder;
+use App\Models\Plan;
 
 class PlanSeeder extends Seeder
 {
@@ -14,37 +14,37 @@ class PlanSeeder extends Seeder
     {
         $plans = [
             [
-                'name' => 'Monthly Premium',
-                'price' => 299.00,
+                'name' => 'Basic Monthly',
+                'price' => 150.00,
                 'duration_days' => 30,
-                'description' => 'One month of premium access to all premium features',
+                'description' => 'Perfect for quick exam preparation and scholarship alerts.',
                 'is_active' => true,
             ],
             [
-                'name' => 'Quarterly Premium',
-                'price' => 799.00,
+                'name' => 'Premium Quarterly',
+                'price' => 400.00,
                 'duration_days' => 90,
-                'description' => 'Three months of premium access with savings',
+                'description' => 'Unlock all features with a discount for three months.',
                 'is_active' => true,
             ],
             [
-                'name' => 'Annual Premium',
-                'price' => 2499.00,
+                'name' => 'Elite Yearly',
+                'price' => 1200.00,
                 'duration_days' => 365,
-                'description' => 'Full year of premium access - best value!',
+                'description' => 'The best value for serious students planning their academic future.',
                 'is_active' => true,
             ],
             [
-                'name' => 'Lifetime Premium',
-                'price' => 4999.00,
-                'duration_days' => 3650,
-                'description' => 'Lifetime premium access - one time payment',
+                'name' => 'Trial Access',
+                'price' => 0.00,
+                'duration_days' => 7,
+                'description' => 'Test all premium features for 7 days.',
                 'is_active' => true,
             ],
         ];
 
         foreach ($plans as $plan) {
-            Plan::create($plan);
+            Plan::updateOrCreate(['name' => $plan['name']], $plan);
         }
     }
 }

@@ -12,6 +12,7 @@ class Scholarship extends Model
     protected $fillable = [
         'title',
         'description',
+        'study_field',
         'country',
         'target_countries',
         'deadline',
@@ -27,6 +28,8 @@ class Scholarship extends Model
         'contact_email',
         'contact_phone',
         'education_level',
+        'is_fully_funded',
+        'max_applicants',
         'image',
     ];
 
@@ -34,6 +37,8 @@ class Scholarship extends Model
         'deadline' => 'date',
         'is_active' => 'boolean',
         'amount' => 'decimal:2',
+        'is_fully_funded' => 'boolean',
+        'max_applicants' => 'integer',
     ];
 
     public function scholarshipType()

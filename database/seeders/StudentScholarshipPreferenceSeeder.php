@@ -34,12 +34,28 @@ class StudentScholarshipPreferenceSeeder extends Seeder
 
         $preferences = [];
         
+        $educationLevels = ['high_school', 'undergraduate', 'graduate', 'postgraduate', 'phd'];
+        $deadlineRanges = ['immediate', '1_month', '3_months', '6_months', '1_year', 'flexible'];
+        $locations = ['Ethiopia', 'USA', 'Germany', 'Canada', 'UK', 'China', 'Kenya'];
+        $studyFields = ['Engineering', 'Medicine', 'Computer Science', 'Business', 'Arts', 'Social Sciences'];
+
         foreach ($students as $student) {
             $randomTypes = $scholarshipTypes->random(min(2, $scholarshipTypes->count()));
             foreach ($randomTypes as $type) {
                 $preferences[] = [
                     'student_id' => $student->id,
                     'scholarship_type_id' => $type->id,
+                    'preferred_amount_min' => rand(1000, 10000),
+                    'preferred_amount_max' => rand(10001, 50000),
+                    'preferred_currency' => (rand(0, 1) === 1 ? 'USD' : 'ETB'),
+                    'preferred_deadline_range' => $deadlineRanges[array_rand($deadlineRanges)],
+                    'preferred_location' => $locations[array_rand($locations)],
+                    'preferred_study_field' => $studyFields[array_rand($studyFields)],
+                    'preferred_education_level' => $educationLevels[array_rand($educationLevels)],
+                    'application_reminder_enabled' => true,
+                    'deadline_alert_enabled' => true,
+                    'new_scholarship_alert_enabled' => true,
+                    'auto_apply_enabled' => (rand(0, 1) === 1),
                     'created_at' => now()->subDays(rand(1, 30)),
                     'updated_at' => now()->subDays(rand(1, 30)),
                 ];

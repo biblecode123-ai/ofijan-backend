@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\PaymentSetting;
 use Illuminate\Database\Seeder;
+use App\Models\PaymentSetting;
 
 class PaymentSettingSeeder extends Seeder
 {
@@ -14,33 +14,37 @@ class PaymentSettingSeeder extends Seeder
     {
         $settings = [
             [
-                'service_name' => 'premium_monthly',
-                'description' => 'Premium subscription - Monthly',
-                'amount' => 299.00,
+                'service_name' => 'Telebirr',
+                'description' => 'Transfer to 09XXXXXXXX and upload the screenshot of the transaction.',
+                'amount' => 0.00, // Calculated dynamically by plan
                 'currency' => 'ETB',
                 'status' => 'active',
             ],
             [
-                'service_name' => 'premium_yearly',
-                'description' => 'Premium subscription - Yearly',
-                'amount' => 2499.00,
+                'service_name' => 'CBE Birr',
+                'description' => 'Send payment to Merchant ID: 123456 or Account: 1000XXXXXXXX.',
+                'amount' => 0.00,
                 'currency' => 'ETB',
                 'status' => 'active',
             ],
             [
-                'service_name' => 'premium_subscription',
-                'description' => 'Premium subscription - Default',
-                'amount' => 299.00,
+                'service_name' => 'Awash Birr',
+                'description' => 'Official Awash Bank account for Ofijan: 01XXXXXXXX.',
+                'amount' => 0.00,
                 'currency' => 'ETB',
                 'status' => 'active',
+            ],
+            [
+                'service_name' => 'HelloCash',
+                'description' => 'Pay via HelloCash to 07XXXXXXXX.',
+                'amount' => 0.00,
+                'currency' => 'ETB',
+                'status' => 'inactive',
             ],
         ];
 
         foreach ($settings as $setting) {
-            PaymentSetting::updateOrCreate(
-                ['service_name' => $setting['service_name']],
-                $setting
-            );
+            PaymentSetting::updateOrCreate(['service_name' => $setting['service_name']], $setting);
         }
     }
 }

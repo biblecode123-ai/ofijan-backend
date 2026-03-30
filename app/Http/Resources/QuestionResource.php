@@ -30,10 +30,10 @@ class QuestionResource extends JsonResource
             
             // Include relationships when loaded
             'topic' => $this->whenLoaded('topic', function () {
-                return $this->topic ? [
+                return [
                     'id' => $this->topic->id,
                     'topic_name' => $this->topic->topic_name,
-                ] : null;
+                ];
             }),
             
             'options' => $this->whenLoaded('options', function () {
@@ -47,12 +47,12 @@ class QuestionResource extends JsonResource
             }),
             
             'creator' => $this->whenLoaded('createdBy', function () {
-                return $this->createdBy ? [
+                return [
                     'id' => $this->createdBy->id,
                     'name' => $this->createdBy->name,
                     'email' => $this->createdBy->email,
                     'role' => $this->createdBy->role,
-                ] : null;
+                ];
             }),
             
             // Multiple images support
@@ -101,7 +101,7 @@ class QuestionResource extends JsonResource
                     'type' => $this->question_type,
                     'approved' => $this->approved,
                     'topic' => $this->whenLoaded('topic', function () {
-                        return $this->topic ? $this->topic->topic_name : null;
+                        return $this->topic->topic_name;
                     }),
                     'created_at' => $this->created_at,
                 ];
@@ -160,10 +160,10 @@ class QuestionResource extends JsonResource
                         return $this->questionOptions->isNotEmpty();
                     }),
                     'topic' => $this->whenLoaded('topic', function () {
-                        return $this->topic ? $this->topic->topic_name : null;
+                        return $this->topic->topic_name;
                     }),
                     'creator' => $this->whenLoaded('creator', function () {
-                        return $this->creator ? $this->creator->name : null;
+                        return $this->creator->name;
                     }),
                     'created_at' => $this->created_at,
                     'approval_status' => $this->getApprovalStatus(),

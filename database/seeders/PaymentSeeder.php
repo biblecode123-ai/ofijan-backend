@@ -2,30 +2,45 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PaymentSeeder extends Seeder
 {
-    public function run()
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
     {
-        $users = User::all();
+        $students = User::where('role', 'student')->limit(30)->get();
+        if ($students->isEmpty()) {
+            return;
+        }
 
-        foreach ($users as $user) {
-            if (rand(0, 1)) {
-                DB::table('payments')->insert([
-                    'user_id' => $user->id,
-                    'service_name' => 'General Payment',
-                    'amount' => rand(100, 1000),
-                    'currency' => 'ETB',
-                    'transaction_reference' => 'PAY' . strtoupper(bin2hex(random_bytes(5))),
-                    'payment_status' => ['pending', 'completed', 'failed', 'cancelled'][rand(0, 3)],
-                    'paid_at' => now(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
+        $services = ['Chapa', 'Telebirr', 'CBE Birr', 'Manual'];
+        $statuses = ['pending', 'completed', 'failed', 'cancelled'];
+        
+        $payments = [];
+        foreach ($students as $student) {
+            $status = $statuses[array_rand($statuses)];
+            $payments[] = [
+                'user_id' => $student->id,
+                'service_name' => $services[array_rand($services)],
+                'amount' => rand(100, 2000),
+                'currency' => 'ETB',
+                'transaction_reference' => 'TXN_' . Str::upper(Str::random(10)),
+                'chapa_tx_id' => (rand(0, 1) ? 'CH_' . Str::random(12) : null),
+                'payment_status' => $status,
+                'paid_at' => ($status === 'completed' ? now()->subDays(rand(1, 30)) : null),
+                'created_at' => now()->subDays(rand(1, 35)),
+                'updated_at' => now()->subDays(rand(1, 30)),
+            ];
+        }
+
+        foreach (array_chunk($payments, 50) as $chunk) {
+            DB::table('payments')->insert($chunk);
         }
     }
 }
