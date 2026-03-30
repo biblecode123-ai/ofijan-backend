@@ -782,16 +782,16 @@ Route::middleware('auth:sanctum')->group(function () {
         // ADMIN SUBSCRIPTION MANAGEMENT ROUTES
         // ==============================================================
     
-        Route::middleware(['sanctum', 'auth:api', 'role:admin'])->group(function () {
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
             // System Settings
             Route::get('/admin/settings', [AdminController::class, 'getSettings']);
             Route::put('/admin/settings', [AdminController::class, 'updateSettings']);
 
-            // Plan management
-            Route::get('/admin/plans', [PlanController::class , 'adminIndex']);
-            Route::post('/admin/plans', [PlanController::class , 'store']);
-            Route::put('/admin/plans/{id}', [PlanController::class , 'update']);
-            Route::delete('/admin/plans/{id}', [PlanController::class , 'destroy']);
+            // Subscription Plan management
+            Route::get('/admin/subscription-plans', [PlanController::class , 'adminIndex']);
+            Route::post('/admin/subscription-plans', [PlanController::class , 'store']);
+            Route::put('/admin/subscription-plans/{id}', [PlanController::class , 'update']);
+            Route::delete('/admin/subscription-plans/{id}', [PlanController::class , 'destroy']);
 
             // Payment management
             Route::get('/admin/payments', [PaymentController::class , 'index']);
