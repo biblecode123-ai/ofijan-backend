@@ -29,7 +29,6 @@ class Scholarship extends Model
         'contact_phone',
         'education_level',
         'is_fully_funded',
-        'max_applicants',
         'image',
     ];
 
@@ -38,7 +37,6 @@ class Scholarship extends Model
         'is_active' => 'boolean',
         'amount' => 'decimal:2',
         'is_fully_funded' => 'boolean',
-        'max_applicants' => 'integer',
     ];
 
     public function scholarshipType()

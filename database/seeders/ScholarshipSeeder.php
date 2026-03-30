@@ -47,7 +47,6 @@ class ScholarshipSeeder extends Seeder
                     'status' => 'active',
                     'education_level' => $educationLevels[array_rand($educationLevels)],
                     'is_fully_funded' => (rand(0, 1) === 1),
-                    'max_applicants' => rand(50, 500),
                     'created_by' => $admin->id,
                     'is_active' => true,
                     'created_at' => now()->subDays(rand(1, 180)),
