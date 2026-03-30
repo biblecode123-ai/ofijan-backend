@@ -36,6 +36,7 @@ class Scholarship extends Model
         'education_level',
         'is_fully_funded',
         'image',
+        'telegram_sent_at',
     ];
 
     protected $casts = [
@@ -43,6 +44,7 @@ class Scholarship extends Model
         'is_active' => 'boolean',
         'amount' => 'decimal:2',
         'is_fully_funded' => 'boolean',
+        'telegram_sent_at' => 'datetime',
     ];
 
     public function scholarshipType(): BelongsTo

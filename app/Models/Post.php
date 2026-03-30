@@ -28,12 +28,14 @@ class Post extends Model
         'published_at',
         'references',
         'metadata',
+        'telegram_sent_at',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'published_at' => 'datetime',
         'metadata' => 'array',
+        'telegram_sent_at' => 'datetime',
     ];
 
     /**

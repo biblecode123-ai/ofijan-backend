@@ -24,7 +24,7 @@ class ScholarshipObserver
     {
         Log::info("Scholarship created: {$scholarship->title}. Processing Telegram notifications...");
 
-        // Find students who have a preference for this scholarship type
+        // 1. Individual Student Notifications (based on preferences)
         $preferences = StudentScholarshipPreference::where('scholarship_type_id', $scholarship->scholarship_type_id)
             ->with('student')
             ->get();
@@ -54,6 +54,17 @@ class ScholarshipObserver
                     Log::info("Telegram scholarship alert sent to student ID: {$student->id}");
                 }
             }
+        }
+
+        // 2. Broadcast to Type-Specific Telegram Channel
+        try {
+            if ($this->telegramService->sendScholarshipToChannel($scholarship)) {
+                $scholarship->telegram_sent_at = now();
+                $scholarship->saveQuietly();
+                Log::info("Telegram channel broadcast successful for Scholarship ID: {$scholarship->id}");
+            }
+        } catch (\Exception $e) {
+            Log::error("Telegram channel broadcast failed for Scholarship ID: {$scholarship->id}. Error: " . $e->getMessage());
         }
     }
 }

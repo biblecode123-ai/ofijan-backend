@@ -18,6 +18,7 @@ class ScholarshipType extends Model
         'icon',
         'color',
         'is_active',
+        'telegram_channel_id',
     ];
 
     protected $casts = [

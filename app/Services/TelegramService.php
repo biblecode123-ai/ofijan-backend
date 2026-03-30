@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\Post;
+use App\Models\Scholarship;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -62,6 +64,7 @@ class TelegramService
                 'chat_id' => $chatId,
                 'text' => $text,
                 'parse_mode' => 'HTML',
+                'disable_web_page_preview' => false,
             ], $options));
 
             if ($response->successful()) {
@@ -77,7 +80,7 @@ class TelegramService
     }
 
     /**
-     * Send a formatted scholarship alert.
+     * Send a formatted scholarship alert to a specific chat (student).
      */
     public function sendScholarshipAlert($chatId, $scholarship)
     {
@@ -92,6 +95,60 @@ class TelegramService
         return $this->sendMessage($chatId, $text);
     }
 
+    /**
+     * Broadcast a blog post to its category channels.
+     */
+    public function sendBlogPostToChannels(Post $post)
+    {
+        $categories = $post->categories;
+        $sentCount = 0;
+
+        foreach ($categories as $category) {
+            if ($category->telegram_channel_id) {
+                $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
+                if ($post->excerpt) {
+                    $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
+                }
+                
+                $url = config('app.frontend_url') . "/blog/{$post->slug}";
+                $text .= "🔗 <a href='{$url}'>Read full article</a>\n\n";
+                $text .= "#" . str_replace(' ', '', $category->name);
+
+                if ($this->sendMessage($category->telegram_channel_id, $text)) {
+                    $sentCount++;
+                }
+            }
+        }
+
+        return $sentCount > 0;
+    }
+
+    /**
+     * Broadcast a scholarship to its type channel.
+     */
+    public function sendScholarshipToChannel(Scholarship $scholarship)
+    {
+        $type = $scholarship->scholarshipType;
+        
+        if ($type && $type->telegram_channel_id) {
+            $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
+            
+            $text = "🎓 <b>New Scholarship Opportunity!</b>\n\n";
+            $text .= "<b>Title:</b> {$scholarship->title}\n";
+            if ($scholarship->amount) {
+                $text .= "<b>Amount:</b> {$scholarship->currency} " . number_format($scholarship->amount) . "\n";
+            }
+            $text .= "<b>Deadline:</b> {$deadline}\n\n";
+            
+            $url = config('app.frontend_url') . "/scholarships/{$scholarship->id}";
+            $text .= "🔗 <a href='{$url}'>View Details & Apply</a>\n\n";
+            $text .= "#" . str_replace(' ', '', $type->type_name);
+
+            return $this->sendMessage($type->telegram_channel_id, $text);
+        }
+
+        return false;
+    }
 
     /**
      * Notify all administrators via Telegram.
