@@ -18,12 +18,16 @@ class Exam extends Model
         'total_time',
         'created_by',
         'is_active',
+        'is_daily_quiz',
+        'quiz_date',
     ];
 
     protected $casts = [
         'total_time' => 'integer',
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_daily_quiz' => 'boolean',
+        'quiz_date' => 'date',
     ];
 
     protected $hidden = [
