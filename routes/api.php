@@ -810,3 +810,57 @@ Route::middleware('auth:sanctum')->group(function () {
         }
         );
     });
+\n
+Route::get('/fix-topics-seeder', function() {
+    // Scaffold Categories
+    $catMaths = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
+    $catScience = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
+    $catLanguage = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Languages'], ['description' => 'Language Studies', 'is_active' => true]);
+
+    $topics = \App\Models\Topic::all();
+    
+    foreach ($topics as $index => $topic) {
+        $category = $index % 3 == 0 ? $catMaths : ($index % 3 == 1 ? $catScience : $catLanguage);
+        
+        $exam = \App\Models\Exam::firstOrCreate(
+            ['exam_title' => $topic->topic_name . ' Final Assessment'],
+            [
+                'category_id' => $category->id,
+                'description' => 'Assessment for ' . $topic->topic_name,
+                'total_time' => 30,
+                'exam_type' => 'real',
+                'is_active' => true
+            ]
+        );
+
+        $questions = $topic->questions;
+        if ($questions->isEmpty()) {
+            for ($i = 1; $i <= 5; $i++) {
+                $q = \App\Models\Question::create([
+                    'topic_id' => $topic->id,
+                    'question_text' => 'Demo diff question ' . $i . ' for ' . $topic->topic_name,
+                    'question_type' => 'multiple_choice',
+                    'approved' => true,
+                    'points' => 1
+                ]);
+                \App\Models\ExamQuestion::create([
+                    'exam_id' => $exam->id,
+                    'question_id' => $q->id,
+                    'points' => 1,
+                    'order' => $i
+                ]);
+            }
+        } else {
+            foreach($questions as $idx => $q) {
+                \App\Models\ExamQuestion::firstOrCreate([
+                    'exam_id' => $exam->id,
+                    'question_id' => $q->id
+                ], [
+                    'points' => 1,
+                    'order' => $idx + 1
+                ]);
+            }
+        }
+    }
+    return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
+});

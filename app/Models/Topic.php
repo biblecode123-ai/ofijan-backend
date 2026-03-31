@@ -28,10 +28,9 @@ class Topic extends Model
         return $this->hasMany(Question::class, 'topic_id');
     }
 
-    public function category()
-    {
-        return $this->belongsTo(ExamCategory::class, 'category_id');
-    }
+    // public function category() { 
+    //   return $this->belongsTo(ExamCategory::class, 'category_id');
+    // }
 
     public function dailyQuizzes()
     {

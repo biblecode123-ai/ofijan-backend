@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use App\Models\Topic;
+use App\Models\Question;
 use App\Models\ExamCategory;
 
 class TopicSeeder extends Seeder
@@ -29,11 +30,26 @@ class TopicSeeder extends Seeder
             ['topic_name' => 'English Grammar'],
         ];
 
-        foreach ($topics as $topic) {
-            Topic::firstOrCreate(
-                ['topic_name' => $topic['topic_name']],
-                $topic
+        
+        foreach ($topics as $topicData) {
+            $topic = Topic::firstOrCreate(
+                ['topic_name' => $topicData['topic_name']],
+                $topicData
             );
+            
+            // Seed a few demo questions so the API aggregates >0 counts
+            if ($topic->questions()->count() === 0) {
+                for ($i = 1; $i <= 5; $i++) {
+                    Question::create([
+                        'topic_id' => $topic->id,
+                        'question_text' => 'Demo question ' . $i . ' for ' . $topic->topic_name,
+                        'question_type' => 'multiple_choice',
+                        'approved' => true,
+                        'points' => 1
+                    ]);
+                }
+            }
         }
+
     }
 }

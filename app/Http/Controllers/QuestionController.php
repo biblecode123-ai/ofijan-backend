@@ -585,7 +585,7 @@ class QuestionController extends Controller
                 $query->where('approved', true);
             }
         }])
-        ->with(['category', 'questions' => function ($query) use ($includeInactive) {
+        ->with(['questions' => function ($query) use ($includeInactive) {
             if (!$includeInactive) {
                 $query->where('approved', true);
             }
@@ -625,10 +625,7 @@ class QuestionController extends Controller
                 'topic_name' => $topic->topic_name,
                 'question_count' => $questionCount,
                 'popularity_score' => $popularityScore,
-                'category' => $topic->category ? [
-                    'id' => $topic->category->id,
-                    'category_name' => $topic->category->category_name
-                ] : null,
+                'category' => null,
                 'tags' => $topic->tags,
                 'learning_objectives_count' => is_array($topic->learning_objectives) ? count($topic->learning_objectives) : 0,
                 'recent_activity' => $recentQuestions,
@@ -716,10 +713,7 @@ class QuestionController extends Controller
                 'topic' => [
                     'id' => $topic->id,
                     'topic_name' => $topic->topic_name,
-                    'category' => $topic->category ? [
-                        'id' => $topic->category->id,
-                        'category_name' => $topic->category->category_name
-                    ] : null,
+                    'category' => null,
                     'is_active' => $topic->is_active,
                     'tags' => $topic->tags,
                     'learning_objectives' => $topic->learning_objectives,
