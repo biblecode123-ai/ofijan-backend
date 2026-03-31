@@ -422,6 +422,13 @@ class PostController extends Controller
             });
         }
 
+        // Filter by category if provided
+        if ($request->has('category_id') && $request->category_id !== 'all') {
+            $query->whereHas('categories', function($q) use ($request) {
+                $q->where('blog_categories.id', $request->category_id);
+            });
+        }
+
         // Sorting
         $sortBy = $request->sort ?? 'created_at';
         $sortOrder = $request->order ?? 'desc';
