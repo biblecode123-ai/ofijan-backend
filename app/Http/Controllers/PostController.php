@@ -139,7 +139,8 @@ class PostController extends Controller
             'content' => 'required|string',
             'excerpt' => 'nullable|string|max:500',
             'featured_image' => 'nullable|string',
-            'status' => 'nullable|in:draft,published',
+            'status' => 'nullable|in:draft,published,scheduled',
+            'scheduled_publish_date' => 'nullable|date',
             'seo_title' => 'nullable|string|max:70',
             'seo_description' => 'nullable|string|max:160',
             'seo_keywords' => 'nullable|string|max:255',
@@ -168,9 +169,11 @@ class PostController extends Controller
         $post->slug = $slug;
         $post->author_id = $request->user()->id;
 
-        // Set published_at if status is published
+        // Set published_at if status is published or scheduled
         if ($request->status === 'published' && !$post->published_at) {
             $post->published_at = now();
+        } elseif ($request->status === 'scheduled' && $request->has('scheduled_publish_date')) {
+            $post->published_at = \Carbon\Carbon::parse($request->scheduled_publish_date);
         }
 
         // Use transaction to ensure data consistency
@@ -244,7 +247,8 @@ class PostController extends Controller
             'content' => 'sometimes|string',
             'excerpt' => 'nullable|string|max:500',
             'featured_image' => 'nullable|string',
-            'status' => 'sometimes|in:draft,published',
+            'status' => 'sometimes|in:draft,published,scheduled',
+            'scheduled_publish_date' => 'nullable|date',
             'seo_title' => 'nullable|string|max:70',
             'seo_description' => 'nullable|string|max:160',
             'seo_keywords' => 'nullable|string|max:255',
@@ -270,9 +274,11 @@ class PostController extends Controller
             $validated['slug'] = $slug;
         }
 
-        // Set published_at if status changed to published
+        // Set published_at if status changed to published or scheduled
         if (isset($validated['status']) && $validated['status'] === 'published' && !$post->published_at) {
             $validated['published_at'] = now();
+        } elseif (isset($validated['status']) && $validated['status'] === 'scheduled' && $request->has('scheduled_publish_date')) {
+            $validated['published_at'] = \Carbon\Carbon::parse($request->scheduled_publish_date);
         }
 
         $post->update($validated);

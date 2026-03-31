@@ -19,6 +19,16 @@ class ExamCategoryController extends Controller
     public function index()
     {
         $categories = ExamCategory::with(['topics', 'exams'])->get();
+        
+        $categories->each(function ($category) {
+            $category->exam_count = $category->exams->count();
+            $category->active_exams = $category->exams->where('is_active', true)->count();
+            $category->question_count = \Illuminate\Support\Facades\DB::table('exam_questions')
+                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                ->where('exams.category_id', $category->id)
+                ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
+        });
+        
         return ExamCategoryResource::collection($categories);
     }
 
