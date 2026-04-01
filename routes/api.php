@@ -810,7 +810,7 @@ Route::middleware('auth:sanctum')->group(function () {
         }
         );
     });
-\n
+
 Route::get('/fix-topics-seeder', function() {
     // Scaffold Categories
     $catMaths = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
