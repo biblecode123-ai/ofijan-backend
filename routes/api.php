@@ -40,6 +40,11 @@ use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Resources\UserResource;
+use App\Http\Controllers\TeacherExamController;
+use App\Http\Controllers\TeacherStudentController;
+use App\Http\Controllers\TeacherExamAssignmentController;
+use App\Http\Controllers\QuestionStatisticsController;
+use App\Http\Controllers\TeacherResultsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

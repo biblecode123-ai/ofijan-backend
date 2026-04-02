@@ -61,6 +61,19 @@ class UserSeeder extends Seeder
             ]
         );
 
+        // Create teacher user
+        User::updateOrCreate(
+            ['email' => 'teacher@ofijan.com'],
+            [
+                'name' => 'Teacher User',
+                'password' => Hash::make('password123'),
+                'role' => 'teacher',
+                'telegram_username' => 'teacher',
+                'telegram_chat_id' => 123456791,
+                'is_active' => true,
+            ]
+        );
+
         // Create sample students
         $sampleStudents = [
             ['email' => 'john@ofijan.com', 'name' => 'John Doe'],
@@ -106,6 +119,7 @@ class UserSeeder extends Seeder
 
         $this->command->info('Admin: admin@ofijan.com / password123');
         $this->command->info('Encoder: encoder@ofijan.com / password123');
+        $this->command->info('Teacher: teacher@ofijan.com / password123');
         $this->command->info('Premium Dagem: dagem@ofijan.com / password123');
         $this->command->info('Sample Students: john@ofijan.com, jane@ofijan.com, bob@ofijan.com / password123');
         $this->command->info('50 random extra students seeded successfully!');

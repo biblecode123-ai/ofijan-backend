@@ -188,19 +188,19 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user can publish posts (Admin or Encoder).
+     * Check if user can publish posts (Admin, Encoder, or Teacher).
      */
     public function canPublishPosts(): bool
     {
-        return in_array($this->role, ['admin', 'encoder']);
+        return in_array($this->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
-     * Check if user can create questions (Admin or Encoder).
+     * Check if user can create questions (Admin, Encoder, or Teacher).
      */
     public function canCreateQuestions(): bool
     {
-        return in_array($this->role, ['admin', 'encoder']);
+        return in_array($this->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -209,6 +209,38 @@ class User extends Authenticatable
     public function canCreateScholarships(): bool
     {
         return in_array($this->role, ['admin', 'encoder']);
+    }
+
+    /**
+     * Check if user is a teacher.
+     */
+    public function isTeacher(): bool
+    {
+        return $this->role === 'teacher';
+    }
+
+    /**
+     * Check if user can create exams (Admin, Encoder, or Teacher).
+     */
+    public function canManageExams(): bool
+    {
+        return in_array($this->role, ['admin', 'encoder', 'teacher']);
+    }
+
+    /**
+     * Check if user can import students for exams (Teacher or Admin).
+     */
+    public function canImportStudents(): bool
+    {
+        return in_array($this->role, ['admin', 'teacher']);
+    }
+
+    /**
+     * Check if user can view student results (Teacher, Admin, or Encoder).
+     */
+    public function canViewStudentResults(): bool
+    {
+        return in_array($this->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -252,6 +284,30 @@ class User extends Authenticatable
     public function jobPreferences()
     {
         return $this->hasMany(JobPreference::class);
+    }
+
+    /**
+     * Get students registered by this teacher.
+     */
+    public function teacherStudents()
+    {
+        return $this->hasMany(TeacherStudent::class, 'teacher_id');
+    }
+
+    /**
+     * Get teachers this student is registered with.
+     */
+    public function studentTeachers()
+    {
+        return $this->hasMany(TeacherStudent::class, 'student_id');
+    }
+
+    /**
+     * Get exam assignments for this student.
+     */
+    public function examAssignments()
+    {
+        return $this->hasMany(ExamStudent::class, 'student_id');
     }
 
     /**

@@ -22,7 +22,7 @@ class ExamAttemptPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student']);
+        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -35,8 +35,8 @@ class ExamAttemptPolicy
             return true;
         }
 
-        // Admins and encoders can view any attempt
-        return in_array($user->role, ['admin', 'encoder']);
+        // Admins, encoders, and teachers can view any attempt
+        return in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -93,7 +93,7 @@ class ExamAttemptPolicy
             return true;
         }
 
-        // Admins can view any result
-        return $user->role === 'admin';
+        // Admins and teachers can view any result
+        return in_array($user->role, ['admin', 'teacher']);
     }
 }

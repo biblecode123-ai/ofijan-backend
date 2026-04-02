@@ -21,7 +21,7 @@ class ExamPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student']);
+        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -29,7 +29,7 @@ class ExamPolicy
      */
     public function view(User $user, Exam $exam): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student']);
+        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -38,7 +38,7 @@ class ExamPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder']);
+        return in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -52,7 +52,7 @@ class ExamPolicy
             return true;
         }
 
-        return in_array($user->role, ['admin', 'encoder']);
+        return in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -75,7 +75,7 @@ class ExamPolicy
             return false;
         }
 
-        return in_array($user->role, ['admin', 'encoder', 'student']);
+        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
