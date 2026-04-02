@@ -16,37 +16,29 @@ class QuestionStatisticSeeder extends Seeder
      */
     public function run()
     {
-        $exams = Exam::all();
-        $questions = Question::all();
+        $exams = Exam::with('examQuestions')->get();
 
-        if ($exams->isEmpty() || $questions->isEmpty()) {
-            $this->command->warn('No exams or questions found. Please run ExamSeeder and QuestionSeeder first.');
-
+        if ($exams->isEmpty()) {
+            $this->command->warn('No exams found. Please run ExamSeeder first.');
             return;
         }
 
-        // Create statistics for each question in each exam
         foreach ($exams as $exam) {
-            // Get questions for this exam
-            $examQuestions = $exam->examQuestions()->with('question')->get();
-
-            foreach ($examQuestions as $examQuestion) {
-                $question = $examQuestion->question;
+            foreach ($exam->examQuestions as $examQuestion) {
+                // Verify the question exists in the questions table
+                $question = Question::find($examQuestion->question_id);
 
                 if (! $question) {
                     continue;
                 }
 
                 // Generate realistic statistics
-                $totalAttempts = rand(50, 200);
-                $correctAnswers = rand(10, $totalAttempts);
-                $wrongAnswers = rand(5, $totalAttempts - $correctAnswers);
+                $totalAttempts = rand(20, 100);
+                $correctAnswers = rand(5, $totalAttempts);
+                $wrongAnswers = rand(0, $totalAttempts - $correctAnswers);
                 $skippedAnswers = $totalAttempts - $correctAnswers - $wrongAnswers;
 
-                // Ensure non-negative
-                $skippedAnswers = max(0, $skippedAnswers);
-
-                QuestionStatistic::firstOrCreate(
+                QuestionStatistic::updateOrCreate(
                     [
                         'exam_id' => $exam->id,
                         'question_id' => $question->id,
