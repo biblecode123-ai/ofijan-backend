@@ -13,35 +13,66 @@ class MatchingPairSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get actual matching type questions from the database
-        $matchingQuestions = Question::where('question_type', 'matching')->get();
+        // Get all matching type questions
+        $matchingQuestions = Question::where('question_type', 'matching')->with('topic')->get();
         
         if ($matchingQuestions->isEmpty()) {
-            $this->command->warn('No matching type questions found. Please run QuestionSeeder first.');
+            $this->command->warn('No matching type questions found. Please ensure QuestionSeeder has run first.');
             return;
         }
 
-        $matchingPairs = [];
-        
-        // Use first two matching questions if available
-        if ($matchingQuestions->count() >= 1) {
-            $q1 = $matchingQuestions->get(0);
-            $matchingPairs[] = ['question_id' => $q1->id, 'left_item' => 'Capital of France', 'right_item' => 'Paris'];
-            $matchingPairs[] = ['question_id' => $q1->id, 'left_item' => 'Capital of Japan', 'right_item' => 'Tokyo'];
-            $matchingPairs[] = ['question_id' => $q1->id, 'left_item' => 'Capital of Germany', 'right_item' => 'Berlin'];
-            $matchingPairs[] = ['question_id' => $q1->id, 'left_item' => 'Capital of Italy', 'right_item' => 'Rome'];
-        }
-        
-        if ($matchingQuestions->count() >= 2) {
-            $q2 = $matchingQuestions->get(1);
-            $matchingPairs[] = ['question_id' => $q2->id, 'left_item' => 'Author of Romeo and Juliet', 'right_item' => 'William Shakespeare'];
-            $matchingPairs[] = ['question_id' => $q2->id, 'left_item' => 'Author of Harry Potter', 'right_item' => 'J.K. Rowling'];
-            $matchingPairs[] = ['question_id' => $q2->id, 'left_item' => 'Author of 1984', 'right_item' => 'George Orwell'];
-            $matchingPairs[] = ['question_id' => $q2->id, 'left_item' => 'Author of Pride and Prejudice', 'right_item' => 'Jane Austen'];
+        $topicSamples = [
+            'Calculus' => [
+                ['Derivative of x^2', '2x'],
+                ['Integral of 1/x', 'ln|x|'],
+                ['Derivative of sin(x)', 'cos(x)'],
+                ['Integral of e^x', 'e^x'],
+            ],
+            'Web Development' => [
+                ['HTML', 'HyperText Markup Language'],
+                ['CSS', 'Cascading Style Sheets'],
+                ['JS', 'JavaScript'],
+                ['SQL', 'Structured Query Language'],
+            ],
+            'Physics Fundamentals' => [
+                ['Force', 'Mass x Acceleration'],
+                ['Energy', 'Mass x Speed of Light^2'],
+                ['Gravity', '9.8 m/s^2'],
+                ['Power', 'Work / Time'],
+            ],
+            'English Grammar' => [
+                ['Noun', 'Person, Place, or Thing'],
+                ['Verb', 'Action or State of Being'],
+                ['Adjective', 'Describes a Noun'],
+                ['Adverb', 'Modifies a Verb or Adjective'],
+            ],
+        ];
+
+        $generalSamples = [
+            ['Capital of Ethiopia', 'Addis Ababa'],
+            ['Largest Planet', 'Jupiter'],
+            ['Chemical Symbol for Gold', 'Au'],
+            ['Year of Independence', '1960'],
+        ];
+
+        foreach ($matchingQuestions as $question) {
+            // Check if it already has pairs
+            if (MatchingPair::where('question_id', $question->id)->exists()) {
+                continue;
+            }
+
+            $topicName = $question->topic->topic_name ?? 'General';
+            $pairs = $topicSamples[$topicName] ?? $generalSamples;
+
+            foreach ($pairs as $pairData) {
+                MatchingPair::create([
+                    'question_id' => $question->id,
+                    'left_item' => $pairData[0],
+                    'right_item' => $pairData[1],
+                ]);
+            }
         }
 
-        foreach ($matchingPairs as $pair) {
-            MatchingPair::create($pair);
-        }
+        $this->command->info('Matching pairs seeded successfully for all matching questions!');
     }
 }
