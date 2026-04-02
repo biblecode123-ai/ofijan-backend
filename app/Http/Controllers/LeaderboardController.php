@@ -16,11 +16,16 @@ class LeaderboardController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index()
+    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $leaderboard = Leaderboard::with(['student'])->orderBy('rank', 'asc')->get();
+        $leaderboard = Leaderboard::whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
+            ->with(['student'])
+            ->orderBy('rank', 'asc')
+            ->get();
         return LeaderboardResource::collection($leaderboard);
     }
 
@@ -28,9 +33,9 @@ class LeaderboardController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return LeaderboardResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): LeaderboardResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
@@ -62,9 +67,9 @@ class LeaderboardController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return LeaderboardResource
      */
-    public function show($id)
+    public function show($id): LeaderboardResource
     {
         $leaderboard = Leaderboard::with(['student', 'exam'])->findOrFail($id);
         return new LeaderboardResource($leaderboard);
@@ -75,9 +80,9 @@ class LeaderboardController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return LeaderboardResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): LeaderboardResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
@@ -111,9 +116,9 @@ class LeaderboardController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $leaderboard = Leaderboard::findOrFail($id);
         $leaderboard->delete();
@@ -124,11 +129,14 @@ class LeaderboardController extends Controller
     /**
      * Get daily leaderboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getDailyLeaderboard()
+    public function getDailyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $dailyLeaderboard = Leaderboard::where('leaderboard_type', 'daily')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -144,11 +152,14 @@ class LeaderboardController extends Controller
     /**
      * Get weekly leaderboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWeeklyLeaderboard()
+    public function getWeeklyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $weeklyLeaderboard = Leaderboard::where('leaderboard_type', 'weekly')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -164,11 +175,14 @@ class LeaderboardController extends Controller
     /**
      * Get monthly leaderboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getMonthlyLeaderboard()
+    public function getMonthlyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $monthlyLeaderboard = Leaderboard::where('leaderboard_type', 'monthly')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -184,11 +198,14 @@ class LeaderboardController extends Controller
     /**
      * Get yearly leaderboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getYearlyLeaderboard()
+    public function getYearlyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $yearlyLeaderboard = Leaderboard::where('leaderboard_type', 'yearly')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -204,11 +221,14 @@ class LeaderboardController extends Controller
     /**
      * Get all-time leaderboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getAllTimeLeaderboard()
+    public function getAllTimeLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $allTimeLeaderboard = Leaderboard::where('leaderboard_type', 'lifetime')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -225,9 +245,9 @@ class LeaderboardController extends Controller
      * Get exam-specific leaderboard.
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getExamLeaderboard($examId)
+    public function getExamLeaderboard($examId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['exam_id' => $examId], [
             'exam_id' => 'required|exists:exams,id',
@@ -239,6 +259,9 @@ class LeaderboardController extends Controller
 
         $examLeaderboard = Leaderboard::where('leaderboard_type', 'exam_specific')
             ->where('exam_id', $examId)
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with(['student', 'exam'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
@@ -255,9 +278,9 @@ class LeaderboardController extends Controller
      * Get user's position in leaderboards.
      *
      * @param  int  $userId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getUserPositions($userId)
+    public function getUserPositions($userId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['user_id' => $userId], [
             'user_id' => 'required|exists:users,id',
@@ -297,9 +320,9 @@ class LeaderboardController extends Controller
      * Generate leaderboard from exam attempts.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function generateFromExamAttempts(Request $request)
+    public function generateFromExamAttempts(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
@@ -318,9 +341,12 @@ class LeaderboardController extends Controller
         })
             ->delete();
 
-        // Get exam attempts and create leaderboard entries
+        // Get exam attempts for premium students and create leaderboard entries
         $examAttempts = ExamAttempt::where('exam_id', $request->exam_id)
             ->where('status', 'completed')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->with('student')
             ->get();
 
@@ -361,11 +387,13 @@ class LeaderboardController extends Controller
     /**
      * Get leaderboard statistics.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getStatistics()
+    public function getStatistics(): \Illuminate\Http\JsonResponse
     {
-        $totalEntries = Leaderboard::count();
+        $totalEntries = Leaderboard::whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })->count();
         $entriesByType = Leaderboard::select('leaderboard_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('leaderboard_type')
@@ -392,9 +420,9 @@ class LeaderboardController extends Controller
      * Get leaderboard by date range.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByDateRange(Request $request)
+    public function getByDateRange(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'start_date' => 'required|date',
@@ -407,6 +435,9 @@ class LeaderboardController extends Controller
         }
 
         $query = Leaderboard::with(['student'])
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->whereBetween('created_at', [$request->start_date, $request->end_date]);
 
         if ($request->has('leaderboard_type')) {
@@ -428,9 +459,9 @@ class LeaderboardController extends Controller
      * Get top N performers.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getTopPerformers(Request $request)
+    public function getTopPerformers(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'limit' => 'nullable|integer|min:1|max:100',
@@ -442,7 +473,10 @@ class LeaderboardController extends Controller
         }
 
         $limit = $request->get('limit', 10);
-        $query = Leaderboard::with(['student']);
+        $query = Leaderboard::with(['student'])
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            });
 
         if ($request->has('leaderboard_type')) {
             $query->where('leaderboard_type', $request->leaderboard_type);
@@ -463,16 +497,10 @@ class LeaderboardController extends Controller
     /**
      * Get paginated and ranked leaderboard with proper tie handling.
      *
-     * This method provides:
-     * - Proper ranking with ties (same score = same rank, next rank is skipped)
-     * - Pagination support
-     * - Total count and rank information
-     * - Eager loading to avoid N+1 queries
-     *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getRankedLeaderboard(Request $request)
+    public function getRankedLeaderboard(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'leaderboard_type' => 'required|in:daily,weekly,monthly,all_time,exam_specific',
@@ -494,8 +522,11 @@ class LeaderboardController extends Controller
         $includeUserRank = $request->boolean('include_user_rank', false);
         $userId = $request->input('user_id');
 
-        // Build base query with eager loading
+        // Build base query with eager loading and premium filter
         $query = Leaderboard::with(['student', 'exam'])
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->where('leaderboard_type', $type);
 
         // Filter by exam if exam_specific type
@@ -627,9 +658,9 @@ class LeaderboardController extends Controller
      * Get detailed leaderboard statistics.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getLeaderboardStats(Request $request)
+    public function getLeaderboardStats(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'leaderboard_type' => 'nullable|in:daily,weekly,monthly,all_time,exam_specific',
@@ -641,7 +672,9 @@ class LeaderboardController extends Controller
 
         $type = $request->input('leaderboard_type');
 
-        $query = Leaderboard::query();
+        $query = Leaderboard::whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            });
 
         if ($type) {
             $query->where('leaderboard_type', $type);
@@ -696,9 +729,9 @@ class LeaderboardController extends Controller
      *
      * @param  int  $examId
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getExamLeaderboardWithDetails(int $examId, Request $request)
+    public function getExamLeaderboardWithDetails(int $examId, Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['exam_id' => $examId], [
             'exam_id' => 'required|exists:exams,id',
@@ -714,8 +747,11 @@ class LeaderboardController extends Controller
         // Get exam details
         $exam = Exam::findOrFail($examId);
 
-        // Build query with eager loading
+        // Build query with eager loading and premium filter
         $query = Leaderboard::with(['student:id,name,email,avatar'])
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->where('leaderboard_type', 'exam_specific')
             ->where('exam_id', $examId);
 
@@ -751,9 +787,9 @@ class LeaderboardController extends Controller
      * Calculates aggregated statistics from exam attempts.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function generateLeaderboard(Request $request)
+    public function generateLeaderboard(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'leaderboard_type' => 'required|in:daily,weekly,monthly,yearly,lifetime',
@@ -771,9 +807,12 @@ class LeaderboardController extends Controller
         $startDate = $this->getStartDateForType($type, $periodDate);
         $endDate = $this->getEndDateForType($type, $periodDate);
 
-        // Get all exam attempts within the period
+        // Get all exam attempts for premium students within the period
         $attempts = ExamAttempt::whereBetween('created_at', [$startDate, $endDate])
             ->where('status', 'completed')
+            ->whereHas('student', function ($query) {
+                $query->where('is_premium', true);
+            })
             ->get();
 
         // Group by student and aggregate
@@ -868,9 +907,9 @@ class LeaderboardController extends Controller
      *
      * @param  int  $userId
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getUserStatistics(int $userId, Request $request)
+    public function getUserStatistics(int $userId, Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(
             ['user_id' => $userId] + $request->all(),
@@ -949,9 +988,9 @@ class LeaderboardController extends Controller
      * Get all leaderboard types with aggregated statistics.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getAllLeaderboardsSummary(Request $request)
+    public function getAllLeaderboardsSummary(Request $request): \Illuminate\Http\JsonResponse
     {
         $types = ['daily', 'weekly', 'monthly', 'yearly', 'lifetime'];
         $summaries = [];
@@ -960,7 +999,10 @@ class LeaderboardController extends Controller
             $startDate = $this->getStartDateForType($type, now());
             $endDate = $this->getEndDateForType($type, now());
 
-            $query = ExamAttempt::where('status', 'completed');
+            $query = ExamAttempt::where('status', 'completed')
+                ->whereHas('student', function ($query) {
+                    $query->where('is_premium', true);
+                });
             if ($type !== 'lifetime') {
                 $query->whereBetween('created_at', [$startDate, $endDate]);
             }

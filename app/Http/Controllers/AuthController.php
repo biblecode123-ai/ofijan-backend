@@ -22,9 +22,11 @@ class AuthController extends Controller
      *
      * SECURITY: Uses RegisterRequest for input validation and sanitization
      *
-     * @return \Illuminate\Http\Response
+     * @param  RegisterRequest  $request
+     * @param  TelegramService  $telegramService
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function register(RegisterRequest $request, TelegramService $telegramService)
+    public function register(RegisterRequest $request, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
         // Validation is handled by RegisterRequest
         $validated = $request->validated();
@@ -72,9 +74,10 @@ class AuthController extends Controller
      * SECURITY: Uses LoginRequest for input validation
      * Rate limiting is handled by Laravel's throttle middleware
      *
-     * @return \Illuminate\Http\Response
+     * @param  LoginRequest  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request): \Illuminate\Http\JsonResponse
     {
         // Validation is handled by LoginRequest
         
@@ -137,9 +140,10 @@ class AuthController extends Controller
     /**
      * Get authenticated user profile
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function profile(Request $request)
+    public function profile(Request $request): \Illuminate\Http\JsonResponse
     {
         return response()->json([
             'user' => new UserResource($request->user()->load(['studentScholarshipPreferences', 'studentExamPreferences', 'studentActivityLogs'])),
@@ -149,9 +153,10 @@ class AuthController extends Controller
     /**
      * Update user profile
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function updateProfile(Request $request)
+    public function updateProfile(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
 
@@ -176,9 +181,10 @@ class AuthController extends Controller
     /**
      * Change password
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function changePassword(Request $request)
+    public function changePassword(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'current_password' => 'required',
@@ -211,9 +217,10 @@ class AuthController extends Controller
     /**
      * Send password reset link to user's email
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function forgotPassword(Request $request)
+    public function forgotPassword(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
@@ -249,9 +256,10 @@ class AuthController extends Controller
     /**
      * Reset user's password
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function resetPassword(Request $request)
+    public function resetPassword(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:users,email',
@@ -292,9 +300,10 @@ class AuthController extends Controller
     /**
      * Logout user (revoke token)
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function logout(Request $request)
+    public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
         // Log to Activity Log before revoking token
         StudentActivityLog::create([
@@ -304,7 +313,9 @@ class AuthController extends Controller
         ]);
 
         // Revoke the token that was used to authenticate the current request
-        $request->user()->currentAccessToken()->delete();
+        /** @var \Laravel\Sanctum\PersonalAccessToken $token */
+        $token = $request->user()->currentAccessToken();
+        $token->delete();
 
         return response()->json([
             'message' => 'Successfully logged out',
@@ -314,9 +325,10 @@ class AuthController extends Controller
     /**
      * Logout user from all devices (revoke all tokens)
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function logoutAll(Request $request)
+    public function logoutAll(Request $request): \Illuminate\Http\JsonResponse
     {
         // Revoke all tokens for the user
         $request->user()->tokens()->delete();

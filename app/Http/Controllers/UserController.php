@@ -17,9 +17,9 @@ class UserController extends Controller
     /**
      * Get current authenticated user info.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return UserResource
      */
-    public function user(Request $request)
+    public function user(Request $request): UserResource
     {
         return new UserResource($request->user());
     }
@@ -29,7 +29,7 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function generalInfo()
+    public function generalInfo(): \Illuminate\Http\JsonResponse
     {
         return response()->json(['message' => 'General information accessible']);
     }
@@ -39,7 +39,7 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function studentDashboard()
+    public function studentDashboard(): \Illuminate\Http\JsonResponse
     {
         return response()->json(['message' => 'Student dashboard accessible']);
     }
@@ -49,7 +49,7 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function encoderDashboard(Request $request)
+    public function encoderDashboard(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
 
@@ -126,9 +126,9 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         // Get pagination parameters
         $perPage = $request->input('per_page', 15);
@@ -187,18 +187,18 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(): \Illuminate\Http\Response
     {
-    //
+        return response()->noContent();
     }
 
     /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return UserResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): UserResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -277,10 +277,11 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      *
+     * @param  Request $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return UserResource
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, $id): UserResource
     {
         // Get optional relationships to load
         $relationships = explode(',', $request->input('with', ''));
@@ -310,9 +311,9 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($id): \Illuminate\Http\Response
     {
-    //
+        return response()->noContent();
     }
 
     /**
@@ -320,9 +321,9 @@ class UserController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return UserResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): UserResource|\Illuminate\Http\JsonResponse
     {
         $user = User::findOrFail($id);
 
@@ -352,9 +353,9 @@ class UserController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $user = User::findOrFail($id);
         $user->delete();
@@ -366,9 +367,9 @@ class UserController extends Controller
      * Activate the specified user.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return UserResource
      */
-    public function activate($id)
+    public function activate($id): UserResource
     {
         $user = User::findOrFail($id);
         $user->update(['is_active' => true]);
@@ -380,9 +381,9 @@ class UserController extends Controller
      * Deactivate the specified user.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return UserResource
      */
-    public function deactivate($id)
+    public function deactivate($id): UserResource
     {
         $user = User::findOrFail($id);
         $user->update(['is_active' => false]);

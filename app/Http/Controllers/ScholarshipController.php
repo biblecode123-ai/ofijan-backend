@@ -63,8 +63,11 @@ class ScholarshipController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return ScholarshipResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): ScholarshipResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
@@ -138,8 +141,11 @@ class ScholarshipController extends Controller
 
     /**
      * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return ScholarshipResource
      */
-    public function show($id)
+    public function show($id): ScholarshipResource
     {
         $this->checkExpirations();
         $scholarship = Scholarship::with(['scholarshipType', 'createdBy', 'images'])->findOrFail($id);
@@ -149,8 +155,12 @@ class ScholarshipController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return ScholarshipResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): ScholarshipResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'title' => 'sometimes|required|string|max:255',
@@ -185,8 +195,11 @@ class ScholarshipController extends Controller
 
     /**
      * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $scholarship = Scholarship::findOrFail($id);
         $scholarship->delete();
@@ -196,8 +209,11 @@ class ScholarshipController extends Controller
 
     /**
      * Get scholarships by type.
+     *
+     * @param  int  $typeId
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByType($typeId)
+    public function getByType($typeId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $this->checkExpirations();
         $validator = Validator::make(['scholarship_type_id' => $typeId], [
@@ -218,8 +234,11 @@ class ScholarshipController extends Controller
 
     /**
      * Get scholarships by creator.
+     *
+     * @param  int  $creatorId
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByCreator($creatorId)
+    public function getByCreator($creatorId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['created_by' => $creatorId], [
             'created_by' => 'required|exists:users,id',
@@ -239,8 +258,11 @@ class ScholarshipController extends Controller
 
     /**
      * Get scholarships with upcoming deadlines.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getUpcomingDeadlines(Request $request)
+    public function getUpcomingDeadlines(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'days' => 'nullable|integer|min:1|max:365',
@@ -264,8 +286,10 @@ class ScholarshipController extends Controller
 
     /**
      * Get expired scholarships.
+     *
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getExpired()
+    public function getExpired(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $scholarships = Scholarship::where('deadline', '<=', now())
             ->with(['scholarshipType', 'createdBy'])
@@ -277,8 +301,11 @@ class ScholarshipController extends Controller
 
     /**
      * Search scholarships by text.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function search(Request $request)
+    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
@@ -299,8 +326,10 @@ class ScholarshipController extends Controller
 
     /**
      * Get scholarship statistics.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getStatistics()
+    public function getStatistics(): \Illuminate\Http\JsonResponse
     {
         $totalScholarships = Scholarship::count();
         $expiredScholarships = Scholarship::where('deadline', '<=', now())->count();
@@ -331,8 +360,11 @@ class ScholarshipController extends Controller
 
     /**
      * Get featured scholarships.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getFeatured(Request $request)
+    public function getFeatured(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'limit' => 'nullable|integer|min:1|max:50',
@@ -355,8 +387,10 @@ class ScholarshipController extends Controller
 
     /**
      * Get dashboard overview.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getDashboardOverview()
+    public function getDashboardOverview(): \Illuminate\Http\JsonResponse
     {
         $this->checkExpirations();
         $totalScholarships = Scholarship::count();
@@ -389,8 +423,11 @@ class ScholarshipController extends Controller
 
     /**
      * Activate a scholarship.
+     *
+     * @param  int  $id
+     * @return ScholarshipResource
      */
-    public function activate($id)
+    public function activate($id): ScholarshipResource
     {
         $scholarship = Scholarship::findOrFail($id);
         $scholarship->update(['is_active' => true]);
@@ -400,8 +437,11 @@ class ScholarshipController extends Controller
 
     /**
      * Deactivate a scholarship.
+     *
+     * @param  int  $id
+     * @return ScholarshipResource
      */
-    public function deactivate($id)
+    public function deactivate($id): ScholarshipResource
     {
         $scholarship = Scholarship::findOrFail($id);
         $scholarship->update(['is_active' => false]);
@@ -412,8 +452,13 @@ class ScholarshipController extends Controller
 
     /**
      * Send scholarhip via Telegram based on student preferences
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @param  TelegramService  $telegramService
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService)
+    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
         try {
             $scholarship = Scholarship::with('scholarshipType')->findOrFail($id);

@@ -29,8 +29,10 @@ class DailyQuizController extends Controller
 
     /**
      * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index()
+    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $quizzes = DailyQuiz::with(['category', 'topic', 'creator', 'dailyQuizQuestions'])->get();
 
@@ -39,8 +41,11 @@ class DailyQuizController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return DailyQuizResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): DailyQuizResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'quiz_date' => 'required|date',
@@ -203,8 +208,11 @@ class DailyQuizController extends Controller
 
     /**
      * Create quiz from exam.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return DailyQuizResource|\Illuminate\Http\JsonResponse
      */
-    public function createFromExam(Request $request)
+    public function createFromExam(Request $request): DailyQuizResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
@@ -260,8 +268,11 @@ class DailyQuizController extends Controller
 
     /**
      * Create quiz from topic.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return DailyQuizResource|\Illuminate\Http\JsonResponse
      */
-    public function createFromTopic(Request $request)
+    public function createFromTopic(Request $request): DailyQuizResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|exists:topics,id',
@@ -338,8 +349,11 @@ class DailyQuizController extends Controller
 
     /**
      * Publish quiz.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function publish($id)
+    public function publish($id): \Illuminate\Http\JsonResponse
     {
         $quiz = DailyQuiz::findOrFail($id);
         $quiz->update(['is_published' => true]);
@@ -352,8 +366,12 @@ class DailyQuizController extends Controller
 
     /**
      * Send quiz via Telegram.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function sendViaTelegram(Request $request, $id)
+    public function sendViaTelegram(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         $quiz = DailyQuiz::with(['category', 'dailyQuizQuestions.question'])
             ->findOrFail($id);
@@ -369,8 +387,11 @@ class DailyQuizController extends Controller
 
     /**
      * Get available questions for quiz (from exam or topic).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getAvailableQuestions(Request $request)
+    public function getAvailableQuestions(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'source_type' => 'required|in:exam,topic',
@@ -417,8 +438,11 @@ class DailyQuizController extends Controller
 
     /**
      * Create new questions specifically for daily quiz.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function createQuizQuestions(Request $request)
+    public function createQuizQuestions(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'quiz_id' => 'required|exists:daily_quizzes,id',
@@ -494,8 +518,11 @@ class DailyQuizController extends Controller
 
     /**
      * Add existing questions to quiz.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function addQuestionsToQuiz(Request $request)
+    public function addQuestionsToQuiz(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'quiz_id' => 'required|exists:daily_quizzes,id',
@@ -540,8 +567,11 @@ class DailyQuizController extends Controller
 
     /**
      * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return DailyQuizResource
      */
-    public function show($id)
+    public function show($id): DailyQuizResource
     {
         $quiz = DailyQuiz::with(['category', 'topic', 'creator', 'dailyQuizQuestions.question'])->findOrFail($id);
 
@@ -550,8 +580,12 @@ class DailyQuizController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return DailyQuizResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): DailyQuizResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'quiz_date' => 'sometimes|required|date',
@@ -580,8 +614,11 @@ class DailyQuizController extends Controller
 
     /**
      * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $quiz = DailyQuiz::findOrFail($id);
         $quiz->delete();
@@ -591,8 +628,10 @@ class DailyQuizController extends Controller
 
     /**
      * Get active daily quizzes for today.
+     *
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getTodayQuizzes()
+    public function getTodayQuizzes(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $today = now()->format('Y-m-d');
         $quizzes = DailyQuiz::where('quiz_date', $today)
@@ -605,8 +644,11 @@ class DailyQuizController extends Controller
 
     /**
      * Get quizzes by date range.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getQuizzesByDateRange(Request $request)
+    public function getQuizzesByDateRange(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'start_date' => 'required|date',
@@ -627,8 +669,11 @@ class DailyQuizController extends Controller
 
     /**
      * Get quizzes by category.
+     *
+     * @param  int  $categoryId
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getQuizzesByCategory($categoryId)
+    public function getQuizzesByCategory($categoryId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['category_id' => $categoryId], [
             'category_id' => 'required|exists:exam_categories,id',
@@ -648,8 +693,11 @@ class DailyQuizController extends Controller
 
     /**
      * Get quizzes by topic.
+     *
+     * @param  int  $topicId
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getQuizzesByTopic($topicId)
+    public function getQuizzesByTopic($topicId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
             'topic_id' => 'required|exists:topics,id',
@@ -669,8 +717,10 @@ class DailyQuizController extends Controller
 
     /**
      * Get daily quiz statistics.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getStatistics()
+    public function getStatistics(): \Illuminate\Http\JsonResponse
     {
         $totalQuizzes = DailyQuiz::count();
         $todayQuizzes = DailyQuiz::where('quiz_date', now()->format('Y-m-d'))->count();
@@ -700,8 +750,12 @@ class DailyQuizController extends Controller
 
     /**
      * Submit quiz answers and add to leaderboard.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $quizId
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function submitQuiz(Request $request, $quizId)
+    public function submitQuiz(Request $request, $quizId): \Illuminate\Http\JsonResponse
     {
         // Validate authenticated user matches the student_id being submitted
         $validator = Validator::make($request->all(), [

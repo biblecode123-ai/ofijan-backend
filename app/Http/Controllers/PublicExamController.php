@@ -100,17 +100,29 @@ class PublicExamController extends Controller
     /**
      * Display a listing of available exams (public endpoint).
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function index()
+    public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $exams = Exam::with(['category', 'createdBy'])
+        $user = $request->user();
+        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+
+        $query = Exam::with(['category', 'createdBy'])
             ->withCount('examQuestions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->orderBy('created_at', 'desc');
+
+        // If not premium, hide quiz/daily-quiz category exams from the main list
+        if (!$isPremium) {
+            $query->whereHas('category', function ($q) {
+                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
+            });
+        }
+
+        $exams = $query->paginate(20);
 
         return response()->json([
-            'exams' => $exams->map(function ($exam) {
+            'exams' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
@@ -127,6 +139,12 @@ class PublicExamController extends Controller
                     'created_at' => $exam->created_at,
                 ];
             }),
+            'pagination' => [
+                'current_page' => $exams->currentPage(),
+                'last_page' => $exams->lastPage(),
+                'per_page' => $exams->perPage(),
+                'total' => $exams->total(),
+            ]
         ]);
     }
 
@@ -134,9 +152,9 @@ class PublicExamController extends Controller
      * Display the specified exam (public endpoint).
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show($id)
+    public function show($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::with(['category', 'createdBy', 'examQuestions'])
             ->withCount('examQuestions')
@@ -158,24 +176,27 @@ class PublicExamController extends Controller
     /**
      * Get exam questions with limit enforcement (public endpoint).
      *
+     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getQuestions(Request $request, $id)
+    public function getQuestions(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         // Get user if authenticated, otherwise treat as guest
         $user = $request->user();
 
         // Load exam first to check type
-        $exam = Exam::findOrFail($id);
+        $exam = Exam::with('category')->findOrFail($id);
 
-        // Gaming exams require authentication and a premium subscription
-        if ($exam->isGaming()) {
+        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
+
+        // Gaming and Quiz exams require authentication and a premium subscription
+        if ($exam->isGaming() || $isQuiz) {
             if (!$user) {
                 return response()->json([
                     'message' => 'Login required',
-                    'error' => 'Gaming exams require authentication. Please log in to continue.',
-                    'code' => 'GAMING_REQUIRES_LOGIN',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication. Please log in to continue.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN',
                     'require_login' => true,
                 ], 401);
             }
@@ -183,8 +204,8 @@ class PublicExamController extends Controller
             if (!$isPremium) {
                 return response()->json([
                     'message' => 'Premium required',
-                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
-                    'code' => 'GAMING_REQUIRES_PREMIUM',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM',
                     'require_premium' => true,
                 ], 403);
             }
@@ -297,24 +318,27 @@ class PublicExamController extends Controller
     /**
      * Start a guest exam attempt (public endpoint).
      *
+     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function startAttempt(Request $request, $id)
+    public function startAttempt(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         // Get user if authenticated
         $user = $request->user();
 
         // Load exam first to check type
-        $exam = Exam::findOrFail($id);
+        $exam = Exam::with('category')->findOrFail($id);
 
-        // Gaming exams require authentication and a premium subscription
-        if ($exam->isGaming()) {
+        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
+
+        // Gaming and Quiz exams require authentication and a premium subscription
+        if ($exam->isGaming() || $isQuiz) {
             if (!$user) {
                 return response()->json([
                     'message' => 'Login required',
-                    'error' => 'Gaming exams require authentication. Please log in to continue.',
-                    'code' => 'GAMING_REQUIRES_LOGIN',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication. Please log in to continue.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN',
                     'require_login' => true,
                 ], 401);
             }
@@ -322,8 +346,8 @@ class PublicExamController extends Controller
             if (!$isPremium) {
                 return response()->json([
                     'message' => 'Premium required',
-                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
-                    'code' => 'GAMING_REQUIRES_PREMIUM',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM',
                     'require_premium' => true,
                 ], 403);
             }
@@ -443,10 +467,11 @@ class PublicExamController extends Controller
      * Submit exam attempt (public endpoint).
      * Uses server-side evaluation to prevent score manipulation.
      *
+     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function submitAttempt(Request $request, $id)
+    public function submitAttempt(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'answers' => 'nullable|array',
@@ -482,8 +507,6 @@ class PublicExamController extends Controller
         $submissionService = new ExamSubmissionService();
         $result = $submissionService->processSubmission($attempt, $request->answers ?? []);
 
-        $user = $request->user();
-
         return response()->json([
             'message' => 'Exam submitted successfully',
             'result' => [
@@ -500,9 +523,9 @@ class PublicExamController extends Controller
     /**
      * Get exam categories (public endpoint).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getCategories()
+    public function getCategories(): \Illuminate\Http\JsonResponse
     {
         $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->get();
 
@@ -521,9 +544,9 @@ class PublicExamController extends Controller
      * Get exams by category (public endpoint).
      *
      * @param  int  $categoryId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getByCategory($categoryId)
+    public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
     {
         $exams = Exam::where('category_id', $categoryId)
             ->with(['category', 'createdBy'])
@@ -532,7 +555,7 @@ class PublicExamController extends Controller
             ->paginate(20);
 
         return response()->json([
-            'exams' => $exams->map(function ($exam) {
+            'exams' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
@@ -541,6 +564,12 @@ class PublicExamController extends Controller
                     'created_at' => $exam->created_at,
                 ];
             }),
+            'pagination' => [
+                'current_page' => $exams->currentPage(),
+                'last_page' => $exams->lastPage(),
+                'per_page' => $exams->perPage(),
+                'total' => $exams->total(),
+            ]
         ]);
     }
 }

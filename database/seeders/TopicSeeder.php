@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Topic;
 use App\Models\Question;
 use App\Models\ExamCategory;
+use App\Models\User;
+use App\Models\Exam;
+use App\Models\ExamQuestion;
 
 class TopicSeeder extends Seeder
 {
@@ -30,7 +33,20 @@ class TopicSeeder extends Seeder
             ['topic_name' => 'English Grammar'],
         ];
 
+        $admin = User::where('role', 'admin')->first() ?: User::first();
         
+        // Ensure a demo exam exists to link questions to
+        $demoExam = Exam::firstOrCreate(
+            ['exam_title' => 'General Demo Exam'],
+            [
+                'category_id' => ExamCategory::first()->id ?? 1,
+                'created_by' => $admin->id,
+                'total_time' => 60,
+                'status' => 'published',
+                'approved' => true
+            ]
+        );
+
         foreach ($topics as $topicData) {
             $topic = Topic::firstOrCreate(
                 ['topic_name' => $topicData['topic_name']],
@@ -40,12 +56,21 @@ class TopicSeeder extends Seeder
             // Seed a few demo questions so the API aggregates >0 counts
             if ($topic->questions()->count() === 0) {
                 for ($i = 1; $i <= 5; $i++) {
-                    Question::create([
+                    $question = Question::create([
                         'topic_id' => $topic->id,
                         'question_text' => 'Demo question ' . $i . ' for ' . $topic->topic_name,
                         'question_type' => 'multiple_choice',
                         'approved' => true,
-                        'points' => 1
+                        'points' => 1,
+                        'created_by' => $admin->id
+                    ]);
+
+                    // Link question to the demo exam
+                    ExamQuestion::create([
+                        'exam_id' => $demoExam->id,
+                        'question_id' => $question->id,
+                        'points' => $question->points,
+                        'order_number' => $i
                     ]);
                 }
             }

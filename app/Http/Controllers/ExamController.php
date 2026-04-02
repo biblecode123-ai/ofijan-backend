@@ -21,9 +21,10 @@ class ExamController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
@@ -42,9 +43,9 @@ class ExamController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return ExamResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): ExamResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
@@ -101,9 +102,9 @@ class ExamController extends Controller
      * The exam title will be based on the topic name.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function createFromQuestions(Request $request)
+    public function createFromQuestions(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
@@ -184,9 +185,10 @@ class ExamController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return ExamResource
      */
-    public function show($id, Request $request)
+    public function show($id, Request $request): ExamResource
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
@@ -205,9 +207,9 @@ class ExamController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): ExamResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
@@ -232,9 +234,9 @@ class ExamController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
         $exam->delete();
@@ -246,9 +248,10 @@ class ExamController extends Controller
      * Get exams by category.
      *
      * @param  int  $categoryId
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByCategory($categoryId, Request $request)
+    public function getByCategory($categoryId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['category_id' => $categoryId], [
             'category_id' => 'required|exists:exam_categories,id',
@@ -278,9 +281,10 @@ class ExamController extends Controller
      * Get exams by type.
      *
      * @param  string  $type
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getByType($type, Request $request)
+    public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
@@ -302,9 +306,9 @@ class ExamController extends Controller
     /**
      * Get exams with statistics.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWithStatistics()
+    public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $exams = Exam::withCount(['examQuestions', 'examAttempts'])
             ->with(['category', 'creator'])
@@ -318,9 +322,9 @@ class ExamController extends Controller
      * Search exams by title.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function search(Request $request)
+    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
@@ -350,9 +354,9 @@ class ExamController extends Controller
      * Get exams with full details including questions.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamResource
      */
-    public function getWithQuestions($id)
+    public function getWithQuestions($id): ExamResource
     {
         $exam = Exam::with([
             'category',
@@ -369,9 +373,10 @@ class ExamController extends Controller
     /**
      * Get available exams for students.
      *
-     * @return \Illuminate\Http\Response
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getAvailableExams(Request $request)
+    public function getAvailableExams(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
@@ -394,9 +399,9 @@ class ExamController extends Controller
     /**
      * Get exam dashboard overview.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getDashboardOverview()
+    public function getDashboardOverview(): \Illuminate\Http\JsonResponse
     {
         $totalExams = Exam::count();
         $examsByType = Exam::join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
@@ -435,9 +440,9 @@ class ExamController extends Controller
      * Get exam performance statistics.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getPerformanceStatistics($id)
+    public function getPerformanceStatistics($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
 
@@ -457,9 +462,10 @@ class ExamController extends Controller
      * Get exam results (attempts) for the creator.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getResults($id, Request $request)
+    public function getResults($id, Request $request): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
         $user = $request->user();
@@ -502,9 +508,10 @@ class ExamController extends Controller
      * Get exams created by a specific user.
      *
      * @param  int  $userId
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByCreator($userId, Request $request)
+    public function getByCreator($userId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['created_by' => $userId], [
             'created_by' => 'required|exists:users,id',
@@ -533,9 +540,10 @@ class ExamController extends Controller
     /**
      * Get all daily quiz exams.
      *
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getDailyQuizzes(Request $request)
+    public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
@@ -556,9 +564,9 @@ class ExamController extends Controller
      * Get exams with question count filtering.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByQuestionCount(Request $request)
+    public function getByQuestionCount(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'min_questions' => 'nullable|integer|min:0',
@@ -598,9 +606,9 @@ class ExamController extends Controller
      *
      * @param  int  $topicId
      * @param  int  $categoryId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getQuestionsByTopicAndCategory($topicId, $categoryId)
+    public function getQuestionsByTopicAndCategory($topicId, $categoryId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(
         ['topic_id' => $topicId, 'category_id' => $categoryId],
@@ -655,9 +663,9 @@ class ExamController extends Controller
      * Get all questions from a specific exam title.
      *
      * @param  string  $title
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getQuestionsByExamTitle($title)
+    public function getQuestionsByExamTitle($title): \Illuminate\Http\JsonResponse
     {
         $exams = Exam::where('exam_title', 'like', '%' . $title . '%')
             ->with(['examQuestions.question', 'examQuestions.question.topic', 'category'])
@@ -698,9 +706,9 @@ class ExamController extends Controller
      * Get total questions count grouped by topic for a specific exam.
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getQuestionsByTopicForExam($examId)
+    public function getQuestionsByTopicForExam($examId): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::with(['category'])
             ->findOrFail($examId);
@@ -732,9 +740,9 @@ class ExamController extends Controller
      * Returns questions grouped by topic with the count of questions in each exam.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getQuestionsWithSameTopicAcrossExams(Request $request)
+    public function getQuestionsWithSameTopicAcrossExams(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'topic_id' => 'nullable|exists:topics,id',
@@ -821,9 +829,9 @@ class ExamController extends Controller
      * Get all unique topics with their question counts across all exams.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getTopicsWithExamCounts(Request $request)
+    public function getTopicsWithExamCounts(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'category_id' => 'nullable|exists:exam_categories,id',
@@ -885,9 +893,9 @@ class ExamController extends Controller
      * Get top topics (with most questions) for each exam title in a category.
      *
      * @param  int  $categoryId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getTopTopicsByCategory($categoryId)
+    public function getTopTopicsByCategory($categoryId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['category_id' => $categoryId], [
             'category_id' => 'required|exists:exam_categories,id',
@@ -936,8 +944,13 @@ class ExamController extends Controller
 
     /**
      * Send exam quiz via Telegram.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @param  TelegramService  $telegramService
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService)
+    public function sendViaTelegram(Request $request, $id, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::with(['category', 'examQuestions.question'])
             ->findOrFail($id);
@@ -1003,8 +1016,11 @@ class ExamController extends Controller
 
     /**
      * Activate an exam.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function activate($id)
+    public function activate($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
         $exam->update(['is_active' => true]);
@@ -1017,8 +1033,11 @@ class ExamController extends Controller
 
     /**
      * Deactivate an exam.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function deactivate($id)
+    public function deactivate($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
         $exam->update(['is_active' => false]);
@@ -1031,8 +1050,11 @@ class ExamController extends Controller
 
     /**
      * Toggle exam active status.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function toggleStatus($id)
+    public function toggleStatus($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
         $newStatus = !$exam->is_active;
