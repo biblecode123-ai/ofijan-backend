@@ -66,7 +66,8 @@ class ExamSubmissionService
                         $attempt->exam_id,
                         $questionId,
                         $isCorrect,
-                        $isSkipped
+                        $isSkipped,
+                        $attempt->student_id
                     );
 
                     if ($isSkipped) {
@@ -86,7 +87,7 @@ class ExamSubmissionService
                 if (! in_array($qId, $answeredQuestionIds)) {
                     $skippedAnswers++;
                     // Update question statistics for skipped question
-                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true);
+                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true, $attempt->student_id);
                 }
             }
 
@@ -150,9 +151,10 @@ class ExamSubmissionService
      * @param  int  $questionId
      * @param  bool  $isCorrect
      * @param  bool  $isSkipped
+     * @param  int|null  $studentId
      * @return void
      */
-    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped)
+    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped, $studentId = null)
     {
         $stat = QuestionStatistic::firstOrNew([
             'exam_id' => $examId,
@@ -167,6 +169,21 @@ class ExamSubmissionService
             $stat->correct_answers = ($stat->correct_answers ?? 0) + 1;
         } else {
             $stat->wrong_answers = ($stat->wrong_answers ?? 0) + 1;
+        }
+
+        // Update unique users count
+        if ($studentId) {
+            $alreadyAnswered = StudentAnswer::where('question_id', $questionId)
+                ->whereHas('attempt', function ($query) use ($examId, $studentId) {
+                    $query->where('exam_id', $examId)
+                        ->where('student_id', $studentId)
+                        ->where('status', 'completed');
+                })
+                ->exists();
+
+            if (! $alreadyAnswered) {
+                $stat->unique_users_count = ($stat->unique_users_count ?? 0) + 1;
+            }
         }
 
         // Recalculate difficulty index

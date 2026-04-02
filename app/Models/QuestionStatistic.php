@@ -16,6 +16,7 @@ class QuestionStatistic extends Model
         'correct_answers',
         'wrong_answers',
         'skipped_answers',
+        'unique_users_count',
         'difficulty_index',
     ];
 
@@ -24,6 +25,7 @@ class QuestionStatistic extends Model
         'correct_answers' => 'integer',
         'wrong_answers' => 'integer',
         'skipped_answers' => 'integer',
+        'unique_users_count' => 'integer',
         'difficulty_index' => 'decimal:4',
     ];
 

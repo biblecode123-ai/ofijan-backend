@@ -18,9 +18,9 @@ class ExamAttemptController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index()
+    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $attempts = ExamAttempt::with(['student', 'exam', 'exam.category'])->get();
 
@@ -30,9 +30,10 @@ class ExamAttemptController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @param  \Illuminate\Http\Request  $request
+     * @return ExamAttemptResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
@@ -59,9 +60,9 @@ class ExamAttemptController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamAttemptResource
      */
-    public function show($id)
+    public function show($id): ExamAttemptResource
     {
         $attempt = ExamAttempt::with(['student', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
 
@@ -71,10 +72,11 @@ class ExamAttemptController extends Controller
     /**
      * Update the specified resource in storage.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamAttemptResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
@@ -102,9 +104,9 @@ class ExamAttemptController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $attempt = ExamAttempt::findOrFail($id);
         $attempt->delete();
@@ -116,9 +118,9 @@ class ExamAttemptController extends Controller
      * Get exam attempts for a specific student.
      *
      * @param  int  $studentId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function studentAttempts($studentId)
+    public function studentAttempts($studentId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['student_id' => $studentId], [
             'student_id' => 'required|exists:users,id',
@@ -140,9 +142,9 @@ class ExamAttemptController extends Controller
      * Get current authenticated user's exam attempts.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getMyAttempts(Request $request)
+    public function getMyAttempts(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
         
@@ -162,9 +164,9 @@ class ExamAttemptController extends Controller
      * Get exam attempts for a specific exam.
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function examAttempts($examId)
+    public function examAttempts($examId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['exam_id' => $examId], [
             'exam_id' => 'required|exists:exams,id',
@@ -185,9 +187,10 @@ class ExamAttemptController extends Controller
     /**
      * Start a new exam attempt.
      *
-     * @return \Illuminate\Http\Response
+     * @param  \Illuminate\Http\Request  $request
+     * @return ExamAttemptResource|\Illuminate\Http\JsonResponse
      */
-    public function startExam(Request $request)
+    public function startExam(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
@@ -304,9 +307,9 @@ class ExamAttemptController extends Controller
      * Get exam performance statistics.
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getExamStatistics($examId)
+    public function getExamStatistics($examId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['exam_id' => $examId], [
             'exam_id' => 'required|exists:exams,id',
@@ -317,6 +320,7 @@ class ExamAttemptController extends Controller
         }
 
         $totalAttempts = ExamAttempt::where('exam_id', $examId)->count();
+        $uniqueStudents = ExamAttempt::where('exam_id', $examId)->distinct('student_id')->count('student_id');
         $completedAttempts = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->count();
         $averageScore = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('score');
         $averageTime = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('time_taken');
@@ -336,6 +340,7 @@ class ExamAttemptController extends Controller
 
         return response()->json([
             'total_attempts' => $totalAttempts,
+            'unique_students' => $uniqueStudents,
             'completed_attempts' => $completedAttempts,
             'average_score' => round($averageScore ?? 0, 2),
             'average_time' => round($averageTime ?? 0, 2),
@@ -348,9 +353,9 @@ class ExamAttemptController extends Controller
      * Get performance for a specific student.
      *
      * @param  int  $studentId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getStudentPerformance($studentId)
+    public function getStudentPerformance($studentId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['student_id' => $studentId], [
             'student_id' => 'required|exists:users,id',
@@ -476,6 +481,7 @@ class ExamAttemptController extends Controller
                 'question_text' => $stat->question->question_text ?? null,
                 'question_type' => $stat->question->question_type ?? null,
                 'total_attempts' => $stat->total_attempts,
+                'unique_users_count' => $stat->unique_users_count,
                 'correct_answers' => $stat->correct_answers,
                 'wrong_answers' => $stat->wrong_answers,
                 'skipped_answers' => $stat->skipped_answers,
