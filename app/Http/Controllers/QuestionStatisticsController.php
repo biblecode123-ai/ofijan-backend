@@ -3,27 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
-use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionStatistic;
 use App\Models\OptionStatistic;
 use App\Models\StudentAnswer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class QuestionStatisticsController extends Controller
 {
-    /**
-     * Get detailed statistics for a specific question.
-     * Shows correct/wrong/skipped counts and difficulty classification.
-     */
     public function getQuestionStats(Request $request, $questionId)
     {
         $user = $request->user();
 
         $question = Question::with(['options', 'topic'])->findOrFail($questionId);
 
-        // Teachers can only see stats for their own exam questions
         if ($user->role === 'teacher') {
             $hasAccess = Exam::where('created_by', $user->id)
                 ->whereHas('examQuestions', function ($q) use ($questionId) {
@@ -36,7 +29,6 @@ class QuestionStatisticsController extends Controller
             }
         }
 
-        // Get statistics across all exams this question appears in
         $statistics = QuestionStatistic::where('question_id', $questionId)
             ->with(['exam:id,exam_title'])
             ->get();
@@ -51,7 +43,6 @@ class QuestionStatisticsController extends Controller
             ? round($totalCorrect / $totalAttempts, 4)
             : 0;
 
-        // Get option-level statistics
         $optionStats = OptionStatistic::where('question_id', $questionId)
             ->with(['option:id,option_text,is_correct'])
             ->get()
@@ -62,14 +53,14 @@ class QuestionStatisticsController extends Controller
                     'is_correct' => $stat->option->is_correct,
                     'selected_count' => $stat->selected_count,
                 ];
-            ]);
+            });
 
         return response()->json([
             'question' => [
                 'id' => $question->id,
                 'question_text' => $question->question_text,
                 'question_type' => $question->question_type,
-                'topic' => $question->topic?->topic_name,
+                'topic' => $question->topic ? $question->topic->topic_name : null,
                 'options' => $question->options->map(function ($opt) {
                     return [
                         'id' => $opt->id,
@@ -93,7 +84,7 @@ class QuestionStatisticsController extends Controller
             'per_exam' => $statistics->map(function ($stat) {
                 return [
                     'exam_id' => $stat->exam_id,
-                    'exam_title' => $stat->exam->exam_title ?? 'N/A',
+                    'exam_title' => $stat->exam ? $stat->exam->exam_title : 'N/A',
                     'total_attempts' => $stat->total_attempts,
                     'correct_answers' => $stat->correct_answers,
                     'wrong_answers' => $stat->wrong_answers,
@@ -106,9 +97,6 @@ class QuestionStatisticsController extends Controller
         ]);
     }
 
-    /**
-     * Get statistics for all questions in an exam.
-     */
     public function getExamQuestionStats(Request $request, $examId)
     {
         $user = $request->user();
@@ -130,9 +118,9 @@ class QuestionStatisticsController extends Controller
 
             return [
                 'question_id' => $stat->question_id,
-                'question_text' => $stat->question->question_text ?? 'N/A',
-                'question_type' => $stat->question->question_type ?? 'N/A',
-                'topic' => $stat->question->topic?->topic_name ?? 'N/A',
+                'question_text' => $stat->question ? $stat->question->question_text : 'N/A',
+                'question_type' => $stat->question ? $stat->question->question_type : 'N/A',
+                'topic' => ($stat->question && $stat->question->topic) ? $stat->question->topic->topic_name : 'N/A',
                 'total_attempts' => $stat->total_attempts,
                 'correct_answers' => $stat->correct_answers,
                 'wrong_answers' => $stat->wrong_answers,
@@ -145,12 +133,11 @@ class QuestionStatisticsController extends Controller
             ];
         });
 
-        // Summary statistics
         $totalQuestions = $questions->count();
-        $easyCount = $questions->filter(fn($q) => $q['difficulty_index'] >= 0.60)->count();
-        $mediumCount = $questions->filter(fn($q) => $q['difficulty_index'] >= 0.40 && $q['difficulty_index'] < 0.60)->count();
-        $difficultCount = $questions->filter(fn($q) => $q['difficulty_index'] >= 0.20 && $q['difficulty_index'] < 0.40)->count();
-        $veryDifficultCount = $questions->filter(fn($q) => $q['difficulty_index'] < 0.20 && $q['total_attempts'] > 0)->count();
+        $easyCount = $questions->filter(function ($q) { return $q['difficulty_index'] >= 0.60; })->count();
+        $mediumCount = $questions->filter(function ($q) { return $q['difficulty_index'] >= 0.40 && $q['difficulty_index'] < 0.60; })->count();
+        $difficultCount = $questions->filter(function ($q) { return $q['difficulty_index'] >= 0.20 && $q['difficulty_index'] < 0.40; })->count();
+        $veryDifficultCount = $questions->filter(function ($q) { return $q['difficulty_index'] < 0.20 && $q['total_attempts'] > 0; })->count();
 
         return response()->json([
             'exam' => $exam->only(['id', 'exam_title', 'total_time']),
@@ -160,15 +147,12 @@ class QuestionStatisticsController extends Controller
                 'medium' => $mediumCount,
                 'difficult' => $difficultCount,
                 'very_difficult' => $veryDifficultCount,
-                'no_data' => $questions->filter(fn($q) => $q['total_attempts'] === 0)->count(),
+                'no_data' => $questions->filter(function ($q) { return $q['total_attempts'] === 0; })->count(),
             ],
             'questions' => $questions,
         ]);
     }
 
-    /**
-     * Get difficulty distribution across all exams created by the teacher.
-     */
     public function getDifficultyOverview(Request $request)
     {
         $teacher = $request->user();
@@ -186,7 +170,7 @@ class QuestionStatisticsController extends Controller
 
             return [
                 'question_id' => $questionId,
-                'question_text' => $stats->first()->question->question_text ?? 'N/A',
+                'question_text' => $stats->first()->question ? $stats->first()->question->question_text : 'N/A',
                 'total_attempts' => $totalAttempts,
                 'correct_answers' => $totalCorrect,
                 'difficulty_index' => $difficultyIndex,
@@ -196,16 +180,13 @@ class QuestionStatisticsController extends Controller
 
         return response()->json([
             'total_questions' => $questionStats->count(),
-            'easy' => $questionStats->filter(fn($q) => $q['difficulty_index'] >= 0.60)->values(),
-            'medium' => $questionStats->filter(fn($q) => $q['difficulty_index'] >= 0.40 && $q['difficulty_index'] < 0.60)->values(),
-            'difficult' => $questionStats->filter(fn($q) => $q['difficulty_index'] >= 0.20 && $q['difficulty_index'] < 0.40)->values(),
-            'very_difficult' => $questionStats->filter(fn($q) => $q['difficulty_index'] < 0.20 && $q['total_attempts'] > 0)->values(),
+            'easy' => $questionStats->filter(function ($q) { return $q['difficulty_index'] >= 0.60; })->values(),
+            'medium' => $questionStats->filter(function ($q) { return $q['difficulty_index'] >= 0.40 && $q['difficulty_index'] < 0.60; })->values(),
+            'difficult' => $questionStats->filter(function ($q) { return $q['difficulty_index'] >= 0.20 && $q['difficulty_index'] < 0.40; })->values(),
+            'very_difficult' => $questionStats->filter(function ($q) { return $q['difficulty_index'] < 0.20 && $q['total_attempts'] > 0; })->values(),
         ]);
     }
 
-    /**
-     * Get how students answered a specific question (who got it right, who got it wrong).
-     */
     public function getQuestionStudentAnswers(Request $request, $examId, $questionId)
     {
         $user = $request->user();
@@ -226,9 +207,9 @@ class QuestionStatisticsController extends Controller
         $correct = $answers->where('is_correct', true)->map(function ($a) {
             return [
                 'student_id' => $a->attempt->student_id,
-                'student_name' => $a->attempt->student->name ?? 'N/A',
-                'student_email' => $a->attempt->student->email ?? 'N/A',
-                'selected_option' => $a->selectedOption?->option_text ?? $a->selected_option,
+                'student_name' => $a->attempt->student ? $a->attempt->student->name : 'N/A',
+                'student_email' => $a->attempt->student ? $a->attempt->student->email : 'N/A',
+                'selected_option' => $a->selectedOption ? $a->selectedOption->option_text : $a->selected_option,
                 'answered_at' => $a->answered_at,
             ];
         });
@@ -236,9 +217,9 @@ class QuestionStatisticsController extends Controller
         $wrong = $answers->where('is_correct', false)->map(function ($a) {
             return [
                 'student_id' => $a->attempt->student_id,
-                'student_name' => $a->attempt->student->name ?? 'N/A',
-                'student_email' => $a->attempt->student->email ?? 'N/A',
-                'selected_option' => $a->selectedOption?->option_text ?? $a->selected_option,
+                'student_name' => $a->attempt->student ? $a->attempt->student->name : 'N/A',
+                'student_email' => $a->attempt->student ? $a->attempt->student->email : 'N/A',
+                'selected_option' => $a->selectedOption ? $a->selectedOption->option_text : $a->selected_option,
                 'answered_at' => $a->answered_at,
             ];
         });
@@ -254,9 +235,6 @@ class QuestionStatisticsController extends Controller
         ]);
     }
 
-    /**
-     * Classify difficulty based on correct answer rate.
-     */
     private function getDifficultyLabel(float $index): string
     {
         if ($index >= 0.80) return 'very easy';

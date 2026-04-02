@@ -229,6 +229,54 @@ Route::middleware('auth:sanctum')->group(function () {
         );
 
         // ==============================================================
+        // 3b. TEACHER-ONLY ROUTES
+        // ==============================================================
+
+        Route::middleware('role:teacher')->group(function () {
+            // Teacher dashboard
+            Route::get('/teacher/dashboard', [TeacherResultsController::class, 'dashboard']);
+
+            // ----- EXAM MANAGEMENT -----
+            Route::get('/teacher/exams', [TeacherExamController::class, 'index']);
+            Route::post('/teacher/exams', [TeacherExamController::class, 'store']);
+            Route::get('/teacher/exams/{id}', [TeacherExamController::class, 'show']);
+            Route::put('/teacher/exams/{id}', [TeacherExamController::class, 'update']);
+            Route::delete('/teacher/exams/{id}', [TeacherExamController::class, 'destroy']);
+            Route::post('/teacher/exams/{examId}/questions', [TeacherExamController::class, 'addQuestions']);
+            Route::delete('/teacher/exams/{examId}/questions/{questionId}', [TeacherExamController::class, 'removeQuestion']);
+            Route::put('/teacher/exams/{examId}/time', [TeacherExamController::class, 'updateTime']);
+            Route::get('/teacher/topics', [TeacherExamController::class, 'getTopics']);
+            Route::get('/teacher/categories', [TeacherExamController::class, 'getCategories']);
+
+            // ----- STUDENT MANAGEMENT -----
+            Route::get('/teacher/students', [TeacherStudentController::class, 'index']);
+            Route::post('/teacher/students', [TeacherStudentController::class, 'store']);
+            Route::post('/teacher/students/import', [TeacherStudentController::class, 'import']);
+            Route::delete('/teacher/students/{studentId}', [TeacherStudentController::class, 'destroy']);
+            Route::get('/teacher/students/search', [TeacherStudentController::class, 'search']);
+
+            // ----- EXAM-STUDENT ASSIGNMENT -----
+            Route::post('/teacher/exams/{examId}/assign-students', [TeacherExamAssignmentController::class, 'assignStudents']);
+            Route::post('/teacher/exams/{examId}/assign-all', [TeacherExamAssignmentController::class, 'assignAllStudents']);
+            Route::get('/teacher/exams/{examId}/assigned-students', [TeacherExamAssignmentController::class, 'getAssignedStudents']);
+            Route::delete('/teacher/exams/{examId}/students/{studentId}', [TeacherExamAssignmentController::class, 'unassignStudent']);
+            Route::get('/teacher/students/{studentId}/exams', [TeacherExamAssignmentController::class, 'getStudentExams']);
+
+            // ----- QUESTION STATISTICS -----
+            Route::get('/teacher/questions/{questionId}/statistics', [QuestionStatisticsController::class, 'getQuestionStats']);
+            Route::get('/teacher/exams/{examId}/question-statistics', [QuestionStatisticsController::class, 'getExamQuestionStats']);
+            Route::get('/teacher/statistics/difficulty-overview', [QuestionStatisticsController::class, 'getDifficultyOverview']);
+            Route::get('/teacher/exams/{examId}/questions/{questionId}/student-answers', [QuestionStatisticsController::class, 'getQuestionStudentAnswers']);
+
+            // ----- EXAM RESULTS -----
+            Route::get('/teacher/exams/{examId}/results', [TeacherResultsController::class, 'getExamResults']);
+            Route::get('/teacher/exams/{examId}/students/{studentId}/result', [TeacherResultsController::class, 'getStudentResult']);
+            Route::get('/teacher/students/{studentId}/results', [TeacherResultsController::class, 'getStudentAllResults']);
+            Route::get('/teacher/exams/{examId}/pending-students', [TeacherResultsController::class, 'getPendingStudents']);
+        }
+        );
+
+        // ==============================================================
         // 4. ENCODER-ONLY ROUTES (Admin also has access)
         // ==============================================================
     
