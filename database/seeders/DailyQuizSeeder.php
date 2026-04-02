@@ -43,17 +43,17 @@ class DailyQuizSeeder extends Seeder
                 $quizzes[] = [
                     'category_id' => $randomCategory->id,
                     'topic_id' => $topic->id,
-                    'quiz_date' => Carbon::now()->subDays($i), // One quiz per day for last 10 days
+                    'quiz_date' => Carbon::now()->subDays($i)->setTime(12, 0, 0), // Use fixed midday to avoid DST gaps
                     'number_of_questions' => rand(5, 15),
                     'total_time' => rand(10, 30), // Time limit in minutes
                     'source_type' => $sourceTypes[array_rand($sourceTypes)],
                     'source_id' => rand(1, 20), // Mock ID
                     'is_published' => $isPublished,
                     'send_telegram' => $isPublished && rand(0, 1),
-                    'telegram_sent_at' => $isPublished ? Carbon::now()->subDays($i)->subHours(rand(1, 10)) : null,
+                    'telegram_sent_at' => $isPublished ? Carbon::now()->subDays($i)->setTime(10, 0, 0) : null,
                     'created_by' => $admin->id,
-                    'created_at' => Carbon::now()->subDays(90),
-                    'updated_at' => Carbon::now()->subDays(90),
+                    'created_at' => Carbon::now()->subDays(90)->setTime(12, 0, 0),
+                    'updated_at' => Carbon::now()->subDays(90)->setTime(12, 0, 0),
                 ];
             }
         }
