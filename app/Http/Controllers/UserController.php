@@ -502,7 +502,7 @@ class UserController extends Controller
             'content' => 'required|string',
         ]);
 
-        $refined = $gemini->refineCv($request->content);
+        $refined = $gemini->refineContent($request->input('content'));
 
         if ($refined) {
             return response()->json([

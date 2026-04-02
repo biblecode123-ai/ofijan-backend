@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class GeminiService
 {
+    // Updated: 2026-04-02 07:50
     protected string $apiKey;
     protected string $baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
 
@@ -66,7 +67,7 @@ class GeminiService
     /**
      * Get specific prompt based on mode.
      */
-    protected function getPrompt(string $mode, string $content): string
+    public function getPrompt(string $mode, string $content): string
     {
         $base = "You are a professional blog editor. Improve the following blog post by fixing grammar, improving clarity, and making it engaging while keeping the original meaning. Do not make it too long. Output ONLY the improved blog content without any preamble or conversational text.\n\nContent to enhance:\n\n";
 
@@ -124,7 +125,7 @@ class GeminiService
     /**
      * Refine CV content to use more professional and impactful language (Europass style).
      */
-    public function refineCv(string $content): ?string
+    public function refineContent(string $content): ?string
     {
         $prompt = "You are a professional resume writer. Rewrite the following CV section to be more impactful, using professional action verbs and clear, concise language suitable for a Europass-style CV. Maintain the original information but enhance the presentation. Output ONLY the refined text.\n\nContent to refine:\n\n{$content}";
 
@@ -152,7 +153,7 @@ class GeminiService
     /**
      * Internal method to call Gemini API.
      */
-    protected function callApi(string $prompt): ?string
+    public function callApi(string $prompt): ?string
     {
         if (empty($this->apiKey)) {
             Log::error('Gemini API key is missing.');

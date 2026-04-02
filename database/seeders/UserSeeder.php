@@ -46,6 +46,21 @@ class UserSeeder extends Seeder
             ]
         );
 
+        // Create specific premium user Dagem
+        User::updateOrCreate(
+            ['email' => 'dagem@ofijan.com'],
+            [
+                'name' => 'Dagem',
+                'password' => Hash::make('password123'),
+                'role' => 'student',
+                'telegram_username' => 'ofijan',
+                'telegram_chat_id' => '1387664408',
+                'is_premium' => true,
+                'premium_expires_at' => Carbon::now()->addYears(1),
+                'is_active' => true,
+            ]
+        );
+
         // Create sample students
         $sampleStudents = [
             ['email' => 'john@ofijan.com', 'name' => 'John Doe'],
@@ -91,8 +106,9 @@ class UserSeeder extends Seeder
 
         $this->command->info('Admin: admin@ofijan.com / password123');
         $this->command->info('Encoder: encoder@ofijan.com / password123');
+        $this->command->info('Premium Dagem: dagem@ofijan.com / password123');
         $this->command->info('Sample Students: john@ofijan.com, jane@ofijan.com, bob@ofijan.com / password123');
-        $this->command->info('30 extra students seeded successfully!');
+        $this->command->info('50 random extra students seeded successfully!');
         $this->command->info('Users seeded successfully!');
     }
 }
