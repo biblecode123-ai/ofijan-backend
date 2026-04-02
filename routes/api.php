@@ -175,6 +175,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user/job-preferences', [UserController::class, 'getJobPreferences']);
     Route::post('/user/refine-cv-content', [UserController::class, 'refineCvContent']);
     Route::post('/ai/generate-application-letter', [UserController::class, 'generateApplicationLetter']);
+    Route::get('/user/telegram-link-code', [UserController::class, 'getTelegramLinkCode']);
 
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class , 'linkGoogleAccount']);

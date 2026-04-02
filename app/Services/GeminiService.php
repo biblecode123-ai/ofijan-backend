@@ -124,7 +124,7 @@ class GeminiService
     /**
      * Refine CV content to use more professional and impactful language (Europass style).
      */
-    public function refineCvContent(string $content): ?string
+    public function refineCv(string $content): ?string
     {
         $prompt = "You are a professional resume writer. Rewrite the following CV section to be more impactful, using professional action verbs and clear, concise language suitable for a Europass-style CV. Maintain the original information but enhance the presentation. Output ONLY the refined text.\n\nContent to refine:\n\n{$content}";
 

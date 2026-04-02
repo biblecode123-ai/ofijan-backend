@@ -24,8 +24,11 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
+        'telegram_link_code',
+        'telegram_link_expires_at',
         'is_active',
         'is_premium',
         'premium_expires_at',
@@ -51,6 +54,7 @@ class User extends Authenticatable
         'is_premium' => 'boolean',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'telegram_link_expires_at' => 'datetime',
         'cv_data' => 'array',
     ];
 
@@ -248,6 +252,29 @@ class User extends Authenticatable
     public function jobPreferences()
     {
         return $this->hasMany(JobPreference::class);
+    }
+
+    /**
+     * Check if user has linked their Telegram account.
+     */
+    public function hasLinkedTelegram(): bool
+    {
+        return !empty($this->telegram_user_id) || !empty($this->telegram_chat_id);
+    }
+
+    /**
+     * Generate a new 6-digit Telegram link code.
+     */
+    public function generateTelegramLinkCode(): string
+    {
+        $code = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        
+        $this->update([
+            'telegram_link_code' => $code,
+            'telegram_link_expires_at' => now()->addMinutes(30),
+        ]);
+
+        return $code;
     }
 }
  

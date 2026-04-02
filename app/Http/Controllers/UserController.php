@@ -502,7 +502,7 @@ class UserController extends Controller
             'content' => 'required|string',
         ]);
 
-        $refined = $gemini->refineCvContent($request->content);
+        $refined = $gemini->refineCv($request->content);
 
         if ($refined) {
             return response()->json([
@@ -515,5 +515,23 @@ class UserController extends Controller
             'success' => false,
             'message' => 'AI refinement failed. Please try again.',
         ], 500);
+    }
+
+    /**
+     * Generate and return a Telegram link code for the authenticated user.
+     */
+    public function getTelegramLinkCode(Request $request)
+    {
+        $user = $request->user();
+        $code = $user->generateTelegramLinkCode();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'code' => $code,
+                'expires_at' => $user->telegram_link_expires_at->toIso8601String(),
+                'instructions' => "Send this code to the Telegram bot to link your account."
+            ],
+        ]);
     }
 }
