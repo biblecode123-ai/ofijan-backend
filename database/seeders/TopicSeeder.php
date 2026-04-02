@@ -42,8 +42,7 @@ class TopicSeeder extends Seeder
                 'category_id' => ExamCategory::first()->id ?? 1,
                 'created_by' => $admin->id,
                 'total_time' => 60,
-                'status' => 'published',
-                'approved' => true
+                'is_active' => true,
             ]
         );
 
