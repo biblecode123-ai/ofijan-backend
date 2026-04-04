@@ -88,6 +88,16 @@ class CategorySeeder extends Seeder
                 'slug' => 'tech-tips',
                 'description' => 'Useful technology tips, tricks, and tutorials',
             ],
+            [
+                'name' => 'Finance',
+                'slug' => 'finance',
+                'description' => 'Student financial literacy, budgeting, and loan guides',
+            ],
+            [
+                'name' => 'Exam Tips',
+                'slug' => 'exam-tips',
+                'description' => 'Proven strategies and tips for various academic examinations',
+            ],
         ];
 
         foreach ($categories as $category) {

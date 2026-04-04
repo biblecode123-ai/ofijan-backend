@@ -31,6 +31,12 @@ class Post extends Model
         'telegram_sent_at',
     ];
 
+    protected $appends = [
+        'likes_count',
+        'comments_count',
+        'category',
+    ];
+
     protected $casts = [
         'is_featured' => 'boolean',
         'published_at' => 'datetime',
@@ -120,6 +126,14 @@ class Post extends Model
     public function getCommentsCountAttribute(): int
     {
         return $this->comments()->count();
+    }
+
+    /**
+     * Get the primary category for the API (returns the first category).
+     */
+    public function getCategoryAttribute()
+    {
+        return $this->categories->first();
     }
 
     /**
