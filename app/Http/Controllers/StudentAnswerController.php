@@ -44,6 +44,12 @@ class StudentAnswerController extends Controller
         // Get the exam attempt to determine the mode
         $attempt = ExamAttempt::with('exam')->findOrFail($request->attempt_id);
         
+        // SECURITY: Authorize access to prevent IDOR - ensures user only answers their own exams
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized. You can only submit answers for your own exam attempts.'], 403);
+        }
+
         // Get the question with its answer and options
         $question = Question::with('options')->findOrFail($request->question_id);
 
@@ -193,6 +199,13 @@ class StudentAnswerController extends Controller
     public function show($id)
     {
         $studentAnswer = StudentAnswer::with(['student', 'question', 'examAttempt'])->findOrFail($id);
+
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $studentAnswer->examAttempt->student_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         return new StudentAnswerResource($studentAnswer);
     }
 
@@ -253,6 +266,12 @@ class StudentAnswerController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && (int)$studentId !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
@@ -328,6 +347,14 @@ class StudentAnswerController extends Controller
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $attempt = ExamAttempt::findOrFail($examAttemptId);
+
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         $studentAnswers = StudentAnswer::where('exam_attempt_id', $examAttemptId)

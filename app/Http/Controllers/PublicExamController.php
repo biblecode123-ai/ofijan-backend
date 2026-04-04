@@ -109,7 +109,7 @@ class PublicExamController extends Controller
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount('examQuestions')
+            ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
@@ -156,8 +156,8 @@ class PublicExamController extends Controller
      */
     public function show($id): \Illuminate\Http\JsonResponse
     {
-        $exam = Exam::with(['category', 'createdBy', 'examQuestions'])
-            ->withCount('examQuestions')
+        $exam = Exam::with(['category', 'createdBy', 'questions'])
+            ->withCount('questions')
             ->findOrFail($id);
 
         return response()->json([
@@ -224,10 +224,10 @@ class PublicExamController extends Controller
         }
 
         $questionLimit = $this->getQuestionLimit($user);
-        $totalQuestions = \App\Models\ExamQuestion::where('exam_id', $id)->count();
+        $totalQuestions = \App\Models\Question::where('exam_id', $id)->count();
 
-        $query = \App\Models\ExamQuestion::where('exam_id', $id)
-            ->with(['question.questionOptions', 'question.topic'])
+        $query = \App\Models\Question::where('exam_id', $id)
+            ->with(['options', 'topic'])
             ->orderBy('order_number', 'asc');
 
         if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
@@ -239,20 +239,20 @@ class PublicExamController extends Controller
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
                 ],
-                'questions' => $limitedQuestions->map(function ($examQuestion) {
+                'questions' => $limitedQuestions->map(function ($question) {
                     return [
-                        'id' => $examQuestion->id,
-                        'order_number' => $examQuestion->order_number,
-                        'points' => $examQuestion->points,
+                        'id' => $question->id,
+                        'order_number' => $question->order_number,
+                        'points' => $question->points,
                         'question' => [
-                            'id' => $examQuestion->question->id,
-                            'question_text' => $examQuestion->question->question_text,
-                            'question_type' => $examQuestion->question->question_type,
-                            'topic' => $examQuestion->question->topic ? [
-                                'id' => $examQuestion->question->topic->id,
-                                'topic_name' => $examQuestion->question->topic->topic_name,
+                            'id' => $question->id,
+                            'question_text' => $question->question_text,
+                            'question_type' => $question->question_type,
+                            'topic' => $question->topic ? [
+                                'id' => $question->topic->id,
+                                'topic_name' => $question->topic->topic_name,
                             ] : null,
-                            'options' => $examQuestion->question->questionOptions->map(function ($option) {
+                            'options' => $question->options->map(function ($option) {
                                 return [
                                     'id' => $option->id,
                                     'option_text' => $option->option_text,
@@ -282,20 +282,20 @@ class PublicExamController extends Controller
                 'exam_title' => $exam->exam_title,
                 'total_time' => $exam->total_time,
             ],
-            'questions' => $allQuestions->map(function ($examQuestion) {
+            'questions' => $allQuestions->map(function ($question) {
                 return [
-                    'id' => $examQuestion->id,
-                    'order_number' => $examQuestion->order_number,
-                    'points' => $examQuestion->points,
+                    'id' => $question->id,
+                    'order_number' => $question->order_number,
+                    'points' => $question->points,
                     'question' => [
-                        'id' => $examQuestion->question->id,
-                        'question_text' => $examQuestion->question->question_text,
-                        'question_type' => $examQuestion->question->question_type,
-                        'topic' => $examQuestion->question->topic ? [
-                            'id' => $examQuestion->question->topic->id,
-                            'topic_name' => $examQuestion->question->topic->topic_name,
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
                         ] : null,
-                        'options' => $examQuestion->question->questionOptions->map(function ($option) {
+                        'options' => $question->options->map(function ($option) {
                             return [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
@@ -379,7 +379,7 @@ class PublicExamController extends Controller
 
         $exam = Exam::findOrFail($id);
         $questionLimit = $this->getQuestionLimit($user);
-        $totalQuestions = $exam->examQuestions->count();
+        $totalQuestions = $exam->questions->count();
 
         // Determine how many questions to show
         $questionsToAttempt = $questionLimit > 0
@@ -550,7 +550,7 @@ class PublicExamController extends Controller
     {
         $exams = Exam::where('category_id', $categoryId)
             ->with(['category', 'createdBy'])
-            ->withCount('examQuestions')
+            ->withCount('questions')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 

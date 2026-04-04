@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\ExamAttempt;
-use App\Models\ExamQuestion;
 use App\Models\OptionStatistic;
 use App\Models\Question;
 use App\Models\QuestionStatistic;
@@ -21,18 +20,18 @@ class ExamSubmissionService
     {
         return DB::transaction(function () use ($attempt, $answers) {
             // Get all questions for this exam
-            $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
-                ->pluck('question_id')
+            $examQuestionIds = Question::where('exam_id', $attempt->exam_id)
+                ->pluck('id')
                 ->toArray();
 
-            $totalQuestions = count($examQuestions);
+            $totalQuestions = count($examQuestionIds);
             $correctAnswers = 0;
             $wrongAnswers = 0;
             $skippedAnswers = 0;
             $totalScore = 0;
 
             // Create a map of questions in this attempt for validation
-            $validQuestionIds = array_flip($examQuestions);
+            $validQuestionIds = array_flip($examQuestionIds);
 
             // Process each answer
             foreach ($answers as $answerData) {
@@ -83,7 +82,7 @@ class ExamSubmissionService
 
             // Count questions that weren't answered as skipped
             $answeredQuestionIds = array_column($answers, 'question_id');
-            foreach ($examQuestions as $qId) {
+            foreach ($examQuestionIds as $qId) {
                 if (! in_array($qId, $answeredQuestionIds)) {
                     $skippedAnswers++;
                     // Update question statistics for skipped question
@@ -213,13 +212,12 @@ class ExamSubmissionService
         $totalQuestions
     ) {
         // Get the exam questions with their actual points
-        $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
-            ->with('question')
+        $examQuestionsData = Question::where('exam_id', $attempt->exam_id)
             ->get();
         
         // Calculate maximum possible points based on each question's points value
-        $maxPoints = $examQuestions->sum(function ($eq) {
-            return $eq->question->points ?? 1;
+        $maxPoints = $examQuestionsData->sum(function ($q) {
+            return $q->points ?? 1;
         });
 
         // Calculate percentage score

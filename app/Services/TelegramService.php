@@ -43,8 +43,11 @@ class TelegramService
         }
 
         try {
+            $secret = config('services.telegram.webhook_secret');
+            
             $response = Http::get("{$this->baseUrl}/setWebhook", [
-                'url' => $url
+                'url' => $url,
+                'secret_token' => $secret
             ]);
 
             return $response->json();
@@ -94,6 +97,7 @@ class TelegramService
      *
      * @param string $chatId
      * @param string $filePath Absolute path to the file
+     * @param string $caption
      * @return bool
      */
     public function sendDocument($chatId, $filePath, $caption = "")
@@ -209,12 +213,18 @@ class TelegramService
             : (($type && $type->telegram_channel_username) ? '@' . ltrim($type->telegram_channel_username, '@') : $defaultChannel);
         
         if ($channelId) {
-            $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
+            $deadline = 'Not specified';
+            if ($scholarship->deadline && method_exists($scholarship->deadline, 'format')) {
+                $deadline = $scholarship->deadline->format('M d, Y');
+            } elseif ($scholarship->deadline) {
+                // If it's a string or other format, use it as is or try to parse
+                $deadline = (string)$scholarship->deadline;
+            }
             
             $text = "🎓 <b>New Scholarship Opportunity!</b>\n\n";
             $text .= "<b>Title:</b> {$scholarship->title}\n";
             if ($scholarship->amount) {
-                $text .= "<b>Amount:</b> {$scholarship->currency} " . number_format($scholarship->amount) . "\n";
+                $text .= "<b>Amount:</b> {$scholarship->currency} " . number_format((float)$scholarship->amount) . "\n";
             }
             $text .= "<b>Deadline:</b> {$deadline}\n\n";
             

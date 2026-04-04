@@ -24,6 +24,8 @@ class QuestionResource extends JsonResource
             'approved' => $this->approved,
             'answer' => $this->when($this->shouldIncludeAnswer($request), $this->answer),
             'points' => $this->points ?? 1,
+            'order_number' => $this->order_number,
+            'exam_id' => $this->exam_id,
             'explanation' => $this->explanation,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
-use App\Models\ExamQuestion;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Topic;
@@ -21,8 +20,8 @@ class TeacherExamController extends Controller
         $teacher = $request->user();
 
         $exams = Exam::where('created_by', $teacher->id)
-            ->with(['category:id,name,slug', 'examQuestions'])
-            ->withCount(['examQuestions', 'examAttempts'])
+            ->with(['category:id,name,slug', 'questions'])
+            ->withCount(['questions', 'examAttempts'])
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('per_page', 15));
 
@@ -74,6 +73,8 @@ class TeacherExamController extends Controller
                         'explanation' => $questionData['explanation'] ?? null,
                         'answer' => $questionData['answer'] ?? null,
                         'points' => $questionData['points'] ?? 1,
+                        'exam_id' => $exam->id,
+                        'order_number' => $index + 1,
                         'created_by' => $teacher->id,
                         'approved' => true,
                     ]);
@@ -87,17 +88,10 @@ class TeacherExamController extends Controller
                             ]);
                         }
                     }
-
-                    ExamQuestion::create([
-                        'exam_id' => $exam->id,
-                        'question_id' => $question->id,
-                        'order_number' => $index + 1,
-                        'points' => $questionData['points'] ?? 1,
-                    ]);
                 }
             }
 
-            return $exam->load(['examQuestions.question.options', 'category']);
+            return $exam->load(['questions.options', 'category']);
         });
 
         return response()->json([
@@ -115,7 +109,7 @@ class TeacherExamController extends Controller
 
         $exam = Exam::where('id', $id)
             ->where('created_by', $teacher->id)
-            ->with(['category', 'examQuestions.question.options', 'examQuestions.question.topic'])
+            ->with(['category', 'questions.options', 'questions.topic'])
             ->firstOrFail();
 
         return response()->json(['exam' => $exam]);
@@ -144,7 +138,7 @@ class TeacherExamController extends Controller
 
         return response()->json([
             'message' => 'Exam updated successfully',
-            'exam' => $exam->fresh(['category', 'examQuestions']),
+            'exam' => $exam->fresh(['category', 'questions']),
         ]);
     }
 
@@ -189,7 +183,7 @@ class TeacherExamController extends Controller
         ]);
 
         $created = DB::transaction(function () use ($validated, $teacher, $exam) {
-            $lastOrder = ExamQuestion::where('exam_id', $exam->id)->max('order_number') ?? 0;
+            $lastOrder = Question::where('exam_id', $exam->id)->max('order_number') ?? 0;
             $questions = [];
 
             foreach ($validated['questions'] as $index => $questionData) {
@@ -200,6 +194,8 @@ class TeacherExamController extends Controller
                     'explanation' => $questionData['explanation'] ?? null,
                     'answer' => $questionData['answer'] ?? null,
                     'points' => $questionData['points'] ?? 1,
+                    'exam_id' => $exam->id,
+                    'order_number' => $lastOrder + $index + 1,
                     'created_by' => $teacher->id,
                     'approved' => true,
                 ]);
@@ -213,13 +209,6 @@ class TeacherExamController extends Controller
                         ]);
                     }
                 }
-
-                ExamQuestion::create([
-                    'exam_id' => $exam->id,
-                    'question_id' => $question->id,
-                    'order_number' => $lastOrder + $index + 1,
-                    'points' => $questionData['points'] ?? 1,
-                ]);
 
                 $questions[] = $question->fresh('options');
             }
@@ -244,9 +233,9 @@ class TeacherExamController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
-        ExamQuestion::where('exam_id', $exam->id)
-            ->where('question_id', $questionId)
-            ->delete();
+        Question::where('exam_id', $exam->id)
+            ->where('id', $questionId)
+            ->update(['exam_id' => null]);
 
         return response()->json(['message' => 'Question removed from exam']);
     }

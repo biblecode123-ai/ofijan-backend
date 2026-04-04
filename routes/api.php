@@ -12,8 +12,6 @@ use App\Http\Controllers\DeltaSyncController;
 use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
 use App\Http\Controllers\ExamController;
-use App\Http\Controllers\ExamQuestionController;
-use App\Http\Controllers\FeatureSettingController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LeaderboardController;
@@ -33,7 +31,6 @@ use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentScholarshipPreferenceController;
 use App\Http\Controllers\TagController;
-use App\Http\Controllers\TelegramCampaignController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
@@ -143,13 +140,6 @@ Route::get('/scholarships', [ScholarshipController::class , 'index']);
 Route::get('/scholarships/{id}', [ScholarshipController::class , 'show']);
 
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
-Route::get('/payments/public-key', [PaymentController::class , 'getPublicKey']);
-Route::get('/payments/verify/{reference}', [PaymentController::class , 'verify']);
-Route::post('/payments/webhook', [PaymentController::class , 'webhook']);
-
-// ---------- FEATURES (Public) ----------
-Route::get('/features/active', [FeatureSettingController::class , 'active']);
-Route::get('/features/{feature_name}', [FeatureSettingController::class , 'show']);
 
 // ==============================================================
 // 2. PROTECTED ROUTES - Authentication Required
@@ -313,13 +303,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exams/{id}/toggle-status', [ExamController::class , 'toggleStatus']);
             Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
 
-            // Exam questions management
-            Route::post('/exam-questions', [ExamQuestionController::class , 'store']);
-            Route::post('/exam-questions/batch', [ExamQuestionController::class , 'batchAddQuestions']);
-            Route::post('/exam-questions/batch-remove', [ExamQuestionController::class , 'batchRemoveQuestions']);
-            Route::post('/exam-questions/reorder', [ExamQuestionController::class , 'reorderQuestions']);
-            Route::put('/exam-questions/{id}', [ExamQuestionController::class , 'update']);
-            Route::delete('/exam-questions/{id}', [ExamQuestionController::class , 'destroy']);
 
             // Daily quizzes management (CRUD)
             Route::post('/daily-quizzes', [DailyQuizController::class , 'store']);
@@ -424,26 +407,6 @@ Route::middleware('auth:sanctum')->group(function () {
             // Singular routes for backward compatibility or direct resource access
             Route::post('/leaderboard', [LeaderboardController::class , 'store']);
             Route::put('/leaderboard/{id}', [LeaderboardController::class , 'update']);
-            Route::delete('/leaderboard/{id}', [LeaderboardController::class , 'destroy']);
-            Route::get('/leaderboard/date-range', [LeaderboardController::class , 'getByDateRange']);
-
-            // Payment settings (Admin only)
-            Route::get('/admin/payment-settings', [PaymentController::class , 'getSettings']);
-            Route::post('/admin/payment-settings', [PaymentController::class , 'storeSetting']);
-            Route::put('/admin/payment-settings/{id}', [PaymentController::class , 'updateSetting']);
-            Route::delete('/admin/payment-settings/{id}', [PaymentController::class , 'deleteSetting']);
-
-            // Feature settings (Admin only)
-            Route::get('/admin/feature-settings', [FeatureSettingController::class , 'index']);
-            Route::post('/admin/feature-settings', [FeatureSettingController::class , 'store']);
-            Route::put('/admin/feature-settings/{id}', [FeatureSettingController::class , 'update']);
-            Route::delete('/admin/feature-settings/{id}', [FeatureSettingController::class , 'destroy']);
-            Route::post('/admin/feature-settings/{id}/toggle', [FeatureSettingController::class , 'toggle']);
-            Route::post('/admin/feature-settings/{id}/set-premium', [FeatureSettingController::class , 'setPremium']);
-            Route::post('/admin/feature-settings/{id}/set-free', [FeatureSettingController::class , 'setFree']);
-            Route::post('/admin/feature-settings/seed-defaults', [FeatureSettingController::class , 'seedDefaults']);
-
-            // Exam categories (Full CRUD)
             Route::apiResource('exam-categories', ExamCategoryController::class);
 
             // Topics (Full CRUD)
@@ -520,22 +483,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboards/statistics', [LeaderboardController::class , 'getStatistics']);
             Route::get('/leaderboards/date-range', [LeaderboardController::class , 'getByDateRange']);
             Route::get('/leaderboards/top-performers', [LeaderboardController::class , 'getTopPerformers']);
-
-            // Telegram campaigns (Full CRUD)
-            Route::apiResource('telegram-campaigns', TelegramCampaignController::class);
-            Route::get('/telegram-campaigns/type/{campaignType}', [TelegramCampaignController::class , 'getByType']);
-            Route::get('/telegram-campaigns/audience/{targetAudience}', [TelegramCampaignController::class , 'getByTargetAudience']);
-            Route::get('/telegram-campaigns/active', [TelegramCampaignController::class , 'getActive']);
-            Route::get('/telegram-campaigns/scheduled', [TelegramCampaignController::class , 'getScheduled']);
-            Route::get('/telegram-campaigns/sent', [TelegramCampaignController::class , 'getSent']);
-            Route::get('/telegram-campaigns/creator/{creatorId}', [TelegramCampaignController::class , 'getByCreator']);
-            Route::get('/telegram-campaigns/search', [TelegramCampaignController::class , 'search']);
-            Route::get('/telegram-campaigns/statistics', [TelegramCampaignController::class , 'getStatistics']);
-            Route::get('/telegram-campaigns/dashboard', [TelegramCampaignController::class , 'getDashboardOverview']);
-            Route::post('/telegram-campaigns/{id}/send', [TelegramCampaignController::class , 'sendCampaign']);
-            Route::post('/telegram-campaigns/{id}/schedule', [TelegramCampaignController::class , 'scheduleCampaign']);
-            Route::post('/telegram-campaigns/{id}/cancel', [TelegramCampaignController::class , 'cancelCampaign']);
-            Route::post('/telegram-campaigns/{id}/duplicate', [TelegramCampaignController::class , 'duplicateCampaign']);
 
             // Telegram scholarship notifications (Full CRUD)
             Route::get('/telegram-scholarship-notifications', [TelegramScholarshipNotificationController::class , 'index']);
@@ -632,7 +579,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/content/questions', [QuestionController::class , 'index']);
             Route::get('/content/question-options', [QuestionOptionController::class , 'index']);
             Route::get('/content/exams', [ExamController::class , 'index']);
-            Route::get('/content/exam-questions', [ExamQuestionController::class , 'index']);
             Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']);
             Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']);
 
@@ -705,7 +651,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('questions', QuestionController::class)->only(['show']);
             Route::apiResource('question-options', QuestionOptionController::class)->only(['show']);
             Route::apiResource('exams', ExamController::class)->only(['show']);
-            Route::apiResource('exam-questions', ExamQuestionController::class)->only(['show']);
             Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']);
             Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']);
 

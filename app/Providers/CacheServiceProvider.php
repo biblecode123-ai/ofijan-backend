@@ -91,8 +91,7 @@ class CacheServiceProvider extends ServiceProvider
                 return Exam::with([
                     'category',
                     'creator',
-                    'examQuestions.question',
-                    'examQuestions.question.questionOptions',
+                    'questions.options',
                 ])->find($examId);
             });
         });

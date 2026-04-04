@@ -30,6 +30,7 @@ class CompleteDatabaseSeeder extends Seeder
             PlanSeeder::class,
             CategorySeeder::class,
             TagSeeder::class,
+            ExamSeeder::class, // Moved here
         ]);
 
         // Phase 2: Content that depends on core entities
@@ -43,7 +44,6 @@ class CompleteDatabaseSeeder extends Seeder
             EssayAnswerSeeder::class,
             BlankAnswerSeeder::class,
             MatchingPairSeeder::class,
-            ExamSeeder::class,
             DailyQuizSeeder::class,
             PostSeeder::class,
             TutorProfileSeeder::class,
@@ -54,7 +54,6 @@ class CompleteDatabaseSeeder extends Seeder
         // Phase 3: Relations and dependent entities
         $this->command->info('Phase 3: Seeding relational entities...');
         $this->call([
-            ExamQuestionSeeder::class,
             DailyQuizQuestionSeeder::class,
             PostLikeSeeder::class,
             PostCommentSeeder::class,

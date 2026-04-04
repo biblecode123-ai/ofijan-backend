@@ -44,17 +44,21 @@ class ExamResource extends JsonResource
                 ];
         }),
 
-            'exam_questions' => $this->whenLoaded('examQuestions', function () {
-            return $this->examQuestions->map(function ($examQuestion) {
+            'questions' => $this->whenLoaded('questions', function () {
+                return QuestionResource::collection($this->questions);
+            }),
+
+            // Backward compatibility: maintain the structure of 'exam_questions' but pull from 'questions'
+            'exam_questions' => $this->whenLoaded('questions', function () {
+                return $this->questions->map(function ($question) {
                     return [
-                            'id' => $examQuestion->id,
-                            'question_id' => $examQuestion->question_id,
-                            'order_number' => $examQuestion->order_number,
-                            'points' => $examQuestion->points ?? 1,
-                            'question' => new QuestionResource($examQuestion->question),
-                        ];
-                }
-                );
+                        'id' => $question->id, // Question ID as proxy for bridge record ID
+                        'question_id' => $question->id,
+                        'order_number' => $question->order_number,
+                        'points' => $question->points ?? 1,
+                        'question' => new QuestionResource($question),
+                    ];
+                });
             }),
         ];
     }

@@ -9,7 +9,6 @@ use App\Models\Question;
 use App\Models\ExamCategory;
 use App\Models\User;
 use App\Models\Exam;
-use App\Models\ExamQuestion;
 
 class TopicSeeder extends Seeder
 {
@@ -55,21 +54,15 @@ class TopicSeeder extends Seeder
             // Seed a few demo questions so the API aggregates >0 counts
             if ($topic->questions()->count() === 0) {
                 for ($i = 1; $i <= 5; $i++) {
-                    $question = Question::create([
+                    Question::create([
                         'topic_id' => $topic->id,
+                        'exam_id' => $demoExam->id,
                         'question_text' => 'Demo question ' . $i . ' for ' . $topic->topic_name,
                         'question_type' => 'multiple_choice',
                         'approved' => true,
                         'points' => 1,
+                        'order_number' => $i,
                         'created_by' => $admin->id
-                    ]);
-
-                    // Link question to the demo exam
-                    ExamQuestion::create([
-                        'exam_id' => $demoExam->id,
-                        'question_id' => $question->id,
-                        'points' => $question->points,
-                        'order_number' => $i
                     ]);
                 }
             }

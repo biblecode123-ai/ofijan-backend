@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\StudentActivityLog;
+use App\Models\JobPreference;
 use App\Services\AIManager;
 use App\Services\GeminiService;
 use App\Services\OpenAIService;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class PostController extends Controller
 {
@@ -806,7 +810,7 @@ class PostController extends Controller
     {
         $decoded = json_decode($response, true);
 
-        if (json_last_error() === JSON_ERROR_OK && is_array($decoded)) {
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             return [
                 'scores' => [
                     'originality' => $decoded['originality_score'] ?? $decoded['originality'] ?? rand(70, 100),
@@ -843,7 +847,7 @@ class PostController extends Controller
      */
     public function jobAnalytics()
     {
-        $posts = \App\Models\Post::whereHas('categories', function($q) {
+        $posts = Post::whereHas('categories', function($q) {
             $q->where('name', 'Jobs');
         })->get();
 
@@ -890,7 +894,7 @@ class PostController extends Controller
         for ($i = 5; $i >= 0; $i--) {
             $date = now()->subMonths($i);
             $monthName = $date->format('M');
-            $count = \App\Models\Post::whereHas('categories', function($q) {
+            $count = Post::whereHas('categories', function($q) {
                 $q->where('name', 'Jobs');
             })->whereYear('created_at', $date->year)
               ->whereMonth('created_at', $date->month)

@@ -14,9 +14,9 @@ class ExamCategoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function index()
+    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::with(['topics', 'exams'])->get();
         
@@ -36,9 +36,9 @@ class ExamCategoryController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return ExamCategoryResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -49,7 +49,7 @@ class ExamCategoryController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $category = ExamCategory::create($request->all());
+        $category = ExamCategory::create($request->only(['name', 'description']));
         return new ExamCategoryResource($category);
     }
 
@@ -57,9 +57,9 @@ class ExamCategoryController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamCategoryResource
      */
-    public function show($id)
+    public function show($id): ExamCategoryResource
     {
         $category = ExamCategory::with(['topics', 'exams'])->findOrFail($id);
         return new ExamCategoryResource($category);
@@ -70,9 +70,9 @@ class ExamCategoryController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return ExamCategoryResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
@@ -84,7 +84,7 @@ class ExamCategoryController extends Controller
         }
 
         $category = ExamCategory::findOrFail($id);
-        $category->update($request->all());
+        $category->update($request->only(['name', 'description']));
         
         return new ExamCategoryResource($category);
     }
@@ -93,9 +93,9 @@ class ExamCategoryController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
         $category = ExamCategory::findOrFail($id);
         $category->delete();
@@ -106,16 +106,16 @@ class ExamCategoryController extends Controller
     /**
      * Get categories with statistics.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWithStatistics()
+    public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::withCount(['topics', 'exams'])
             ->with(['topics' => function ($query) {
                 $query->withCount('questions');
             }])
             ->with(['exams' => function ($query) {
-                $query->withCount('examQuestions');
+                $query->withCount('questions');
             }])
             ->get();
 
@@ -126,9 +126,9 @@ class ExamCategoryController extends Controller
      * Get category by name.
      *
      * @param  string  $name
-     * @return \Illuminate\Http\Response
+     * @return ExamCategoryResource
      */
-    public function getByName($name)
+    public function getByName($name): ExamCategoryResource
     {
         $category = ExamCategory::where('name', 'like', '%' . $name . '%')
             ->with(['topics', 'exams'])
@@ -140,9 +140,9 @@ class ExamCategoryController extends Controller
     /**
      * Get categories with their topics and question counts.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWithTopicsAndQuestions()
+    public function getWithTopicsAndQuestions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::with(['topics' => function ($query) {
             $query->withCount('questions')
@@ -158,14 +158,14 @@ class ExamCategoryController extends Controller
     /**
      * Get categories with their exams and exam question counts.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWithExamsAndQuestions()
+    public function getWithExamsAndQuestions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::with(['exams' => function ($query) {
-            $query->withCount('examQuestions')
-                  ->with(['examQuestions' => function ($subQuery) {
-                      $subQuery->select('id', 'exam_id', 'question_id', 'order_number');
+            $query->withCount('questions')
+                  ->with(['questions' => function ($subQuery) {
+                      $subQuery->select('id', 'exam_id', 'question_text', 'order_number');
                   }]);
         }])
         ->get();
@@ -176,9 +176,9 @@ class ExamCategoryController extends Controller
     /**
      * Get category overview for dashboard.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getDashboardOverview()
+    public function getDashboardOverview(): JsonResponse
     {
         $totalCategories = ExamCategory::count();
         $categoriesWithTopics = ExamCategory::has('topics')->count();
@@ -202,9 +202,9 @@ class ExamCategoryController extends Controller
      * Search categories by name or description.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function search(Request $request)
+    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
@@ -225,14 +225,14 @@ class ExamCategoryController extends Controller
     /**
      * Get categories that have available exams.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWithAvailableExams()
+    public function getWithAvailableExams(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::whereHas('exams')
             ->with(['exams' => function ($query) {
                 $query->whereNull('deleted_at')
-                      ->withCount('examQuestions');
+                      ->withCount('questions');
             }])
             ->get();
 
@@ -243,9 +243,9 @@ class ExamCategoryController extends Controller
      * Get category performance statistics.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getPerformanceStatistics($id)
+    public function getPerformanceStatistics($id): JsonResponse
     {
         $category = ExamCategory::findOrFail($id);
         
@@ -308,34 +308,48 @@ class ExamCategoryController extends Controller
     /**
      * Get per-category distribution: exam count + total question count.
      * Used by the Admin Dashboard "Exam & Question Distribution" table.
+     * Includes nested exams for the expanded view.
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getCategoryDistribution()
+    public function getCategoryDistribution(): JsonResponse
     {
         try {
             \Log::info('getCategoryDistribution called');
             
             $categories = ExamCategory::select('id', 'name')
                 ->withCount('exams')
+                ->with(['exams' => function ($query) {
+                    $query->withCount('questions');
+                }])
                 ->get();
                 
             \Log::info('Categories found: ' . $categories->count());
 
             $result = $categories->map(function ($category) {
-                // Count distinct questions linked to exams in this category
-                $questionCount = \Illuminate\Support\Facades\DB::table('exam_questions')
-                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                    ->where('exams.category_id', $category->id)
-                    ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
+                // Calculate total unique questions in this category using production schema logic
+                $totalQuestionCount = \Illuminate\Support\Facades\DB::table('questions')
+                    ->where('questions.exam_id', '>', 0)
+                    ->whereIn('questions.exam_id', function($query) use ($category) {
+                        $query->select('id')->from('exams')->where('category_id', $category->id);
+                    })
+                    ->count();
 
-                \Log::info("Category {$category->name}: {$category->exams_count} exams, {$questionCount} questions");
+                \Log::info("Category {$category->name}: {$category->exams_count} exams, {$totalQuestionCount} questions");
 
                 return [
-                    'id'             => $category->id,
-                    'name'           => $category->name,
-                    'exam_count'     => $category->exams_count,
-                    'question_count' => $questionCount,
+                    'id'              => $category->id,
+                    'name'            => $category->name,
+                    'exam_count'      => $category->exams_count,
+                    'question_count'  => $totalQuestionCount,
+                    'resource_status' => 'Expanding',
+                    'exams'           => $category->exams->map(function ($exam) {
+                        return [
+                            'id'             => $exam->id,
+                            'exam_title'     => $exam->exam_title,
+                            'question_count' => $exam->questions_count,
+                        ];
+                    }),
                 ];
             });
 

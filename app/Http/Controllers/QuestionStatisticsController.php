@@ -19,8 +19,8 @@ class QuestionStatisticsController extends Controller
 
         if ($user->role === 'teacher') {
             $hasAccess = Exam::where('created_by', $user->id)
-                ->whereHas('examQuestions', function ($q) use ($questionId) {
-                    $q->where('question_id', $questionId);
+                ->whereHas('questions', function ($q) use ($questionId) {
+                    $q->where('id', $questionId);
                 })
                 ->exists();
 

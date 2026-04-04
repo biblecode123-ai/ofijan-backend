@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\ExamQuestion;
 use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\Topic;
@@ -29,9 +28,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         // Only return active exams for students
@@ -144,15 +143,15 @@ class ExamController extends Controller
 
             // Add questions to the exam
             $orderNumber = 1;
-            $addedQuestions = [];
+            $addedQuestionsCount = 0;
 
             foreach ($questionIds as $questionId) {
-                $examQuestion = ExamQuestion::create([
+                $question = Question::findOrFail($questionId);
+                $question->update([
                     'exam_id' => $exam->id,
-                    'question_id' => $questionId,
                     'order_number' => $orderNumber++,
                 ]);
-                $addedQuestions[] = $examQuestion;
+                $addedQuestionsCount++;
             }
 
             // Update milestone progress if the creator is an encoder
@@ -168,7 +167,7 @@ class ExamController extends Controller
             return response()->json([
                 'message' => 'Exam created successfully',
                 'exam' => new ExamResource($exam->load(['category', 'creator'])),
-                'questions_count' => count($addedQuestions),
+                'questions_count' => $addedQuestionsCount,
             ]);
         }
         catch (\Exception $e) {
@@ -193,9 +192,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exam = Exam::with($relations)->findOrFail($id);
@@ -264,9 +263,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exams = Exam::where('category_id', $categoryId)
@@ -289,8 +288,8 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exams = Exam::whereHas('category', function ($q) use ($type) {
@@ -310,7 +309,7 @@ class ExamController extends Controller
      */
     public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $exams = Exam::withCount(['examQuestions', 'examAttempts'])
+        $exams = Exam::withCount(['questions', 'examAttempts'])
             ->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -337,9 +336,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exams = Exam::where('exam_title', 'like', '%' . $request->query . '%')
@@ -361,10 +360,9 @@ class ExamController extends Controller
         $exam = Exam::with([
             'category',
             'creator',
-            'examQuestions.question',
-            'examQuestions.question.options',
-            'examQuestions.question.topic',
-            'examQuestions.question.images'
+            'questions.options',
+            'questions.topic',
+            'questions.images'
         ])->findOrFail($id);
 
         return new ExamResource($exam);
@@ -381,15 +379,15 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
+        // Backward compatibility: map examQuestions to questions
         if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+            $relations[] = 'questions';
         }
 
         // Only return active exams for students
         $exams = Exam::active()
             ->with($relations)
-            ->withCount(['examQuestions'])
+            ->withCount(['questions'])
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
@@ -446,13 +444,15 @@ class ExamController extends Controller
     {
         $exam = Exam::findOrFail($id);
 
-        $totalAttempts = \App\Models\ExamAttempt::where('exam_id', $id)->count();
-        $averageScore = \App\Models\ExamAttempt::where('exam_id', $id)->avg('score');
-        $averageTime = \App\Models\ExamAttempt::where('exam_id', $id)->avg('time_taken');
+        $totalAttempts = ExamAttempt::where('exam_id', $id)->count();
+        $completedAttempts = ExamAttempt::where('exam_id', $id)->where('status', 'completed')->count();
+        $averageScore = ExamAttempt::where('exam_id', $id)->where('status', 'completed')->avg('score');
+        $averageTime = ExamAttempt::where('exam_id', $id)->where('status', 'completed')->avg('time_taken');
 
         return response()->json([
             'exam' => new ExamResource($exam),
             'total_attempts' => $totalAttempts,
+            'completed_attempts' => $completedAttempts,
             'average_score' => round($averageScore ?? 0, 2),
             'average_time' => round($averageTime ?? 0, 2),
         ]);
@@ -475,7 +475,7 @@ class ExamController extends Controller
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 
-        $attempts = \App\Models\ExamAttempt::where('exam_id', $id)
+        $attempts = ExamAttempt::where('exam_id', $id)
             ->with(['student:id,name,email'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -484,7 +484,7 @@ class ExamController extends Controller
             'exam' => [
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
-                'total_questions' => $exam->examQuestions()->count(),
+                'total_questions' => $exam->questions()->count(),
             ],
             'results' => $attempts->map(function ($attempt) {
                 return [
@@ -524,9 +524,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exams = Exam::where('created_by', $userId)
@@ -548,8 +548,8 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $exams = Exam::dailyQuiz()
@@ -580,23 +580,23 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+        // Backward compatibility: allow clients to include questions
+        if (str_contains($includes, 'questions')) {
+            $relations[] = 'questions';
         }
 
         $query = Exam::with($relations)
-            ->withCount('examQuestions');
+            ->withCount('questions');
 
         if ($request->has('min_questions')) {
-            $query->having('exam_questions_count', '>=', $request->min_questions);
+            $query->having('questions_count', '>=', $request->min_questions);
         }
 
         if ($request->has('max_questions')) {
-            $query->having('exam_questions_count', '<=', $request->max_questions);
+            $query->having('questions_count', '<=', $request->max_questions);
         }
 
-        $exams = $query->orderBy('exam_questions_count', 'desc')->paginate(15);
+        $exams = $query->orderBy('questions_count', 'desc')->paginate(15);
 
         return ExamResource::collection($exams);
     }
@@ -623,7 +623,7 @@ class ExamController extends Controller
 
         // Get all exams in the same category
         $exams = Exam::where('category_id', $categoryId)
-            ->with(['examQuestions.question', 'examQuestions.question.topic'])
+            ->with(['questions.topic'])
             ->get();
 
         // Filter questions by topic
@@ -632,16 +632,16 @@ class ExamController extends Controller
 
         foreach ($exams as $exam) {
             $examTitles[] = $exam->exam_title;
-            foreach ($exam->examQuestions as $examQuestion) {
-                if ($examQuestion->question && $examQuestion->question->topic_id == $topicId) {
+            foreach ($exam->questions as $question) {
+                if ($question->topic_id == $topicId) {
                     $questions[] = [
-                        'question_id' => $examQuestion->question->id,
-                        'question_text' => $examQuestion->question->question_text,
-                        'question_type' => $examQuestion->question->question_type,
-                        'difficulty_level' => $examQuestion->question->difficulty_level,
+                        'question_id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'difficulty_level' => $question->difficulty_level,
                         'exam_title' => $exam->exam_title,
                         'exam_id' => $exam->id,
-                        'points' => $examQuestion->points ?? 1,
+                        'points' => $question->points ?? 1,
                     ];
                 }
             }
@@ -668,29 +668,27 @@ class ExamController extends Controller
     public function getQuestionsByExamTitle($title): \Illuminate\Http\JsonResponse
     {
         $exams = Exam::where('exam_title', 'like', '%' . $title . '%')
-            ->with(['examQuestions.question', 'examQuestions.question.topic', 'category'])
+            ->with(['questions.topic', 'category'])
             ->get();
 
         $allQuestions = [];
 
         foreach ($exams as $exam) {
-            foreach ($exam->examQuestions as $examQuestion) {
-                if ($examQuestion->question) {
-                    $allQuestions[] = [
-                        'question_id' => $examQuestion->question->id,
-                        'question_text' => $examQuestion->question->question_text,
-                        'question_type' => $examQuestion->question->question_type,
-                        'difficulty_level' => $examQuestion->question->difficulty_level,
-                        'topic' => $examQuestion->question->topic ? [
-                            'id' => $examQuestion->question->topic->id,
-                            'topic_name' => $examQuestion->question->topic->topic_name,
-                        ] : null,
-                        'exam_id' => $exam->id,
-                        'exam_title' => $exam->exam_title,
-                        'category' => $exam->category ? $exam->category->name : null,
-                        'points' => $examQuestion->points ?? 1,
-                    ];
-                }
+            foreach ($exam->questions as $question) {
+                $allQuestions[] = [
+                    'question_id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'difficulty_level' => $question->difficulty_level,
+                    'topic' => $question->topic ? [
+                        'id' => $question->topic->id,
+                        'topic_name' => $question->topic->topic_name,
+                    ] : null,
+                    'exam_id' => $exam->id,
+                    'exam_title' => $exam->exam_title,
+                    'category' => $exam->category ? $exam->category->name : null,
+                    'points' => $question->points ?? 1,
+                ];
             }
         }
 
@@ -713,11 +711,10 @@ class ExamController extends Controller
         $exam = Exam::with(['category'])
             ->findOrFail($examId);
 
-        $topicStats = ExamQuestion::where('exam_id', $examId)
-            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+        $topicStats = Question::where('exam_id', $examId)
             ->join('topics', 'questions.topic_id', '=', 'topics.id')
             ->select('topics.id as topic_id', 'topics.topic_name')
-            ->selectRaw('COUNT(exam_questions.id) as question_count')
+            ->selectRaw('COUNT(questions.id) as question_count')
             ->groupBy('topics.id', 'topics.topic_name')
             ->orderBy('question_count', 'desc')
             ->get();
@@ -757,7 +754,7 @@ class ExamController extends Controller
         $categoryId = $request->category_id;
 
         // Get all exams with their questions
-        $query = Exam::with(['category', 'examQuestions.question.topic', 'examQuestions.question.options']);
+        $query = Exam::with(['category', 'questions.topic', 'questions.options']);
         
         if ($categoryId) {
             $query->where('category_id', $categoryId);
@@ -769,8 +766,7 @@ class ExamController extends Controller
         $topicQuestions = [];
 
         foreach ($exams as $exam) {
-            foreach ($exam->examQuestions as $examQuestion) {
-                $question = $examQuestion->question;
+            foreach ($exam->questions as $question) {
                 if (!$question || !$question->topic) {
                     continue;
                 }
@@ -808,8 +804,8 @@ class ExamController extends Controller
                     'question_text' => $question->question_text,
                     'question_type' => $question->question_type,
                     'difficulty_level' => $question->difficulty_level,
-                    'points' => $examQuestion->points ?? 1,
-                    'order_number' => $examQuestion->order_number,
+                    'points' => $question->points ?? 1,
+                    'order_number' => $question->order_number,
                 ];
             }
         }
@@ -844,9 +840,8 @@ class ExamController extends Controller
         $categoryId = $request->category_id;
 
         // Get all exams with their question counts grouped by topic
-        $query = ExamQuestion::join('questions', 'exam_questions.question_id', '=', 'questions.id')
-            ->join('topics', 'questions.topic_id', '=', 'topics.id')
-            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id');
+        $query = Question::join('topics', 'questions.topic_id', '=', 'topics.id')
+            ->join('exams', 'questions.exam_id', '=', 'exams.id');
 
         if ($categoryId) {
             $query->where('exams.category_id', $categoryId);
@@ -859,7 +854,7 @@ class ExamController extends Controller
                 'exams.id as exam_id',
                 'exams.exam_title'
             )
-            ->selectRaw('COUNT(exam_questions.id) as question_count')
+            ->selectRaw('COUNT(questions.id) as question_count')
             ->groupBy('topics.id', 'topics.topic_name', 'exams.id', 'exams.exam_title')
             ->orderBy('topics.topic_name')
             ->orderBy('question_count', 'desc')
@@ -913,11 +908,10 @@ class ExamController extends Controller
         $result = [];
 
         foreach ($exams as $exam) {
-            $topicStats = ExamQuestion::where('exam_id', $exam->id)
-                ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            $topicStats = Question::where('exam_id', $exam->id)
                 ->join('topics', 'questions.topic_id', '=', 'topics.id')
                 ->select('topics.id as topic_id', 'topics.topic_name')
-                ->selectRaw('COUNT(exam_questions.id) as question_count')
+                ->selectRaw('COUNT(questions.id) as question_count')
                 ->groupBy('topics.id', 'topics.topic_name')
                 ->orderBy('question_count', 'desc')
                 ->limit(5) // Top 5 topics per exam
@@ -952,7 +946,7 @@ class ExamController extends Controller
      */
     public function sendViaTelegram(Request $request, $id, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
-        $exam = Exam::with(['category', 'examQuestions.question'])
+        $exam = Exam::with(['category', 'questions'])
             ->findOrFail($id);
 
         $userIds = $request->input('user_ids');
@@ -992,7 +986,7 @@ class ExamController extends Controller
 
         $message = "<b>🚀 New Quiz Available!</b>\n\n";
         $message .= "📝 <b>Exam Title:</b> " . $exam->exam_title . "\n";
-        $message .= "❓ <b>Questions:</b> " . $exam->examQuestions()->count() . "\n";
+        $message .= "❓ <b>Questions:</b> " . $exam->questions()->count() . "\n";
         if ($exam->total_time) {
             $message .= "⏱ <b>Time Limit:</b> " . $exam->total_time . " minutes\n";
         }

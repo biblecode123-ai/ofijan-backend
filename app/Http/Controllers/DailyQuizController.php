@@ -111,21 +111,18 @@ class DailyQuizController extends Controller
         $questions = [];
 
         if ($sourceType === 'exam') {
-            $examQuestions = \App\Models\ExamQuestion::where('exam_id', $sourceId)
-                ->with('question')
+            $quizQuestions = Question::where('exam_id', $sourceId)
                 ->inRandomOrder()
                 ->limit($numberOfQuestions)
                 ->get();
 
             $order = 1;
-            foreach ($examQuestions as $eq) {
-                if ($eq->question) {
-                    $questions[] = [
-                        'daily_quiz_id' => $quiz->id,
-                        'question_id' => $eq->question->id,
-                        'order_number' => $order++,
-                    ];
-                }
+            foreach ($quizQuestions as $question) {
+                $questions[] = [
+                    'daily_quiz_id' => $quiz->id,
+                    'question_id' => $question->id,
+                    'order_number' => $order++,
+                ];
             }
         } elseif ($sourceType === 'topic') {
             $topicQuestions = Question::where('topic_id', $sourceId)
@@ -226,12 +223,12 @@ class DailyQuizController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $exam = Exam::with('examQuestions.question')->findOrFail($request->exam_id);
+        $exam = Exam::with('questions')->findOrFail($request->exam_id);
 
         $quiz = DailyQuiz::create([
             'category_id' => $exam->category_id,
             'quiz_date' => $request->quiz_date,
-            'number_of_questions' => $exam->examQuestions->count(),
+            'number_of_questions' => $exam->questions->count(),
             'total_time' => $request->total_time,
             'source_type' => 'exam',
             'source_id' => $exam->id,
@@ -249,14 +246,12 @@ class DailyQuizController extends Controller
         }
 
         $order = 1;
-        foreach ($exam->examQuestions as $eq) {
-            if ($eq->question) {
-                DailyQuizQuestion::create([
-                    'daily_quiz_id' => $quiz->id,
-                    'question_id' => $eq->question->id,
-                    'order_number' => $order++,
-                ]);
-            }
+        foreach ($exam->questions as $question) {
+            DailyQuizQuestion::create([
+                'daily_quiz_id' => $quiz->id,
+                'question_id' => $question->id,
+                'order_number' => $order++,
+            ]);
         }
 
         if ($request->send_telegram) {
@@ -405,13 +400,13 @@ class DailyQuizController extends Controller
         $questions = [];
 
         if ($request->source_type === 'exam') {
-            $exam = Exam::with('examQuestions.question.topic')->findOrFail($request->source_id);
-            $questions = $exam->examQuestions->map(function ($eq) {
+            $exam = Exam::with('questions.topic')->findOrFail($request->source_id);
+            $questions = $exam->questions->map(function ($question) {
                 return [
-                    'id' => $eq->question->id,
-                    'question_text' => $eq->question->question_text,
-                    'question_type' => $eq->question->question_type,
-                    'topic' => $eq->question->topic ? $eq->question->topic->topic_name : null,
+                    'id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'topic' => $question->topic ? $question->topic->topic_name : null,
                 ];
             });
         } elseif ($request->source_type === 'topic') {

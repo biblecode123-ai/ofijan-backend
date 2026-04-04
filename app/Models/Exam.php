@@ -76,9 +76,9 @@ class Exam extends Model
         return $this->belongsTo(User::class , 'created_by');
     }
 
-    public function examQuestions()
+    public function questions()
     {
-        return $this->hasMany(ExamQuestion::class , 'exam_id');
+        return $this->hasMany(Question::class, 'exam_id');
     }
 
     public function examAttempts()
@@ -143,7 +143,7 @@ class Exam extends Model
      */
     public function hasQuestions(): bool
     {
-        return $this->examQuestions()->count() > 0;
+        return $this->questions()->count() > 0;
     }
 
     /**
@@ -151,10 +151,9 @@ class Exam extends Model
      */
     public function getQuestionsForDailyQuiz()
     {
-        return $this->examQuestions()
-            ->with(['question.questionOptions', 'question.topic'])
-            ->get()
-            ->pluck('question');
+        return $this->questions()
+            ->with(['questionOptions', 'topic'])
+            ->get();
     }
 
     /**
@@ -165,7 +164,7 @@ class Exam extends Model
         $dailyQuiz = \App\Models\DailyQuiz::create([
             'category_id' => $this->category_id,
             'quiz_date' => $quizDate,
-            'number_of_questions' => $this->examQuestions()->count(),
+            'number_of_questions' => $this->questions()->count(),
             'total_time' => $totalTime ?? $this->total_time,
             'source_type' => 'exam',
             'source_id' => $this->id,
@@ -175,10 +174,10 @@ class Exam extends Model
 
         // Copy questions to daily quiz
         $order = 1;
-        foreach ($this->examQuestions as $examQuestion) {
+        foreach ($this->questions as $question) {
             \App\Models\DailyQuizQuestion::create([
                 'daily_quiz_id' => $dailyQuiz->id,
-                'question_id' => $examQuestion->question_id,
+                'question_id' => $question->id,
                 'order_number' => $order++,
             ]);
         }

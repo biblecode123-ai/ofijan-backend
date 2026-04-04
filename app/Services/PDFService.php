@@ -13,12 +13,30 @@ class PDFService
      * 
      * @param array $imageUrls
      * @param string $mode 'clean' (2 images) or 'structured' (multiple)
-     * @return string Path to the generated PDF file
+     * @return array Contains 'url' and 'path' of the generated PDF file
      */
-    public function generateFromImages(array $imageUrls, string $mode = 'structured')
+    public function generateFromImages(array $imageUrls, string $mode = 'structured'): array
     {
+        // SECURITY: Validate image URLs to prevent SSRF
+        $allowedDomains = [
+            'api.telegram.org', // Telegram Bot API
+            parse_url(config('app.url'), PHP_URL_HOST), // Local application
+        ];
+
+        $filteredUrls = array_filter($imageUrls, function($url) use ($allowedDomains) {
+            $host = parse_url($url, PHP_URL_HOST);
+            return in_array($host, $allowedDomains);
+        });
+
+        if (count($filteredUrls) < count($imageUrls)) {
+            \Log::warning('SSRF attempt blocked in PDFService. Some URLs were filtered.', [
+                'provided_urls' => $imageUrls,
+                'filtered_count' => count($imageUrls) - count($filteredUrls)
+            ]);
+        }
+
         $data = [
-            'images' => $imageUrls,
+            'images' => $filteredUrls,
             'mode' => $mode,
             'generated_at' => now()->format('Y-m-d H:i:s'),
         ];

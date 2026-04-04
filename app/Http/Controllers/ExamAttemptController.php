@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\ExamQuestion;
 use App\Models\OptionStatistic;
 use App\Models\QuestionStatistic;
 use App\Models\StudentActivityLog;
@@ -65,6 +64,12 @@ class ExamAttemptController extends Controller
     public function show($id): ExamAttemptResource
     {
         $attempt = ExamAttempt::with(['student', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
+
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+            abort(403, 'Unauthorized access to this exam attempt.');
+        }
 
         return new ExamAttemptResource($attempt);
     }
@@ -214,7 +219,7 @@ class ExamAttemptController extends Controller
         }
 
         $exam = Exam::findOrFail($request->exam_id);
-        $questionCount = ExamQuestion::where('exam_id', $exam->id)->count();
+        $questionCount = $exam->questions()->count();
 
         $attempt = ExamAttempt::create([
             'student_id' => $request->student_id,
@@ -417,6 +422,12 @@ class ExamAttemptController extends Controller
     {
         $attempt = ExamAttempt::findOrFail($id);
 
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         if ($attempt->status === 'completed') {
             return response()->json(['message' => 'Cannot abandon a completed exam attempt'], 422);
         }
@@ -442,6 +453,12 @@ class ExamAttemptController extends Controller
     public function getResult($id)
     {
         $attempt = ExamAttempt::with(['exam'])->findOrFail($id);
+
+        // SECURITY: Authorize access to prevent IDOR
+        $user = auth()->user();
+        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
 
         if ($attempt->status !== 'completed') {
             return response()->json(['message' => 'This exam attempt is not yet completed'], 422);
