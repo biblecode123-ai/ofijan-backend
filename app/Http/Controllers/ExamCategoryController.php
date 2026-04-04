@@ -269,6 +269,43 @@ class ExamCategoryController extends Controller
     }
 
     /**
+     * Test endpoint to verify database connection and data
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function testEndpoint()
+    {
+        try {
+            \Log::info('testEndpoint called');
+            
+            // Test basic database connection
+            $categoryCount = ExamCategory::count();
+            $examCount = \App\Models\Exam::count();
+            $questionCount = \App\Models\Question::count();
+            $examQuestionCount = \App\Models\ExamQuestion::count();
+            
+            \Log::info("Database counts: categories={$categoryCount}, exams={$examCount}, questions={$questionCount}, exam_questions={$examQuestionCount}");
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Database connection successful',
+                'data' => [
+                    'categories' => $categoryCount,
+                    'exams' => $examCount,
+                    'questions' => $questionCount,
+                    'exam_questions' => $examQuestionCount,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('testEndpoint error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * Get per-category distribution: exam count + total question count.
      * Used by the Admin Dashboard "Exam & Question Distribution" table.
      *
@@ -276,15 +313,23 @@ class ExamCategoryController extends Controller
      */
     public function getCategoryDistribution()
     {
-        $categories = ExamCategory::select('id', 'name')
-            ->withCount('exams')
-            ->get()
-            ->map(function ($category) {
+        try {
+            \Log::info('getCategoryDistribution called');
+            
+            $categories = ExamCategory::select('id', 'name')
+                ->withCount('exams')
+                ->get();
+                
+            \Log::info('Categories found: ' . $categories->count());
+
+            $result = $categories->map(function ($category) {
                 // Count distinct questions linked to exams in this category
                 $questionCount = \Illuminate\Support\Facades\DB::table('exam_questions')
                     ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                     ->where('exams.category_id', $category->id)
                     ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
+
+                \Log::info("Category {$category->name}: {$category->exams_count} exams, {$questionCount} questions");
 
                 return [
                     'id'             => $category->id,
@@ -294,9 +339,16 @@ class ExamCategoryController extends Controller
                 ];
             });
 
-        return response()->json([
-            'success' => true,
-            'data'    => $categories,
-        ]);
+            return response()->json([
+                'success' => true,
+                'data'    => $result,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('getCategoryDistribution error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
     }
 }

@@ -51,7 +51,7 @@ return [
     |
     */
 
-    'expiration' => env('SANCTUM_TOKEN_EXPIRATION', 60),
+    'expiration' => env('SANCTUM_TOKEN_EXPIRATION', 1440), // 24 hours (1440 minutes) instead of 60 minutes
 
     /*
     |--------------------------------------------------------------------------

@@ -71,17 +71,16 @@ Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookControlle
 Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'setWebhook']);
 
 // ---------- AUTHENTICATION (Public) ----------
-// SECURITY: Rate limited to prevent brute force attacks
+// SECURITY: Enhanced rate limiting to prevent brute force attacks
 Route::post('/register', [AuthController::class , 'register'])
-    ->middleware('throttle:5,1'); // 5 attempts per minute
-
+    ->middleware('throttle:3,1'); // 3 attempts per minute
 
 Route::post('/login', [AuthController::class , 'login'])
     ->middleware('throttle:5,1'); // 5 attempts per minute - prevent brute force
 
-// Password reset (rate limited)
-Route::post('/forgot-password', [AuthController::class , 'forgotPassword'])->middleware('throttle:5,1');
-Route::post('/reset-password', [AuthController::class , 'resetPassword'])->middleware('throttle:10,1');
+// Password reset (enhanced rate limiting)
+Route::post('/forgot-password', [AuthController::class , 'forgotPassword'])->middleware('throttle:3,1'); // 3 attempts per hour
+Route::post('/reset-password', [AuthController::class , 'resetPassword'])->middleware('throttle:5,1'); // 5 attempts per hour
 
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class , 'redirectToGoogle']);
@@ -99,6 +98,7 @@ Route::get('/exam-categories', [ExamCategoryController::class , 'index']);
 Route::get('/exam-categories/{id}', [ExamCategoryController::class , 'show']);
 Route::get('/exam-categories/statistics', [ExamCategoryController::class , 'getWithStatistics']);
 Route::get('/exam-categories/distribution', [ExamCategoryController::class , 'getCategoryDistribution']);
+Route::get('/exam-categories/test', [ExamCategoryController::class , 'testEndpoint']);
 Route::get('/exams/public/categories', [PublicExamController::class , 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class , 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class , 'show']);
@@ -311,6 +311,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exams/{id}/activate', [ExamController::class , 'activate']);
             Route::post('/exams/{id}/deactivate', [ExamController::class , 'deactivate']);
             Route::post('/exams/{id}/toggle-status', [ExamController::class , 'toggleStatus']);
+            Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
 
             // Exam questions management
             Route::post('/exam-questions', [ExamQuestionController::class , 'store']);

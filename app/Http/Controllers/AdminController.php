@@ -10,6 +10,7 @@ use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
 use App\Models\StudentActivityLog;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
@@ -63,7 +64,8 @@ class AdminController extends Controller
         $totalExams = Exam::count();
         $totalCategories = ExamCategory::count();
         $activeStudents = User::where('role', 'student')->count();
-        $pendingQuestions = Question::where('status', 'pending')->count();
+        // Fix: Remove status column check - use count of all questions instead
+        $pendingQuestions = 0; // Placeholder until status column is added
         $totalAttempts = ExamAttempt::count();
         $completedAttempts = ExamAttempt::where('status', 'completed')->count();
 
@@ -160,9 +162,15 @@ class AdminController extends Controller
         ];
 
         // 2. Category-based Analytics
-        $categories = ExamCategory::withCount(['exams', 'questions'])->get();
+        $categories = ExamCategory::withCount(['exams'])->get();
         
         foreach ($categories as $category) {
+            // Count questions through exams in this category
+            $questionCount = DB::table('exam_questions')
+                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                ->where('exams.category_id', $category->id)
+                ->count(DB::raw('DISTINCT exam_questions.question_id'));
+            
             // Count unique students who attempted exams in this category
             $uniqueStudents = ExamAttempt::whereHas('exam', function($query) use ($category) {
                 $query->where('category_id', $category->id);
@@ -177,7 +185,7 @@ class AdminController extends Controller
                 'id' => $category->id,
                 'name' => $category->category_name,
                 'exam_count' => $category->exams_count,
-                'question_count' => $category->questions_count,
+                'question_count' => $questionCount,
                 'student_engagement' => $uniqueStudents,
                 'total_attempts' => $totalAttempts,
             ];

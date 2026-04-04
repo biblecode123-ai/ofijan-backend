@@ -30,7 +30,7 @@ class TeacherExamController extends Controller
     }
 
     /**
-     * Create a new exam with questions in one request.
+     * Create a new exam (optionally with questions).
      */
     public function store(Request $request)
     {
@@ -40,9 +40,9 @@ class TeacherExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'password' => 'nullable|string|max:255',
             'is_active' => 'boolean',
-            'questions' => 'required|array|min:1',
-            'questions.*.question_text' => 'required|string',
-            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'questions' => 'nullable|array',
+            'questions.*.question_text' => 'required_with:questions|string',
+            'questions.*.question_type' => 'required_with:questions|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.explanation' => 'nullable|string',
             'questions.*.points' => 'integer|min:1',
@@ -64,34 +64,37 @@ class TeacherExamController extends Controller
                 'created_by' => $teacher->id,
             ]);
 
-            foreach ($validated['questions'] as $index => $questionData) {
-                $question = Question::create([
-                    'question_text' => $questionData['question_text'],
-                    'question_type' => $questionData['question_type'],
-                    'topic_id' => $questionData['topic_id'] ?? null,
-                    'explanation' => $questionData['explanation'] ?? null,
-                    'answer' => $questionData['answer'] ?? null,
-                    'points' => $questionData['points'] ?? 1,
-                    'created_by' => $teacher->id,
-                    'approved' => true,
-                ]);
+            // Only process questions if they are provided and not empty
+            if (!empty($validated['questions'])) {
+                foreach ($validated['questions'] as $index => $questionData) {
+                    $question = Question::create([
+                        'question_text' => $questionData['question_text'],
+                        'question_type' => $questionData['question_type'],
+                        'topic_id' => $questionData['topic_id'] ?? null,
+                        'explanation' => $questionData['explanation'] ?? null,
+                        'answer' => $questionData['answer'] ?? null,
+                        'points' => $questionData['points'] ?? 1,
+                        'created_by' => $teacher->id,
+                        'approved' => true,
+                    ]);
 
-                if (isset($questionData['options'])) {
-                    foreach ($questionData['options'] as $optionData) {
-                        QuestionOption::create([
-                            'question_id' => $question->id,
-                            'option_text' => $optionData['option_text'],
-                            'is_correct' => $optionData['is_correct'] ?? false,
-                        ]);
+                    if (isset($questionData['options'])) {
+                        foreach ($questionData['options'] as $optionData) {
+                            QuestionOption::create([
+                                'question_id' => $question->id,
+                                'option_text' => $optionData['option_text'],
+                                'is_correct' => $optionData['is_correct'] ?? false,
+                            ]);
+                        }
                     }
-                }
 
-                ExamQuestion::create([
-                    'exam_id' => $exam->id,
-                    'question_id' => $question->id,
-                    'order_number' => $index + 1,
-                    'points' => $questionData['points'] ?? 1,
-                ]);
+                    ExamQuestion::create([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $index + 1,
+                        'points' => $questionData['points'] ?? 1,
+                    ]);
+                }
             }
 
             return $exam->load(['examQuestions.question.options', 'category']);

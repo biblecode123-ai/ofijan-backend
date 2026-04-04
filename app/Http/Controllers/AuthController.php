@@ -110,8 +110,15 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Create token for the user with limited abilities
-        $token = $user->createToken('auth_token', ['*'])->plainTextToken;
+        // Create token for the user with limited abilities and expiration
+        $token = $user->createToken('auth_token', [
+            'read:profile',
+            'update:profile', 
+            'read:exams',
+            'exams:attempt',
+            'read:questions',
+            'submit:answers'
+        ], ['expires_at' => now()->addHours(2)])->plainTextToken;
 
         // Log successful login (security monitoring)
         \Log::info('User logged in successfully', [
@@ -188,7 +195,14 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'current_password' => 'required',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => [
+                'required',
+                'string',
+                'min:12', // Increased minimum length
+                'confirmed', // Must match password_confirmation
+                // Enforce password complexity
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/',
+            ],
         ]);
 
         if ($validator->fails()) {
