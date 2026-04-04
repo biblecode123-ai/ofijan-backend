@@ -1,9 +1,10 @@
-# LiteSpeed CORS Headers - Fixed for SegFault
+# CORS Headers for all responses
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
     Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
-    Header set Access-Control-Allow-Headers "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN"
+    Header set Access-Control-Allow-Headers "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN, Access-Control-Request-Method, Access-Control-Request-Headers"
     Header set Access-Control-Allow-Credentials "true"
+    Header set Access-Control-Max-Age "86400"
 </IfModule>
 
 # LiteSpeed: Pass Authorization header
@@ -11,9 +12,14 @@ RewriteEngine On
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-# Handle OPTIONS preflight requests
+# Handle OPTIONS preflight requests - return 200 OK
 RewriteCond %{REQUEST_METHOD} OPTIONS
-RewriteRule ^(.*)$ $1 [R=200,L]
+RewriteRule ^ - [R=200,L]
+
+# Handle API OPTIONS specifically
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteCond %{REQUEST_URI} ^/api/ [NC]
+RewriteRule ^api/(.*)$ - [R=200,L]
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
