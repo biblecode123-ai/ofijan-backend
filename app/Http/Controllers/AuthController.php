@@ -118,7 +118,7 @@ class AuthController extends Controller
             'exams:attempt',
             'read:questions',
             'submit:answers'
-        ], ['expires_at' => now()->addHours(2)])->plainTextToken;
+        ], now()->addHours(2))->plainTextToken;
 
         // Log successful login (security monitoring)
         \Log::info('User logged in successfully', [
