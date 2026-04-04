@@ -37,6 +37,7 @@ class MasterSeeder extends Seeder
             ExamCategorySeeder::class,     // exam_categories
             ExamModeSeeder::class,         // exam_modes   ← new
             ScholarshipTypeSeeder::class,  // scholarship_types
+            ExamSeeder::class,             // exams (FK → exam_categories, users) ← moved up
         ]);
 
         // ────────────────────────────────────────────
@@ -58,11 +59,9 @@ class MasterSeeder extends Seeder
         // Phase 3 — Exams & Question Mapping
         // (depends on: exam_categories, users, questions, exam_modes)
         // ────────────────────────────────────────────
-        $this->command->info('[Phase 3] Exams & question mapping');
-        $this->call([
-            ExamSeeder::class,             // exams (FK → exam_categories, users)
-            ExamQuestionSeeder::class,     // exam_questions (FK → exams, questions)
-        ]);
+        $this->command->info('[Phase 3] Exams & question mapping (deprecated)');
+        // ExamSeeder was here, now in Phase 1/2
+        // ExamQuestionSeeder was here, now deleted
 
         // ────────────────────────────────────────────
         // Phase 4 — Scholarships

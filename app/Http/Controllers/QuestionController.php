@@ -26,8 +26,8 @@ class QuestionController extends Controller
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $questions = Question::has('examQuestions')
-            ->with(['topic', 'options', 'createdBy'])
+        $questions = Question::whereNotNull('exam_id')
+            ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
         return QuestionResource::collection($questions);
@@ -63,24 +63,20 @@ class QuestionController extends Controller
         }
 
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic', 'exam_id']);
+            $questionData = $request->except(['images', 'topic']);
 
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
                 $questionData['created_by'] = $request->user()->id;
             }
 
+            // Set order number if not provided
+            if (!isset($questionData['order_number'])) {
+                $questionData['order_number'] = Question::where('exam_id', $request->exam_id)->max('order_number') + 1;
+            }
+
             // Create the question
             $question = Question::create($questionData);
-
-            // Link to the Exam immediately
-            $lastOrder = \App\Models\ExamQuestion::where('exam_id', $request->exam_id)->max('order_number') ?? 0;
-            \App\Models\ExamQuestion::create([
-                'exam_id' => $request->exam_id,
-                'question_id' => $question->id,
-                'order_number' => $lastOrder + 1,
-                'points' => $request->points ?? 1,
-            ]);
 
             // Update active milestones for the encoder
             Milestone::where('encoder_id', $question->created_by)
@@ -106,7 +102,7 @@ class QuestionController extends Controller
             }
 
             // Load relationships for response
-            $question->load(['topic', 'options', 'createdBy', 'images', 'examQuestions.exam']);
+            $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
             return new QuestionResource($question);
         });
     }
@@ -250,8 +246,8 @@ class QuestionController extends Controller
     public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $questions = Question::where('approved', true)
-            ->has('examQuestions')
-            ->with(['topic', 'options', 'createdBy'])
+            ->whereNotNull('exam_id')
+            ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -586,9 +582,9 @@ class QuestionController extends Controller
             // Base popularity from question count
             $popularityScore = $questionCount * 10;
             
-            // Additional score from exam usage (if questions are used in exams)
-            $examUsage = \App\Models\ExamQuestion::whereIn('question_id', $topic->questions->pluck('id'))->distinct('exam_id')->count('exam_id');
-            $popularityScore += $examUsage * 5;
+            // Additional score from exam usage
+            $examUsageCount = Question::where('topic_id', $topic->id)->distinct('exam_id')->count('exam_id');
+            $popularityScore += $examUsageCount * 5;
             
             // Additional score from topic metadata (tags, learning objectives)
             if (is_array($topic->tags)) {
@@ -611,7 +607,7 @@ class QuestionController extends Controller
                 'tags' => $topic->tags,
                 'learning_objectives_count' => is_array($topic->learning_objectives) ? count($topic->learning_objectives) : 0,
                 'recent_activity' => $recentQuestions,
-                'exam_usage_count' => $examUsage,
+                'exam_usage_count' => $examUsageCount,
                 'created_at' => $topic->created_at,
                 'updated_at' => $topic->updated_at,
             ];
@@ -772,11 +768,10 @@ class QuestionController extends Controller
         ]);
 
         // Associate questions with the exam
-        foreach ($selectedQuestions as $question) {
-            \App\Models\ExamQuestion::create([
+        foreach ($selectedQuestions as $index => $question) {
+            $question->update([
                 'exam_id' => $exam->id,
-                'question_id' => $question->id,
-                'order' => $selectedQuestions->search($question) + 1,
+                'order_number' => $index + 1
             ]);
         }
 

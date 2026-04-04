@@ -44,6 +44,14 @@ class TelegramWebhookController extends Controller
      */
     public function handleWebhook(Request $request)
     {
+        $secret = config('services.telegram.webhook_secret');
+        
+        // SECURITY: Validate secret token from Telegram header to prevent spoofing
+        if ($request->header('X-Telegram-Bot-Api-Secret-Token') !== $secret) {
+            Log::warning('Unauthorized Telegram Webhook attempt from IP: ' . $request->ip());
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $update = $request->all();
 
         // Delegate all update processing to the TelegramService

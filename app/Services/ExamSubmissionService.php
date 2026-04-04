@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\ExamAttempt;
-use App\Models\ExamQuestion;
 use App\Models\OptionStatistic;
 use App\Models\Question;
 use App\Models\QuestionStatistic;
@@ -21,8 +20,8 @@ class ExamSubmissionService
     {
         return DB::transaction(function () use ($attempt, $answers) {
             // Get all questions for this exam
-            $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
-                ->pluck('question_id')
+            $examQuestions = Question::where('exam_id', $attempt->exam_id)
+                ->pluck('id')
                 ->toArray();
 
             $totalQuestions = count($examQuestions);
@@ -213,13 +212,12 @@ class ExamSubmissionService
         $totalQuestions
     ) {
         // Get the exam questions with their actual points
-        $examQuestions = ExamQuestion::where('exam_id', $attempt->exam_id)
-            ->with('question')
+        $examQuestionsData = Question::where('exam_id', $attempt->exam_id)
             ->get();
         
         // Calculate maximum possible points based on each question's points value
-        $maxPoints = $examQuestions->sum(function ($eq) {
-            return $eq->question->points ?? 1;
+        $maxPoints = $examQuestionsData->sum(function ($q) {
+            return $q->points ?? 1;
         });
 
         // Calculate percentage score

@@ -13,7 +13,9 @@ class Question extends Model
         'question_text',
         'question_image',
         'question_type',
+        'exam_id',
         'topic_id',
+        'order_number',
         'answer',
         'explanation',
         'points',
@@ -59,9 +61,9 @@ class Question extends Model
         return $this->hasMany(QuestionOption::class, 'question_id');
     }
 
-    public function examQuestions()
+    public function exam()
     {
-        return $this->hasMany(ExamQuestion::class, 'question_id');
+        return $this->belongsTo(Exam::class, 'exam_id');
     }
 
     public function studentAnswers()
