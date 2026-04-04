@@ -51,6 +51,16 @@ use Illuminate\Support\Facades\Route;
 // 1. PUBLIC ROUTES - No Authentication Required
 // ==============================================================
 
+// ---------- CORS PREFLIGHT ----------
+// Handle OPTIONS preflight requests for CORS
+Route::options('{any}', function () {
+    return response('', 200)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
+        ->header('Access-Control-Max-Age', '86400');
+})->where('any', '.*');
+
 // ---------- HEALTH CHECK (Always accessible - no middleware) ----------
 Route::get('/health', function () {
     return response()->json([
