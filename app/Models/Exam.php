@@ -164,7 +164,7 @@ class Exam extends Model
         $dailyQuiz = \App\Models\DailyQuiz::create([
             'category_id' => $this->category_id,
             'quiz_date' => $quizDate,
-            'number_of_questions' => $this->examQuestions()->count(),
+            'number_of_questions' => $this->questions()->count(),
             'total_time' => $totalTime ?? $this->total_time,
             'source_type' => 'exam',
             'source_id' => $this->id,

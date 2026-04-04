@@ -115,7 +115,7 @@ class ExamCategoryController extends Controller
                 $query->withCount('questions');
             }])
             ->with(['exams' => function ($query) {
-                $query->withCount('examQuestions');
+                $query->withCount('questions');
             }])
             ->get();
 
@@ -163,9 +163,9 @@ class ExamCategoryController extends Controller
     public function getWithExamsAndQuestions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::with(['exams' => function ($query) {
-            $query->withCount('examQuestions')
-                  ->with(['examQuestions' => function ($subQuery) {
-                      $subQuery->select('id', 'exam_id', 'question_id', 'order_number');
+            $query->withCount('questions')
+                  ->with(['questions' => function ($subQuery) {
+                      $subQuery->select('id', 'exam_id', 'question_text', 'order_number');
                   }]);
         }])
         ->get();
@@ -232,7 +232,7 @@ class ExamCategoryController extends Controller
         $categories = ExamCategory::whereHas('exams')
             ->with(['exams' => function ($query) {
                 $query->whereNull('deleted_at')
-                      ->withCount('examQuestions');
+                      ->withCount('questions');
             }])
             ->get();
 
@@ -280,15 +280,17 @@ class ExamCategoryController extends Controller
         $categories = ExamCategory::select('id', 'name')
             ->withCount('exams')
             ->with(['exams' => function ($query) {
-                $query->withCount('examQuestions');
+                $query->withCount('questions');
             }])
             ->get()
             ->map(function ($category) {
                 // Calculate total unique questions in this category
-                $totalQuestionCount = \Illuminate\Support\Facades\DB::table('exam_questions')
-                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                    ->where('exams.category_id', $category->id)
-                    ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
+                $totalQuestionCount = \Illuminate\Support\Facades\DB::table('questions')
+                    ->where('questions.exam_id', '>', 0) // Ensure it belongs to an exam
+                    ->whereIn('questions.exam_id', function($query) use ($category) {
+                        $query->select('id')->from('exams')->where('category_id', $category->id);
+                    })
+                    ->count();
 
                 return [
                     'id'              => $category->id,
@@ -300,7 +302,7 @@ class ExamCategoryController extends Controller
                         return [
                             'id'             => $exam->id,
                             'exam_title'     => $exam->exam_title,
-                            'question_count' => $exam->exam_questions_count,
+                            'question_count' => $exam->questions_count,
                         ];
                     }),
                 ];

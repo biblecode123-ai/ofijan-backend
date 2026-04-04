@@ -16,7 +16,7 @@ class QuestionStatisticSeeder extends Seeder
      */
     public function run()
     {
-        $exams = Exam::with('examQuestions')->get();
+        $exams = Exam::with('questions')->get();
 
         if ($exams->isEmpty()) {
             $this->command->warn('No exams found. Please run ExamSeeder first.');
@@ -24,13 +24,8 @@ class QuestionStatisticSeeder extends Seeder
         }
 
         foreach ($exams as $exam) {
-            foreach ($exam->examQuestions as $examQuestion) {
-                // Verify the question exists in the questions table
-                $question = Question::find($examQuestion->question_id);
-
-                if (! $question) {
-                    continue;
-                }
+            foreach ($exam->questions as $question) {
+                // Generate realistic statistics
 
                 // Generate realistic statistics
                 $totalAttempts = rand(20, 100);

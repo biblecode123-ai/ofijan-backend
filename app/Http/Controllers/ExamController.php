@@ -379,9 +379,9 @@ class ExamController extends Controller
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include examQuestions
+        // Backward compatibility: map examQuestions to questions
         if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'examQuestions';
+            $relations[] = 'questions';
         }
 
         // Only return active exams for students
@@ -623,7 +623,7 @@ class ExamController extends Controller
 
         // Get all exams in the same category
         $exams = Exam::where('category_id', $categoryId)
-            ->with(['examQuestions.question', 'examQuestions.question.topic'])
+            ->with(['questions.topic'])
             ->get();
 
         // Filter questions by topic
@@ -668,7 +668,7 @@ class ExamController extends Controller
     public function getQuestionsByExamTitle($title): \Illuminate\Http\JsonResponse
     {
         $exams = Exam::where('exam_title', 'like', '%' . $title . '%')
-            ->with(['examQuestions.question', 'examQuestions.question.topic', 'category'])
+            ->with(['questions.topic', 'category'])
             ->get();
 
         $allQuestions = [];
@@ -754,7 +754,7 @@ class ExamController extends Controller
         $categoryId = $request->category_id;
 
         // Get all exams with their questions
-        $query = Exam::with(['category', 'examQuestions.question.topic', 'examQuestions.question.options']);
+        $query = Exam::with(['category', 'questions.topic', 'questions.options']);
         
         if ($categoryId) {
             $query->where('category_id', $categoryId);

@@ -21,7 +21,7 @@ class TeacherResultsController extends Controller
 
         $exam = Exam::where('id', $examId)
             ->where('created_by', $teacher->id)
-            ->with(['examQuestions'])
+            ->with(['questions'])
             ->firstOrFail();
 
         $attempts = ExamAttempt::where('exam_id', $examId)
@@ -45,7 +45,7 @@ class TeacherResultsController extends Controller
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
                 'total_time' => $exam->total_time,
-                'total_questions' => $exam->examQuestions->count(),
+                'total_questions' => $exam->questions->count(),
             ],
             'summary' => [
                 'total_students_assigned' => $totalAssigned,
