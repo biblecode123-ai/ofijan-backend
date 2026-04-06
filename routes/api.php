@@ -196,6 +196,11 @@ Route::middleware('auth:sanctum')->group(function () {
             // Student dashboard
             Route::get('/student/dashboard', [UserController::class , 'studentDashboard']);
 
+            // Secure exam access
+            Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
+            Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
+            Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
+
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class , 'getMyAttempts']);
 
@@ -273,6 +278,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/teacher/exams/{examId}/students/{studentId}/result', [TeacherResultsController::class, 'getStudentResult']);
             Route::get('/teacher/students/{studentId}/results', [TeacherResultsController::class, 'getStudentAllResults']);
             Route::get('/teacher/exams/{examId}/pending-students', [TeacherResultsController::class, 'getPendingStudents']);
+
+            // ----- SECURE EXAM MANAGEMENT -----
+            Route::post('/teacher/exams/secure', [SecureExamController::class, 'store']);
+            Route::get('/teacher/exams/secure/{id}', [SecureExamController::class, 'show']);
         }
         );
 
