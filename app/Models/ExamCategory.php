@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string|null $slug
  * @property string|null $description
+ * @property bool $is_real_exam
+ * @property string|null $encrypted_name
+ * @property string|null $encrypted_description
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Exam> $exams
@@ -38,6 +41,15 @@ class ExamCategory extends Model
         'name',
         'slug',
         'description',
+        'is_real_exam',
+        'encrypted_name',
+        'encrypted_description',
+    ];
+
+    protected $casts = [
+        'is_real_exam' => 'boolean',
+        'encrypted_name' => 'encrypted',
+        'encrypted_description' => 'encrypted',
     ];
 
     public function topics()
@@ -58,5 +70,46 @@ class ExamCategory extends Model
     public function exams()
     {
         return $this->hasMany(Exam::class, 'category_id');
+    }
+}
+
+    /**
+     * Get the display name (encrypted or original)
+     */
+    public function getDisplayNameAttribute()
+    {
+        return $this->is_real_exam 
+            ? ($this->encrypted_name ? Crypt::decryptString($this->encrypted_name) : null) ?? $this->name
+            : $this->name;
+    }
+
+    /**
+     * Get the display description (encrypted or original)
+     */
+    public function getDisplayDescriptionAttribute()
+    {
+        return $this->is_real_exam 
+            ? ($this->encrypted_description ? Crypt::decryptString($this->encrypted_description) : null) ?? $this->description
+            : $this->description;
+    }
+
+    /**
+     * Set the encrypted name when this is a real exam
+     */
+    public function setEncryptedNameAttribute($value)
+    {
+        if ($this->is_real_exam) {
+            $this->attributes['encrypted_name'] = Crypt::encryptString($value);
+        }
+    }
+
+    /**
+     * Set the encrypted description when this is a real exam
+     */
+    public function setEncryptedDescriptionAttribute($value)
+    {
+        if ($this->is_real_exam) {
+            $this->attributes['encrypted_description'] = Crypt::encryptString($value);
+        }
     }
 }
