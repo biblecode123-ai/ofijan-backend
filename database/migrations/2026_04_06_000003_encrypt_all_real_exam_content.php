@@ -39,10 +39,11 @@ return new class extends Migration
 
         // 3. Encrypt exam questions
         DB::table('questions')
-            ->whereExists(function ($query) use ($query) {
-                $query->whereHas('exam', function ($examQuery) {
-                    $examQuery->where('is_real_exam', true);
-                });
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('exams')
+                    ->whereColumn('exams.id', 'questions.exam_id')
+                    ->where('exams.is_real_exam', true);
             })
             ->orderBy('id')
             ->chunk(500, function ($questions) {
@@ -58,12 +59,12 @@ return new class extends Migration
 
         // 4. Encrypt question options
         DB::table('question_options')
-            ->whereExists(function ($query) use ($query) {
-                $query->whereHas('question', function ($questionQuery) {
-                    $questionQuery->whereHas('exam', function ($examQuery) {
-                        $examQuery->where('is_real_exam', true);
-                    });
-                });
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('questions')
+                    ->join('exams', 'exams.id', '=', 'questions.exam_id')
+                    ->whereColumn('questions.id', 'question_options.question_id')
+                    ->where('exams.is_real_exam', true);
             })
             ->orderBy('id')
             ->chunk(500, function ($options) {
@@ -149,8 +150,8 @@ return new class extends Migration
 
         // 4. Decrypt exam questions (restore original values)
         DB::table('questions')
-            ->whereExists(function ($query) use ($query) {
-                $query->whereHas('exam', function ($examQuery) {
+            ->whereExists(function ($subQuery) {
+                $subQuery->whereHas('exam', function ($examQuery) {
                     $examQuery->where('is_real_exam', true);
                 });
             })
@@ -166,19 +167,18 @@ return new class extends Migration
                         ]);
                     } catch (DecryptException $e) {
                         // If decryption fails, keep encrypted and log error
-                            \Log::error('Failed to decrypt question during rollback', [
-                                'question_id' => $questions->id,
-                                'error' => $e->getMessage()
-                            ]);
-                        }
+                        \Log::error('Failed to decrypt question during rollback', [
+                            'question_id' => $questions->id,
+                            'error' => $e->getMessage()
+                        ]);
                     }
                 }
             });
 
         // 5. Decrypt question options (restore original values)
         DB::table('question_options')
-            ->whereExists(function ($query) use ($query) {
-                $query->whereHas('question', function ($questionQuery) {
+            ->whereExists(function ($subQuery) {
+                $subQuery->whereHas('question', function ($questionQuery) {
                     $questionQuery->whereHas('exam', function ($examQuery) {
                         $examQuery->where('is_real_exam', true);
                     });
@@ -194,11 +194,10 @@ return new class extends Migration
                         ]);
                     } catch (DecryptException $e) {
                         // If decryption fails, keep encrypted and log error
-                            \Log::error('Failed to decrypt option during rollback', [
-                                'option_id' => $options->id,
-                                'error' => $e->getMessage()
-                            ]);
-                        }
+                        \Log::error('Failed to decrypt option during rollback', [
+                            'option_id' => $options->id,
+                            'error' => $e->getMessage()
+                        ]);
                     }
                 }
             });

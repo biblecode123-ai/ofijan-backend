@@ -41,7 +41,7 @@ return new class extends Migration
 
         // 3. Encrypt exam questions
         DB::table('questions')
-            ->whereExists(function ($query) use ($query) {
+            ->whereExists(function ($query) {
                 $query->whereHas('exam', function ($examQuery) {
                     $examQuery->where('is_real_exam', true);
                 });
@@ -60,7 +60,7 @@ return new class extends Migration
 
         // 4. Encrypt question options
         DB::table('question_options')
-            ->whereExists(function ($query) use ($query) {
+            ->whereExists(function ($query) {
                 $query->whereHas('question', function ($questionQuery) {
                     $questionQuery->whereHas('exam', function ($examQuery) {
                         $examQuery->where('is_real_exam', true);
@@ -151,7 +151,7 @@ return new class extends Migration
 
         // 4. Decrypt exam questions (restore original values)
         DB::table('questions')
-            ->whereExists(function ($query) use ($query) {
+            ->whereExists(function ($query) {
                 $query->whereHas('exam', function ($examQuery) {
                     $examQuery->where('is_real_exam', true);
                 });
@@ -178,7 +178,7 @@ return new class extends Migration
 
         // 5. Decrypt question options (restore original values)
         DB::table('question_options')
-            ->whereExists(function ($query) use ($query) {
+            ->whereExists(function ($query) {
                 $query->whereHas('question', function ($questionQuery) {
                     $questionQuery->whereHas('exam', function ($examQuery) {
                         $examQuery->where('is_real_exam', true);

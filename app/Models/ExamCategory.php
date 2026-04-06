@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * App\Models\ExamCategory
@@ -71,7 +72,6 @@ class ExamCategory extends Model
     {
         return $this->hasMany(Exam::class, 'category_id');
     }
-}
 
     /**
      * Get the display name (encrypted or original)
