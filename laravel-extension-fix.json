@@ -1,0 +1,82 @@
+{
+    "description": "Laravel Extension Middleware Configuration Fix",
+    "problem": "Laravel VS Code extension reporting middleware not found",
+    "solution": "Add explicit middleware aliases for Laravel extension",
+    "configuration": {
+        "laravel.middleware.aliases": {
+            "auth": "App\\Http\\Middleware\\Authenticate",
+            "auth.basic": "Illuminate\\Auth\\Middleware\\AuthenticateWithBasicAuth", 
+            "auth.session": "Illuminate\\Session\\Middleware\\AuthenticateSession",
+            "cache.headers": "Illuminate\\Http\\Middleware\\SetCacheHeaders",
+            "can": "Illuminate\\Auth\\Middleware\\Authorize",
+            "guest": "App\\Http\\Middleware\\RedirectIfAuthenticated",
+            "password.confirm": "Illuminate\\Auth\\Middleware\\RequirePassword",
+            "signed": "Illuminate\\Session\\Middleware\\ValidateSignature",
+            "throttle": "Illuminate\\Routing\\Middleware\\ThrottleRequests",
+            "verified": "Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified",
+            "sanctum": "Laravel\\Sanctum\\Http\\Middleware\\EnsureFrontendRequestsAreStateful",
+            "auth.sanctum": "Laravel\\Sanctum\\Http\\Middleware\\EnsureFrontendRequestsAreStateful",
+            "auth.api": "Illuminate\\Auth\\Middleware\\Authenticate",
+            "role": "App\\Http\\Middleware\\RoleMiddleware",
+            "roles": "App\\Http\\Middleware\\MultiRoleMiddleware",
+            "premium": "App\\Http\\Middleware\\CheckPremiumAccess",
+            "xss.protection": "App\\Http\\Middleware\\XssProtectionMiddleware"
+        }
+    },
+    "installation": {
+        "vscode_settings": {
+            "path": ".vscode/settings.json",
+            "content": {
+                "laravel.middleware.aliases": {
+                    "auth": "App\\\\Http\\\\Middleware\\\\Authenticate",
+                    "auth.basic": "Illuminate\\\\Auth\\\\Middleware\\\\AuthenticateWithBasicAuth",
+                    "auth.session": "Illuminate\\\\Session\\\\Middleware\\\\AuthenticateSession",
+                    "cache.headers": "Illuminate\\\\Http\\\\Middleware\\\\SetCacheHeaders",
+                    "can": "Illuminate\\\\Auth\\\\Middleware\\\\Authorize",
+                    "guest": "App\\\\Http\\\\Middleware\\\\RedirectIfAuthenticated",
+                    "password.confirm": "Illuminate\\\\Auth\\\\Middleware\\\\RequirePassword",
+                    "signed": "Illuminate\\\\Session\\\\Middleware\\\\ValidateSignature",
+                    "throttle": "Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests",
+                    "verified": "Illuminate\\\\Auth\\\\Middleware\\\\EnsureEmailIsVerified",
+                    "sanctum": "Laravel\\\\Sanctum\\\\Http\\\\Middleware\\\\EnsureFrontendRequestsAreStateful",
+                    "auth.sanctum": "Laravel\\\\Sanctum\\\\Http\\\\Middleware\\\\EnsureFrontendRequestsAreStateful",
+                    "auth.api": "Illuminate\\\\Auth\\\\Middleware\\\\Authenticate",
+                    "role": "App\\\\Http\\\\Middleware\\\\RoleMiddleware",
+                    "roles": "App\\\\Http\\\\Middleware\\\\MultiRoleMiddleware",
+                    "premium": "App\\\\Http\\\\Middleware\\\\CheckPremiumAccess",
+                    "xss.protection": "App\\\\Http\\\\Middleware\\\\XssProtectionMiddleware"
+                }
+            }
+        }
+    },
+    "verification": {
+        "kernel_check": "app/Http/Kernel.php lines 57-75",
+        "middleware_classes": "All custom middleware exist in app/Http/Middleware/",
+        "laravel_core": "All Laravel core middleware available",
+        "sanctum": "Laravel Sanctum package installed and configured"
+    },
+    "steps": [
+        "1. Create .vscode directory in project root",
+        "2. Add settings.json with middleware aliases",
+        "3. Restart VS Code to reload Laravel extension",
+        "4. Clear Laravel extension cache",
+        "5. Verify middleware recognition in routes/api.php"
+    ],
+    "alternative_solutions": [
+        {
+            "name": "Disable Laravel Extension Diagnostics",
+            "description": "Turn off extension warnings if they persist",
+            "settings": {
+                "intelephense.diagnostics.enable": false
+            }
+        },
+        {
+            "name": "Use Different Laravel Extension",
+            "description": "Try alternative Laravel VS Code extension",
+            "recommendations": [
+                "onecentlin.laravel5-blade",
+                "amiralizade.laravel-extra-intellisense"
+            ]
+        }
+    ]
+}
