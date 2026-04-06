@@ -5,6 +5,52 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\StudentScholarshipPreference
+ *
+ * @property int $id
+ * @property int $student_id
+ * @property int $scholarship_type_id
+ * @property string|null $preferred_amount_min
+ * @property string|null $preferred_amount_max
+ * @property string $preferred_currency
+ * @property string|null $preferred_deadline_range
+ * @property string|null $preferred_location
+ * @property string|null $preferred_study_field
+ * @property string|null $preferred_education_level
+ * @property array|null $notification_preferences
+ * @property bool $application_reminder_enabled
+ * @property bool $deadline_alert_enabled
+ * @property bool $new_scholarship_alert_enabled
+ * @property bool $auto_apply_enabled
+ * @property array|null $metadata
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\ScholarshipType $scholarshipType
+ * @property-read \App\Models\User $student
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference query()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereApplicationReminderEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereAutoApplyEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereDeadlineAlertEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereMetadata($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereNewScholarshipAlertEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereNotificationPreferences($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredAmountMax($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredAmountMin($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredCurrency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredDeadlineRange($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredEducationLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredLocation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredStudyField($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereScholarshipTypeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class StudentScholarshipPreference extends Model
 {
     use HasFactory;

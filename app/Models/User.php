@@ -9,6 +9,96 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * App\Models\User
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ * @property string $role
+ * @property bool $is_active
+ * @property bool $is_premium
+ * @property \Illuminate\Support\Carbon|null $premium_expires_at
+ * @property string|null $google_id
+ * @property string|null $avatar
+ * @property array|null $cv_data
+ * @property int $email_verified
+ * @property string|null $telegram_username
+ * @property string|null $telegram_chat_id
+ * @property string|null $telegram_user_id
+ * @property string|null $telegram_link_code
+ * @property \Illuminate\Support\Carbon|null $telegram_link_expires_at
+ * @property string|null $phone_number
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Subscription|null $activeSubscription
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ExamStudent> $examAssignments
+ * @property-read int|null $exam_assignments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ExamAttempt> $examAttempts
+ * @property-read int|null $exam_attempts_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Exam> $exams
+ * @property-read int|null $exams_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\JobPreference> $jobPreferences
+ * @property-read int|null $job_preferences_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Notification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostComment> $postComments
+ * @property-read int|null $post_comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostLike> $postLikes
+ * @property-read int|null $post_likes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Post> $posts
+ * @property-read int|null $posts_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
+ * @property-read int|null $questions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedTutorMessages
+ * @property-read int|null $received_tutor_messages_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $sentTutorMessages
+ * @property-read int|null $sent_tutor_messages_count
+ * @property-read \App\Models\ShowcasedStudent|null $showcasedStudent
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentActivityLog> $studentActivityLogs
+ * @property-read int|null $student_activity_logs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
+ * @property-read int|null $student_exam_preferences_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentScholarshipPreference> $studentScholarshipPreferences
+ * @property-read int|null $student_scholarship_preferences_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeacherStudent> $studentTeachers
+ * @property-read int|null $student_teachers_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SubscriptionPayment> $subscriptionPayments
+ * @property-read int|null $subscription_payments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Subscription> $subscriptions
+ * @property-read int|null $subscriptions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeacherStudent> $teacherStudents
+ * @property-read int|null $teacher_students_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
+ * @property-read int|null $tokens_count
+ * @property-read \App\Models\TutorProfile|null $tutorProfile
+ * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User query()
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereAvatar($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCvData($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereEmailVerified($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereGoogleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereIsPremium($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePhoneNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePremiumExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereRole($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramChatId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramLinkCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramLinkExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramUsername($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

@@ -7,6 +7,35 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * App\Models\PostComment
+ *
+ * @property int $id
+ * @property int $post_id
+ * @property int $user_id
+ * @property string $comment
+ * @property int|null $parent_id
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, PostComment> $allReplies
+ * @property-read int|null $all_replies_count
+ * @property-read PostComment|null $parent
+ * @property-read \App\Models\Post $post
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, PostComment> $replies
+ * @property-read int|null $replies_count
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment query()
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment wherePostId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PostComment whereUserId($value)
+ * @mixin \Eloquent
+ */
 class PostComment extends Model
 {
     use HasFactory;

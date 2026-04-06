@@ -6,6 +6,35 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * App\Models\SubscriptionPayment
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property int $plan_id
+ * @property string $amount
+ * @property string|null $screenshot
+ * @property string $status
+ * @property int|null $admin_id
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User|null $admin
+ * @property-read \App\Models\Plan $plan
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment query()
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereAdminId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment wherePlanId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereScreenshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SubscriptionPayment whereUserId($value)
+ * @mixin \Eloquent
+ */
 class SubscriptionPayment extends Model
 {
     use HasFactory;

@@ -5,6 +5,54 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\Question
+ *
+ * @property int $id
+ * @property mixed $question_text
+ * @property string|null $question_image
+ * @property string $question_type
+ * @property int|null $topic_id
+ * @property int $created_by
+ * @property bool $approved
+ * @property mixed|null $explanation
+ * @property mixed|null $answer
+ * @property int $points
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\BlankAnswer|null $blankAnswer
+ * @property-read \App\Models\User $createdBy
+ * @property-read \App\Models\User $creator
+ * @property-read \App\Models\EssayAnswer|null $essayAnswer
+ * @property-read \App\Models\Exam|null $exam
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\QuestionImage> $images
+ * @property-read int|null $images_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MatchingPair> $matchingPairs
+ * @property-read int|null $matching_pairs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\QuestionOption> $options
+ * @property-read int|null $options_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\QuestionOption> $questionOptions
+ * @property-read int|null $question_options_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentAnswer> $studentAnswers
+ * @property-read int|null $student_answers_count
+ * @property-read \App\Models\Topic|null $topic
+ * @method static \Illuminate\Database\Eloquent\Builder|Question newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Question newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Question query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereAnswer($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereApproved($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereExplanation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question wherePoints($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereQuestionImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereQuestionText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereQuestionType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereTopicId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Question whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Question extends Model
 {
     use HasFactory;

@@ -5,6 +5,39 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\QuestionStatistic
+ *
+ * @property int $id
+ * @property int $exam_id
+ * @property int $question_id
+ * @property int $total_attempts
+ * @property int $correct_answers
+ * @property int $wrong_answers
+ * @property int $skipped_answers
+ * @property int $unique_users_count
+ * @property string $difficulty_index
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Exam $exam
+ * @property-read string $difficulty_classification
+ * @property-read \App\Models\Question $question
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic query()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereCorrectAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereDifficultyIndex($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereExamId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereQuestionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereSkippedAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereTotalAttempts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereUniqueUsersCount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereWrongAnswers($value)
+ * @mixin \Eloquent
+ */
 class QuestionStatistic extends Model
 {
     use HasFactory;

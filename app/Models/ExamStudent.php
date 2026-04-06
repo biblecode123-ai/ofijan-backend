@@ -5,6 +5,31 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\ExamStudent
+ *
+ * @property int $id
+ * @property int $exam_id
+ * @property int $student_id
+ * @property int $assigned_by
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User $assignedBy
+ * @property-read \App\Models\Exam $exam
+ * @property-read \App\Models\User $student
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereAssignedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereExamId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamStudent whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class ExamStudent extends Model
 {
     use HasFactory;

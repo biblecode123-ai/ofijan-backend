@@ -5,6 +5,34 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\TutorProfile
+ *
+ * @property int $id
+ * @property int $student_id
+ * @property string|null $bio
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorGrade> $grades
+ * @property-read int|null $grades_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedMessages
+ * @property-read int|null $received_messages_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $sentMessages
+ * @property-read int|null $sent_messages_count
+ * @property-read \App\Models\ShowcasedStudent|null $showcasedStudent
+ * @property-read \App\Models\User $student
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile query()
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereBio($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class TutorProfile extends Model
 {
     use HasFactory;

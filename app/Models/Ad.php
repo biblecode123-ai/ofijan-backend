@@ -5,6 +5,45 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\Ad
+ *
+ * @property int $id
+ * @property string $title
+ * @property string $description
+ * @property string $ad_type
+ * @property string|null $media_url
+ * @property string $placement
+ * @property \Illuminate\Support\Carbon $start_date
+ * @property \Illuminate\Support\Carbon $expiration_date
+ * @property int $created_by
+ * @property bool $is_active
+ * @property int $slideshow_timer
+ * @property bool $is_slideshow
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User $createdBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AdMedia> $media
+ * @property-read int|null $media_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereAdType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereExpirationDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereIsSlideshow($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereMediaUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad wherePlacement($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereSlideshowTimer($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Ad whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Ad extends Model
 {
     use HasFactory;

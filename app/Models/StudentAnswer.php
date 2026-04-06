@@ -5,6 +5,35 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\StudentAnswer
+ *
+ * @property int $id
+ * @property int $attempt_id
+ * @property int $question_id
+ * @property string|null $selected_option
+ * @property bool $is_correct
+ * @property int|null $points
+ * @property \Illuminate\Support\Carbon|null $answered_at
+ * @property int|null $selected_option_id
+ * @property string|null $answer_text
+ * @property-read \App\Models\ExamAttempt $attempt
+ * @property-read \App\Models\Question $question
+ * @property-read \App\Models\QuestionOption|null $selectedOption
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer query()
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereAnswerText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereAnsweredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereAttemptId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereIsCorrect($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer wherePoints($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereQuestionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereSelectedOption($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentAnswer whereSelectedOptionId($value)
+ * @mixin \Eloquent
+ */
 class StudentAnswer extends Model
 {
     use HasFactory;

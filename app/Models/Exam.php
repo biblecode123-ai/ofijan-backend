@@ -7,6 +7,54 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * App\Models\Exam
+ *
+ * @property int $id
+ * @property string $exam_title
+ * @property string|null $password
+ * @property int $category_id
+ * @property bool $is_active
+ * @property bool $is_daily_quiz
+ * @property \Illuminate\Support\Carbon|null $quiz_date
+ * @property int $total_time
+ * @property int $created_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\ExamCategory $category
+ * @property-read \App\Models\User $createdBy
+ * @property-read \App\Models\User $creator
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ExamAttempt> $examAttempts
+ * @property-read int|null $exam_attempts_count
+ * @property-read string $exam_type_label
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
+ * @property-read int|null $questions_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam active()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam dailyQuiz()
+ * @method static \Database\Factories\ExamFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam inactive()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam since(\Carbon\Carbon $lastSyncTime)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereExamTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereIsDailyQuiz($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereQuizDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereTotalTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|Exam withoutTrashed()
+ * @mixin \Eloquent
+ */
 class Exam extends Model
 {
     use HasFactory, SoftDeletes, DeltaSyncable;

@@ -5,6 +5,35 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * App\Models\ShowcasedStudent
+ *
+ * @property int $id
+ * @property int $student_id
+ * @property string $profile_type
+ * @property int|null $tutor_profile_id
+ * @property \Illuminate\Support\Carbon|null $start_date
+ * @property \Illuminate\Support\Carbon|null $end_date
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read mixed $profile_type_label
+ * @property-read \App\Models\User $student
+ * @property-read \App\Models\TutorProfile|null $tutorProfile
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereEndDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereProfileType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereTutorProfileId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ShowcasedStudent whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class ShowcasedStudent extends Model
 {
     use HasFactory;
