@@ -18,9 +18,15 @@ return new class extends Migration
     {
         // 1. Add is_real_exam column to exams table
         Schema::table('exams', function (Blueprint $table) {
-            $table->boolean('is_real_exam')->default(false)->after('password');
-            $table->text('encrypted_title')->nullable()->after('is_real_exam');
-            $table->text('encrypted_description')->nullable()->after('encrypted_title');
+            if (!Schema::hasColumn('exams', 'is_real_exam')) {
+                $table->boolean('is_real_exam')->default(false)->after('password');
+            }
+            if (!Schema::hasColumn('exams', 'encrypted_title')) {
+                $table->text('encrypted_title')->nullable()->after('is_real_exam');
+            }
+            if (!Schema::hasColumn('exams', 'encrypted_description')) {
+                $table->text('encrypted_description')->nullable()->after('encrypted_title');
+            }
         });
 
         // 2. Encrypt existing real exams
@@ -114,7 +120,12 @@ return new class extends Migration
 
         // 2. Remove new columns
         Schema::table('exams', function (Blueprint $table) {
-            $table->dropColumn(['encrypted_title', 'encrypted_description', 'is_real_exam']);
+            $columnsToRemove = ['encrypted_title', 'encrypted_description', 'is_real_exam'];
+            foreach ($columnsToRemove as $column) {
+                if (Schema::hasColumn('exams', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
 
         Schema::table('questions', function (Blueprint $table) {
@@ -150,10 +161,11 @@ return new class extends Migration
 
         // 4. Decrypt exam questions (restore original values)
         DB::table('questions')
-            ->whereExists(function ($subQuery) {
-                $subQuery->whereHas('exam', function ($examQuery) {
-                    $examQuery->where('is_real_exam', true);
-                });
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                      ->from('exams')
+                      ->whereColumn('exams.id', 'questions.exam_id')
+                      ->where('exams.is_real_exam', true);
             })
             ->orderBy('id')
             ->chunk(500, function ($questions) {
@@ -177,12 +189,16 @@ return new class extends Migration
 
         // 5. Decrypt question options (restore original values)
         DB::table('question_options')
-            ->whereExists(function ($subQuery) {
-                $subQuery->whereHas('question', function ($questionQuery) {
-                    $questionQuery->whereHas('exam', function ($examQuery) {
-                        $examQuery->where('is_real_exam', true);
-                    });
-                });
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                      ->from('questions')
+                      ->whereColumn('questions.id', 'question_options.question_id')
+                      ->whereExists(function ($subQuery) {
+                          $subQuery->select(DB::raw(1))
+                                   ->from('exams')
+                                   ->whereColumn('exams.id', 'questions.exam_id')
+                                   ->where('exams.is_real_exam', true);
+                      });
             })
             ->orderBy('id')
             ->chunk(500, function ($options) {
