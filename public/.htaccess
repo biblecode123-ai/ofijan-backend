@@ -7,6 +7,13 @@
     Header set Access-Control-Max-Age "86400"
 </IfModule>
 
+# Disable LiteSpeed Bot Protection for API endpoints
+<IfModule Litespeed>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} ^/api/ [NC]
+    RewriteRule .* - [E=verifybot:off]
+</IfModule>
+
 # LiteSpeed: Pass Authorization header
 RewriteEngine On
 RewriteCond %{HTTP:Authorization} .

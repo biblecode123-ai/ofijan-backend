@@ -300,6 +300,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/scholarships/{id}/activate', [ScholarshipController::class , 'activate']);
             Route::put('/scholarships/{id}/deactivate', [ScholarshipController::class , 'deactivate']);
 
+        });
+
+        // ==============================================================
+        // 4b. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
+        // ==============================================================
+    
+        Route::middleware('roles:admin,encoder,teacher')->group(function () {
             // Questions management (CRUD)
             Route::post('/questions', [QuestionController::class , 'store']);
             Route::put('/questions/{id}', [QuestionController::class , 'update']);
@@ -321,6 +328,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exams/{id}/deactivate', [ExamController::class , 'deactivate']);
             Route::post('/exams/{id}/toggle-status', [ExamController::class , 'toggleStatus']);
             Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
+        });
+
+        Route::middleware('roles:admin,encoder')->group(function () {
 
 
             // Daily quizzes management (CRUD)
@@ -590,10 +600,10 @@ Route::middleware('auth:sanctum')->group(function () {
         );
 
         // ==============================================================
-        // 6. MULTI-ROLE ROUTES (Admin + Encoder)
+        // 6. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
         // ==============================================================
     
-        Route::middleware('roles:admin,encoder')->group(function () {
+        Route::middleware('roles:admin,encoder,teacher')->group(function () {
             // Content viewing
             Route::get('/content/questions', [QuestionController::class , 'index']);
             Route::get('/content/question-options', [QuestionOptionController::class , 'index']);
@@ -696,10 +706,10 @@ Route::middleware('auth:sanctum')->group(function () {
         );
 
         // ==============================================================
-        // 7. MULTI-ROLE ROUTES (Admin + Student)
+        // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
         // ==============================================================
     
-        Route::middleware('roles:admin,student')->group(function () {
+        Route::middleware('roles:admin,student,teacher')->group(function () {
             // Reports and analytics
             Route::get('/reports/performance', [AdminController::class , 'getDashboardStats']);
 
@@ -710,10 +720,10 @@ Route::middleware('auth:sanctum')->group(function () {
         );
 
         // ==============================================================
-        // 8. ALL AUTHENTICATED USERS (admin, encoder, student)
+        // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
         // ==============================================================
     
-        Route::middleware('roles:admin,encoder,student')->group(function () {
+        Route::middleware('roles:admin,encoder,student,teacher')->group(function () {
             // Exam categories (additional read endpoints for authenticated users)
             Route::get('/exam-categories/search', [ExamCategoryController::class , 'search']);
             Route::get('/exam-categories/name/{name}', [ExamCategoryController::class , 'getByName']);
