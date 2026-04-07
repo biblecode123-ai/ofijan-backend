@@ -11,8 +11,11 @@
 <IfModule Litespeed>
     RewriteEngine On
     RewriteCond %{REQUEST_URI} ^/api/ [NC]
-    RewriteRule .* - [E=verifybot:off]
+    RewriteRule .* - [E=verifybot:off,noabort]
 </IfModule>
+
+# Disable LiteSpeed Bot Protection - SetEnvIf fallback
+SetEnvIf Request_URI "^/api/" LSBOT=off
 
 # LiteSpeed: Pass Authorization header
 RewriteEngine On
