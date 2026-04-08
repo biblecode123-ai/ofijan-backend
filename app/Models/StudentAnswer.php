@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\StudentAnswer
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property \Illuminate\Support\Carbon|null $answered_at
  * @property int|null $selected_option_id
  * @property string|null $answer_text
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\ExamAttempt $attempt
  * @property-read \App\Models\Question $question
  * @property-read \App\Models\QuestionOption|null $selectedOption
@@ -36,7 +38,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class StudentAnswer extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public $timestamps = false;
 

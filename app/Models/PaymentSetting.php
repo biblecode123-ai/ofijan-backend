@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\PaymentSetting
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $status
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder|PaymentSetting active()
  * @method static \Illuminate\Database\Eloquent\Builder|PaymentSetting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|PaymentSetting newQuery()
@@ -32,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PaymentSetting extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'service_name',

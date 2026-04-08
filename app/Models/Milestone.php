@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Milestone
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $status
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\User $encoder
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Milestone newQuery()
@@ -40,7 +42,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Milestone extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'encoder_id',

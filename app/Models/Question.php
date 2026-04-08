@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Question
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $points
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\BlankAnswer|null $blankAnswer
  * @property-read \App\Models\User $createdBy
  * @property-read \App\Models\User $creator
@@ -55,7 +57,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Question extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'question_text',

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 /**
@@ -30,6 +31,7 @@ use Illuminate\Support\Str;
  * @property \Illuminate\Support\Carbon|null $published_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\User $author
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Category> $categories
  * @property-read int|null $categories_count
@@ -72,7 +74,7 @@ use Illuminate\Support\Str;
  */
 class Post extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -215,7 +217,7 @@ class Post extends Model
     public function getRelatedPosts(int $limit = 5): \Illuminate\Database\Eloquent\Collection
     {
         $categoryIds = $this->categories()->pluck('blog_categories.id');
-        $tagIds = $this->tags()->pluck('post_tags.id'); // Actually post_tags pivot is safer? No, Tag table is 'tags'.
+        $tagIds = $this->tags()->pluck('post_tags.id'); 
 
         return self::where('id', '!=', $this->id)
             ->where('status', 'published')

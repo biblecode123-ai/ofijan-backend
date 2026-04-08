@@ -15,6 +15,11 @@ class CategoryController extends Controller
     {
         $query = Category::withCount('posts');
 
+        // Show trashed for admin
+        if ($request->user() && $request->user()->canPublishPosts() && $request->has('trashed')) {
+            $query->withTrashed();
+        }
+
         // Sorting
         $sortBy = $request->sort ?? 'name';
         $sortOrder = $request->order ?? 'asc';
@@ -165,13 +170,12 @@ class CategoryController extends Controller
             ], 404);
         }
 
-        // Detach posts before deleting
-        $category->posts()->detach();
+        // Soft delete (Laravel handles this via trait)
         $category->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Category deleted successfully',
+            'message' => 'Category soft-deleted successfully',
         ]);
     }
 }

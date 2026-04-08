@@ -6,10 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\ScholarshipType;
-use App\Models\User;
-use App\Models\TelegramScholarshipNotification;
-use App\Models\ScholarshipImage;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Scholarship
@@ -27,6 +24,7 @@ use App\Models\ScholarshipImage;
  * @property int $created_by
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property string|null $requirements
  * @property string|null $benefits
  * @property string|null $amount
@@ -75,7 +73,7 @@ use App\Models\ScholarshipImage;
  */
 class Scholarship extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title',

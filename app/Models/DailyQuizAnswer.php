@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\DailyQuizAnswer
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property \Illuminate\Support\Carbon|null $answered_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\DailyQuiz $dailyQuiz
  * @property-read \App\Models\DailyQuizQuestion|null $dailyQuizQuestion
  * @property-read \App\Models\Question $question
@@ -43,7 +45,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DailyQuizAnswer extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'daily_quiz_id',

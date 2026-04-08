@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\ScholarshipType
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $icon
  * @property string|null $color
  * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Scholarship> $scholarships
  * @property-read int|null $scholarships_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentScholarshipPreference> $studentScholarshipPreferences
@@ -37,7 +39,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ScholarshipType extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public $timestamps = false;
 

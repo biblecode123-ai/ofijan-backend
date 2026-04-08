@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\TutorGrade
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $is_negotiable
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read mixed $formatted_rate
  * @property-read \App\Models\TutorProfile $tutorProfile
  * @method static \Illuminate\Database\Eloquent\Builder|TutorGrade newModelQuery()
@@ -31,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class TutorGrade extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'tutor_profile_id',

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\ExamQuestion
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $question_id
  * @property int|null $order_number
  * @property int $points
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Exam $exam
  * @property-read \App\Models\Question $question
  * @method static \Illuminate\Database\Eloquent\Builder|ExamQuestion newModelQuery()
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ExamQuestion extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public $timestamps = false;
 

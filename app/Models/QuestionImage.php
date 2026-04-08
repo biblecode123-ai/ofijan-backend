@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\QuestionImage
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $image_url
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Question $question
  * @method static \Illuminate\Database\Eloquent\Builder|QuestionImage newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|QuestionImage newQuery()
@@ -26,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class QuestionImage extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'question_id',

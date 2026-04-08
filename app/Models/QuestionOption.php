@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\QuestionOption
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $option_label
  * @property mixed $option_text
  * @property bool $is_correct
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Question $question
  * @method static \Illuminate\Database\Eloquent\Builder|QuestionOption newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|QuestionOption newQuery()
@@ -26,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class QuestionOption extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public $timestamps = false;
 

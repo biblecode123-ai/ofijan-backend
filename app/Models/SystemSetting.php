@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\SystemSetting
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $description
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder|SystemSetting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|SystemSetting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|SystemSetting query()
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SystemSetting extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'setting_key',

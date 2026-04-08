@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\QuestionStatistic
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $difficulty_index
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Exam $exam
  * @property-read string $difficulty_classification
  * @property-read \App\Models\Question $question
@@ -40,7 +42,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class QuestionStatistic extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'exam_id',

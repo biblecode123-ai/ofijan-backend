@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\ExamCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Topic
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $topic_name
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DailyQuiz> $dailyQuizzes
  * @property-read int|null $daily_quizzes_count
  * @property-read mixed $learning_objective_count
@@ -32,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Topic extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'topic_name',

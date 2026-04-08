@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\ScholarshipImage
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $sort_order
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Scholarship $scholarship
  * @method static \Illuminate\Database\Eloquent\Builder|ScholarshipImage newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ScholarshipImage newQuery()
@@ -30,7 +32,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ScholarshipImage extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'scholarship_id',

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\StudentScholarshipPreference
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array|null $metadata
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\ScholarshipType $scholarshipType
  * @property-read \App\Models\User $student
  * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference newModelQuery()
@@ -53,7 +55,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class StudentScholarshipPreference extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'student_id',
