@@ -153,4 +153,12 @@ class Question extends Model
     {
         return $this->hasMany(MatchingPair::class, 'question_id');
     }
+
+    /**
+     * Get the stats for this question.
+     */
+    public function questionStats()
+    {
+        return $this->hasMany(QuestionStat::class, 'question_id');
+    }
 }

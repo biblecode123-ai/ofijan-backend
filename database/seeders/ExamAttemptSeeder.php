@@ -41,7 +41,7 @@ class ExamAttemptSeeder extends Seeder
                 $modeName = $availableModes[array_rand($availableModes)];
 
                 $attempts[] = [
-                    'student_id'   => $student->id,
+                    'user_id'      => $student->id,
                     'exam_id'      => $exam->id,
                     'exam_mode_id' => $modeIds[$modeName],
                     'score'        => rand(60, 95),

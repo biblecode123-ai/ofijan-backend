@@ -136,6 +136,16 @@ class Exam extends Model
         return $this->hasMany(ExamAttempt::class , 'exam_id');
     }
 
+    public function userExams()
+    {
+        return $this->hasMany(UserExam::class, 'exam_id');
+    }
+
+    public function questionStats()
+    {
+        return $this->hasMany(QuestionStat::class, 'exam_id');
+    }
+
     /**
      * Check if this exam is a daily quiz exam.
      * Identified by category slug = 'daily-quiz' or 'quiz'

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * App\Models\QuestionStatistic
+ * App\Models\QuestionStat
  *
  * @property int $id
  * @property int $exam_id
@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $correct_answers
  * @property int $wrong_answers
  * @property int $skipped_answers
+ * @property float $average_score
  * @property int $unique_users_count
  * @property string $difficulty_index
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -24,25 +25,27 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \App\Models\Exam $exam
  * @property-read string $difficulty_classification
  * @property-read \App\Models\Question $question
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic query()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereCorrectAnswers($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereDifficultyIndex($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereExamId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereQuestionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereSkippedAnswers($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereTotalAttempts($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereUniqueUsersCount($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStatistic whereWrongAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat query()
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereCorrectAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereDifficultyIndex($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereExamId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereQuestionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereSkippedAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereTotalAttempts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereUniqueUsersCount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereWrongAnswers($value)
  * @mixin \Eloquent
  */
-class QuestionStatistic extends Model
+class QuestionStat extends Model
 {
     use HasFactory, SoftDeletes;
+
+    protected $table = 'question_stats';
 
     protected $fillable = [
         'exam_id',
@@ -51,6 +54,7 @@ class QuestionStatistic extends Model
         'correct_answers',
         'wrong_answers',
         'skipped_answers',
+        'average_score',
         'unique_users_count',
         'difficulty_index',
     ];
@@ -60,6 +64,7 @@ class QuestionStatistic extends Model
         'correct_answers' => 'integer',
         'wrong_answers' => 'integer',
         'skipped_answers' => 'integer',
+        'average_score' => 'decimal:2',
         'unique_users_count' => 'integer',
         'difficulty_index' => 'decimal:4',
     ];

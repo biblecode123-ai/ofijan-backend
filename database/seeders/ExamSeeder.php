@@ -42,6 +42,31 @@ class ExamSeeder extends Seeder
         foreach (array_chunk($exams, 50) as $chunk) {
             Exam::insert($chunk);
         }
+
+        // Link students to exams in user_exams pivot
+        $students = User::where('role', 'student')->get();
+        $allExams = Exam::all();
+        $admin = User::where('role', 'admin')->first();
+
+        if ($students->isNotEmpty() && $allExams->isNotEmpty()) {
+            $userExams = [];
+            foreach ($students as $student) {
+                foreach ($allExams as $exam) {
+                    $userExams[] = [
+                        'user_id'     => $student->id,
+                        'exam_id'     => $exam->id,
+                        'assigned_by' => $admin->id ?? 1,
+                        'is_active'   => true,
+                        'created_at'  => now(),
+                        'updated_at'  => now(),
+                    ];
+                }
+            }
+
+            foreach (array_chunk($userExams, 100) as $chunk) {
+                \DB::table('user_exams')->insert($chunk);
+            }
+        }
         
         $this->command->info('Exams seeded successfully!');
     }

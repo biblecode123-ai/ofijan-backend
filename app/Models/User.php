@@ -205,22 +205,22 @@ class User extends Authenticatable
 
     public function examAttempts()
     {
-        return $this->hasMany(ExamAttempt::class, 'student_id');
+        return $this->hasMany(ExamAttempt::class, 'user_id');
     }
 
     public function studentScholarshipPreferences()
     {
-        return $this->hasMany(StudentScholarshipPreference::class, 'student_id');
+        return $this->hasMany(StudentScholarshipPreference::class, 'user_id');
     }
 
     public function studentExamPreferences()
     {
-        return $this->hasMany(StudentExamPreference::class, 'student_id');
+        return $this->hasMany(StudentExamPreference::class, 'user_id');
     }
 
     public function studentActivityLogs()
     {
-        return $this->hasMany(StudentActivityLog::class, 'student_id');
+        return $this->hasMany(StudentActivityLog::class, 'user_id');
     }
 
     /**
@@ -228,7 +228,7 @@ class User extends Authenticatable
      */
     public function tutorProfile()
     {
-        return $this->hasOne(TutorProfile::class, 'student_id');
+        return $this->hasOne(TutorProfile::class, 'user_id');
     }
 
     /**
@@ -236,7 +236,7 @@ class User extends Authenticatable
      */
     public function showcasedStudent()
     {
-        return $this->hasOne(ShowcasedStudent::class, 'student_id');
+        return $this->hasOne(ShowcasedStudent::class, 'user_id');
     }
 
     /**
@@ -399,7 +399,7 @@ class User extends Authenticatable
      */
     public function examAssignments()
     {
-        return $this->hasMany(ExamStudent::class, 'student_id');
+        return $this->hasMany(UserExam::class, 'user_id');
     }
 
     /**
