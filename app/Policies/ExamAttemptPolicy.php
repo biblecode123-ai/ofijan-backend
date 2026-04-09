@@ -31,7 +31,7 @@ class ExamAttemptPolicy
     public function view(User $user, ExamAttempt $attempt): bool
     {
         // Users can view their own attempts
-        if ($attempt->student_id === $user->id) {
+        if ($attempt->user_id === $user->id) {
             return true;
         }
 
@@ -89,7 +89,7 @@ class ExamAttemptPolicy
     public function viewResult(User $user, ExamAttempt $attempt): bool
     {
         // Users can view their own results
-        if ($attempt->student_id === $user->id) {
+        if ($attempt->user_id === $user->id) {
             return true;
         }
 

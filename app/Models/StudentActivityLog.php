@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * App\Models\StudentActivityLog
  *
  * @property int $id
- * @property int $student_id
+ * @property int $user_id
  * @property string $activity_type
  * @property int|null $reference_id
  * @property string|null $description
@@ -35,7 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereMetadata($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereReferenceId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereSessionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentActivityLog whereUserAgent($value)
  * @mixin \Eloquent
@@ -45,7 +45,7 @@ class StudentActivityLog extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'student_id',
+        'user_id',
         'activity_type',
         'reference_id',
         'description',
@@ -63,8 +63,8 @@ class StudentActivityLog extends Model
         'metadata' => 'array',
     ];
 
-    public function student()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

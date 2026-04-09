@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property int $teacher_id
- * @property int $student_id
+ * @property int $user_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent query()
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereTeacherId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereUpdatedAt($value)
  * @mixin \Eloquent
@@ -33,7 +33,7 @@ class TeacherStudent extends Model
 
     protected $fillable = [
         'teacher_id',
-        'student_id',
+        'user_id',
     ];
 
     public function teacher()
@@ -41,8 +41,8 @@ class TeacherStudent extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
-    public function student()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

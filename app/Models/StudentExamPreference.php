@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * App\Models\StudentExamPreference
  *
  * @property int $id
- * @property int $student_id
+ * @property int $user_id
  * @property int $category_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereCategoryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentExamPreference whereUpdatedAt($value)
  * @mixin \Eloquent
  */
@@ -33,7 +33,7 @@ class StudentExamPreference extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'student_id',
+        'user_id',
         'category_id',
         'topic_id',
         'preferred_difficulty',
@@ -47,9 +47,9 @@ class StudentExamPreference extends Model
         'notification_settings' => 'array',
     ];
 
-    public function student()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function category()
