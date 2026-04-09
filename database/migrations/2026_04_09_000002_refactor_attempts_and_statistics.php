@@ -89,11 +89,12 @@ return new class extends Migration
             if (!Schema::hasColumn('question_stats', 'average_score')) {
                 $table->decimal('average_score', 5, 2)->default(0)->after('skipped_answers');
             }
-            // Recalculate average_score from correct_answers if they exist
-            DB::table('question_stats')->where('total_attempts', '>', 0)->update([
-                'average_score' => DB::raw('(correct_answers / total_attempts) * 100')
-            ]);
         });
+
+        // Recalculate average_score from correct_answers if they exist (separate step)
+        DB::table('question_stats')->where('total_attempts', '>', 0)->update([
+            'average_score' => DB::raw('(correct_answers / total_attempts) * 100')
+        ]);
     }
 
     /**
