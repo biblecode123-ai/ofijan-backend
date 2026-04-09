@@ -61,6 +61,7 @@ class Question extends Model
 
     protected $fillable = [
         'question_text',
+        'instruction',
         'question_image',
         'question_type',
         'exam_id',

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property string $exam_title
+ * @property string|null $description
  * @property string|null $password
  * @property int $category_id
  * @property bool $is_active
@@ -61,6 +62,7 @@ class Exam extends Model
 
     protected $fillable = [
         'exam_title',
+        'description',
         'category_id',
         'password',
         'total_time',

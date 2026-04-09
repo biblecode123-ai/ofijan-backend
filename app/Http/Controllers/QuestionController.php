@@ -43,6 +43,7 @@ class QuestionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
+            'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'required|exists:topics,id',
@@ -130,6 +131,7 @@ class QuestionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
+            'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay',
             'topic_id' => 'sometimes|required|exists:topics,id',
