@@ -57,20 +57,25 @@ return new class extends Migration
         }
 
         // 3. User-Exams Pivot Refinement
-        Schema::table('user_exams', function (Blueprint $table) {
-            if (Schema::hasColumn('user_exams', 'student_id')) {
+        if (Schema::hasColumn('user_exams', 'student_id')) {
+            Schema::table('user_exams', function (Blueprint $table) {
                 $table->renameColumn('student_id', 'user_id');
-            }
-            // Ensure constraints
+            });
+        }
+
+        Schema::table('user_exams', function (Blueprint $table) {
             $table->unsignedBigInteger('user_id')->nullable(false)->change();
             $table->unsignedBigInteger('exam_id')->nullable(false)->change();
         });
 
         // 4. Exam Attempts Refinement
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            if (Schema::hasColumn('exam_attempts', 'student_id')) {
+        if (Schema::hasColumn('exam_attempts', 'student_id')) {
+            Schema::table('exam_attempts', function (Blueprint $table) {
                 $table->renameColumn('student_id', 'user_id');
-            }
+            });
+        }
+
+        Schema::table('exam_attempts', function (Blueprint $table) {
             // Ensure timestamps if missing
             if (!Schema::hasColumn('exam_attempts', 'created_at')) {
                 $table->timestamps();
