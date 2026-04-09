@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\ExamAttempt;
 use App\Models\OptionStatistic;
 use App\Models\Question;
-use App\Models\QuestionStatistic;
+use App\Models\QuestionStat;
 use App\Models\StudentAnswer;
 use Illuminate\Support\Facades\DB;
 
@@ -66,7 +66,7 @@ class ExamSubmissionService
                         $questionId,
                         $isCorrect,
                         $isSkipped,
-                        $attempt->student_id
+                        $attempt->user_id
                     );
 
                     if ($isSkipped) {
@@ -153,44 +153,30 @@ class ExamSubmissionService
      * @param  int|null  $studentId
      * @return void
      */
-    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped, $studentId = null)
+    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped, $userId = null)
     {
-        $stat = QuestionStatistic::firstOrNew([
+        $stat = QuestionStat::firstOrNew([
             'exam_id' => $examId,
             'question_id' => $questionId,
         ]);
 
-        $stat->total_attempts = ($stat->total_attempts ?? 0) + 1;
-
-        if ($isSkipped) {
-            $stat->skipped_answers = ($stat->skipped_answers ?? 0) + 1;
-        } elseif ($isCorrect) {
-            $stat->correct_answers = ($stat->correct_answers ?? 0) + 1;
-        } else {
-            $stat->wrong_answers = ($stat->wrong_answers ?? 0) + 1;
-        }
+        $stat->recordAnswer($isCorrect, $isSkipped);
 
         // Update unique users count
-        if ($studentId) {
+        if ($userId) {
             $alreadyAnswered = StudentAnswer::where('question_id', $questionId)
-                ->whereHas('attempt', function ($query) use ($examId, $studentId) {
+                ->whereHas('attempt', function ($query) use ($examId, $userId) {
                     $query->where('exam_id', $examId)
-                        ->where('student_id', $studentId)
+                        ->where('user_id', $userId)
                         ->where('status', 'completed');
                 })
                 ->exists();
 
             if (! $alreadyAnswered) {
                 $stat->unique_users_count = ($stat->unique_users_count ?? 0) + 1;
+                $stat->save();
             }
         }
-
-        // Recalculate difficulty index
-        if ($stat->total_attempts > 0) {
-            $stat->difficulty_index = $stat->correct_answers / $stat->total_attempts;
-        }
-
-        $stat->save();
     }
 
     /**

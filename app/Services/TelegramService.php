@@ -446,7 +446,7 @@ class TelegramService
         if (!$user || !$exam) return false;
 
         // Check for existing ongoing attempt
-        $attempt = ExamAttempt::where('student_id', $user->id)
+        $attempt = ExamAttempt::where('user_id', $user->id)
             ->where('exam_id', $examId)
             ->whereIn('status', ['started', 'in_progress'])
             ->first();
@@ -454,7 +454,7 @@ class TelegramService
         if (!$attempt) {
             $questionCount = ExamQuestion::where('exam_id', $exam->id)->count();
             $attempt = ExamAttempt::create([
-                'student_id' => $user->id,
+                'user_id' => $user->id,
                 'exam_id' => $examId,
                 'start_time' => now(),
                 'status' => 'started',

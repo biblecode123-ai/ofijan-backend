@@ -120,9 +120,10 @@ class QuestionStat extends Model
             $this->wrong_answers += 1;
         }
 
-        // Recalculate difficulty index
+        // Recalculate difficulty index and average score
         if ($this->total_attempts > 0) {
             $this->difficulty_index = $this->correct_answers / $this->total_attempts;
+            $this->average_score = ($this->correct_answers / $this->total_attempts) * 100;
         }
 
         $this->save();

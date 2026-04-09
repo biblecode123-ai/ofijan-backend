@@ -71,7 +71,7 @@ class ExamAttemptPolicy
     public function submit(User $user, ExamAttempt $attempt): bool
     {
         // Users can only submit their own attempts
-        return $attempt->student_id === $user->id;
+        return $attempt->user_id === $user->id;
     }
 
     /**
@@ -80,7 +80,7 @@ class ExamAttemptPolicy
     public function abandon(User $user, ExamAttempt $attempt): bool
     {
         // Users can only abandon their own attempts
-        return $attempt->student_id === $user->id;
+        return $attempt->user_id === $user->id;
     }
 
     /**
