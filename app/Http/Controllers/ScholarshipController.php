@@ -130,7 +130,7 @@ class ScholarshipController extends Controller
 
         // Log activity
         StudentActivityLog::create([
-            'student_id' => optional($request->user())->id ?? $request->created_by,
+            'user_id' => optional($request->user())->id ?? $request->created_by,
             'activity_type' => 'scholarship_creation',
             'description' => 'Created scholarship: ' . $scholarship->title,
             'reference_id' => $scholarship->id,

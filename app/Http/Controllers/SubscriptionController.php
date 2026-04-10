@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Subscription;
 use App\Models\User;
+use App\Models\SubscriptionPlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class SubscriptionController extends Controller
 {
@@ -180,5 +182,108 @@ class SubscriptionController extends Controller
         $subscriptions = $user->subscriptions()->with('plan')->orderBy('created_at', 'desc')->paginate(20);
 
         return response()->json(['subscriptions' => $subscriptions]);
+    }
+
+    /**
+     * Get revenue statistics (admin).
+     * GET /api/admin/revenue
+     */
+    public function revenue()
+    {
+        $now = Carbon::now();
+        $currentMonth = $now->month;
+        $currentYear = $now->year;
+
+        // Get active subscriptions with plans
+        $activeSubscriptions = Subscription::with('plan')
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->get();
+
+        // Calculate monthly revenue based on subscription plans
+        $monthlyRevenue = 0;
+        $yearlyRevenue = 0;
+
+        foreach ($activeSubscriptions as $subscription) {
+            if ($subscription->plan && $subscription->plan->price > 0) {
+                $dailyRate = $subscription->plan->price / $subscription->plan->duration_days;
+                $monthlyRate = $dailyRate * 30;
+                $monthlyRevenue += $monthlyRate;
+                $yearlyRevenue += $monthlyRate * 12;
+            }
+        }
+
+        // Calculate by month for the last 6 months
+        $byMonth = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = Carbon::now()->subMonths($i);
+            $monthSubscriptions = Subscription::with('plan')
+                ->where('status', 'active')
+                ->whereMonth('start_date', '<=', $month->month)
+                ->whereYear('start_date', '<=', $month->year)
+                ->get();
+            
+            $monthRevenue = 0;
+            foreach ($monthSubscriptions as $sub) {
+                if ($sub->plan && $sub->plan->price > 0) {
+                    $dailyRate = $sub->plan->price / $sub->plan->duration_days;
+                    $monthRevenue += $dailyRate * 30;
+                }
+            }
+            
+            $byMonth[] = [
+                'month' => $month->format('M'),
+                'revenue' => round($monthRevenue, 2)
+            ];
+        }
+
+        return response()->json([
+            'monthly' => round($monthlyRevenue, 2),
+            'yearly' => round($yearlyRevenue, 2),
+            'total' => round($yearlyRevenue, 2),
+            'by_month' => $byMonth,
+        ]);
+    }
+
+    /**
+     * Get premium users (admin).
+     * GET /api/admin/premium-users
+     */
+    public function premiumUsers(Request $request)
+    {
+        $limit = $request->limit ?? 100;
+
+        $premiumUsers = User::where('is_premium', true)
+            ->where(function ($query) {
+                $query->where('premium_expires_at', '>', now())
+                      ->orWhereNull('premium_expires_at');
+            })
+            ->with(['subscriptions.plan' => function ($query) {
+                $query->latest('start_date')->limit(1);
+            }])
+            ->limit($limit)
+            ->get()
+            ->map(function ($user) {
+                $latestSubscription = $user->subscriptions()->with('plan')->latest('start_date')->first();
+                
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'is_premium' => $user->is_premium,
+                    'premium_expires_at' => $user->premium_expires_at,
+                    'plan_name' => $latestSubscription?->plan?->name ?? 'Premium',
+                    'plan_id' => $latestSubscription?->plan?->id,
+                    'subscription_plan_id' => $latestSubscription?->plan?->id,
+                    'amount_paid' => $latestSubscription?->plan?->price ?? 0,
+                    'payment_status' => $latestSubscription?->status ?? 'active',
+                    'last_payment_date' => $latestSubscription?->start_date,
+                ];
+            });
+
+        return response()->json([
+            'data' => $premiumUsers,
+            'total' => $premiumUsers->count()
+        ]);
     }
 }

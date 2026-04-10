@@ -48,9 +48,9 @@ class GoogleAuthController extends Controller
 
             // Log activity
             StudentActivityLog::create([
-                'student_id' => $user->id,
+                'user_id' => $user->id,
                 'activity_type' => 'login',
-                'activity_details' => 'Logged in with Google',
+                'description' => 'Logged in with Google',
                 'ip_address' => request()->ip(),
                 'user_agent' => request()->userAgent(),
             ]);
@@ -96,9 +96,9 @@ class GoogleAuthController extends Controller
 
             // Log activity
             StudentActivityLog::create([
-                'student_id' => $existingUser->id,
+                'user_id' => $existingUser->id,
                 'activity_type' => 'login',
-                'activity_details' => 'Linked and logged in with Google',
+                'description' => 'Linked and logged in with Google',
                 'ip_address' => request()->ip(),
                 'user_agent' => request()->userAgent(),
             ]);
@@ -133,9 +133,9 @@ class GoogleAuthController extends Controller
 
         // Log activity
         StudentActivityLog::create([
-            'student_id' => $user->id,
+            'user_id' => $user->id,
             'activity_type' => 'registration',
-            'activity_details' => 'Registered with Google',
+            'description' => 'Registered with Google',
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);
