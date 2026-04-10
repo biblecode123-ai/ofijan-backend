@@ -45,7 +45,6 @@ class DatabaseSeeder extends Seeder
             TutorGradeSeeder::class,
             ShowcasedStudentSeeder::class,
             TutorMessageSeeder::class,
-            QuestionStatisticSeeder::class,
             OptionStatisticSeeder::class,
 
             PaymentSettingSeeder::class,
