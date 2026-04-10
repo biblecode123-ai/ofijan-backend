@@ -86,7 +86,7 @@ class ExamSubmissionService
                 if (! in_array($qId, $answeredQuestionIds)) {
                     $skippedAnswers++;
                     // Update question statistics for skipped question
-                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true, $attempt->student_id);
+                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true, $attempt->user_id);
                 }
             }
 
