@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\ExamCategory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ExamCategorySeeder extends Seeder
 {
@@ -11,23 +12,22 @@ class ExamCategorySeeder extends Seeder
     {
         $categories = [
             ['name' => 'Grade 6 Exam', 'slug' => 'grade-6-exam', 'description' => 'Grade 6 national examination'],
-            ['name' => 'Grade 8 Model Exam', 'slug' => 'grade-8-model-exam', 'description' => 'Grade 8 model examination'],
-            ['name' => 'Grade 8 Ministry Exam', 'slug' => 'grade-8-ministry-exam', 'description' => 'Grade 8 ministry examination'],
-            ['name' => 'Grade 12 Model Exam', 'slug' => 'grade-12-model-exam', 'description' => 'Grade 12 model examination'],
-            ['name' => 'GRADE 12 EUEE', 'slug' => 'grade-12-euee', 'description' => 'Ethiopian University Entrance Examination'],
+            ['name' => 'Grade 8 Exam', 'slug' => 'grade-8-exam', 'description' => 'Grade 8 examination'],
+            ['name' => 'Grade 12 Exam', 'slug' => 'grade-12-exam', 'description' => 'Grade 12 secondary education examination'],
             ['name' => 'Coc Exam', 'slug' => 'coc-exam', 'description' => 'Certificate of Competency examination'],
             ['name' => 'Exit Exam', 'slug' => 'exit-exam', 'description' => 'Exit examination'],
-            ['name' => 'Mock Exam', 'slug' => 'mock', 'description' => 'Mock examination for practice'],
-            ['name' => 'Exit Model Exam', 'slug' => 'exit-model-exam', 'description' => 'Exit model examination'],
-            ['name' => 'GAT', 'slug' => 'gat', 'description' => 'General Aptitude Test'],
-            ['name' => 'Job Question', 'slug' => 'job-question', 'description' => 'Job recruitment questions'],
-            ['name' => 'Quiz', 'slug' => 'daily-quiz', 'description' => 'Daily quiz and challenge exams'],
-            ['name' => 'Gaming Mode', 'slug' => 'gaming', 'description' => 'Competitive gaming exams'],
+            ['name' => 'Gat Exam', 'slug' => 'gat-exam', 'description' => 'General Aptitude Test'],
+            ['name' => 'Job Interview Question', 'slug' => 'job-interview-question', 'description' => 'Job recruitment interview questions'],
+            ['name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Daily quiz and practice exams'],
             ['name' => 'Real Exam', 'slug' => 'real-exam', 'description' => 'Formal password-protected examinations'],
         ];
 
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        ExamCategory::truncate();
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        
         foreach ($categories as $category) {
-            ExamCategory::updateOrCreate(['slug' => $category['slug']], $category);
+            ExamCategory::create($category);
         }
     }
 }
