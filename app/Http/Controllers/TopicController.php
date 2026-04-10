@@ -348,17 +348,42 @@ class TopicController extends Controller
     /**
      * Get topics with questions count.
      *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function getWithQuestionsCount(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getWithQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
     {
-        $topics = Topic::has('questions')
-            ->with(['questions', 'dailyQuizzes'])
-            ->withCount(['questions', 'dailyQuizzes'])
-            ->orderBy('topic_name', 'asc')
-            ->get();
+        $search = $request->query('search', '');
+        $sortBy = $request->query('sort_by', 'questions_count'); // questions_count, topic_name, created_at
+        $sortOrder = $request->query('sort_order', 'desc');
+        $perPage = $request->query('per_page', 15);
 
-        return TopicResource::collection($topics);
+        $query = Topic::has('questions')->withCount(['questions', 'dailyQuizzes']);
+
+        if ($search) {
+            $query->where('topic_name', 'like', '%' . $search . '%');
+        }
+
+        $validSortColumns = ['questions_count', 'topic_name', 'created_at', 'daily_quizzes_count'];
+        if (in_array($sortBy, $validSortColumns)) {
+            $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
+        } else {
+            $query->orderBy('questions_count', 'desc');
+        }
+
+        $topics = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => $topics->items(),
+            'meta' => [
+                'current_page' => $topics->currentPage(),
+                'per_page' => $topics->perPage(),
+                'total' => $topics->total(),
+                'last_page' => $topics->lastPage(),
+                'next_page_url' => $topics->nextPageUrl(),
+                'prev_page_url' => $topics->previousPageUrl(),
+            ],
+        ]);
     }
 
     /**
@@ -523,5 +548,69 @@ class TopicController extends Controller
             'questions' => $questions,
             'question_count' => $questions->count(),
         ]);
+    }
+
+    /**
+     * Create an exam from a topic's questions.
+     *
+     * @param  int  $id
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function createExamFromTopic($id, Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'category_id' => 'required|exists:exam_categories,id',
+            'total_time' => 'required|integer|min:1',
+            'passing_score' => 'nullable|integer|min:0|max:100',
+            'is_active' => 'nullable|boolean',
+            'question_count' => 'nullable|integer|min:1',
+            'randomize_questions' => 'nullable|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $topic = Topic::findOrFail($id);
+        $questions = $topic->questions()->where('approved', true)->get();
+
+        if ($questions->isEmpty()) {
+            return response()->json(['error' => 'No approved questions found for this topic'], 400);
+        }
+
+        $questionCount = $request->input('question_count', $questions->count());
+        $randomize = $request->input('randomize_questions', false);
+
+        if ($questionCount < $questions->count()) {
+            $selectedQuestions = $randomize 
+                ? $questions->random($questionCount) 
+                : $questions->take($questionCount);
+        } else {
+            $selectedQuestions = $questions;
+        }
+
+        $exam = \App\Models\Exam::create([
+            'exam_title' => $topic->topic_name . ' Assessment',
+            'category_id' => $request->category_id,
+            'total_time' => $request->total_time,
+            'passing_score' => $request->input('passing_score', 50),
+            'is_active' => $request->input('is_active', true),
+            'questions_count' => $selectedQuestions->count(),
+        ]);
+
+        foreach ($selectedQuestions->pluck('id') as $index => $questionId) {
+            \App\Models\ExamQuestion::create([
+                'exam_id' => $exam->id,
+                'question_id' => $questionId,
+                'question_order' => $index + 1,
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Exam created successfully from topic',
+            'exam' => $exam->load('examQuestions'),
+            'questions_count' => $selectedQuestions->count(),
+        ], 201);
     }
 }

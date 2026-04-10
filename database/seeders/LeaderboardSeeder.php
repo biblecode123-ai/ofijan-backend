@@ -233,7 +233,7 @@ class LeaderboardSeeder extends Seeder
             $entries[] = [
                 'exam_id' => $examId,
                 'quiz_id' => null,
-                'user_id' => $student->id,
+                'student_id' => $student->id,
                 'score' => $attempt->score ?? 0,
                 'time_taken' => $attempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -300,7 +300,7 @@ class LeaderboardSeeder extends Seeder
             $entries[] = [
                 'exam_id' => null,
                 'quiz_id' => null,
-                'user_id' => $student->id,
+                'student_id' => $student->id,
                 'score' => $attempt->score ?? 0,
                 'time_taken' => $attempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -366,7 +366,7 @@ class LeaderboardSeeder extends Seeder
             $entries[] = [
                 'exam_id' => null,
                 'quiz_id' => null,
-                'user_id' => $student->id,
+                'student_id' => $student->id,
                 'score' => $bestAttempt->score ?? 0,
                 'time_taken' => $bestAttempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -480,7 +480,7 @@ class LeaderboardSeeder extends Seeder
             ->get();
 
         foreach ($topPerformers as $performer) {
-            $student = User::find($performer->user_id);
+            $student = User::find($performer->student_id);
             $this->command->info(sprintf(
                 "  #%d: %s (Score: %.2f, Attempts: %d)",
                 $performer->rank,

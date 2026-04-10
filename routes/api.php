@@ -452,6 +452,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/topics/{id}/questions', [TopicController::class, 'getQuestions']);
             Route::get('/admin/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
             Route::get('/admin/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class, 'getQuestionsByDifficulty']);
+            Route::post('/admin/topics/{id}/create-exam', [TopicController::class, 'createExamFromTopic']);
 
             // Questions Analytics and Topic Management
             Route::get('/admin/questions/by-topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
