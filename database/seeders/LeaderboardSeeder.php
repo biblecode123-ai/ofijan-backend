@@ -176,7 +176,7 @@ class LeaderboardSeeder extends Seeder
         $modeId = \App\Models\ExamMode::where('name', 'study')->value('id') ?? 1;
 
         return ExamAttempt::create([
-            'student_id'      => $student->id,
+            'user_id'         => $student->id,
             'exam_id'         => $exam?->id,
             'exam_mode_id'    => $modeId,
             'score'           => $score,
@@ -201,7 +201,7 @@ class LeaderboardSeeder extends Seeder
         // Get students who have attempted this specific exam
         $attemptedStudentIds = ExamAttempt::where('exam_id', $examId)
             ->distinct()
-            ->pluck('student_id')
+            ->pluck('user_id')
             ->toArray();
 
         // Filter to only students who attempted this exam
@@ -222,7 +222,7 @@ class LeaderboardSeeder extends Seeder
         foreach ($selectedStudents as $student) {
             // Get actual attempt data for this student and exam
             $attempt = ExamAttempt::where('exam_id', $examId)
-                ->where('student_id', $student->id)
+                ->where('user_id', $student->id)
                 ->orderBy('score', 'desc')
                 ->first();
 
@@ -233,7 +233,7 @@ class LeaderboardSeeder extends Seeder
             $entries[] = [
                 'exam_id' => $examId,
                 'quiz_id' => null,
-                'student_id' => $student->id,
+                'user_id' => $student->id,
                 'score' => $attempt->score ?? 0,
                 'time_taken' => $attempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -269,7 +269,7 @@ class LeaderboardSeeder extends Seeder
         $attemptedStudentIds = ExamAttempt::where('exam_id', '!=', null)
             ->where('created_at', '>=', $startDate)
             ->distinct()
-            ->pluck('student_id')
+            ->pluck('user_id')
             ->toArray();
 
         // Filter to only students who attempted quizzes in this period
@@ -287,7 +287,7 @@ class LeaderboardSeeder extends Seeder
 
         foreach ($selectedStudents as $student) {
             // Get the best attempt for this student in the given period
-            $attempt = ExamAttempt::where('student_id', $student->id)
+            $attempt = ExamAttempt::where('user_id', $student->id)
                 ->where('exam_id', '!=', null)
                 ->where('created_at', '>=', $startDate)
                 ->orderBy('score', 'desc')
@@ -300,7 +300,7 @@ class LeaderboardSeeder extends Seeder
             $entries[] = [
                 'exam_id' => null,
                 'quiz_id' => null,
-                'student_id' => $student->id,
+                'user_id' => $student->id,
                 'score' => $attempt->score ?? 0,
                 'time_taken' => $attempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -333,7 +333,7 @@ class LeaderboardSeeder extends Seeder
 
         // Get all student IDs who have any attempts
         $attemptedStudentIds = ExamAttempt::distinct()
-            ->pluck('student_id')
+            ->pluck('user_id')
             ->toArray();
 
         // Filter to only students who have attempted
@@ -350,7 +350,7 @@ class LeaderboardSeeder extends Seeder
 
         foreach ($selectedStudents as $student) {
             // Get the best score across all attempts
-            $bestAttempt = ExamAttempt::where('student_id', $student->id)
+            $bestAttempt = ExamAttempt::where('user_id', $student->id)
                 ->orderBy('score', 'desc')
                 ->first();
 
@@ -359,14 +359,14 @@ class LeaderboardSeeder extends Seeder
             }
 
             // Calculate lifetime stats
-            $allAttempts = ExamAttempt::where('student_id', $student->id)->get();
+            $allAttempts = ExamAttempt::where('user_id', $student->id)->get();
             $participationCount = $allAttempts->count();
             $avgScore = $allAttempts->avg('score');
 
             $entries[] = [
                 'exam_id' => null,
                 'quiz_id' => null,
-                'student_id' => $student->id,
+                'user_id' => $student->id,
                 'score' => $bestAttempt->score ?? 0,
                 'time_taken' => $bestAttempt->time_taken ?? rand(300, 3600),
                 'rank' => 0,
@@ -480,7 +480,7 @@ class LeaderboardSeeder extends Seeder
             ->get();
 
         foreach ($topPerformers as $performer) {
-            $student = User::find($performer->student_id);
+            $student = User::find($performer->user_id);
             $this->command->info(sprintf(
                 "  #%d: %s (Score: %.2f, Attempts: %d)",
                 $performer->rank,
