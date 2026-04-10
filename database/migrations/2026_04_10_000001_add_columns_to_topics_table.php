@@ -9,9 +9,9 @@ return new class extends Migration
     public function up()
     {
         Schema::table('topics', function (Blueprint $table) {
-            $table->boolean('is_active')->default(true)->after('category_id');
-            $table->string('difficulty')->nullable()->after('is_active');
-            $table->string('name')->nullable()->after('difficulty');
+            $table->boolean('is_active')->default(true);
+            $table->string('difficulty')->nullable();
+            $table->string('name')->nullable();
         });
     }
 
