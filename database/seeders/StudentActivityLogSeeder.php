@@ -41,7 +41,7 @@ class StudentActivityLogSeeder extends Seeder
                 }
                 
                 $activities[] = [
-                    'student_id' => $student->id,
+                    'user_id' => $student->id,
                     'activity_type' => $activityType,
                     'reference_id' => $referenceId,
                     'description' => $this->getActivityDescription($activityType, $student->name),
