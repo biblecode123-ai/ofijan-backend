@@ -20,19 +20,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $period_start
  * @property \Illuminate\Support\Carbon|null $period_end
  * @property int $participation_count
- * @property string|null $average_score
  * @property int $total_questions
  * @property int $rank
  * @property int $time_taken
  * @property string|null $leaderboard_type
  * @property string|null $mode
- * @property string|null $accuracy_rate
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property int|null $quiz_id
  * @property-read \App\Models\Exam|null $exam
  * @property-read \App\Models\User $student
+ * @property-read float $accuracy_rate
+ * @property-read float $average_score
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard byType(string $type)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard inPeriod(\Carbon\Carbon $start, ?\Carbon\Carbon $end = null)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard newModelQuery()
@@ -40,8 +39,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard query()
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard since(\Carbon\Carbon $lastSyncTime)
- * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereAccuracyRate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereAverageScore($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereCorrectAnswers($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereDeletedAt($value)
@@ -52,7 +49,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereParticipationCount($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard wherePeriodEnd($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard wherePeriodStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereQuizId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereRank($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereScore($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Leaderboard whereSkippedAnswers($value)
@@ -70,37 +66,38 @@ class Leaderboard extends Model
     use HasFactory, SoftDeletes, DeltaSyncable;
 
     protected $fillable = [
-        'student_id',
         'exam_id',
-        'quiz_id',
+        'student_id',
         'score',
-        'rank',
-        'time_taken',
-        'leaderboard_type',
-        'accuracy_rate',
-        'mode',
         'correct_answers',
-        'total_questions',
         'wrong_answers',
         'skipped_answers',
         'period_start',
         'period_end',
         'participation_count',
-        'average_score',
-        'total_points',
-        'points_earned',
+        'total_questions',
+        'rank',
+        'time_taken',
+        'leaderboard_type',
+        'mode',
     ];
 
     protected $casts = [
+        'exam_id' => 'integer',
+        'student_id' => 'integer',
         'score' => 'decimal:2',
-        'rank' => 'integer',
-        'time_taken' => 'integer',
-        'accuracy_rate' => 'decimal:2',
-        'deleted_at' => 'datetime',
+        'correct_answers' => 'integer',
+        'wrong_answers' => 'integer',
+        'skipped_answers' => 'integer',
         'period_start' => 'date',
         'period_end' => 'date',
         'participation_count' => 'integer',
-        'average_score' => 'decimal:2',
+        'total_questions' => 'integer',
+        'rank' => 'integer',
+        'time_taken' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     /**
@@ -117,20 +114,47 @@ class Leaderboard extends Model
             'rank',
             'time_taken',
             'leaderboard_type',
-            'accuracy_rate',
             'created_at',
             'updated_at',
         ];
     }
 
+    /**
+     * Get the user that owns the leaderboard entry.
+     */
     public function student()
     {
         return $this->belongsTo(User::class, 'student_id');
     }
 
+    /**
+     * Get the exam for this leaderboard entry.
+     */
     public function exam()
     {
         return $this->belongsTo(Exam::class, 'exam_id');
+    }
+
+    /**
+     * Get accuracy rate (computed).
+     */
+    public function getAccuracyRateAttribute(): float
+    {
+        if ($this->total_questions > 0) {
+            return round(($this->correct_answers / $this->total_questions) * 100, 2);
+        }
+        return 0.0;
+    }
+
+    /**
+     * Get average score (computed from participation).
+     */
+    public function getAverageScoreAttribute(): float
+    {
+        if ($this->participation_count > 0) {
+            return round($this->score, 2);
+        }
+        return 0.0;
     }
 
     /**
@@ -152,10 +176,8 @@ class Leaderboard extends Model
                 return $now->copy()->startOfMonth();
             case 'yearly':
                 return $now->copy()->startOfYear();
-            case 'lifetime':
-                return null;
             default:
-                return $now->copy()->startOfDay();
+                return null;
         }
     }
 
@@ -178,29 +200,85 @@ class Leaderboard extends Model
                 return $now->copy()->endOfMonth();
             case 'yearly':
                 return $now->copy()->endOfYear();
-            case 'lifetime':
-                return null;
             default:
-                return $now->copy()->endOfDay();
+                return null;
         }
     }
 
     /**
-     * Scope to filter by leaderboard type.
+     * Scope to get leaderboard by type.
      */
-    public function scopeByType($query, string $type)
+    public function scopeByType($query, $type)
     {
         return $query->where('leaderboard_type', $type);
     }
 
     /**
-     * Scope to filter by date range.
+     * Scope to get leaderboard within a period.
      */
-    public function scopeInPeriod($query, \Carbon\Carbon $start, \Carbon\Carbon $end = null)
+    public function scopeInPeriod($query, \Carbon\Carbon $start, ?\Carbon\Carbon $end = null)
     {
+        $query->where('period_start', '>=', $start);
+        
         if ($end) {
-            return $query->whereBetween('created_at', [$start, $end]);
+            $query->where('period_end', '<=', $end);
         }
-        return $query->where('created_at', '>=', $start);
+        
+        return $query;
+    }
+
+    /**
+     * Scope to get entries since last sync.
+     */
+    public function scopeSince($query, \Carbon\Carbon $lastSyncTime)
+    {
+        return $query->where('updated_at', '>', $lastSyncTime);
+    }
+
+    /**
+     * Get formatted score with appropriate precision.
+     */
+    public function getFormattedScoreAttribute(): string
+    {
+        return number_format($this->score, 2);
+    }
+
+    /**
+     * Get formatted time taken.
+     */
+    public function getFormattedTimeAttribute(): string
+    {
+        $minutes = floor($this->time_taken / 60);
+        $seconds = $this->time_taken % 60;
+        
+        return sprintf('%02d:%02d', $minutes, $seconds);
+    }
+
+    /**
+     * Get performance grade based on score.
+     */
+    public function getGradeAttribute(): string
+    {
+        if ($this->score >= 90) return 'A';
+        if ($this->score >= 80) return 'B';
+        if ($this->score >= 70) return 'C';
+        if ($this->score >= 60) return 'D';
+        return 'F';
+    }
+
+    /**
+     * Check if this is a high performance entry.
+     */
+    public function isHighPerformance(): bool
+    {
+        return $this->score >= 85 && $this->accuracy_rate >= 80;
+    }
+
+    /**
+     * Check if this is a perfect score.
+     */
+    public function isPerfect(): bool
+    {
+        return $this->score == 100 && $this->accuracy_rate == 100;
     }
 }

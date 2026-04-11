@@ -22,15 +22,12 @@ use Laravel\Sanctum\HasApiTokens;
  * @property bool $is_premium
  * @property \Illuminate\Support\Carbon|null $premium_expires_at
  * @property string|null $google_id
- * @property string|null $avatar
- * @property array|null $cv_data
  * @property int $email_verified
  * @property string|null $telegram_username
  * @property string|null $telegram_chat_id
  * @property string|null $telegram_user_id
  * @property string|null $telegram_link_code
  * @property \Illuminate\Support\Carbon|null $telegram_link_expires_at
- * @property string|null $phone_number
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -41,8 +38,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $exam_attempts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Exam> $exams
  * @property-read int|null $exams_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\JobPreference> $jobPreferences
- * @property-read int|null $job_preferences_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Notification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostComment> $postComments
@@ -126,7 +121,6 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
-        'cv_data',
     ];
 
     /**
@@ -147,7 +141,6 @@ class User extends Authenticatable
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'telegram_link_expires_at' => 'datetime',
-        'cv_data' => 'array',
     ];
 
     /**
@@ -229,6 +222,14 @@ class User extends Authenticatable
     public function tutorProfile()
     {
         return $this->hasOne(TutorProfile::class, 'user_id');
+    }
+
+    /**
+     * Get user profile for this user.
+     */
+    public function userProfile()
+    {
+        return $this->hasOne(UserProfile::class, 'user_id');
     }
 
     /**

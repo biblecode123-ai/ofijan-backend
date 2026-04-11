@@ -128,7 +128,25 @@ class Exam extends Model
 
     public function questions()
     {
-        return $this->hasMany(Question::class, 'exam_id');
+        return $this->belongsToMany(Question::class, 'exam_questions')
+            ->withPivot('order_number')
+            ->orderBy('pivot_order_number');
+    }
+
+    /**
+     * Get the shuffle settings for this exam.
+     */
+    public function shuffleSettings()
+    {
+        return $this->hasOne(ExamShuffleSettings::class, 'exam_id');
+    }
+
+    /**
+     * Get the question shuffle rules for this exam.
+     */
+    public function questionShuffleRules()
+    {
+        return $this->hasMany(QuestionShuffleRule::class, 'exam_id');
     }
 
     public function examAttempts()

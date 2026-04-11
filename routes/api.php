@@ -5,14 +5,10 @@ use App\Http\Controllers\AdController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
-use App\Http\Controllers\DailyQuizAnswerController;
-use App\Http\Controllers\DailyQuizController;
-use App\Http\Controllers\DailyQuizQuestionController;
 use App\Http\Controllers\DeltaSyncController;
 use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
 use App\Http\Controllers\ExamController;
-use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\LikeController;
@@ -30,7 +26,9 @@ use App\Http\Controllers\StudentActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentScholarshipPreferenceController;
+use App\Http\Controllers\StudentTestimonialController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\ExamShuffleController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
@@ -405,10 +403,35 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/admin/showcased-students/{id}', [TutorController::class , 'deleteShowcase']);
             Route::get('/admin/tutor-stats', [TutorController::class , 'getTutorStats']);
 
-            // Admin feedback management
-            Route::put('/feedback/{id}', [FeedbackController::class , 'update']);
-            Route::delete('/feedback/{id}', [FeedbackController::class , 'destroy']);
-            Route::put('/feedback/{id}/status', [FeedbackController::class , 'updateStatus']);
+            // Admin student testimonial management
+            Route::get('/testimonials', [StudentTestimonialController::class, 'index']);
+            Route::post('/testimonials', [StudentTestimonialController::class, 'store']);
+            Route::get('/testimonials/{id}', [StudentTestimonialController::class, 'show']);
+            Route::put('/testimonials/{id}', [StudentTestimonialController::class, 'update']);
+            Route::delete('/testimonials/{id}', [StudentTestimonialController::class, 'destroy']);
+            Route::get('/testimonials/pending', [StudentTestimonialController::class, 'pending']);
+            Route::post('/testimonials/{id}/approve', [StudentTestimonialController::class, 'approve']);
+            Route::post('/testimonials/{id}/feature', [StudentTestimonialController::class, 'feature']);
+            Route::post('/testimonials/{id}/unfeature', [StudentTestimonialController::class, 'unfeature']);
+            Route::get('/testimonials/featured', [StudentTestimonialController::class, 'featured']);
+            Route::get('/testimonials/statistics', [StudentTestimonialController::class, 'statistics']);
+
+            // Admin exam shuffle management
+            Route::get('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'getSettings']);
+            Route::post('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'saveSettings']);
+            Route::delete('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'deleteSettings']);
+            Route::get('/exams/{examId}/shuffle-question-rules', [ExamShuffleController::class, 'getQuestionRules']);
+            Route::post('/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'saveQuestionRule']);
+            Route::delete('/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'deleteQuestionRule']);
+            Route::post('/exams/{examId}/shuffle-question-rules/bulk', [ExamShuffleController::class, 'bulkUpdateQuestionRules']);
+            Route::get('/exams/{examId}/shuffle-preview', [ExamShuffleController::class, 'previewShuffledExam']);
+            Route::get('/exams/{examId}/shuffle-statistics', [ExamShuffleController::class, 'getStatistics']);
+
+            // Advanced MCQ shuffle features
+            Route::get('/shuffle/strategies', [ExamShuffleController::class, 'getAvailableStrategies']);
+            Route::get('/exams/{examId}/questions/{questionId}/shuffle-suggested-strategy', [ExamShuffleController::class, 'getSuggestedStrategy']);
+            Route::post('/exams/{examId}/questions/{questionId}/shuffle-advanced-preview', [ExamShuffleController::class, 'generateAdvancedPreview']);
+            Route::get('/exams/{examId}/questions/{questionId}/shuffle-validate', [ExamShuffleController::class, 'validateAdvancedConfig']);
 
             // Admin leaderboard management
             Route::get('/leaderboards', [LeaderboardController::class , 'index'])->name('leaderboard.index');
@@ -694,6 +717,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/posts', [PostController::class , 'adminIndex']);
             // Admin: Get a single post for editing
             Route::get('/admin/posts/{id}', [PostController::class , 'adminShow']);
+            
+            // Post Image Management
+            Route::post('/posts/{postId}/images', [PostController::class , 'addImages']);
+            Route::put('/posts/{postId}/images/{imageId}', [PostController::class , 'updateImage']);
+            Route::delete('/posts/{postId}/images/{imageId}', [PostController::class , 'deleteImage']);
+            Route::post('/posts/{postId}/images/reorder', [PostController::class , 'reorderImages']);
+            Route::get('/posts/{postId}/images', [PostController::class , 'getImages']);
+            
             Route::post('/categories', [CategoryController::class , 'store']);
             Route::put('/categories/{id}', [CategoryController::class , 'update']);
             Route::delete('/categories/{id}', [CategoryController::class , 'destroy']);

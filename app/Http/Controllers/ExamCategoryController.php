@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ExamCategoryResource;
 use App\Models\ExamCategory;
+use App\Models\Exam;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class ExamCategoryController extends Controller
 {
@@ -364,5 +366,35 @@ class ExamCategoryController extends Controller
                 'error'   => $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Get all categories with total exam counts and total question counts.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getSummary(): \Illuminate\Http\JsonResponse
+    {
+        $categories = ExamCategory::with(['exams'])
+            ->withCount(['exams'])
+            ->get();
+
+        $categoriesWithCounts = $categories->map(function ($category) {
+            // Count total questions for all exams in this category
+            $totalQuestions = DB::table('exam_questions')
+                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                ->where('exams.category_id', $category->id)
+                ->count(DB::raw('DISTINCT exam_questions.question_id'));
+
+            return [
+                'id' => $category->id,
+                'name' => $category->name,
+                'description' => $category->description,
+                'total_exams' => $category->exams_count,
+                'total_questions' => $totalQuestions,
+            ];
+        });
+
+        return response()->json($categoriesWithCounts);
     }
 }

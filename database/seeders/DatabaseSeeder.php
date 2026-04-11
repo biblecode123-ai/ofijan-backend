@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ExamCategorySeeder::class,
             QuizTimeLimitSeeder::class,
             TopicSeeder::class,
+            QuestionRelatedSeeder::class,
             ScholarshipTypeSeeder::class,
             ScholarshipSeeder::class,
             ScholarshipImageSeeder::class,

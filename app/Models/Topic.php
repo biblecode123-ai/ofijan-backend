@@ -54,14 +54,17 @@ class Topic extends Model
         return $this->hasMany(Question::class, 'topic_id');
     }
 
+    /**
+     * Get question count for this topic.
+     */
+    public function getQuestionCountAttribute()
+    {
+        return $this->questions()->count();
+    }
+
     // public function category() { 
     //   return $this->belongsTo(ExamCategory::class, 'category_id');
     // }
-
-    public function dailyQuizzes()
-    {
-        return $this->hasMany(DailyQuiz::class, 'topic_id');
-    }
     
     // Accessor for tag_count
     public function getTagCountAttribute()

@@ -92,6 +92,8 @@ class Post extends Model
         'references',
         'metadata',
         'telegram_sent_at',
+        'shares_count',
+        'share_platforms',
     ];
 
     protected $appends = [
@@ -105,6 +107,7 @@ class Post extends Model
         'published_at' => 'datetime',
         'metadata' => 'array',
         'telegram_sent_at' => 'datetime',
+        'share_platforms' => 'array',
     ];
 
     /**
@@ -189,6 +192,36 @@ class Post extends Model
     public function getCommentsCountAttribute(): int
     {
         return $this->comments()->count();
+    }
+
+    /**
+     * Get the number of shares.
+     */
+    public function getSharesCountAttribute(): int
+    {
+        return $this->shares_count ?? 0;
+    }
+
+    /**
+     * Increment share count for a specific platform.
+     */
+    public function incrementShare(string $platform): bool
+    {
+        $platforms = $this->share_platforms ?? [];
+        $platforms[$platform] = ($platforms[$platform] ?? 0) + 1;
+        
+        return $this->update([
+            'shares_count' => $this->shares_count + 1,
+            'share_platforms' => $platforms,
+        ]);
+    }
+
+    /**
+     * Get share counts by platform.
+     */
+    public function getSharePlatformCounts(): array
+    {
+        return $this->share_platforms ?? [];
     }
 
     /**
