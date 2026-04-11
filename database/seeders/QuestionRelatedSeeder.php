@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Question;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 class QuestionRelatedSeeder extends Seeder
 {
