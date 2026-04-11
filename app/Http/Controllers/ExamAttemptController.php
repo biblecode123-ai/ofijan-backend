@@ -206,6 +206,22 @@ class ExamAttemptController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $exam = Exam::with('category')->findOrFail($request->exam_id);
+
+        // Check if exam is a time-limited quiz and if time has expired
+        if ($exam->isTimeExpired()) {
+            return response()->json([
+                'message' => 'This quiz has expired. The time limit has been reached.',
+                'exam' => [
+                    'id' => $exam->id,
+                    'title' => $exam->exam_title,
+                    'category' => $exam->category->name,
+                    'countdown_type' => $exam->category->countdown_type,
+                    'next_end_time' => $exam->category->getNextEndTime(),
+                ],
+            ], 422);
+        }
+
         $ongoingAttempt = ExamAttempt::where('student_id', $request->student_id)
             ->where('exam_id', $request->exam_id)
             ->whereIn('status', ['started', 'in_progress'])
@@ -218,8 +234,10 @@ class ExamAttemptController extends Controller
             ], 422);
         }
 
-        $exam = Exam::findOrFail($request->exam_id);
         $questionCount = $exam->questions()->count();
+
+        // Get effective time limit for this exam
+        $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
         $attempt = ExamAttempt::create([
             'student_id' => $request->student_id,
@@ -227,6 +245,7 @@ class ExamAttemptController extends Controller
             'start_time' => now(),
             'status' => 'started',
             'total_questions' => $questionCount,
+            'time_taken' => 0,
         ]);
 
         StudentActivityLog::create([
@@ -234,9 +253,28 @@ class ExamAttemptController extends Controller
             'activity_type' => 'exam_started',
             'description' => 'Started exam: '.$exam->exam_title,
             'reference_id' => $attempt->id,
+            'metadata' => [
+                'exam_category' => $exam->category->name,
+                'is_time_limited' => $exam->isTimeLimitedQuiz(),
+                'time_limit_minutes' => $effectiveTimeLimit,
+                'has_countdown' => $exam->hasCountdownEnabled(),
+                'remaining_seconds' => $exam->getRemainingTimeSeconds(),
+            ],
         ]);
 
-        return new ExamAttemptResource($attempt);
+        return response()->json([
+            'attempt' => new ExamAttemptResource($attempt),
+            'exam' => [
+                'id' => $exam->id,
+                'title' => $exam->exam_title,
+                'effective_time_limit' => $effectiveTimeLimit,
+                'is_time_limited_quiz' => $exam->isTimeLimitedQuiz(),
+                'has_countdown' => $exam->hasCountdownEnabled(),
+                'remaining_time_seconds' => $exam->getRemainingTimeSeconds(),
+                'next_end_time' => $exam->category->getNextEndTime(),
+                'formatted_remaining_time' => $exam->category->getFormattedRemainingTime(),
+            ],
+        ]);
     }
 
     /**

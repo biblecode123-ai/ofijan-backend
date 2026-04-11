@@ -232,4 +232,60 @@ class Exam extends Model
 
         return $dailyQuiz;
     }
+
+    /**
+     * Check if this exam is a time-limited quiz
+     */
+    public function isTimeLimitedQuiz(): bool
+    {
+        return $this->category && $this->category->isTimeLimitedQuiz();
+    }
+
+    /**
+     * Get the effective time limit for this exam
+     */
+    public function getEffectiveTimeLimit(): ?int
+    {
+        // If exam has its own time limit, use it
+        if ($this->total_time) {
+            return $this->total_time;
+        }
+
+        // Otherwise use category time limit if available
+        if ($this->category && $this->category->time_limit_minutes) {
+            return $this->category->time_limit_minutes;
+        }
+
+        return null;
+    }
+
+    /**
+     * Check if this exam has countdown enabled
+     */
+    public function hasCountdownEnabled(): bool
+    {
+        return $this->category && $this->category->hasCountdownEnabled();
+    }
+
+    /**
+     * Get remaining time for this exam's countdown
+     */
+    public function getRemainingTimeSeconds(): ?int
+    {
+        if (!$this->hasCountdownEnabled()) {
+            return null;
+        }
+
+        $categoryEndTime = $this->category->getNextEndTime();
+        return $categoryEndTime ? $categoryEndTime->diffInSeconds(now()) : null;
+    }
+
+    /**
+     * Check if the exam time has expired
+     */
+    public function isTimeExpired(): bool
+    {
+        $remainingTime = $this->getRemainingTimeSeconds();
+        return $remainingTime !== null && $remainingTime <= 0;
+    }
 }

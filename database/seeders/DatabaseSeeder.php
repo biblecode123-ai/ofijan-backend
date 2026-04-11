@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             ExamCategorySeeder::class,
+            QuizTimeLimitSeeder::class,
             TopicSeeder::class,
             ScholarshipTypeSeeder::class,
             ScholarshipSeeder::class,

@@ -21,7 +21,9 @@ class ExamCategorySeeder extends Seeder
             ['name' => 'Exit Model Exam', 'slug' => 'exit-model-exam', 'description' => 'Exit model examination'],
             ['name' => 'GAT', 'slug' => 'gat', 'description' => 'General Aptitude Test'],
             ['name' => 'Job Question', 'slug' => 'job-question', 'description' => 'Job recruitment questions'],
-            ['name' => 'Quiz', 'slug' => 'daily-quiz', 'description' => 'Daily quiz and challenge exams'],
+            ['name' => 'Daily Quiz', 'slug' => 'daily-quiz', 'description' => 'Daily quiz and challenge exams'],
+            ['name' => 'Weekly Quiz', 'slug' => 'weekly-quiz', 'description' => 'Weekly quiz competitions'],
+            ['name' => 'Monthly Quiz', 'slug' => 'monthly-quiz', 'description' => 'Monthly quiz competitions'],
             ['name' => 'Gaming Mode', 'slug' => 'gaming', 'description' => 'Competitive gaming exams'],
             ['name' => 'Real Exam', 'slug' => 'real-exam', 'description' => 'Formal password-protected examinations'],
         ];

@@ -26,6 +26,13 @@ class ExamResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 
+            // Time limit and countdown information
+            'is_time_limited_quiz' => $this->isTimeLimitedQuiz(),
+            'effective_time_limit' => $this->getEffectiveTimeLimit(),
+            'has_countdown' => $this->hasCountdownEnabled(),
+            'remaining_time_seconds' => $this->getRemainingTimeSeconds(),
+            'is_time_expired' => $this->isTimeExpired(),
+
             // Include relationships when loaded
             'category' => $this->whenLoaded('category', function () {
                 return [
@@ -33,16 +40,22 @@ class ExamResource extends JsonResource
                     'name' => $this->category->name,
                     'slug' => $this->category->slug,
                     'description' => $this->category->description,
+                    'time_limit_minutes' => $this->category->time_limit_minutes,
+                    'has_countdown' => $this->category->has_countdown,
+                    'countdown_type' => $this->category->countdown_type,
+                    'is_time_limited_quiz' => $this->category->isTimeLimitedQuiz(),
+                    'next_end_time' => $this->category->getNextEndTime(),
+                    'formatted_remaining_time' => $this->category->getFormattedRemainingTime(),
                 ];
             }),
 
             'creator' => $this->whenLoaded('creator', function () {
-            return [
+                return [
                     'id' => $this->creator->id,
                     'name' => $this->creator->name,
                     'email' => $this->creator->email,
                 ];
-        }),
+            }),
 
             'questions' => $this->whenLoaded('questions', function () {
                 return QuestionResource::collection($this->questions);
