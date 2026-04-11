@@ -40,16 +40,32 @@ return new class extends Migration
             $selectColumns[] = 'telegram_link_code';
         }
 
-        $insertColumns = ['user_id', 'created_at', 'updated_at'];
-        if (in_array('cv_data', $selectColumns)) $insertColumns[] = 'cv_data';
-        if (in_array('job_preferences', $selectColumns)) $insertColumns[] = 'job_preferences';
-        if (in_array('phone_number', $selectColumns)) $insertColumns[] = 'phone_number';
-        if (in_array('telegram_link_code', $selectColumns)) $insertColumns[] = 'telegram_link_code';
+        $userData = \DB::table('users')->select($selectColumns)->get();
+        
+        if ($userData->isNotEmpty()) {
+            $insertColumns = ['user_id', 'created_at', 'updated_at'];
+            if (in_array('cv_data', $selectColumns)) $insertColumns[] = 'cv_data';
+            if (in_array('job_preferences', $selectColumns)) $insertColumns[] = 'job_preferences';
+            if (in_array('phone_number', $selectColumns)) $insertColumns[] = 'phone_number';
+            if (in_array('telegram_link_code', $selectColumns)) $insertColumns[] = 'telegram_link_code';
 
-        \DB::table('user_profiles')->insertUsing(
-            \DB::table('users')->select($selectColumns)->get()->toArray(),
-            $insertColumns
-        );
+            \DB::table('user_profiles')->insert(
+                $userData->map(function ($user) use ($insertColumns, $selectColumns) {
+                    $data = [
+                        'user_id' => $user->user_id,
+                        'created_at' => $user->created_at,
+                        'updated_at' => $user->updated_at,
+                    ];
+                    
+                    if (in_array('cv_data', $selectColumns)) $data['cv_data'] = $user->cv_data;
+                    if (in_array('job_preferences', $selectColumns)) $data['job_preferences'] = $user->job_preferences;
+                    if (in_array('phone_number', $selectColumns)) $data['phone_number'] = $user->phone_number;
+                    if (in_array('telegram_link_code', $selectColumns)) $data['telegram_link_code'] = $user->telegram_link_code;
+                    
+                    return $data;
+                })->toArray()
+            );
+        }
 
         // Remove columns from users table
         $columnsToDrop = [];
