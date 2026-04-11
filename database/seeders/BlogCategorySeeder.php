@@ -58,6 +58,8 @@ class BlogCategorySeeder extends Seeder
             'tech-tips' => 'Technology tutorials, tips, and digital trends',
             'science' => 'Scientific discoveries, research, and innovations',
             'research' => 'Academic research findings and scholarly articles',
+            'sport' => 'Sports news, updates, and athletic events coverage',
+            'software and App' => 'Software reviews, app recommendations, and digital tools',
             'exams-tips' => 'Study tips, exam preparation strategies, and educational guidance'
         ];
 

@@ -57,10 +57,15 @@ class DatabaseSeeder extends Seeder
             PaymentSeeder::class,
             CategorySeeder::class,
             TagSeeder::class,
+            BlogCategorySeeder::class,
             PostSeeder::class,
             PostLikeSeeder::class,
             PostCommentSeeder::class,
             PostMediaSeeder::class,
+
+            // New exam shuffling seeders
+            ExamShuffleSettingsSeeder::class,
+            QuestionShuffleRuleSeeder::class,
         ]);
     }
 }

@@ -32,6 +32,8 @@ class PostSeeder extends Seeder
         $categoryTechTips = Category::where('slug', 'tech-tips')->first();
         $categoryScience = Category::where('slug', 'science')->first();
         $categoryResearch = Category::where('slug', 'research')->first();
+        $categorySport = Category::where('slug', 'sport')->first();
+        $categorySoftwareApp = Category::where('slug', 'software and App')->first();
         $categoryExamsTips = Category::where('slug', 'exams-tips')->first();
 
         $tagMath = Tag::where('slug', 'mathematics')->first();
@@ -162,6 +164,40 @@ class PostSeeder extends Seeder
                 'share_platforms' => ['facebook' => 267, 'twitter' => 172, 'linkedin' => 95],
                 'categories' => [$categoryExamsTips?->id],
                 'tags' => [$tagStudyTips?->id, $tagExamStrategy?->id],
+            ],
+            [
+                'title' => 'Breaking: Championship Finals Results 2026',
+                'slug' => 'championship-finals-results-2026',
+                'content' => '<h2>Championship Finals Highlights</h2><p>The 2026 championship finals delivered thrilling performances across all major sports categories.</p><h2>Football Championship</h2><p>The final match ended with a dramatic penalty shootout after extra time.</p><h2>Basketball Finals</h2><p>Underdogs claimed victory in a stunning upset against the defending champions.</p><h2>Tennis Grand Slam</h2><p>The championship match showcased incredible skill and sportsmanship.</p>',
+                'excerpt' => 'Complete coverage of 2026 championship finals results and highlights.',
+                'featured_image' => 'https://example.com/images/championship.jpg',
+                'status' => 'published',
+                'is_featured' => true,
+                'published_at' => now()->subHours(6),
+                'seo_title' => 'Championship Finals 2026 | Sports Results',
+                'seo_description' => 'Complete results and highlights from the 2026 championship finals across all major sports.',
+                'seo_keywords' => 'championship, sports, finals, results, highlights',
+                'shares_count' => 189,
+                'share_platforms' => ['facebook' => 95, 'twitter' => 62, 'linkedin' => 32],
+                'categories' => [$categorySport?->id],
+                'tags' => [$tagStudyTips?->id],
+            ],
+            [
+                'title' => 'Top 10 Productivity Apps for 2026',
+                'slug' => 'top-productivity-apps-2026',
+                'content' => '<h2>Essential Productivity Apps</h2><p>Discover the best apps and software to boost your productivity in 2026.</p><h2>1. Task Management Apps</h2><p>Stay organized with these powerful task management applications.</p><h2>2. Note-Taking Software</h2><p>Capture and organize your thoughts with advanced note-taking tools.</p><h2>3. Time Tracking Apps</h2><p>Monitor your productivity and optimize your time management.</p><h2>4. Collaboration Tools</h2><p>Work better with your team using these collaboration platforms.</p>',
+                'excerpt' => 'Discover the best productivity apps and software to boost your efficiency in 2026.',
+                'featured_image' => 'https://example.com/images/productivity-apps.jpg',
+                'status' => 'published',
+                'is_featured' => false,
+                'published_at' => now()->subDays(2),
+                'seo_title' => 'Top Productivity Apps 2026 | Software Reviews',
+                'seo_description' => 'Discover the best productivity apps and software to boost your efficiency in 2026.',
+                'seo_keywords' => 'productivity apps, software, tools, efficiency, time management',
+                'shares_count' => 267,
+                'share_platforms' => ['facebook' => 134, 'twitter' => 86, 'linkedin' => 47],
+                'categories' => [$categorySoftwareApp?->id],
+                'tags' => [$tagStudyTips?->id],
             ],
         ];
 
