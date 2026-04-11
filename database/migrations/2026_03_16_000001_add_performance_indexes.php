@@ -15,6 +15,15 @@ return new class extends Migration
             return false;
         }
     }
+
+    private function tableExists(string $table): bool
+    {
+        try {
+            return Schema::hasTable($table);
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
     /**
      * Run the migrations.
      *
@@ -216,26 +225,32 @@ return new class extends Migration
 
         // Index on exam_id for fetching questions in an exam
         // WHY: Used when loading exam content
-        Schema::table('exam_questions', function (Blueprint $table) {
-            if (!$this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
-                $table->index('exam_id', 'exam_questions_exam_id_index');
-            }
-        });
+        if ($this->tableExists('exam_questions')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                if (!$this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
+                    $table->index('exam_id', 'exam_questions_exam_id_index');
+                }
+            });
+        }
 
         // Index on question_id for finding which exams contain a question
         // WHY: Used in question reuse analysis
-        Schema::table('exam_questions', function (Blueprint $table) {
-            if (!$this->indexExists('exam_questions', 'exam_questions_question_id_index')) {
-                $table->index('question_id', 'exam_questions_question_id_index');
-            }
-        });
+        if ($this->tableExists('exam_questions')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                if (!$this->indexExists('exam_questions', 'exam_questions_question_id_index')) {
+                    $table->index('question_id', 'exam_questions_question_id_index');
+                }
+            });
+        }
 
         // Composite index for exam question ordering
-        Schema::table('exam_questions', function (Blueprint $table) {
-            if (!$this->indexExists('exam_questions', 'exam_questions_exam_order_index')) {
-                $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
-            }
-        });
+        if ($this->tableExists('exam_questions')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                if (!$this->indexExists('exam_questions', 'exam_questions_exam_order_index')) {
+                    $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
+                }
+            });
+        }
 
         // ============================================
         // LEADERBOARD TABLE INDEXES
