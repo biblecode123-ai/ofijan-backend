@@ -32,7 +32,6 @@ class DatabaseSeeder extends Seeder
             MatchingPairSeeder::class,
             ExamModeSeeder::class,
             ExamAttemptSeeder::class,
-            DailyQuizSeeder::class,
             DailyQuizQuestionSeeder::class,
             DailyQuizAnswerSeeder::class,
             StudentActivityLogSeeder::class,
