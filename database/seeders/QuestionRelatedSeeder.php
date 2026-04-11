@@ -66,6 +66,8 @@ class QuestionRelatedSeeder extends Seeder
             // Only add related_questions if column exists
             if (Schema::hasColumn('questions', 'related_questions')) {
                 $questionFields['related_questions'] = json_encode($questionData['related_questions']);
+            } else {
+                $questionFields['related_questions'] = json_encode([]);
             }
             
             Question::create(array_merge($questionData, $questionFields));
