@@ -24,23 +24,45 @@ return new class extends Migration
         });
 
         // Move data from users table to user_profiles
+        $selectColumns = ['id as user_id', 'created_at', 'updated_at'];
+        
+        // Only select columns that actually exist in users table
+        if (Schema::hasColumn('users', 'cv_data')) {
+            $selectColumns[] = 'cv_data';
+        }
+        if (Schema::hasColumn('users', 'job_preferences')) {
+            $selectColumns[] = 'job_preferences';
+        }
+        if (Schema::hasColumn('users', 'phone_number')) {
+            $selectColumns[] = 'phone_number';
+        }
+        if (Schema::hasColumn('users', 'telegram_link_code')) {
+            $selectColumns[] = 'telegram_link_code';
+        }
+
+        $insertColumns = ['user_id', 'created_at', 'updated_at'];
+        if (in_array('cv_data', $selectColumns)) $insertColumns[] = 'cv_data';
+        if (in_array('job_preferences', $selectColumns)) $insertColumns[] = 'job_preferences';
+        if (in_array('phone_number', $selectColumns)) $insertColumns[] = 'phone_number';
+        if (in_array('telegram_link_code', $selectColumns)) $insertColumns[] = 'telegram_link_code';
+
         \DB::table('user_profiles')->insertUsing(
-            \DB::table('users')->select([
-                'id as user_id',
-                'cv_data',
-                'job_preferences',
-                'phone_number',
-                'telegram_link_code',
-                'created_at',
-                'updated_at'
-            ])->get(),
-            ['user_id', 'cv_data', 'job_preferences', 'phone_number', 'telegram_link_code', 'created_at', 'updated_at']
+            \DB::table('users')->select($selectColumns)->get()->toArray(),
+            $insertColumns
         );
 
         // Remove columns from users table
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['cv_data', 'job_preferences', 'phone_number', 'telegram_link_code']);
-        });
+        $columnsToDrop = [];
+        if (Schema::hasColumn('users', 'cv_data')) $columnsToDrop[] = 'cv_data';
+        if (Schema::hasColumn('users', 'job_preferences')) $columnsToDrop[] = 'job_preferences';
+        if (Schema::hasColumn('users', 'phone_number')) $columnsToDrop[] = 'phone_number';
+        if (Schema::hasColumn('users', 'telegram_link_code')) $columnsToDrop[] = 'telegram_link_code';
+        
+        if (!empty($columnsToDrop)) {
+            Schema::table('users', function (Blueprint $table) use ($columnsToDrop) {
+                $table->dropColumn($columnsToDrop);
+            });
+        }
     }
 
     /**
