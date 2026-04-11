@@ -44,7 +44,6 @@ class CompleteDatabaseSeeder extends Seeder
             EssayAnswerSeeder::class,
             BlankAnswerSeeder::class,
             MatchingPairSeeder::class,
-            DailyQuizSeeder::class,
             PostSeeder::class,
             TutorProfileSeeder::class,
 
@@ -54,7 +53,6 @@ class CompleteDatabaseSeeder extends Seeder
         // Phase 3: Relations and dependent entities
         $this->command->info('Phase 3: Seeding relational entities...');
         $this->call([
-            DailyQuizQuestionSeeder::class,
             PostLikeSeeder::class,
             PostCommentSeeder::class,
             PostMediaSeeder::class,
@@ -67,15 +65,12 @@ class CompleteDatabaseSeeder extends Seeder
         $this->command->info('Phase 4: Seeding user activity and analytics...');
         $this->call([
             ExamAttemptSeeder::class,
-            DailyQuizAnswerSeeder::class,
             StudentActivityLogSeeder::class,
             StudentAnswerSeeder::class,
             StudentExamPreferenceSeeder::class,
             StudentScholarshipPreferenceSeeder::class,
             LeaderboardSeeder::class,
-            FeedbackSeeder::class,
             TutorMessageSeeder::class,
-            QuestionStatisticSeeder::class,
             OptionStatisticSeeder::class,
         ]);
 

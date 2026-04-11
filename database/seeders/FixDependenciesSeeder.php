@@ -27,7 +27,6 @@ class FixDependenciesSeeder extends Seeder
             ScholarshipSeeder::class,
             QuestionSeeder::class,
             ExamSeeder::class,
-            DailyQuizSeeder::class,
             TelegramCampaignSeeder::class,
             AdSeeder::class,
         ]);
@@ -40,8 +39,6 @@ class FixDependenciesSeeder extends Seeder
             EssayAnswerSeeder::class,
             BlankAnswerSeeder::class,
             MatchingPairSeeder::class,
-            ExamQuestionSeeder::class,
-            DailyQuizQuestionSeeder::class,
             TelegramScholarshipNotificationSeeder::class,
         ]);
 
@@ -49,10 +46,8 @@ class FixDependenciesSeeder extends Seeder
         $this->command->info('Step 4: Running final dependent seeders...');
         $this->call([
             ExamAttemptSeeder::class,
-            DailyQuizAnswerSeeder::class,
             StudentAnswerSeeder::class,
             LeaderboardSeeder::class,
-            FeedbackSeeder::class,
         ]);
 
         $this->command->info('Dependency fixes completed successfully!');

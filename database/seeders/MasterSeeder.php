@@ -17,11 +17,8 @@ use Database\Seeders\BlankAnswerSeeder;
 use Database\Seeders\MatchingPairSeeder;
 use Database\Seeders\ScholarshipSeeder;
 use Database\Seeders\ScholarshipImageSeeder;
-use Database\Seeders\DailyQuizSeeder;
-use Database\Seeders\DailyQuizQuestionSeeder;
 use Database\Seeders\ExamAttemptSeeder;
 use Database\Seeders\StudentAnswerSeeder;
-use Database\Seeders\DailyQuizAnswerSeeder;
 use Database\Seeders\StudentActivityLogSeeder;
 use Database\Seeders\StudentExamPreferenceSeeder;
 use Database\Seeders\StudentScholarshipPreferenceSeeder;
@@ -44,7 +41,6 @@ use Database\Seeders\SubscriptionSeeder;
 use Database\Seeders\SubscriptionPaymentSeeder;
 use Database\Seeders\PaymentSeeder;
 use Database\Seeders\AdSeeder;
-use Database\Seeders\FeedbackSeeder;
 use Database\Seeders\NotificationSeeder;
 use Database\Seeders\TelegramScholarshipNotificationSeeder;
 use Database\Seeders\SystemSettingSeeder;
@@ -119,24 +115,13 @@ class MasterSeeder extends Seeder
         ]);
 
         // ────────────────────────────────────────────
-        // Phase 5 — Daily Quizzes
-        // (depends on: exam_categories, topics, exams)
-        // ────────────────────────────────────────────
-        $this->command->info('[Phase 5] Daily quizzes');
-        $this->call([
-            DailyQuizSeeder::class,         // daily_quizzes (FK → exam_categories, topics)
-            DailyQuizQuestionSeeder::class, // daily_quiz_questions (FK → daily_quizzes, questions)
-        ]);
-
-        // ────────────────────────────────────────────
-        // Phase 6 — User Activity & Attempts
+        // Phase 5 — User Activity & Attempts
         // (depends on: users, exams, exam_modes, questions)
         // ────────────────────────────────────────────
         $this->command->info('[Phase 6] User activity & attempts');
         $this->call([
             ExamAttemptSeeder::class,          // exam_attempts (FK → users, exams, exam_modes)
             StudentAnswerSeeder::class,        // student_answers (FK → exam_attempts, questions)
-            DailyQuizAnswerSeeder::class,      // daily_quiz_answers (FK → daily_quizzes, users)
             StudentActivityLogSeeder::class,   // student_activity_logs (FK → users)
             StudentExamPreferenceSeeder::class,        // student_exam_preferences
             StudentScholarshipPreferenceSeeder::class, // student_scholarship_preferences
@@ -204,10 +189,9 @@ class MasterSeeder extends Seeder
         // Phase 12 — Ads, Feedback & Notifications
         // (depends on: users)
         // ────────────────────────────────────────────
-        $this->command->info('[Phase 12] Ads, feedback & notifications');
+        $this->command->info('[Phase 12] Ads & notifications');
         $this->call([
             AdSeeder::class,
-            FeedbackSeeder::class,
             NotificationSeeder::class,
             TelegramScholarshipNotificationSeeder::class,
         ]);
