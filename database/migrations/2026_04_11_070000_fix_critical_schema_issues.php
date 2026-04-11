@@ -2,10 +2,20 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private function indexExists(string $table, string $indexName): bool
+    {
+        try {
+            return DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]) !== [];
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
     /**
      * Run the migrations.
      *
@@ -39,37 +49,76 @@ return new class extends Migration
                   ->onDelete('cascade');
         });
 
-        // Add missing performance indexes
+        // Add missing performance indexes (only drop if exists)
         Schema::table('questions', function (Blueprint $table) {
-            $table->index('topic_id');
-            $table->index('created_by');
+            if ($this->indexExists('questions', 'questions_topic_id_index')) {
+                $table->dropIndex('questions_topic_id_index');
+            }
+            $table->index('topic_id', 'questions_topic_id_index');
+            if ($this->indexExists('questions', 'questions_created_by_index')) {
+                $table->dropIndex('questions_created_by_index');
+            }
+            $table->index('created_by', 'questions_created_by_index');
+        });
+
+        Schema::table('exams', function (Blueprint $table) {
+            if ($this->indexExists('exams', 'exams_created_by_index')) {
+                $table->dropIndex('exams_created_by_index');
+            }
+            $table->index('created_by', 'exams_created_by_index');
         });
 
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index('user_id');
-            $table->index('exam_id');
+            if ($this->indexExists('exam_attempts', 'exam_attempts_student_id_index')) {
+                $table->dropIndex('exam_attempts_student_id_index');
+            }
+            $table->index('student_id', 'exam_attempts_student_id_index');
+            if ($this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
+                $table->dropIndex('exam_attempts_exam_id_index');
+            }
+            $table->index('exam_id', 'exam_attempts_exam_id_index');
         });
 
         Schema::table('student_answers', function (Blueprint $table) {
-            $table->index('user_id');
-            $table->index('exam_attempt_id');
-            $table->index('question_id');
+            if ($this->indexExists('student_answers', 'student_answers_attempt_id_index')) {
+                $table->dropIndex('student_answers_attempt_id_index');
+            }
+            $table->index('attempt_id', 'student_answers_attempt_id_index');
+            if ($this->indexExists('student_answers', 'student_answers_question_id_index')) {
+                $table->dropIndex('student_answers_question_id_index');
+            }
+            $table->index('question_id', 'student_answers_question_id_index');
         });
 
-        Schema::table('leaderboard', function (Blueprint $table) {
-            $table->index('student_id');
-            $table->index('leaderboard_type');
-            $table->index(['leaderboard_type', 'period_start']);
+        Schema::table('leaderboards', function (Blueprint $table) {
+            if ($this->indexExists('leaderboards', 'leaderboards_student_id_index')) {
+                $table->dropIndex('leaderboards_student_id_index');
+            }
+            $table->index('student_id', 'leaderboards_student_id_index');
+            if ($this->indexExists('leaderboards', 'leaderboards_exam_id_index')) {
+                $table->dropIndex('leaderboards_exam_id_index');
+            }
+            $table->index('exam_id', 'leaderboards_exam_id_index');
         });
 
         Schema::table('exam_questions', function (Blueprint $table) {
-            $table->index(['exam_id', 'question_id']);
+            if ($this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
+                $table->dropIndex('exam_questions_exam_id_index');
+            }
+            $table->index('exam_id', 'exam_questions_exam_id_index');
+            $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
         });
 
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->index('category_id');
+            if ($this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
+                $table->dropIndex('daily_quizzes_category_id_index');
+            }
+            $table->index('category_id', 'daily_quizzes_category_id_index');
             $table->index('topic_id');
-            $table->index('quiz_date');
+            if ($this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
+                $table->dropIndex('daily_quizzes_quiz_date_index');
+            }
+            $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
         });
     }
 
@@ -80,36 +129,41 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('exam_questions', function (Blueprint $table) {
-            $table->dropIndex(['exam_id', 'question_id']);
+        Schema::table('questions', function (Blueprint $table) {
+            $table->dropIndex('questions_created_by_index');
+            $table->dropIndex('questions_topic_id_index');
         });
 
-        Schema::table('leaderboard', function (Blueprint $table) {
-            $table->dropIndex(['leaderboard_type', 'period_start']);
-            $table->dropIndex('leaderboard_type');
-            $table->dropIndex('student_id');
-        });
-
-        Schema::table('student_answers', function (Blueprint $table) {
-            $table->dropIndex('question_id');
-            $table->dropIndex('exam_attempt_id');
-            $table->dropIndex('user_id');
+        Schema::table('exams', function (Blueprint $table) {
+            $table->dropIndex('exams_created_by_index');
         });
 
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->dropIndex('exam_id');
-            $table->dropIndex('user_id');
+            $table->dropIndex('exam_attempts_exam_id_index');
+            $table->dropIndex('exam_attempts_student_id_index');
         });
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropIndex('created_by');
-            $table->dropIndex('topic_id');
+        Schema::table('student_answers', function (Blueprint $table) {
+            $table->dropIndex('student_answers_question_id_index');
+            $table->dropIndex('student_answers_attempt_id_index');
+        });
+
+        Schema::table('leaderboards', function (Blueprint $table) {
+            $table->dropIndex('leaderboards_exam_id_index');
+            $table->dropIndex('leaderboards_student_id_index');
+            $table->dropIndex('leaderboard_type');
+            $table->dropIndex(['leaderboard_type', 'period_start']);
+        });
+
+        Schema::table('exam_questions', function (Blueprint $table) {
+            $table->dropIndex('exam_questions_exam_order_index');
+            $table->dropIndex('exam_questions_exam_id_index');
         });
 
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->dropIndex('quiz_date');
+            $table->dropIndex('daily_quizzes_quiz_date_index');
+            $table->dropIndex('daily_quizzes_category_id_index');
             $table->dropIndex('topic_id');
-            $table->dropIndex('category_id');
         });
 
         Schema::table('daily_quizzes', function (Blueprint $table) {
