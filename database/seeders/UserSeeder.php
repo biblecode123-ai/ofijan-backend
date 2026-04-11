@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Faker\Factory as Faker;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class UserSeeder extends Seeder
 {
@@ -82,38 +83,54 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($sampleStudents as $student) {
+            $userData = [
+                'name' => $student['name'],
+                'password' => Hash::make('password123'),
+                'role' => 'student',
+                'telegram_username' => strtolower(str_replace(' ', '.', $student['name'])),
+                'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
+                'avatar' => 'https://i.pravatar.cc/150?u=' . md5($student['email']),
+                'is_active' => true,
+            ];
+            
+            // Only add columns that actually exist in users table
+            if (Schema::hasColumn('users', 'phone_number')) {
+                $userData['phone_number'] = $faker->phoneNumber;
+            }
+            
             User::updateOrCreate(
                 ['email' => $student['email']],
-                [
-                    'name' => $student['name'],
-                    'password' => Hash::make('password123'),
-                    'role' => 'student',
-                    'telegram_username' => strtolower(str_replace(' ', '.', $student['name'])),
-                    'telegram_chat_id' => $faker->numberBetween(100000000, 999999999),
-                    'phone_number' => $faker->phoneNumber,
-                    'avatar' => 'https://i.pravatar.cc/150?u=' . md5($student['email']),
-                    'is_active' => true,
-                ]
+                $userData
             );
         }
 
         // Create 50 random students (using updateOrCreate to ensure correct role is set)
         for ($i = 0; $i < 50; $i++) {
             $email = $faker->unique()->safeEmail;
+            $userData = [
+                'name' => $faker->name,
+                'password' => Hash::make('password123'),
+                'role' => 'student',
+                'telegram_username' => $faker->userName,
+                'telegram_chat_id' => $faker->boolean(80) ? $faker->numberBetween(100000000, 999999999) : null,
+                'avatar' => $faker->boolean(50) ? 'https://i.pravatar.cc/150?u=' . md5($email) : null,
+                'is_premium' => $faker->boolean(30), // 30% are premium
+            ];
+            
+            // Only add columns that actually exist in users table
+            if (Schema::hasColumn('users', 'phone_number')) {
+                $userData['phone_number'] = $faker->boolean(70) ? $faker->phoneNumber : null;
+            }
+            if (Schema::hasColumn('users', 'premium_expires_at')) {
+                $userData['premium_expires_at'] = $faker->boolean(30) ? Carbon::now()->addDays(rand(1, 90)) : null;
+            }
+            if (Schema::hasColumn('users', 'is_active')) {
+                $userData['is_active'] = $faker->boolean(95);
+            }
+            
             User::updateOrCreate(
                 ['email' => $email],
-                [
-                    'name' => $faker->name,
-                    'password' => Hash::make('password123'),
-                    'role' => 'student',
-                    'telegram_username' => $faker->userName,
-                    'telegram_chat_id' => $faker->boolean(80) ? $faker->numberBetween(100000000, 999999999) : null,
-                    'phone_number' => $faker->boolean(70) ? $faker->phoneNumber : null,
-                    'avatar' => $faker->boolean(50) ? 'https://i.pravatar.cc/150?u=' . md5($email) : null,
-                    'is_premium' => $faker->boolean(30), // 30% are premium
-                    'premium_expires_at' => $faker->boolean(30) ? Carbon::now()->addDays(rand(1, 90)) : null,
-                    'is_active' => $faker->boolean(95),
-                ]
+                $userData
             );
         }
 
