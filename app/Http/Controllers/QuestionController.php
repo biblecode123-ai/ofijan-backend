@@ -805,4 +805,50 @@ class QuestionController extends Controller
             ]
         ]);
     }
+
+    /**
+     * Get a question by ID with related questions.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getWithRelated($id): \Illuminate\Http\JsonResponse
+    {
+        $validator = Validator::make(['id' => $id], [
+            'id' => 'required|exists:questions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $question = Question::with(['topic', 'options', 'createdBy'])->findOrFail($id);
+        
+        // Get related questions
+        $relatedIds = $question->related_questions ?? [];
+        $relatedQuestions = [];
+        
+        if (!empty($relatedIds)) {
+            $relatedQuestions = Question::whereIn('id', $relatedIds)
+                ->with(['topic', 'options'])
+                ->get();
+        }
+
+        return response()->json([
+            'id' => $question->id,
+            'question_text' => $question->question_text,
+            'instruction' => $question->instruction,
+            'question_image' => $question->question_image,
+            'question_type' => $question->question_type,
+            'points' => $question->points,
+            'topic' => $question->topic ? [
+                'id' => $question->topic->id,
+                'name' => $question->topic->topic_name,
+            ] : null,
+            'options' => $question->options,
+            'related_questions' => $relatedQuestions,
+            'created_at' => $question->created_at,
+            'updated_at' => $question->updated_at,
+        ]);
+    }
 }

@@ -47,32 +47,33 @@ class ExamCategory extends Model
         'is_real_exam',
         'encrypted_name',
         'encrypted_description',
+        'time_limit_minutes',
+        'has_countdown',
+        'countdown_type',
     ];
 
     protected $casts = [
         'is_real_exam' => 'boolean',
         'encrypted_name' => 'encrypted',
         'encrypted_description' => 'encrypted',
+        'has_countdown' => 'boolean',
+        'time_limit_minutes' => 'integer',
     ];
 
-    public function topics()
-    {
-        // Note: category_id was removed from topics table in migration 2026_03_12_000009
-        // Topics are no longer directly linked to exam categories
-        // Instead, topics are linked through exams which have category_id
-        return $this->hasManyThrough(
-            Topic::class,
-            Exam::class,
-            'category_id',
-            'id',
-            'id',
-            'id'
-        )->distinct();
-    }
-
+    /**
+     * Get exams for this category.
+     */
     public function exams()
     {
         return $this->hasMany(Exam::class, 'category_id');
+    }
+
+    /**
+     * Get topics for this category.
+     */
+    public function topics()
+    {
+        return $this->hasMany(Topic::class);
     }
 
     /**
@@ -113,5 +114,70 @@ class ExamCategory extends Model
         if ($this->is_real_exam) {
             $this->attributes['encrypted_description'] = Crypt::encryptString($value);
         }
+    }
+
+    /**
+     * Check if this category is a time-limited quiz category
+     */
+    public function isTimeLimitedQuiz(): bool
+    {
+        return in_array($this->slug, ['daily-quiz', 'weekly-quiz', 'monthly-quiz']);
+    }
+
+    /**
+     * Check if this category has countdown enabled
+     */
+    public function hasCountdownEnabled(): bool
+    {
+        return $this->has_countdown && $this->isTimeLimitedQuiz();
+    }
+
+    /**
+     * Get the next end time for countdown based on type
+     */
+    public function getNextEndTime(): ?\Carbon\Carbon
+    {
+        if (!$this->hasCountdownEnabled()) {
+            return null;
+        }
+
+        $now = now();
+        
+        switch ($this->countdown_type) {
+            case 'daily':
+                return $now->endOfDay();
+            case 'weekly':
+                return $now->endOfWeek();
+            case 'monthly':
+                return $now->endOfMonth();
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Get remaining time in seconds for countdown
+     */
+    public function getRemainingTimeSeconds(): ?int
+    {
+        $endTime = $this->getNextEndTime();
+        return $endTime ? $endTime->diffInSeconds(now()) : null;
+    }
+
+    /**
+     * Get formatted remaining time for display
+     */
+    public function getFormattedRemainingTime(): ?string
+    {
+        $seconds = $this->getRemainingTimeSeconds();
+        if (!$seconds) {
+            return null;
+        }
+
+        $hours = floor($seconds / 3600);
+        $minutes = floor(($seconds % 3600) / 60);
+        $seconds = $seconds % 60;
+
+        return sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
     }
 }

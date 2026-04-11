@@ -155,8 +155,11 @@ class PostController extends Controller
             'tag_ids.*' => 'exists:tags,id',
             'references' => 'nullable|string',
             'metadata' => 'nullable|array',
-            'additional_images' => 'nullable|array',
-            'additional_images.*' => 'string',
+            'images' => 'nullable|array',
+            'images.*.url' => 'required|string',
+            'images.*.caption' => 'nullable|string|max:255',
+            'images.*.order' => 'nullable|integer|min:0',
+            'images.*.type' => 'nullable|in:image,video,document',
         ]);
 
         // Generate slug
@@ -194,12 +197,17 @@ class PostController extends Controller
                 $post->tags()->attach($request->tag_ids);
             }
 
-            // Handle additional images in metadata if present
-            if ($request->has('additional_images')) {
-                $meta = $post->metadata ?? [];
-                $meta['additional_images'] = $request->additional_images;
-                $post->metadata = $meta;
-                $post->save();
+            // Handle multiple images using PostMedia
+            if ($request->has('images') && is_array($request->images)) {
+                foreach ($request->images as $index => $imageData) {
+                    PostMedia::create([
+                        'post_id' => $post->id,
+                        'media_type' => $imageData['type'] ?? 'image',
+                        'media_url' => $imageData['url'],
+                        'caption' => $imageData['caption'] ?? null,
+                        'order' => $imageData['order'] ?? $index,
+                    ]);
+                }
             }
 
             // Check for job category and notify
@@ -262,6 +270,11 @@ class PostController extends Controller
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id',
             'references' => 'nullable|string',
+            'images' => 'nullable|array',
+            'images.*.url' => 'required|string',
+            'images.*.caption' => 'nullable|string|max:255',
+            'images.*.order' => 'nullable|integer|min:0',
+            'images.*.type' => 'nullable|in:image,video,document',
         ]);
 
         // Update slug if title changed
@@ -297,10 +310,201 @@ class PostController extends Controller
             $post->tags()->sync($request->tag_ids);
         }
 
+        // Handle images - replace existing images with new ones
+        if ($request->has('images') && is_array($request->images)) {
+            // Delete existing media
+            $post->media()->delete();
+            
+            // Create new media records
+            foreach ($request->images as $index => $imageData) {
+                PostMedia::create([
+                    'post_id' => $post->id,
+                    'media_type' => $imageData['type'] ?? 'image',
+                    'media_url' => $imageData['url'],
+                    'caption' => $imageData['caption'] ?? null,
+                    'order' => $imageData['order'] ?? $index,
+                ]);
+            }
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Post updated successfully',
-            'data' => $post->load(['author', 'categories', 'tags']),
+            'data' => $post->load(['author', 'categories', 'tags', 'media']),
+        ]);
+    }
+
+    /**
+     * Add images to an existing post.
+     */
+    public function addImages(Request $request, int $id)
+    {
+        // Check if user can publish posts
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can manage post images.',
+            ], 403);
+        }
+
+        $post = Post::find($id);
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'images' => 'required|array',
+            'images.*.url' => 'required|string',
+            'images.*.caption' => 'nullable|string|max:255',
+            'images.*.order' => 'nullable|integer|min:0',
+            'images.*.type' => 'nullable|in:image,video,document',
+        ]);
+
+        $createdImages = [];
+        foreach ($validated['images'] as $index => $imageData) {
+            $media = PostMedia::create([
+                'post_id' => $post->id,
+                'media_type' => $imageData['type'] ?? 'image',
+                'media_url' => $imageData['url'],
+                'caption' => $imageData['caption'] ?? null,
+                'order' => $imageData['order'] ?? ($post->media()->max('order') + 1),
+            ]);
+            $createdImages[] = $media;
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Images added successfully',
+            'data' => $createdImages,
+        ]);
+    }
+
+    /**
+     * Update a specific image.
+     */
+    public function updateImage(Request $request, int $postId, int $imageId)
+    {
+        // Check if user can publish posts
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can manage post images.',
+            ], 403);
+        }
+
+        $media = PostMedia::where('post_id', $postId)->where('id', $imageId)->first();
+        if (!$media) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Image not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'caption' => 'nullable|string|max:255',
+            'order' => 'nullable|integer|min:0',
+            'type' => 'nullable|in:image,video,document',
+        ]);
+
+        $media->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Image updated successfully',
+            'data' => $media,
+        ]);
+    }
+
+    /**
+     * Delete a specific image.
+     */
+    public function deleteImage(Request $request, int $postId, int $imageId)
+    {
+        // Check if user can publish posts
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can manage post images.',
+            ], 403);
+        }
+
+        $media = PostMedia::where('post_id', $postId)->where('id', $imageId)->first();
+        if (!$media) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Image not found',
+            ], 404);
+        }
+
+        $media->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Image deleted successfully',
+        ]);
+    }
+
+    /**
+     * Reorder images for a post.
+     */
+    public function reorderImages(Request $request, int $postId)
+    {
+        // Check if user can publish posts
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can manage post images.',
+            ], 403);
+        }
+
+        $post = Post::find($postId);
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'image_orders' => 'required|array',
+            'image_orders.*.id' => 'required|integer|exists:post_media,id',
+            'image_orders.*.order' => 'required|integer|min:0',
+        ]);
+
+        foreach ($validated['image_orders'] as $orderData) {
+            PostMedia::where('id', $orderData['id'])
+                ->where('post_id', $postId)
+                ->update(['order' => $orderData['order']]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Images reordered successfully',
+            'data' => $post->media()->orderBy('order')->get(),
+        ]);
+    }
+
+    /**
+     * Get all images for a post.
+     */
+    public function getImages(int $postId)
+    {
+        $post = Post::find($postId);
+        if (!$post) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Post not found',
+            ], 404);
+        }
+
+        $images = $post->media()->orderBy('order')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $images,
         ]);
     }
 

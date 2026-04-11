@@ -464,31 +464,6 @@ class TopicController extends Controller
     }
 
     /**
-     * Get all questions for a specific topic.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getQuestions($id): \Illuminate\Http\JsonResponse
-    {
-        $topic = Topic::findOrFail($id);
-        
-        $questions = Question::where('topic_id', $id)
-            ->with(['options', 'topic'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return response()->json([
-            'topic' => [
-                'id' => $topic->id,
-                'topic_name' => $topic->topic_name,
-            ],
-            'questions' => $questions,
-            'question_count' => $questions->count(),
-        ]);
-    }
-
-    /**
      * Get approved questions for a specific topic (for students).
      *
      * @param  int  $id
@@ -545,6 +520,31 @@ class TopicController extends Controller
                 'topic_name' => $topic->topic_name,
             ],
             'difficulty' => $difficulty,
+            'questions' => $questions,
+            'question_count' => $questions->count(),
+        ]);
+    }
+
+    /**
+     * Get all questions for a specific topic.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getQuestions($id): \Illuminate\Http\JsonResponse
+    {
+        $topic = Topic::findOrFail($id);
+        
+        $questions = Question::where('topic_id', $id)
+            ->with(['options', 'topic'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'topic' => [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+            ],
             'questions' => $questions,
             'question_count' => $questions->count(),
         ]);
