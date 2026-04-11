@@ -18,6 +18,110 @@ use Illuminate\Support\Facades\Validator;
 class ExamController extends Controller
 {
     /**
+     * Get topic details with questions for exam creation.
+     *
+     * @param  int  $topicId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getTopicWithQuestions(int $topicId): \Illuminate\Http\JsonResponse
+    {
+        $topic = Topic::withCount('questions')->findOrFail($topicId);
+
+        if ($topic->questions_count == 0) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No questions found for this topic'
+            ], 404);
+        }
+
+        $questions = Question::where('topic_id', $topicId)
+            ->where('approved', true)
+            ->with('options')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'topic' => new \App\Http\Resources\TopicResource($topic),
+                'questions' => \App\Http\Resources\QuestionResource::collection($questions),
+                'total_questions' => $questions->count(),
+            ]
+        ]);
+    }
+
+    /**
+     * Create exam from topic.
+     *
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function createFromTopic(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'topic_id' => 'required|integer|exists:topics,id',
+            'exam_title' => 'nullable|string|max:255',
+            'total_time' => 'nullable|integer|min:5|max:180',
+            'description' => 'nullable|string|max:1000',
+            'exam_type' => 'nullable|string|in:practice,real,quiz',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
+        $topic = Topic::with('category')->findOrFail($request->input('topic_id'));
+        
+        // Get all questions for this topic
+        $questions = Question::where('topic_id', $topic->id)
+            ->where('approved', true)
+            ->with('options')
+            ->get();
+
+        if ($questions->isEmpty()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No approved questions found for this topic'
+            ], 404);
+        }
+
+        // Use topic name as exam title if not provided
+        $examTitle = $request->input('exam_title', $topic->topic_name . ' Assessment');
+        
+        $exam = Exam::create([
+            'exam_title' => $examTitle,
+            'category_id' => $topic->category_id,
+            'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
+            'total_time' => $request->input('total_time', 30),
+            'exam_type' => $request->input('exam_type', 'practice'),
+            'is_active' => true,
+            'created_by' => auth()->id() ?? 1, // Default to admin if no auth
+        ]);
+
+        // Attach questions to exam
+        foreach ($questions as $index => $question) {
+            $exam->questions()->attach($question->id, [
+                'points' => $question->points ?? 1,
+                'order' => $index + 1,
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Exam created successfully from topic',
+            'data' => [
+                'exam' => new ExamResource($exam->load(['category', 'questions'])),
+                'topic' => $topic,
+                'questions_count' => $questions->count(),
+            ]
+        ], 201);
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @param  Request  $request

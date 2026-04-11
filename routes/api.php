@@ -650,6 +650,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/scholarship-types/status/{status}', [ScholarshipTypeController::class , 'getByStatus']);
 
             // Questions - additional endpoints
+            Route::get('/questions/top-five', [QuestionController::class , 'getTopFive']);
             Route::get('/questions/topic/{topicId}', [QuestionController::class , 'getByTopic']);
             Route::get('/questions/type/{type}', [QuestionController::class , 'getByType']);
             Route::get('/questions/approved', [QuestionController::class , 'getApproved']);
@@ -672,12 +673,18 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/question-options/search', [QuestionOptionController::class , 'search']);
             Route::get('/question-options/statistics', [QuestionOptionController::class , 'getStatistics']);
             Route::get('/question-options/validate/{questionId}', [QuestionOptionController::class , 'validateQuestionOptions']);
-            Route::get('/question-options/with-images', [QuestionOptionController::class , 'getWithImages']);
-            Route::post('/question-options/bulk-create', [QuestionOptionController::class , 'bulkCreate']);
-            Route::post('/question-options/bulk-delete', [QuestionOptionController::class , 'bulkDelete']);
-            Route::post('/question-options/set-correct', [QuestionOptionController::class , 'setCorrectOption']);
+
+            // Topics - additional endpoints
+            Route::get('/topics/with-many-questions', [TopicController::class , 'getTopicsWithManyQuestions']);
+            Route::get('/topics/{id}/questions', [TopicController::class , 'getTopicWithQuestions']);
+            Route::get('/topics/search', [TopicController::class , 'search']);
+            Route::get('/topics/active', [TopicController::class , 'getActive']);
+            Route::get('/topics/difficulty/{difficulty}', [TopicController::class , 'getByDifficulty']);
+            Route::get('/topics/has-questions', [TopicController::class , 'getTopicsWithQuestions']);
+            Route::get('/topics/dashboard', [TopicController::class , 'getDashboardOverview']);
 
             // Exams - additional endpoints
+            Route::post('/exams/from-topic', [ExamController::class , 'createFromTopic']);
             Route::get('/exams/statistics', [ExamController::class , 'getWithStatistics']);
             Route::get('/exams/search', [ExamController::class , 'search']);
             Route::get('/exams/category/{categoryId}', [ExamController::class , 'getByCategory']);

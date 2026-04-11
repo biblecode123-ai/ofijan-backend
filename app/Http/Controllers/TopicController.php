@@ -5,12 +5,46 @@ namespace App\Http\Controllers;
 use App\Http\Resources\TopicResource;
 use App\Models\Topic;
 use App\Models\Question;
-use App\Models\DailyQuiz;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class TopicController extends Controller
 {
+    /**
+     * Get topics with many questions.
+     *
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     */
+    public function getTopicsWithManyQuestions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    {
+        $validator = Validator::make($request->all(), [
+            'min_questions' => 'nullable|integer|min:1',
+            'category_id' => 'nullable|integer|exists:exam_categories,id',
+        ]);
+
+        if ($validator->fails()) {
+            return TopicResource::collection(collect([]));
+        }
+
+        $query = Topic::withCount('questions');
+
+        // Filter by category if provided
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->input('category_id'));
+        }
+
+        // Filter by minimum question count
+        $minQuestions = $request->integer('min_questions', 5);
+        $query->having('questions_count', '>=', $minQuestions);
+
+        $topics = $query->with('category')
+            ->orderBy('topic_name', 'asc')
+            ->paginate(20);
+
+        return TopicResource::collection($topics);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -22,12 +56,9 @@ class TopicController extends Controller
         $includes = $request->query('include', '');
         $relations = [];
         
-        // Backward compatibility: allow clients to include questions and dailyQuizzes
+        // Backward compatibility: allow clients to include questions
         if (str_contains($includes, 'questions')) {
             $relations[] = 'questions';
-        }
-        if (str_contains($includes, 'dailyQuizzes')) {
-            $relations[] = 'dailyQuizzes';
         }
         
         $topics = !empty($relations) 
@@ -73,7 +104,7 @@ class TopicController extends Controller
      */
     public function show($id): TopicResource
     {
-        $topic = Topic::with(['questions', 'dailyQuizzes'])->findOrFail($id);
+        $topic = Topic::with('questions')->findOrFail($id);
         return new TopicResource($topic);
     }
 
@@ -166,7 +197,7 @@ class TopicController extends Controller
 
         $topics = Topic::has('questions')
             ->where('difficulty_level', $difficulty)
-            ->with(['questions', 'dailyQuizzes'])
+            ->with('questions')
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -182,7 +213,7 @@ class TopicController extends Controller
     {
         $topics = Topic::has('questions')
             ->where('is_active', true)
-            ->with(['questions', 'dailyQuizzes'])
+            ->with('questions')
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -210,7 +241,7 @@ class TopicController extends Controller
                 $query->where('topic_name', 'like', '%' . $request->query . '%')
                     ->orWhere('description', 'like', '%' . $request->query . '%');
             })
-            ->with(['questions', 'dailyQuizzes'])
+            ->with('questions')
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -227,7 +258,6 @@ class TopicController extends Controller
         $totalTopics = Topic::count();
         $activeTopics = Topic::where('is_active', true)->count();
         $totalQuestions = Question::count();
-        $totalQuizzes = DailyQuiz::count();
 
         $topicsByDifficulty = Topic::select('difficulty_level')
             ->selectRaw('COUNT(*) as count')
@@ -236,7 +266,7 @@ class TopicController extends Controller
 
         $topicsBySubject = [];
 
-        $recentTopics = Topic::with(['questions', 'dailyQuizzes'])
+        $recentTopics = Topic::with('questions')
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
@@ -246,7 +276,6 @@ class TopicController extends Controller
                 'total_topics' => $totalTopics,
                 'active_topics' => $activeTopics,
                 'total_questions' => $totalQuestions,
-                'total_quizzes' => $totalQuizzes,
             ],
             'topics_by_difficulty' => $topicsByDifficulty,
             'topics_by_subject' => $topicsBySubject,
@@ -270,13 +299,13 @@ class TopicController extends Controller
             ->groupBy('difficulty_level')
             ->get();
 
-        $recentTopics = Topic::with(['questions', 'dailyQuizzes'])
+        $recentTopics = Topic::with(['questions'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $popularTopics = Topic::with(['questions', 'dailyQuizzes'])
-            ->withCount(['questions', 'dailyQuizzes'])
+        $popularTopics = Topic::with('questions')
+            ->withCount('questions')
             ->orderBy('questions_count', 'desc')
             ->limit(5)
             ->get();
@@ -358,7 +387,7 @@ class TopicController extends Controller
         $sortOrder = $request->query('sort_order', 'desc');
         $perPage = $request->query('per_page', 15);
 
-        $query = Topic::has('questions')->withCount(['questions', 'dailyQuizzes']);
+        $query = Topic::has('questions')->withCount('questions');
 
         if ($search) {
             $query->where('topic_name', 'like', '%' . $search . '%');
@@ -405,7 +434,7 @@ class TopicController extends Controller
 
         $topics = Topic::has('questions')
             ->whereJsonContains('tags', $request->tags)
-            ->with(['questions', 'dailyQuizzes'])
+            ->with('questions')
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -428,8 +457,8 @@ class TopicController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $topic = Topic::with(['questions', 'dailyQuizzes'])
-            ->withCount(['questions', 'dailyQuizzes'])
+        $topic = Topic::with('questions')
+            ->withCount('questions')
             ->findOrFail($id);
 
         // Get question difficulty distribution
@@ -439,24 +468,11 @@ class TopicController extends Controller
             ->groupBy('difficulty_level')
             ->get();
 
-        // Get quiz statistics
-        $quizStats = DailyQuiz::where('topic_id', $id)
-            ->selectRaw('COUNT(*) as total_quizzes')
-            ->selectRaw('AVG(score) as average_score')
-            ->selectRaw('MAX(score) as highest_score')
-            ->first();
-
         return response()->json([
             'topic' => new TopicResource($topic),
             'analytics' => [
                 'question_count' => $topic->questions_count,
-                'quiz_count' => $topic->daily_quizzes_count,
                 'question_difficulty_distribution' => $questionDifficultyDistribution,
-                'quiz_statistics' => [
-                    'total_quizzes' => $quizStats->total_quizzes ?? 0,
-                    'average_score' => round($quizStats->average_score ?? 0, 2),
-                    'highest_score' => $quizStats->highest_score ?? 0,
-                ],
                 'estimated_completion_time' => $topic->estimated_hours ?? 'Not specified',
                 'difficulty_level' => $topic->difficulty_level ?? 'Not specified',
             ],

@@ -15,7 +15,7 @@ class StudentActivityLogController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $query = StudentActivityLog::with(['student']);
 
@@ -58,7 +58,7 @@ class StudentActivityLogController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
@@ -87,7 +87,7 @@ class StudentActivityLogController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show($id): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $activityLog = StudentActivityLog::with(['student'])->findOrFail($id);
         return new StudentActivityLogResource($activityLog);
@@ -100,7 +100,7 @@ class StudentActivityLogController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
@@ -131,7 +131,7 @@ class StudentActivityLogController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $activityLog = StudentActivityLog::findOrFail($id);
         $activityLog->delete();
@@ -143,9 +143,9 @@ class StudentActivityLogController extends Controller
      * Get activity logs for a specific student.
      *
      * @param  int  $studentId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getStudentLogs($studentId)
+    public function getStudentLogs($studentId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make(['student_id' => $studentId], [
             'student_id' => 'required|exists:users,id',
@@ -168,9 +168,9 @@ class StudentActivityLogController extends Controller
      * Secured endpoint - prevents IDOR vulnerability.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getMyLogs(Request $request)
+    public function getMyLogs(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $user = $request->user();
         
@@ -179,20 +179,16 @@ class StudentActivityLogController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => StudentActivityLogResource::collection($activityLogs),
-            'message' => 'Your activity logs retrieved successfully'
-        ]);
+        return StudentActivityLogResource::collection($activityLogs);
     }
 
     /**
      * Get activity logs by type.
      *
      * @param  string  $activityType
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getByType($activityType)
+    public function getByType($activityType): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make(['activity_type' => $activityType], [
             'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
@@ -214,9 +210,9 @@ class StudentActivityLogController extends Controller
      * Get activity logs by date range.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getByDateRange(Request $request)
+    public function getByDateRange(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make($request->all(), [
             'start_date' => 'required|date',
@@ -242,9 +238,9 @@ class StudentActivityLogController extends Controller
      * Get recent activity logs.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getRecent(Request $request)
+    public function getRecent(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make($request->all(), [
             'limit' => 'nullable|integer|min:1|max:100',
@@ -270,7 +266,7 @@ class StudentActivityLogController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function getStatistics(Request $request)
+    public function getStatistics(Request $request): \Illuminate\Http\Response
     {
         $validator = Validator::make($request->all(), [
             'start_date' => 'nullable|date',
@@ -343,7 +339,7 @@ class StudentActivityLogController extends Controller
      * @param  int  $studentId
      * @return \Illuminate\Http\Response
      */
-    public function getStudentSummary($studentId)
+    public function getStudentSummary($studentId): \Illuminate\Http\Response
     {
         $validator = Validator::make(['student_id' => $studentId], [
             'student_id' => 'required|exists:users,id',
@@ -402,7 +398,7 @@ class StudentActivityLogController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function getMySummary(Request $request)
+    public function getMySummary(Request $request): \Illuminate\Http\Response
     {
         $user = $request->user();
         
@@ -449,9 +445,9 @@ class StudentActivityLogController extends Controller
      * Search activity logs.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function search(Request $request)
+    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
@@ -477,9 +473,9 @@ class StudentActivityLogController extends Controller
      * Get activity logs by session.
      *
      * @param  string  $sessionId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getBySession($sessionId)
+    public function getBySession($sessionId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $activityLogs = StudentActivityLog::where('session_id', $sessionId)
             ->with(['student'])
@@ -494,7 +490,7 @@ class StudentActivityLogController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getDashboardOverview()
+    public function getDashboardOverview(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $totalActivities = StudentActivityLog::count();
         $todayActivities = StudentActivityLog::whereDate('created_at', today())->count();
