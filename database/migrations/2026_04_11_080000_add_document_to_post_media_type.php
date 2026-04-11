@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,10 +12,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Add 'document' to the media_type enum to support existing data
-        Schema::table('post_media', function (Blueprint $table) {
-            $table->enum('media_type', ['image', 'video', 'file', 'document'])->change();
-        });
+        // Add 'document' to the media_type enum using raw SQL
+        // Doctrine DBAL doesn't support MySQL ENUM type, so we use raw SQL
+        DB::statement("ALTER TABLE post_media MODIFY COLUMN media_type ENUM('image', 'video', 'file', 'document') NOT NULL");
     }
 
     /**
@@ -22,8 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('post_media', function (Blueprint $table) {
-            $table->enum('media_type', ['image', 'video', 'file'])->change();
-        });
+        // Remove 'document' from the media_type enum using raw SQL
+        DB::statement("ALTER TABLE post_media MODIFY COLUMN media_type ENUM('image', 'video', 'file') NOT NULL");
     }
 };
