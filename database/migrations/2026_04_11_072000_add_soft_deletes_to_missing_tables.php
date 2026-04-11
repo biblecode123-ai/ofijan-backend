@@ -14,31 +14,45 @@ return new class extends Migration
     public function up()
     {
         Schema::table('question_options', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('question_options', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('question_images', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('question_images', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('daily_quiz_questions', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('daily_quiz_questions', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('daily_quiz_answers', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('daily_quiz_answers', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('essay_answers', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('essay_answers', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('blank_answers', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('blank_answers', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
 
         Schema::table('matching_pairs', function (Blueprint $table) {
-            $table->softDeletes();
+            if (!Schema::hasColumn('matching_pairs', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
     }
 
@@ -50,31 +64,45 @@ return new class extends Migration
     public function down()
     {
         Schema::table('question_options', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('question_options', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('question_images', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('question_images', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('daily_quiz_questions', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('daily_quiz_questions', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('daily_quiz_answers', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('daily_quiz_answers', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('essay_answers', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('essay_answers', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('blank_answers', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('blank_answers', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
 
         Schema::table('matching_pairs', function (Blueprint $table) {
-            $table->dropSoftDeletes();
+            if (Schema::hasColumn('matching_pairs', 'deleted_at')) {
+                $table->dropSoftDeletes();
+            }
         });
     }
 };
