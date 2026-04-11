@@ -16,6 +16,15 @@ return new class extends Migration
         }
     }
 
+    private function tableExists(string $table): bool
+    {
+        try {
+            return Schema::hasTable($table);
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
     /**
      * Run the migrations.
      *
@@ -23,91 +32,111 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('questions', function (Blueprint $table) {
-            // Remove redundant exam_id foreign key and column
-            if (Schema::hasColumn('questions', 'exam_id')) {
-                $table->dropForeign(['exam_id']);
-                $table->dropColumn('exam_id');
-            }
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                // Remove redundant exam_id foreign key and column
+                if (Schema::hasColumn('questions', 'exam_id')) {
+                    $table->dropForeign(['exam_id']);
+                    $table->dropColumn('exam_id');
+                }
+            });
+        }
 
-        Schema::table('questions', function (Blueprint $table) {
-            // Fix cascade delete rule for topic_id
-            $table->dropForeign(['topic_id']);
-            $table->foreign('topic_id')
-                  ->references('id')
-                  ->on('topics')
-                  ->onDelete('cascade');
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                // Fix cascade delete rule for topic_id
+                $table->dropForeign(['topic_id']);
+                $table->foreign('topic_id')
+                      ->references('id')
+                      ->on('topics')
+                      ->onDelete('cascade');
+            });
+        }
 
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            // Fix cascade delete rule for topic_id
-            $table->dropForeign(['topic_id']);
-            $table->foreign('topic_id')
-                  ->references('id')
-                  ->on('topics')
-                  ->onDelete('cascade');
-        });
+        if ($this->tableExists('daily_quizzes')) {
+            Schema::table('daily_quizzes', function (Blueprint $table) {
+                // Fix cascade delete rule for topic_id
+                $table->dropForeign(['topic_id']);
+                $table->foreign('topic_id')
+                      ->references('id')
+                      ->on('topics')
+                      ->onDelete('cascade');
+            });
+        }
 
         // Add missing performance indexes (only create if they don't exist)
-        Schema::table('questions', function (Blueprint $table) {
-            if (!$this->indexExists('questions', 'questions_topic_id_index')) {
-                $table->index('topic_id', 'questions_topic_id_index');
-            }
-            if (!$this->indexExists('questions', 'questions_created_by_index')) {
-                $table->index('created_by', 'questions_created_by_index');
-            }
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                if (!$this->indexExists('questions', 'questions_topic_id_index')) {
+                    $table->index('topic_id', 'questions_topic_id_index');
+                }
+                if (!$this->indexExists('questions', 'questions_created_by_index')) {
+                    $table->index('created_by', 'questions_created_by_index');
+                }
+            });
+        }
 
-        Schema::table('exams', function (Blueprint $table) {
-            if (!$this->indexExists('exams', 'exams_created_by_index')) {
-                $table->index('created_by', 'exams_created_by_index');
-            }
-        });
+        if ($this->tableExists('exams')) {
+            Schema::table('exams', function (Blueprint $table) {
+                if (!$this->indexExists('exams', 'exams_created_by_index')) {
+                    $table->index('created_by', 'exams_created_by_index');
+                }
+            });
+        }
 
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            if (!$this->indexExists('exam_attempts', 'exam_attempts_student_id_index')) {
-                $table->index('student_id', 'exam_attempts_student_id_index');
-            }
-            if (!$this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
-                $table->index('exam_id', 'exam_attempts_exam_id_index');
-            }
-        });
+        if ($this->tableExists('exam_attempts')) {
+            Schema::table('exam_attempts', function (Blueprint $table) {
+                if (!$this->indexExists('exam_attempts', 'exam_attempts_student_id_index')) {
+                    $table->index('student_id', 'exam_attempts_student_id_index');
+                }
+                if (!$this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
+                    $table->index('exam_id', 'exam_attempts_exam_id_index');
+                }
+            });
+        }
 
-        Schema::table('student_answers', function (Blueprint $table) {
-            if (!$this->indexExists('student_answers', 'student_answers_attempt_id_index')) {
-                $table->index('attempt_id', 'student_answers_attempt_id_index');
-            }
-            if (!$this->indexExists('student_answers', 'student_answers_question_id_index')) {
-                $table->index('question_id', 'student_answers_question_id_index');
-            }
-        });
+        if ($this->tableExists('student_answers')) {
+            Schema::table('student_answers', function (Blueprint $table) {
+                if (!$this->indexExists('student_answers', 'student_answers_attempt_id_index')) {
+                    $table->index('attempt_id', 'student_answers_attempt_id_index');
+                }
+                if (!$this->indexExists('student_answers', 'student_answers_question_id_index')) {
+                    $table->index('question_id', 'student_answers_question_id_index');
+                }
+            });
+        }
 
-        Schema::table('leaderboards', function (Blueprint $table) {
-            if (!$this->indexExists('leaderboards', 'leaderboards_student_id_index')) {
-                $table->index('student_id', 'leaderboards_student_id_index');
-            }
-            if (!$this->indexExists('leaderboards', 'leaderboards_exam_id_index')) {
-                $table->index('exam_id', 'leaderboards_exam_id_index');
-            }
-        });
+        if ($this->tableExists('leaderboards')) {
+            Schema::table('leaderboards', function (Blueprint $table) {
+                if (!$this->indexExists('leaderboards', 'leaderboards_student_id_index')) {
+                    $table->index('student_id', 'leaderboards_student_id_index');
+                }
+                if (!$this->indexExists('leaderboards', 'leaderboards_exam_id_index')) {
+                    $table->index('exam_id', 'leaderboards_exam_id_index');
+                }
+            });
+        }
 
-        Schema::table('exam_questions', function (Blueprint $table) {
-            if (!$this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
-                $table->index('exam_id', 'exam_questions_exam_id_index');
-            }
-            $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
-        });
+        if ($this->tableExists('exam_questions')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                if (!$this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
+                    $table->index('exam_id', 'exam_questions_exam_id_index');
+                }
+                $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
+            });
+        }
 
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            if (!$this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
-                $table->index('category_id', 'daily_quizzes_category_id_index');
-            }
-            $table->index('topic_id');
-            if (!$this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
-                $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
-            }
-        });
+        if ($this->tableExists('daily_quizzes')) {
+            Schema::table('daily_quizzes', function (Blueprint $table) {
+                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
+                    $table->index('category_id', 'daily_quizzes_category_id_index');
+                }
+                $table->index('topic_id');
+                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
+                    $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
+                }
+            });
+        }
     }
 
     /**
@@ -117,61 +146,81 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropIndex('questions_created_by_index');
-            $table->dropIndex('questions_topic_id_index');
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                $table->dropIndex('questions_created_by_index');
+                $table->dropIndex('questions_topic_id_index');
+            });
+        }
 
-        Schema::table('exams', function (Blueprint $table) {
-            $table->dropIndex('exams_created_by_index');
-        });
+        if ($this->tableExists('exams')) {
+            Schema::table('exams', function (Blueprint $table) {
+                $table->dropIndex('exams_created_by_index');
+            });
+        }
 
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->dropIndex('exam_attempts_exam_id_index');
-            $table->dropIndex('exam_attempts_student_id_index');
-        });
+        if ($this->tableExists('exam_attempts')) {
+            Schema::table('exam_attempts', function (Blueprint $table) {
+                $table->dropIndex('exam_attempts_exam_id_index');
+                $table->dropIndex('exam_attempts_student_id_index');
+            });
+        }
 
-        Schema::table('student_answers', function (Blueprint $table) {
-            $table->dropIndex('student_answers_question_id_index');
-            $table->dropIndex('student_answers_attempt_id_index');
-        });
+        if ($this->tableExists('student_answers')) {
+            Schema::table('student_answers', function (Blueprint $table) {
+                $table->dropIndex('student_answers_question_id_index');
+                $table->dropIndex('student_answers_attempt_id_index');
+            });
+        }
 
-        Schema::table('leaderboards', function (Blueprint $table) {
-            $table->dropIndex('leaderboards_exam_id_index');
-            $table->dropIndex('leaderboards_student_id_index');
-            $table->dropIndex('leaderboard_type');
-            $table->dropIndex(['leaderboard_type', 'period_start']);
-        });
+        if ($this->tableExists('leaderboards')) {
+            Schema::table('leaderboards', function (Blueprint $table) {
+                $table->dropIndex('leaderboards_exam_id_index');
+                $table->dropIndex('leaderboards_student_id_index');
+                $table->dropIndex('leaderboard_type');
+                $table->dropIndex(['leaderboard_type', 'period_start']);
+            });
+        }
 
-        Schema::table('exam_questions', function (Blueprint $table) {
-            $table->dropIndex('exam_questions_exam_order_index');
-            $table->dropIndex('exam_questions_exam_id_index');
-        });
+        if ($this->tableExists('exam_questions')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                $table->dropIndex('exam_questions_exam_order_index');
+                $table->dropIndex('exam_questions_exam_id_index');
+            });
+        }
 
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->dropIndex('daily_quizzes_quiz_date_index');
-            $table->dropIndex('daily_quizzes_category_id_index');
-            $table->dropIndex('topic_id');
-        });
+        if ($this->tableExists('daily_quizzes')) {
+            Schema::table('daily_quizzes', function (Blueprint $table) {
+                $table->dropIndex('daily_quizzes_quiz_date_index');
+                $table->dropIndex('daily_quizzes_category_id_index');
+                $table->dropIndex('topic_id');
+            });
+        }
 
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->dropForeign(['topic_id']);
-            $table->foreign('topic_id')
-                  ->references('id')
-                  ->on('topics')
-                  ->onDelete('set null');
-        });
+        if ($this->tableExists('daily_quizzes')) {
+            Schema::table('daily_quizzes', function (Blueprint $table) {
+                $table->dropForeign(['topic_id']);
+                $table->foreign('topic_id')
+                      ->references('id')
+                      ->on('topics')
+                      ->onDelete('set null');
+            });
+        }
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['topic_id']);
-            $table->foreign('topic_id')
-                  ->references('id')
-                  ->on('topics')
-                  ->onDelete('set null');
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                $table->dropForeign(['topic_id']);
+                $table->foreign('topic_id')
+                      ->references('id')
+                      ->on('topics')
+                      ->onDelete('set null');
+            });
+        }
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('exam_id')->constrained('exams')->onDelete('set null');
-        });
+        if ($this->tableExists('questions')) {
+            Schema::table('questions', function (Blueprint $table) {
+                $table->foreignId('exam_id')->constrained('exams')->onDelete('set null');
+            });
+        }
     }
 };
