@@ -13,16 +13,20 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('leaderboard', function (Blueprint $table) {
-            // Remove calculated fields - will be computed on-the-fly
-            $table->dropColumn(['accuracy_rate', 'average_score']);
-        });
+        if (Schema::hasTable('leaderboard')) {
+            Schema::table('leaderboard', function (Blueprint $table) {
+                // Remove calculated fields - will be computed on-the-fly
+                $table->dropColumn(['accuracy_rate', 'average_score']);
+            });
+        }
 
-        Schema::table('leaderboard', function (Blueprint $table) {
-            // Add composite indexes for performance
-            $table->index(['leaderboard_type', 'period_start']);
-            $table->index(['student_id', 'leaderboard_type']);
-        });
+        if (Schema::hasTable('leaderboard')) {
+            Schema::table('leaderboard', function (Blueprint $table) {
+                // Add composite indexes for performance
+                $table->index(['leaderboard_type', 'period_start']);
+                $table->index(['student_id', 'leaderboard_type']);
+            });
+        }
     }
 
     /**
@@ -32,14 +36,18 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('leaderboard', function (Blueprint $table) {
-            $table->dropIndex(['leaderboard_type', 'period_start']);
-            $table->dropIndex(['student_id', 'leaderboard_type']);
-        });
+        if (Schema::hasTable('leaderboard')) {
+            Schema::table('leaderboard', function (Blueprint $table) {
+                $table->dropIndex(['leaderboard_type', 'period_start']);
+                $table->dropIndex(['student_id', 'leaderboard_type']);
+            });
+        }
 
-        Schema::table('leaderboard', function (Blueprint $table) {
-            $table->decimal('accuracy_rate', 5, 2)->nullable();
-            $table->decimal('average_score', 5, 2)->nullable();
-        });
+        if (Schema::hasTable('leaderboard')) {
+            Schema::table('leaderboard', function (Blueprint $table) {
+                $table->decimal('accuracy_rate', 5, 2)->nullable();
+                $table->decimal('average_score', 5, 2)->nullable();
+            });
+        }
     }
 };
