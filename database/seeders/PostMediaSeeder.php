@@ -14,7 +14,8 @@ class PostMediaSeeder extends Seeder
 
         foreach ($posts as $post) {
             // Create multiple media items for each post
-            $mediaTypes = ['image', 'video', 'document'];
+            $mediaTypes = ['image', 'video', 'file'];
+            // NOTE: 'file' is the valid enum, not 'document'
             $mediaCount = rand(1, 4); // 1-4 media items per post
 
             for ($i = 0; $i < $mediaCount; $i++) {
@@ -46,7 +47,7 @@ class PostMediaSeeder extends Seeder
                 return "{$baseUrl}/post-{$postId}-image-{$index}.jpg";
             case 'video':
                 return "{$baseUrl}/post-{$postId}-video-{$index}.mp4";
-            case 'document':
+            case 'file':
                 return "{$baseUrl}/post-{$postId}-doc-{$index}.pdf";
             default:
                 return "{$baseUrl}/post-{$postId}-media-{$index}.jpg";
@@ -70,7 +71,7 @@ class PostMediaSeeder extends Seeder
                 "Tutorial video related to: {$postTitle}",
                 "Video content for: {$postTitle}",
             ],
-            'document' => [
+            'file' => [
                 "Supporting document for: {$postTitle}",
                 "Additional resources for: {$postTitle}",
                 "Reference material for: {$postTitle}",

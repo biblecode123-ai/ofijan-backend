@@ -39,8 +39,8 @@ class PostMedia extends Model
 
     protected $fillable = [
         'post_id',
-        'media_type',
         'media_url',
+        'media_type',
         'caption',
         'order',
     ];
