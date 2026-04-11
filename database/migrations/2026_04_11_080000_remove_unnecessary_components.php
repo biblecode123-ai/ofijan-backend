@@ -23,19 +23,26 @@ return new class extends Migration
         // Remove daily_quizzes table if it exists
         if (Schema::hasTable('daily_quizzes')) {
             // First drop foreign keys that reference daily_quizzes
-            Schema::table('daily_quiz_questions', function (Blueprint $table) {
-                if (Schema::hasColumn('daily_quiz_questions', 'daily_quiz_id')) {
-                    $table->dropForeign(['daily_quiz_id']);
-                }
-            });
+            if (Schema::hasTable('daily_quiz_questions')) {
+                Schema::table('daily_quiz_questions', function (Blueprint $table) {
+                    if (Schema::hasColumn('daily_quiz_questions', 'daily_quiz_id')) {
+                        $table->dropForeign(['daily_quiz_id']);
+                    }
+                });
+            }
             
-            Schema::table('daily_quiz_answers', function (Blueprint $table) {
-                if (Schema::hasColumn('daily_quiz_answers', 'daily_quiz_id')) {
-                    $table->dropForeign(['daily_quiz_id']);
-                }
-            });
+            if (Schema::hasTable('daily_quiz_answers')) {
+                Schema::table('daily_quiz_answers', function (Blueprint $table) {
+                    if (Schema::hasColumn('daily_quiz_answers', 'daily_quiz_id')) {
+                        $table->dropForeign(['daily_quiz_id']);
+                    }
+                });
+            }
             
+            // Disable foreign key checks temporarily to drop the table
+            \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             Schema::dropIfExists('daily_quizzes');
+            \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
         // Remove daily_quiz_questions table if it exists
