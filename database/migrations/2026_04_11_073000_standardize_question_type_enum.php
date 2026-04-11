@@ -13,10 +13,8 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('questions', function (Blueprint $table) {
-            // Update enum to include 'blank' type if missing
-            $table->enum('question_type', ['multiple_choice', 'true_false', 'matching', 'essay', 'blank'])->change();
-        });
+        // Update enum to include 'blank' type if missing using raw SQL
+        \DB::statement("ALTER TABLE questions MODIFY COLUMN question_type ENUM('multiple_choice', 'true_false', 'matching', 'essay', 'blank') NOT NULL");
     }
 
     /**
@@ -26,8 +24,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('questions', function (Blueprint $table) {
-            $table->enum('question_type', ['multiple_choice', 'true_false', 'matching', 'essay'])->change();
-        });
+        // Revert enum to original values using raw SQL
+        \DB::statement("ALTER TABLE questions MODIFY COLUMN question_type ENUM('multiple_choice', 'true_false', 'matching', 'essay') NOT NULL");
     }
 };
