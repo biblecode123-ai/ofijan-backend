@@ -14,12 +14,18 @@ class PostMediaSeeder extends Seeder
 
         foreach ($posts as $post) {
             // Create multiple media items for each post
+            // Only use valid enum values: ['image', 'video', 'file']
             $mediaTypes = ['image', 'video', 'file'];
-            // NOTE: 'file' is the valid enum, not 'document'
             $mediaCount = rand(1, 4); // 1-4 media items per post
 
             for ($i = 0; $i < $mediaCount; $i++) {
                 $mediaType = $mediaTypes[array_rand($mediaTypes)];
+                
+                // Double-check we're using a valid enum value
+                if (!in_array($mediaType, ['image', 'video', 'file'])) {
+                    $mediaType = 'file'; // fallback to safe default
+                }
+                
                 $mediaUrl = $this->generateMediaUrl($mediaType, $post->id, $i);
                 
                 PostMedia::firstOrCreate([
