@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exam;
 use App\Models\Question;
-use App\Models\QuestionStatistic;
+use App\Models\QuestionStat;
 use App\Models\OptionStatistic;
 use App\Models\StudentAnswer;
 use Illuminate\Http\Request;
@@ -201,14 +201,14 @@ class QuestionStatisticsController extends Controller
             ->whereHas('attempt', function ($q) use ($examId) {
                 $q->where('exam_id', $examId);
             })
-            ->with(['attempt:id,student_id', 'attempt.student:id,name,email', 'selectedOption:id,option_text'])
+            ->with(['attempt:id,user_id', 'attempt.user:id,name,email', 'selectedOption:id,option_text'])
             ->get();
 
         $correct = $answers->where('is_correct', true)->map(function ($a) {
             return [
-                'student_id' => $a->attempt->student_id,
-                'student_name' => $a->attempt->student ? $a->attempt->student->name : 'N/A',
-                'student_email' => $a->attempt->student ? $a->attempt->student->email : 'N/A',
+                'user_id' => $a->attempt->user_id,
+                'user_name' => $a->attempt->user ? $a->attempt->user->name : 'N/A',
+                'user_email' => $a->attempt->user ? $a->attempt->user->email : 'N/A',
                 'selected_option' => $a->selectedOption ? $a->selectedOption->option_text : $a->selected_option,
                 'answered_at' => $a->answered_at,
             ];
@@ -216,9 +216,9 @@ class QuestionStatisticsController extends Controller
 
         $wrong = $answers->where('is_correct', false)->map(function ($a) {
             return [
-                'student_id' => $a->attempt->student_id,
-                'student_name' => $a->attempt->student ? $a->attempt->student->name : 'N/A',
-                'student_email' => $a->attempt->student ? $a->attempt->student->email : 'N/A',
+                'user_id' => $a->attempt->user_id,
+                'user_name' => $a->attempt->user ? $a->attempt->user->name : 'N/A',
+                'user_email' => $a->attempt->user ? $a->attempt->user->email : 'N/A',
                 'selected_option' => $a->selectedOption ? $a->selectedOption->option_text : $a->selected_option,
                 'answered_at' => $a->answered_at,
             ];

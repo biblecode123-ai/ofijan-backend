@@ -56,7 +56,7 @@ class AuthController extends Controller
 
         // Log to Activity Log
         StudentActivityLog::create([
-            'student_id' => $user->id,
+            'user_id' => $user->id,
             'activity_type' => 'registration',
             'description' => 'User registered a new account',
         ]);
@@ -129,7 +129,7 @@ class AuthController extends Controller
 
         // Log to Activity Log
         StudentActivityLog::create([
-            'student_id' => $user->id,
+            'user_id' => $user->id,
             'activity_type' => 'login',
             'description' => 'User logged into the system',
             'user_agent' => $request->userAgent(),
@@ -321,7 +321,7 @@ class AuthController extends Controller
     {
         // Log to Activity Log before revoking token
         StudentActivityLog::create([
-            'student_id' => $request->user()->id,
+            'user_id' => $request->user()->id,
             'activity_type' => 'logout',
             'description' => 'User logged out of the system',
         ]);

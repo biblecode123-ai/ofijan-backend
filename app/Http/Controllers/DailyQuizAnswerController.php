@@ -272,7 +272,7 @@ class DailyQuizAnswerController extends Controller
 
         // Log to Activity Log (once for the whole quiz)
         StudentActivityLog::create([
-            'student_id' => $request->student_id,
+            'user_id' => $request->student_id,
             'activity_type' => 'quiz_submit',
             'description' => 'Completed a daily quiz session',
             'reference_id' => $request->quiz_id,

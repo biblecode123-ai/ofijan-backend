@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * App\Models\ExamAttempt
  *
  * @property int $id
- * @property int|null $student_id
+ * @property int|null $user_id
  * @property string|null $session_id
  * @property int $exam_id
  * @property int|null $exam_mode_id
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Exam $exam
  * @property-read \App\Models\ExamMode|null $examMode
- * @property-read \App\Models\User|null $student
+ * @property-read \App\Models\User|null $user
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentAnswer> $studentAnswers
  * @property-read int|null $student_answers_count
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt newModelQuery()
@@ -52,7 +52,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereSkippedAnswers($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereStartTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereTimeExpired($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereTimeTaken($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamAttempt whereTotalQuestions($value)
@@ -67,7 +67,7 @@ class ExamAttempt extends Model
     use HasFactory, SoftDeletes, DeltaSyncable;
 
     protected $fillable = [
-        'student_id',
+        'user_id',
         'exam_id',
         'exam_mode_id',
         'score',
@@ -101,7 +101,7 @@ class ExamAttempt extends Model
     {
         return [
             'id',
-            'student_id',
+            'user_id',
             'exam_id',
             'exam_mode_id',
             'score',
@@ -118,9 +118,9 @@ class ExamAttempt extends Model
         ];
     }
 
-    public function student()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**

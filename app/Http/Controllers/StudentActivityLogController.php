@@ -567,7 +567,7 @@ class StudentActivityLogController extends Controller
     public static function logActivity($studentId, $activityType, $description, $referenceId = null, $metadata = null)
     {
         return StudentActivityLog::create([
-            'student_id' => $studentId,
+            'user_id' => $studentId,
             'activity_type' => $activityType,
             'description' => $description,
             'reference_id' => $referenceId,

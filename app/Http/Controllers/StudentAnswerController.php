@@ -46,7 +46,7 @@ class StudentAnswerController extends Controller
         
         // SECURITY: Authorize access to prevent IDOR - ensures user only answers their own exams
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized. You can only submit answers for your own exam attempts.'], 403);
         }
 
@@ -111,7 +111,7 @@ class StudentAnswerController extends Controller
 
         // Log question answered activity
         StudentActivityLog::create([
-            'student_id' => $attempt->student_id,
+            'user_id' => $attempt->user_id,
             'activity_type' => 'question_answered',
             'description' => 'Answered question: ' . substr($question->question_text, 0, 50) . '...',
             'reference_id' => $studentAnswer->id,
@@ -153,7 +153,7 @@ class StudentAnswerController extends Controller
      */
     public function index()
     {
-        $studentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])->orderBy('created_at', 'desc')->paginate(20);
+        $studentAnswers = StudentAnswer::with(['question', 'attempt.user'])->orderBy('created_at', 'desc')->paginate(20);
         return StudentAnswerResource::collection($studentAnswers);
     }
 
@@ -166,9 +166,9 @@ class StudentAnswerController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'student_id' => 'required|exists:users,id',
+            'user_id' => 'required|exists:users,id',
             'question_id' => 'required|exists:questions,id',
-            'exam_attempt_id' => 'nullable|exists:exam_attempts,id',
+            'attempt_id' => 'nullable|exists:exam_attempts,id',
             'selected_option_id' => 'nullable|exists:question_options,id',
             'answer_text' => 'nullable|string|max:1000',
             'is_correct' => 'nullable|boolean',
@@ -198,11 +198,11 @@ class StudentAnswerController extends Controller
      */
     public function show($id)
     {
-        $studentAnswer = StudentAnswer::with(['student', 'question', 'examAttempt'])->findOrFail($id);
+        $studentAnswer = StudentAnswer::with(['user', 'question', 'attempt'])->findOrFail($id);
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $studentAnswer->examAttempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $studentAnswer->attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -252,16 +252,16 @@ class StudentAnswerController extends Controller
     }
 
     /**
-     * Get answers for a specific student.
-     * Note: Uses examAttempt relationship to get student_id (no direct student_id column)
+     * Get answers for a specific user.
+     * Note: Uses attempt relationship to get user_id (no direct user_id column)
      *
-     * @param  int  $studentId
+     * @param  int  $userId
      * @return \Illuminate\Http\Response
      */
-    public function getStudentAnswers($studentId)
+    public function getStudentAnswers($userId)
     {
-        $validator = Validator::make(['student_id' => $studentId], [
-            'student_id' => 'required|exists:users,id',
+        $validator = Validator::make(['user_id' => $userId], [
+            'user_id' => 'required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
@@ -270,14 +270,14 @@ class StudentAnswerController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && (int)$studentId !== $user->id) {
+        if ($user && $user->role === 'student' && (int)$userId !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $studentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })
-            ->with(['examAttempt', 'question', 'examAttempt.student'])
+            ->with(['attempt', 'question', 'attempt.user'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -295,10 +295,10 @@ class StudentAnswerController extends Controller
     {
         $user = $request->user();
         
-        $studentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $studentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })
-            ->with(['question', 'examAttempt'])
+            ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -326,7 +326,7 @@ class StudentAnswerController extends Controller
         }
 
         $studentAnswers = StudentAnswer::where('question_id', $questionId)
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -339,26 +339,26 @@ class StudentAnswerController extends Controller
      * @param  int  $examAttemptId
      * @return \Illuminate\Http\Response
      */
-    public function getExamAttemptAnswers($examAttemptId)
+    public function getExamAttemptAnswers($attemptId)
     {
-        $validator = Validator::make(['exam_attempt_id' => $examAttemptId], [
-            'exam_attempt_id' => 'required|exists:exam_attempts,id',
+        $validator = Validator::make(['attempt_id' => $attemptId], [
+            'attempt_id' => 'required|exists:exam_attempts,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $attempt = ExamAttempt::findOrFail($examAttemptId);
+        $attempt = ExamAttempt::findOrFail($attemptId);
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $studentAnswers = StudentAnswer::where('exam_attempt_id', $examAttemptId)
-            ->with(['student', 'question', 'examAttempt'])
+        $studentAnswers = StudentAnswer::where('attempt_id', $attemptId)
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -373,7 +373,7 @@ class StudentAnswerController extends Controller
     public function getCorrectAnswers()
     {
         $studentAnswers = StudentAnswer::where('is_correct', true)
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -388,7 +388,7 @@ class StudentAnswerController extends Controller
     public function getIncorrectAnswers()
     {
         $studentAnswers = StudentAnswer::where('is_correct', false)
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -412,7 +412,7 @@ class StudentAnswerController extends Controller
         }
 
         $studentAnswers = StudentAnswer::where('confidence_level', $confidenceLevel)
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -461,10 +461,10 @@ class StudentAnswerController extends Controller
                 ->groupBy('confidence_level')
                 ->get();
 
-            $answersByStudent = (clone $query)->select('student_id')
+            $answersByUser = (clone $query)->select('user_id')
                 ->selectRaw('COUNT(*) as count')
-                ->with(['student:id,name'])
-                ->groupBy('student_id')
+                ->with(['attempt.user:id,name'])
+                ->groupBy('user_id')
                 ->limit(10)
                 ->get();
 
@@ -477,7 +477,7 @@ class StudentAnswerController extends Controller
                 'incorrect_answers' => $incorrectAnswers,
                 'accuracy_rate' => $accuracyRate,
                 'answers_by_confidence' => $answersByConfidence,
-                'top_students_by_answers' => $answersByStudent,
+                'top_users_by_answers' => $answersByUser,
                 'performance_metrics' => [
                     'average_time_taken_seconds' => round($averageTimeTaken, 2),
                     'average_confidence_level' => round($averageConfidence, 2),
@@ -491,69 +491,69 @@ class StudentAnswerController extends Controller
      * Get student performance summary.
      * Note: Uses examAttempt relationship to get student_id (no direct student_id column)
      *
-     * @param  int  $studentId
+     * @param  int  $userId
      * @return \Illuminate\Http\Response
      */
-    public function getStudentPerformance($studentId)
+    public function getStudentPerformance($userId)
     {
-        $validator = Validator::make(['student_id' => $studentId], [
-            'student_id' => 'required|exists:users,id',
+        $validator = Validator::make(['user_id' => $userId], [
+            'user_id' => 'required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $student = User::findOrFail($studentId);
+        $user = User::findOrFail($userId);
         
         // Use whereHas to query through examAttempt relationship
-        $totalAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $totalAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })->count();
         
-        $correctAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $correctAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })->where('is_correct', true)->count();
         
-        $incorrectAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $incorrectAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })->where('is_correct', false)->count();
         
         $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
 
-        $answersByConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $answersByConfidence = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
             ->get();
 
-        $recentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })
-            ->with(['question', 'examAttempt'])
+            ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $averageTimeTaken = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $averageTimeTaken = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })
             ->whereNotNull('time_taken_seconds')
             ->avg('time_taken_seconds');
 
-        $averageConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($studentId) {
-            $query->where('student_id', $studentId);
+        $averageConfidence = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
         })
             ->whereNotNull('confidence_level')
             ->avg('confidence_level');
 
         return response()->json([
-            'student' => [
-                'id' => $student->id,
-                'name' => $student->name,
-                'email' => $student->email,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
             ],
             'performance_summary' => [
                 'total_answers' => $totalAnswers,
@@ -583,44 +583,44 @@ class StudentAnswerController extends Controller
     {
         $user = $request->user();
         
-        $totalAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $totalAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })->count();
         
-        $correctAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $correctAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })->where('is_correct', true)->count();
         
-        $incorrectAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $incorrectAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })->where('is_correct', false)->count();
         
         $accuracyRate = $totalAnswers > 0 ? round(($correctAnswers / $totalAnswers) * 100, 2) : 0;
 
-        $answersByConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $answersByConfidence = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
             ->get();
 
-        $recentAnswers = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })
-            ->with(['question', 'examAttempt'])
+            ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $averageTimeTaken = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $averageTimeTaken = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })
             ->whereNotNull('time_taken_seconds')
             ->avg('time_taken_seconds');
 
-        $averageConfidence = StudentAnswer::whereHas('examAttempt', function ($query) use ($user) {
-            $query->where('student_id', $user->id);
+        $averageConfidence = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
         })
             ->whereNotNull('confidence_level')
             ->avg('confidence_level');
@@ -663,14 +663,14 @@ class StudentAnswerController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $studentAnswers = StudentAnswer::whereHas('student', function ($query) use ($request) {
+        $studentAnswers = StudentAnswer::whereHas('attempt.user', function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->query . '%')
                     ->orWhere('email', 'like', '%' . $request->query . '%');
             })
             ->orWhereHas('question', function ($query) use ($request) {
                 $query->where('question_text', 'like', '%' . $request->query . '%');
             })
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -698,7 +698,7 @@ class StudentAnswerController extends Controller
             $request->start_date,
             $request->end_date . ' 23:59:59'
         ])
-            ->with(['student', 'question', 'examAttempt'])
+            ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -723,13 +723,15 @@ class StudentAnswerController extends Controller
             ->groupBy('confidence_level')
             ->get();
 
-        $recentAnswers = StudentAnswer::with(['student', 'question', 'examAttempt'])
+        $recentAnswers = StudentAnswer::with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $activeStudentsToday = StudentAnswer::whereDate('created_at', today())
-            ->distinct('student_id')
+        $activeUsersToday = StudentAnswer::whereDate('created_at', today())
+            ->whereHas('attempt', function($query) {
+                $query->whereNotNull('user_id');
+            })
             ->count();
 
         return response()->json([
@@ -739,7 +741,7 @@ class StudentAnswerController extends Controller
                 'correct_answers' => $correctAnswers,
                 'incorrect_answers' => $incorrectAnswers,
                 'overall_accuracy_rate' => $overallAccuracyRate,
-                'active_students_today' => $activeStudentsToday,
+                'active_users_today' => $activeUsersToday,
             ],
             'confidence_distribution' => $answersByConfidence,
             'recent_answers' => StudentAnswerResource::collection($recentAnswers),

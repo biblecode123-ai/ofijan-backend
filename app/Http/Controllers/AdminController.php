@@ -143,9 +143,9 @@ class AdminController extends Controller
 
     /**
      * Get detailed exam analytics including temporal breakdowns and category stats.
-     *
-     * @return \Illuminate\Http\JsonResponse
-     */
+      *
+      * @return \Illuminate\Http\JsonResponse
+      */
     public function getDetailedAnalytics()
     {
         $now = Carbon::now();
@@ -165,11 +165,11 @@ class AdminController extends Controller
         $categories = ExamCategory::withCount(['exams'])->get();
         
         foreach ($categories as $category) {
-            // Count questions through exams in this category
-            $questionCount = DB::table('exam_questions')
-                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            // Count questions through exams in this category (using new direct relationship)
+            $questionCount = \DB::table('questions')
+                ->join('exams', 'questions.exam_id', '=', 'exams.id')
                 ->where('exams.category_id', $category->id)
-                ->count(DB::raw('DISTINCT exam_questions.question_id'));
+                ->count(DB::raw('DISTINCT questions.id'));
             
             // Count unique students who attempted exams in this category
             $uniqueStudents = ExamAttempt::whereHas('exam', function($query) use ($category) {

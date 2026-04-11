@@ -87,6 +87,8 @@ class Leaderboard extends Model
         'period_end',
         'participation_count',
         'average_score',
+        'total_points',
+        'points_earned',
     ];
 
     protected $casts = [

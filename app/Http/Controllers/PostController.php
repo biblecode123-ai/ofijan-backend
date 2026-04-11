@@ -210,7 +210,7 @@ class PostController extends Controller
 
             // Log activity
             StudentActivityLog::create([
-                'student_id' => $request->user()->id,
+                'user_id' => $request->user()->id,
                 'activity_type' => 'post_creation',
                 'description' => 'Created blog post: ' . $post->title,
                 'reference_id' => $post->id,

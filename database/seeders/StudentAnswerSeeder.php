@@ -47,7 +47,7 @@ class StudentAnswerSeeder extends Seeder
         foreach ($students as $studentIndex => $student) {
             foreach ($questions as $questionIndex => $question) {
                 // Get attempt for this student
-                $attempt = $examAttempts->where('student_id', $student->id)->first();
+                $attempt = $examAttempts->where('user_id', $student->id)->first();
                 
                 if (!$attempt) {
                     continue;

@@ -20,6 +20,8 @@ class LeaderboardResource extends JsonResource
             'exam_id' => $this->exam_id,
             'quiz_id' => $this->quiz_id,
             'score' => $this->score,
+            'total_points' => $this->total_points,
+            'points_earned' => $this->points_earned,
             'time_taken' => $this->time_taken,
             'accuracy_rate' => $this->accuracy_rate,
             'leaderboard_type' => $this->leaderboard_type,

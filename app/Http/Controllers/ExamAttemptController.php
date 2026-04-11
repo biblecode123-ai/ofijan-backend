@@ -6,7 +6,7 @@ use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\OptionStatistic;
-use App\Models\QuestionStatistic;
+use App\Models\QuestionStat;
 use App\Models\StudentActivityLog;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
@@ -63,11 +63,11 @@ class ExamAttemptController extends Controller
      */
     public function show($id): ExamAttemptResource
     {
-        $attempt = ExamAttempt::with(['student', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
+        $attempt = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
             abort(403, 'Unauthorized access to this exam attempt.');
         }
 
@@ -84,7 +84,7 @@ class ExamAttemptController extends Controller
     public function update(Request $request, $id): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'student_id' => 'sometimes|required|exists:users,id',
+            'user_id' => 'sometimes|required|exists:users,id',
             'exam_id' => 'sometimes|required|exists:exams,id',
             'start_time' => 'sometimes|required|date',
             'end_time' => 'nullable|date|after:start_time',
@@ -122,20 +122,20 @@ class ExamAttemptController extends Controller
     /**
      * Get exam attempts for a specific student.
      *
-     * @param  int  $studentId
+     * @param  int  $userId
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function studentAttempts($studentId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function studentAttempts($userId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make(['student_id' => $studentId], [
-            'student_id' => 'required|exists:users,id',
+        $validator = Validator::make(['user_id' => $userId], [
+            'user_id' => 'required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $attempts = ExamAttempt::where('student_id', $studentId)
+        $attempts = ExamAttempt::where('user_id', $userId)
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -153,7 +153,7 @@ class ExamAttemptController extends Controller
     {
         $user = $request->user();
         
-        $attempts = ExamAttempt::where('student_id', $user->id)
+        $attempts = ExamAttempt::where('user_id', $user->id)
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -182,7 +182,7 @@ class ExamAttemptController extends Controller
         }
 
         $attempts = ExamAttempt::where('exam_id', $examId)
-            ->with(['student', 'exam.category'])
+            ->with(['user', 'exam.category'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -198,7 +198,7 @@ class ExamAttemptController extends Controller
     public function startExam(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'student_id' => 'required|exists:users,id',
+            'user_id' => 'required|exists:users,id',
             'exam_id' => 'required|exists:exams,id',
         ]);
 
@@ -211,7 +211,7 @@ class ExamAttemptController extends Controller
         // Check if exam is a time-limited quiz and if time has expired
         if ($exam->isTimeExpired()) {
             return response()->json([
-                'message' => 'This quiz has expired. The time limit has been reached.',
+                'message' => 'This Quiz has expired. The time limit has been reached.',
                 'exam' => [
                     'id' => $exam->id,
                     'title' => $exam->exam_title,
@@ -222,7 +222,7 @@ class ExamAttemptController extends Controller
             ], 422);
         }
 
-        $ongoingAttempt = ExamAttempt::where('student_id', $request->student_id)
+        $ongoingAttempt = ExamAttempt::where('user_id', $request->user_id)
             ->where('exam_id', $request->exam_id)
             ->whereIn('status', ['started', 'in_progress'])
             ->first();
@@ -240,7 +240,7 @@ class ExamAttemptController extends Controller
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
         $attempt = ExamAttempt::create([
-            'student_id' => $request->student_id,
+            'user_id' => $request->user_id,
             'exam_id' => $request->exam_id,
             'start_time' => now(),
             'status' => 'started',
@@ -249,7 +249,7 @@ class ExamAttemptController extends Controller
         ]);
 
         StudentActivityLog::create([
-            'student_id' => $request->student_id,
+            'user_id' => $request->user_id,
             'activity_type' => 'exam_started',
             'description' => 'Started exam: '.$exam->exam_title,
             'reference_id' => $attempt->id,
@@ -300,8 +300,8 @@ class ExamAttemptController extends Controller
             return response()->json(['message' => 'This exam attempt is already completed'], 422);
         }
 
-        $studentId = $request->user()->id ?? $request->student_id;
-        if ($attempt->student_id != $studentId) {
+        $userId = $request->user()->id ?? $request->user_id;
+        if ($attempt->user_id != $userId) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -319,7 +319,7 @@ class ExamAttemptController extends Controller
         $result = $submissionService->processSubmission($attempt, $request->answers);
 
         StudentActivityLog::create([
-            'student_id' => $attempt->student_id,
+            'user_id' => $attempt->user_id,
             'activity_type' => 'exam_completed',
             'description' => 'Completed exam with score: '.$result['score'].'%',
             'reference_id' => $attempt->id,
@@ -363,7 +363,7 @@ class ExamAttemptController extends Controller
         }
 
         $totalAttempts = ExamAttempt::where('exam_id', $examId)->count();
-        $uniqueStudents = ExamAttempt::where('exam_id', $examId)->distinct('student_id')->count('student_id');
+        $uniqueStudents = ExamAttempt::where('exam_id', $examId)->distinct('user_id')->count('user_id');
         $completedAttempts = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->count();
         $averageScore = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('score');
         $averageTime = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('time_taken');
@@ -376,7 +376,7 @@ class ExamAttemptController extends Controller
 
         $topPerformers = ExamAttempt::where('exam_id', $examId)
             ->where('status', 'completed')
-            ->with(['student:id,name,email'])
+            ->with(['user:id,name,email'])
             ->orderBy('score', 'desc')
             ->limit(10)
             ->get();
@@ -395,31 +395,31 @@ class ExamAttemptController extends Controller
     /**
      * Get performance for a specific student.
      *
-     * @param  int  $studentId
+     * @param  int  $userId
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getStudentPerformance($studentId): \Illuminate\Http\JsonResponse
+    public function getStudentPerformance($userId): \Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make(['student_id' => $studentId], [
-            'student_id' => 'required|exists:users,id',
+        $validator = Validator::make(['user_id' => $userId], [
+            'user_id' => 'required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $totalAttempts = ExamAttempt::where('student_id', $studentId)->count();
-        $completedAttempts = ExamAttempt::where('student_id', $studentId)->where('status', 'completed')->count();
-        $averageScore = ExamAttempt::where('student_id', $studentId)->where('status', 'completed')->avg('score');
-        $averageTime = ExamAttempt::where('student_id', $studentId)->where('status', 'completed')->avg('time_taken');
+        $totalAttempts = ExamAttempt::where('user_id', $userId)->count();
+        $completedAttempts = ExamAttempt::where('user_id', $userId)->where('status', 'completed')->count();
+        $averageScore = ExamAttempt::where('user_id', $userId)->where('status', 'completed')->avg('score');
+        $averageTime = ExamAttempt::where('user_id', $userId)->where('status', 'completed')->avg('time_taken');
 
-        $recentAttempts = ExamAttempt::where('student_id', $studentId)
+        $recentAttempts = ExamAttempt::where('user_id', $userId)
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        $performanceByExam = ExamAttempt::where('student_id', $studentId)
+        $performanceByExam = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
             ->join('exams', 'exam_attempts.exam_id', '=', 'exams.id')
             ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
@@ -446,7 +446,7 @@ class ExamAttemptController extends Controller
     public function getOngoingAttempts()
     {
         $ongoingAttempts = ExamAttempt::whereIn('status', ['started', 'in_progress'])
-            ->with(['student', 'exam', 'exam.category'])
+            ->with(['user', 'exam', 'exam.category'])
             ->orderBy('start_time', 'asc')
             ->get();
 
@@ -462,7 +462,7 @@ class ExamAttemptController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -476,7 +476,7 @@ class ExamAttemptController extends Controller
         ]);
 
         StudentActivityLog::create([
-            'student_id' => $attempt->student_id,
+            'user_id' => $attempt->user_id,
             'activity_type' => 'exam_abandoned',
             'description' => 'Abandoned exam attempt',
             'reference_id' => $attempt->id,
@@ -494,7 +494,7 @@ class ExamAttemptController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->student_id !== $user->id) {
+        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -526,7 +526,7 @@ class ExamAttemptController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $statistics = QuestionStatistic::where('exam_id', $examId)
+        $statistics = QuestionStat::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type'])
             ->get();
 

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * App\Models\StudentScholarshipPreference
  *
  * @property int $id
- * @property int $student_id
+ * @property int $user_id
  * @property int $scholarship_type_id
  * @property string|null $preferred_amount_min
  * @property string|null $preferred_amount_max
@@ -49,7 +49,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredLocation($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference wherePreferredStudyField($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereScholarshipTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereStudentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|StudentScholarshipPreference whereUpdatedAt($value)
  * @mixin \Eloquent
  */
@@ -58,7 +58,7 @@ class StudentScholarshipPreference extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'student_id',
+        'user_id',
         'scholarship_type_id',
         'preferred_amount_min',
         'preferred_amount_max',
@@ -84,9 +84,9 @@ class StudentScholarshipPreference extends Model
         'metadata' => 'array',
     ];
 
-    public function student()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function scholarshipType()

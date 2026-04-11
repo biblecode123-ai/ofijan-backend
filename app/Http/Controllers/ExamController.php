@@ -48,6 +48,7 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'password' => 'nullable|string|max:255',
             'total_time' => 'required|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
@@ -212,6 +213,7 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
             'total_time' => 'sometimes|required|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'is_active' => 'sometimes|boolean',

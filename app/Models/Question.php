@@ -61,6 +61,7 @@ class Question extends Model
 
     protected $fillable = [
         'question_text',
+        'instruction',
         'question_image',
         'question_type',
         'exam_id',
@@ -151,5 +152,13 @@ class Question extends Model
     public function matchingPairs()
     {
         return $this->hasMany(MatchingPair::class, 'question_id');
+    }
+
+    /**
+     * Get the stats for this question.
+     */
+    public function questionStats()
+    {
+        return $this->hasMany(QuestionStat::class, 'question_id');
     }
 }

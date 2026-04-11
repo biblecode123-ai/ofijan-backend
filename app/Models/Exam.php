@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property string $exam_title
+ * @property string|null $description
  * @property string|null $password
  * @property int $category_id
  * @property bool $is_active
@@ -61,6 +62,7 @@ class Exam extends Model
 
     protected $fillable = [
         'exam_title',
+        'description',
         'category_id',
         'password',
         'total_time',
@@ -132,6 +134,16 @@ class Exam extends Model
     public function examAttempts()
     {
         return $this->hasMany(ExamAttempt::class , 'exam_id');
+    }
+
+    public function userExams()
+    {
+        return $this->hasMany(UserExam::class, 'exam_id');
+    }
+
+    public function questionStats()
+    {
+        return $this->hasMany(QuestionStat::class, 'exam_id');
     }
 
     /**

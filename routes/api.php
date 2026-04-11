@@ -452,6 +452,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/topics/{id}/questions', [TopicController::class, 'getQuestions']);
             Route::get('/admin/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
             Route::get('/admin/topics/{id}/questions/difficulty/{difficulty}', [TopicController::class, 'getQuestionsByDifficulty']);
+            Route::post('/admin/topics/{id}/create-exam', [TopicController::class, 'createExamFromTopic']);
 
             // Questions Analytics and Topic Management
             Route::get('/admin/questions/by-topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
@@ -550,7 +551,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/student-activity-logs/student/{studentId}', [StudentActivityLogController::class , 'getStudentLogs']);
             Route::get('/student-activity-logs/type/{type}', [StudentActivityLogController::class , 'getByType']);
             Route::get('/student-activity-logs/date-range', [StudentActivityLogController::class , 'getActivitiesByDateRange']);
-            Route::get('/student-activity-logs/recent', [StudentActivityLogController::class , 'getRecentActivities']);
+            Route::get('/student-activity-logs/recent', [StudentActivityLogController::class , 'getRecent']);
             Route::get('/student-activity-logs/session/{sessionId}', [StudentActivityLogController::class , 'getActivitiesBySession']);
             Route::get('/student-activity-logs/search', [StudentActivityLogController::class , 'search']);
             Route::get('/student-activity-logs/statistics', [StudentActivityLogController::class , 'getStatistics']);
@@ -836,6 +837,8 @@ Route::middleware('auth:sanctum')->group(function () {
             // Subscription management
             Route::get('/admin/subscriptions', [SubscriptionController::class , 'index']);
             Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class , 'userSubscriptions']);
+            Route::get('/admin/revenue', [SubscriptionController::class , 'revenue']);
+            Route::get('/admin/premium-users', [SubscriptionController::class , 'premiumUsers']);
         }
         );
     });

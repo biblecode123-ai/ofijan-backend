@@ -819,9 +819,9 @@ class DailyQuizController extends Controller
 
         // Log the activity
         StudentActivityLog::create([
-            'student_id' => $request->student_id,
+            'user_id' => $request->student_id,
             'activity_type' => 'quiz_submit',
-            'activity_details' => "Submitted quiz #{$quizId}. Score: {$percentageScore}%",
+            'description' => "Submitted quiz #{$quizId}. Score: {$percentageScore}%",
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);

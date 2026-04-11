@@ -4,10 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Exam;
 use App\Models\Question;
-use App\Models\QuestionStatistic;
+use App\Models\QuestionStat;
 use Illuminate\Database\Seeder;
 
-class QuestionStatisticSeeder extends Seeder
+class QuestionStatSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -26,14 +26,13 @@ class QuestionStatisticSeeder extends Seeder
         foreach ($exams as $exam) {
             foreach ($exam->questions as $question) {
                 // Generate realistic statistics
-
-                // Generate realistic statistics
                 $totalAttempts = rand(20, 100);
                 $correctAnswers = rand(5, $totalAttempts);
                 $wrongAnswers = rand(0, $totalAttempts - $correctAnswers);
                 $skippedAnswers = $totalAttempts - $correctAnswers - $wrongAnswers;
+                $averageScore = $totalAttempts > 0 ? ($correctAnswers / $totalAttempts) * 100 : 0;
 
-                QuestionStatistic::updateOrCreate(
+                QuestionStat::updateOrCreate(
                     [
                         'exam_id' => $exam->id,
                         'question_id' => $question->id,
@@ -43,6 +42,7 @@ class QuestionStatisticSeeder extends Seeder
                         'correct_answers' => $correctAnswers,
                         'wrong_answers' => $wrongAnswers,
                         'skipped_answers' => $skippedAnswers,
+                        'average_score' => $averageScore,
                         'difficulty_index' => $totalAttempts > 0 ? round($correctAnswers / $totalAttempts, 4) : 0,
                     ]
                 );
