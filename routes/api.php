@@ -53,7 +53,7 @@ use Illuminate\Support\Facades\Route;
 // Handle OPTIONS preflight requests for CORS
 Route::options('{any}', function () {
     return response('', 200)
-        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Allow-Origin', env('FRONTEND_URL', 'http://localhost:3000'))
         ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
         ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
         ->header('Access-Control-Max-Age', '86400');
@@ -107,9 +107,13 @@ Route::get('/exam-categories/test', [ExamCategoryController::class , 'testEndpoi
 Route::get('/exams/public/categories', [PublicExamController::class , 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class , 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class , 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class , 'getQuestions']);
-Route::post('/exams/public/{id}/start', [PublicExamController::class , 'startAttempt']);
-Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class , 'submitAttempt']);
+
+// ---------- PROTECTED EXAM ENDPOINTS (Authentication Required) ----------
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/exams/public/{id}/questions', [PublicExamController::class , 'getQuestions']);
+    Route::post('/exams/public/{id}/start', [PublicExamController::class , 'startAttempt']);
+    Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class , 'submitAttempt']);
+});
 
 // ---------- TUTOR MARKETPLACE (Public) ----------
 Route::get('/tutors/marketplace', [TutorController::class , 'getMarketplace']);
@@ -194,10 +198,10 @@ Route::middleware('auth:sanctum')->group(function () {
             // Student dashboard
             Route::get('/student/dashboard', [UserController::class , 'studentDashboard']);
 
-            // Secure exam access
-            Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
-            Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
-            Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
+            // Secure exam access (TODO: Create SecureExamController)
+            // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
+            // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
+            // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
 
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class , 'getMyAttempts']);
@@ -219,8 +223,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/student/scholarship-preferences', [StudentScholarshipPreferenceController::class , 'getMyPreferences']);
             Route::get('/student/scholarship-preferences/summary', [StudentScholarshipPreferenceController::class , 'getMySummary']);
 
-            // Student daily quiz answers (SECURED)
-            Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
+            // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
+            // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
 
             // Tutor marketplace - Student features
             Route::post('/tutors/profile', [TutorController::class , 'createProfile']);
@@ -277,9 +281,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/teacher/students/{studentId}/results', [TeacherResultsController::class, 'getStudentAllResults']);
             Route::get('/teacher/exams/{examId}/pending-students', [TeacherResultsController::class, 'getPendingStudents']);
 
-            // ----- SECURE EXAM MANAGEMENT -----
-            Route::post('/teacher/exams/secure', [SecureExamController::class, 'store']);
-            Route::get('/teacher/exams/secure/{id}', [SecureExamController::class, 'show']);
+            // ----- SECURE EXAM MANAGEMENT (TODO: Create SecureExamController) -----
+            // Route::post('/teacher/exams/secure', [SecureExamController::class, 'store']);
+            // Route::get('/teacher/exams/secure/{id}', [SecureExamController::class, 'show']);
         }
         );
 
@@ -331,15 +335,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('roles:admin,encoder')->group(function () {
 
 
-            // Daily quizzes management (CRUD)
-            Route::post('/daily-quizzes', [DailyQuizController::class , 'store']);
-            Route::put('/daily-quizzes/{id}', [DailyQuizController::class , 'update']);
-            Route::delete('/daily-quizzes/{id}', [DailyQuizController::class , 'destroy']);
+            // Daily quizzes management (CRUD - TODO: Create DailyQuizController)
+            // Route::post('/daily-quizzes', [DailyQuizController::class , 'store']);
+            // Route::put('/daily-quizzes/{id}', [DailyQuizController::class , 'update']);
+            // Route::delete('/daily-quizzes/{id}', [DailyQuizController::class , 'destroy']);
 
-            // Daily quiz questions management
-            Route::post('/daily-quiz-questions', [DailyQuizQuestionController::class , 'store']);
-            Route::put('/daily-quiz-questions/{id}', [DailyQuizQuestionController::class , 'update']);
-            Route::delete('/daily-quiz-questions/{id}', [DailyQuizQuestionController::class , 'destroy']);
+            // Daily quiz questions management (TODO: Create DailyQuizQuestionController)
+            // Route::post('/daily-quiz-questions', [DailyQuizQuestionController::class , 'store']);
+            // Route::put('/daily-quiz-questions/{id}', [DailyQuizQuestionController::class , 'update']);
+            // Route::delete('/daily-quiz-questions/{id}', [DailyQuizQuestionController::class , 'destroy']);
 
             // Exam attempts - View all (encoder can see all)
             Route::get('/exam-attempts', [ExamAttemptController::class , 'index']);
@@ -501,26 +505,28 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/scholarships/dashboard', [ScholarshipController::class , 'getDashboardOverview']);
             Route::post('/scholarships/{id}/send-telegram', [ScholarshipController::class , 'sendViaTelegram']);
 
-            // Daily quizzes (Full CRUD)
-            Route::apiResource('daily-quizzes', DailyQuizController::class);
-            Route::get('/daily-quizzes/today', [DailyQuizController::class , 'getTodayQuizzes']);
-            Route::get('/daily-quizzes/by-date-range', [DailyQuizController::class , 'getQuizzesByDateRange']);
-            Route::get('/daily-quizzes/category/{categoryId}', [DailyQuizController::class , 'getQuizzesByCategory']);
-            Route::get('/daily-quizzes/topic/{topicId}', [DailyQuizController::class , 'getQuizzesByTopic']);
-            Route::get('/daily-quizzes/statistics', [DailyQuizController::class , 'getStatistics']);
-            Route::post('/daily-quizzes/from-exam', [DailyQuizController::class , 'createFromExam']);
-            Route::post('/daily-quizzes/from-topic', [DailyQuizController::class , 'createFromTopic']);
-            Route::post('/daily-quizzes/{id}/publish', [DailyQuizController::class , 'publish']);
-            Route::post('/daily-quizzes/{id}/send-telegram', [DailyQuizController::class , 'sendViaTelegram']);
-            Route::get('/daily-quizzes/available-questions', [DailyQuizController::class , 'getAvailableQuestions']);
-            Route::post('/daily-quizzes/create-questions', [DailyQuizController::class , 'createQuizQuestions']);
-            Route::post('/daily-quizzes/add-questions', [DailyQuizController::class , 'addQuestionsToQuiz']);
-            Route::post('/daily-quizzes/{id}/submit', [DailyQuizController::class , 'submitQuiz']);
-            Route::get('/daily-quizzes/{id}/leaderboard', [DailyQuizController::class , 'getQuizLeaderboard']);
+            // Daily quizzes (Full CRUD - TODO: Create DailyQuizController)
+            // Route::apiResource('daily-quizzes', DailyQuizController::class);
+            // Daily quizzes endpoints (TODO: Create DailyQuizController)
+            // Route::get('/daily-quizzes/today', [DailyQuizController::class , 'getTodayQuizzes']);
+            // Route::get('/daily-quizzes/by-date-range', [DailyQuizController::class , 'getQuizzesByDateRange']);
+            // Route::get('/daily-quizzes/category/{categoryId}', [DailyQuizController::class , 'getQuizzesByCategory']);
+            // Route::get('/daily-quizzes/topic/{topicId}', [DailyQuizController::class , 'getQuizzesByTopic']);
+            // Route::get('/daily-quizzes/statistics', [DailyQuizController::class , 'getStatistics']);
+            // Route::post('/daily-quizzes/from-exam', [DailyQuizController::class , 'createFromExam']);
+            // Route::post('/daily-quizzes/from-topic', [DailyQuizController::class , 'createFromTopic']);
+            // Route::post('/daily-quizzes/{id}/publish', [DailyQuizController::class , 'publish']);
+            // Route::post('/daily-quizzes/{id}/send-telegram', [DailyQuizController::class , 'sendViaTelegram']);
+            // Route::get('/daily-quizzes/available-questions', [DailyQuizController::class , 'getAvailableQuestions']);
+            // Remaining DailyQuizController endpoints (TODO: Create DailyQuizController)
+            // Route::post('/daily-quizzes/create-questions', [DailyQuizController::class , 'createQuizQuestions']);
+            // Route::post('/daily-quizzes/add-questions', [DailyQuizController::class , 'addQuestionsToQuiz']);
+            // Route::post('/daily-quizzes/{id}/submit', [DailyQuizController::class , 'submitQuiz']);
+            // Route::get('/daily-quizzes/{id}/leaderboard', [DailyQuizController::class , 'getQuizLeaderboard']);
 
-            // Daily quiz questions (Full CRUD)
-            Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class);
-            Route::apiResource('daily-quiz-answers', DailyQuizAnswerController::class);
+            // Daily quiz questions and answers (TODO: Create DailyQuizQuestionController and DailyQuizAnswerController)
+            // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class);
+            // Route::apiResource('daily-quiz-answers', DailyQuizAnswerController::class);
 
             // Leaderboard (Full CRUD + Period Endpoints)
             Route::apiResource('leaderboards', LeaderboardController::class);
@@ -566,8 +572,8 @@ Route::middleware('auth:sanctum')->group(function () {
             // Leaderboard (Full CRUD)
             Route::apiResource('leaderboard', LeaderboardController::class);
 
-            // Feedback (Full CRUD)
-            Route::apiResource('feedback', FeedbackController::class);
+            // Feedback (Full CRUD - TODO: Create FeedbackController)
+            // Route::apiResource('feedback', FeedbackController::class);
 
             // Student activity logs (Full CRUD)
             Route::apiResource('student-activity-logs', StudentActivityLogController::class);
@@ -632,8 +638,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/content/questions', [QuestionController::class , 'index']);
             Route::get('/content/question-options', [QuestionOptionController::class , 'index']);
             Route::get('/content/exams', [ExamController::class , 'index']);
-            Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']);
-            Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']);
+            // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
+            // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
 
             // Scholarship types - additional endpoints
             Route::get('/scholarship-types/active', [ScholarshipTypeController::class , 'getActive']);
@@ -704,8 +710,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('questions', QuestionController::class)->only(['show']);
             Route::apiResource('question-options', QuestionOptionController::class)->only(['show']);
             Route::apiResource('exams', ExamController::class)->only(['show']);
-            Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']);
-            Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']);
+            // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
+            // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
 
             // Blog management (create/edit)
             Route::post('/posts', [PostController::class , 'store']);
@@ -773,16 +779,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/scholarship-types', [ScholarshipTypeController::class , 'index']);
             Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class , 'show']);
 
-            // Daily quiz answers (read)
-            Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
-            Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
-            Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
+            // Daily quiz answers (read - TODO: Create DailyQuizAnswerController)
+            // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
+            // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
+            // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
 
-            // Feedback (create/read)
-            Route::post('/feedback', [FeedbackController::class , 'store']);
-            Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
-            Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
-            Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
+            // Feedback (create/read - TODO: Create FeedbackController)
+            // Route::post('/feedback', [FeedbackController::class , 'store']);
+            // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
+            // Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
+            // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
 
             // Activity logs (create/read)
             Route::post('/activities/log', [StudentActivityLogController::class , 'store']);

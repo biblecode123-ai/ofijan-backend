@@ -6,14 +6,12 @@ use Illuminate\Database\Seeder;
 use App\Models\Leaderboard;
 use App\Models\Exam;
 use App\Models\User;
-use App\Models\DailyQuiz;
-use App\Models\DailyQuizAnswer;
+use App\Models\ExamAttempt;
 use Carbon\Carbon;
 
 class LeaderboardSeeder extends Seeder
 {
-    const POINTS_PER_QUIZ = 10;
-    const BONUS_POINTS_PER_CORRECT = 1;
+    const POINTS_PER_EXAM = 10;
     const BONUS_POINTS_PERFECT_SCORE = 5;
 
     public function run(): void
@@ -22,92 +20,34 @@ class LeaderboardSeeder extends Seeder
 
         $students = User::where('role', 'student')
             ->where('is_active', true)
-            ->where('is_premium', true)
             ->get();
 
         if ($students->isEmpty()) {
-            $this->command->warn('No premium student users found.');
+            $this->command->warn('No active student users found.');
             return;
         }
 
-        $this->command->info("Found {$students->count()} active premium students.");
+        $this->command->info("Found {$students->count()} active students.");
 
-        $dailyQuizzes = DailyQuiz::where('is_published', true)->get();
+        $examAttempts = ExamAttempt::whereIn('user_id', $students->pluck('id'))->get();
 
-        if ($dailyQuizzes->isEmpty()) {
-            $this->command->warn('No published daily quizzes found.');
+        if ($examAttempts->isEmpty()) {
+            $this->command->warn('No exam attempts found.');
             return;
         }
 
-        $this->command->info("Found {$dailyQuizzes->count()} published daily quizzes.");
+        $this->command->info("Found {$examAttempts->count()} exam attempts.");
 
         Leaderboard::truncate();
         $this->command->info('Cleared existing leaderboard entries.');
 
-        $this->generateDailyQuizAnswers($students, $dailyQuizzes);
-        $this->generateDailyQuizLeaderboards($students, $dailyQuizzes);
+        $this->generateExamLeaderboards($students, $examAttempts);
         $this->generateLifetimeLeaderboard($students);
 
         $this->displayLeaderboardSummary();
     }
 
-    private function generateDailyQuizAnswers($students, $dailyQuizzes): void
-    {
-        $this->command->info('Generating daily quiz answers...');
-
-        $answerCount = 0;
-        $quizArray = $dailyQuizzes->toArray();
-        $totalQuizzes = count($quizArray);
-
-        foreach ($students as $student) {
-            $numQuizzes = rand(3, min(10, $totalQuizzes));
-            $randomIndices = array_rand($quizArray, $numQuizzes);
-
-            foreach ((array)$randomIndices as $index) {
-                $quiz = new DailyQuiz($quizArray[$index]);
-                $this->createDailyQuizAnswersForStudent($student, $quiz);
-                $answerCount++;
-            }
-        }
-
-        $this->command->info("Created daily quiz answers for {$answerCount} entries.");
-    }
-
-    private function createDailyQuizAnswersForStudent(User $student, DailyQuiz $quiz): void
-    {
-        $questions = \App\Models\DailyQuizQuestion::where('daily_quiz_id', $quiz->id)->get();
-
-        if ($questions->isEmpty()) {
-            return;
-        }
-
-        $totalQuestions = $questions->count();
-        $correctCount = rand(3, $totalQuestions);
-        $wrongCount = $totalQuestions - $correctCount;
-        $score = ($correctCount / $totalQuestions) * 100;
-
-        $correctIndices = array_rand(array_fill(0, $totalQuestions, true), $correctCount);
-        if (!is_array($correctIndices)) {
-            $correctIndices = [$correctIndices];
-        }
-
-        foreach ($questions as $index => $question) {
-            $isCorrect = in_array($index, $correctIndices);
-
-            \App\Models\DailyQuizAnswer::create([
-                'daily_quiz_id' => $quiz->id,
-                'student_id' => $student->id,
-                'question_id' => $question->question_id,
-                'selected_option' => 'Option ' . rand(1, 4),
-                'selected_option_id' => null,
-                'is_correct' => $isCorrect,
-                'points' => $isCorrect ? self::BONUS_POINTS_PER_CORRECT : 0,
-                'answered_at' => Carbon::now()->subMinutes(rand(1, 30)),
-            ]);
-        }
-    }
-
-    private function generateDailyQuizLeaderboards($students, $dailyQuizzes): void
+    private function generateExamLeaderboards($students, $examAttempts): void
     {
         $periods = [
             'daily' => 1,
@@ -118,21 +58,19 @@ class LeaderboardSeeder extends Seeder
         foreach ($periods as $type => $days) {
             $startDate = Carbon::now()->subDays($days);
 
-            $quizAnswers = DailyQuizAnswer::whereHas('quiz', function ($q) use ($startDate) {
-                $q->where('quiz_date', '>=', $startDate);
-            })->get();
+            $filteredAttempts = $examAttempts->where('created_at', '>=', $startDate);
 
             $studentPoints = [];
 
-            foreach ($quizAnswers as $answer) {
-                if (!isset($studentPoints[$answer->student_id])) {
-                    $studentPoints[$answer->student_id] = 0;
+            foreach ($filteredAttempts as $attempt) {
+                if (!isset($studentPoints[$attempt->user_id])) {
+                    $studentPoints[$attempt->user_id] = 0;
                 }
 
-                $studentPoints[$answer->student_id] += self::POINTS_PER_QUIZ;
+                $studentPoints[$attempt->user_id] += self::POINTS_PER_EXAM;
 
-                if ($answer->is_correct) {
-                    $studentPoints[$answer->student_id] += self::BONUS_POINTS_PER_CORRECT;
+                if ($attempt->score >= 90) {
+                    $studentPoints[$attempt->user_id] += self::BONUS_POINTS_PERFECT_SCORE;
                 }
             }
 
@@ -147,13 +85,12 @@ class LeaderboardSeeder extends Seeder
 
             foreach ($eligibleStudents as $student) {
                 $totalPoints = $studentPoints[$student->id] ?? 0;
-                $participationCount = $quizAnswers->where('student_id', $student->id)->groupBy('daily_quiz_id')->count();
+                $participationCount = $filteredAttempts->where('user_id', $student->id)->count();
 
-                $correctCount = $quizAnswers->where('student_id', $student->id)->where('is_correct', true)->count();
-                $totalQuestions = $quizAnswers->where('student_id', $student->id)->count();
+                $correctCount = $filteredAttempts->where('user_id', $student->id)->where('is_passed', true)->count();
+                $totalQuestions = $filteredAttempts->where('user_id', $student->id)->sum('total_questions');
                 $accuracyRate = $totalQuestions > 0 ? ($correctCount / $totalQuestions) * 100 : 0;
-
-                $avgScore = $totalQuestions > 0 ? ($correctCount / $totalQuestions) * 100 : 0;
+                $avgScore = $filteredAttempts->where('user_id', $student->id)->avg('score') ?? 0;
 
                 $entries[] = [
                     'exam_id' => null,
@@ -165,7 +102,7 @@ class LeaderboardSeeder extends Seeder
                     'time_taken' => rand(300, 1800),
                     'rank' => 0,
                     'leaderboard_type' => $type,
-                    'mode' => 'daily_quiz',
+                    'mode' => 'exam',
                     'correct_answers' => $correctCount,
                     'wrong_answers' => $totalQuestions - $correctCount,
                     'skipped_answers' => 0,
@@ -192,19 +129,19 @@ class LeaderboardSeeder extends Seeder
 
     private function generateLifetimeLeaderboard($students): void
     {
-        $allQuizAnswers = DailyQuizAnswer::all();
+        $allAttempts = ExamAttempt::whereIn('user_id', $students->pluck('id'))->get();
 
         $studentPoints = [];
 
-        foreach ($allQuizAnswers as $answer) {
-            if (!isset($studentPoints[$answer->student_id])) {
-                $studentPoints[$answer->student_id] = 0;
+        foreach ($allAttempts as $attempt) {
+            if (!isset($studentPoints[$attempt->user_id])) {
+                $studentPoints[$attempt->user_id] = 0;
             }
 
-            $studentPoints[$answer->student_id] += self::POINTS_PER_QUIZ;
+            $studentPoints[$attempt->user_id] += self::POINTS_PER_EXAM;
 
-            if ($answer->is_correct) {
-                $studentPoints[$answer->student_id] += self::BONUS_POINTS_PER_CORRECT;
+            if ($attempt->score >= 90) {
+                $studentPoints[$attempt->user_id] += self::BONUS_POINTS_PERFECT_SCORE;
             }
         }
 
@@ -219,12 +156,12 @@ class LeaderboardSeeder extends Seeder
 
         foreach ($eligibleStudents as $student) {
             $totalPoints = $studentPoints[$student->id] ?? 0;
-            $participationCount = $allQuizAnswers->where('student_id', $student->id)->groupBy('daily_quiz_id')->count();
+            $participationCount = $allAttempts->where('user_id', $student->id)->count();
 
-            $correctCount = $allQuizAnswers->where('student_id', $student->id)->where('is_correct', true)->count();
-            $totalQuestions = $allQuizAnswers->where('student_id', $student->id)->count();
+            $correctCount = $allAttempts->where('user_id', $student->id)->where('is_passed', true)->count();
+            $totalQuestions = $allAttempts->where('user_id', $student->id)->sum('total_questions');
             $accuracyRate = $totalQuestions > 0 ? ($correctCount / $totalQuestions) * 100 : 0;
-            $avgScore = $totalQuestions > 0 ? ($correctCount / $totalQuestions) * 100 : 0;
+            $avgScore = $allAttempts->where('user_id', $student->id)->avg('score') ?? 0;
 
             $entries[] = [
                 'exam_id' => null,
@@ -236,7 +173,7 @@ class LeaderboardSeeder extends Seeder
                 'time_taken' => rand(300, 1800),
                 'rank' => 0,
                 'leaderboard_type' => 'lifetime',
-                'mode' => 'daily_quiz',
+                'mode' => 'exam',
                 'correct_answers' => $correctCount,
                 'wrong_answers' => $totalQuestions - $correctCount,
                 'skipped_answers' => 0,
@@ -316,7 +253,7 @@ class LeaderboardSeeder extends Seeder
         foreach ($topPerformers as $performer) {
             $student = User::find($performer->student_id);
             $this->command->info(sprintf(
-                "  #%d: %s (Points: %d, Quizzes: %d)",
+                "  #%d: %s (Points: %d, Exams: %d)",
                 $performer->rank,
                 $student?->name ?? 'Unknown',
                 $performer->total_points,

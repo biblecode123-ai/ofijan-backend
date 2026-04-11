@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class PublicExamController extends Controller
 {
@@ -65,8 +66,9 @@ class PublicExamController extends Controller
         if ($user !== null) {
             $todayAttempts->where('student_id', $user->id);
         } else {
-            // For guests, check by session_id or IP
-            $todayAttempts->where('session_id', request()->ip());
+            // For guests, use proper session token instead of IP address
+            $sessionId = session()->getId() ?? Str::random(40);
+            $todayAttempts->where('session_id', $sessionId);
         }
 
         return $todayAttempts->count() >= $limit;
@@ -91,7 +93,9 @@ class PublicExamController extends Controller
         if ($user !== null) {
             $todayAttempts->where('student_id', $user->id);
         } else {
-            $todayAttempts->where('session_id', request()->ip());
+            // For guests, use proper session token instead of IP address
+            $sessionId = session()->getId() ?? Str::random(40);
+            $todayAttempts->where('session_id', $sessionId);
         }
 
         return max(0, $limit - $todayAttempts->count());
@@ -131,10 +135,7 @@ class PublicExamController extends Controller
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
                     ] : null,
-                    'createdBy' => $exam->createdBy ? [
-                        'id' => $exam->createdBy->id,
-                        'name' => $exam->createdBy->name,
-                    ] : null,
+                    // REMOVED: createdBy data to prevent information disclosure
                     'question_count' => $exam->exam_questions_count,
                     'created_at' => $exam->created_at,
                 ];
@@ -156,6 +157,19 @@ class PublicExamController extends Controller
      */
     public function show($id): \Illuminate\Http\JsonResponse
     {
+        // Validate input parameter
+        $validator = Validator::make(['id' => $id], [
+            'id' => 'required|integer|min:1'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid exam ID provided',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
         $exam = Exam::with(['category', 'createdBy', 'questions'])
             ->withCount('questions')
             ->findOrFail($id);
@@ -168,6 +182,7 @@ class PublicExamController extends Controller
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
             ] : null,
+            // REMOVED: createdBy data to prevent information disclosure
             'question_count' => $exam->exam_questions_count,
             'created_at' => $exam->created_at,
         ]);
