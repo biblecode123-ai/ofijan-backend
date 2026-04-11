@@ -3,9 +3,18 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
+    private function indexExists(string $table, string $indexName): bool
+    {
+        try {
+            return DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]) !== [];
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
     /**
      * Run the migrations.
      *
@@ -40,19 +49,25 @@ return new class extends Migration
         // Index on role for filtering users by role (admin, encoder, student)
         // WHY: Frequently used in role-based queries and middleware checks
         Schema::table('users', function (Blueprint $table) {
-            $table->index('role', 'users_role_index');
+            if (!$this->indexExists('users', 'users_role_index')) {
+                $table->index('role', 'users_role_index');
+            }
         });
 
         // Composite index on (role, created_at) for admin dashboards
         // WHY: Optimizes queries filtering by role AND sorting by creation date
         Schema::table('users', function (Blueprint $table) {
-            $table->index(['role', 'created_at'], 'users_role_created_index');
+            if (!$this->indexExists('users', 'users_role_created_index')) {
+                $table->index(['role', 'created_at'], 'users_role_created_index');
+            }
         });
 
         // Index on telegram_username for Telegram integration lookups
         // WHY: Speeds up queries finding users by Telegram username
         Schema::table('users', function (Blueprint $table) {
-            $table->index('telegram_username', 'users_telegram_username_index');
+            if (!$this->indexExists('users', 'users_telegram_username_index')) {
+                $table->index('telegram_username', 'users_telegram_username_index');
+            }
         });
 
         // ============================================
@@ -70,31 +85,41 @@ return new class extends Migration
         // Index on created_by for fetching questions by creator
         // WHY: Used in encoder dashboards and question management
         Schema::table('questions', function (Blueprint $table) {
-            $table->index('created_by', 'questions_created_by_index');
+            if (!$this->indexExists('questions', 'questions_created_by_index')) {
+                $table->index('created_by', 'questions_created_by_index');
+            }
         });
 
         // Index on approved for filtering pending/approved questions
         // WHY: Frequently used in moderation queues and approval workflows
         Schema::table('questions', function (Blueprint $table) {
-            $table->index('approved', 'questions_approved_index');
+            if (!$this->indexExists('questions', 'questions_approved_index')) {
+                $table->index('approved', 'questions_approved_index');
+            }
         });
 
         // Composite index on (topic_id, approved) for fetching active questions by topic
         // WHY: Optimizes the most common query pattern - active questions in a topic
         Schema::table('questions', function (Blueprint $table) {
-            $table->index(['topic_id', 'approved'], 'questions_topic_approved_index');
+            if (!$this->indexExists('questions', 'questions_topic_approved_index')) {
+                $table->index(['topic_id', 'approved'], 'questions_topic_approved_index');
+            }
         });
 
         // Composite index on (created_by, created_at) for user's question history
         // WHY: Optimizes encoder performance dashboards
         Schema::table('questions', function (Blueprint $table) {
-            $table->index(['created_by', 'created_at'], 'questions_creator_date_index');
+            if (!$this->indexExists('questions', 'questions_creator_date_index')) {
+                $table->index(['created_by', 'created_at'], 'questions_creator_date_index');
+            }
         });
 
         // Index on question_type for filtering by question type
         // WHY: Used in exam preparation and question banking
         Schema::table('questions', function (Blueprint $table) {
-            $table->index('question_type', 'questions_type_index');
+            if (!$this->indexExists('questions', 'questions_type_index')) {
+                $table->index('question_type', 'questions_type_index');
+            }
         });
 
         // ============================================
@@ -104,30 +129,40 @@ return new class extends Migration
         // Index on category_id for fetching exams by category
         // WHY: Foreign key used in category-based exam listings
         Schema::table('exams', function (Blueprint $table) {
-            $table->index('category_id', 'exams_category_id_index');
+            if (!$this->indexExists('exams', 'exams_category_id_index')) {
+                $table->index('category_id', 'exams_category_id_index');
+            }
         });
 
         // Index on created_by for fetching exams by creator
         // WHY: Used in encoder/teacher dashboards
         Schema::table('exams', function (Blueprint $table) {
-            $table->index('created_by', 'exams_created_by_index');
+            if (!$this->indexExists('exams', 'exams_created_by_index')) {
+                $table->index('created_by', 'exams_created_by_index');
+            }
         });
 
         // Index on exam_type for filtering exam types
         // WHY: Separates normal vs gaming mode exams
         Schema::table('exams', function (Blueprint $table) {
-            $table->index('exam_type', 'exams_type_index');
+            if (!$this->indexExists('exams', 'exams_type_index')) {
+                $table->index('exam_type', 'exams_type_index');
+            }
         });
 
         // Composite index on (category_id, created_at) for recent exams in category
         // WHY: Optimizes category-based exam listings with date sorting
         Schema::table('exams', function (Blueprint $table) {
-            $table->index(['category_id', 'created_at'], 'exams_category_date_index');
+            if (!$this->indexExists('exams', 'exams_category_date_index')) {
+                $table->index(['category_id', 'created_at'], 'exams_category_date_index');
+            }
         });
 
         // Composite index on (exam_type, created_at) for recent exams by type
         Schema::table('exams', function (Blueprint $table) {
-            $table->index(['exam_type', 'created_at'], 'exams_type_date_index');
+            if (!$this->indexExists('exams', 'exams_type_date_index')) {
+                $table->index(['exam_type', 'created_at'], 'exams_type_date_index');
+            }
         });
 
         // ============================================
@@ -139,30 +174,40 @@ return new class extends Migration
         // Index on student_id for fetching student's exam history
         // WHY: Critical for student progress tracking and performance analytics
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index('student_id', 'exam_attempts_student_id_index');
+            if (!$this->indexExists('exam_attempts', 'exam_attempts_student_id_index')) {
+                $table->index('student_id', 'exam_attempts_student_id_index');
+            }
         });
 
         // Index on exam_id for fetching attempts on specific exam
         // WHY: Used in exam analytics and leaderboard generation
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index('exam_id', 'exam_attempts_exam_id_index');
+            if (!$this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
+                $table->index('exam_id', 'exam_attempts_exam_id_index');
+            }
         });
 
         // Composite index on (student_id, exam_id) for student exam progress
         // WHY: Optimizes "has student completed this exam?" queries
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index(['student_id', 'exam_id'], 'exam_attempts_student_exam_index');
+            if (!$this->indexExists('exam_attempts', 'exam_attempts_student_exam_index')) {
+                $table->index(['student_id', 'exam_id'], 'exam_attempts_student_exam_index');
+            }
         });
 
         // Composite index on (student_id, created_at) for recent student activity
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index(['student_id', 'created_at'], 'exam_attempts_student_date_index');
+            if (!$this->indexExists('exam_attempts', 'exam_attempts_student_date_index')) {
+                $table->index(['student_id', 'created_at'], 'exam_attempts_student_date_index');
+            }
         });
 
         // Index on score for sorting by score (leaderboards)
         // WHY: Essential for ranking and leaderboard queries
         Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index('score', 'exam_attempts_score_index');
+            if (!$this->indexExists('exam_attempts', 'exam_attempts_score_index')) {
+                $table->index('score', 'exam_attempts_score_index');
+            }
         });
 
         // ============================================
@@ -172,18 +217,24 @@ return new class extends Migration
         // Index on exam_id for fetching questions in an exam
         // WHY: Used when loading exam content
         Schema::table('exam_questions', function (Blueprint $table) {
-            $table->index('exam_id', 'exam_questions_exam_id_index');
+            if (!$this->indexExists('exam_questions', 'exam_questions_exam_id_index')) {
+                $table->index('exam_id', 'exam_questions_exam_id_index');
+            }
         });
 
         // Index on question_id for finding which exams contain a question
         // WHY: Used in question reuse analysis
         Schema::table('exam_questions', function (Blueprint $table) {
-            $table->index('question_id', 'exam_questions_question_id_index');
+            if (!$this->indexExists('exam_questions', 'exam_questions_question_id_index')) {
+                $table->index('question_id', 'exam_questions_question_id_index');
+            }
         });
 
         // Composite index for exam question ordering
         Schema::table('exam_questions', function (Blueprint $table) {
-            $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
+            if (!$this->indexExists('exam_questions', 'exam_questions_exam_order_index')) {
+                $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
+            }
         });
 
         // ============================================
@@ -193,19 +244,25 @@ return new class extends Migration
         // Index on student_id for user's ranking positions
         // WHY: Critical for "what's my rank?" queries
         Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index('student_id', 'leaderboards_student_id_index');
+            if (!$this->indexExists('leaderboards', 'leaderboards_student_id_index')) {
+                $table->index('student_id', 'leaderboards_student_id_index');
+            }
         });
 
         // Index on exam_id for exam-specific leaderboards
         // WHY: Used when viewing leaderboard for specific exam
         Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index('exam_id', 'leaderboards_exam_id_index');
+            if (!$this->indexExists('leaderboards', 'leaderboards_exam_id_index')) {
+                $table->index('exam_id', 'leaderboards_exam_id_index');
+            }
         });
 
         // Index on rank for ordered leaderboard retrieval
         // WHY: Speeds up rank-based sorting
         Schema::table('leaderboards', function (Blueprint $table) {
-            $table->index('rank', 'leaderboards_rank_index');
+            if (!$this->indexExists('leaderboards', 'leaderboards_rank_index')) {
+                $table->index('rank', 'leaderboards_rank_index');
+            }
         });
 
         // ============================================
@@ -215,13 +272,17 @@ return new class extends Migration
         // Index on question_id for fetching options for a question
         // WHY: Required when displaying question with options
         Schema::table('question_options', function (Blueprint $table) {
-            $table->index('question_id', 'question_options_question_id_index');
+            if (!$this->indexExists('question_options', 'question_options_question_id_index')) {
+                $table->index('question_id', 'question_options_question_id_index');
+            }
         });
 
         // Index on is_correct for finding correct answers
         // WHY: Used in answer validation and analytics
         Schema::table('question_options', function (Blueprint $table) {
-            $table->index('is_correct', 'question_options_is_correct_index');
+            if (!$this->indexExists('question_options', 'question_options_is_correct_index')) {
+                $table->index('is_correct', 'question_options_is_correct_index');
+            }
         });
 
         // ============================================
@@ -231,18 +292,24 @@ return new class extends Migration
         // Index on attempt_id for fetching answers in an attempt
         // WHY: Required when reviewing exam submissions
         Schema::table('student_answers', function (Blueprint $table) {
-            $table->index('attempt_id', 'student_answers_attempt_id_index');
+            if (!$this->indexExists('student_answers', 'student_answers_attempt_id_index')) {
+                $table->index('attempt_id', 'student_answers_attempt_id_index');
+            }
         });
 
         // Index on question_id for answer analytics
         // WHY: Used in question difficulty analysis
         Schema::table('student_answers', function (Blueprint $table) {
-            $table->index('question_id', 'student_answers_question_id_index');
+            if (!$this->indexExists('student_answers', 'student_answers_question_id_index')) {
+                $table->index('question_id', 'student_answers_question_id_index');
+            }
         });
 
         // Composite index for answer lookup
         Schema::table('student_answers', function (Blueprint $table) {
-            $table->index(['attempt_id', 'question_id'], 'student_answers_attempt_question_index');
+            if (!$this->indexExists('student_answers', 'student_answers_attempt_question_index')) {
+                $table->index(['attempt_id', 'question_id'], 'student_answers_attempt_question_index');
+            }
         });
 
         // ============================================
@@ -252,24 +319,32 @@ return new class extends Migration
         // Index on student_id for user activity history
         // WHY: Used in student progress tracking
         Schema::table('student_activity_logs', function (Blueprint $table) {
-            $table->index('student_id', 'student_activity_logs_student_id_index');
+            if (!$this->indexExists('student_activity_logs', 'student_activity_logs_student_id_index')) {
+                $table->index('student_id', 'student_activity_logs_student_id_index');
+            }
         });
 
         // Index on activity_type for filtering by activity type
         // WHY: Used in activity-based filtering
         Schema::table('student_activity_logs', function (Blueprint $table) {
-            $table->index('activity_type', 'student_activity_logs_type_index');
+            if (!$this->indexExists('student_activity_logs', 'student_activity_logs_type_index')) {
+                $table->index('activity_type', 'student_activity_logs_type_index');
+            }
         });
 
         // Composite index on (student_id, created_at) for recent activity
         // WHY: Optimizes "what did student do recently?" queries
         Schema::table('student_activity_logs', function (Blueprint $table) {
-            $table->index(['student_id', 'created_at'], 'student_activity_logs_student_date_index');
+            if (!$this->indexExists('student_activity_logs', 'student_activity_logs_student_date_index')) {
+                $table->index(['student_id', 'created_at'], 'student_activity_logs_student_date_index');
+            }
         });
 
         // Composite index on (activity_type, created_at) for activity trends
         Schema::table('student_activity_logs', function (Blueprint $table) {
-            $table->index(['activity_type', 'created_at'], 'student_activity_logs_type_date_index');
+            if (!$this->indexExists('student_activity_logs', 'student_activity_logs_type_date_index')) {
+                $table->index(['activity_type', 'created_at'], 'student_activity_logs_type_date_index');
+            }
         });
 
         // ============================================
@@ -278,18 +353,24 @@ return new class extends Migration
 
         // Index on category_id for quizzes by category
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->index('category_id', 'daily_quizzes_category_id_index');
+            if (!$this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
+                $table->index('category_id', 'daily_quizzes_category_id_index');
+            }
         });
 
         // Index on quiz_date for today's quizzes
         // WHY: Critical for fetching daily quiz content
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
+            if (!$this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
+                $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
+            }
         });
 
         // Index on is_published for published quiz filtering
         Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->index('is_published', 'daily_quizzes_published_index');
+            if (!$this->indexExists('daily_quizzes', 'daily_quizzes_published_index')) {
+                $table->index('is_published', 'daily_quizzes_published_index');
+            }
         });
 
         // ============================================
@@ -300,7 +381,9 @@ return new class extends Migration
 
         // Composite index for published posts sorted by date
         Schema::table('posts', function (Blueprint $table) {
-            $table->index(['status', 'published_at'], 'posts_status_published_index');
+            if (!$this->indexExists('posts', 'posts_status_published_index')) {
+                $table->index(['status', 'published_at'], 'posts_status_published_index');
+            }
         });
 
         // ============================================
@@ -311,7 +394,9 @@ return new class extends Migration
 
         // Composite index for user payment history by date
         Schema::table('payments', function (Blueprint $table) {
-            $table->index(['user_id', 'created_at'], 'payments_user_date_index');
+            if (!$this->indexExists('payments', 'payments_user_date_index')) {
+                $table->index(['user_id', 'created_at'], 'payments_user_date_index');
+            }
         });
 
         // ============================================
