@@ -57,11 +57,17 @@ class QuestionRelatedSeeder extends Seeder
         ];
 
         foreach ($questions as $index => $questionData) {
-            Question::create(array_merge($questionData, [
+            $questionFields = [
                 'created_by' => 1, // Assuming user ID 1 exists
                 'order_number' => $index + 1,
-                'related_questions' => json_encode($questionData['related_questions']),
-            ]));
+            ];
+            
+            // Only add related_questions if column exists
+            if (Schema::hasColumn('questions', 'related_questions')) {
+                $questionFields['related_questions'] = json_encode($questionData['related_questions']);
+            }
+            
+            Question::create(array_merge($questionData, $questionFields));
         }
 
         $this->command->info('Sample questions with related questions created successfully.');
