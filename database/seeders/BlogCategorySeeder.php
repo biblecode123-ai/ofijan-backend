@@ -21,6 +21,8 @@ class BlogCategorySeeder extends Seeder
             'tech-tips',
             'science',
             'research',
+            'sport',
+            'software and App',
             'exams-tips'
         ];
 
