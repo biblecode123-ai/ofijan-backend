@@ -14,11 +14,11 @@ return new class extends Migration
     public function up()
     {
         Schema::create('student_exam_preferences', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
-    $table->foreignId('category_id')->constrained('exam_categories')->cascadeOnDelete();
-    $table->timestamps();
-});
+            $table->id();
+            $table->unsignedBigInteger('student_id');
+            $table->unsignedBigInteger('category_id');
+            $table->timestamps();
+        });
     }
 
     /**

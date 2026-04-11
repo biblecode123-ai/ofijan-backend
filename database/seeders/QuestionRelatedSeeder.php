@@ -60,6 +60,7 @@ class QuestionRelatedSeeder extends Seeder
             Question::create(array_merge($questionData, [
                 'created_by' => 1, // Assuming user ID 1 exists
                 'order_number' => $index + 1,
+                'related_questions' => json_encode($questionData['related_questions']),
             ]));
         }
 

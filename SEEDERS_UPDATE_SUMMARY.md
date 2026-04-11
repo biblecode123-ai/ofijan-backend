@@ -179,7 +179,7 @@ Before running seeders, ensure these migrations are executed:
 ```bash
 # Blog system migrations
 php artisan migrate
-
+  
 # Exam shuffling migrations  
 php artisan migrate
 ```

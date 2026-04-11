@@ -56,7 +56,6 @@ class TopicSeeder extends Seeder
                 for ($i = 1; $i <= 5; $i++) {
                     Question::create([
                         'topic_id' => $topic->id,
-                        'exam_id' => $demoExam->id,
                         'question_text' => 'Demo question ' . $i . ' for ' . $topic->topic_name,
                         'question_type' => 'multiple_choice',
                         'approved' => true,
