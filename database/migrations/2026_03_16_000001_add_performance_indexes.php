@@ -62,7 +62,9 @@ return new class extends Migration
         // Index on topic_id for fetching questions by topic
         // WHY: Foreign key frequently used in joins and WHERE clauses
         Schema::table('questions', function (Blueprint $table) {
-            $table->index('topic_id', 'questions_topic_id_index');
+            if (!Schema::hasIndex('questions', 'questions_topic_id_index')) {
+                $table->index('topic_id', 'questions_topic_id_index');
+            }
         });
 
         // Index on created_by for fetching questions by creator

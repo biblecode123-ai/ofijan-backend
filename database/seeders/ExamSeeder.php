@@ -49,22 +49,24 @@ class ExamSeeder extends Seeder
         $admin = User::where('role', 'admin')->first();
 
         if ($students->isNotEmpty() && $allExams->isNotEmpty()) {
-            $userExams = [];
             foreach ($students as $student) {
                 foreach ($allExams as $exam) {
-                    $userExams[] = [
-                        'user_id'     => $student->id,
-                        'exam_id'     => $exam->id,
-                        'assigned_by' => $admin->id ?? 1,
-                        'is_active'   => true,
-                        'created_at'  => now(),
-                        'updated_at'  => now(),
-                    ];
+                    $exists = \DB::table('user_exams')
+                        ->where('user_id', $student->id)
+                        ->where('exam_id', $exam->id)
+                        ->exists();
+                    
+                    if (!$exists) {
+                        \DB::table('user_exams')->insert([
+                            'user_id' => $student->id,
+                            'exam_id' => $exam->id,
+                            'assigned_by' => $admin->id ?? 1,
+                            'is_active' => true,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
                 }
-            }
-
-            foreach (array_chunk($userExams, 100) as $chunk) {
-                \DB::table('user_exams')->insert($chunk);
             }
         }
         
