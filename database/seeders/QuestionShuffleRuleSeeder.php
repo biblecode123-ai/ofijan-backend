@@ -34,14 +34,12 @@ class QuestionShuffleRuleSeeder extends Seeder
             
             QuestionShuffleRule::updateOrCreate(
                 ['exam_id' => $exam->id, 'question_id' => $question->id],
-                [
+                array_merge([
                     'shuffle_options' => true,
                     'shuffle_strategy' => $strategy,
                     'shuffle_notes' => "Advanced shuffle using {$strategy} strategy",
                     'created_by' => $admin->id,
-                    // Add advanced MCQ controls based on strategy
-                    $this->getAdvancedShuffleConfig($strategy, $index),
-                ]
+                ], $this->getAdvancedShuffleConfig($strategy, $index))
             );
         }
 
