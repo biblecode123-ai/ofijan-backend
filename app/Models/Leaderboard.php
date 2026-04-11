@@ -67,8 +67,10 @@ class Leaderboard extends Model
 
     protected $fillable = [
         'exam_id',
+        'category_id',
         'student_id',
         'score',
+        'total_points',
         'correct_answers',
         'wrong_answers',
         'skipped_answers',
@@ -84,6 +86,7 @@ class Leaderboard extends Model
 
     protected $casts = [
         'exam_id' => 'integer',
+        'category_id' => 'integer',
         'student_id' => 'integer',
         'score' => 'decimal:2',
         'correct_answers' => 'integer',
@@ -133,6 +136,14 @@ class Leaderboard extends Model
     public function exam()
     {
         return $this->belongsTo(Exam::class, 'exam_id');
+    }
+
+    /**
+     * Get the category for this leaderboard entry.
+     */
+    public function category()
+    {
+        return $this->belongsTo(ExamCategory::class, 'category_id');
     }
 
     /**

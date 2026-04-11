@@ -235,35 +235,6 @@ class Exam extends Model
     }
 
     /**
-     * Create a daily quiz from this exam.
-     */
-    public function createDailyQuiz($quizDate, $createdBy, $totalTime = null)
-    {
-        $dailyQuiz = \App\Models\DailyQuiz::create([
-            'category_id' => $this->category_id,
-            'quiz_date' => $quizDate,
-            'number_of_questions' => $this->questions()->count(),
-            'total_time' => $totalTime ?? $this->total_time,
-            'source_type' => 'exam',
-            'source_id' => $this->id,
-            'is_published' => false,
-            'created_by' => $createdBy,
-        ]);
-
-        // Copy questions to daily quiz
-        $order = 1;
-        foreach ($this->questions as $question) {
-            \App\Models\DailyQuizQuestion::create([
-                'daily_quiz_id' => $dailyQuiz->id,
-                'question_id' => $question->id,
-                'order_number' => $order++,
-            ]);
-        }
-
-        return $dailyQuiz;
-    }
-
-    /**
      * Check if this exam is a time-limited quiz
      */
     public function isTimeLimitedQuiz(): bool

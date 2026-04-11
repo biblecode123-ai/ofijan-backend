@@ -1060,6 +1060,84 @@ class LeaderboardController extends Controller
     }
 
     /**
+     * Get leaderboard for quiz category.
+     *
+     * @param  int  $categoryId
+     * @param  string  $type
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getQuizCategoryLeaderboard(int $categoryId, string $type = 'lifetime'): \Illuminate\Http\JsonResponse
+    {
+        $entries = Leaderboard::where('category_id', $categoryId)
+            ->where('leaderboard_type', $type)
+            ->where('mode', 'quiz')
+            ->with(['student:id,name,email,avatar'])
+            ->orderBy('rank')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'category_id' => $categoryId,
+            'leaderboard_type' => $type,
+            'entries' => $entries->map(fn($e) => [
+                'rank' => $e->rank,
+                'student_id' => $e->student_id,
+                'student_name' => $e->student?->name,
+                'student_email' => $e->student?->email,
+                'total_points' => $e->total_points,
+                'score' => $e->score,
+                'correct_answers' => $e->correct_answers,
+                'participation_count' => $e->participation_count,
+            ]),
+        ]);
+    }
+
+    /**
+     * Get leaderboard for quiz category by slug.
+     *
+     * @param  string  $slug
+     * @param  string  $type
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getQuizLeaderboardBySlug(string $slug, string $type = 'lifetime'): \Illuminate\Http\JsonResponse
+    {
+        $category = \App\Models\ExamCategory::where('slug', $slug)->firstOrFail();
+        
+        return $this->getQuizCategoryLeaderboard($category->id, $type);
+    }
+
+    /**
+     * Get user rank in quiz category.
+     *
+     * @param  int  $categoryId
+     * @param  int  $userId
+     * @param  string  $type
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getUserQuizRank(int $categoryId, int $userId, string $type = 'lifetime'): \Illuminate\Http\JsonResponse
+    {
+        $entry = Leaderboard::where('category_id', $categoryId)
+            ->where('student_id', $userId)
+            ->where('leaderboard_type', $type)
+            ->first();
+
+        if (!$entry) {
+            return response()->json([
+                'rank' => null,
+                'message' => 'No entry found for this user',
+            ]);
+        }
+
+        return response()->json([
+            'rank' => $entry->rank,
+            'total_points' => $entry->total_points,
+            'score' => $entry->score,
+            'correct_answers' => $entry->correct_answers,
+            'participation_count' => $entry->participation_count,
+        ]);
+    }
+
+    /**
      * Get end date based on leaderboard type.
      *
      * @param  string  $type

@@ -816,6 +816,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/leaderboard/top', [LeaderboardController::class , 'getTopPerformers']);
             Route::get('/leaderboard/{id}', [LeaderboardController::class , 'show']);
 
+            // Quiz category leaderboards (NEW)
+            Route::get('/leaderboard/quiz/category/{categoryId}', [LeaderboardController::class , 'getQuizCategoryLeaderboard']);
+            Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class , 'getQuizLeaderboardBySlug']);
+            Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class , 'getUserQuizRank']);
+
             // Blog interactions (like/comment)
             Route::post('/posts/{postId}/like', [LikeController::class , 'toggle']);
             Route::get('/posts/{postId}/like/check', [LikeController::class , 'check']);
