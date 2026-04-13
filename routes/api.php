@@ -888,7 +888,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/subscriptions', [SubscriptionController::class , 'index']);
             Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class , 'userSubscriptions']);
             Route::get('/admin/revenue', [SubscriptionController::class , 'revenue']);
-            Route::get('/admin/premium-users', [SubscriptionController::class , 'premiumUsers']);
+            // premium-users route handled by AdminController to avoid conflicts
         }
         );
     });

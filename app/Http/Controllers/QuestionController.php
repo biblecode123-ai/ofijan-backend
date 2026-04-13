@@ -26,11 +26,19 @@ class QuestionController extends Controller
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $questions = Question::whereNotNull('exam_id')
-            ->with(['topic', 'options', 'createdBy', 'exam'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
-        return QuestionResource::collection($questions);
+        try {
+            $questions = Question::with(['topic', 'options', 'createdBy'])
+                ->orderBy('created_at', 'desc')
+                ->paginate(20);
+            return QuestionResource::collection($questions);
+        } catch (\Exception $e) {
+            \Log::error('QuestionController::index error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load questions',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
     }
 
     /**

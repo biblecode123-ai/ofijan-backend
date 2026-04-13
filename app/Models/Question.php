@@ -63,14 +63,15 @@ class Question extends Model
         'instruction',
         'question_image',
         'question_type',
-        'exam_id',
         'topic_id',
-        'order_number',
+        'topic',
         'answer',
         'explanation',
         'points',
         'created_by',
         'approved',
+        'images',
+        'related_questions',
     ];
 
     protected $casts = [
@@ -111,10 +112,7 @@ class Question extends Model
         return $this->hasMany(QuestionOption::class, 'question_id');
     }
 
-    public function exam()
-    {
-        return $this->belongsTo(Exam::class, 'exam_id');
-    }
+    // exam() relationship removed - exam_id column no longer exists in questions table
 
     public function studentAnswers()
     {

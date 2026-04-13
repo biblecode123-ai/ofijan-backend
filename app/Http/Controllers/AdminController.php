@@ -148,59 +148,69 @@ class AdminController extends Controller
       */
     public function getDetailedAnalytics()
     {
-        $now = Carbon::now();
-        
-        // 1. Temporal Exam Attempt Analytics
-        $stats = [
-            'attempts' => [
-                'daily' => ExamAttempt::whereDate('created_at', $now->toDateString())->count(),
-                'weekly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])->count(),
-                'monthly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])->count(),
-                'lifetime' => ExamAttempt::count(),
-            ],
-            'categories' => []
-        ];
-
-        // 2. Category-based Analytics
-        $categories = ExamCategory::all();
-        
-        foreach ($categories as $category) {
-            // Count exams in this category
-            $examCount = \DB::table('exams')->where('category_id', $category->id)->count();
+        try {
+            $now = Carbon::now();
             
-            // Count questions through exams in this category (simplified query)
-            $questionCount = \DB::table('questions')
-                ->join('exams', 'questions.exam_id', '=', 'exams.id')
-                ->where('exams.category_id', $category->id)
-                ->distinct('questions.id')
-                ->count('questions.id');
-            
-            // Count unique students who attempted exams in this category (simplified)
-            $examIds = \DB::table('exams')->where('category_id', $category->id)->pluck('id');
-            $uniqueStudents = \DB::table('exam_attempts')
-                ->whereIn('exam_id', $examIds)
-                ->distinct('student_id')
-                ->count('student_id');
-
-            // Total attempts for this category (simplified)
-            $totalAttempts = \DB::table('exam_attempts')
-                ->whereIn('exam_id', $examIds)
-                ->count();
-
-            $stats['categories'][] = [
-                'id' => $category->id,
-                'name' => $category->category_name,
-                'exam_count' => $examCount,
-                'question_count' => $questionCount,
-                'student_engagement' => $uniqueStudents,
-                'total_attempts' => $totalAttempts,
+            // 1. Temporal Exam Attempt Analytics
+            $stats = [
+                'attempts' => [
+                    'daily' => ExamAttempt::whereDate('created_at', $now->toDateString())->count(),
+                    'weekly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])->count(),
+                    'monthly' => ExamAttempt::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])->count(),
+                    'lifetime' => ExamAttempt::count(),
+                ],
+                'categories' => []
             ];
-        }
 
-        return response()->json([
-            'success' => true,
-            'data' => $stats
-        ]);
+            // 2. Category-based Analytics (FIXED - using topics instead of exam_id)
+            $categories = ExamCategory::all();
+            
+            foreach ($categories as $category) {
+                // Count exams in this category
+                $examCount = \DB::table('exams')->where('category_id', $category->id)->count();
+                
+                // Count questions through topics in this category (FIXED - no more exam_id join)
+                $questionCount = \DB::table('questions')
+                    ->join('topics', 'questions.topic_id', '=', 'topics.id')
+                    ->where('topics.category_id', $category->id)
+                    ->distinct('questions.id')
+                    ->count('questions.id');
+                
+                // Count unique students who attempted exams in this category
+                $examIds = \DB::table('exams')->where('category_id', $category->id)->pluck('id');
+                $uniqueStudents = \DB::table('exam_attempts')
+                    ->whereIn('exam_id', $examIds)
+                    ->distinct('student_id')
+                    ->count('student_id');
+
+                // Total attempts for this category
+                $totalAttempts = \DB::table('exam_attempts')
+                    ->whereIn('exam_id', $examIds)
+                    ->count();
+
+                $stats['categories'][] = [
+                    'id' => $category->id,
+                    'name' => $category->category_name,
+                    'exam_count' => $examCount,
+                    'question_count' => $questionCount,
+                    'student_engagement' => $uniqueStudents,
+                    'total_attempts' => $totalAttempts,
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $stats
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getDetailedAnalytics error: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load analytics data',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
     }
 
     /**
@@ -300,23 +310,32 @@ class AdminController extends Controller
      */
     public function getRecentActivity()
     {
-        $logs = StudentActivityLog::with('user')
-            ->latest()
-            ->limit(10)
-            ->get();
+        try {
+            $logs = StudentActivityLog::with('user')
+                ->latest()
+                ->limit(10)
+                ->get();
 
-        $formattedLogs = $logs->map(function ($log) {
-            return [
-                'id' => $log->id,
-                'user_name' => $log->user->name ?? 'System',
-                'description' => $log->activity_description ?: $log->description,
-                'activity_type' => $log->activity_type,
-                'created_at' => $log->created_at->toISOString(),
-                'status' => 'success',
-            ];
-        });
+            $formattedLogs = $logs->map(function ($log) {
+                return [
+                    'id' => $log->id,
+                    'user_name' => $log->user->name ?? 'System',
+                    'description' => $log->activity_description ?: $log->description,
+                    'activity_type' => $log->activity_type,
+                    'created_at' => $log->created_at->toISOString(),
+                    'status' => 'success',
+                ];
+            });
 
-        return response()->json($formattedLogs);
+            return response()->json($formattedLogs);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getRecentActivity error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load recent activity',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
     }
 
     /**
@@ -327,6 +346,7 @@ class AdminController extends Controller
     public function getPremiumUsers(Request $request)
     {
         $query = User::where('is_premium', true)
+            ->withoutGlobalScope(\Illuminate\Database\Eloquent\SoftDeletingScope::class)
             ->orderBy('created_at', 'desc');
 
         // Pagination
