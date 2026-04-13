@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ExamQuestion extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     public $timestamps = false;
 
