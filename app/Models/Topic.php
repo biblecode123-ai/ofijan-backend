@@ -39,6 +39,7 @@ class Topic extends Model
     protected $fillable = [
         'topic_name',
         'is_active',
+        'category_id',
     ];
 
     protected $casts = [
@@ -62,9 +63,9 @@ class Topic extends Model
         return $this->questions()->count();
     }
 
-    // public function category() { 
-    //   return $this->belongsTo(ExamCategory::class, 'category_id');
-    // }
+    public function category() { 
+      return $this->belongsTo(ExamCategory::class, 'category_id');
+    }
     
     // Accessor for tag_count
     public function getTagCountAttribute()

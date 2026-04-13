@@ -103,8 +103,8 @@ class AdminController extends Controller
         $questionsLastMonth = Question::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
         $questionsPercentage = $this->calculatePercentageChange($questionsLastMonth, $totalQuestions - $questionsLastMonth);
 
-        // Active Exams (non-deleted exams)
-        $activeExams = Exam::whereNull('deleted_at')->count();
+        // Active Exams (all exams since deleted_at column doesn't exist)
+        $activeExams = Exam::count();
         $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
         $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
 
@@ -162,29 +162,35 @@ class AdminController extends Controller
         ];
 
         // 2. Category-based Analytics
-        $categories = ExamCategory::withCount(['exams'])->get();
+        $categories = ExamCategory::all();
         
         foreach ($categories as $category) {
-            // Count questions through exams in this category (using new direct relationship)
+            // Count exams in this category
+            $examCount = \DB::table('exams')->where('category_id', $category->id)->count();
+            
+            // Count questions through exams in this category (simplified query)
             $questionCount = \DB::table('questions')
                 ->join('exams', 'questions.exam_id', '=', 'exams.id')
                 ->where('exams.category_id', $category->id)
-                ->count(DB::raw('DISTINCT questions.id'));
+                ->distinct('questions.id')
+                ->count('questions.id');
             
-            // Count unique students who attempted exams in this category
-            $uniqueStudents = ExamAttempt::whereHas('exam', function($query) use ($category) {
-                $query->where('category_id', $category->id);
-            })->distinct('student_id')->count('student_id');
+            // Count unique students who attempted exams in this category (simplified)
+            $examIds = \DB::table('exams')->where('category_id', $category->id)->pluck('id');
+            $uniqueStudents = \DB::table('exam_attempts')
+                ->whereIn('exam_id', $examIds)
+                ->distinct('student_id')
+                ->count('student_id');
 
-            // Total attempts for this category
-            $totalAttempts = ExamAttempt::whereHas('exam', function($query) use ($category) {
-                $query->where('category_id', $category->id);
-            })->count();
+            // Total attempts for this category (simplified)
+            $totalAttempts = \DB::table('exam_attempts')
+                ->whereIn('exam_id', $examIds)
+                ->count();
 
             $stats['categories'][] = [
                 'id' => $category->id,
                 'name' => $category->category_name,
-                'exam_count' => $category->exams_count,
+                'exam_count' => $examCount,
                 'question_count' => $questionCount,
                 'student_engagement' => $uniqueStudents,
                 'total_attempts' => $totalAttempts,
@@ -286,6 +292,7 @@ class AdminController extends Controller
 
         return $sign.number_format($percentage, 2).'%';
     }
+
     /**
      * Get recent activity logs for the dashboard.
      *
@@ -293,7 +300,7 @@ class AdminController extends Controller
      */
     public function getRecentActivity()
     {
-        $logs = StudentActivityLog::with('student')
+        $logs = StudentActivityLog::with('user')
             ->latest()
             ->limit(10)
             ->get();
@@ -301,7 +308,7 @@ class AdminController extends Controller
         $formattedLogs = $logs->map(function ($log) {
             return [
                 'id' => $log->id,
-                'user_name' => $log->student->name ?? 'System',
+                'user_name' => $log->user->name ?? 'System',
                 'description' => $log->activity_description ?: $log->description,
                 'activity_type' => $log->activity_type,
                 'created_at' => $log->created_at->toISOString(),
@@ -310,5 +317,35 @@ class AdminController extends Controller
         });
 
         return response()->json($formattedLogs);
+    }
+
+    /**
+     * Get premium users for admin dashboard.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getPremiumUsers(Request $request)
+    {
+        $query = User::where('is_premium', true)
+            ->orderBy('created_at', 'desc');
+
+        // Pagination
+        $page = $request->get('page', 1);
+        $limit = $request->get('limit', 10);
+        $offset = ($page - 1) * $limit;
+
+        $total = $query->count();
+        $users = $query->offset($offset)->limit($limit)->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $users,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total' => $total,
+                'total_pages' => ceil($total / $limit),
+            ]
+        ]);
     }
 }

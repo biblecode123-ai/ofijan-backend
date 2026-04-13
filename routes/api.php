@@ -239,7 +239,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // 3b. TEACHER-ONLY ROUTES
         // ==============================================================
 
-        Route::middleware('role:teacher')->group(function () {
+        Route::middleware(['auth:sanctum', 'role:teacher'])->group(function () {
             // Teacher dashboard
             Route::get('/teacher/dashboard', [TeacherResultsController::class, 'dashboard']);
 
@@ -291,7 +291,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // 4. ENCODER-ONLY ROUTES (Admin also has access)
         // ==============================================================
     
-        Route::middleware('roles:admin,encoder')->group(function () {
+        Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
             // Encoder dashboard
             Route::get('/encoder/dashboard', [UserController::class , 'encoderDashboard']);
 
@@ -308,7 +308,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // 4b. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
         // ==============================================================
     
-        Route::middleware('roles:admin,encoder,teacher')->group(function () {
+        Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
             // Questions management (CRUD)
             Route::post('/questions', [QuestionController::class , 'store']);
             Route::put('/questions/{id}', [QuestionController::class , 'update']);
@@ -332,7 +332,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
         });
 
-        Route::middleware('roles:admin,encoder')->group(function () {
+        Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
 
 
             // Daily quizzes management (CRUD - TODO: Create DailyQuizController)
@@ -379,7 +379,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // 5. ADMIN-ONLY ROUTES
         // ==============================================================
     
-        Route::middleware('role:admin')->group(function () {
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
             // Admin dashboard
             Route::get('/admin/dashboard', [AdminController::class , 'dashboard']);
             Route::get('/admin/stats', [AdminController::class , 'getDashboardStats']);
@@ -398,6 +398,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('users', UserController::class);
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
+            Route::get('/premium-users', [AdminController::class , 'getPremiumUsers']);
 
 
             // Admin tutor marketplace management
