@@ -629,43 +629,4 @@ class TopicController extends Controller
             'questions_count' => $selectedQuestions->count(),
         ], 201);
     }
-
-    /**
-     * Get topics with their question counts.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getWithQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
-    {
-        $categoryId = $request->input('category_id');
-        
-        $query = Topic::withCount(['questions' => function($query) {
-            $query->where('status', 'approved');
-        }])
-        ->with(['category'])
-        ->when($categoryId, function($query, $categoryId) {
-            $query->where('category_id', $categoryId);
-        })
-        ->where('is_active', true)
-        ->orderBy('topic_name', 'asc');
-
-        $topics = $query->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => $topics->map(function($topic) {
-                return [
-                    'id' => $topic->id,
-                    'topic_name' => $topic->topic_name,
-                    'category_id' => $topic->category_id,
-                    'category_name' => $topic->category->category_name ?? 'Uncategorized',
-                    'is_active' => $topic->is_active,
-                    'questions_count' => $topic->questions_count,
-                    'created_at' => $topic->created_at,
-                    'updated_at' => $topic->updated_at,
-                ];
-            })
-        ]);
-    }
 }
