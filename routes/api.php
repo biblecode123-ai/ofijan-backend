@@ -384,7 +384,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/dashboard', [AdminController::class , 'dashboard']);
             Route::get('/admin/stats', [AdminController::class , 'getDashboardStats']);
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
-            Route::get('/student-activity-logs/recent', [AdminController::class , 'getRecentActivity']);
             Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
             Route::get('/admin/career/analytics', [AdminController::class, 'getCareerAnalytics']);
 
@@ -398,7 +397,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('users', UserController::class);
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
-            Route::get('/premium-users', [AdminController::class , 'getPremiumUsers']);
+            Route::get('/admin/premium-users', [AdminController::class , 'getPremiumUsers']);
 
 
             // Admin tutor marketplace management
