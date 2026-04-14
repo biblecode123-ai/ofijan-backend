@@ -233,7 +233,8 @@ class SubscriptionController extends Controller
             
             $byMonth[] = [
                 'month' => $month->format('M'),
-                'revenue' => round($monthRevenue, 2)
+                'monthly' => round($monthRevenue, 2),
+                'yearly' => round($monthRevenue * 12, 2)
             ];
         }
 

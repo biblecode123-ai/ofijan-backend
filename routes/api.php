@@ -40,6 +40,7 @@ use App\Http\Controllers\TeacherStudentController;
 use App\Http\Controllers\TeacherExamAssignmentController;
 use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\TeacherResultsController;
+use App\Http\Controllers\DailyQuizController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -568,12 +569,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Daily quizzes (Full CRUD - TODO: Create DailyQuizController)
             // Route::apiResource('daily-quizzes', DailyQuizController::class);
-            // Daily quizzes endpoints (TODO: Create DailyQuizController)
-            // Route::get('/daily-quizzes/today', [DailyQuizController::class , 'getTodayQuizzes']);
+            // Daily quizzes endpoints
+            Route::get('/daily-quizzes/today', [DailyQuizController::class , 'getTodayQuizzes']);
+            Route::get('/daily-quizzes/statistics', [DailyQuizController::class , 'getStatistics']);
             // Route::get('/daily-quizzes/by-date-range', [DailyQuizController::class , 'getQuizzesByDateRange']);
-            // Route::get('/daily-quizzes/category/{categoryId}', [DailyQuizController::class , 'getQuizzesByCategory']);
-            // Route::get('/daily-quizzes/topic/{topicId}', [DailyQuizController::class , 'getQuizzesByTopic']);
-            // Route::get('/daily-quizzes/statistics', [DailyQuizController::class , 'getStatistics']);
             // Route::post('/daily-quizzes/from-exam', [DailyQuizController::class , 'createFromExam']);
             // Route::post('/daily-quizzes/from-topic', [DailyQuizController::class , 'createFromTopic']);
             // Route::post('/daily-quizzes/{id}/publish', [DailyQuizController::class , 'publish']);
