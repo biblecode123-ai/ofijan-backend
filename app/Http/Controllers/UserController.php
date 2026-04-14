@@ -126,60 +126,89 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index(Request $request)
     {
-        // Get pagination parameters
-        $perPage = $request->input('per_page', 15);
-        $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
+        try {
+            // Get pagination parameters with validation
+            $page = (int) $request->input('page', 1);
+            $perPage = (int) $request->input('per_page', 15);
+            
+            // Ensure valid pagination values
+            $page = max(1, $page);
+            $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
 
-        // Get optional relationships to load
-        $relationships = explode(',', $request->input('with', ''));
-        $allowedRelationships = ['questions', 'exams', 'examAttempts'];
-        $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
+            // Get optional relationships to load
+            $relationships = explode(',', $request->input('with', ''));
+            $allowedRelationships = ['questions', 'exams', 'examAttempts'];
+            $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
-        // Build query with optional eager loading
-        $query = User::query();
-        if (!empty($relationshipsToLoad)) {
-            $query->with($relationshipsToLoad);
+            // Build query with optional eager loading
+            $query = User::query();
+            if (!empty($relationshipsToLoad)) {
+                $query->with($relationshipsToLoad);
+            }
+
+            // Filter by role if requested
+            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
+                $query->where('role', $request->input('role'));
+            }
+
+            // Filter by premium status if requested
+            if ($request->has('is_premium')) {
+                $isPremium = filter_var($request->input('is_premium'), FILTER_VALIDATE_BOOLEAN);
+                if ($isPremium) {
+                    $query->where('is_premium', true)
+                        ->where(function ($q) {
+                        $q->whereNull('premium_expires_at')
+                            ->orWhere('premium_expires_at', '>', now());
+                    });
+                }
+                else {
+                    $query->where(function ($q) {
+                        $q->where('is_premium', false)
+                            ->orWhere(function ($sq) {
+                            $sq->whereNotNull('premium_expires_at')
+                                ->where('premium_expires_at', '<=', now());
+                        });
+                    });
+                }
+            }
+            
+            // Filter by active status
+            if ($request->has('is_active')) {
+                $query->where('is_active', filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN));
+            }
+
+            // Filter by telegram availability if requested
+            if ($request->has('has_telegram')) {
+                $hasTelegram = filter_var($request->input('has_telegram'), FILTER_VALIDATE_BOOLEAN);
+                if ($hasTelegram) {
+                    $query->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', '');
+                }
+                else {
+                    $query->where(function ($q) {
+                        $q->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', '');
+                    });
+                }
+            }
+
+            // Paginate results
+            $users = $query->paginate($perPage, ['*'], 'page', $page);
+
+            return UserResource::collection($users);
+        } catch (\Exception $e) {
+            \Log::error('UserController::index error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load users',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => []
+            ], 500);
         }
-
-        // Filter by premium status if requested
-        if ($request->has('is_premium')) {
-            $isPremium = filter_var($request->input('is_premium'), FILTER_VALIDATE_BOOLEAN);
-            if ($isPremium) {
-                $query->where('is_premium', true)
-                    ->where(function ($q) {
-                    $q->whereNull('premium_expires_at')
-                        ->orWhere('premium_expires_at', '>', now());
-                });
-            }
-            else {
-                $query->where('is_premium', false)
-                    ->orWhere(function ($q) {
-                    $q->whereNotNull('premium_expires_at')
-                        ->where('premium_expires_at', '<=', now());
-                });
-            }
-        }
-        // Filter by telegram availability if requested
-        if ($request->has('has_telegram')) {
-            $hasTelegram = filter_var($request->input('has_telegram'), FILTER_VALIDATE_BOOLEAN);
-            if ($hasTelegram) {
-                $query->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', '');
-            }
-            else {
-                $query->where(function ($q) {
-                    $q->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', '');
-                });
-            }
-        }
-
-        // Paginate results
-        $users = $query->paginate($perPage);
-
-        return UserResource::collection($users);
     }
 
     /**

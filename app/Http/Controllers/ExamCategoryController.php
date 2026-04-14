@@ -16,22 +16,39 @@ class ExamCategoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index()
     {
-        $categories = ExamCategory::with(['topics', 'exams'])->get();
-        
-        $categories->each(function ($category) {
-            $category->exam_count = $category->exams->count();
-            $category->active_exams = $category->exams->where('is_active', true)->count();
-            $category->question_count = \Illuminate\Support\Facades\DB::table('exam_questions')
-                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                ->where('exams.category_id', $category->id)
-                ->count(\Illuminate\Support\Facades\DB::raw('DISTINCT exam_questions.question_id'));
-        });
-        
-        return ExamCategoryResource::collection($categories);
+        try {
+            $categories = ExamCategory::with(['topics', 'exams'])->get();
+            
+            $categories->each(function ($category) {
+                $category->exam_count = $category->exams?->count() ?? 0;
+                $category->active_exams = $category->exams?->where('is_active', true)->count() ?? 0;
+                
+                // Safely count questions
+                try {
+                    $category->question_count = \DB::table('exam_questions')
+                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                        ->where('exams.category_id', $category->id)
+                        ->count(\DB::raw('DISTINCT exam_questions.question_id'));
+                } catch (\Exception $e) {
+                    $category->question_count = 0;
+                }
+            });
+            
+            return ExamCategoryResource::collection($categories);
+        } catch (\Exception $e) {
+            \Log::error('ExamCategoryController::index error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load exam categories',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => []
+            ], 500);
+        }
     }
 
     /**
@@ -317,43 +334,63 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            \Log::info('getCategoryDistribution called');
-            
-            $categories = ExamCategory::select('id', 'name')
+            $categories = ExamCategory::select('id', 'category_name', 'name')
                 ->withCount('exams')
                 ->with(['exams' => function ($query) {
                     $query->withCount('questions');
                 }])
                 ->get();
-                
-            \Log::info('Categories found: ' . $categories->count());
+            
+            // Return empty array if no categories exist
+            if ($categories->isEmpty()) {
+                return response()->json([
+                    'success' => true,
+                    'data'    => [],
+                    'message' => 'No categories found'
+                ]);
+            }
 
             $result = $categories->map(function ($category) {
-                // Get all exam IDs in this category
-                $examIds = \DB::table('exams')->where('category_id', $category->id)->pluck('id');
-                
-                // Count questions through exam_questions pivot table (many-to-many relationship)
-                $totalQuestionCount = \DB::table('exam_questions')
-                    ->whereIn('exam_id', $examIds)
-                    ->distinct('question_id')
-                    ->count('question_id');
+                try {
+                    // Get all exam IDs in this category
+                    $examIds = \DB::table('exams')
+                        ->where('category_id', $category->id)
+                        ->pluck('id');
+                    
+                    // Count questions through exam_questions pivot table
+                    $totalQuestionCount = 0;
+                    if ($examIds->isNotEmpty()) {
+                        $totalQuestionCount = \DB::table('exam_questions')
+                            ->whereIn('exam_id', $examIds)
+                            ->distinct('question_id')
+                            ->count('question_id');
+                    }
 
-                \Log::info("Category {$category->name}: {$category->exams_count} exams, {$totalQuestionCount} questions");
-
-                return [
-                    'id'              => $category->id,
-                    'name'            => $category->name,
-                    'exam_count'      => $category->exams_count,
-                    'question_count'  => $totalQuestionCount,
-                    'resource_status' => 'Expanding',
-                    'exams'           => $category->exams->map(function ($exam) {
-                        return [
-                            'id'             => $exam->id,
-                            'exam_title'     => $exam->exam_title,
-                            'question_count' => $exam->questions_count,
-                        ];
-                    }),
-                ];
+                    return [
+                        'id'              => $category->id,
+                        'name'            => $category->category_name ?? $category->name ?? 'Unnamed',
+                        'exam_count'      => $category->exams_count ?? 0,
+                        'question_count'  => $totalQuestionCount,
+                        'resource_status' => 'Expanding',
+                        'exams'           => $category->exams?->map(function ($exam) {
+                            return [
+                                'id'             => $exam->id,
+                                'exam_title'     => $exam->exam_title ?? 'Unnamed Exam',
+                                'question_count' => $exam->questions_count ?? 0,
+                            ];
+                        })->toArray() ?? [],
+                    ];
+                } catch (\Exception $e) {
+                    \Log::warning("Error processing category {$category->id}: " . $e->getMessage());
+                    return [
+                        'id'              => $category->id,
+                        'name'            => $category->category_name ?? $category->name ?? 'Unnamed',
+                        'exam_count'      => 0,
+                        'question_count'  => 0,
+                        'resource_status' => 'Error',
+                        'exams'           => [],
+                    ];
+                }
             });
 
             return response()->json([
@@ -364,7 +401,9 @@ class ExamCategoryController extends Controller
             \Log::error('getCategoryDistribution error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'error'   => $e->getMessage(),
+                'message' => 'Failed to load category distribution',
+                'error'   => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data'    => []
             ], 500);
         }
     }

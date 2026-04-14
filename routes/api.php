@@ -61,11 +61,49 @@ Route::options('{any}', function () {
 
 // ---------- HEALTH CHECK (Always accessible - no middleware) ----------
 Route::get('/health', function () {
-    return response()->json([
-    'status' => 'ok',
-    'message' => 'API is running',
-    'timestamp' => now()->toIso8601String()
-    ]);
+    $startTime = microtime(true);
+    
+    try {
+        // Check database connection using health service
+        $dbHealth = app('db.health')->getHealthStatus();
+        
+        $responseTime = round((microtime(true) - $startTime) * 1000, 2);
+        
+        $response = [
+            'status' => $dbHealth['connected'] ? 'ok' : 'degraded',
+            'timestamp' => now()->toIso8601String(),
+            'response_time_ms' => $responseTime,
+            'database' => [
+                'connected' => $dbHealth['connected'],
+                'connection' => $dbHealth['connection'],
+            ],
+            'services' => [
+                'api' => 'running',
+                'database' => $dbHealth['connected'] ? 'connected' : 'disconnected',
+            ]
+        ];
+        
+        // Add detailed metrics if database is connected
+        if ($dbHealth['connected']) {
+            $response['database']['tables_count'] = $dbHealth['tables_count'] ?? null;
+            $response['database']['version'] = $dbHealth['metrics']['version'] ?? null;
+            $response['database']['uptime'] = $dbHealth['metrics']['uptime'] ?? null;
+        }
+        
+        $statusCode = $dbHealth['connected'] ? 200 : 503;
+        
+        return response()->json($response, $statusCode);
+        
+    } catch (\Exception $e) {
+        \Log::error('Health check failed: ' . $e->getMessage());
+        
+        return response()->json([
+            'status' => 'error',
+            'timestamp' => now()->toIso8601String(),
+            'message' => 'Health check failed',
+            'error' => config('app.debug') ? $e->getMessage() : 'Internal error'
+        ], 500);
+    }
 });
 
 Route::get('/general/info', [UserController::class , 'generalInfo']);
@@ -74,25 +112,6 @@ Route::get('/general/info', [UserController::class , 'generalInfo']);
 // Accessible by Telegram without auth tokens.
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'handleWebhook']);
 Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'setWebhook']);
-
-// ---------- DEBUG / HEALTH CHECK (Public - No Auth Required) ----------
-// These routes help diagnose backend issues
-Route::get('/health', function () {
-    try {
-        \DB::connection()->getPdo();
-        return response()->json([
-            'status' => 'ok',
-            'database' => 'connected',
-            'timestamp' => now()->toIso8601String()
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'database' => 'disconnected',
-            'error' => $e->getMessage()
-        ], 500);
-    }
-});
 
 Route::get('/debug/tables', function () {
     try {
