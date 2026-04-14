@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ExamCategoryResource;
 use App\Models\ExamCategory;
 use App\Models\Exam;
+use App\Models\Question;
+use App\Models\ExamQuestion;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
@@ -299,9 +301,9 @@ class ExamCategoryController extends Controller
             
             // Test basic database connection
             $categoryCount = ExamCategory::count();
-            $examCount = \App\Models\Exam::count();
-            $questionCount = \App\Models\Question::count();
-            $examQuestionCount = \App\Models\ExamQuestion::count();
+            $examCount = Exam::count();
+            $questionCount = Question::count();
+            $examQuestionCount = ExamQuestion::count();
             
             \Log::info("Database counts: categories={$categoryCount}, exams={$examCount}, questions={$questionCount}, exam_questions={$examQuestionCount}");
             
@@ -411,9 +413,9 @@ class ExamCategoryController extends Controller
     /**
      * Get all categories with total exam counts and total question counts.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function getSummary(): \Illuminate\Http\JsonResponse
+    public function getSummary(): JsonResponse
     {
         $categories = ExamCategory::with(['exams'])
             ->withCount(['exams'])

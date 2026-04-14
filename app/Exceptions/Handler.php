@@ -21,8 +21,8 @@ class Handler extends ExceptionHandler
      * @var array<class-string<\Throwable>, \Psr\Log\LogLevel::*>
      */
     protected $levels = [
-        \Illuminate\Database\QueryException::class => \Psr\Log\LogLevel::CRITICAL,
-        \Illuminate\Database\Eloquent\ModelNotFoundException::class => \Psr\Log\LogLevel::WARNING,
+        QueryException::class => \Psr\Log\LogLevel::CRITICAL,
+        ModelNotFoundException::class => \Psr\Log\LogLevel::WARNING,
     ];
 
     /**
@@ -31,8 +31,8 @@ class Handler extends ExceptionHandler
      * @var array<int, class-string<\Throwable>>
      */
     protected $dontReport = [
-        \Illuminate\Auth\AuthenticationException::class,
-        \Illuminate\Validation\ValidationException::class,
+        AuthenticationException::class,
+        ValidationException::class,
     ];
 
     /**
@@ -154,20 +154,16 @@ class Handler extends ExceptionHandler
      * Convert an authentication exception into a JSON response.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Auth\AuthenticationException  $exception
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
+     * @param  AuthenticationException  $exception
+     * @return \Illuminate\Http\JsonResponse
      */
-    protected function unauthenticated($request, AuthenticationException $exception)
+    protected function unauthenticated($request, AuthenticationException $exception): \Illuminate\Http\JsonResponse
     {
-        if ($request->expectsJson() || $request->is('api/*')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated',
-                'error' => 'Please login to access this resource'
-            ], 401);
-        }
-
-        return redirect()->guest($exception->redirectTo() ?? route('login'));
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthenticated',
+            'error' => 'Please login to access this resource'
+        ], 401);
     }
 
     /**
