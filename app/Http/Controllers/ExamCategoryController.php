@@ -329,13 +329,14 @@ class ExamCategoryController extends Controller
             \Log::info('Categories found: ' . $categories->count());
 
             $result = $categories->map(function ($category) {
-                // Calculate total unique questions in this category using production schema logic
-                $totalQuestionCount = \Illuminate\Support\Facades\DB::table('questions')
-                    ->where('questions.exam_id', '>', 0)
-                    ->whereIn('questions.exam_id', function($query) use ($category) {
-                        $query->select('id')->from('exams')->where('category_id', $category->id);
-                    })
-                    ->count();
+                // Get all exam IDs in this category
+                $examIds = \DB::table('exams')->where('category_id', $category->id)->pluck('id');
+                
+                // Count questions through exam_questions pivot table (many-to-many relationship)
+                $totalQuestionCount = \DB::table('exam_questions')
+                    ->whereIn('exam_id', $examIds)
+                    ->distinct('question_id')
+                    ->count('question_id');
 
                 \Log::info("Category {$category->name}: {$category->exams_count} exams, {$totalQuestionCount} questions");
 

@@ -75,6 +75,46 @@ Route::get('/general/info', [UserController::class , 'generalInfo']);
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'handleWebhook']);
 Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'setWebhook']);
 
+// ---------- DEBUG / HEALTH CHECK (Public - No Auth Required) ----------
+// These routes help diagnose backend issues
+Route::get('/health', function () {
+    try {
+        \DB::connection()->getPdo();
+        return response()->json([
+            'status' => 'ok',
+            'database' => 'connected',
+            'timestamp' => now()->toIso8601String()
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'database' => 'disconnected',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+});
+
+Route::get('/debug/tables', function () {
+    try {
+        return response()->json([
+            'status' => 'ok',
+            'table_counts' => [
+                'users' => \DB::table('users')->count(),
+                'exam_categories' => \DB::table('exam_categories')->count(),
+                'exams' => \DB::table('exams')->count(),
+                'questions' => \DB::table('questions')->count(),
+                'student_activity_logs' => \DB::table('student_activity_logs')->count(),
+                'exam_attempts' => \DB::table('exam_attempts')->count(),
+            ]
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ], 500);
+    }
+});
+
 // ---------- AUTHENTICATION (Public) ----------
 // SECURITY: Enhanced rate limiting to prevent brute force attacks
 Route::post('/register', [AuthController::class , 'register'])
@@ -384,7 +424,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/dashboard', [AdminController::class , 'dashboard']);
             Route::get('/admin/stats', [AdminController::class , 'getDashboardStats']);
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
-            Route::get('/student-activity-logs/recent', [AdminController::class , 'getRecentActivity']);
             Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
             Route::get('/admin/career/analytics', [AdminController::class, 'getCareerAnalytics']);
 
@@ -398,7 +437,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('users', UserController::class);
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
-            Route::get('/premium-users', [AdminController::class , 'getPremiumUsers']);
+            Route::get('/admin/premium-users', [AdminController::class , 'getPremiumUsers']);
 
 
             // Admin tutor marketplace management
@@ -576,17 +615,19 @@ Route::middleware('auth:sanctum')->group(function () {
             // Feedback (Full CRUD - TODO: Create FeedbackController)
             // Route::apiResource('feedback', FeedbackController::class);
 
-            // Student activity logs (Full CRUD)
-            Route::apiResource('student-activity-logs', StudentActivityLogController::class);
-            Route::get('/student-activity-logs/student/{studentId}', [StudentActivityLogController::class , 'getStudentLogs']);
-            Route::get('/student-activity-logs/type/{type}', [StudentActivityLogController::class , 'getByType']);
-            Route::get('/student-activity-logs/date-range', [StudentActivityLogController::class , 'getActivitiesByDateRange']);
+            // Student activity logs - SPECIFIC routes MUST be defined BEFORE apiResource
             Route::get('/student-activity-logs/recent', [StudentActivityLogController::class , 'getRecent']);
-            Route::get('/student-activity-logs/session/{sessionId}', [StudentActivityLogController::class , 'getActivitiesBySession']);
+            Route::get('/student-activity-logs/date-range', [StudentActivityLogController::class , 'getActivitiesByDateRange']);
             Route::get('/student-activity-logs/search', [StudentActivityLogController::class , 'search']);
             Route::get('/student-activity-logs/statistics', [StudentActivityLogController::class , 'getStatistics']);
-            Route::get('/student-activity-logs/student/{studentId}/summary', [StudentActivityLogController::class , 'getStudentSummary']);
             Route::get('/student-activity-logs/dashboard', [StudentActivityLogController::class , 'getDashboardOverview']);
+            Route::get('/student-activity-logs/student/{studentId}', [StudentActivityLogController::class , 'getStudentLogs']);
+            Route::get('/student-activity-logs/student/{studentId}/summary', [StudentActivityLogController::class , 'getStudentSummary']);
+            Route::get('/student-activity-logs/type/{type}', [StudentActivityLogController::class , 'getByType']);
+            Route::get('/student-activity-logs/session/{sessionId}', [StudentActivityLogController::class , 'getActivitiesBySession']);
+            
+            // Student activity logs (Full CRUD) - MUST be after specific routes
+            Route::apiResource('student-activity-logs', StudentActivityLogController::class);
 
             // Student answers (Full CRUD)
             Route::apiResource('student-answers', StudentAnswerController::class);

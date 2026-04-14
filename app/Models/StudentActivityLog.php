@@ -66,4 +66,13 @@ class StudentActivityLog extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    /**
+     * Get the student (user) associated with this activity log.
+     * Alias for user() relationship - used by controllers.
+     */
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }
