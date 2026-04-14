@@ -64,26 +64,69 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        $totalUsers = User::count();
-        $totalQuestions = Question::count();
-        $totalExams = Exam::count();
-        $totalCategories = ExamCategory::count();
-        $activeStudents = User::where('role', 'student')->count();
-        // Fix: Remove status column check - use count of all questions instead
-        $pendingQuestions = 0; // Placeholder until status column is added
-        $totalAttempts = ExamAttempt::count();
-        $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+        try {
+            // Get counts with null checks
+            $totalUsers = User::count();
+            $totalQuestions = Question::count();
+            $totalExams = Exam::count();
+            $totalCategories = ExamCategory::count();
+            $activeStudents = User::where('role', 'student')->count();
+            $pendingQuestions = Question::where('approved', false)->count();
+            $totalAttempts = ExamAttempt::count();
+            $completedAttempts = ExamAttempt::where('status', 'completed')->count();
 
-        return response()->json([
-            'total_users' => $totalUsers,
-            'total_questions' => $totalQuestions,
-            'total_exams' => $totalExams,
-            'total_categories' => $totalCategories,
-            'active_students' => $activeStudents,
-            'pending_questions' => $pendingQuestions,
-            'total_exam_attempts' => $totalAttempts,
-            'completed_attempts' => $completedAttempts,
-        ]);
+            // Get recent activity
+            $recentActivity = StudentActivityLog::with('user')
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(function ($log) {
+                    return [
+                        'id' => $log->id,
+                        'user_name' => $log->user?->name ?? 'Unknown',
+                        'activity_type' => $log->activity_type,
+                        'description' => $log->description ?? $log->activity_description,
+                        'created_at' => $log->created_at?->toISOString(),
+                    ];
+                });
+
+            // Calculate revenue from subscriptions
+            $totalRevenue = \DB::table('subscriptions')
+                ->where('status', 'active')
+                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                ->sum('plans.price') ?? 0;
+
+            $activeSubscriptions = \DB::table('subscriptions')
+                ->where('status', 'active')
+                ->where('end_date', '>', now())
+                ->count();
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_users' => $totalUsers,
+                    'total_questions' => $totalQuestions,
+                    'total_exams' => $totalExams,
+                    'total_categories' => $totalCategories,
+                    'active_students' => $activeStudents,
+                    'pending_questions' => $pendingQuestions,
+                    'total_exam_attempts' => $totalAttempts,
+                    'completed_attempts' => $completedAttempts,
+                    'total_revenue' => round($totalRevenue, 2),
+                    'active_subscriptions' => $activeSubscriptions,
+                    'recent_activity' => $recentActivity,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::dashboard error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load dashboard data',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
     }
 
     /**
@@ -93,57 +136,112 @@ class AdminController extends Controller
      */
     public function getDashboardStats()
     {
-        $now = Carbon::now();
-        $startOfThisMonth = $now->copy()->startOfMonth();
-        $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
-        $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
+        try {
+            $now = Carbon::now();
+            $startOfThisMonth = $now->copy()->startOfMonth();
+            $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
+            $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-        // Total Users
-        $totalUsers = User::count();
-        $usersLastMonth = User::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-        $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
+            // Total Users
+            $totalUsers = User::count();
+            $usersLastMonth = User::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
 
-        // Total Questions
-        $totalQuestions = Question::count();
-        $questionsLastMonth = Question::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-        $questionsPercentage = $this->calculatePercentageChange($questionsLastMonth, $totalQuestions - $questionsLastMonth);
+            // Total Questions
+            $totalQuestions = Question::count();
+            $questionsLastMonth = Question::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $questionsPercentage = $this->calculatePercentageChange($questionsLastMonth, $totalQuestions - $questionsLastMonth);
 
-        // Active Exams (all exams since deleted_at column doesn't exist)
-        $activeExams = Exam::count();
-        $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-        $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
+            // Active Exams
+            $activeExams = Exam::where('is_active', true)->count();
+            $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
 
-        // Active Scholarships
-        $activeScholarships = Scholarship::where('is_active', true)->count();
-        $scholarshipsLastMonth = Scholarship::where('is_active', true)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-        $scholarshipsPercentage = $this->calculatePercentageChange($scholarshipsLastMonth, $activeScholarships - $scholarshipsLastMonth);
+            // Active Scholarships
+            $activeScholarships = Scholarship::where('is_active', true)->count();
+            $scholarshipsLastMonth = Scholarship::where('is_active', true)
+                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $scholarshipsPercentage = $this->calculatePercentageChange($scholarshipsLastMonth, $activeScholarships - $scholarshipsLastMonth);
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'total_users' => [
-                    'count' => $totalUsers,
-                    'percentage' => $usersPercentage,
-                    'vs_last_month' => $this->formatPercentage($usersPercentage),
+            // Additional stats
+            $userGrowth = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $date = $now->copy()->subMonths($i);
+                $count = User::whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->count();
+                $userGrowth[] = [
+                    'date' => $date->format('Y-m'),
+                    'count' => $count
+                ];
+            }
+
+            // Exam completion rate
+            $totalAttempts = ExamAttempt::count();
+            $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+            $examCompletionRate = $totalAttempts > 0 ? round(($completedAttempts / $totalAttempts) * 100, 2) : 0;
+
+            // Average score calculation
+            $averageScore = ExamAttempt::where('status', 'completed')
+                ->whereNotNull('score')
+                ->avg('score') ?? 0;
+
+            // Premium conversion rate
+            $totalStudents = User::where('role', 'student')->count();
+            $premiumStudents = User::where('role', 'student')
+                ->where('is_premium', true)
+                ->count();
+            $premiumConversionRate = $totalStudents > 0 ? round(($premiumStudents / $totalStudents) * 100, 2) : 0;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_users' => [
+                        'count' => $totalUsers,
+                        'percentage' => $usersPercentage,
+                        'vs_last_month' => $this->formatPercentage($usersPercentage),
+                    ],
+                    'total_questions' => [
+                        'count' => $totalQuestions,
+                        'percentage' => $questionsPercentage,
+                        'vs_last_month' => $this->formatPercentage($questionsPercentage),
+                    ],
+                    'active_exams' => [
+                        'count' => $activeExams,
+                        'percentage' => $examsPercentage,
+                        'vs_last_month' => $this->formatPercentage($examsPercentage),
+                    ],
+                    'scholarships' => [
+                        'count' => $activeScholarships,
+                        'percentage' => $scholarshipsPercentage,
+                        'vs_last_month' => $this->formatPercentage($scholarshipsPercentage),
+                    ],
+                    'user_growth' => $userGrowth,
+                    'exam_completion_rate' => $examCompletionRate,
+                    'average_score' => round($averageScore, 2),
+                    'premium_conversion_rate' => $premiumConversionRate,
                 ],
-                'total_questions' => [
-                    'count' => $totalQuestions,
-                    'percentage' => $questionsPercentage,
-                    'vs_last_month' => $this->formatPercentage($questionsPercentage),
-                ],
-                'active_exams' => [
-                    'count' => $activeExams,
-                    'percentage' => $examsPercentage,
-                    'vs_last_month' => $this->formatPercentage($examsPercentage),
-                ],
-                'scholarships' => [
-                    'count' => $activeScholarships,
-                    'percentage' => $scholarshipsPercentage,
-                    'vs_last_month' => $this->formatPercentage($scholarshipsPercentage),
-                ],
-            ],
-        ]);
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getDashboardStats error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load dashboard statistics',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [
+                    'total_users' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                    'total_questions' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                    'active_exams' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                    'scholarships' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                    'user_growth' => [],
+                    'exam_completion_rate' => 0,
+                    'average_score' => 0,
+                    'premium_conversion_rate' => 0,
+                ]
+            ], 500);
+        }
     }
 
     /**
@@ -443,27 +541,71 @@ class AdminController extends Controller
      */
     public function getPremiumUsers(Request $request)
     {
-        $query = User::where('is_premium', true)
-            ->withoutGlobalScope(\Illuminate\Database\Eloquent\SoftDeletingScope::class)
-            ->orderBy('created_at', 'desc');
+        try {
+            // Validate pagination parameters
+            $page = (int) $request->get('page', 1);
+            $limit = (int) $request->get('limit', 10);
+            
+            // Ensure valid pagination values
+            $page = max(1, $page);
+            $limit = min(max(1, $limit), 100); // Max 100 per page
+            
+            $query = User::where('is_premium', true)
+                ->orderBy('created_at', 'desc');
 
-        // Pagination
-        $page = $request->get('page', 1);
-        $limit = $request->get('limit', 10);
-        $offset = ($page - 1) * $limit;
+            $total = $query->count();
+            $users = $query->offset(($page - 1) * $limit)->limit($limit)->get();
 
-        $total = $query->count();
-        $users = $query->offset($offset)->limit($limit)->get();
+            // Format users with subscription info
+            $formattedUsers = $users->map(function ($user) {
+                $latestSubscription = $user->subscriptions()
+                    ->with('plan')
+                    ->latest('start_date')
+                    ->first();
+                
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'is_premium' => $user->is_premium,
+                    'premium_expires_at' => $user->premium_expires_at,
+                    'role' => $user->role,
+                    'created_at' => $user->created_at,
+                    'subscription' => $latestSubscription ? [
+                        'plan_name' => $latestSubscription->plan?->name ?? 'N/A',
+                        'status' => $latestSubscription->status,
+                        'start_date' => $latestSubscription->start_date,
+                        'end_date' => $latestSubscription->end_date,
+                    ] : null,
+                ];
+            });
 
-        return response()->json([
-            'success' => true,
-            'data' => $users,
-            'pagination' => [
-                'current_page' => $page,
-                'per_page' => $limit,
-                'total' => $total,
-                'total_pages' => ceil($total / $limit),
-            ]
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $formattedUsers,
+                'pagination' => [
+                    'current_page' => $page,
+                    'per_page' => $limit,
+                    'total' => $total,
+                    'total_pages' => (int) ceil($total / $limit),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getPremiumUsers error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load premium users',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [],
+                'pagination' => [
+                    'current_page' => 1,
+                    'per_page' => 10,
+                    'total' => 0,
+                    'total_pages' => 0,
+                ]
+            ], 500);
+        }
     }
 }

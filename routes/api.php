@@ -61,11 +61,49 @@ Route::options('{any}', function () {
 
 // ---------- HEALTH CHECK (Always accessible - no middleware) ----------
 Route::get('/health', function () {
-    return response()->json([
-    'status' => 'ok',
-    'message' => 'API is running',
-    'timestamp' => now()->toIso8601String()
-    ]);
+    $startTime = microtime(true);
+    
+    try {
+        // Check database connection using health service
+        $dbHealth = app('db.health')->getHealthStatus();
+        
+        $responseTime = round((microtime(true) - $startTime) * 1000, 2);
+        
+        $response = [
+            'status' => $dbHealth['connected'] ? 'ok' : 'degraded',
+            'timestamp' => now()->toIso8601String(),
+            'response_time_ms' => $responseTime,
+            'database' => [
+                'connected' => $dbHealth['connected'],
+                'connection' => $dbHealth['connection'],
+            ],
+            'services' => [
+                'api' => 'running',
+                'database' => $dbHealth['connected'] ? 'connected' : 'disconnected',
+            ]
+        ];
+        
+        // Add detailed metrics if database is connected
+        if ($dbHealth['connected']) {
+            $response['database']['tables_count'] = $dbHealth['tables_count'] ?? null;
+            $response['database']['version'] = $dbHealth['metrics']['version'] ?? null;
+            $response['database']['uptime'] = $dbHealth['metrics']['uptime'] ?? null;
+        }
+        
+        $statusCode = $dbHealth['connected'] ? 200 : 503;
+        
+        return response()->json($response, $statusCode);
+        
+    } catch (\Exception $e) {
+        \Log::error('Health check failed: ' . $e->getMessage());
+        
+        return response()->json([
+            'status' => 'error',
+            'timestamp' => now()->toIso8601String(),
+            'message' => 'Health check failed',
+            'error' => config('app.debug') ? $e->getMessage() : 'Internal error'
+        ], 500);
+    }
 });
 
 Route::get('/general/info', [UserController::class , 'generalInfo']);
@@ -74,25 +112,6 @@ Route::get('/general/info', [UserController::class , 'generalInfo']);
 // Accessible by Telegram without auth tokens.
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'handleWebhook']);
 Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class , 'setWebhook']);
-
-// ---------- DEBUG / HEALTH CHECK (Public - No Auth Required) ----------
-// These routes help diagnose backend issues
-Route::get('/health', function () {
-    try {
-        \DB::connection()->getPdo();
-        return response()->json([
-            'status' => 'ok',
-            'database' => 'connected',
-            'timestamp' => now()->toIso8601String()
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'database' => 'disconnected',
-            'error' => $e->getMessage()
-        ], 500);
-    }
-});
 
 Route::get('/debug/tables', function () {
     try {
@@ -133,20 +152,22 @@ Route::get('/auth/google/callback', [GoogleAuthController::class , 'handleGoogle
 
 // ---------- PUBLIC EXAMS (Public) ----------
 // Public exam browsing
-Route::get('/exams', [ExamController::class , 'index']);
-Route::get('/exams/daily-quizzes', [ExamController::class , 'getDailyQuizzes']);
-Route::get('/exams/{id}', [ExamController::class , 'show']);
+// IMPORTANT: Specific routes must come BEFORE parameterized routes
 Route::get('/exams/public', [PublicExamController::class , 'index']);
+Route::get('/exams/public/categories', [PublicExamController::class , 'getCategories']);
+Route::get('/exams/public/category/{categoryId}', [PublicExamController::class , 'getByCategory']);
+Route::get('/exams/public/{id}', [PublicExamController::class , 'show']);
+Route::get('/exams/daily-quizzes', [ExamController::class , 'getDailyQuizzes']);
+Route::get('/exams', [ExamController::class , 'index']);
+Route::get('/exams/{id}', [ExamController::class , 'show']);
 
 // ---------- PUBLIC EXAM CATEGORIES (Public) ----------
 Route::get('/exam-categories', [ExamCategoryController::class , 'index']);
 Route::get('/exam-categories/{id}', [ExamCategoryController::class , 'show']);
+Route::get('/exam-categories/{id}/exams', [ExamCategoryController::class , 'getExams']);
 Route::get('/exam-categories/statistics', [ExamCategoryController::class , 'getWithStatistics']);
 Route::get('/exam-categories/distribution', [ExamCategoryController::class , 'getCategoryDistribution']);
 Route::get('/exam-categories/test', [ExamCategoryController::class , 'testEndpoint']);
-Route::get('/exams/public/categories', [PublicExamController::class , 'getCategories']);
-Route::get('/exams/public/category/{categoryId}', [PublicExamController::class , 'getByCategory']);
-Route::get('/exams/public/{id}', [PublicExamController::class , 'show']);
 
 // ---------- PROTECTED EXAM ENDPOINTS (Authentication Required) ----------
 Route::middleware('auth:sanctum')->group(function () {
