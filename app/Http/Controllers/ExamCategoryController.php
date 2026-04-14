@@ -235,8 +235,8 @@ class ExamCategoryController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $categories = ExamCategory::where('name', 'like', '%' . $request->query . '%')
-            ->orWhere('description', 'like', '%' . $request->query . '%')
+        $categories = ExamCategory::where('name', 'like', '%' . $request->input('query') . '%')
+            ->orWhere('description', 'like', '%' . $request->input('query') . '%')
             ->with(['topics', 'exams'])
             ->get();
 
@@ -444,9 +444,9 @@ class ExamCategoryController extends Controller
      * Get exams by category ID.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function getExams($id): \Illuminate\Http\JsonResponse
+    public function getExams($id): JsonResponse
     {
         try {
             $validator = Validator::make(['id' => $id], [
