@@ -14,17 +14,42 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie', '*'],
 
-    'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', '*')),
+    'allowed_origins' => [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'https://ofijan-cms.vercel.app',
+        'https://ofijan-cms.barakaagroplc.com',
+        env('FRONTEND_URL', '*'),
+    ],
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '/^https:\/\/.*\.vercel\.app$/',
+        '/^http:\/\/localhost:\d+$/',
+    ],
 
-    'allowed_headers' => ['Content-Type', 'Authorization', 'X-Requested-With', 'X-XSRF-TOKEN', 'Accept', 'Origin', 'Access-Control-Request-Method', 'Access-Control-Request-Headers'],
+    'allowed_headers' => [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+        'X-XSRF-TOKEN',
+        'Accept',
+        'Origin',
+        'X-Auth-Token',
+        'Access-Control-Request-Method',
+        'Access-Control-Request-Headers',
+        'X-API-Key',
+    ],
 
-    'exposed_headers' => ['X-Total-Count', 'X-Page-Count'],
+    'exposed_headers' => [
+        'X-Total-Count',
+        'X-Page-Count',
+        'X-Auth-Token',
+        'Authorization',
+    ],
 
     'max_age' => 86400,
 
