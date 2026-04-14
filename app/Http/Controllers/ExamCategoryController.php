@@ -439,4 +439,59 @@ class ExamCategoryController extends Controller
 
         return response()->json($categoriesWithCounts);
     }
+
+    /**
+     * Get exams by category ID.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getExams($id): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $validator = Validator::make(['id' => $id], [
+                'id' => 'required|integer|min:1|exists:exam_categories,id',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid category ID',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $category = ExamCategory::findOrFail($id);
+
+            $exams = Exam::where('category_id', $id)
+                ->with(['category', 'createdBy'])
+                ->withCount('questions')
+                ->orderBy('exam_title', 'asc')
+                ->paginate(20);
+
+            return response()->json([
+                'success' => true,
+                'category' => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'description' => $category->description,
+                ],
+                'data' => $exams->items(),
+                'meta' => [
+                    'current_page' => $exams->currentPage(),
+                    'last_page' => $exams->lastPage(),
+                    'per_page' => $exams->perPage(),
+                    'total' => $exams->total(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('ExamCategoryController::getExams error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load exams for category',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [],
+            ], 500);
+        }
+    }
 }
