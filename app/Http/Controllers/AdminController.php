@@ -536,6 +536,7 @@ class AdminController extends Controller
 
     /**
      * Get premium users for admin dashboard.
+     * Only shows users with PAID subscriptions (plan price > 0).
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -550,39 +551,73 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100); // Max 100 per page
             
-            $query = User::where('is_premium', true)
-                ->orderBy('created_at', 'desc');
+            // Get users with PAID subscriptions only (plan price > 0)
+            $query = User::whereHas('subscriptions', function ($q) {
+                $q->where('status', 'active')
+                  ->where('end_date', '>', now())
+                  ->whereHas('plan', function ($pq) {
+                      $pq->where('price', '>', 0);
+                  });
+            })->orderBy('created_at', 'desc');
 
             $total = $query->count();
             $users = $query->offset(($page - 1) * $limit)->limit($limit)->get();
 
-            // Format users with subscription info
+            // Format users with subscription and payment info
             $formattedUsers = $users->map(function ($user) {
+                // Get latest active paid subscription
                 $latestSubscription = $user->subscriptions()
                     ->with('plan')
+                    ->where('status', 'active')
+                    ->where('end_date', '>', now())
+                    ->whereHas('plan', function ($q) {
+                        $q->where('price', '>', 0);
+                    })
                     ->latest('start_date')
+                    ->first();
+                
+                if (!$latestSubscription) {
+                    return null;
+                }
+                
+                $plan = $latestSubscription->plan;
+                
+                // Calculate billing cycle from plan duration
+                $billingCycle = $this->calculateBillingCycle($plan?->duration_days);
+                
+                // Get payment info for this subscription period
+                $payment = \DB::table('payments')
+                    ->where('user_id', $user->id)
+                    ->where('payment_status', 'completed')
+                    ->whereBetween('paid_at', [
+                        $latestSubscription->start_date->subDays(7),
+                        $latestSubscription->start_date->addDays(7)
+                    ])
+                    ->orderBy('paid_at', 'desc')
                     ->first();
                 
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'is_premium' => $user->is_premium,
-                    'premium_expires_at' => $user->premium_expires_at,
+                    'is_premium' => true,
                     'role' => $user->role,
                     'created_at' => $user->created_at,
-                    'subscription' => $latestSubscription ? [
-                        'plan_name' => $latestSubscription->plan?->name ?? 'N/A',
+                    'subscription' => [
+                        'plan_name' => $plan?->name ?? 'N/A',
+                        'amount_paid' => $payment ? number_format($payment->amount, 2) : number_format($plan?->price ?? 0, 2),
+                        'billing_cycle' => $billingCycle,
                         'status' => $latestSubscription->status,
+                        'expiry_date' => $latestSubscription->end_date?->format('Y-m-d'),
                         'start_date' => $latestSubscription->start_date,
                         'end_date' => $latestSubscription->end_date,
-                    ] : null,
+                    ],
                 ];
-            });
+            })->filter(); // Remove null values
 
             return response()->json([
                 'success' => true,
-                'data' => $formattedUsers,
+                'data' => $formattedUsers->values(),
                 'pagination' => [
                     'current_page' => $page,
                     'per_page' => $limit,
@@ -606,6 +641,31 @@ class AdminController extends Controller
                     'total_pages' => 0,
                 ]
             ], 500);
+        }
+    }
+
+    /**
+     * Calculate billing cycle text from duration days.
+     *
+     * @param int|null $durationDays
+     * @return string
+     */
+    private function calculateBillingCycle(?int $durationDays): string
+    {
+        if (!$durationDays) {
+            return 'N/A';
+        }
+        
+        if ($durationDays <= 7) {
+            return 'Weekly';
+        } elseif ($durationDays <= 31) {
+            return 'Monthly';
+        } elseif ($durationDays <= 95) {
+            return 'Quarterly';
+        } elseif ($durationDays <= 366) {
+            return 'Yearly';
+        } else {
+            return $durationDays . ' Days';
         }
     }
 }
