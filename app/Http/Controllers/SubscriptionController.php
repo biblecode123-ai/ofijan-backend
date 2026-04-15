@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\SubscriptionPlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Response;
 use Carbon\Carbon;
 
 class SubscriptionController extends Controller
@@ -197,7 +198,7 @@ class SubscriptionController extends Controller
         // Get active subscriptions with plans
         $activeSubscriptions = Subscription::with('plan')
             ->where('status', 'active')
-            ->where('end_date', '>', now())
+            ->where('end_date', '>', Carbon::now())
             ->get();
 
         // Calculate monthly revenue based on subscription plans
@@ -222,7 +223,7 @@ class SubscriptionController extends Controller
                 ->whereMonth('start_date', '<=', $month->month)
                 ->whereYear('start_date', '<=', $month->year)
                 ->get();
-            
+
             $monthRevenue = 0;
             foreach ($monthSubscriptions as $sub) {
                 if ($sub->plan && $sub->plan->price > 0) {
@@ -230,10 +231,11 @@ class SubscriptionController extends Controller
                     $monthRevenue += $dailyRate * 30;
                 }
             }
-            
+
             $byMonth[] = [
                 'month' => $month->format('M'),
-                'revenue' => round($monthRevenue, 2)
+                'monthly' => round($monthRevenue, 2),
+                'yearly' => round($monthRevenue * 12, 2)
             ];
         }
 
@@ -255,17 +257,19 @@ class SubscriptionController extends Controller
 
         $premiumUsers = User::where('is_premium', true)
             ->where(function ($query) {
-                $query->where('premium_expires_at', '>', now())
-                      ->orWhereNull('premium_expires_at');
+                $query->where('premium_expires_at', '>', Carbon::now())
+                    ->orWhereNull('premium_expires_at');
             })
-            ->with(['subscriptions.plan' => function ($query) {
-                $query->latest('start_date')->limit(1);
-            }])
+            ->with([
+                'subscriptions.plan' => function ($query) {
+                    $query->latest('start_date')->limit(1);
+                }
+            ])
             ->limit($limit)
             ->get()
             ->map(function ($user) {
                 $latestSubscription = $user->subscriptions()->with('plan')->latest('start_date')->first();
-                
+
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
