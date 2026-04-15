@@ -14,7 +14,9 @@ return new class extends Migration
     public function up()
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->json('related_questions')->nullable()->after('explanation');
+            if (!Schema::hasColumn('questions', 'related_questions')) {
+                $table->json('related_questions')->nullable()->after('explanation');
+            }
         });
     }
 
@@ -26,7 +28,9 @@ return new class extends Migration
     public function down()
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->dropColumn('related_questions');
+            if (Schema::hasColumn('questions', 'related_questions')) {
+                $table->dropColumn('related_questions');
+            }
         });
     }
 };
