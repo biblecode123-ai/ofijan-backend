@@ -16,7 +16,7 @@ class TutorController extends Controller
      * Create or update tutor profile for a student.
      * Only existing students (role='student') can become tutors.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function createProfile(Request $request)
     {
@@ -91,7 +91,7 @@ class TutorController extends Controller
      * Get tutor profile for a student.
      *
      * @param  int  $studentId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getProfile($studentId)
     {
@@ -109,7 +109,7 @@ class TutorController extends Controller
     /**
      * Get all active tutors.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getTutors(Request $request)
     {
@@ -132,7 +132,7 @@ class TutorController extends Controller
      * Get tutor statistics for admin dashboard.
      * Returns total count of tutors and grouped by grade levels.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getTutorStats(Request $request)
     {
@@ -171,7 +171,7 @@ class TutorController extends Controller
     /**
      * Get showcased students (admin can manage, all can view).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getShowcasedStudents(Request $request)
     {
@@ -190,7 +190,7 @@ class TutorController extends Controller
     /**
      * Create a showcased student (admin only).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function createShowcase(Request $request)
     {
