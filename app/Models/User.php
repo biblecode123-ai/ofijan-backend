@@ -159,21 +159,47 @@ class User extends Authenticatable
 
     /**
      * Check if user has premium status.
+     * Premium is determined by either:
+     * 1. is_premium flag with valid premium_expires_at date
+     * 2. Active subscription in subscriptions table
      *
      * @return bool
      */
-    public function isPremium()
+    public function isPremium(): bool
     {
-        if (!$this->is_premium) {
-            return false;
+        // Check legacy premium fields first
+        if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
+            return true;
         }
         
-        // Check if premium has expired
-        if ($this->premium_expires_at && $this->premium_expires_at->isPast()) {
-            return false;
-        }
-        
-        return true;
+        // Check subscription-based premium
+        return $this->hasActiveSubscription();
+    }
+
+    /**
+     * Check if user has an active subscription.
+     *
+     * @return bool
+     */
+    public function hasActiveSubscription(): bool
+    {
+        return $this->subscriptions()
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->exists();
+    }
+
+    /**
+     * Get the active subscription for this user.
+     *
+     * @return Subscription|null
+     */
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->first();
     }
 
     /**
@@ -350,17 +376,6 @@ class User extends Authenticatable
     public function subscriptions()
     {
         return $this->hasMany(Subscription::class);
-    }
-
-    /**
-     * Get active subscription for this user.
-     */
-    public function activeSubscription()
-    {
-        return $this->hasOne(Subscription::class)
-            ->where('status', 'active')
-            ->where('end_date', '>', now())
-            ->latest('end_date');
     }
 
     /**

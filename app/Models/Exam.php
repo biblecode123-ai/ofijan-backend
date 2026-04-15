@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\UserExamAttempt;
 use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,7 @@ class Exam extends Model
         'is_active',
         'is_daily_quiz',
         'quiz_date',
+        'is_premium',  // All quizzes are premium-only
     ];
 
     protected $casts = [
@@ -85,15 +87,56 @@ class Exam extends Model
 
     /**
      * The attributes that should be default values.
+     * Quiz System: All exams are premium-only with 24-minute time limit
      */
     protected $attributes = [
         'is_active' => true,
+        'is_premium' => true,  // All quizzes are premium-only
+        'total_time' => 1440,  // 24 minutes in seconds
     ];
 
     /**
      * Get the columns to sync for delta sync.
      * Only returns essential columns to minimize data transfer.
      */
+    /**
+     * Quiz System: Scope for premium-only exams
+     */
+    public function scopePremiumOnly($query)
+    {
+        return $query->where('is_premium', true);
+    }
+
+    /**
+     * Quiz System: Scope for quiz category exams
+     */
+    public function scopeQuizCategory($query)
+    {
+        return $query->whereHas('category', function ($q) {
+            $q->whereIn('slug', ['daily-quiz', 'weekly-quiz', 'monthly-quiz']);
+        });
+    }
+
+    /**
+     * Quiz System: Check if user has already attempted this quiz
+     */
+    public function hasUserAttempted(int $userId): bool
+    {
+        return UserExamAttempt::where('user_id', $userId)
+            ->where('exam_id', $this->id)
+            ->exists();
+    }
+
+    /**
+     * Quiz System: Get user's attempt for this quiz
+     */
+    public function getUserAttempt(int $userId): ?UserExamAttempt
+    {
+        return UserExamAttempt::where('user_id', $userId)
+            ->where('exam_id', $this->id)
+            ->first();
+    }
+
     public function getSyncColumns(): array
     {
         return [

@@ -9,6 +9,9 @@ use App\Http\Controllers\DeltaSyncController;
 use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\QuizAttemptController;
+use App\Http\Controllers\QuizLeaderboardController;
+use App\Http\Controllers\QuizAnalyticsController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\LikeController;
@@ -174,6 +177,30 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/public/{id}/questions', [PublicExamController::class , 'getQuestions']);
     Route::post('/exams/public/{id}/start', [PublicExamController::class , 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class , 'submitAttempt']);
+});
+
+// ==============================================================
+// QUIZ SYSTEM ROUTES - Premium Only (Single "Quiz" Category)
+// ==============================================================
+Route::middleware(['auth:sanctum', 'premium'])->group(function () {
+    // Quiz Attempt Routes
+    Route::post('/quiz/exams/{id}/start', [QuizAttemptController::class, 'startAttempt']);
+    Route::post('/quiz/exams/{id}/submit', [QuizAttemptController::class, 'submitAttempt']);
+    Route::get('/quiz/exams/{id}/time-remaining', [QuizAttemptController::class, 'getTimeRemaining']);
+    Route::get('/quiz/history', [QuizAttemptController::class, 'getUserHistory']);
+    
+    // Leaderboard Routes
+    Route::get('/quiz/leaderboard', [QuizLeaderboardController::class, 'index']);
+    Route::get('/quiz/leaderboard/user/{userId}', [QuizLeaderboardController::class, 'getUserDetails']);
+});
+
+// Quiz Analytics (Admin Only)
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/quiz/analytics/today', [QuizAnalyticsController::class, 'getToday']);
+    Route::get('/quiz/analytics/dashboard', [QuizAnalyticsController::class, 'getDashboard']);
+    Route::get('/quiz/analytics/7days', [QuizAnalyticsController::class, 'getLast7Days']);
+    Route::get('/quiz/analytics/30days', [QuizAnalyticsController::class, 'getLast30Days']);
+    Route::get('/quiz/analytics/range/{startDate}/{endDate}', [QuizAnalyticsController::class, 'getRange']);
 });
 
 // ---------- TUTOR MARKETPLACE (Public) ----------
