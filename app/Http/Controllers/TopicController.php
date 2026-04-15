@@ -375,6 +375,54 @@ class TopicController extends Controller
     }
 
     /**
+     * Get topics overview for admin dashboard.
+     * Returns topics with question and exam counts.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAdminTopicsOverview(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $search = $request->query('search', '');
+        $perPage = $request->query('per_page', 15);
+
+        // Get topics with question counts - only topics that HAVE questions
+        $query = Topic::has('questions')
+            ->withCount('questions')
+            ->withCount(['questions as exams_count' => function ($query) {
+                $query->select(\DB::raw('COUNT(DISTINCT exam_id)'));
+            }]);
+
+        if ($search) {
+            $query->where('topic_name', 'like', '%' . $search . '%');
+        }
+
+        $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
+
+        // Format for admin dashboard table
+        $formattedTopics = collect($topics->items())->map(function ($topic) {
+            return [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+                'questions' => $topic->questions_count,
+                'exams' => $topic->exams_count ?? 0,
+                'is_active' => $topic->is_active,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $formattedTopics,
+            'pagination' => [
+                'current_page' => $topics->currentPage(),
+                'per_page' => $topics->perPage(),
+                'total' => $topics->total(),
+                'last_page' => $topics->lastPage(),
+            ],
+        ]);
+    }
+
+    /**
      * Get topics with questions count.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -383,17 +431,23 @@ class TopicController extends Controller
     public function getWithQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
     {
         $search = $request->query('search', '');
-        $sortBy = $request->query('sort_by', 'questions_count'); // questions_count, topic_name, created_at
+        $sortBy = $request->query('sort_by', 'questions_count');
         $sortOrder = $request->query('sort_order', 'desc');
         $perPage = $request->query('per_page', 15);
 
-        $query = Topic::has('questions')->withCount('questions');
+        // Get topics that have questions, with counts
+        $query = Topic::has('questions')
+            ->withCount('questions')
+            ->withCount(['questions as exams_count' => function ($query) {
+                // Count unique exams associated with questions in this topic
+                $query->select(\DB::raw('COUNT(DISTINCT exam_id)'));
+            }]);
 
         if ($search) {
             $query->where('topic_name', 'like', '%' . $search . '%');
         }
 
-        $validSortColumns = ['questions_count', 'topic_name', 'created_at', 'daily_quizzes_count'];
+        $validSortColumns = ['questions_count', 'topic_name', 'created_at'];
         if (in_array($sortBy, $validSortColumns)) {
             $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
         } else {
@@ -402,8 +456,20 @@ class TopicController extends Controller
 
         $topics = $query->paginate($perPage);
 
+        // Format data for admin dashboard
+        $formattedTopics = collect($topics->items())->map(function ($topic) {
+            return [
+                'id' => $topic->id,
+                'topic_name' => $topic->topic_name,
+                'questions' => $topic->questions_count ?? 0,
+                'exams' => $topic->exams_count ?? 0,
+                'is_active' => $topic->is_active,
+                'created_at' => $topic->created_at,
+            ];
+        });
+
         return response()->json([
-            'data' => $topics->items(),
+            'data' => $formattedTopics,
             'meta' => [
                 'current_page' => $topics->currentPage(),
                 'per_page' => $topics->perPage(),
