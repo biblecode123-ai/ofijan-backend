@@ -510,6 +510,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
             Route::get('/admin/premium-users', [AdminController::class , 'getPremiumUsers']);
+            Route::get('/admin/all-users', [AdminController::class , 'getAllUsers']);
 
 
             // Admin tutor marketplace management

@@ -668,4 +668,84 @@ class AdminController extends Controller
             return $durationDays . ' Days';
         }
     }
+
+    /**
+     * Get all users for admin dashboard.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAllUsers(Request $request)
+    {
+        try {
+            $page = (int) $request->get('page', 1);
+            $limit = (int) $request->get('limit', 15);
+            $search = $request->get('search', '');
+            $role = $request->get('role', '');
+            
+            $page = max(1, $page);
+            $limit = min(max(1, $limit), 100);
+
+            $query = User::query();
+
+            // Search by name or email
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+
+            // Filter by role
+            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
+                $query->where('role', $role);
+            }
+
+            $total = $query->count();
+            $users = $query->orderBy('created_at', 'desc')
+                ->offset(($page - 1) * $limit)
+                ->limit($limit)
+                ->get();
+
+            // Format for admin dashboard
+            $formattedUsers = $users->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_active' => $user->is_active,
+                    'is_premium' => $user->is_premium,
+                    'joined' => $user->created_at?->format('Y-m-d'),
+                    'created_at' => $user->created_at,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $formattedUsers,
+                'pagination' => [
+                    'current_page' => $page,
+                    'per_page' => $limit,
+                    'total' => $total,
+                    'total_pages' => (int) ceil($total / $limit),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getAllUsers error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load users',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [],
+                'pagination' => [
+                    'current_page' => 1,
+                    'per_page' => 15,
+                    'total' => 0,
+                    'total_pages' => 0,
+                ]
+            ], 500);
+        }
+    }
 }
