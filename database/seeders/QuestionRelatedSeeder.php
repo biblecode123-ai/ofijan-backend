@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Question;
 use App\Models\Exam;
+use App\Models\ExamCategory;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,8 +19,24 @@ class QuestionRelatedSeeder extends Seeder
         // Get or create a demo exam for these questions
         $exam = Exam::first();
         if (!$exam) {
-            $this->command->warn('No exam found. Skipping QuestionRelatedSeeder.');
-            return;
+            // Create a demo exam if none exists
+            $admin = User::where('role', 'admin')->first() ?: User::first();
+            $category = ExamCategory::first();
+            
+            if (!$category) {
+                $category = ExamCategory::create([
+                    'name' => 'General',
+                    'slug' => 'general',
+                ]);
+            }
+            
+            $exam = Exam::create([
+                'exam_title' => 'General Demo Exam',
+                'category_id' => $category->id,
+                'created_by' => $admin?->id ?? 1,
+                'is_active' => true,
+                'total_time' => 60,
+            ]);
         }
 
         // Sample questions with related questions
@@ -64,6 +82,7 @@ class QuestionRelatedSeeder extends Seeder
             $questionFields = [
                 'created_by' => 1, // Assuming user ID 1 exists
                 'order_number' => $index + 1,
+                'exam_id' => $exam->id,
             ];
             
             Question::create(array_merge($questionData, $questionFields));
