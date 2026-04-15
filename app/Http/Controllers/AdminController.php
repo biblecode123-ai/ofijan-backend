@@ -362,17 +362,27 @@ class AdminController extends Controller
             ->where('category_id', $category->id)
             ->count();
         
-        // Count questions through topics (if topics table exists)
+        // Count questions - check if topics has category_id column first
         $questionCount = 0;
-        if (\Schema::hasTable('topics')) {
+        if (\Schema::hasTable('topics') && \Schema::hasColumn('topics', 'category_id')) {
+            // Topics table has category_id - use join
             $questionCount = \DB::table('questions')
                 ->join('topics', 'questions.topic_id', '=', 'topics.id')
                 ->where('topics.category_id', $category->id)
                 ->distinct('questions.id')
                 ->count('questions.id');
-        } else {
-            // Fallback: count questions directly if topics relationship doesn't exist
-            $questionCount = Question::where('category_id', $category->id)->count();
+        } elseif (\Schema::hasTable('exam_questions')) {
+            // Count questions through exam_questions pivot for exams in this category
+            $examIds = \DB::table('exams')
+                ->where('category_id', $category->id)
+                ->pluck('id');
+            
+            if ($examIds->isNotEmpty()) {
+                $questionCount = \DB::table('exam_questions')
+                    ->whereIn('exam_id', $examIds)
+                    ->distinct('question_id')
+                    ->count('question_id');
+            }
         }
         
         // Get exam IDs for this category
