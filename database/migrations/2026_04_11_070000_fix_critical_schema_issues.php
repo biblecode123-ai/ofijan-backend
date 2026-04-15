@@ -32,24 +32,23 @@ return new class extends Migration
      */
     public function up()
     {
-        if ($this->tableExists('questions')) {
-            Schema::table('questions', function (Blueprint $table) {
-                // Remove redundant exam_id foreign key and column
-                if (Schema::hasColumn('questions', 'exam_id')) {
-                    $table->dropForeign(['exam_id']);
-                    $table->dropColumn('exam_id');
-                }
-            });
-        }
+        // NOTE: exam_id column is REQUIRED and should NOT be dropped
+        // The original code here was incorrect - exam_id is essential for the question-exam relationship
 
         if ($this->tableExists('questions')) {
             Schema::table('questions', function (Blueprint $table) {
-                // Fix cascade delete rule for topic_id
-                $table->dropForeign(['topic_id']);
-                $table->foreign('topic_id')
-                      ->references('id')
-                      ->on('topics')
-                      ->onDelete('cascade');
+                // Fix cascade delete rule for topic_id if it exists
+                if (Schema::hasColumn('questions', 'topic_id')) {
+                    try {
+                        $table->dropForeign(['topic_id']);
+                    } catch (\Exception $e) {
+                        // Foreign key might not exist, ignore
+                    }
+                    $table->foreign('topic_id')
+                          ->references('id')
+                          ->on('topics')
+                          ->onDelete('cascade');
+                }
             });
         }
 
