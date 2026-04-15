@@ -26,6 +26,8 @@ use App\Http\Controllers\ScholarshipTypeController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\StudentActivityLogController;
+use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\TemplateCategoryController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentScholarshipPreferenceController;
@@ -202,6 +204,27 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('/quiz/analytics/7days', [QuizAnalyticsController::class, 'getLast7Days']);
     Route::get('/quiz/analytics/30days', [QuizAnalyticsController::class, 'getLast30Days']);
     Route::get('/quiz/analytics/range/{startDate}/{endDate}', [QuizAnalyticsController::class, 'getRange']);
+});
+
+// ==============================================================
+// PREMIUM PPT TEMPLATE SYSTEM
+// ==============================================================
+
+// Template Categories (Public)
+Route::get('/template-categories', [TemplateCategoryController::class, 'index']);
+Route::get('/template-categories/{id}', [TemplateCategoryController::class, 'show']);
+
+// Templates (Public - browse only)
+Route::get('/templates', [TemplateController::class, 'index']);
+Route::get('/templates/{id}', [TemplateController::class, 'show']);
+Route::get('/templates/category/{categoryId}', [TemplateController::class, 'getByCategory']);
+
+// Template Downloads (Authenticated - premium check applied)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/templates/{id}/download', [TemplateController::class, 'download']);
+    Route::get('/templates/{id}/download-file', [TemplateController::class, 'downloadFile'])
+        ->name('templates.download.file');
+    Route::get('/my-template-downloads', [TemplateController::class, 'getUserDownloads']);
 });
 
 // ---------- TUTOR MARKETPLACE (Public) ----------
