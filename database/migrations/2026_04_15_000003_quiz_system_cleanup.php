@@ -67,18 +67,21 @@ return new class extends Migration
         Schema::dropIfExists('daily_quiz_answers');
         
         // Step 5: Update exams table for quiz-only system
-        Schema::table('exams', function (Blueprint $table) {
-            // Ensure all exams are premium-only
-            if (Schema::hasColumn('exams', 'is_premium')) {
-                // Set all existing exams to premium
-                DB::table('exams')->update(['is_premium' => true]);
+        try {
+            if (Schema::hasTable('exams')) {
+                // Ensure all exams are premium-only
+                if (Schema::hasColumn('exams', 'is_premium')) {
+                    DB::table('exams')->update(['is_premium' => true]);
+                }
+                
+                // Set default time limit to 24 minutes (1440 seconds)
+                if (Schema::hasColumn('exams', 'total_time')) {
+                    DB::table('exams')->where('total_time', '<', 1440)->update(['total_time' => 1440]);
+                }
             }
-            
-            // Set default time limit to 24 minutes (1440 seconds)
-            if (Schema::hasColumn('exams', 'total_time')) {
-                DB::table('exams')->where('total_time', '<', 1440)->update(['total_time' => 1440]);
-            }
-        });
+        } catch (\Exception $e) {
+            // Ignore errors on fresh install
+        }
         
         // Step 6: Add attempt tracking table for single-attempt enforcement
         if (!Schema::hasTable('user_exam_attempts')) {
@@ -156,16 +159,28 @@ return new class extends Migration
         }
         
         // Step 10: Clean up exam_modes - keep only quiz mode
-        DB::table('exam_modes')->delete();
-        DB::table('exam_modes')->insert([
-            'name' => 'quiz',
-            'description' => 'Standard quiz mode - 24 minutes, single attempt, premium only',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        try {
+            if (Schema::hasTable('exam_modes')) {
+                DB::table('exam_modes')->delete();
+                DB::table('exam_modes')->insert([
+                    'name' => 'quiz',
+                    'description' => 'Standard quiz mode - 24 minutes, single attempt, premium only',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            // Ignore errors
+        }
         
         // Step 11: Update exam_attempts to remove non-quiz modes
-        DB::table('exam_attempts')->update(['exam_mode_id' => 1]);
+        try {
+            if (Schema::hasTable('exam_attempts') && Schema::hasColumn('exam_attempts', 'exam_mode_id')) {
+                DB::table('exam_attempts')->update(['exam_mode_id' => 1]);
+            }
+        } catch (\Exception $e) {
+            // Ignore errors
+        }
     }
 
     /**
