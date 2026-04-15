@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Question;
+use App\Models\Exam;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 
@@ -13,6 +14,13 @@ class QuestionRelatedSeeder extends Seeder
      */
     public function run()
     {
+        // Get or create a demo exam for these questions
+        $exam = Exam::first();
+        if (!$exam) {
+            $this->command->warn('No exam found. Skipping QuestionRelatedSeeder.');
+            return;
+        }
+
         // Sample questions with related questions
         $questions = [
             [
