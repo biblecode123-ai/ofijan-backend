@@ -62,6 +62,10 @@ class DatabaseSeeder extends Seeder
             // New exam shuffling seeders
             ExamShuffleSettingsSeeder::class,
             QuestionShuffleRuleSeeder::class,
+
+            // Template system seeders
+            TemplateCategorySeeder::class,
+            TemplateSeeder::class,
         ]);
     }
 }
