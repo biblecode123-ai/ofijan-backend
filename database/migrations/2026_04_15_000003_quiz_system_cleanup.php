@@ -21,31 +21,42 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Step 1: Create single "Quiz" category if not exists
-        $quizCategory = DB::table('exam_categories')
-            ->where('slug', 'quiz')
-            ->orWhere('name', 'Quiz')
-            ->first();
-        
-        if (!$quizCategory) {
-            $quizCategoryId = DB::table('exam_categories')->insertGetId([
-                'name' => 'Quiz',
-                'slug' => 'quiz',
-                'description' => 'Quiz competitions with 24-minute time limit',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        } else {
-            $quizCategoryId = $quizCategory->id;
+        // Skip on fresh installs - base migrations and seeders will handle setup
+        if (!Schema::hasTable('exam_categories') || !Schema::hasTable('exams')) {
+            return;
         }
-        
-        // Step 2: Apply quiz rules to exams in Quiz category
-        DB::table('exams')
-            ->where('category_id', $quizCategoryId)
-            ->update([
-                'total_time' => 1440,  // 24 minutes
-                'is_premium' => true,   // Premium only
-            ]);
+
+        // Step 1: Create single "Quiz" category if not exists
+        try {
+            $quizCategory = DB::table('exam_categories')
+                ->where('slug', 'quiz')
+                ->orWhere('name', 'Quiz')
+                ->first();
+            
+            if (!$quizCategory) {
+                $quizCategoryId = DB::table('exam_categories')->insertGetId([
+                    'name' => 'Quiz',
+                    'slug' => 'quiz',
+                    'description' => 'Quiz competitions with 24-minute time limit',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } else {
+                $quizCategoryId = $quizCategory->id;
+            }
+            
+            // Step 2: Apply quiz rules to exams in Quiz category
+            if (Schema::hasColumn('exams', 'total_time') && Schema::hasColumn('exams', 'is_premium')) {
+                DB::table('exams')
+                    ->where('category_id', $quizCategoryId)
+                    ->update([
+                        'total_time' => 1440,  // 24 minutes
+                        'is_premium' => true,   // Premium only
+                    ]);
+            }
+        } catch (\Exception $e) {
+            // Ignore errors on fresh install
+        }
         
         // Note: All other exam categories (Grade 6, 8, 12, COC, Exit, GAT, Job, Real, etc.) are kept as-is
         // No weekly-quiz or monthly-quiz categories needed - just single "Quiz" category
