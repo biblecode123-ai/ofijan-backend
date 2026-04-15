@@ -585,6 +585,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/admin/topics/{id}', [TopicController::class, 'destroy'])->name('topics.destroy');
             Route::post('/admin/topics/{id}/activate', [TopicController::class, 'activate']);
             Route::post('/admin/topics/{id}/deactivate', [TopicController::class, 'deactivate']);
+            Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
             Route::get('/admin/topics/with-questions-count', [TopicController::class, 'getWithQuestionsCount']);
             Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
             Route::get('/admin/topics/{id}/analytics', [TopicController::class, 'getWithAnalytics']);
