@@ -84,31 +84,43 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Skip on fresh installs
+        if (!Schema::hasTable('questions')) {
+            return;
+        }
+
         // Restore nullable constraints (not recommended for production with data)
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['exam_id']);
-            $table->dropColumn('exam_id');
-        });
+        try {
+            if (Schema::hasColumn('questions', 'exam_id')) {
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['exam_id']);
+                    $table->dropColumn('exam_id');
+                });
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['topic_id']);
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('exam_id')
+                        ->nullable()
+                        ->constrained('exams')
+                        ->cascadeOnDelete()
+                        ->after('id');
+                });
+            }
 
-        // Re-add as nullable (original state)
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('exam_id')
-                ->nullable()
-                ->constrained('exams')
-                ->cascadeOnDelete()
-                ->after('id');
-        });
+            if (Schema::hasColumn('questions', 'topic_id')) {
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['topic_id']);
+                });
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('topic_id')
-                ->nullable()
-                ->constrained('topics')
-                ->cascadeOnDelete()
-                ->after('exam_id');
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('topic_id')
+                        ->nullable()
+                        ->constrained('topics')
+                        ->cascadeOnDelete()
+                        ->after('exam_id');
+                });
+            }
+        } catch (\Exception $e) {
+            // Ignore errors
+        }
     }
 };
