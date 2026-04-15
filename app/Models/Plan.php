@@ -42,6 +42,9 @@ class Plan extends Model
         'name',
         'price',
         'duration_days',
+        'trial_type',
+        'feature_limits',
+        'has_unlimited_access',
         'description',
         'is_active',
     ];
@@ -50,6 +53,8 @@ class Plan extends Model
         'price' => 'decimal:2',
         'duration_days' => 'integer',
         'is_active' => 'boolean',
+        'has_unlimited_access' => 'boolean',
+        'feature_limits' => 'array',
     ];
 
     /**
