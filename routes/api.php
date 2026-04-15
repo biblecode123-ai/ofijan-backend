@@ -442,6 +442,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exams/{id}/deactivate', [ExamController::class , 'deactivate']);
             Route::post('/exams/{id}/toggle-status', [ExamController::class , 'toggleStatus']);
             Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
+            
+            // Student exam attempt tracking
+            Route::get('/exams/{examId}/student-attempts/{userId}', [ExamController::class , 'getStudentExamAttemptDetails']);
+            Route::get('/exams/{examId}/attempts', [ExamController::class , 'getExamStudentAttempts']);
         });
 
         Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
