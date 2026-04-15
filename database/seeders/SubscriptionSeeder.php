@@ -48,6 +48,14 @@ class SubscriptionSeeder extends Seeder
                 'created_by' => null, // Payment source means user paid, not admin created
             ]);
             
+            // Update user premium status based on subscription
+            if ($status === 'active' && $endDate > now()) {
+                $student->update([
+                    'is_premium' => true,
+                    'premium_expires_at' => $endDate,
+                ]);
+            }
+            
             // Create corresponding payment record for completed subscriptions
             if ($status === 'active' || rand(0, 1)) {
                 DB::table('payments')->insert([

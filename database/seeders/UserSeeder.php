@@ -47,8 +47,8 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Create specific premium user Dagem
-        User::updateOrCreate(
+        // Create specific user Dagem (will become premium through subscription in SubscriptionSeeder)
+        $dagem = User::updateOrCreate(
             ['email' => 'dagem@ofijan.com'],
             [
                 'name' => 'Dagem',
@@ -56,8 +56,7 @@ class UserSeeder extends Seeder
                 'role' => 'student',
                 'telegram_username' => 'ofijan',
                 'telegram_chat_id' => '1387664408',
-                'is_premium' => true,
-                'premium_expires_at' => Carbon::now()->addYears(1),
+                'is_premium' => false, // Will be set true by SubscriptionSeeder only if has paid subscription
                 'is_active' => true,
             ]
         );
@@ -104,7 +103,7 @@ class UserSeeder extends Seeder
             );
         }
 
-        // Create 50 random students (using updateOrCreate to ensure correct role is set)
+        // Create 50 random students (premium status will be set by SubscriptionSeeder)
         for ($i = 0; $i < 50; $i++) {
             $email = $faker->unique()->safeEmail;
             $userData = [
@@ -114,15 +113,12 @@ class UserSeeder extends Seeder
                 'telegram_username' => $faker->userName,
                 'telegram_chat_id' => $faker->boolean(80) ? $faker->numberBetween(100000000, 999999999) : null,
                 'avatar' => $faker->boolean(50) ? 'https://i.pravatar.cc/150?u=' . md5($email) : null,
-                'is_premium' => $faker->boolean(30), // 30% are premium
+                'is_premium' => false, // Premium only through paid subscriptions
             ];
             
             // Only add columns that actually exist in users table
             if (Schema::hasColumn('users', 'phone_number')) {
                 $userData['phone_number'] = $faker->boolean(70) ? $faker->phoneNumber : null;
-            }
-            if (Schema::hasColumn('users', 'premium_expires_at')) {
-                $userData['premium_expires_at'] = $faker->boolean(30) ? Carbon::now()->addDays(rand(1, 90)) : null;
             }
             if (Schema::hasColumn('users', 'is_active')) {
                 $userData['is_active'] = $faker->boolean(95);
