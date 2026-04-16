@@ -33,6 +33,7 @@ use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentScholarshipPreferenceController;
 use App\Http\Controllers\StudentTestimonialController;
+use App\Http\Controllers\StudentPerformanceController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\ExamShuffleController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
@@ -885,6 +886,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('roles:admin,student,teacher')->group(function () {
             // Reports and analytics
             Route::get('/reports/performance', [AdminController::class , 'getDashboardStats']);
+
+            // Student Performance & Challenge
+            Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
+            Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
+            Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
+            Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
+            Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
 
             // View exam attempts (admin) / own attempts (student via secure route)
             Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);
