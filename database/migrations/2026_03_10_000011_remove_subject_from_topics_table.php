@@ -13,9 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('topics', function (Blueprint $table) {
-            $table->dropColumn('subject');
-        });
+        if (Schema::hasColumn('topics', 'subject')) {
+            Schema::table('topics', function (Blueprint $table) {
+                $table->dropColumn('subject');
+            });
+        }
     }
 
     /**
@@ -25,8 +27,10 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('topics', function (Blueprint $table) {
-            $table->string('subject')->after('id');
-        });
+        if (!Schema::hasColumn('topics', 'subject')) {
+            Schema::table('topics', function (Blueprint $table) {
+                $table->string('subject')->after('id');
+            });
+        }
     }
 };
