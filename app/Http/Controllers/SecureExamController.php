@@ -66,13 +66,18 @@ class SecureExamController extends Controller
                     'explanation' => $questionData['explanation'] ?? null,
                     'answer' => $questionData['answer'] ?? null,
                     'points' => $questionData['points'] ?? 1,
-                    'exam_id' => $exam->id,
-                    'order_number' => $index + 1,
                     'created_by' => $teacher->id,
                     'approved' => true,
                 ]);
 
                 $question = Question::create($encryptedQuestionData);
+                
+                // Link question to exam via pivot table with encrypted context if needed
+                // Note: pivot table fields (order_number, points) are not currently encrypted in ExamSecurityService
+                $exam->questions()->attach($question->id, [
+                    'order_number' => $index + 1,
+                    'points' => $questionData['points'] ?? 1,
+                ]);
 
                 // Process and encrypt options if present
                 if (isset($questionData['options'])) {
@@ -175,10 +180,12 @@ class SecureExamController extends Controller
             'access_token' => $accessToken,
         ]);
 
-        // Get questions with decrypted data
-        $questions = Question::where('exam_id', $examId)
+        // Get questions with decrypted data through the pivot table
+        $questions = Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+            ->where('exam_questions.exam_id', $examId)
             ->with('options')
-            ->orderBy('order_number')
+            ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
+            ->orderBy('exam_questions.order_number')
             ->get();
 
         $decryptedQuestions = [];
