@@ -21,7 +21,8 @@ class ExamPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'student', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -29,7 +30,8 @@ class ExamPolicy
      */
     public function view(User $user, Exam $exam): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'student', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -38,7 +40,8 @@ class ExamPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -47,12 +50,12 @@ class ExamPolicy
      */
     public function update(User $user, Exam $exam): bool
     {
-        // Creator can update their own exams
         if ($exam->created_by === $user->id) {
             return true;
         }
 
-        return in_array($user->role, ['admin', 'encoder', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -61,7 +64,7 @@ class ExamPolicy
      */
     public function delete(User $user, Exam $exam): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -70,12 +73,12 @@ class ExamPolicy
      */
     public function start(User $user, Exam $exam): bool
     {
-        // Check if exam is active
         if (! $exam->is_active) {
             return false;
         }
 
-        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'student', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -84,6 +87,6 @@ class ExamPolicy
      */
     public function submit(User $user, Exam $exam): bool
     {
-        return $user->role === 'student';
+        return $user->hasRole('student') || $user->role === 'student';
     }
 }

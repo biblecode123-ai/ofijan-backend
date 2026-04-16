@@ -72,20 +72,23 @@ class QuestionController extends Controller
         }
 
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic']);
+            $questionData = $request->except(['images', 'topic', 'exam_id']);
+            $examId = $request->exam_id;
 
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
                 $questionData['created_by'] = $request->user()->id;
             }
 
-            // Set order number if not provided
-            if (!isset($questionData['order_number'])) {
-                $questionData['order_number'] = Question::where('exam_id', $request->exam_id)->max('order_number') + 1;
-            }
-
             // Create the question
             $question = Question::create($questionData);
+
+            // Link to Exam via pivot table (as exam_id was removed from questions table)
+            $orderNumber = \App\Models\ExamQuestion::where('exam_id', $examId)->max('order_number') + 1;
+            $question->exams()->attach($examId, [
+                'order_number' => $orderNumber,
+                'points' => $question->points ?? 1
+            ]);
 
             // Update active milestones for the encoder
             Milestone::where('encoder_id', $question->created_by)
@@ -111,7 +114,7 @@ class QuestionController extends Controller
             }
 
             // Load relationships for response
-            $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
+            $question->load(['topic', 'options', 'createdBy', 'images', 'exams']);
             return new QuestionResource($question);
         });
     }
@@ -141,7 +144,7 @@ class QuestionController extends Controller
             'question_text' => 'sometimes|required|string',
             'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay',
+            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'sometimes|required|exists:topics,id',
             'approved' => 'nullable|boolean',
         ]);
@@ -777,11 +780,11 @@ class QuestionController extends Controller
             'is_active' => $request->get('is_active', true),
         ]);
 
-        // Associate questions with the exam
+        // Associate questions with the exam via pivot table
         foreach ($selectedQuestions as $index => $question) {
-            $question->update([
-                'exam_id' => $exam->id,
-                'order_number' => $index + 1
+            $exam->questions()->attach($question->id, [
+                'order_number' => $index + 1,
+                'points' => $question->points ?? 1
             ]);
         }
 

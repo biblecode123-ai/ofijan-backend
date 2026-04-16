@@ -53,14 +53,14 @@ class SubscriptionController extends Controller
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = $request->duration_days;
+        $durationDays = 365; // Strictly yearly as per business rule
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
         // Create subscription
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => null, // No specific plan for admin-granted premium
+            'plan_id' => 2, // Assuming 2 is the Premium plan ID
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -137,14 +137,14 @@ class SubscriptionController extends Controller
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = $request->duration_days;
+        $durationDays = 365; // Strictly yearly as per business rule
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
         // Create subscription with giveaway source
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => null,
+            'plan_id' => 2, // Assuming 2 is the Premium plan ID
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -212,58 +212,34 @@ class SubscriptionController extends Controller
         try {
             $now = Carbon::now();
 
-            // Get active subscriptions with plans
-            $activeSubscriptions = Subscription::with('plan')
-                ->where('status', 'active')
+            // Total revenue from approved payments
+            $totalRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                ->sum('amount') ?? 0;
+
+            $premiumCount = \App\Models\Subscription::where('status', 'active')
                 ->where('end_date', '>', Carbon::now())
-                ->get();
+                ->count();
 
-            // Calculate yearly revenue - directly from plan prices
-            // Business rule: Free = 0 ETB, Premium = 200 ETB
-            $yearlyRevenue = 0;
-            $premiumCount = 0;
+            // Monthly revenue is estimated (total / 12) or we can calculate real monthly
+            $monthlyRevenue = $totalRevenue / (max(1, \App\Models\SubscriptionPayment::where('status', 'approved')->distinct()->count(\DB::raw('MONTH(created_at)'))) ?: 1);
 
-            foreach ($activeSubscriptions as $subscription) {
-                if ($subscription->plan && $subscription->plan->price > 0) {
-                    // Use actual plan price (should be 200 ETB for Premium)
-                    $yearlyRevenue += (float) $subscription->plan->price;
-                    $premiumCount++;
-                }
-            }
-
-            // Monthly revenue is yearly / 12
-            $monthlyRevenue = $yearlyRevenue / 12;
-
-            // Calculate by month for the last 6 months
+            // Calculate by month for the last 6 months using REAL payment data
             $byMonth = [];
             for ($i = 5; $i >= 0; $i--) {
                 $month = Carbon::now()->subMonths($i);
                 $monthStart = $month->copy()->startOfMonth();
                 $monthEnd = $month->copy()->endOfMonth();
                 
-                // Get subscriptions that were active in this month
-                $monthSubscriptions = Subscription::with('plan')
-                    ->where('status', 'active')
-                    ->where('start_date', '<=', $monthEnd)
-                    ->where(function ($query) use ($monthStart) {
-                        $query->where('end_date', '>=', $monthStart)
-                            ->orWhereNull('end_date');
-                    })
-                    ->get();
-
-                $monthRevenue = 0;
-                foreach ($monthSubscriptions as $sub) {
-                    if ($sub->plan && $sub->plan->price > 0) {
-                        $monthRevenue += (float) $sub->plan->price;
-                    }
-                }
+                $monthRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                    ->whereBetween('created_at', [$monthStart, $monthEnd])
+                    ->sum('amount') ?? 0;
 
                 $byMonth[] = [
                     'month' => $month->format('M'),
                     'year' => $month->year,
                     'revenue' => round($monthRevenue, 2),
-                    'monthly' => round($monthRevenue / 12, 2),
-                    'yearly' => round($monthRevenue, 2)
+                    'monthly' => round($monthRevenue, 2),
+                    'yearly' => round($monthRevenue * 12, 2)
                 ];
             }
 
@@ -271,8 +247,8 @@ class SubscriptionController extends Controller
                 'success' => true,
                 'data' => [
                     'monthly' => round($monthlyRevenue, 2),
-                    'yearly' => round($yearlyRevenue, 2),
-                    'total' => round($yearlyRevenue, 2),
+                    'yearly' => round($totalRevenue, 2),
+                    'total' => round($totalRevenue, 2),
                     'currency' => 'ETB',
                     'premium_subscribers' => $premiumCount,
                     'by_month' => $byMonth

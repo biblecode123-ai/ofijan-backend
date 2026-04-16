@@ -3,47 +3,6 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Database\Seeders\UserSeeder;
-use Database\Seeders\ExamCategorySeeder;
-use Database\Seeders\ExamModeSeeder;
-use Database\Seeders\ScholarshipTypeSeeder;
-use Database\Seeders\ExamSeeder;
-use Database\Seeders\TopicSeeder;
-use Database\Seeders\QuestionSeeder;
-use Database\Seeders\QuestionOptionSeeder;
-use Database\Seeders\QuestionImageSeeder;
-use Database\Seeders\EssayAnswerSeeder;
-use Database\Seeders\BlankAnswerSeeder;
-use Database\Seeders\MatchingPairSeeder;
-use Database\Seeders\ScholarshipSeeder;
-use Database\Seeders\ScholarshipImageSeeder;
-use Database\Seeders\ExamAttemptSeeder;
-use Database\Seeders\StudentAnswerSeeder;
-use Database\Seeders\StudentActivityLogSeeder;
-use Database\Seeders\StudentExamPreferenceSeeder;
-use Database\Seeders\StudentScholarshipPreferenceSeeder;
-use Database\Seeders\QuestionStatSeeder;
-use Database\Seeders\OptionStatisticSeeder;
-use Database\Seeders\LeaderboardSeeder;
-use Database\Seeders\TutorProfileSeeder;
-use Database\Seeders\TutorGradeSeeder;
-use Database\Seeders\TutorMessageSeeder;
-use Database\Seeders\ShowcasedStudentSeeder;
-use Database\Seeders\CategorySeeder;
-use Database\Seeders\TagSeeder;
-use Database\Seeders\PostSeeder;
-use Database\Seeders\PostLikeSeeder;
-use Database\Seeders\PostCommentSeeder;
-use Database\Seeders\PostMediaSeeder;
-use Database\Seeders\PaymentSettingSeeder;
-use Database\Seeders\PlanSeeder;
-use Database\Seeders\SubscriptionSeeder;
-use Database\Seeders\SubscriptionPaymentSeeder;
-use Database\Seeders\PaymentSeeder;
-use Database\Seeders\AdSeeder;
-use Database\Seeders\NotificationSeeder;
-use Database\Seeders\TelegramScholarshipNotificationSeeder;
-use Database\Seeders\SystemSettingSeeder;
 
 /**
  * MasterSeeder — runs ALL seeders in the correct dependency order.
@@ -74,11 +33,14 @@ class MasterSeeder extends Seeder
         // ────────────────────────────────────────────
         $this->command->info('[Phase 1] Users & Lookup tables');
         $this->call([
-            UserSeeder::class,             // users
+            UserSeeder::class,             // users (with legacy role column)
+            RoleSeeder::class,             // roles (new table)
+            PermissionSeeder::class,       // permissions (new table)
+            UserRoleSeeder::class,         // role_user pivot (assigns roles to users)
             ExamCategorySeeder::class,     // exam_categories
-            ExamModeSeeder::class,         // exam_modes   ← new
+            ExamModeSeeder::class,         // exam_modes
             ScholarshipTypeSeeder::class,  // scholarship_types
-            ExamSeeder::class,             // exams (FK → exam_categories, users) ← moved up
+            ExamSeeder::class,             // exams (FK → exam_categories, users)
         ]);
 
         // ────────────────────────────────────────────

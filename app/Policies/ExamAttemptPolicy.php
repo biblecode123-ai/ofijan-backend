@@ -22,7 +22,8 @@ class ExamAttemptPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'student', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'student', 'teacher']);
     }
 
     /**
@@ -30,13 +31,12 @@ class ExamAttemptPolicy
      */
     public function view(User $user, ExamAttempt $attempt): bool
     {
-        // Users can view their own attempts
         if ($attempt->user_id === $user->id) {
             return true;
         }
 
-        // Admins, encoders, and teachers can view any attempt
-        return in_array($user->role, ['admin', 'encoder', 'teacher']);
+        return $user->hasAnyRole(['admin', 'encoder', 'teacher'])
+            || in_array($user->role, ['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -44,7 +44,7 @@ class ExamAttemptPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'student';
+        return $user->hasRole('student') || $user->role === 'student';
     }
 
     /**
@@ -53,7 +53,7 @@ class ExamAttemptPolicy
      */
     public function update(User $user, ExamAttempt $attempt): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -62,7 +62,7 @@ class ExamAttemptPolicy
      */
     public function delete(User $user, ExamAttempt $attempt): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -70,7 +70,6 @@ class ExamAttemptPolicy
      */
     public function submit(User $user, ExamAttempt $attempt): bool
     {
-        // Users can only submit their own attempts
         return $attempt->user_id === $user->id;
     }
 
@@ -79,7 +78,6 @@ class ExamAttemptPolicy
      */
     public function abandon(User $user, ExamAttempt $attempt): bool
     {
-        // Users can only abandon their own attempts
         return $attempt->user_id === $user->id;
     }
 
@@ -88,12 +86,11 @@ class ExamAttemptPolicy
      */
     public function viewResult(User $user, ExamAttempt $attempt): bool
     {
-        // Users can view their own results
         if ($attempt->user_id === $user->id) {
             return true;
         }
 
-        // Admins and teachers can view any result
-        return in_array($user->role, ['admin', 'teacher']);
+        return $user->hasAnyRole(['admin', 'teacher'])
+            || in_array($user->role, ['admin', 'teacher']);
     }
 }

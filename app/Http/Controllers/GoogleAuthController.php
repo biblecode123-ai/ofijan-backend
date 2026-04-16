@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\StudentActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -125,8 +125,16 @@ class GoogleAuthController extends Controller
             'avatar' => $googleUser->avatar,
             'email_verified' => true,
             'password' => Hash::make(\Illuminate\Support\Str::random(24)),
-            'role' => 'student', // Default role
+            'role' => 'student',
         ]);
+
+        // Assign student role via new roles relationship
+        if (class_exists(\App\Models\Role::class)) {
+            $studentRole = \App\Models\Role::where('slug', 'student')->first();
+            if ($studentRole) {
+                $user->roles()->sync([$studentRole->id]);
+            }
+        }
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;

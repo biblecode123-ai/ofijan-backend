@@ -112,7 +112,14 @@ class Question extends Model
         return $this->hasMany(QuestionOption::class, 'question_id');
     }
 
-    // exam() relationship removed - exam_id column no longer exists in questions table
+    /**
+     * Get the exams that this question belongs to.
+     */
+    public function exams()
+    {
+        return $this->belongsToMany(Exam::class, 'exam_questions')
+            ->withPivot('points', 'order_number');
+    }
 
     public function studentAnswers()
     {

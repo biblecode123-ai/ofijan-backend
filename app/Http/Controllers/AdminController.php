@@ -65,12 +65,12 @@ class AdminController extends Controller
     public function dashboard()
     {
         try {
-            // Get counts with null checks
-            $totalUsers = User::count();
+            // Get counts with null checks - strictly Students + Admins
+            $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
             $totalQuestions = Question::count();
             $totalExams = Exam::count();
             $totalCategories = ExamCategory::count();
-            $activeStudents = User::where('role', 'student')->count();
+            $activeStudents = User::where('role', 'student')->where('is_active', true)->count();
             $pendingQuestions = Question::where('approved', false)->count();
             $totalAttempts = ExamAttempt::count();
             $completedAttempts = ExamAttempt::where('status', 'completed')->count();
@@ -90,14 +90,11 @@ class AdminController extends Controller
                     ];
                 });
 
-            // Calculate revenue from subscriptions
-            $totalRevenue = \DB::table('subscriptions')
-                ->where('status', 'active')
-                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                ->sum('plans.price') ?? 0;
+            // Calculate revenue from approved payments only
+            $totalRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                ->sum('amount') ?? 0;
 
-            $activeSubscriptions = \DB::table('subscriptions')
-                ->where('status', 'active')
+            $activeSubscriptions = \App\Models\Subscription::where('status', 'active')
                 ->where('end_date', '>', now())
                 ->count();
 
@@ -142,9 +139,11 @@ class AdminController extends Controller
             $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
             $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-            // Total Users
-            $totalUsers = User::count();
-            $usersLastMonth = User::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            // Total Users - strictly Students + Admins
+            $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
+            $usersLastMonth = User::whereIn('role', ['student', 'admin'])
+                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->count();
             $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
 
             // Total Questions
@@ -167,7 +166,8 @@ class AdminController extends Controller
             $userGrowth = [];
             for ($i = 5; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
-                $count = User::whereYear('created_at', $date->year)
+                $count = User::whereIn('role', ['student', 'admin'])
+                    ->whereYear('created_at', $date->year)
                     ->whereMonth('created_at', $date->month)
                     ->count();
                 $userGrowth[] = [

@@ -11,7 +11,6 @@ class RoleMiddleware
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
      * @param  string  $role
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
@@ -19,23 +18,33 @@ class RoleMiddleware
     public function handle(Request $request, Closure $next, $role)
     {
         try {
-            if (!Auth::check()) {
+            if (! Auth::check()) {
                 return response()->json([
-                    'message' => 'Unauthenticated. Please login to access this resource.'
+                    'message' => 'Unauthenticated. Please login to access this resource.',
                 ], 401);
             }
 
             $user = Auth::user();
 
-            // Check if user has the required role - use safe attribute access
-            $userRole = $user->getAttribute('role') ?? $user->role;
+            // Support both legacy role column and new roles relationship
+            $hasRequiredRole = false;
 
-            // Check if user has the required role
-            if ($userRole !== $role) {
+            // Check new roles relationship first
+            if (method_exists($user, 'hasRole')) {
+                $hasRequiredRole = $user->hasRole($role);
+            }
+
+            // Fallback to legacy role column if relationship returns false
+            if (! $hasRequiredRole) {
+                $userRole = $user->getAttribute('role') ?? $user->role;
+                $hasRequiredRole = $userRole === $role;
+            }
+
+            if (! $hasRequiredRole) {
                 return response()->json([
                     'message' => 'Unauthorized. You do not have permission to access this resource.',
                     'required_role' => $role,
-                    'your_role' => $userRole
+                    'your_role' => $userRole,
                 ], 403);
             }
 
@@ -43,7 +52,7 @@ class RoleMiddleware
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Error checking permissions.',
-                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
             ], 500);
         }
     }
