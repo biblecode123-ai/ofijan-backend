@@ -41,7 +41,7 @@ class UserSeeder extends Seeder
         $dagem = User::updateOrCreate(
             ['email' => 'dagem@ofijan.com'],
             [
-                'name' => 'Dagem',
+                'name' => 'Dagem Haile',
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => 'ofijan',
@@ -64,9 +64,9 @@ class UserSeeder extends Seeder
         );
 
         $sampleStudents = [
-            ['email' => 'john@ofijan.com', 'name' => 'Yohannes Demis'],
-            ['email' => 'jane@ofijan.com', 'name' => 'Jane Demis'],
-            ['email' => 'bob@ofijan.com', 'name' => 'Bob Simizu'],
+            ['email' => 'john@ofijan.com', 'name' => 'Yohannes Tesfaye'],
+            ['email' => 'jane@ofijan.com', 'name' => 'Hana Tesfaye'],
+            ['email' => 'bob@ofijan.com', 'name' => 'Bekele Alemu'],
         ];
 
         foreach ($sampleStudents as $student) {
@@ -107,7 +107,7 @@ class UserSeeder extends Seeder
             $email = $faker->unique()->safeEmail;
             $ethiopianName = $ethiopianNames[$i % count($ethiopianNames)];
             $userData = [
-                'name' => $ethiopianName.' '.($i + 1),
+                'name' => $ethiopianName,
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => $faker->userName,

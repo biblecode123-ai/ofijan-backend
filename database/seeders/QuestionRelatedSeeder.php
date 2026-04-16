@@ -79,13 +79,14 @@ class QuestionRelatedSeeder extends Seeder
         ];
 
         foreach ($questions as $index => $questionData) {
-            $questionFields = [
+            $question = Question::create(array_merge($questionData, [
                 'created_by' => 1, // Assuming user ID 1 exists
+            ]));
+
+            $question->exams()->attach($exam->id, [
                 'order_number' => $index + 1,
-                'exam_id' => $exam->id,
-            ];
-            
-            Question::create(array_merge($questionData, $questionFields));
+                'points' => 1
+            ]);
         }
 
         $this->command->info('Sample questions created successfully.');
