@@ -11,28 +11,72 @@ class PlanController extends Controller
     /**
      * List all active plans (public).
      * GET /api/plans
+     * 
+     * Returns only Free and Premium plans as per business rule:
+     * - Free Plan: 0 ETB/year
+     * - Premium Plan: 200 ETB/year
      */
     public function index()
     {
-        $plans = Plan::where('is_active', true)->orderBy('price')->get();
+        $plans = Plan::where('is_active', true)
+            ->orderBy('price')
+            ->get()
+            ->map(function ($plan) {
+                return [
+                    'id' => $plan->id,
+                    'name' => $plan->name,
+                    'price' => (float) $plan->price,
+                    'currency' => 'ETB',
+                    'duration_days' => $plan->duration_days,
+                    'billing_cycle' => 'yearly',
+                    'is_premium' => $plan->price > 0,
+                    'description' => $plan->description,
+                    'is_active' => $plan->is_active,
+                    'features' => $plan->feature_limits ?? [],
+                ];
+            });
 
-        return response()->json(['plans' => $plans]);
+        return response()->json([
+            'success' => true,
+            'data' => $plans,
+            'message' => null
+        ]);
     }
 
     /**
      * List all plans (admin).
-     * GET /api/admin/plans
+     * GET /api/admin/subscription-plans
      */
     public function adminIndex()
     {
-        $plans = Plan::orderBy('price')->get();
+        $plans = Plan::orderBy('price')->get()
+            ->map(function ($plan) {
+                return [
+                    'id' => $plan->id,
+                    'name' => $plan->name,
+                    'price' => (float) $plan->price,
+                    'currency' => 'ETB',
+                    'duration_days' => $plan->duration_days,
+                    'billing_cycle' => 'yearly',
+                    'is_premium' => $plan->price > 0,
+                    'description' => $plan->description,
+                    'is_active' => $plan->is_active,
+                    'features' => $plan->feature_limits ?? [],
+                    'created_at' => $plan->created_at?->toISOString(),
+                    'updated_at' => $plan->updated_at?->toISOString(),
+                ];
+            });
 
-        return response()->json(['plans' => $plans]);
+        return response()->json([
+            'success' => true,
+            'data' => $plans,
+            'message' => null
+        ]);
     }
 
     /**
      * Create a new plan (admin).
-     * POST /api/admin/plans
+     * POST /api/admin/subscription-plans
      */
     public function store(Request $request)
     {
@@ -45,20 +89,31 @@ class PlanController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
         }
 
-        $plan = Plan::create($request->all());
+        $plan = Plan::create([
+            'name' => $request->name,
+            'price' => $request->price,
+            'duration_days' => $request->duration_days,
+            'description' => $request->description,
+            'is_active' => $request->is_active ?? true,
+        ]);
 
         return response()->json([
-            'message' => 'Plan created successfully',
-            'plan' => $plan,
+            'success' => true,
+            'data' => $plan,
+            'message' => 'Plan created successfully'
         ], 201);
     }
 
     /**
      * Update a plan (admin).
-     * PUT /api/admin/plans/{id}
+     * PUT /api/admin/subscription-plans/{id}
      */
     public function update(Request $request, $id)
     {
@@ -73,26 +128,34 @@ class PlanController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
         }
 
         $plan->update($request->all());
 
         return response()->json([
-            'message' => 'Plan updated successfully',
-            'plan' => $plan,
+            'success' => true,
+            'data' => $plan,
+            'message' => 'Plan updated successfully'
         ]);
     }
 
     /**
      * Delete a plan (admin).
-     * DELETE /api/admin/plans/{id}
+     * DELETE /api/admin/subscription-plans/{id}
      */
     public function destroy($id)
     {
         $plan = Plan::findOrFail($id);
         $plan->delete();
 
-        return response()->json(['message' => 'Plan deleted successfully']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Plan deleted successfully'
+        ]);
     }
 }

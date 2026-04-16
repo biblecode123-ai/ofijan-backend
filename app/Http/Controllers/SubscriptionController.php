@@ -22,9 +22,13 @@ class SubscriptionController extends Controller
         $subscription = $user->activeSubscription()->with('plan')->first();
 
         return response()->json([
-            'subscription' => $subscription,
-            'is_premium' => $user->isPremium(),
-            'premium_expires_at' => $user->premium_expires_at,
+            'success' => true,
+            'data' => [
+                'subscription' => $subscription,
+                'is_premium' => $user->isPremium(),
+                'premium_expires_at' => $user->premium_expires_at,
+            ],
+            'message' => null
         ]);
     }
 
@@ -39,7 +43,11 @@ class SubscriptionController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
         }
 
         $user = User::findOrFail($id);
@@ -76,9 +84,13 @@ class SubscriptionController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'User granted premium access',
-            'subscription' => $subscription,
-            'premium_expires_at' => $newExpiration,
+            'success' => true,
+            'data' => [
+                'message' => 'User granted premium access',
+                'subscription' => $subscription,
+                'premium_expires_at' => $newExpiration,
+            ],
+            'message' => null
         ]);
     }
 
@@ -102,7 +114,9 @@ class SubscriptionController extends Controller
         ]);
 
         return response()->json([
+            'success' => true,
             'message' => 'Premium access removed from user',
+            'data' => null
         ]);
     }
 
@@ -188,63 +202,91 @@ class SubscriptionController extends Controller
     /**
      * Get revenue statistics (admin).
      * GET /api/admin/revenue
+     * 
+     * Returns revenue based on Premium plan pricing:
+     * - Free: 0 ETB/year
+     * - Premium: 200 ETB/year (as per business rule)
      */
     public function revenue()
     {
-        $now = Carbon::now();
-        $currentMonth = $now->month;
-        $currentYear = $now->year;
+        try {
+            $now = Carbon::now();
 
-        // Get active subscriptions with plans
-        $activeSubscriptions = Subscription::with('plan')
-            ->where('status', 'active')
-            ->where('end_date', '>', Carbon::now())
-            ->get();
-
-        // Calculate monthly revenue based on subscription plans
-        $monthlyRevenue = 0;
-        $yearlyRevenue = 0;
-
-        foreach ($activeSubscriptions as $subscription) {
-            if ($subscription->plan && $subscription->plan->price > 0) {
-                $dailyRate = $subscription->plan->price / $subscription->plan->duration_days;
-                $monthlyRate = $dailyRate * 30;
-                $monthlyRevenue += $monthlyRate;
-                $yearlyRevenue += $monthlyRate * 12;
-            }
-        }
-
-        // Calculate by month for the last 6 months
-        $byMonth = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::now()->subMonths($i);
-            $monthSubscriptions = Subscription::with('plan')
+            // Get active subscriptions with plans
+            $activeSubscriptions = Subscription::with('plan')
                 ->where('status', 'active')
-                ->whereMonth('start_date', '<=', $month->month)
-                ->whereYear('start_date', '<=', $month->year)
+                ->where('end_date', '>', Carbon::now())
                 ->get();
 
-            $monthRevenue = 0;
-            foreach ($monthSubscriptions as $sub) {
-                if ($sub->plan && $sub->plan->price > 0) {
-                    $dailyRate = $sub->plan->price / $sub->plan->duration_days;
-                    $monthRevenue += $dailyRate * 30;
+            // Calculate yearly revenue - directly from plan prices
+            // Business rule: Free = 0 ETB, Premium = 200 ETB
+            $yearlyRevenue = 0;
+            $premiumCount = 0;
+
+            foreach ($activeSubscriptions as $subscription) {
+                if ($subscription->plan && $subscription->plan->price > 0) {
+                    // Use actual plan price (should be 200 ETB for Premium)
+                    $yearlyRevenue += (float) $subscription->plan->price;
+                    $premiumCount++;
                 }
             }
 
-            $byMonth[] = [
-                'month' => $month->format('M'),
-                'monthly' => round($monthRevenue, 2),
-                'yearly' => round($monthRevenue * 12, 2)
-            ];
-        }
+            // Monthly revenue is yearly / 12
+            $monthlyRevenue = $yearlyRevenue / 12;
 
-        return response()->json([
-            'monthly' => round($monthlyRevenue, 2),
-            'yearly' => round($yearlyRevenue, 2),
-            'total' => round($yearlyRevenue, 2),
-            'by_month' => $byMonth,
-        ]);
+            // Calculate by month for the last 6 months
+            $byMonth = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $month = Carbon::now()->subMonths($i);
+                $monthStart = $month->copy()->startOfMonth();
+                $monthEnd = $month->copy()->endOfMonth();
+                
+                // Get subscriptions that were active in this month
+                $monthSubscriptions = Subscription::with('plan')
+                    ->where('status', 'active')
+                    ->where('start_date', '<=', $monthEnd)
+                    ->where(function ($query) use ($monthStart) {
+                        $query->where('end_date', '>=', $monthStart)
+                            ->orWhereNull('end_date');
+                    })
+                    ->get();
+
+                $monthRevenue = 0;
+                foreach ($monthSubscriptions as $sub) {
+                    if ($sub->plan && $sub->plan->price > 0) {
+                        $monthRevenue += (float) $sub->plan->price;
+                    }
+                }
+
+                $byMonth[] = [
+                    'month' => $month->format('M'),
+                    'year' => $month->year,
+                    'revenue' => round($monthRevenue, 2),
+                    'monthly' => round($monthRevenue / 12, 2),
+                    'yearly' => round($monthRevenue, 2)
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'monthly' => round($monthlyRevenue, 2),
+                    'yearly' => round($yearlyRevenue, 2),
+                    'total' => round($yearlyRevenue, 2),
+                    'currency' => 'ETB',
+                    'premium_subscribers' => $premiumCount,
+                    'by_month' => $byMonth
+                ],
+                'message' => null
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Revenue calculation error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to calculate revenue',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
     }
 
     /**
@@ -253,18 +295,24 @@ class SubscriptionController extends Controller
      */
     public function premiumUsers(Request $request)
     {
-        $limit = $request->limit ?? 100;
+        try {
+            $limit = $request->limit ?? 100;
+            $page = $request->page ?? 1;
 
-        $premiumUsers = User::where('is_premium', true)
-            ->where(function ($query) {
-                $query->where('premium_expires_at', '>', Carbon::now())
-                    ->orWhereNull('premium_expires_at');
-            })
-            ->with([
+            $query = User::where('is_premium', true)
+                ->where(function ($query) {
+                    $query->where('premium_expires_at', '>', Carbon::now())
+                        ->orWhereNull('premium_expires_at');
+                });
+
+            $total = $query->count();
+
+            $premiumUsers = $query->with([
                 'subscriptions.plan' => function ($query) {
                     $query->latest('start_date')->limit(1);
                 }
             ])
+            ->offset(($page - 1) * $limit)
             ->limit($limit)
             ->get()
             ->map(function ($user) {
@@ -274,20 +322,34 @@ class SubscriptionController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'phone' => $user->phone,
                     'is_premium' => $user->is_premium,
-                    'premium_expires_at' => $user->premium_expires_at,
+                    'premium_expires_at' => $user->premium_expires_at?->toISOString(),
                     'plan_name' => $latestSubscription?->plan?->name ?? 'Premium',
                     'plan_id' => $latestSubscription?->plan?->id,
                     'subscription_plan_id' => $latestSubscription?->plan?->id,
-                    'amount_paid' => $latestSubscription?->plan?->price ?? 0,
+                    'amount_paid' => (float) ($latestSubscription?->plan?->price ?? 200),
+                    'currency' => 'ETB',
                     'payment_status' => $latestSubscription?->status ?? 'active',
-                    'last_payment_date' => $latestSubscription?->start_date,
+                    'last_payment_date' => $latestSubscription?->start_date?->toISOString(),
                 ];
             });
 
-        return response()->json([
-            'data' => $premiumUsers,
-            'total' => $premiumUsers->count()
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $premiumUsers,
+                'total' => $total,
+                'current_page' => $page,
+                'per_page' => $limit,
+                'message' => null
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Premium users error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch premium users',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
     }
 }
