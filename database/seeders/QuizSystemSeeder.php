@@ -2,16 +2,15 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
 use App\Models\UserExamAttempt;
-use App\Models\ExamAttempt;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class QuizSystemSeeder extends Seeder
 {
@@ -39,7 +38,7 @@ class QuizSystemSeeder extends Seeder
             Exam::updateOrCreate(
                 ['category_id' => $quizCategory->id, 'quiz_date' => $date],
                 [
-                    'exam_title' => 'Quiz - ' . $date->format('M d'),
+                    'exam_title' => 'Quiz - '.$date->format('M d'),
                     'total_time' => 1440,
                     'created_by' => $admin?->id ?? 1,
                     'is_active' => true,
@@ -52,21 +51,28 @@ class QuizSystemSeeder extends Seeder
         // Create questions
         $quizzes = Exam::where('is_premium', true)->get();
         foreach ($quizzes as $quiz) {
-            if ($quiz->questions()->count() >= 10) continue;
+            if ($quiz->questions()->count() >= 10) {
+                continue;
+            }
             for ($i = 0; $i < 10; $i++) {
                 $q = Question::create([
-                    'exam_id' => $quiz->id,
                     'topic_id' => 1,
-                    'question_text' => 'Question ' . ($i + 1),
+                    'question_text' => 'Question '.($i + 1),
                     'question_type' => 'multiple_choice',
                     'created_by' => $quiz->created_by,
                     'approved' => true,
-                    'order_number' => $i + 1,
                 ]);
+
+                // Link to exam via pivot table
+                $q->exams()->attach($quiz->id, [
+                    'order_number' => $i + 1,
+                    'points' => 1,
+                ]);
+
                 for ($j = 0; $j < 4; $j++) {
                     QuestionOption::create([
                         'question_id' => $q->id,
-                        'option_text' => 'Option ' . ($j + 1),
+                        'option_text' => 'Option '.($j + 1),
                         'is_correct' => $j === 0,
                     ]);
                 }
