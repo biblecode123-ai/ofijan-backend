@@ -19,8 +19,12 @@ return new class extends Migration
             ->first();
 
         if (!$defaultExam) {
-            $adminId = DB::table('users')->where('role', 'admin')->value('id') ?? 1;
-            $categoryId = DB::table('exam_categories')->value('id') ?? 1;
+            $adminId = DB::table('users')->where('role', 'admin')->value('id');
+            $categoryId = DB::table('exam_categories')->value('id');
+
+            if (!$adminId || !$categoryId) {
+                return;
+            }
 
             $defaultExamId = DB::table('exams')->insertGetId([
                 'exam_title' => 'Default Exam',

@@ -14,7 +14,7 @@ return new class extends Migration
         }
 
         $defaultCategory = DB::table('exam_categories')
-            ->where('slug', 'daily-quiz')
+            ->where('slug', 'quiz')
             ->first();
 
         if (!$defaultCategory) {
