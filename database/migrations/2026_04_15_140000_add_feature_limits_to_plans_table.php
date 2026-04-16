@@ -12,9 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('plans', function (Blueprint $table) {
-            $table->enum('trial_type', ['time', 'feature'])->default('time')->after('duration_days');
-            $table->json('feature_limits')->nullable()->after('trial_type');
-            $table->boolean('has_unlimited_access')->default(false)->after('feature_limits');
+            if (!Schema::hasColumn('plans', 'trial_type')) {
+                $table->enum('trial_type', ['time', 'feature'])->default('time')->after('duration_days');
+            }
+            if (!Schema::hasColumn('plans', 'feature_limits')) {
+                $table->json('feature_limits')->nullable()->after('trial_type');
+            }
+            if (!Schema::hasColumn('plans', 'has_unlimited_access')) {
+                $table->boolean('has_unlimited_access')->default(false)->after('feature_limits');
+            }
         });
     }
 

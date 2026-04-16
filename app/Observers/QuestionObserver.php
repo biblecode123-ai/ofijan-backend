@@ -15,12 +15,8 @@ class QuestionObserver
      */
     public function creating(Question $question): void
     {
-        // Validate that exam_id is provided
-        if (empty($question->exam_id)) {
-            throw ValidationException::withMessages([
-                'exam_id' => 'Each question must belong to an exam.',
-            ]);
-        }
+        // exam_id validation removed - associations are now managed via Many-to-Many pivot table
+        // and created after the question is saved.
 
         // Validate that topic_id is provided
         if (empty($question->topic_id)) {

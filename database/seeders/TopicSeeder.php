@@ -48,14 +48,18 @@ class TopicSeeder extends Seeder
 
             if ($topic->questions()->count() === 0) {
                 for ($i = 1; $i <= 5; $i++) {
-                    Question::create([
+                    $question = Question::create([
                         'topic_id' => $topic->id,
                         'question_text' => 'Demo question '.$i.' for '.$topic->topic_name,
                         'question_type' => 'multiple_choice',
                         'approved' => true,
                         'points' => 1,
-                        'order_number' => $i,
                         'created_by' => $admin->id,
+                    ]);
+
+                    $question->exams()->attach($demoExam->id, [
+                        'order_number' => $i,
+                        'points' => 1
                     ]);
                 }
             }

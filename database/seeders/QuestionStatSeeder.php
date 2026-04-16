@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
 use App\Models\QuestionStat;
 use Illuminate\Database\Seeder;
 
@@ -20,6 +19,7 @@ class QuestionStatSeeder extends Seeder
 
         if ($exams->isEmpty()) {
             $this->command->warn('No exams found. Please run ExamSeeder first.');
+
             return;
         }
 
@@ -43,6 +43,7 @@ class QuestionStatSeeder extends Seeder
                         'wrong_answers' => $wrongAnswers,
                         'skipped_answers' => $skippedAnswers,
                         'average_score' => $averageScore,
+                        'unique_users_count' => rand(10, $totalAttempts),
                         'difficulty_index' => $totalAttempts > 0 ? round($correctAnswers / $totalAttempts, 4) : 0,
                     ]
                 );
