@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@ofijan.com'],
             [
-                'name' => 'Admin User',
+                'name' => 'አስታዋቂ ተጠቃሚ',
                 'password' => Hash::make('password123'),
                 'role' => 'admin',
                 'telegram_username' => 'admin',
@@ -38,7 +38,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'encoder@ofijan.com'],
             [
-                'name' => 'Encoder User',
+                'name' => 'ኤንኮድር ተጠቃሚ',
                 'password' => Hash::make('password123'),
                 'role' => 'encoder',
                 'telegram_username' => 'encoder',
@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
         $dagem = User::updateOrCreate(
             ['email' => 'dagem@ofijan.com'],
             [
-                'name' => 'Dagem',
+                'name' => 'ዳገም',
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => 'ofijan',
@@ -65,7 +65,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'teacher@ofijan.com'],
             [
-                'name' => 'Teacher User',
+                'name' => 'መምህር',
                 'password' => Hash::make('password123'),
                 'role' => 'teacher',
                 'telegram_username' => 'teacher',
@@ -76,9 +76,9 @@ class UserSeeder extends Seeder
 
         // Create sample students
         $sampleStudents = [
-            ['email' => 'john@ofijan.com', 'name' => 'John Doe'],
-            ['email' => 'jane@ofijan.com', 'name' => 'Jane Doe'],
-            ['email' => 'bob@ofijan.com', 'name' => 'Bob Smith'],
+            ['email' => 'john@ofijan.com', 'name' => 'ዮሐንስ ደምስ'],
+            ['email' => 'jane@ofijan.com', 'name' => 'ጄን ደምስ'],
+            ['email' => 'bob@ofijan.com', 'name' => 'ቦብ ስሚዝ'],
         ];
 
         foreach ($sampleStudents as $student) {
@@ -104,10 +104,24 @@ class UserSeeder extends Seeder
         }
 
         // Create 50 random students (premium status will be set by SubscriptionSeeder)
+        $ethiopianNames = [
+            'አምስት ነጋሽ', 'ታምራት ተስፋዬ', 'ይድሮ ማሞ', 'ሚካኤል ጌታቸው', 'አብርሃም ወርቁ',
+            'ገብረንጻዬድንጻይ', 'ሰሎምን ተመስገን', 'ነገሮም በቀለ', 'ሐይማኖት ካሣ', 'ደረጄ አለማ',
+            'ፀጋዬ አስማት', 'ንጉሥ ጊዮርጊስ', 'አማኑኤል ዘለቀ', 'ብርሃን ጎርጊዮ', 'ሰይፍ አርጋይ',
+            'ንኡስ ነፃነት', 'ግርማይ ተክለሃይም', 'ወንድምአገን', 'አዲስ ገብርኤል', 'ተንሳኤ ደምሴ',
+            'አለምአደርግድን', 'ሙሉጌታዊት ከበደ', 'ወርቅነህ ነጋሲ', 'ገዛንያስ ብርሃኔ', 'አስፋው ገመቹ',
+            'ዘርዐይት ተስፋማርያም', 'ማርያም ጌታሁን', 'ሲሳይ አለማ', 'ቶማስ አስማር', 'ካራ አለማ',
+            'ፊታውራሪ አለማ', 'ታንሳይ ወርቅ', 'እስማኤል አሚን', 'ሎንዚ ብርሃን', 'ሃምባ ነጋሽ',
+            'አዘነጋነህ ይንበረን', 'ማሕረን አምሓር', 'ኤርሚያስ አዱኛ', 'ደንግል አምላክ', 'ምስጋና ተስፋዬ',
+            'ስሜን ወርቅ', 'ዓለምብርሃን ገርጂ', 'ነፃነት ወርቅ', 'ሰማያዊት አስገድ', 'ብሕተሰማ ነገሩ',
+            'ኢያሱ አበበ', 'ካሊታ ስምዐት', 'አገናኝ ደምሴ', 'አስበርሃም ድንቁ', 'ጥሩነህ በቀለ',
+        ];
+
         for ($i = 0; $i < 50; $i++) {
             $email = $faker->unique()->safeEmail;
+            $ethiopianName = $ethiopianNames[$i % count($ethiopianNames)];
             $userData = [
-                'name' => $faker->name,
+                'name' => $ethiopianName . ' ' . ($i + 1),
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => $faker->userName,

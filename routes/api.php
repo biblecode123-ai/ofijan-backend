@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
@@ -502,6 +503,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/detailed-analytics', [AdminController::class , 'getDetailedAnalytics']);
             Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
             Route::get('/admin/career/analytics', [AdminController::class, 'getCareerAnalytics']);
+
+            // Analytics
+            Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
+            Route::get('/admin/analytics/exams', [AnalyticsController::class, 'getExamAnalytics']);
+            Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
+            Route::get('/admin/analytics/topics', [AnalyticsController::class, 'getTopicAnalytics']);
+            Route::get('/admin/analytics/content', [AnalyticsController::class, 'getContentAnalytics']);
+            Route::get('/admin/analytics/users', [AnalyticsController::class, 'getUserAnalytics']);
+            Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
 
             // Milestones administration (Full CRUD)
             Route::apiResource('milestones', MilestoneController::class);

@@ -19,11 +19,13 @@ class TopicSeeder extends Seeder
      */
     public function run()
     {
-        // Note: category_id was removed from topics table by migration
-        // 2026_03_12_000009_drop_category_id_from_topics_table
-        // Topics are now related to categories through post_categories table
+        // Remove topics that don't have any questions (orphaned topics)
+        $topicsWithQuestions = DB::table('questions')
+            ->whereNotNull('topic_id')
+            ->distinct()
+            ->pluck('topic_id');
         
-        // Create topics without category_id (it was removed)
+        Topic::whereNotIn('id', $topicsWithQuestions)->delete();
         $topics = [
             ['topic_name' => 'Algebra Basics'],
             ['topic_name' => 'Calculus'],
