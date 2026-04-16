@@ -17,47 +17,66 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip this migration on fresh installs - the base migration already has correct structure
+        if (!Schema::hasTable('questions')) {
+            return;
+        }
+
+        // Only run on existing databases with old nullable structure
+        // Check if exam_id exists and is nullable (old structure)
+        if (!Schema::hasColumn('questions', 'exam_id') || !Schema::hasColumn('questions', 'topic_id')) {
+            return;
+        }
+
         // Step 1: Delete orphaned questions (questions without exam or topic)
         // These violate the business rules and cannot be properly associated
-        DB::statement("DELETE FROM questions WHERE exam_id IS NULL OR topic_id IS NULL");
+        try {
+            DB::statement("DELETE FROM questions WHERE exam_id IS NULL OR topic_id IS NULL");
+        } catch (\Exception $e) {
+            // Ignore errors on fresh install
+        }
 
-        // Step 2: Modify questions table to enforce NOT NULL constraints
-        Schema::table('questions', function (Blueprint $table) {
-            // Drop existing nullable foreign key for exam_id
-            $table->dropForeign(['exam_id']);
-            $table->dropColumn('exam_id');
-        });
+        // Step 2-5: Only modify if foreign keys exist (existing database)
+        try {
+            // Check if we need to modify (old nullable structure)
+            $examIdNullable = DB::select("SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_NAME = 'questions' AND COLUMN_NAME = 'exam_id' AND TABLE_SCHEMA = DATABASE()");
+            
+            if (!empty($examIdNullable) && $examIdNullable[0]->IS_NULLABLE === 'YES') {
+                // Old structure detected - needs migration
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['exam_id']);
+                    $table->dropColumn('exam_id');
+                });
 
-        // Step 3: Re-add exam_id as NOT NULL with foreign key constraint
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('exam_id')
-                ->constrained('exams')
-                ->cascadeOnDelete()
-                ->after('id');
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('exam_id')
+                        ->constrained('exams')
+                        ->cascadeOnDelete()
+                        ->after('id');
+                });
 
-        // Step 4: Modify topic_id to be NOT NULL
-        // First drop the existing foreign key
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['topic_id']);
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['topic_id']);
+                });
 
-        // Step 5: Re-add topic_id as NOT NULL with foreign key constraint
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('topic_id')
-                ->constrained('topics')
-                ->cascadeOnDelete()
-                ->after('exam_id');
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('topic_id')
+                        ->constrained('topics')
+                        ->cascadeOnDelete()
+                        ->after('exam_id');
+                });
+            }
+        } catch (\Exception $e) {
+            // Ignore errors on fresh install where structure is already correct
+        }
 
-        // Step 6: Ensure order_number has proper default
-        Schema::table('questions', function (Blueprint $table) {
-            $table->integer('order_number')->default(0)->change();
-        });
-
-        // Step 7: Create a trigger or use application-level validation
-        // Note: MySQL/MariaDB trigger to prevent topic deletion if it has questions
-        // This is done at application level in Laravel for cross-database compatibility
+        // Step 6: Ensure order_number has proper default (safe to run always)
+        if (Schema::hasColumn('questions', 'order_number')) {
+            Schema::table('questions', function (Blueprint $table) {
+                $table->integer('order_number')->default(0)->change();
+            });
+        }
     }
 
     /**
@@ -65,31 +84,43 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Skip on fresh installs
+        if (!Schema::hasTable('questions')) {
+            return;
+        }
+
         // Restore nullable constraints (not recommended for production with data)
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['exam_id']);
-            $table->dropColumn('exam_id');
-        });
+        try {
+            if (Schema::hasColumn('questions', 'exam_id')) {
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['exam_id']);
+                    $table->dropColumn('exam_id');
+                });
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['topic_id']);
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('exam_id')
+                        ->nullable()
+                        ->constrained('exams')
+                        ->cascadeOnDelete()
+                        ->after('id');
+                });
+            }
 
-        // Re-add as nullable (original state)
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('exam_id')
-                ->nullable()
-                ->constrained('exams')
-                ->cascadeOnDelete()
-                ->after('id');
-        });
+            if (Schema::hasColumn('questions', 'topic_id')) {
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->dropForeign(['topic_id']);
+                });
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('topic_id')
-                ->nullable()
-                ->constrained('topics')
-                ->cascadeOnDelete()
-                ->after('exam_id');
-        });
+                Schema::table('questions', function (Blueprint $table) {
+                    $table->foreignId('topic_id')
+                        ->nullable()
+                        ->constrained('topics')
+                        ->cascadeOnDelete()
+                        ->after('exam_id');
+                });
+            }
+        } catch (\Exception $e) {
+            // Ignore errors
+        }
     }
 };

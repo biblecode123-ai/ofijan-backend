@@ -18,12 +18,10 @@ class ExamCategorySeeder extends Seeder
             ['name' => 'Grade 8 Exam', 'slug' => 'grade-8-exam', 'description' => 'Grade 8 examination'],
             ['name' => 'Grade 12 Exam', 'slug' => 'grade-12-exam', 'description' => 'Grade 12 secondary education examination'],
             ['name' => 'Coc Exam', 'slug' => 'coc-exam', 'description' => 'Certificate of Competency examination'],
-            ['name' => 'Exit Exam', 'slug' => 'exit-exam', 'description' => 'Exit examination'],  
-            ['name' => 'GAT', 'slug' => 'gat', 'description' => 'General Aptitude Test'],
-            ['name' => 'Job Question', 'slug' => 'job-question', 'description' => 'Job recruitment questions'],
-            ['name' => 'Daily Quiz', 'slug' => 'daily-quiz', 'description' => 'Daily quiz and challenge exams'],
-            ['name' => 'Weekly Quiz', 'slug' => 'weekly-quiz', 'description' => 'Weekly quiz competitions'],
-            ['name' => 'Monthly Quiz', 'slug' => 'monthly-quiz', 'description' => 'Monthly quiz competitions'],
+            ['name' => 'Exit Exam', 'slug' => 'exit-exam', 'description' => 'Exit examination'],
+            ['name' => 'GAT Exam', 'slug' => 'gat-exam', 'description' => 'General Aptitude Test'],
+            ['name' => 'Job Exam', 'slug' => 'job-exam', 'description' => 'Job recruitment exams'],
+            ['name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Quiz competitions'],
             ['name' => 'Real Exam', 'slug' => 'real-exam', 'description' => 'Formal password-protected examinations'],
         ];
 

@@ -15,10 +15,13 @@ return new class extends Migration
     {
         Schema::table('questions', function (Blueprint $table) {
             // Add answer column for text-based questions (blank, essay)
-            $table->text('answer')->nullable()->after('explanation');
+            // Only add if column doesn't exist
+            if (!Schema::hasColumn('questions', 'answer')) {
+                $table->text('answer')->nullable()->after('explanation');
+            }
 
-            // Add points column with default value 1
-            $table->integer('points')->default(1)->after('answer');
+            // points column already exists in base questions table (082400_create_questions_table.php)
+            // Skip adding it again to avoid duplicate column error
         });
     }
 
@@ -30,7 +33,9 @@ return new class extends Migration
     public function down()
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->dropColumn(['answer', 'points']);
+            if (Schema::hasColumn('questions', 'answer')) {
+                $table->dropColumn('answer');
+            }
         });
     }
 };

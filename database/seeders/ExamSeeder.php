@@ -33,6 +33,7 @@ class ExamSeeder extends Seeder
                     'total_time'  => rand(60, 180),
                     'created_by'  => $admin->id,
                     'is_active'   => true,
+                    'is_premium'  => $category->slug === 'daily-quiz' || $category->slug === 'weekly-quiz' || $category->slug === 'monthly-quiz',
                     'created_at'  => now()->subDays(rand(1, 90)),
                     'updated_at'  => now()->subDays(rand(1, 90)),
                 ];

@@ -13,10 +13,14 @@ return new class extends Migration
     {
         Schema::table('questions', function (Blueprint $table) {
             // Remove question_image column (will be replaced by question_images table)
-            $table->dropColumn('question_image');
+            if (Schema::hasColumn('questions', 'question_image')) {
+                $table->dropColumn('question_image');
+            }
             
             // Add explanation column for Study Mode
-            $table->text('explanation')->nullable()->after('approved');
+            if (!Schema::hasColumn('questions', 'explanation')) {
+                $table->text('explanation')->nullable()->after('approved');
+            }
         });
     }
 
@@ -27,10 +31,14 @@ return new class extends Migration
     {
         Schema::table('questions', function (Blueprint $table) {
             // Restore question_image column
-            $table->string('question_image')->nullable()->after('question_type');
+            if (!Schema::hasColumn('questions', 'question_image')) {
+                $table->string('question_image')->nullable()->after('question_type');
+            }
             
             // Remove explanation column
-            $table->dropColumn('explanation');
+            if (Schema::hasColumn('questions', 'explanation')) {
+                $table->dropColumn('explanation');
+            }
         });
     }
 };

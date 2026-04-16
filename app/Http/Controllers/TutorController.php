@@ -16,7 +16,7 @@ class TutorController extends Controller
      * Create or update tutor profile for a student.
      * Only existing students (role='student') can become tutors.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function createProfile(Request $request)
     {
@@ -91,7 +91,7 @@ class TutorController extends Controller
      * Get tutor profile for a student.
      *
      * @param  int  $studentId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getProfile($studentId)
     {
@@ -109,7 +109,7 @@ class TutorController extends Controller
     /**
      * Get all active tutors.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getTutors(Request $request)
     {
@@ -132,7 +132,7 @@ class TutorController extends Controller
      * Get tutor statistics for admin dashboard.
      * Returns total count of tutors and grouped by grade levels.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getTutorStats(Request $request)
     {
@@ -171,7 +171,7 @@ class TutorController extends Controller
     /**
      * Get showcased students (admin can manage, all can view).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getShowcasedStudents(Request $request)
     {
@@ -190,7 +190,7 @@ class TutorController extends Controller
     /**
      * Create a showcased student (admin only).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function createShowcase(Request $request)
     {
@@ -218,7 +218,7 @@ class TutorController extends Controller
      * Update showcased student (admin only).
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function updateShowcase(Request $request, $id)
     {
@@ -247,7 +247,7 @@ class TutorController extends Controller
      * Delete showcased student (admin only).
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function deleteShowcase($id)
     {
@@ -261,7 +261,7 @@ class TutorController extends Controller
      * Send a message to a tutor.
      * Requires authentication - sender must be the logged-in user.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function sendMessage(Request $request)
     {
@@ -301,7 +301,7 @@ class TutorController extends Controller
      * Get messages for a user.
      *
      * @param  int  $userId
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getMessages($userId)
     {
@@ -319,7 +319,7 @@ class TutorController extends Controller
      * Secured endpoint - prevents IDOR vulnerability.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getMyMessages(Request $request)
     {
@@ -344,7 +344,7 @@ class TutorController extends Controller
      * Mark message as read.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function markMessageAsRead($id)
     {
@@ -357,7 +357,7 @@ class TutorController extends Controller
     /**
      * Get tutor marketplace for visitors (public).
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function getMarketplace(Request $request)
     {

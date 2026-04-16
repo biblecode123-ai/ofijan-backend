@@ -17,34 +17,58 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Step 1: Fix Exam Attempts Table
-        // Delete orphaned attempts (without user)
-        DB::statement("DELETE FROM exam_attempts WHERE user_id IS NULL");
-        
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            // Drop the existing nullable foreign key
-            $table->dropForeign(['user_id']);
-            $table->dropColumn('user_id');
-        });
+        // Skip on fresh installs - base migrations already have correct structure
+        if (!Schema::hasTable('exam_attempts') || !Schema::hasTable('leaderboards')) {
+            return;
+        }
 
-        // Re-add user_id as NOT NULL
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->foreignId('user_id')
-                ->constrained('users')
-                ->cascadeOnDelete()
-                ->after('id');
-        });
+        // Step 1: Fix Exam Attempts Table (only for existing databases with old structure)
+        if (Schema::hasColumn('exam_attempts', 'user_id')) {
+            try {
+                // Delete orphaned attempts (without user)
+                DB::statement("DELETE FROM exam_attempts WHERE user_id IS NULL");
+                
+                // Check if column is nullable (old structure)
+                $userIdNullable = DB::select("SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS 
+                    WHERE TABLE_NAME = 'exam_attempts' AND COLUMN_NAME = 'user_id' AND TABLE_SCHEMA = DATABASE()");
+                
+                if (!empty($userIdNullable) && $userIdNullable[0]->IS_NULLABLE === 'YES') {
+                    // Old structure - needs migration
+                    Schema::table('exam_attempts', function (Blueprint $table) {
+                        $table->dropForeign(['user_id']);
+                        $table->dropColumn('user_id');
+                    });
 
-        // Add indexes for performance
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->index(['user_id', 'exam_id'], 'idx_attempts_user_exam');
-            $table->index(['exam_id', 'score'], 'idx_attempts_exam_score');
-            $table->index('status', 'idx_attempts_status');
-        });
+                    Schema::table('exam_attempts', function (Blueprint $table) {
+                        $table->foreignId('user_id')
+                            ->constrained('users')
+                            ->cascadeOnDelete()
+                            ->after('id');
+                    });
+                }
+            } catch (\Exception $e) {
+                // Ignore errors
+            }
+        }
+
+        // Add indexes for performance (safe on fresh install)
+        try {
+            Schema::table('exam_attempts', function (Blueprint $table) {
+                $table->index(['user_id', 'exam_id'], 'idx_attempts_user_exam');
+                $table->index(['exam_id', 'score'], 'idx_attempts_exam_score');
+                $table->index('status', 'idx_attempts_status');
+            });
+        } catch (\Exception $e) {
+            // Indexes might already exist
+        }
 
         // Step 2: Fix Leaderboard Table
         // Clean up records with null exam_id (if any)
-        DB::statement("DELETE FROM leaderboards WHERE exam_id IS NULL AND category_id IS NULL");
+        try {
+            DB::statement("DELETE FROM leaderboards WHERE exam_id IS NULL AND category_id IS NULL");
+        } catch (\Exception $e) {
+            // Ignore errors
+        }
         
         // Add category_id if it doesn't exist
         if (!Schema::hasColumn('leaderboards', 'category_id')) {

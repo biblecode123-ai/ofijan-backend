@@ -1166,4 +1166,189 @@ class ExamController extends Controller
             'exam' => new ExamResource($exam),
         ]);
     }
+
+    /**
+     * Get student's exam attempt progress with question details.
+     * Shows how many questions in exam the student attempted and related details.
+     *
+     * @param  int  $examId
+     * @param  int  $userId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getStudentExamAttemptDetails($examId, $userId): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $exam = Exam::with('questions')->findOrFail($examId);
+            
+            // Get the student's latest attempt for this exam
+            $attempt = ExamAttempt::with('studentAnswers.question')
+                ->where('exam_id', $examId)
+                ->where('user_id', $userId)
+                ->latest('start_time')
+                ->first();
+            
+            if (!$attempt) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'No attempt found for this student on this exam',
+                    'data' => [
+                        'exam' => [
+                            'id' => $exam->id,
+                            'exam_title' => $exam->exam_title,
+                            'total_questions' => $exam->questions->count(),
+                        ],
+                        'attempt' => null,
+                        'questions_attempted' => 0,
+                        'questions_total' => $exam->questions->count(),
+                        'completion_percentage' => 0,
+                    ]
+                ]);
+            }
+            
+            // Get all questions in the exam
+            $examQuestions = $exam->questions;
+            $totalQuestions = $examQuestions->count();
+            
+            // Get questions the student answered in this attempt
+            $answeredQuestionIds = $attempt->studentAnswers->pluck('question_id')->toArray();
+            $questionsAttempted = count($answeredQuestionIds);
+            
+            // Calculate completion percentage
+            $completionPercentage = $totalQuestions > 0 
+                ? round(($questionsAttempted / $totalQuestions) * 100, 2) 
+                : 0;
+            
+            // Build question details
+            $questionDetails = $examQuestions->map(function ($question) use ($answeredQuestionIds, $attempt) {
+                $studentAnswer = $attempt->studentAnswers->firstWhere('question_id', $question->id);
+                
+                return [
+                    'question_id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'points' => $question->points,
+                    'order_number' => $question->order_number,
+                    'attempted' => in_array($question->id, $answeredQuestionIds),
+                    'is_correct' => $studentAnswer ? $studentAnswer->is_correct : null,
+                    'selected_option' => $studentAnswer ? $studentAnswer->selected_option : null,
+                    'answer_text' => $studentAnswer ? $studentAnswer->answer_text : null,
+                    'points_earned' => $studentAnswer ? $studentAnswer->points : null,
+                    'answered_at' => $studentAnswer ? $studentAnswer->answered_at : null,
+                ];
+            });
+            
+            // Calculate statistics
+            $correctAnswers = $attempt->studentAnswers->where('is_correct', true)->count();
+            $wrongAnswers = $attempt->studentAnswers->where('is_correct', false)->count();
+            $totalPoints = $attempt->studentAnswers->sum('points');
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'exam' => [
+                        'id' => $exam->id,
+                        'exam_title' => $exam->exam_title,
+                        'category_id' => $exam->category_id,
+                        'total_time' => $exam->total_time,
+                        'total_questions' => $totalQuestions,
+                    ],
+                    'attempt' => [
+                        'id' => $attempt->id,
+                        'start_time' => $attempt->start_time,
+                        'end_time' => $attempt->end_time,
+                        'status' => $attempt->status,
+                        'score' => $attempt->score,
+                        'time_taken' => $attempt->time_taken,
+                        'correct_answers' => $correctAnswers,
+                        'wrong_answers' => $wrongAnswers,
+                        'total_points' => $totalPoints,
+                    ],
+                    'progress' => [
+                        'questions_attempted' => $questionsAttempted,
+                        'questions_total' => $totalQuestions,
+                        'questions_remaining' => $totalQuestions - $questionsAttempted,
+                        'completion_percentage' => $completionPercentage,
+                    ],
+                    'question_details' => $questionDetails,
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getStudentExamAttemptDetails error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load exam attempt details',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        }
+    }
+
+    /**
+     * Get all student attempts for an exam (admin view).
+     *
+     * @param  int  $examId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getExamStudentAttempts($examId): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $exam = Exam::with('questions')->findOrFail($examId);
+            
+            $attempts = ExamAttempt::with(['user', 'studentAnswers'])
+                ->where('exam_id', $examId)
+                ->orderBy('start_time', 'desc')
+                ->get();
+            
+            $totalQuestions = $exam->questions->count();
+            
+            $formattedAttempts = $attempts->map(function ($attempt) use ($totalQuestions) {
+                $questionsAttempted = $attempt->studentAnswers->count();
+                $completionPercentage = $totalQuestions > 0 
+                    ? round(($questionsAttempted / $totalQuestions) * 100, 2) 
+                    : 0;
+                
+                return [
+                    'attempt_id' => $attempt->id,
+                    'student' => [
+                        'id' => $attempt->user?->id,
+                        'name' => $attempt->user?->name,
+                        'email' => $attempt->user?->email,
+                    ],
+                    'start_time' => $attempt->start_time,
+                    'end_time' => $attempt->end_time,
+                    'status' => $attempt->status,
+                    'score' => $attempt->score,
+                    'time_taken' => $attempt->time_taken,
+                    'questions_attempted' => $questionsAttempted,
+                    'questions_total' => $totalQuestions,
+                    'completion_percentage' => $completionPercentage,
+                    'correct_answers' => $attempt->studentAnswers->where('is_correct', true)->count(),
+                    'wrong_answers' => $attempt->studentAnswers->where('is_correct', false)->count(),
+                ];
+            });
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'exam' => [
+                        'id' => $exam->id,
+                        'exam_title' => $exam->exam_title,
+                        'total_questions' => $totalQuestions,
+                    ],
+                    'total_attempts' => $attempts->count(),
+                    'attempts' => $formattedAttempts,
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getExamStudentAttempts error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load exam attempts',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        }
+    }
 }

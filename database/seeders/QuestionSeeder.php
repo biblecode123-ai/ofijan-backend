@@ -44,6 +44,7 @@ class QuestionSeeder extends Seeder
                             'question_text' => "Sample {$questionType} question $i for {$topic->topic_name} in {$exam->exam_title}",
                             'question_type' => $questionType,
                             'topic_id' => $topic->id,
+                            'exam_id' => $exam->id,
                             'order_number' => $i + ($typeIndex * 2), // Sequential order
                             'points' => 1,
                             'created_by' => $admin->id,

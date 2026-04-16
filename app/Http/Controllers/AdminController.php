@@ -362,17 +362,27 @@ class AdminController extends Controller
             ->where('category_id', $category->id)
             ->count();
         
-        // Count questions through topics (if topics table exists)
+        // Count questions - check if topics has category_id column first
         $questionCount = 0;
-        if (\Schema::hasTable('topics')) {
+        if (\Schema::hasTable('topics') && \Schema::hasColumn('topics', 'category_id')) {
+            // Topics table has category_id - use join
             $questionCount = \DB::table('questions')
                 ->join('topics', 'questions.topic_id', '=', 'topics.id')
                 ->where('topics.category_id', $category->id)
                 ->distinct('questions.id')
                 ->count('questions.id');
-        } else {
-            // Fallback: count questions directly if topics relationship doesn't exist
-            $questionCount = Question::where('category_id', $category->id)->count();
+        } elseif (\Schema::hasTable('exam_questions')) {
+            // Count questions through exam_questions pivot for exams in this category
+            $examIds = \DB::table('exams')
+                ->where('category_id', $category->id)
+                ->pluck('id');
+            
+            if ($examIds->isNotEmpty()) {
+                $questionCount = \DB::table('exam_questions')
+                    ->whereIn('exam_id', $examIds)
+                    ->distinct('question_id')
+                    ->count('question_id');
+            }
         }
         
         // Get exam IDs for this category
@@ -536,6 +546,7 @@ class AdminController extends Controller
 
     /**
      * Get premium users for admin dashboard.
+     * Only shows users with PAID subscriptions (plan price > 0).
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -550,39 +561,73 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100); // Max 100 per page
             
-            $query = User::where('is_premium', true)
-                ->orderBy('created_at', 'desc');
+            // Get users with PAID subscriptions only (plan price > 0)
+            $query = User::whereHas('subscriptions', function ($q) {
+                $q->where('status', 'active')
+                  ->where('end_date', '>', now())
+                  ->whereHas('plan', function ($pq) {
+                      $pq->where('price', '>', 0);
+                  });
+            })->orderBy('created_at', 'desc');
 
             $total = $query->count();
             $users = $query->offset(($page - 1) * $limit)->limit($limit)->get();
 
-            // Format users with subscription info
+            // Format users with subscription and payment info
             $formattedUsers = $users->map(function ($user) {
+                // Get latest active paid subscription
                 $latestSubscription = $user->subscriptions()
                     ->with('plan')
+                    ->where('status', 'active')
+                    ->where('end_date', '>', now())
+                    ->whereHas('plan', function ($q) {
+                        $q->where('price', '>', 0);
+                    })
                     ->latest('start_date')
+                    ->first();
+                
+                if (!$latestSubscription) {
+                    return null;
+                }
+                
+                $plan = $latestSubscription->plan;
+                
+                // Calculate billing cycle from plan duration
+                $billingCycle = $this->calculateBillingCycle($plan?->duration_days);
+                
+                // Get payment info for this subscription period
+                $payment = \DB::table('payments')
+                    ->where('user_id', $user->id)
+                    ->where('payment_status', 'completed')
+                    ->whereBetween('paid_at', [
+                        $latestSubscription->start_date->subDays(7),
+                        $latestSubscription->start_date->addDays(7)
+                    ])
+                    ->orderBy('paid_at', 'desc')
                     ->first();
                 
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'is_premium' => $user->is_premium,
-                    'premium_expires_at' => $user->premium_expires_at,
+                    'is_premium' => true,
                     'role' => $user->role,
                     'created_at' => $user->created_at,
-                    'subscription' => $latestSubscription ? [
-                        'plan_name' => $latestSubscription->plan?->name ?? 'N/A',
+                    'subscription' => [
+                        'plan_name' => $plan?->name ?? 'N/A',
+                        'amount_paid' => $payment ? number_format($payment->amount, 2) : number_format($plan?->price ?? 0, 2),
+                        'billing_cycle' => $billingCycle,
                         'status' => $latestSubscription->status,
+                        'expiry_date' => $latestSubscription->end_date?->format('Y-m-d'),
                         'start_date' => $latestSubscription->start_date,
                         'end_date' => $latestSubscription->end_date,
-                    ] : null,
+                    ],
                 ];
-            });
+            })->filter(); // Remove null values
 
             return response()->json([
                 'success' => true,
-                'data' => $formattedUsers,
+                'data' => $formattedUsers->values(),
                 'pagination' => [
                     'current_page' => $page,
                     'per_page' => $limit,
@@ -602,6 +647,111 @@ class AdminController extends Controller
                 'pagination' => [
                     'current_page' => 1,
                     'per_page' => 10,
+                    'total' => 0,
+                    'total_pages' => 0,
+                ]
+            ], 500);
+        }
+    }
+
+    /**
+     * Calculate billing cycle text from duration days.
+     *
+     * @param int|null $durationDays
+     * @return string
+     */
+    private function calculateBillingCycle(?int $durationDays): string
+    {
+        if (!$durationDays) {
+            return 'N/A';
+        }
+        
+        if ($durationDays <= 7) {
+            return 'Weekly';
+        } elseif ($durationDays <= 31) {
+            return 'Monthly';
+        } elseif ($durationDays <= 95) {
+            return 'Quarterly';
+        } elseif ($durationDays <= 366) {
+            return 'Yearly';
+        } else {
+            return $durationDays . ' Days';
+        }
+    }
+
+    /**
+     * Get all users for admin dashboard.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAllUsers(Request $request)
+    {
+        try {
+            $page = (int) $request->get('page', 1);
+            $limit = (int) $request->get('limit', 15);
+            $search = $request->get('search', '');
+            $role = $request->get('role', '');
+            
+            $page = max(1, $page);
+            $limit = min(max(1, $limit), 100);
+
+            $query = User::query();
+
+            // Search by name or email
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+
+            // Filter by role
+            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
+                $query->where('role', $role);
+            }
+
+            $total = $query->count();
+            $users = $query->orderBy('created_at', 'desc')
+                ->offset(($page - 1) * $limit)
+                ->limit($limit)
+                ->get();
+
+            // Format for admin dashboard
+            $formattedUsers = $users->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_active' => $user->is_active,
+                    'is_premium' => $user->is_premium,
+                    'joined' => $user->created_at?->format('Y-m-d'),
+                    'created_at' => $user->created_at,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $formattedUsers,
+                'pagination' => [
+                    'current_page' => $page,
+                    'per_page' => $limit,
+                    'total' => $total,
+                    'total_pages' => (int) ceil($total / $limit),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getAllUsers error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load users',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [],
+                'pagination' => [
+                    'current_page' => 1,
+                    'per_page' => 15,
                     'total' => 0,
                     'total_pages' => 0,
                 ]

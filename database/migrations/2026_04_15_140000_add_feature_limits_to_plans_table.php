@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('plans', function (Blueprint $table) {
+            $table->enum('trial_type', ['time', 'feature'])->default('time')->after('duration_days');
+            $table->json('feature_limits')->nullable()->after('trial_type');
+            $table->boolean('has_unlimited_access')->default(false)->after('feature_limits');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('plans', function (Blueprint $table) {
+            $table->dropColumn(['trial_type', 'feature_limits', 'has_unlimited_access']);
+        });
+    }
+};

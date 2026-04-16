@@ -107,7 +107,7 @@ class QuizLeaderboard extends Model
         
         // Recalculate accuracy
         $total = $this->correct_answers + $this->incorrect_answers;
-        $this->accuracy_rate = $total > 0 ? round(($this->correct_answers / $total) * 100, 2) : 0.00;
+        $this->accuracy_rate = $total > 0 ? (float) round(($this->correct_answers / $total) * 100, 2) : (float) 0.00;
         
         $this->save();
     }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
@@ -26,10 +27,13 @@ use App\Http\Controllers\ScholarshipTypeController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\StudentActivityLogController;
+use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\TemplateCategoryController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentScholarshipPreferenceController;
 use App\Http\Controllers\StudentTestimonialController;
+use App\Http\Controllers\StudentPerformanceController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\ExamShuffleController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
@@ -202,6 +206,27 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('/quiz/analytics/7days', [QuizAnalyticsController::class, 'getLast7Days']);
     Route::get('/quiz/analytics/30days', [QuizAnalyticsController::class, 'getLast30Days']);
     Route::get('/quiz/analytics/range/{startDate}/{endDate}', [QuizAnalyticsController::class, 'getRange']);
+});
+
+// ==============================================================
+// PREMIUM PPT TEMPLATE SYSTEM
+// ==============================================================
+
+// Template Categories (Public)
+Route::get('/template-categories', [TemplateCategoryController::class, 'index']);
+Route::get('/template-categories/{id}', [TemplateCategoryController::class, 'show']);
+
+// Templates (Public - browse only)
+Route::get('/templates', [TemplateController::class, 'index']);
+Route::get('/templates/{id}', [TemplateController::class, 'show']);
+Route::get('/templates/category/{categoryId}', [TemplateController::class, 'getByCategory']);
+
+// Template Downloads (Authenticated - premium check applied)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/templates/{id}/download', [TemplateController::class, 'download']);
+    Route::get('/templates/{id}/download-file', [TemplateController::class, 'downloadFile'])
+        ->name('templates.download.file');
+    Route::get('/my-template-downloads', [TemplateController::class, 'getUserDownloads']);
 });
 
 // ---------- TUTOR MARKETPLACE (Public) ----------
@@ -419,6 +444,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exams/{id}/deactivate', [ExamController::class , 'deactivate']);
             Route::post('/exams/{id}/toggle-status', [ExamController::class , 'toggleStatus']);
             Route::get('/exams/topics-with-counts', [ExamController::class , 'getTopicsWithExamCounts']);
+            
+            // Student exam attempt tracking
+            Route::get('/exams/{examId}/student-attempts/{userId}', [ExamController::class , 'getStudentExamAttemptDetails']);
+            Route::get('/exams/{examId}/attempts', [ExamController::class , 'getExamStudentAttempts']);
         });
 
         Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
@@ -476,6 +505,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/admin/jobs/analytics', [PostController::class, 'jobAnalytics']);
             Route::get('/admin/career/analytics', [AdminController::class, 'getCareerAnalytics']);
 
+            // Analytics
+            Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
+            Route::get('/admin/analytics/exams', [AnalyticsController::class, 'getExamAnalytics']);
+            Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
+            Route::get('/admin/analytics/topics', [AnalyticsController::class, 'getTopicAnalytics']);
+            Route::get('/admin/analytics/content', [AnalyticsController::class, 'getContentAnalytics']);
+            Route::get('/admin/analytics/users', [AnalyticsController::class, 'getUserAnalytics']);
+            Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
+
             // Milestones administration (Full CRUD)
             Route::apiResource('milestones', MilestoneController::class);
 
@@ -487,6 +525,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/users/{id}/activate', [UserController::class , 'activate']);
             Route::put('/users/{id}/deactivate', [UserController::class , 'deactivate']);
             Route::get('/admin/premium-users', [AdminController::class , 'getPremiumUsers']);
+            Route::get('/admin/all-users', [AdminController::class , 'getAllUsers']);
 
 
             // Admin tutor marketplace management
@@ -562,6 +601,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/admin/topics/{id}', [TopicController::class, 'destroy'])->name('topics.destroy');
             Route::post('/admin/topics/{id}/activate', [TopicController::class, 'activate']);
             Route::post('/admin/topics/{id}/deactivate', [TopicController::class, 'deactivate']);
+            Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
             Route::get('/admin/topics/with-questions-count', [TopicController::class, 'getWithQuestionsCount']);
             Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
             Route::get('/admin/topics/{id}/analytics', [TopicController::class, 'getWithAnalytics']);
@@ -846,6 +886,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('roles:admin,student,teacher')->group(function () {
             // Reports and analytics
             Route::get('/reports/performance', [AdminController::class , 'getDashboardStats']);
+
+            // Student Performance & Challenge
+            Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
+            Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
+            Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
+            Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
+            Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
 
             // View exam attempts (admin) / own attempts (student via secure route)
             Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);

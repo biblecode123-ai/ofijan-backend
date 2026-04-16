@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@ofijan.com'],
             [
-                'name' => 'Admin User',
+                'name' => 'አስታዋቂ ተጠቃሚ',
                 'password' => Hash::make('password123'),
                 'role' => 'admin',
                 'telegram_username' => 'admin',
@@ -38,7 +38,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'encoder@ofijan.com'],
             [
-                'name' => 'Encoder User',
+                'name' => 'ኤንኮድር ተጠቃሚ',
                 'password' => Hash::make('password123'),
                 'role' => 'encoder',
                 'telegram_username' => 'encoder',
@@ -47,17 +47,16 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Create specific premium user Dagem
-        User::updateOrCreate(
+        // Create specific user Dagem (will become premium through subscription in SubscriptionSeeder)
+        $dagem = User::updateOrCreate(
             ['email' => 'dagem@ofijan.com'],
             [
-                'name' => 'Dagem',
+                'name' => 'ዳገም',
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => 'ofijan',
                 'telegram_chat_id' => '1387664408',
-                'is_premium' => true,
-                'premium_expires_at' => Carbon::now()->addYears(1),
+                'is_premium' => false, // Will be set true by SubscriptionSeeder only if has paid subscription
                 'is_active' => true,
             ]
         );
@@ -66,7 +65,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'teacher@ofijan.com'],
             [
-                'name' => 'Teacher User',
+                'name' => 'መምህር',
                 'password' => Hash::make('password123'),
                 'role' => 'teacher',
                 'telegram_username' => 'teacher',
@@ -77,9 +76,9 @@ class UserSeeder extends Seeder
 
         // Create sample students
         $sampleStudents = [
-            ['email' => 'john@ofijan.com', 'name' => 'John Doe'],
-            ['email' => 'jane@ofijan.com', 'name' => 'Jane Doe'],
-            ['email' => 'bob@ofijan.com', 'name' => 'Bob Smith'],
+            ['email' => 'john@ofijan.com', 'name' => 'ዮሐንስ ደምስ'],
+            ['email' => 'jane@ofijan.com', 'name' => 'ጄን ደምስ'],
+            ['email' => 'bob@ofijan.com', 'name' => 'ቦብ ስሚዝ'],
         ];
 
         foreach ($sampleStudents as $student) {
@@ -104,25 +103,36 @@ class UserSeeder extends Seeder
             );
         }
 
-        // Create 50 random students (using updateOrCreate to ensure correct role is set)
+        // Create 50 random students (premium status will be set by SubscriptionSeeder)
+        $ethiopianNames = [
+            'አምስት ነጋሽ', 'ታምራት ተስፋዬ', 'ይድሮ ማሞ', 'ሚካኤል ጌታቸው', 'አብርሃም ወርቁ',
+            'ገብረንጻዬድንጻይ', 'ሰሎምን ተመስገን', 'ነገሮም በቀለ', 'ሐይማኖት ካሣ', 'ደረጄ አለማ',
+            'ፀጋዬ አስማት', 'ንጉሥ ጊዮርጊስ', 'አማኑኤል ዘለቀ', 'ብርሃን ጎርጊዮ', 'ሰይፍ አርጋይ',
+            'ንኡስ ነፃነት', 'ግርማይ ተክለሃይም', 'ወንድምአገን', 'አዲስ ገብርኤል', 'ተንሳኤ ደምሴ',
+            'አለምአደርግድን', 'ሙሉጌታዊት ከበደ', 'ወርቅነህ ነጋሲ', 'ገዛንያስ ብርሃኔ', 'አስፋው ገመቹ',
+            'ዘርዐይት ተስፋማርያም', 'ማርያም ጌታሁን', 'ሲሳይ አለማ', 'ቶማስ አስማር', 'ካራ አለማ',
+            'ፊታውራሪ አለማ', 'ታንሳይ ወርቅ', 'እስማኤል አሚን', 'ሎንዚ ብርሃን', 'ሃምባ ነጋሽ',
+            'አዘነጋነህ ይንበረን', 'ማሕረን አምሓር', 'ኤርሚያስ አዱኛ', 'ደንግል አምላክ', 'ምስጋና ተስፋዬ',
+            'ስሜን ወርቅ', 'ዓለምብርሃን ገርጂ', 'ነፃነት ወርቅ', 'ሰማያዊት አስገድ', 'ብሕተሰማ ነገሩ',
+            'ኢያሱ አበበ', 'ካሊታ ስምዐት', 'አገናኝ ደምሴ', 'አስበርሃም ድንቁ', 'ጥሩነህ በቀለ',
+        ];
+
         for ($i = 0; $i < 50; $i++) {
             $email = $faker->unique()->safeEmail;
+            $ethiopianName = $ethiopianNames[$i % count($ethiopianNames)];
             $userData = [
-                'name' => $faker->name,
+                'name' => $ethiopianName . ' ' . ($i + 1),
                 'password' => Hash::make('password123'),
                 'role' => 'student',
                 'telegram_username' => $faker->userName,
                 'telegram_chat_id' => $faker->boolean(80) ? $faker->numberBetween(100000000, 999999999) : null,
                 'avatar' => $faker->boolean(50) ? 'https://i.pravatar.cc/150?u=' . md5($email) : null,
-                'is_premium' => $faker->boolean(30), // 30% are premium
+                'is_premium' => false, // Premium only through paid subscriptions
             ];
             
             // Only add columns that actually exist in users table
             if (Schema::hasColumn('users', 'phone_number')) {
                 $userData['phone_number'] = $faker->boolean(70) ? $faker->phoneNumber : null;
-            }
-            if (Schema::hasColumn('users', 'premium_expires_at')) {
-                $userData['premium_expires_at'] = $faker->boolean(30) ? Carbon::now()->addDays(rand(1, 90)) : null;
             }
             if (Schema::hasColumn('users', 'is_active')) {
                 $userData['is_active'] = $faker->boolean(95);
