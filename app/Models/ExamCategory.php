@@ -70,6 +70,22 @@ class ExamCategory extends Model
     }
 
     /**
+     * Get topics for this category.
+     */
+    public function topics()
+    {
+        return $this->hasMany(Topic::class, 'category_id');
+    }
+
+    /**
+     * Get questions for this category through its exams.
+     */
+    public function questions()
+    {
+        return $this->hasManyThrough(Question::class, Exam::class, 'category_id', 'exam_id');
+    }
+
+    /**
      * Get the display name (encrypted or original)
      */
     public function getDisplayNameAttribute()

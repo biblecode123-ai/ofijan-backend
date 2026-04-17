@@ -48,6 +48,17 @@ class QuestionResource extends JsonResource
                 });
             }),
             
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+                return $this->matchingPairs->map(function ($pair) {
+                    return [
+                        'id' => $pair->id,
+                        'left_item' => $pair->left_item,
+                        'right_item' => $pair->right_item,
+                    ];
+                });
+            }),
+
+            
             'creator' => $this->whenLoaded('createdBy', function () {
                 return [
                     'id' => $this->createdBy->id,
