@@ -428,7 +428,7 @@ class TopicController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getWithQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
+    public function withQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
     {
         $search = $request->query('search', '');
         $sortBy = $request->query('sort_by', 'questions_count');
