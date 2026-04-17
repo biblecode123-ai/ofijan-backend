@@ -349,46 +349,20 @@ class ExamCategoryController extends Controller
             }
 
             $result = $categories->map(function ($category) {
-                try {
-                    // Get all exam IDs in this category
-                    $examIds = \DB::table('exams')
-                        ->where('category_id', $category->id)
-                        ->pluck('id');
-                    
-                    // Count questions through exam_questions pivot table
-                    $totalQuestionCount = 0;
-                    if ($examIds->isNotEmpty()) {
-                        $totalQuestionCount = \DB::table('exam_questions')
-                            ->whereIn('exam_id', $examIds)
-                            ->distinct('question_id')
-                            ->count('question_id');
-                    }
-
-                    return [
-                        'id'              => $category->id,
-                        'name'            => $category->name ?? 'Unnamed',
-                        'exam_count'      => $category->exams_count ?? 0,
-                        'question_count'  => $totalQuestionCount,
-                        'resource_status' => 'Expanding',
-                        'exams'           => $category->exams?->map(function ($exam) {
-                            return [
-                                'id'             => $exam->id,
-                                'exam_title'     => $exam->exam_title ?? 'Unnamed Exam',
-                                'question_count' => $exam->questions_count ?? 0,
-                            ];
-                        })->toArray() ?? [],
-                    ];
-                } catch (\Exception $e) {
-                    \Log::warning("Error processing category {$category->id}: " . $e->getMessage());
-                    return [
-                        'id'              => $category->id,
-                        'name'            => $category->name ?? 'Unnamed',
-                        'exam_count'      => 0,
-                        'question_count'  => 0,
-                        'resource_status' => 'Error',
-                        'exams'           => [],
-                    ];
-                }
+                return [
+                    'id'              => $category->id,
+                    'name'            => $category->name ?? 'Unnamed',
+                    'exam_count'      => $category->exams_count ?? 0,
+                    'question_count'  => $category->questions_count ?? 0,
+                    'resource_status' => 'Stable',
+                    'exams'           => $category->exams?->map(function ($exam) {
+                        return [
+                            'id'             => $exam->id,
+                            'exam_title'     => $exam->exam_title ?? 'Unnamed Exam',
+                            'question_count' => $exam->questions_count ?? 0,
+                        ];
+                    })->toArray() ?? [],
+                ];
             });
 
             return response()->json([
@@ -413,23 +387,15 @@ class ExamCategoryController extends Controller
      */
     public function getSummary(): JsonResponse
     {
-        $categories = ExamCategory::with(['exams'])
-            ->withCount(['exams'])
-            ->get();
+        $categories = ExamCategory::withCount(['exams', 'questions'])->get();
 
         $categoriesWithCounts = $categories->map(function ($category) {
-            // Count total questions for all exams in this category
-            $totalQuestions = DB::table('exam_questions')
-                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                ->where('exams.category_id', $category->id)
-                ->count(DB::raw('DISTINCT exam_questions.question_id'));
-
             return [
                 'id' => $category->id,
                 'name' => $category->name,
                 'description' => $category->description,
                 'total_exams' => $category->exams_count,
-                'total_questions' => $totalQuestions,
+                'total_questions' => $category->questions_count,
             ];
         });
 

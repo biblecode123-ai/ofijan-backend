@@ -78,11 +78,11 @@ class ExamCategory extends Model
     }
 
     /**
-     * Get questions for this category through its topics.
+     * Get questions for this category through its exams.
      */
     public function questions()
     {
-        return $this->hasManyThrough(Question::class, Topic::class, 'category_id', 'topic_id');
+        return $this->hasManyThrough(Question::class, Exam::class, 'category_id', 'exam_id');
     }
 
     /**
