@@ -9,7 +9,10 @@ use App\Models\Topic;
 use App\Models\Milestone;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use App\Models\MatchingPair;
+use App\Models\QuestionOption;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class QuestionController extends Controller
 {
@@ -64,15 +67,21 @@ class QuestionController extends Controller
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
+            'matching_pairs' => 'nullable|array',
+            'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
+            'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'options' => 'nullable|array',
+            'options.*.option_text' => 'required_with:options|string',
+            'options.*.is_correct' => 'required_with:options|boolean',
         ]);
 
         if ($validator->fails()) {
-            \Illuminate\Support\Facades\Log::error('VAL_FAIL QuestionController::store: ' . json_encode($validator->errors()));
+            Log::error('VAL_FAIL QuestionController::store: ' . json_encode($validator->errors()));
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic']);
+        return DB::transaction(function () use ($request) {
+            $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
 
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
@@ -95,6 +104,28 @@ class QuestionController extends Controller
                 ->whereDate('period_end', '>=', now())
                 ->increment('current_count');
 
+            // Handle matching pairs
+            if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
+                foreach ($request->matching_pairs as $pair) {
+                    MatchingPair::create([
+                        'question_id' => $question->id,
+                        'left_item' => $pair['left_item'],
+                        'right_item' => $pair['right_item'],
+                    ]);
+                }
+            }
+
+            // Handle standard options (MCQ, True/False)
+            if ($request->has('options')) {
+                foreach ($request->options as $option) {
+                    QuestionOption::create([
+                        'question_id' => $question->id,
+                        'option_text' => $option['option_text'],
+                        'is_correct' => $option['is_correct'],
+                    ]);
+                }
+            }
+
             // Handle multiple images
             if ($request->hasFile('images')) {
                 $images = $request->file('images');
@@ -111,7 +142,7 @@ class QuestionController extends Controller
             }
 
             // Load relationships for response
-            $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
+            $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs']);
             return new QuestionResource($question);
         });
     }
@@ -141,9 +172,17 @@ class QuestionController extends Controller
             'question_text' => 'sometimes|required|string',
             'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay',
+            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'sometimes|required|exists:topics,id',
+            'exam_id' => 'sometimes|required|exists:exams,id',
             'approved' => 'nullable|boolean',
+            'points' => 'nullable|integer|min:1',
+            'matching_pairs' => 'nullable|array',
+            'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
+            'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'options' => 'nullable|array',
+            'options.*.option_text' => 'required_with:options|string',
+            'options.*.is_correct' => 'required_with:options|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -151,39 +190,67 @@ class QuestionController extends Controller
         }
 
         $question = Question::findOrFail($id);
-        $questionData = $request->all();
-
-        // Handle base64 question_image
-        if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
-            try {
-                // Extract base64 encoded image
-                $image_parts = explode(";base64,", $questionData['question_image']);
-                $image_type_aux = explode("image/", $image_parts[0]);
-                $image_type = $image_type_aux[1];
-                $image_base64 = base64_decode($image_parts[1]);
-                
-                // Generate a unique file name
-                $fileName = 'questions/' . uniqid() . '.' . $image_type;
-                
-                // Save the image
-                \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
-                
-                // Store the path in database
-                $questionData['question_image'] = $fileName;
-                
-                // Optionally delete old image if it exists and is not an external URL
-                if ($question->question_image && !filter_var($question->question_image, FILTER_VALIDATE_URL)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($question->question_image);
-                }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: ' . $e->getMessage());
-                unset($questionData['question_image']);
-            }
-        }
-
-        $question->update($questionData);
         
-        return new QuestionResource($question);
+        return DB::transaction(function () use ($request, $question) {
+            $questionData = $request->except(['matching_pairs', 'options']);
+
+            // Handle base64 question_image
+            if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
+                try {
+                    // Extract base64 encoded image
+                    $image_parts = explode(";base64,", $questionData['question_image']);
+                    $image_type_aux = explode("image/", $image_parts[0]);
+                    $image_type = $image_type_aux[1];
+                    $image_base64 = base64_decode($image_parts[1]);
+                    
+                    // Generate a unique file name
+                    $fileName = 'questions/' . uniqid() . '.' . $image_type;
+                    
+                    // Save the image
+                    \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
+                    
+                    // Store the path in database
+                    $questionData['question_image'] = $fileName;
+                    
+                    // Optionally delete old image if it exists and is not an external URL
+                    if ($question->question_image && !filter_var($question->question_image, FILTER_VALIDATE_URL)) {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($question->question_image);
+                    }
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: ' . $e->getMessage());
+                    unset($questionData['question_image']);
+                }
+            }
+
+            $question->update($questionData);
+
+            // Sync matching pairs
+            if ($request->has('matching_pairs')) {
+                $question->matchingPairs()->delete();
+                foreach ($request->matching_pairs as $pair) {
+                    MatchingPair::create([
+                        'question_id' => $question->id,
+                        'left_item' => $pair['left_item'],
+                        'right_item' => $pair['right_item'],
+                    ]);
+                }
+            }
+
+            // Sync options
+            if ($request->has('options')) {
+                $question->options()->delete();
+                foreach ($request->options as $option) {
+                    QuestionOption::create([
+                        'question_id' => $question->id,
+                        'option_text' => $option['option_text'],
+                        'is_correct' => $option['is_correct'],
+                    ]);
+                }
+            }
+            
+            $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs']);
+            return new QuestionResource($question);
+        });
     }
 
     /**

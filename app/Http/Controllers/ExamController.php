@@ -131,14 +131,23 @@ class ExamController extends Controller
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator'];
+        $perPage = $request->query('per_page', 15);
 
         // Backward compatibility: allow clients to include questions
         if (str_contains($includes, 'questions')) {
             $relations[] = 'questions';
         }
 
-        // Only return active exams for students
-        $exams = Exam::active()->with($relations)->paginate(15);
+        $query = Exam::with($relations);
+
+        // Only return active exams for students, unless an admin or specific 'all' flag is provided
+        $isAdmin = $request->user() && in_array($request->user()->role, ['admin', 'encoder', 'teacher', 'admin']);
+        
+        if (!$isAdmin && !$request->query('include_inactive')) {
+            $query->active();
+        }
+
+        $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
         return ExamResource::collection($exams);
     }
 
