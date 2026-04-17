@@ -170,7 +170,7 @@ class Exam extends Model
 
     public function questions()
     {
-        return $this->hasMany(Question.class, 'exam_id')
+        return $this->hasMany(Question::class, 'exam_id')
             ->orderBy('id'); // Default ordering if order_number was removed
     }
 
