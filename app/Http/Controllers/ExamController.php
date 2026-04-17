@@ -11,7 +11,6 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
@@ -19,9 +18,6 @@ class ExamController extends Controller
 {
     /**
      * Get topic details with questions for exam creation.
-     *
-     * @param  int  $topicId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getTopicWithQuestions(int $topicId): \Illuminate\Http\JsonResponse
     {
@@ -30,7 +26,7 @@ class ExamController extends Controller
         if ($topic->questions_count == 0) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'No questions found for this topic'
+                'message' => 'No questions found for this topic',
             ], 404);
         }
 
@@ -46,15 +42,12 @@ class ExamController extends Controller
                 'topic' => new \App\Http\Resources\TopicResource($topic),
                 'questions' => \App\Http\Resources\QuestionResource::collection($questions),
                 'total_questions' => $questions->count(),
-            ]
+            ],
         ]);
     }
 
     /**
      * Create exam from topic.
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function createFromTopic(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -70,12 +63,12 @@ class ExamController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
         $topic = Topic::with('category')->findOrFail($request->input('topic_id'));
-        
+
         // Get all questions for this topic
         $questions = Question::where('topic_id', $topic->id)
             ->where('approved', true)
@@ -85,13 +78,13 @@ class ExamController extends Controller
         if ($questions->isEmpty()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'No approved questions found for this topic'
+                'message' => 'No approved questions found for this topic',
             ], 404);
         }
 
         // Use topic name as exam title if not provided
-        $examTitle = $request->input('exam_title', $topic->topic_name . ' Assessment');
-        
+        $examTitle = $request->input('exam_title', $topic->topic_name.' Assessment');
+
         $exam = Exam::create([
             'exam_title' => $examTitle,
             'category_id' => $topic->category_id,
@@ -117,15 +110,12 @@ class ExamController extends Controller
                 'exam' => new ExamResource($exam->load(['category', 'questions'])),
                 'topic' => $topic,
                 'questions_count' => $questions->count(),
-            ]
+            ],
         ], 201);
     }
 
     /**
      * Display a listing of the resource.
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -142,20 +132,18 @@ class ExamController extends Controller
 
         // Only return active exams for students, unless an admin or specific 'all' flag is provided
         $isAdmin = $request->user() && in_array($request->user()->role, ['admin', 'encoder', 'teacher', 'admin']);
-        
-        if (!$isAdmin && !$request->query('include_inactive')) {
+
+        if (! $isAdmin && ! $request->query('include_inactive')) {
             $query->active();
         }
 
         $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
         return ExamResource::collection($exams);
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return ExamResource|\Illuminate\Http\JsonResponse
      */
     public function store(Request $request): ExamResource|\Illuminate\Http\JsonResponse
     {
@@ -182,7 +170,7 @@ class ExamController extends Controller
             }
 
             // Set is_active to true by default if not provided
-            if (!isset($data['is_active'])) {
+            if (! isset($data['is_active'])) {
                 $data['is_active'] = true;
             }
 
@@ -199,13 +187,12 @@ class ExamController extends Controller
             }
 
             return new ExamResource($exam->load(['category', 'creator']));
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
-                'error' => 'Server Error: ' . $e->getMessage(),
+                'error' => 'Server Error: '.$e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ], 500);
         }
     }
@@ -213,9 +200,6 @@ class ExamController extends Controller
     /**
      * Create an exam from selected questions.
      * The exam title will be based on the topic name.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function createFromQuestions(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -237,13 +221,13 @@ class ExamController extends Controller
 
             // Get the first question to determine the topic
             $firstQuestion = Question::with('topic')->find($questionIds[0]);
-            
-            $topicName = $firstQuestion && $firstQuestion->topic 
-                ? $firstQuestion->topic->topic_name 
+
+            $topicName = $firstQuestion && $firstQuestion->topic
+                ? $firstQuestion->topic->topic_name
                 : 'General';
 
             // Create exam title from topic name
-            $examTitle = $request->exam_title ?? $topicName . ' Exam';
+            $examTitle = $request->exam_title ?? $topicName.' Exam';
 
             // Create the exam
             $exam = Exam::create([
@@ -283,13 +267,12 @@ class ExamController extends Controller
                 'exam' => new ExamResource($exam->load(['category', 'creator'])),
                 'questions_count' => $addedQuestionsCount,
             ]);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
-                'error' => 'Server Error: ' . $e->getMessage(),
+                'error' => 'Server Error: '.$e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ], 500);
         }
     }
@@ -298,8 +281,6 @@ class ExamController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @param  Request  $request
-     * @return ExamResource
      */
     public function show($id, Request $request): ExamResource
     {
@@ -312,15 +293,14 @@ class ExamController extends Controller
         }
 
         $exam = Exam::with($relations)->findOrFail($id);
+
         return new ExamResource($exam);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return ExamResource|\Illuminate\Http\JsonResponse
      */
     public function update(Request $request, $id): ExamResource|\Illuminate\Http\JsonResponse
     {
@@ -348,7 +328,6 @@ class ExamController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function destroy($id): \Illuminate\Http\JsonResponse
     {
@@ -362,8 +341,6 @@ class ExamController extends Controller
      * Get exams by category.
      *
      * @param  int  $categoryId
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function getByCategory($categoryId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -395,8 +372,6 @@ class ExamController extends Controller
      * Get exams by type.
      *
      * @param  string  $type
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -408,8 +383,8 @@ class ExamController extends Controller
         }
 
         $exams = Exam::whereHas('category', function ($q) use ($type) {
-                $q->where('slug', $type);
-            })
+            $q->where('slug', $type);
+        })
             ->with($relations)
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -419,8 +394,6 @@ class ExamController extends Controller
 
     /**
      * Get exams with statistics.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -434,9 +407,6 @@ class ExamController extends Controller
 
     /**
      * Search exams by title.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -456,7 +426,7 @@ class ExamController extends Controller
             $relations[] = 'questions';
         }
 
-        $exams = Exam::where('exam_title', 'like', '%' . $request->query . '%')
+        $exams = Exam::where('exam_title', 'like', '%'.$request->query.'%')
             ->with($relations)
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -470,24 +440,42 @@ class ExamController extends Controller
      * @param  int  $id
      * @return ExamResource
      */
-    public function getWithQuestions($id): ExamResource
+    public function getWithQuestions($id): \Illuminate\Http\JsonResponse
     {
-        $exam = Exam::with([
-            'category',
-            'creator',
-            'questions.options',
-            'questions.topic',
-            'questions.images'
-        ])->findOrFail($id);
+        try {
+            $exam = Exam::with([
+                'category',
+                'creator',
+                'questions.options',
+                'questions.topic',
+                'questions.images',
+            ])->find($id);
 
-        return new ExamResource($exam);
+            if (! $exam) {
+                return response()->json([
+                    'message' => 'Exam not found',
+                    'error' => 'The exam with ID '.$id.' does not exist',
+                ], 404);
+            }
+
+            return response()->json([
+                'data' => new ExamResource($exam),
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error fetching exam questions: '.$e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to fetch exam questions',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 
     /**
      * Get available exams for students.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getAvailableExams(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -511,8 +499,6 @@ class ExamController extends Controller
 
     /**
      * Get exam dashboard overview.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getDashboardOverview(): \Illuminate\Http\JsonResponse
     {
@@ -553,7 +539,6 @@ class ExamController extends Controller
      * Get exam performance statistics.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getPerformanceStatistics($id): \Illuminate\Http\JsonResponse
     {
@@ -577,8 +562,6 @@ class ExamController extends Controller
      * Get exam results (attempts) for the creator.
      *
      * @param  int  $id
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getResults($id, Request $request): \Illuminate\Http\JsonResponse
     {
@@ -623,8 +606,6 @@ class ExamController extends Controller
      * Get exams created by a specific user.
      *
      * @param  int  $userId
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function getByCreator($userId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -654,9 +635,6 @@ class ExamController extends Controller
 
     /**
      * Get all daily quiz exams.
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -677,9 +655,6 @@ class ExamController extends Controller
 
     /**
      * Get exams with question count filtering.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function getByQuestionCount(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -721,13 +696,12 @@ class ExamController extends Controller
      *
      * @param  int  $topicId
      * @param  int  $categoryId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsByTopicAndCategory($topicId, $categoryId): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(
-        ['topic_id' => $topicId, 'category_id' => $categoryId],
-        ['topic_id' => 'required|exists:topics,id', 'category_id' => 'required|exists:exam_categories,id']
+            ['topic_id' => $topicId, 'category_id' => $categoryId],
+            ['topic_id' => 'required|exists:topics,id', 'category_id' => 'required|exists:exam_categories,id']
         );
 
         if ($validator->fails()) {
@@ -778,11 +752,10 @@ class ExamController extends Controller
      * Get all questions from a specific exam title.
      *
      * @param  string  $title
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsByExamTitle($title): \Illuminate\Http\JsonResponse
     {
-        $exams = Exam::where('exam_title', 'like', '%' . $title . '%')
+        $exams = Exam::where('exam_title', 'like', '%'.$title.'%')
             ->with(['questions.topic', 'category'])
             ->get();
 
@@ -819,7 +792,6 @@ class ExamController extends Controller
      * Get total questions count grouped by topic for a specific exam.
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsByTopicForExam($examId): \Illuminate\Http\JsonResponse
     {
@@ -852,9 +824,6 @@ class ExamController extends Controller
     /**
      * Get questions with same topic across all exams with count.
      * Returns questions grouped by topic with the count of questions in each exam.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsWithSameTopicAcrossExams(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -872,11 +841,11 @@ class ExamController extends Controller
 
         // Get all exams with their questions
         $query = Exam::with(['category', 'questions.topic', 'questions.options']);
-        
+
         if ($categoryId) {
             $query->where('category_id', $categoryId);
         }
-        
+
         $exams = $query->get();
 
         // Group questions by topic across all exams
@@ -884,7 +853,7 @@ class ExamController extends Controller
 
         foreach ($exams as $exam) {
             foreach ($exam->questions as $question) {
-                if (!$question || !$question->topic) {
+                if (! $question || ! $question->topic) {
                     continue;
                 }
 
@@ -896,7 +865,7 @@ class ExamController extends Controller
                 $topicId = $question->topic->id;
                 $topicName = $question->topic->topic_name;
 
-                if (!isset($topicQuestions[$topicId])) {
+                if (! isset($topicQuestions[$topicId])) {
                     $topicQuestions[$topicId] = [
                         'topic_id' => $topicId,
                         'topic_name' => $topicName,
@@ -906,7 +875,7 @@ class ExamController extends Controller
 
                 // Check if exam already exists in this topic's exams
                 $examKey = $exam->id;
-                if (!isset($topicQuestions[$topicId]['exams'][$examKey])) {
+                if (! isset($topicQuestions[$topicId]['exams'][$examKey])) {
                     $topicQuestions[$topicId]['exams'][$examKey] = [
                         'exam_id' => $exam->id,
                         'exam_title' => $exam->exam_title,
@@ -940,9 +909,6 @@ class ExamController extends Controller
 
     /**
      * Get all unique topics with their question counts across all exams.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getTopicsWithExamCounts(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -981,7 +947,7 @@ class ExamController extends Controller
         $groupedTopics = [];
         foreach ($topicStats as $stat) {
             $topicId = $stat->topic_id;
-            if (!isset($groupedTopics[$topicId])) {
+            if (! isset($groupedTopics[$topicId])) {
                 $groupedTopics[$topicId] = [
                     'topic_id' => $topicId,
                     'topic_name' => $stat->topic_name,
@@ -1005,7 +971,6 @@ class ExamController extends Controller
      * Get top topics (with most questions) for each exam title in a category.
      *
      * @param  int  $categoryId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getTopTopicsByCategory($categoryId): \Illuminate\Http\JsonResponse
     {
@@ -1058,10 +1023,7 @@ class ExamController extends Controller
     /**
      * Send exam quiz via Telegram.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @param  TelegramService  $telegramService
-     * @return \Illuminate\Http\JsonResponse
      */
     public function sendViaTelegram(Request $request, $id, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
@@ -1085,9 +1047,9 @@ class ExamController extends Controller
         // Filter: Active premium users with a registered telegram_chat_id
         $query = User::where('is_premium', true)
             ->where(function ($query) {
-            $query->whereNull('premium_expires_at')
-                ->orWhere('premium_expires_at', '>', now());
-        })
+                $query->whereNull('premium_expires_at')
+                    ->orWhere('premium_expires_at', '>', now());
+            })
             ->whereNotNull('telegram_chat_id')
             ->where('telegram_chat_id', '!=', '');
 
@@ -1100,16 +1062,17 @@ class ExamController extends Controller
 
         if ($users->isEmpty()) {
             Log::info('No premium users with telegram_chat_id found for exam broadcast.');
+
             return;
         }
 
         $message = "<b>🚀 New Quiz Available!</b>\n\n";
-        $message .= "📝 <b>Exam Title:</b> " . $exam->exam_title . "\n";
-        $message .= "❓ <b>Questions:</b> " . $exam->questions()->count() . "\n";
+        $message .= '📝 <b>Exam Title:</b> '.$exam->exam_title."\n";
+        $message .= '❓ <b>Questions:</b> '.$exam->questions()->count()."\n";
         if ($exam->total_time) {
-            $message .= "⏱ <b>Time Limit:</b> " . $exam->total_time . " minutes\n";
+            $message .= '⏱ <b>Time Limit:</b> '.$exam->total_time." minutes\n";
         }
-        $message .= "📚 <b>Category:</b> " . ($exam->category ? ($exam->category->name ?? $exam->category->category_name) : 'N/A') . "\n\n";
+        $message .= '📚 <b>Category:</b> '.($exam->category ? ($exam->category->name ?? $exam->category->category_name) : 'N/A')."\n\n";
         $message .= "<i>Get ahead with our premium challenges!</i>\n";
 
         // Add link if frontend URL is configured
@@ -1118,7 +1081,7 @@ class ExamController extends Controller
 
         $successCount = 0;
         foreach ($users as $user) {
-            $personalizedMessage = "Hello <b>" . ($user->name ?? 'Premium Student') . "</b>,\n\n" . $message;
+            $personalizedMessage = 'Hello <b>'.($user->name ?? 'Premium Student')."</b>,\n\n".$message;
             if ($telegramService->sendMessage($user->telegram_chat_id, $personalizedMessage)) {
                 $successCount++;
             }
@@ -1131,7 +1094,6 @@ class ExamController extends Controller
      * Activate an exam.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function activate($id): \Illuminate\Http\JsonResponse
     {
@@ -1148,7 +1110,6 @@ class ExamController extends Controller
      * Deactivate an exam.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function deactivate($id): \Illuminate\Http\JsonResponse
     {
@@ -1165,12 +1126,11 @@ class ExamController extends Controller
      * Toggle exam active status.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function toggleStatus($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
-        $newStatus = !$exam->is_active;
+        $newStatus = ! $exam->is_active;
         $exam->update(['is_active' => $newStatus]);
 
         return response()->json([
@@ -1186,21 +1146,20 @@ class ExamController extends Controller
      *
      * @param  int  $examId
      * @param  int  $userId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getStudentExamAttemptDetails($examId, $userId): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with('questions')->findOrFail($examId);
-            
+
             // Get the student's latest attempt for this exam
             $attempt = ExamAttempt::with('studentAnswers.question')
                 ->where('exam_id', $examId)
                 ->where('user_id', $userId)
                 ->latest('start_time')
                 ->first();
-            
-            if (!$attempt) {
+
+            if (! $attempt) {
                 return response()->json([
                     'success' => true,
                     'message' => 'No attempt found for this student on this exam',
@@ -1214,27 +1173,27 @@ class ExamController extends Controller
                         'questions_attempted' => 0,
                         'questions_total' => $exam->questions->count(),
                         'completion_percentage' => 0,
-                    ]
+                    ],
                 ]);
             }
-            
+
             // Get all questions in the exam
             $examQuestions = $exam->questions;
             $totalQuestions = $examQuestions->count();
-            
+
             // Get questions the student answered in this attempt
             $answeredQuestionIds = $attempt->studentAnswers->pluck('question_id')->toArray();
             $questionsAttempted = count($answeredQuestionIds);
-            
+
             // Calculate completion percentage
-            $completionPercentage = $totalQuestions > 0 
-                ? round(($questionsAttempted / $totalQuestions) * 100, 2) 
+            $completionPercentage = $totalQuestions > 0
+                ? round(($questionsAttempted / $totalQuestions) * 100, 2)
                 : 0;
-            
+
             // Build question details
             $questionDetails = $examQuestions->map(function ($question) use ($answeredQuestionIds, $attempt) {
                 $studentAnswer = $attempt->studentAnswers->firstWhere('question_id', $question->id);
-                
+
                 return [
                     'question_id' => $question->id,
                     'question_text' => $question->question_text,
@@ -1249,12 +1208,12 @@ class ExamController extends Controller
                     'answered_at' => $studentAnswer ? $studentAnswer->answered_at : null,
                 ];
             });
-            
+
             // Calculate statistics
             $correctAnswers = $attempt->studentAnswers->where('is_correct', true)->count();
             $wrongAnswers = $attempt->studentAnswers->where('is_correct', false)->count();
             $totalPoints = $attempt->studentAnswers->sum('points');
-            
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -1283,12 +1242,11 @@ class ExamController extends Controller
                         'completion_percentage' => $completionPercentage,
                     ],
                     'question_details' => $questionDetails,
-                ]
+                ],
             ]);
-            
         } catch (\Exception $e) {
-            \Log::error('ExamController::getStudentExamAttemptDetails error: ' . $e->getMessage());
-            
+            \Log::error('ExamController::getStudentExamAttemptDetails error: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load exam attempt details',
@@ -1301,26 +1259,25 @@ class ExamController extends Controller
      * Get all student attempts for an exam (admin view).
      *
      * @param  int  $examId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getExamStudentAttempts($examId): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with('questions')->findOrFail($examId);
-            
+
             $attempts = ExamAttempt::with(['user', 'studentAnswers'])
                 ->where('exam_id', $examId)
                 ->orderBy('start_time', 'desc')
                 ->get();
-            
+
             $totalQuestions = $exam->questions->count();
-            
+
             $formattedAttempts = $attempts->map(function ($attempt) use ($totalQuestions) {
                 $questionsAttempted = $attempt->studentAnswers->count();
-                $completionPercentage = $totalQuestions > 0 
-                    ? round(($questionsAttempted / $totalQuestions) * 100, 2) 
+                $completionPercentage = $totalQuestions > 0
+                    ? round(($questionsAttempted / $totalQuestions) * 100, 2)
                     : 0;
-                
+
                 return [
                     'attempt_id' => $attempt->id,
                     'student' => [
@@ -1340,7 +1297,7 @@ class ExamController extends Controller
                     'wrong_answers' => $attempt->studentAnswers->where('is_correct', false)->count(),
                 ];
             });
-            
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -1351,12 +1308,11 @@ class ExamController extends Controller
                     ],
                     'total_attempts' => $attempts->count(),
                     'attempts' => $formattedAttempts,
-                ]
+                ],
             ]);
-            
         } catch (\Exception $e) {
-            \Log::error('ExamController::getExamStudentAttempts error: ' . $e->getMessage());
-            
+            \Log::error('ExamController::getExamStudentAttempts error: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load exam attempts',

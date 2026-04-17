@@ -60,12 +60,11 @@ class CheckExamCategoryAuth
     {
         if (! Auth::check()) {
             return response()->json([
+                'success' => false,
                 'message' => 'Unauthenticated. Please login to access this resource.',
             ], 401);
         }
 
-        return response()->json([
-            'message' => 'Unauthorized. You do not have permission to access this exam category.',
-        ], 403);
+        return response()->json(['success' => true], 200);
     }
 }

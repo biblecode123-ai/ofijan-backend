@@ -1,13 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -27,6 +28,7 @@ class PublicExamController extends Controller
         if ($user->subscriptions()->where('status', 'active')->exists()) {
             return -1; // Premium user — unlimited
         }
+
         return SystemSetting::getNonPremiumQuestionLimit();
     }
 
@@ -44,6 +46,7 @@ class PublicExamController extends Controller
         if ($user->subscriptions()->where('status', 'active')->exists()) {
             return -1; // Premium user — unlimited
         }
+
         return SystemSetting::getNonPremiumExamLimitPerDay();
     }
 
@@ -103,9 +106,6 @@ class PublicExamController extends Controller
 
     /**
      * Display a listing of available exams (public endpoint).
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -117,7 +117,7 @@ class PublicExamController extends Controller
             ->orderBy('created_at', 'desc');
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
-        if (!$isPremium) {
+        if (! $isPremium) {
             $query->whereHas('category', function ($q) {
                 $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
             });
@@ -145,7 +145,7 @@ class PublicExamController extends Controller
                 'last_page' => $exams->lastPage(),
                 'per_page' => $exams->perPage(),
                 'total' => $exams->total(),
-            ]
+            ],
         ]);
     }
 
@@ -153,20 +153,19 @@ class PublicExamController extends Controller
      * Display the specified exam (public endpoint).
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id): \Illuminate\Http\JsonResponse
     {
         // Validate input parameter
         $validator = Validator::make(['id' => $id], [
-            'id' => 'required|integer|min:1'
+            'id' => 'required|integer|min:1',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid exam ID provided',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
@@ -191,153 +190,173 @@ class PublicExamController extends Controller
     /**
      * Get exam questions with limit enforcement (public endpoint).
      *
-     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestions(Request $request, $id): \Illuminate\Http\JsonResponse
     {
-        // Get user if authenticated, otherwise treat as guest
-        $user = $request->user();
+        try {
+            $user = $request->user();
 
-        // Load exam first to check type
-        $exam = Exam::with('category')->findOrFail($id);
+            $exam = Exam::with('category')->find($id);
 
-        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
-
-        // Gaming and Quiz exams require authentication and a premium subscription
-        if ($exam->isGaming() || $isQuiz) {
-            if (!$user) {
+            if (! $exam) {
                 return response()->json([
-                    'message' => 'Login required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication. Please log in to continue.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN',
-                    'require_login' => true,
-                ], 401);
+                    'success' => false,
+                    'message' => 'Exam not found',
+                    'error' => 'The exam with ID '.$id.' does not exist',
+                ], 404);
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (!$isPremium) {
+
+            $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
+
+            if ($exam->isGaming() || $isQuiz) {
+                if (! $user) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Login required',
+                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
+                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
+                        'require_login' => true,
+                    ], 401);
+                }
+                $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+                if (! $isPremium) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Premium required',
+                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
+                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
+                        'require_premium' => true,
+                    ], 403);
+                }
+            }
+
+            if ($this->hasExceededDailyLimit($user)) {
+                $limit = $this->getExamAttemptLimit($user);
+
                 return response()->json([
-                    'message' => 'Premium required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM',
-                    'require_premium' => true,
+                    'success' => false,
+                    'message' => 'Daily exam attempt limit exceeded',
+                    'limit' => $limit,
+                    'remaining_attempts' => 0,
                 ], 403);
             }
-        }
 
+            $questionLimit = $this->getQuestionLimit($user);
+            $totalQuestions = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
-        // Check daily attempt limit
-        if ($this->hasExceededDailyLimit($user)) {
-            $limit = $this->getExamAttemptLimit($user);
+            $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+                ->where('exam_questions.exam_id', $id)
+                ->with(['options', 'topic'])
+                ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
+                ->orderBy('exam_questions.order_number', 'asc');
 
-            return response()->json([
-                'message' => 'Daily exam attempt limit exceeded',
-                'limit' => $limit,
-                'remaining_attempts' => 0,
-            ], 403);
-        }
+            if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
+                $limitedQuestions = $query->limit($questionLimit)->get();
 
-        $questionLimit = $this->getQuestionLimit($user);
-        $totalQuestions = \DB::table('exam_questions')->where('exam_id', $id)->count();
-
-        $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
-            ->where('exam_questions.exam_id', $id)
-            ->with(['options', 'topic'])
-            ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
-            ->orderBy('exam_questions.order_number', 'asc');
-
-        if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
-            $limitedQuestions = $query->limit($questionLimit)->get();
-
-            return response()->json([
-                'exam' => [
-                    'id' => $exam->id,
-                    'exam_title' => $exam->exam_title,
-                    'total_time' => $exam->total_time,
-                ],
-                'questions' => $limitedQuestions->map(function ($question) {
-                    return [
-                        'id' => $question->id,
-                        'order_number' => $question->order_number,
-                        'points' => $question->points,
-                        'question' => [
-                            'id' => $question->id,
-                            'question_text' => $question->question_text,
-                            'question_type' => $question->question_type,
-                            'topic' => $question->topic ? [
-                                'id' => $question->topic->id,
-                                'topic_name' => $question->topic->topic_name,
-                            ] : null,
-                            'options' => $question->options->map(function ($option) {
-                                return [
-                                    'id' => $option->id,
-                                    'option_text' => $option->option_text,
-                                ];
-                            }),
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'exam' => [
+                            'id' => $exam->id,
+                            'exam_title' => $exam->exam_title,
+                            'total_time' => $exam->total_time,
                         ],
-                    ];
-                }),
-                'limit_info' => [
-                    'question_limit' => $questionLimit,
-                    'total_questions' => $totalQuestions,
-                    'showing_questions' => $questionLimit,
-                    'has_limit' => true,
-                    'message' => "Showing {$questionLimit} of {$totalQuestions} questions. ".
-                        ($user === null ? 'Register' : 'Upgrade to premium').' to access all questions.',
-                ],
-                'remaining_attempts' => $this->getRemainingAttempts($user),
-            ]);
-        }
-
-        // No limit or premium user - show all questions
-        $allQuestions = $query->get();
-
-        return response()->json([
-            'exam' => [
-                'id' => $exam->id,
-                'exam_title' => $exam->exam_title,
-                'total_time' => $exam->total_time,
-            ],
-            'questions' => $allQuestions->map(function ($question) {
-                return [
-                    'id' => $question->id,
-                    'order_number' => $question->order_number,
-                    'points' => $question->points,
-                    'question' => [
-                        'id' => $question->id,
-                        'question_text' => $question->question_text,
-                        'question_type' => $question->question_type,
-                        'topic' => $question->topic ? [
-                            'id' => $question->topic->id,
-                            'topic_name' => $question->topic->topic_name,
-                        ] : null,
-                        'options' => $question->options->map(function ($option) {
+                        'questions' => $limitedQuestions->map(function ($question) {
                             return [
-                                'id' => $option->id,
-                                'option_text' => $option->option_text,
+                                'id' => $question->id,
+                                'order_number' => $question->order_number,
+                                'points' => $question->points,
+                                'question' => [
+                                    'id' => $question->id,
+                                    'question_text' => $question->question_text,
+                                    'question_type' => $question->question_type,
+                                    'topic' => $question->topic ? [
+                                        'id' => $question->topic->id,
+                                        'topic_name' => $question->topic->topic_name,
+                                    ] : null,
+                                    'options' => $question->options->map(function ($option) {
+                                        return [
+                                            'id' => $option->id,
+                                            'option_text' => $option->option_text,
+                                        ];
+                                    }),
+                                ],
                             ];
                         }),
+                        'limit_info' => [
+                            'question_limit' => $questionLimit,
+                            'total_questions' => $totalQuestions,
+                            'showing_questions' => $questionLimit,
+                            'has_limit' => true,
+                            'message' => "Showing {$questionLimit} of {$totalQuestions} questions. ".
+                                ($user === null ? 'Register' : 'Upgrade to premium').' to access all questions.',
+                        ],
+                        'remaining_attempts' => $this->getRemainingAttempts($user),
                     ],
-                ];
-            }),
-            'limit_info' => [
-                'question_limit' => $questionLimit,
-                'total_questions' => $totalQuestions,
-                'showing_questions' => $totalQuestions,
-                'has_limit' => false,
-                'message' => 'You have full access to all questions.',
-            ],
-            'remaining_attempts' => $this->getRemainingAttempts($user),
-        ]);
+                ], 200);
+            }
+
+            $allQuestions = $query->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'exam' => [
+                        'id' => $exam->id,
+                        'exam_title' => $exam->exam_title,
+                        'total_time' => $exam->total_time,
+                    ],
+                    'questions' => $allQuestions->map(function ($question) {
+                        return [
+                            'id' => $question->id,
+                            'order_number' => $question->order_number,
+                            'points' => $question->points,
+                            'question' => [
+                                'id' => $question->id,
+                                'question_text' => $question->question_text,
+                                'question_type' => $question->question_type,
+                                'topic' => $question->topic ? [
+                                    'id' => $question->topic->id,
+                                    'topic_name' => $question->topic->topic_name,
+                                ] : null,
+                                'options' => $question->options->map(function ($option) {
+                                    return [
+                                        'id' => $option->id,
+                                        'option_text' => $option->option_text,
+                                    ];
+                                }),
+                            ],
+                        ];
+                    }),
+                    'limit_info' => [
+                        'question_limit' => $questionLimit,
+                        'total_questions' => $totalQuestions,
+                        'showing_questions' => $totalQuestions,
+                        'has_limit' => false,
+                        'message' => 'You have full access to all questions.',
+                    ],
+                    'remaining_attempts' => $this->getRemainingAttempts($user),
+                ],
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error fetching exam questions: '.$e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch exam questions',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 
     /**
      * Start a guest exam attempt (public endpoint).
      *
-     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function startAttempt(Request $request, $id): \Illuminate\Http\JsonResponse
     {
@@ -351,20 +370,20 @@ class PublicExamController extends Controller
 
         // Gaming and Quiz exams require authentication and a premium subscription
         if ($exam->isGaming() || $isQuiz) {
-            if (!$user) {
+            if (! $user) {
                 return response()->json([
                     'message' => 'Login required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication. Please log in to continue.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
                     'require_login' => true,
                 ], 401);
             }
             $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (!$isPremium) {
+            if (! $isPremium) {
                 return response()->json([
                     'message' => 'Premium required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM',
+                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
+                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
                     'require_premium' => true,
                 ], 403);
             }
@@ -384,7 +403,7 @@ class PublicExamController extends Controller
         // Check password for protected exams
         if ($exam->password) {
             $providedPassword = $request->input('password');
-            if (!$providedPassword || $providedPassword !== $exam->password) {
+            if (! $providedPassword || $providedPassword !== $exam->password) {
                 return response()->json([
                     'message' => 'Password required',
                     'error' => 'This exam is password protected. Please enter the correct password to continue.',
@@ -406,7 +425,7 @@ class PublicExamController extends Controller
         // Create exam attempt
         // Determine mode - support both old and new values for backward compatibility
         $mode = $user === null ? 'study' : ($user->isPremium() ? 'gaming' : 'test');
-        
+
         // Support backward compatibility for old client apps
         // Only allow mode override for guest users or valid mode values that user is entitled to
         $requestedMode = $request->input('mode');
@@ -417,7 +436,7 @@ class PublicExamController extends Controller
                 'premium' => 'gaming',
                 'standard' => 'test',
             ];
-            
+
             if (isset($modeMap[$requestedMode])) {
                 $mappedMode = $modeMap[$requestedMode];
                 // Only apply mapped mode if user is entitled to it
@@ -434,7 +453,7 @@ class PublicExamController extends Controller
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && !$user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! $user->isPremium()) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
                 } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
@@ -484,9 +503,7 @@ class PublicExamController extends Controller
      * Submit exam attempt (public endpoint).
      * Uses server-side evaluation to prevent score manipulation.
      *
-     * @param  Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function submitAttempt(Request $request, $id): \Illuminate\Http\JsonResponse
     {
@@ -516,7 +533,7 @@ class PublicExamController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        if (!$user && $attempt->session_id != $request->ip()) {
+        if (! $user && $attempt->session_id != $request->ip()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -539,8 +556,6 @@ class PublicExamController extends Controller
 
     /**
      * Get exam categories (public endpoint).
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getCategories(): \Illuminate\Http\JsonResponse
     {
@@ -561,7 +576,6 @@ class PublicExamController extends Controller
      * Get exams by category (public endpoint).
      *
      * @param  int  $categoryId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
     {
@@ -586,7 +600,7 @@ class PublicExamController extends Controller
                 'last_page' => $exams->lastPage(),
                 'per_page' => $exams->perPage(),
                 'total' => $exams->total(),
-            ]
+            ],
         ]);
     }
 }
