@@ -5,15 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use App\Models\StudentActivityLog;
+use App\Models\User;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -21,10 +20,6 @@ class AuthController extends Controller
      * Register a new user
      *
      * SECURITY: Uses RegisterRequest for input validation and sanitization
-     *
-     * @param  RegisterRequest  $request
-     * @param  TelegramService  $telegramService
-     * @return \Illuminate\Http\JsonResponse
      */
     public function register(RegisterRequest $request, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
@@ -35,11 +30,19 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'student', // SECURITY: Always default to student role
-            'is_active' => true, // SET TO ACTIVE BY DEFAULT
+            'role' => 'student',
+            'is_active' => true,
             'telegram_username' => $validated['telegram_username'] ?? null,
             'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
         ]);
+
+        // Assign student role via new roles relationship (if tables exist)
+        if (class_exists(\App\Models\Role::class)) {
+            $studentRole = \App\Models\Role::where('slug', 'student')->first();
+            if ($studentRole) {
+                $user->roles()->sync([$studentRole->id]);
+            }
+        }
 
         // Create token for the user
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -73,14 +76,11 @@ class AuthController extends Controller
      *
      * SECURITY: Uses LoginRequest for input validation
      * Rate limiting is handled by Laravel's throttle middleware
-     *
-     * @param  LoginRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function login(LoginRequest $request): \Illuminate\Http\JsonResponse
     {
         // Validation is handled by LoginRequest
-        
+
         if (! Auth::attempt($request->only('email', 'password'))) {
             // Log failed login attempt (security monitoring)
             \Log::warning('Failed login attempt', [
@@ -88,7 +88,7 @@ class AuthController extends Controller
                 'ip' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid login credentials',
@@ -98,12 +98,12 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // Check if user account is active
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             \Log::warning('Inactive user attempted login', [
                 'user_id' => $user->id,
                 'ip' => $request->ip(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Your account is currently inactive. Please contact the administrator.',
@@ -113,11 +113,11 @@ class AuthController extends Controller
         // Create token for the user with limited abilities and expiration
         $token = $user->createToken('auth_token', [
             'read:profile',
-            'update:profile', 
+            'update:profile',
             'read:exams',
             'exams:attempt',
             'read:questions',
-            'submit:answers'
+            'submit:answers',
         ], now()->addHours(2))->plainTextToken;
 
         // Log successful login (security monitoring)
@@ -146,9 +146,6 @@ class AuthController extends Controller
 
     /**
      * Get authenticated user profile
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function profile(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -159,9 +156,6 @@ class AuthController extends Controller
 
     /**
      * Update user profile
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function updateProfile(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -187,9 +181,6 @@ class AuthController extends Controller
 
     /**
      * Change password
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function changePassword(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -230,9 +221,6 @@ class AuthController extends Controller
 
     /**
      * Send password reset link to user's email
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function forgotPassword(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -269,9 +257,6 @@ class AuthController extends Controller
 
     /**
      * Reset user's password
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function resetPassword(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -313,9 +298,6 @@ class AuthController extends Controller
 
     /**
      * Logout user (revoke token)
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -338,9 +320,6 @@ class AuthController extends Controller
 
     /**
      * Logout user from all devices (revoke all tokens)
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logoutAll(Request $request): \Illuminate\Http\JsonResponse
     {

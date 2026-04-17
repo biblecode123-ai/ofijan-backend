@@ -184,10 +184,9 @@ class ExamCategoryController extends Controller
     public function getWithExamsAndQuestions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $categories = ExamCategory::with(['exams' => function ($query) {
-            $query->withCount('questions')
-                  ->with(['questions' => function ($subQuery) {
-                      $subQuery->select('id', 'exam_id', 'question_text', 'order_number');
-                  }]);
+            $query->withCount('questions');
+            // Remove selection of non-existent exam_id from questions table
+            // In Many-to-Many, we don't select exam_id from the question itself
         }])
         ->get();
 
@@ -336,7 +335,7 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            $categories = ExamCategory::select('id', 'category_name', 'name')
+            $categories = ExamCategory::select('id', 'name', 'description', 'slug')
                 ->withCount('exams')
                 ->with(['exams' => function ($query) {
                     $query->withCount('questions');
@@ -370,7 +369,7 @@ class ExamCategoryController extends Controller
 
                     return [
                         'id'              => $category->id,
-                        'name'            => $category->category_name ?? $category->name ?? 'Unnamed',
+                        'name'            => $category->name ?? 'Unnamed',
                         'exam_count'      => $category->exams_count ?? 0,
                         'question_count'  => $totalQuestionCount,
                         'resource_status' => 'Expanding',
@@ -386,7 +385,7 @@ class ExamCategoryController extends Controller
                     \Log::warning("Error processing category {$category->id}: " . $e->getMessage());
                     return [
                         'id'              => $category->id,
-                        'name'            => $category->category_name ?? $category->name ?? 'Unnamed',
+                        'name'            => $category->name ?? 'Unnamed',
                         'exam_count'      => 0,
                         'question_count'  => 0,
                         'resource_status' => 'Error',

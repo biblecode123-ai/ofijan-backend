@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Crypt;
  * @property-read int|null $exams_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Topic> $topics
  * @property-read int|null $topics_count
+ *
  * @method static \Database\Factories\ExamCategoryFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|ExamCategory newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ExamCategory newQuery()
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\Crypt;
  * @method static \Illuminate\Database\Eloquent\Builder|ExamCategory whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamCategory whereSlug($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ExamCategory whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class ExamCategory extends Model
@@ -68,19 +70,11 @@ class ExamCategory extends Model
     }
 
     /**
-     * Get topics for this category.
-     */
-    public function topics()
-    {
-        return $this->hasMany(Topic::class);
-    }
-
-    /**
      * Get the display name (encrypted or original)
      */
     public function getDisplayNameAttribute()
     {
-        return $this->is_real_exam 
+        return $this->is_real_exam
             ? ($this->encrypted_name ? Crypt::decryptString($this->encrypted_name) : null) ?? $this->name
             : $this->name;
     }
@@ -90,7 +84,7 @@ class ExamCategory extends Model
      */
     public function getDisplayDescriptionAttribute()
     {
-        return $this->is_real_exam 
+        return $this->is_real_exam
             ? ($this->encrypted_description ? Crypt::decryptString($this->encrypted_description) : null) ?? $this->description
             : $this->description;
     }
@@ -136,12 +130,12 @@ class ExamCategory extends Model
      */
     public function getNextEndTime(): ?\Carbon\Carbon
     {
-        if (!$this->hasCountdownEnabled()) {
+        if (! $this->hasCountdownEnabled()) {
             return null;
         }
 
         $now = now();
-        
+
         switch ($this->countdown_type) {
             case 'daily':
                 return $now->endOfDay();
@@ -160,6 +154,7 @@ class ExamCategory extends Model
     public function getRemainingTimeSeconds(): ?int
     {
         $endTime = $this->getNextEndTime();
+
         return $endTime ? $endTime->diffInSeconds(now()) : null;
     }
 
@@ -169,7 +164,7 @@ class ExamCategory extends Model
     public function getFormattedRemainingTime(): ?string
     {
         $seconds = $this->getRemainingTimeSeconds();
-        if (!$seconds) {
+        if (! $seconds) {
             return null;
         }
 

@@ -13,6 +13,11 @@ use App\Models\MatchingPair;
 use App\Models\QuestionOption;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\JsonResponse;
+use App\Models\ExamQuestion;
+use App\Models\Exam;
 
 class QuestionController extends Controller
 {
@@ -80,21 +85,26 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        return DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $questionData = $request->except(['images', 'topic']);
 
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
                 $questionData['created_by'] = $request->user()->id;
             }
 
-            // Set order number if not provided
-            if (!isset($questionData['order_number'])) {
-                $questionData['order_number'] = Question::where('exam_id', $request->exam_id)->max('order_number') + 1;
-            }
-
             // Create the question
             $question = Question::create($questionData);
+
+            // Get exam_id from request
+            $examId = $request->exam_id;
+
+            // Link to Exam via pivot table (as exam_id was removed from questions table)
+            $orderNumber = \App\Models\ExamQuestion::where('exam_id', $examId)->max('order_number') + 1;
+            $question->exams()->attach($examId, [
+                'order_number' => $orderNumber,
+                'points' => $question->points ?? 1
+            ]);
 
             // Update active milestones for the encoder
             Milestone::where('encoder_id', $question->created_by)
@@ -142,7 +152,7 @@ class QuestionController extends Controller
             }
 
             // Load relationships for response
-            $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs']);
+            $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
             return new QuestionResource($question);
         });
     }
@@ -322,9 +332,10 @@ class QuestionController extends Controller
      */
     public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        // Get questions that are approved and attached to at least one exam
         $questions = Question::where('approved', true)
-            ->whereNotNull('exam_id')
-            ->with(['topic', 'options', 'createdBy', 'exam'])
+            ->has('exams')
+            ->with(['topic', 'options', 'createdBy', 'exams'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -659,8 +670,12 @@ class QuestionController extends Controller
             // Base popularity from question count
             $popularityScore = $questionCount * 10;
             
-            // Additional score from exam usage
-            $examUsageCount = Question::where('topic_id', $topic->id)->distinct('exam_id')->count('exam_id');
+            // Additional score from exam usage (count unique exams using this topic's questions)
+            $examUsageCount = \DB::table('exam_questions')
+                ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+                ->where('questions.topic_id', $topic->id)
+                ->distinct('exam_id')
+                ->count('exam_id');
             $popularityScore += $examUsageCount * 5;
             
             // Additional score from topic metadata (tags, learning objectives)
@@ -844,11 +859,11 @@ class QuestionController extends Controller
             'is_active' => $request->get('is_active', true),
         ]);
 
-        // Associate questions with the exam
+        // Associate questions with the exam via pivot table
         foreach ($selectedQuestions as $index => $question) {
-            $question->update([
-                'exam_id' => $exam->id,
-                'order_number' => $index + 1
+            $exam->questions()->attach($question->id, [
+                'order_number' => $index + 1,
+                'points' => $question->points ?? 1
             ]);
         }
 

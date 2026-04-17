@@ -31,14 +31,14 @@ class AnalyticsService
         $totalExams = Exam::count();
         $totalQuestions = Question::count();
         $totalAttempts = ExamAttempt::count();
-        $totalStudents = User::where('role', 'student')->count();
+        $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
         $totalCategories = ExamCategory::count();
 
         return [
             'total_exams' => $totalExams,
             'total_questions' => $totalQuestions,
             'total_attempts' => $totalAttempts,
-            'total_students' => $totalStudents,
+            'total_users' => $totalUsers,
             'total_categories' => $totalCategories,
         ];
     }
@@ -396,18 +396,26 @@ class AnalyticsService
 
     public function getUserAnalytics(): array
     {
-        $totalStudents = User::where('role', 'student')->count();
-        $premiumUsers = User::where('role', 'student')->where('is_premium', true)->count();
-        $freeUsers = $totalStudents - $premiumUsers;
+        $totalStudents = User::whereIn('role', ['student', 'admin'])->count();
+        $activeSubscribersIds = Subscription::where('status', 'active')
+            ->where('end_date', '>=', Carbon::now())
+            ->distinct('user_id')
+            ->pluck('user_id');
+
+        $premiumUsers = User::where('role', 'student')
+            ->where(function($query) use ($activeSubscribersIds) {
+                $query->where('is_premium', true)
+                      ->orWhereIn('id', $activeSubscribersIds);
+            })
+            ->count();
+            
+        $freeUsers = User::where('role', 'student')->count() - $premiumUsers;
         
         $activeUsers = User::where('role', 'student')
             ->where('is_active', true)
             ->count();
 
-        $activeSubscribers = Subscription::where('status', 'active')
-            ->where('end_date', '>=', Carbon::now())
-            ->distinct('user_id')
-            ->count('user_id');
+        $activeSubscribers = count($activeSubscribersIds);
 
         return [
             'total_students' => $totalStudents,
@@ -504,7 +512,7 @@ class AnalyticsService
             'students' => $students,
             'teachers' => $teachers,
             'admins' => $admins,
-            'total' => $students + $teachers + $admins,
+            'total' => $students + $admins,
         ];
     }
 }

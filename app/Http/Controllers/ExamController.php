@@ -826,8 +826,10 @@ class ExamController extends Controller
         $exam = Exam::with(['category'])
             ->findOrFail($examId);
 
-        $topicStats = Question::where('exam_id', $examId)
+        $topicStats = \DB::table('exam_questions')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
             ->join('topics', 'questions.topic_id', '=', 'topics.id')
+            ->where('exam_questions.exam_id', $examId)
             ->select('topics.id as topic_id', 'topics.topic_name')
             ->selectRaw('COUNT(questions.id) as question_count')
             ->groupBy('topics.id', 'topics.topic_name')
@@ -1023,8 +1025,10 @@ class ExamController extends Controller
         $result = [];
 
         foreach ($exams as $exam) {
-            $topicStats = Question::where('exam_id', $exam->id)
+            $topicStats = \DB::table('exam_questions')
+                ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
                 ->join('topics', 'questions.topic_id', '=', 'topics.id')
+                ->where('exam_questions.exam_id', $exam->id)
                 ->select('topics.id as topic_id', 'topics.topic_name')
                 ->selectRaw('COUNT(questions.id) as question_count')
                 ->groupBy('topics.id', 'topics.topic_name')

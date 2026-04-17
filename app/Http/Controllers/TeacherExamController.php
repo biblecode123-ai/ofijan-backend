@@ -73,10 +73,14 @@ class TeacherExamController extends Controller
                         'explanation' => $questionData['explanation'] ?? null,
                         'answer' => $questionData['answer'] ?? null,
                         'points' => $questionData['points'] ?? 1,
-                        'exam_id' => $exam->id,
-                        'order_number' => $index + 1,
                         'created_by' => $teacher->id,
                         'approved' => true,
+                    ]);
+
+                    // Link question to exam via pivot table
+                    $exam->questions()->attach($question->id, [
+                        'order_number' => $index + 1,
+                        'points' => $questionData['points'] ?? 1,
                     ]);
 
                     if (isset($questionData['options'])) {
@@ -183,7 +187,7 @@ class TeacherExamController extends Controller
         ]);
 
         $created = DB::transaction(function () use ($validated, $teacher, $exam) {
-            $lastOrder = Question::where('exam_id', $exam->id)->max('order_number') ?? 0;
+            $lastOrder = \DB::table('exam_questions')->where('exam_id', $exam->id)->max('order_number') ?? 0;
             $questions = [];
 
             foreach ($validated['questions'] as $index => $questionData) {
@@ -194,21 +198,15 @@ class TeacherExamController extends Controller
                     'explanation' => $questionData['explanation'] ?? null,
                     'answer' => $questionData['answer'] ?? null,
                     'points' => $questionData['points'] ?? 1,
-                    'exam_id' => $exam->id,
-                    'order_number' => $lastOrder + $index + 1,
                     'created_by' => $teacher->id,
                     'approved' => true,
                 ]);
 
-                if (isset($questionData['options'])) {
-                    foreach ($questionData['options'] as $optionData) {
-                        QuestionOption::create([
-                            'question_id' => $question->id,
-                            'option_text' => $optionData['option_text'],
-                            'is_correct' => $optionData['is_correct'] ?? false,
-                        ]);
-                    }
-                }
+                // Link to exam via pivot table
+                $exam->questions()->attach($question->id, [
+                    'order_number' => $lastOrder + $index + 1,
+                    'points' => $questionData['points'] ?? 1,
+                ]);
 
                 $questions[] = $question->fresh('options');
             }
@@ -233,9 +231,7 @@ class TeacherExamController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
-        Question::where('exam_id', $exam->id)
-            ->where('id', $questionId)
-            ->update(['exam_id' => null]);
+        $exam->questions()->detach($questionId);
 
         return response()->json(['message' => 'Question removed from exam']);
     }

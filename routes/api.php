@@ -767,6 +767,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/content/questions', [QuestionController::class , 'index']);
             Route::get('/content/question-options', [QuestionOptionController::class , 'index']);
             Route::get('/content/exams', [ExamController::class , 'index']);
+            Route::get('/content/exam-categories', [ExamCategoryController::class, 'index']);
             // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
             // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
 

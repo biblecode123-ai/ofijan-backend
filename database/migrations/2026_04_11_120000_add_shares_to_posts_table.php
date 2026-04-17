@@ -14,8 +14,12 @@ return new class extends Migration
     public function up()
     {
         Schema::table('posts', function (Blueprint $table) {
-            $table->integer('shares_count')->default(0)->after('telegram_sent_at');
-            $table->json('share_platforms')->nullable()->after('shares_count'); // Track shares by platform
+            if (!Schema::hasColumn('posts', 'shares_count')) {
+                $table->integer('shares_count')->default(0)->after('telegram_sent_at');
+            }
+            if (!Schema::hasColumn('posts', 'share_platforms')) {
+                $table->json('share_platforms')->nullable()->after('shares_count'); // Track shares by platform
+            }
         });
     }
 

@@ -239,11 +239,13 @@ class PublicExamController extends Controller
         }
 
         $questionLimit = $this->getQuestionLimit($user);
-        $totalQuestions = \App\Models\Question::where('exam_id', $id)->count();
+        $totalQuestions = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
-        $query = \App\Models\Question::where('exam_id', $id)
+        $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+            ->where('exam_questions.exam_id', $id)
             ->with(['options', 'topic'])
-            ->orderBy('order_number', 'asc');
+            ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
+            ->orderBy('exam_questions.order_number', 'asc');
 
         if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
             $limitedQuestions = $query->limit($questionLimit)->get();

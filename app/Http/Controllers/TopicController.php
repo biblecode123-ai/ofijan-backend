@@ -404,8 +404,8 @@ class TopicController extends Controller
             return [
                 'id' => $topic->id,
                 'topic_name' => $topic->topic_name,
-                'questions' => $topic->questions_count,
-                'exams' => $topic->exams_count ?? 0,
+                'questions_count' => $topic->questions_count,
+                'exams_count' => $topic->exams_count ?? 0,
                 'is_active' => $topic->is_active,
             ];
         });
@@ -461,8 +461,8 @@ class TopicController extends Controller
             return [
                 'id' => $topic->id,
                 'topic_name' => $topic->topic_name,
-                'questions' => $topic->questions_count ?? 0,
-                'exams' => $topic->exams_count ?? 0,
+                'questions_count' => $topic->questions_count ?? 0,
+                'exams_count' => $topic->exams_count ?? 0,
                 'is_active' => $topic->is_active,
                 'created_at' => $topic->created_at,
             ];

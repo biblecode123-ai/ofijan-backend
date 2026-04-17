@@ -40,15 +40,18 @@ class QuestionSeeder extends Seeder
             foreach ($topics->random(min(3, $topics->count())) as $topic) {
                 foreach ($questionTypes as $typeIndex => $questionType) {
                     for ($i = 1; $i <= 2; $i++) {
-                        Question::create([
+                        $question = Question::create([
                             'question_text' => "Sample {$questionType} question $i for {$topic->topic_name} in {$exam->exam_title}",
                             'question_type' => $questionType,
                             'topic_id' => $topic->id,
-                            'exam_id' => $exam->id,
-                            'order_number' => $i + ($typeIndex * 2), // Sequential order
                             'points' => 1,
                             'created_by' => $admin->id,
                             'approved' => true,
+                        ]);
+
+                        $question->exams()->attach($exam->id, [
+                            'order_number' => $i + ($typeIndex * 2),
+                            'points' => 1
                         ]);
                     }
                 }

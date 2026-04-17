@@ -96,7 +96,8 @@ class AdminController extends Controller
             
             // Get counts with individual safety wrappers
             try {
-                $totalUsers = User::count();
+                // Strictly Students + Admins
+                $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
             } catch (\Exception $e) {
                 \Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
             }
@@ -120,7 +121,7 @@ class AdminController extends Controller
             }
             
             try {
-                $activeStudents = User::where('role', 'student')->count();
+                $activeStudents = User::where('role', 'student')->where('is_active', true)->count();
             } catch (\Exception $e) {
                 \Log::warning('AdminController::dashboard - Active students count failed: ' . $e->getMessage());
             }
@@ -164,13 +165,11 @@ class AdminController extends Controller
                 \Log::warning('AdminController::dashboard - Recent activity fetch failed: ' . $e->getMessage());
             }
 
-            // Calculate revenue from subscriptions with safety
+            // Calculate revenue from approved payments only
             try {
-                if ($this->safeSchemaCheck('subscriptions') && $this->safeSchemaCheck('plans')) {
-                    $totalRevenue = \DB::table('subscriptions')
-                        ->where('status', 'active')
-                        ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                        ->sum('plans.price') ?? 0;
+                if ($this->safeSchemaCheck('subscription_payments')) {
+                    $totalRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                        ->sum('amount') ?? 0;
                 }
             } catch (\Exception $e) {
                 \Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
@@ -179,8 +178,7 @@ class AdminController extends Controller
             // Count active subscriptions with safety
             try {
                 if ($this->safeSchemaCheck('subscriptions')) {
-                    $activeSubscriptions = \DB::table('subscriptions')
-                        ->where('status', 'active')
+                    $activeSubscriptions = \App\Models\Subscription::where('status', 'active')
                         ->where('end_date', '>', now())
                         ->count();
                 }
@@ -236,9 +234,11 @@ class AdminController extends Controller
             $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
             $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-            // Total Users
-            $totalUsers = User::count();
-            $usersLastMonth = User::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            // Total Users - strictly Students + Admins
+            $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
+            $usersLastMonth = User::whereIn('role', ['student', 'admin'])
+                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->count();
             $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
 
             // Total Questions
@@ -261,7 +261,8 @@ class AdminController extends Controller
             $userGrowth = [];
             for ($i = 5; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
-                $count = User::whereYear('created_at', $date->year)
+                $count = User::whereIn('role', ['student', 'admin'])
+                    ->whereYear('created_at', $date->year)
                     ->whereMonth('created_at', $date->month)
                     ->count();
                 $userGrowth[] = [

@@ -13,22 +13,20 @@ return new class extends Migration
      */
     public function up()
     {
-       Schema::create('topics', function (Blueprint $table) {
-    $table->id();
-    $table->string('subject');
-    $table->string('topic_name');
-    $table->foreignId('category_id')->constrained('exam_categories')->cascadeOnDelete();
-    $table->timestamps();
-});
+        Schema::create('topics', function (Blueprint $table) {
+            $table->id();
+            $table->string('topic_name');
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        Schema::dropIfExists('topics');
-    }
+        /**
+         * Reverse the migrations.
+         *
+         * @return void
+         */
+        public function down()
+        {
+            Schema::dropIfExists('topics');
+        }
 };

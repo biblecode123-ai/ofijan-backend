@@ -21,7 +21,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -30,13 +30,11 @@ class UserPolicy
      */
     public function view(User $user, User $model): bool
     {
-        // Users can view their own profile
         if ($user->id === $model->id) {
             return true;
         }
 
-        // Admins can view any user
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -45,7 +43,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -54,13 +52,11 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        // Users can update their own profile
         if ($user->id === $model->id) {
             return true;
         }
 
-        // Admins can update any user
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -69,12 +65,11 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        // Prevent self-deletion
         if ($user->id === $model->id) {
             return false;
         }
 
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 
     /**
@@ -83,6 +78,6 @@ class UserPolicy
      */
     public function updateRole(User $user, User $model): bool
     {
-        return $user->role === 'admin';
+        return $user->hasRole('admin') || $user->role === 'admin';
     }
 }

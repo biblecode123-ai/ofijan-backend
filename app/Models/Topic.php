@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\ExamCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read mixed $tag_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
+ *
  * @method static \Database\Factories\TopicFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Topic newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Topic newQuery()
@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Topic whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Topic whereTopicName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Topic whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class Topic extends Model
@@ -38,7 +39,6 @@ class Topic extends Model
     protected $fillable = [
         'topic_name',
         'is_active',
-        'category_id',
     ];
 
     protected $casts = [
@@ -54,33 +54,34 @@ class Topic extends Model
         return $this->hasMany(Question::class, 'topic_id');
     }
 
-    /**
-     * Get question count for this topic.
-     */
-    public function getQuestionCountAttribute()
-    {
-        return $this->questions()->count();
-    }
+        /**
+         * Get question count for this topic.
+         */
+        public function getQuestionCountAttribute()
+        {
+            return $this->questions()->count();
+        }
 
-    public function category() { 
-      return $this->belongsTo(ExamCategory::class, 'category_id');
-    }
-    
-    // Accessor for tag_count
-    public function getTagCountAttribute()
-    {
-        return is_array($this->tags) ? count($this->tags) : 0;
-    }
-    
-    // Accessor for prerequisite_count
-    public function getPrerequisiteCountAttribute()
-    {
-        return is_array($this->prerequisites) ? count($this->prerequisites) : 0;
-    }
-    
-    // Accessor for learning_objective_count
-    public function getLearningObjectiveCountAttribute()
-    {
-        return is_array($this->learning_objectives) ? count($this->learning_objectives) : 0;
-    }
+        public function category()
+        {
+            return $this->belongsTo(ExamCategory::class);
+        }
+
+        // Accessor for tag_count
+        public function getTagCountAttribute()
+        {
+            return is_array($this->tags) ? count($this->tags) : 0;
+        }
+
+        // Accessor for prerequisite_count
+        public function getPrerequisiteCountAttribute()
+        {
+            return is_array($this->prerequisites) ? count($this->prerequisites) : 0;
+        }
+
+        // Accessor for learning_objective_count
+        public function getLearningObjectiveCountAttribute()
+        {
+            return is_array($this->learning_objectives) ? count($this->learning_objectives) : 0;
+        }
 }

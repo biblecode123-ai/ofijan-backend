@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -70,6 +68,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
  * @property-read int|null $tokens_count
  * @property-read \App\Models\TutorProfile|null $tutorProfile
+ *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
@@ -94,6 +93,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereTelegramUsername($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable
@@ -152,8 +152,8 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token)
     {
         $baseUrl = config('app.url') ?? url('/');
-        $url = $baseUrl . '/reset-password?token=' . $token . '&email=' . urlencode($this->email);
-        
+        $url = $baseUrl.'/reset-password?token='.$token.'&email='.urlencode($this->email);
+
         $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));
     }
 
@@ -162,8 +162,6 @@ class User extends Authenticatable
      * Premium is determined by either:
      * 1. is_premium flag with valid premium_expires_at date
      * 2. Active subscription in subscriptions table
-     *
-     * @return bool
      */
     public function isPremium(): bool
     {
@@ -171,15 +169,13 @@ class User extends Authenticatable
         if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
             return true;
         }
-        
+
         // Check subscription-based premium
         return $this->hasActiveSubscription();
     }
 
     /**
      * Check if user has an active subscription.
-     *
-     * @return bool
      */
     public function hasActiveSubscription(): bool
     {
@@ -191,8 +187,6 @@ class User extends Authenticatable
 
     /**
      * Get the active subscription for this user.
-     *
-     * @return Subscription|null
      */
     public function activeSubscription(): ?Subscription
     {
@@ -215,6 +209,52 @@ class User extends Authenticatable
     public function questions()
     {
         return $this->hasMany(Question::class, 'created_by');
+    }
+
+    public function roles()
+    {
+        return $this->belongsToMany(\App\Models\Role::class)->withTimestamps();
+    }
+
+    public function hasRole(string $roleSlug): bool
+    {
+        // Check roles relationship first
+        if ($this->relationLoaded('roles')) {
+            foreach ($this->roles as $role) {
+                if ($role->slug === $roleSlug) {
+                    return true;
+                }
+            }
+        }
+
+        // Fallback to legacy role column
+        return $this->role === $roleSlug;
+    }
+
+    public function hasAnyRole(array $roleSlugs): bool
+    {
+        // Check roles relationship first
+        if ($this->relationLoaded('roles')) {
+            foreach ($this->roles as $role) {
+                if (in_array($role->slug, $roleSlugs)) {
+                    return true;
+                }
+            }
+        }
+
+        // Fallback to legacy role column
+        return in_array($this->role, $roleSlugs);
+    }
+
+    public function hasPermission(string $permissionSlug): bool
+    {
+        foreach ($this->roles as $role) {
+            if ($role->permissions()->where('slug', $permissionSlug)->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function exams()
@@ -431,7 +471,7 @@ class User extends Authenticatable
      */
     public function hasLinkedTelegram(): bool
     {
-        return !empty($this->telegram_user_id) || !empty($this->telegram_chat_id);
+        return ! empty($this->telegram_user_id) || ! empty($this->telegram_chat_id);
     }
 
     /**
@@ -440,7 +480,7 @@ class User extends Authenticatable
     public function generateTelegramLinkCode(): string
     {
         $code = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-        
+
         $this->update([
             'telegram_link_code' => $code,
             'telegram_link_expires_at' => now()->addMinutes(30),
