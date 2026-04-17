@@ -161,7 +161,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleC
 // IMPORTANT: Specific routes must come BEFORE parameterized routes
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
-Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
+Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory'])->middleware('exam.category.auth');
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show'])->middleware('exam.category.auth');
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
