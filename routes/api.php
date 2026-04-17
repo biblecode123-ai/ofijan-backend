@@ -165,7 +165,7 @@ Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exams/{id}', [ExamController::class, 'show'])->middleware('exam.category.auth');
 
 // ---------- PUBLIC EXAM CATEGORIES (Public) ----------
 // IMPORTANT: Specific routes MUST come BEFORE parameterized routes
@@ -173,8 +173,8 @@ Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::get('/exam-categories/test', [ExamCategoryController::class, 'testEndpoint']);
 Route::get('/exam-categories/statistics', [ExamCategoryController::class, 'getWithStatistics']);
 Route::get('/exam-categories/distribution', [ExamCategoryController::class, 'getCategoryDistribution']);
-Route::get('/exam-categories/{id}', [ExamCategoryController::class, 'show']);
-Route::get('/exam-categories/{id}/exams', [ExamCategoryController::class, 'getExams']);
+Route::get('/exam-categories/{id}', [ExamCategoryController::class, 'show'])->middleware('exam.category.auth');
+Route::get('/exam-categories/{id}/exams', [ExamCategoryController::class, 'getExams'])->middleware('exam.category.auth');
 
 // ---------- PROTECTED EXAM ENDPOINTS (Authentication Required) ----------
 Route::middleware('auth:sanctum')->group(function () {
