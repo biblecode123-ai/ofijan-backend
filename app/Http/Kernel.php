@@ -72,5 +72,6 @@ class Kernel extends HttpKernel
         'roles' => \App\Http\Middleware\MultiRoleMiddleware::class,
         'premium' => \App\Http\Middleware\CheckPremiumAccess::class,
         'xss.protection' => \App\Http\Middleware\XssProtectionMiddleware::class,
+        'exam.category.auth' => \App\Http\Middleware\CheckExamCategoryAuth::class,
     ];
 }
