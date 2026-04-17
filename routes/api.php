@@ -424,6 +424,7 @@ Route::middleware('auth:sanctum')->group(function () {
     
         Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
             // Questions management (CRUD)
+            Route::get('/questions', [QuestionController::class, 'index']);
             Route::post('/questions', [QuestionController::class , 'store']);
             Route::put('/questions/{id}', [QuestionController::class , 'update']);
             Route::delete('/questions/{id}', [QuestionController::class , 'destroy']);
@@ -596,14 +597,14 @@ Route::middleware('auth:sanctum')->group(function () {
             // Topics (Full CRUD)
             Route::get('/admin/topics', [TopicController::class, 'index'])->name('topics.index');
             Route::post('/admin/topics', [TopicController::class, 'store'])->name('topics.store');
+            Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
+            Route::get('/admin/topics/with-questions-count', [TopicController::class, 'withQuestionsCount']);
+            Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
             Route::get('/admin/topics/{id}', [TopicController::class, 'show'])->name('topics.show');
             Route::put('/admin/topics/{id}', [TopicController::class, 'update'])->name('topics.update');
             Route::delete('/admin/topics/{id}', [TopicController::class, 'destroy'])->name('topics.destroy');
             Route::post('/admin/topics/{id}/activate', [TopicController::class, 'activate']);
             Route::post('/admin/topics/{id}/deactivate', [TopicController::class, 'deactivate']);
-            Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
-            Route::get('/admin/topics/with-questions-count', [TopicController::class, 'getWithQuestionsCount']);
-            Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
             Route::get('/admin/topics/{id}/analytics', [TopicController::class, 'getWithAnalytics']);
             Route::get('/admin/topics/{id}/questions', [TopicController::class, 'getQuestions']);
             Route::get('/admin/topics/{id}/questions/approved', [TopicController::class, 'getApprovedQuestions']);
