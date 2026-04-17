@@ -19,31 +19,28 @@ class CheckExamCategoryAuth
         $slug = $request->route('slug');
         $categoryId = $request->route('categoryId');
 
+        $isProtected = false;
+
         if ($slug) {
-            if ($this->isProtectedCategory($slug)) {
-                return $this->requireAuth();
-            }
-
-            return $next($request);
-        }
-
-        if ($categoryId) {
+            $isProtected = $this->isProtectedCategory($slug);
+        } elseif ($categoryId) {
             $category = ExamCategory::find($categoryId);
-            if ($category && $this->isProtectedCategory($category->slug ?? $category->category_name ?? '')) {
-                return $this->requireAuth();
-            }
-        }
-
-        if ($id) {
+            $isProtected = $category && $this->isProtectedCategory($category->slug ?? $category->category_name ?? '');
+        } elseif ($id) {
             $category = ExamCategory::find($id);
             if ($category && $this->isProtectedCategory($category->slug ?? $category->category_name ?? '')) {
-                return $this->requireAuth();
+                $isProtected = true;
+            } else {
+                $exam = Exam::find($id);
+                $isProtected = $exam && $this->isProtectedCategory($exam->category?->slug ?? $exam->category?->category_name ?? '');
             }
+        }
 
-            $exam = Exam::find($id);
-            if ($exam && $this->isProtectedCategory($exam->category?->slug ?? $exam->category?->category_name ?? '')) {
-                return $this->requireAuth();
-            }
+        if ($isProtected && ! Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated. Please login to access this resource.',
+            ], 401);
         }
 
         return $next($request);
@@ -54,17 +51,5 @@ class CheckExamCategoryAuth
         $normalized = strtolower(trim($name));
 
         return in_array($normalized, $this->protectedCategories);
-    }
-
-    protected function requireAuth(): Response
-    {
-        if (! Auth::check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated. Please login to access this resource.',
-            ], 401);
-        }
-
-        return response()->json(['success' => true], 200);
     }
 }
