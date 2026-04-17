@@ -23,21 +23,18 @@ class ExamCategoryController extends Controller
     public function index()
     {
         try {
-            $categories = ExamCategory::with(['topics', 'exams'])->get();
+            // Use withCount for high performance resource counting
+            $categories = ExamCategory::withCount(['exams', 'topics', 'questions'])
+                ->withCount(['exams as active_exams_count' => function ($query) {
+                    $query->where('is_active', true);
+                }])
+                ->get();
             
+            // Map counts to the names expected by the Resource and Frontend
             $categories->each(function ($category) {
-                $category->exam_count = $category->exams?->count() ?? 0;
-                $category->active_exams = $category->exams?->where('is_active', true)->count() ?? 0;
-                
-                // Safely count questions
-                try {
-                    $category->question_count = \DB::table('exam_questions')
-                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                        ->where('exams.category_id', $category->id)
-                        ->count(\DB::raw('DISTINCT exam_questions.question_id'));
-                } catch (\Exception $e) {
-                    $category->question_count = 0;
-                }
+                $category->exam_count = $category->exams_count;
+                $category->active_exams = $category->active_exams_count;
+                $category->question_count = $category->questions_count;
             });
             
             return ExamCategoryResource::collection($categories);
