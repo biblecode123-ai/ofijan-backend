@@ -86,25 +86,20 @@ class QuestionController extends Controller
         }
 
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic']);
+            $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
 
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
                 $questionData['created_by'] = $request->user()->id;
             }
 
-            // Create the question
+            // Set order_number if not provided
+            if (!isset($questionData['order_number']) && isset($questionData['exam_id'])) {
+                $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
+            }
+
+            // Create the question directly with exam_id and order_number
             $question = Question::create($questionData);
-
-            // Get exam_id from request
-            $examId = $request->exam_id;
-
-            // Link to Exam via pivot table (as exam_id was removed from questions table)
-            $orderNumber = \App\Models\ExamQuestion::where('exam_id', $examId)->max('order_number') + 1;
-            $question->exams()->attach($examId, [
-                'order_number' => $orderNumber,
-                'points' => $question->points ?? 1
-            ]);
 
             // Update active milestones for the encoder
             Milestone::where('encoder_id', $question->created_by)
@@ -332,10 +327,10 @@ class QuestionController extends Controller
      */
     public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        // Get questions that are approved and attached to at least one exam
+        // Get questions that are approved and belong to an exam
         $questions = Question::where('approved', true)
-            ->has('exams')
-            ->with(['topic', 'options', 'createdBy', 'exams'])
+            ->whereNotNull('exam_id')
+            ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -671,12 +666,10 @@ class QuestionController extends Controller
             $popularityScore = $questionCount * 10;
             
             // Additional score from exam usage (count unique exams using this topic's questions)
-            $examUsageCount = \DB::table('exam_questions')
-                ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
-                ->where('questions.topic_id', $topic->id)
+            $examUsageCount = Question::where('topic_id', $topic->id)
+                ->whereNotNull('exam_id')
                 ->distinct('exam_id')
                 ->count('exam_id');
-            $popularityScore += $examUsageCount * 5;
             
             // Additional score from topic metadata (tags, learning objectives)
             if (is_array($topic->tags)) {

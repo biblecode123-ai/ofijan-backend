@@ -72,6 +72,8 @@ class Question extends Model
         'approved',
         'images',
         'related_questions',
+        'exam_id',
+        'order_number',
     ];
 
     protected $casts = [
