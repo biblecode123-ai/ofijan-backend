@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckExamCategoryAuth
 {
-    protected array $protectedCategories = ['quiz', 'real-exam'];
+    protected array $protectedCategories = ['real-exam', 'quiz'];
 
     public function handle(Request $request, Closure $next): Response
     {
