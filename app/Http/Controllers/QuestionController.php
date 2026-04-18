@@ -934,4 +934,94 @@ class QuestionController extends Controller
             'updated_at' => $question->updated_at,
         ]);
     }
+
+    /**
+     * Store multiple questions for matching questions (frontend format).
+     * This endpoint supports the frontend's original approach of creating
+     * multiple individual questions from Column A items.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function storeMultiple(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'questions' => 'required|array|min:1',
+            'questions.*.question_text' => 'required|string',
+            'questions.*.instruction' => 'nullable|string',
+            'questions.*.question_image' => 'nullable|string',
+            'questions.*.question_type' => 'required|in:multiple_choice,true_false,essay,blank',
+            'questions.*.topic_id' => 'required|exists:topics,id',
+            'questions.*.exam_id' => 'required|exists:exams,id',
+            'questions.*.points' => 'nullable|integer|min:1',
+            'questions.*.explanation' => 'nullable|string',
+            'questions.*.approved' => 'nullable|boolean',
+            'questions.*.options' => 'required|array',
+            'questions.*.options.*.option_text' => 'required_with:questions.*.options|string',
+            'questions.*.options.*.is_correct' => 'required_with:questions.*.options|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            Log::error('VAL_FAIL QuestionController::storeMultiple: ' . json_encode($validator->errors()));
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        return DB::transaction(function () use ($request) {
+            $createdQuestions = [];
+            $questionData = $request->all();
+
+            // Auto-set created_by from authenticated user if not provided
+            if (empty($questionData['created_by']) && $request->user()) {
+                $questionData['created_by'] = $request->user()->id;
+            }
+
+            foreach ($questionData['questions'] as $index => $questionInput) {
+                // Create question
+                $question = Question::create([
+                    'question_text' => $questionInput['question_text'],
+                    'instruction' => $questionInput['instruction'] ?? null,
+                    'question_image' => $questionInput['question_image'] ?? null,
+                    'question_type' => $questionInput['question_type'],
+                    'topic_id' => $questionInput['topic_id'],
+                    'exam_id' => $questionInput['exam_id'],
+                    'points' => $questionInput['points'] ?? 1,
+                    'explanation' => $questionInput['explanation'] ?? null,
+                    'approved' => $questionInput['approved'] ?? true,
+                    'order_number' => $index + 1,
+                ]);
+
+                // Update active milestones for encoder
+                if ($question->created_by) {
+                    Milestone::where('encoder_id', $question->created_by)
+                        ->where('target_type', 'questions')
+                        ->where('status', 'active')
+                        ->whereDate('period_start', '<=', now())
+                        ->whereDate('period_end', '>=', now())
+                        ->increment('current_count');
+                }
+
+                // Create options for the question
+                if (isset($questionInput['options']) && is_array($questionInput['options'])) {
+                    foreach ($questionInput['options'] as $option) {
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => $option['option_text'],
+                            'is_correct' => $option['is_correct'],
+                        ]);
+                    }
+                }
+
+                $createdQuestions[] = $question->load(['topic', 'options', 'createdBy']);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Questions created successfully',
+                'data' => [
+                    'questions' => $createdQuestions,
+                    'total_created' => count($createdQuestions),
+                ]
+            ]);
+        });
+    }
 }

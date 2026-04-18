@@ -426,6 +426,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Questions management (CRUD)
         Route::get('/questions', [QuestionController::class, 'index']);
         Route::post('/questions', [QuestionController::class, 'store']);
+        Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
         Route::put('/questions/{id}', [QuestionController::class, 'update']);
         Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
         Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
