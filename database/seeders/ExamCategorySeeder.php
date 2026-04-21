@@ -13,8 +13,15 @@ class ExamCategorySeeder extends Seeder
     public function run()
     {
         $categories = [
-            ['name' => 'real-exam', 'slug' => 'real-exam', 'description' => 'Main exam category for certification tests'],
-            ['name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Quiz category for practice'],
+            ['name' => 'Grade 6', 'slug' => 'grade-6'],
+            ['name' => 'Grade 8', 'slug' => 'grade-8'],
+            ['name' => 'Grade 12', 'slug' => 'grade-12'],
+            ['name' => 'COC', 'slug' => 'coc'],
+            ['name' => 'Exit Exam', 'slug' => 'exit-exam'],
+            ['name' => 'Job Exam', 'slug' => 'job-exam'],
+            ['name' => 'GAT', 'slug' => 'gat'],
+            ['name' => 'Real Exam', 'slug' => 'real-exam'],
+            ['name' => 'Quiz', 'slug' => 'quiz'],
         ];
 
         \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
@@ -22,7 +29,10 @@ class ExamCategorySeeder extends Seeder
         \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         foreach ($categories as $category) {
-            ExamCategory::create($category);
+            ExamCategory::updateOrCreate(
+                ['slug' => $category['slug']],
+                ['name' => $category['name'], 'description' => $category['name'] . ' category']
+            );
         }
     }
 }

@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
+            CollegeSeeder::class,
+            DepartmentSeeder::class,
             UserSeeder::class,
             ExamCategorySeeder::class,
             QuizTimeLimitSeeder::class,

@@ -2,62 +2,69 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\Topic;
-use App\Models\User;
 use App\Models\Exam;
+use Illuminate\Support\Facades\DB;
 
-class QuestionSeeder extends Seeder
+class QuestionSeeder extends LegacyBaseSeeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run()
     {
-        $topics = Topic::all();
-        $exams = Exam::all();
-        $admin = User::where('role', 'admin')->first();
-        
-        if ($topics->isEmpty()) {
-            $this->command->warn('No topics found. Please run TopicSeeder first.');
-            return;
-        }
+        $topicIds = Topic::pluck('id')->toArray();
+        $examIds = Exam::pluck('id')->toArray();
+        $adminId = \App\Models\User::where('role', 'admin')->first()->id ?? 1;
 
-        if ($exams->isEmpty()) {
-            $this->command->warn('No exams found. Please run ExamSeeder first.');
-            return;
-        }
+        $this->parseSqlStream('questions.sql', [
+            'questions' => function ($data) use ($topicIds, $examIds, $adminId) {
+                if (empty($data['question_text'])) return;
 
-        if (!$admin) {
-            $this->command->warn('No admin user found. Please run UserSeeder first.');
-            return;
-        }
-
-        $questionTypes = ['multiple_choice', 'true_false', 'matching', 'essay', 'blank'];
-        
-        $this->command->info('Seeding questions for ' . $exams->count() . ' exams...');
-
-        foreach ($exams as $exam) {
-            foreach ($topics->random(min(3, $topics->count())) as $topic) {
-                foreach ($questionTypes as $typeIndex => $questionType) {
-                    for ($i = 1; $i <= 2; $i++) {
-                        $question = Question::create([
-                            'question_text' => "Sample {$questionType} question $i for {$topic->topic_name} in {$exam->exam_title}",
-                            'question_type' => $questionType,
-                            'topic_id' => $topic->id,
-                            'points' => 1,
-                            'created_by' => $admin->id,
-                            'approved' => true,
-                        ]);
-
-                        $question->exams()->attach($exam->id, [
-                            'order_number' => $i + ($typeIndex * 2),
-                            'points' => 1
-                        ]);
-                    }
+                $examId = !empty($data['exam_id']) ? (int)$data['exam_id'] : null;
+                if ($examId && !in_array($examId, $examIds)) {
+                    $examId = null;
                 }
+
+                $topicId = !empty($data['topic_id']) ? (int)$data['topic_id'] : null;
+                if ($topicId && !in_array($topicId, $topicIds)) {
+                    $topicId = null;
+                }
+
+                Question::updateOrCreate(
+                    ['id' => $data['id']],
+                    [
+                        'question_text' => $data['question_text'],
+                        'question_type' => $this->deriveQuestionType($data['question_type'] ?? '1'),
+                        'topic_id' => $topicId,
+                        'exam_id' => $examId,
+                        'points' => (int)($data['marks'] ?? 1),
+                        'explanation' => $data['explanation'] ?? null,
+                        'approved' => ($data['status'] ?? 1) == 1,
+                        'created_by' => $adminId,
+                        'created_at' => $this->parseDate($data['created_at']),
+                        'updated_at' => $this->parseDate($data['updated_at']),
+                    ]
+                );
             }
-        }
-        
-        $this->command->info('Questions seeded successfully!');
+        ]);
+
+        $this->command->info('Questions migrated successfully!');
+    }
+
+    private function deriveQuestionType($legacyType)
+    {
+        // Simple mapping based on legacy observation
+        // 1: multiple_choice, etc.
+        $mapping = [
+            '1' => 'multiple_choice',
+            '2' => 'true_false',
+            '3' => 'matching',
+            '4' => 'essay',
+            '5' => 'blank',
+        ];
+
+        return $mapping[$legacyType] ?? 'multiple_choice';
     }
 }

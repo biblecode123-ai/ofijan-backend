@@ -57,6 +57,7 @@ class ExamController extends Controller
             'total_time' => 'nullable|integer|min:5|max:180',
             'description' => 'nullable|string|max:1000',
             'exam_type' => 'nullable|string|in:practice,real,quiz',
+            'department_id' => 'nullable|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -88,6 +89,7 @@ class ExamController extends Controller
         $exam = Exam::create([
             'exam_title' => $examTitle,
             'category_id' => $topic->category_id,
+            'department_id' => $request->input('department_id'),
             'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
             'total_time' => $request->input('total_time', 30),
             'exam_type' => $request->input('exam_type', 'practice'),
@@ -120,7 +122,7 @@ class ExamController extends Controller
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
+        $relations = ['category', 'creator', 'department.college'];
         $perPage = $request->query('per_page', 15);
 
         // Backward compatibility: allow clients to include questions
@@ -153,6 +155,7 @@ class ExamController extends Controller
             'password' => 'nullable|string|max:255',
             'total_time' => 'required|integer|min:1',
             'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
         ]);
@@ -207,6 +210,7 @@ class ExamController extends Controller
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
         ]);
@@ -235,6 +239,7 @@ class ExamController extends Controller
                 'password' => $request->password,
                 'total_time' => $request->total_time ?? 30,
                 'category_id' => $categoryId,
+                'department_id' => $request->department_id,
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
             ]);
@@ -309,6 +314,7 @@ class ExamController extends Controller
             'description' => 'nullable|string',
             'total_time' => 'sometimes|required|integer|min:1',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
+            'department_id' => 'sometimes|nullable|exists:departments,id',
             'is_active' => 'sometimes|boolean',
         ]);
 

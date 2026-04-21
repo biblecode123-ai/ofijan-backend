@@ -6,6 +6,7 @@ use App\Http\Resources\StudentExamPreferenceResource;
 use App\Models\StudentExamPreference;
 use App\Models\User;
 use App\Models\ExamCategory;
+use App\Models\Department;
 use App\Models\Topic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +20,7 @@ class StudentExamPreferenceController extends Controller
      */
     public function index()
     {
-        $examPreferences = StudentExamPreference::with(['student'])->orderBy('created_at', 'desc')->get();
+        $examPreferences = StudentExamPreference::with(['student', 'category', 'department'])->orderBy('created_at', 'desc')->get();
         return StudentExamPreferenceResource::collection($examPreferences);
     }
 
@@ -33,6 +34,8 @@ class StudentExamPreferenceController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
+            'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
             'preferred_difficulty' => 'nullable|in:easy,medium,hard',
             'preferred_topics' => 'nullable|array',
             'preferred_topics.*' => 'integer|exists:topics,id',
@@ -67,7 +70,7 @@ class StudentExamPreferenceController extends Controller
      */
     public function show($id)
     {
-        $examPreference = StudentExamPreference::with(['student'])->findOrFail($id);
+        $examPreference = StudentExamPreference::with(['student', 'category', 'department'])->findOrFail($id);
         return new StudentExamPreferenceResource($examPreference);
     }
 
@@ -81,6 +84,8 @@ class StudentExamPreferenceController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
+            'category_id' => 'nullable|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
             'preferred_difficulty' => 'nullable|in:easy,medium,hard',
             'preferred_topics' => 'nullable|array',
             'preferred_topics.*' => 'integer|exists:topics,id',
@@ -129,7 +134,7 @@ class StudentExamPreferenceController extends Controller
         }
 
         $examPreferences = StudentExamPreference::where('student_id', $studentId)
-            ->with(['student'])
+            ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -148,6 +153,7 @@ class StudentExamPreferenceController extends Controller
         $user = $request->user();
         
         $examPreferences = StudentExamPreference::where('student_id', $user->id)
+            ->with(['category', 'department'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -177,7 +183,7 @@ class StudentExamPreferenceController extends Controller
         }
 
         $examPreferences = StudentExamPreference::where('preferred_difficulty', $difficulty)
-            ->with(['student'])
+            ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -246,7 +252,7 @@ class StudentExamPreferenceController extends Controller
             ->get();
 
         $recentPreferences = StudentExamPreference::where('student_id', $studentId)
-            ->with(['student'])
+            ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
@@ -285,6 +291,7 @@ class StudentExamPreferenceController extends Controller
             ->get();
 
         $recentPreferences = StudentExamPreference::where('student_id', $user->id)
+            ->with(['category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
@@ -322,7 +329,7 @@ class StudentExamPreferenceController extends Controller
                 $query->where('name', 'like', '%' . $request->query . '%')
                     ->orWhere('email', 'like', '%' . $request->query . '%');
             })
-            ->with(['student'])
+            ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -344,7 +351,7 @@ class StudentExamPreferenceController extends Controller
             ->groupBy('preferred_difficulty')
             ->get();
 
-        $recentPreferences = StudentExamPreference::with(['student'])
+        $recentPreferences = StudentExamPreference::with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();

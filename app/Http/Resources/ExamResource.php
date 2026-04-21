@@ -38,14 +38,22 @@ class ExamResource extends JsonResource
                 return [
                     'id' => $this->category->id,
                     'name' => $this->category->name,
+                    'category_name' => $this->category->category_name ?? $this->category->name,
                     'slug' => $this->category->slug,
                     'description' => $this->category->description,
-                    'time_limit_minutes' => $this->category->time_limit_minutes,
-                    'has_countdown' => $this->category->has_countdown,
-                    'countdown_type' => $this->category->countdown_type,
-                    'is_time_limited_quiz' => $this->category->isTimeLimitedQuiz(),
-                    'next_end_time' => $this->category->getNextEndTime(),
-                    'formatted_remaining_time' => $this->category->getFormattedRemainingTime(),
+                ];
+            }),
+
+            'department' => $this->whenLoaded('department', function () {
+                return [
+                    'id' => $this->department->id,
+                    'name' => $this->department->name,
+                    'college_id' => $this->department->college_id,
+                    'college' => $this->department->college ? [
+                        'id' => $this->department->college->id,
+                        'name' => $this->department->college->name,
+                        'abbreviation' => $this->department->college->abbreviation,
+                    ] : null,
                 ];
             }),
 

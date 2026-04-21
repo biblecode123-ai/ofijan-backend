@@ -18,28 +18,13 @@ class TopicController extends Controller
      */
     public function getTopicsWithManyQuestions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $validator = Validator::make($request->all(), [
-            'min_questions' => 'nullable|integer|min:1',
-            'category_id' => 'nullable|integer|exists:exam_categories,id',
-        ]);
-
-        if ($validator->fails()) {
-            return TopicResource::collection(collect([]));
-        }
-
         $query = Topic::withCount('questions');
-
-        // Filter by category if provided
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->input('category_id'));
-        }
 
         // Filter by minimum question count
         $minQuestions = $request->integer('min_questions', 5);
         $query->having('questions_count', '>=', $minQuestions);
 
-        $topics = $query->with('category')
-            ->orderBy('topic_name', 'asc')
+        $topics = $query->orderBy('topic_name', 'asc')
             ->paginate(20);
 
         return TopicResource::collection($topics);
@@ -153,31 +138,7 @@ class TopicController extends Controller
         return response()->json(['message' => 'Topic deleted successfully']);
     }
 
-    /**
-     * Get topics by category.
-     *
-     * @param  int  $categoryId
-     * @return \Illuminate\Http\JsonResponse
-     * @deprecated This method is deprecated as topics no longer belong to categories. Use topic filtering by other means.
-     */
-    public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
-    {
-        $validator = Validator::make(['category_id' => $categoryId], [
-            'category_id' => 'required|exists:exam_categories,id',
-        ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        // Return empty collection as topics no longer have category_id
-        // This maintains API compatibility while indicating the feature is deprecated
-        return response()->json([
-            'message' => 'Topics are no longer associated with categories. This endpoint is deprecated.',
-            'data' => [],
-            'deprecated' => true,
-        ], 410);
-    }
 
     /**
      * Get topics by difficulty level.
@@ -674,7 +635,7 @@ class TopicController extends Controller
 
         $exam = \App\Models\Exam::create([
             'exam_title' => $topic->topic_name . ' Assessment',
-            'category_id' => $request->category_id,
+            'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
             'total_time' => $request->total_time,
             'passing_score' => $request->input('passing_score', 50),
             'is_active' => $request->input('is_active', true),

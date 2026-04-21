@@ -64,6 +64,7 @@ class Exam extends Model
         'exam_title',
         'description',
         'category_id',
+        'department_id',
         'password',
         'total_time',
         'created_by',
@@ -153,6 +154,11 @@ class Exam extends Model
     public function category()
     {
         return $this->belongsTo(ExamCategory::class , 'category_id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
     }
 
     public function createdBy()

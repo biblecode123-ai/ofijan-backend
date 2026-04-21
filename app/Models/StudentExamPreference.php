@@ -35,7 +35,7 @@ class StudentExamPreference extends Model
     protected $fillable = [
         'user_id',
         'category_id',
-        'topic_id',
+        'department_id',
         'preferred_difficulty',
         'preferred_topics',
         'preferred_time_limit',
@@ -55,6 +55,11 @@ class StudentExamPreference extends Model
     public function category()
     {
         return $this->belongsTo(ExamCategory::class, 'category_id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
     }
 
     public function topic()
