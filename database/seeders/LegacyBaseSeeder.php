@@ -13,7 +13,7 @@ abstract class LegacyBaseSeeder extends Seeder
      * Reusable logic to stream a large SQL file and extract data for multiple tables.
      * 
      * @param string $filename The .sql file to read from database/sql_splits/
-     * @param array $callback Configuration: [ tableName => closure(array $data) ]
+     * @param array $handlers Configuration: [ tableName => closure(array $data) ]
      */
     protected function parseSqlStream(string $filename, array $handlers)
     {

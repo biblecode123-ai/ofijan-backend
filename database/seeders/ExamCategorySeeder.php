@@ -15,7 +15,8 @@ class ExamCategorySeeder extends Seeder
         $categories = [
             ['name' => 'Grade 6', 'slug' => 'grade-6'],
             ['name' => 'Grade 8', 'slug' => 'grade-8'],
-            ['name' => 'Grade 12', 'slug' => 'grade-12'],
+            ['name' => 'Grade 12-social', 'slug' => 'grade-12'],
+            ['name' => 'Grade 12-natural', 'slug' => 'grade-12'],
             ['name' => 'COC', 'slug' => 'coc'],
             ['name' => 'Exit Exam', 'slug' => 'exit-exam'],
             ['name' => 'Job Exam', 'slug' => 'job-exam'],
@@ -31,7 +32,7 @@ class ExamCategorySeeder extends Seeder
         foreach ($categories as $category) {
             ExamCategory::updateOrCreate(
                 ['slug' => $category['slug']],
-                ['name' => $category['name'], 'description' => $category['name'].' category']
+                ['name' => $category['name'], 'description' => $category['name'] . ' category']
             );
         }
     }
