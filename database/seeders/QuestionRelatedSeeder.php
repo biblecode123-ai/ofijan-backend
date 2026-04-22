@@ -82,15 +82,11 @@ class QuestionRelatedSeeder extends Seeder
         ];
 
         foreach ($questions as $index => $questionData) {
-            $question = Question::create(array_merge($questionData, [
+            Question::create(array_merge($questionData, [
                 'created_by' => 1,
-            ]));
-
-            // Link question to exam via pivot table (many-to-many)
-            $question->exams()->attach($exam->id, [
+                'exam_id' => $exam->id,
                 'order_number' => $index + 1,
-                'points' => 1,
-            ]);
+            ]));
         }
 
         $this->command->info('Sample questions created successfully.');
