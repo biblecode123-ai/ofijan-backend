@@ -53,6 +53,25 @@ class UserSeeder extends LegacyBaseSeeder
             }
         ]);
 
+        // 3. Fallback Sample Users (if sql_splits/users.sql was missing)
+        if (User::count() <= 1) { // Only admin exists
+            User::create([
+                'name' => 'Sample Teacher',
+                'email' => 'teacher@ofijan.com',
+                'password' => Hash::make('password123'),
+                'role' => 'teacher',
+                'is_active' => true,
+            ]);
+
+            User::create([
+                'name' => 'Sample Student',
+                'email' => 'student@ofijan.com',
+                'password' => Hash::make('password123'),
+                'role' => 'student',
+                'is_active' => true,
+            ]);
+        }
+
         $this->command->info('Users migrated successfully!');
     }
 
