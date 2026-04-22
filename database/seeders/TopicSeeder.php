@@ -28,6 +28,10 @@ class TopicSeeder extends LegacyBaseSeeder
             }
         ]);
 
+        // Create fallback topics if they don't exist
+        Topic::updateOrCreate(['id' => 1], ['topic_name' => 'General Knowledge', 'is_active' => true]);
+        Topic::updateOrCreate(['id' => 2], ['topic_name' => 'Specific Subjects', 'is_active' => true]);
+
         $this->command->info('Topics migrated successfully!');
     }
 }

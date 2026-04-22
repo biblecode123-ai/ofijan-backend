@@ -8,8 +8,12 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 class QuestionRelatedSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     /**
      * Run the database seeds.
      */

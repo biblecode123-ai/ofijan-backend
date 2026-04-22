@@ -7,8 +7,12 @@ use App\Models\Topic;
 use App\Models\Exam;
 use Illuminate\Support\Facades\DB;
 
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 class QuestionSeeder extends LegacyBaseSeeder
 {
+    use WithoutModelEvents;
+
     /**
      * Run the database seeds.
      */
