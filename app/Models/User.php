@@ -110,7 +110,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
+        'role_id',
         'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
@@ -211,39 +211,27 @@ class User extends Authenticatable
         return $this->hasMany(Question::class, 'created_by');
     }
 
+    public function role()
+    {
+        return $this->belongsTo(\App\Models\Role::class);
+    }
+
+    /**
+     * Backward compatibility: alias for role()
+     */
     public function roles()
     {
-        return $this->belongsToMany(\App\Models\Role::class)->withTimestamps();
+        return $this->role();
     }
 
     public function hasRole(string $roleSlug): bool
     {
-        // Check roles relationship first
-        if ($this->relationLoaded('roles')) {
-            foreach ($this->roles as $role) {
-                if ($role->slug === $roleSlug) {
-                    return true;
-                }
-            }
-        }
-
-        // Fallback to legacy role column
-        return $this->role === $roleSlug;
+        return $this->role && $this->role->slug === $roleSlug;
     }
 
     public function hasAnyRole(array $roleSlugs): bool
     {
-        // Check roles relationship first
-        if ($this->relationLoaded('roles')) {
-            foreach ($this->roles as $role) {
-                if (in_array($role->slug, $roleSlugs)) {
-                    return true;
-                }
-            }
-        }
-
-        // Fallback to legacy role column
-        return in_array($this->role, $roleSlugs);
+        return $this->role && in_array($this->role->slug, $roleSlugs);
     }
 
     public function hasPermission(string $permissionSlug): bool
@@ -351,7 +339,7 @@ class User extends Authenticatable
      */
     public function canPublishPosts(): bool
     {
-        return in_array($this->role, ['admin', 'encoder', 'teacher']);
+        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -367,7 +355,7 @@ class User extends Authenticatable
      */
     public function canCreateScholarships(): bool
     {
-        return in_array($this->role, ['admin', 'encoder']);
+        return $this->hasAnyRole(['admin', 'encoder']);
     }
 
     /**
@@ -375,7 +363,7 @@ class User extends Authenticatable
      */
     public function isTeacher(): bool
     {
-        return $this->role === 'teacher';
+        return $this->hasRole('teacher');
     }
 
     /**
@@ -383,7 +371,7 @@ class User extends Authenticatable
      */
     public function canManageExams(): bool
     {
-        return in_array($this->role, ['admin', 'encoder', 'teacher']);
+        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     /**
@@ -391,7 +379,7 @@ class User extends Authenticatable
      */
     public function canImportStudents(): bool
     {
-        return in_array($this->role, ['admin', 'teacher']);
+        return $this->hasAnyRole(['admin', 'teacher']);
     }
 
     /**
@@ -399,7 +387,7 @@ class User extends Authenticatable
      */
     public function canViewStudentResults(): bool
     {
-        return in_array($this->role, ['admin', 'encoder', 'teacher']);
+        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     /**

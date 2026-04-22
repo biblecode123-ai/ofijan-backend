@@ -17,9 +17,9 @@ class Role extends Model
         'created_by',
     ];
 
-    public function users(): BelongsToMany
+    public function users(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->belongsToMany(User::class)->withTimestamps();
+        return $this->hasMany(User::class);
     }
 
     public function permissions(): BelongsToMany

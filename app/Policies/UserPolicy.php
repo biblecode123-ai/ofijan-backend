@@ -21,7 +21,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 
     /**
@@ -34,7 +34,7 @@ class UserPolicy
             return true;
         }
 
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 
     /**
@@ -43,7 +43,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 
     /**
@@ -56,7 +56,7 @@ class UserPolicy
             return true;
         }
 
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 
     /**
@@ -69,7 +69,7 @@ class UserPolicy
             return false;
         }
 
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 
     /**
@@ -78,6 +78,6 @@ class UserPolicy
      */
     public function updateRole(User $user, User $model): bool
     {
-        return $user->hasRole('admin') || $user->role === 'admin';
+        return $user->hasRole('admin');
     }
 }
