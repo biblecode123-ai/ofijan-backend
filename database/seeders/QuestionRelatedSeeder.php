@@ -6,9 +6,8 @@ use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\User;
-use Illuminate\Database\Seeder;
-
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
 
 class QuestionRelatedSeeder extends Seeder
 {
@@ -23,7 +22,7 @@ class QuestionRelatedSeeder extends Seeder
         $exam = Exam::first();
         if (! $exam) {
             // Create a demo exam if none exists
-            $admin = User::where('role', 'admin')->first() ?: User::first();
+            $admin = User::first();
             $category = ExamCategory::first();
 
             if (! $category) {

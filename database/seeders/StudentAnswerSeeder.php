@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\StudentAnswer;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\ExamAttempt;
+use App\Models\Question;
+use App\Models\StudentAnswer;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class StudentAnswerSeeder extends Seeder
 {
@@ -19,26 +18,29 @@ class StudentAnswerSeeder extends Seeder
     public function run()
     {
         // Get students
-        $students = User::where('role', 'student')->get();
-        
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
+
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
+
             return;
         }
 
         // Get exam attempts
         $examAttempts = ExamAttempt::all();
-        
+
         if ($examAttempts->isEmpty()) {
             $this->command->warn('No exam attempts found. Please run ExamAttemptSeeder first.');
+
             return;
         }
 
         // Get questions with options
         $questions = Question::whereHas('options')->get();
-        
+
         if ($questions->isEmpty()) {
             $this->command->warn('No questions with options found. Please run QuestionSeeder and QuestionOptionSeeder first.');
+
             return;
         }
 
@@ -48,16 +50,16 @@ class StudentAnswerSeeder extends Seeder
             foreach ($questions as $questionIndex => $question) {
                 // Get attempt for this student
                 $attempt = $examAttempts->where('user_id', $student->id)->first();
-                
-                if (!$attempt) {
+
+                if (! $attempt) {
                     continue;
                 }
 
                 $isCorrect = rand(0, 1) == 1;
                 $correctOption = $question->options->where('is_correct', true)->first();
                 $wrongOptions = $question->options->where('is_correct', false);
-                
-                $selectedOption = $isCorrect ? 
+
+                $selectedOption = $isCorrect ?
                     ($correctOption ? $correctOption->option_text : null) :
                     ($wrongOptions->isNotEmpty() ? $wrongOptions->random()->option_text : null);
 

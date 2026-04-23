@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Plan;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
-use App\Models\Plan;
+use Illuminate\Database\Seeder;
 
 class SubscriptionPaymentSeeder extends Seeder
 {
@@ -14,9 +14,9 @@ class SubscriptionPaymentSeeder extends Seeder
      */
     public function run(): void
     {
-        $students = User::where('role', 'student')->limit(20)->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->limit(20)->get();
         $plans = Plan::all();
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
 
         if ($students->isEmpty() || $plans->isEmpty()) {
             return;
@@ -30,7 +30,7 @@ class SubscriptionPaymentSeeder extends Seeder
                 'user_id' => $student->id,
                 'plan_id' => $plan->id,
                 'amount' => $plan->price,
-                'screenshot' => 'screenshots/payments/sample_payment_' . rand(1, 4) . '.jpg',
+                'screenshot' => 'screenshots/payments/sample_payment_'.rand(1, 4).'.jpg',
                 'status' => $status,
                 'admin_id' => ($status !== 'pending' ? ($admin->id ?? null) : null),
                 'created_at' => now()->subDays(rand(1, 60)),

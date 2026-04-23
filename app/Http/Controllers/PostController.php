@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\JobPreference;
 use App\Services\AIManager;
 use App\Services\GeminiService;
@@ -217,7 +217,7 @@ class PostController extends Controller
             }
 
             // Log activity
-            StudentActivityLog::create([
+            UserActivityLog::create([
                 'user_id' => $request->user()->id,
                 'activity_type' => 'post_creation',
                 'description' => 'Created blog post: ' . $post->title,

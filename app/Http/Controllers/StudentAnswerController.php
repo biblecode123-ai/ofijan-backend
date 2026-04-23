@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\StudentAnswerResource;
 use App\Models\StudentAnswer;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\ExamAttempt;
@@ -122,7 +122,7 @@ class StudentAnswerController extends Controller
         ]);
 
         // Log question answered activity
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $attempt->user_id,
             'activity_type' => 'question_answered',
             'description' => 'Answered question: ' . substr($question->question_text, 0, 50) . '...',

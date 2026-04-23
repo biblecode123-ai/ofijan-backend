@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\TopicResource;
-use App\Models\Topic;
 use App\Models\Question;
+use App\Models\Topic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -12,9 +12,6 @@ class TopicController extends Controller
 {
     /**
      * Get topics with many questions.
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getTopicsWithManyQuestions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -32,32 +29,26 @@ class TopicController extends Controller
 
     /**
      * Display a listing of the resource.
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $includes = $request->query('include', '');
         $relations = [];
-        
+
         // Backward compatibility: allow clients to include questions
         if (str_contains($includes, 'questions')) {
             $relations[] = 'questions';
         }
-        
-        $topics = !empty($relations) 
+
+        $topics = ! empty($relations)
             ? Topic::has('questions')->with($relations)->orderBy('topic_name', 'asc')->paginate(15)
             : Topic::has('questions')->orderBy('topic_name', 'asc')->paginate(15);
-            
+
         return TopicResource::collection($topics);
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return TopicResource|\Illuminate\Http\JsonResponse
      */
     public function store(Request $request): TopicResource|\Illuminate\Http\JsonResponse
     {
@@ -71,6 +62,7 @@ class TopicController extends Controller
             'tags' => 'nullable|array',
             'is_active' => 'boolean',
             'metadata' => 'nullable|array',
+            'category_id' => 'nullable|integer|exists:exam_categories,id',
         ]);
 
         if ($validator->fails()) {
@@ -78,6 +70,7 @@ class TopicController extends Controller
         }
 
         $topic = Topic::create($request->all());
+
         return new TopicResource($topic);
     }
 
@@ -85,25 +78,23 @@ class TopicController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return TopicResource
      */
     public function show($id): TopicResource
     {
         $topic = Topic::with('questions')->findOrFail($id);
+
         return new TopicResource($topic);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return TopicResource|\Illuminate\Http\JsonResponse
      */
     public function update(Request $request, $id): TopicResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'topic_name' => 'sometimes|required|string|max:255|unique:topics,topic_name,' . $id,
+            'topic_name' => 'sometimes|required|string|max:255|unique:topics,topic_name,'.$id,
             'description' => 'nullable|string|max:1000',
             'difficulty_level' => 'nullable|in:beginner,intermediate,advanced',
             'estimated_hours' => 'nullable|integer|min:1|max:1000',
@@ -112,6 +103,7 @@ class TopicController extends Controller
             'tags' => 'nullable|array',
             'is_active' => 'boolean',
             'metadata' => 'nullable|array',
+            'category_id' => 'nullable|integer|exists:exam_categories,id',
         ]);
 
         if ($validator->fails()) {
@@ -120,7 +112,7 @@ class TopicController extends Controller
 
         $topic = Topic::findOrFail($id);
         $topic->update($request->all());
-        
+
         return new TopicResource($topic);
     }
 
@@ -128,7 +120,6 @@ class TopicController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function destroy($id): \Illuminate\Http\JsonResponse
     {
@@ -138,13 +129,10 @@ class TopicController extends Controller
         return response()->json(['message' => 'Topic deleted successfully']);
     }
 
-
-
     /**
      * Get topics by difficulty level.
      *
      * @param  string  $difficulty
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function getByDifficulty($difficulty): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -167,8 +155,6 @@ class TopicController extends Controller
 
     /**
      * Get active topics.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getActive(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -183,26 +169,37 @@ class TopicController extends Controller
 
     /**
      * Search topics.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
+            'category_id' => 'nullable|integer|exists:exam_categories,id',
+            'admin' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $topics = Topic::has('questions')
-            ->where(function ($query) use ($request) {
-                $query->where('topic_name', 'like', '%' . $request->query . '%')
-                    ->orWhere('description', 'like', '%' . $request->query . '%');
-            })
-            ->with('questions')
+        $searchTerm = $request->input('query');
+        $query = Topic::query();
+
+        // If not admin, only show topics with questions
+        if (!$request->boolean('admin')) {
+            $query = $query->has('questions');
+        }
+
+        $query->where(function ($q) use ($searchTerm) {
+            $q->where('topic_name', 'like', '%'.$searchTerm.'%')
+                ->orWhere('description', 'like', '%'.$searchTerm.'%');
+        });
+
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->input('category_id'));
+        }
+
+        $topics = $query->with('questions')
             ->orderBy('topic_name', 'asc')
             ->get();
 
@@ -211,8 +208,6 @@ class TopicController extends Controller
 
     /**
      * Get topic statistics.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getStatistics(): \Illuminate\Http\JsonResponse
     {
@@ -246,15 +241,13 @@ class TopicController extends Controller
 
     /**
      * Get dashboard overview.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getDashboardOverview(): \Illuminate\Http\JsonResponse
     {
         $totalTopics = Topic::count();
         $todayTopics = Topic::whereDate('created_at', today())->count();
         $activeTopics = Topic::where('is_active', true)->count();
-        
+
         $topicsByDifficulty = Topic::select('difficulty_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('difficulty_level')
@@ -287,7 +280,6 @@ class TopicController extends Controller
      * Activate a topic.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function activate($id): \Illuminate\Http\JsonResponse
     {
@@ -305,7 +297,7 @@ class TopicController extends Controller
 
         return response()->json([
             'message' => 'Topic activated successfully',
-            'topic' => new TopicResource($topic)
+            'topic' => new TopicResource($topic),
         ]);
     }
 
@@ -313,7 +305,6 @@ class TopicController extends Controller
      * Deactivate a topic.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function deactivate($id): \Illuminate\Http\JsonResponse
     {
@@ -331,16 +322,13 @@ class TopicController extends Controller
 
         return response()->json([
             'message' => 'Topic deactivated successfully',
-            'topic' => new TopicResource($topic)
+            'topic' => new TopicResource($topic),
         ]);
     }
 
     /**
      * Get topics overview for admin dashboard.
      * Returns topics with question and exam counts.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getAdminTopicsOverview(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -355,7 +343,7 @@ class TopicController extends Controller
             }]);
 
         if ($search) {
-            $query->where('topic_name', 'like', '%' . $search . '%');
+            $query->where('topic_name', 'like', '%'.$search.'%');
         }
 
         $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
@@ -384,10 +372,25 @@ class TopicController extends Controller
     }
 
     /**
+     * Get topics with question count (CORE FEATURE).
+     * Only includes topics that have questions.
+     * Sorted by questions_count DESC.
+     */
+    public function withQuestionCount(): \Illuminate\Http\JsonResponse
+    {
+        $topics = Topic::withCount('questions')
+            ->having('questions_count', '>', 0)
+            ->orderBy('questions_count', 'desc')
+            ->get(['id', 'topic_name', 'questions_count']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $topics,
+        ]);
+    }
+
+    /**
      * Get topics with questions count.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function withQuestionsCount(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -405,7 +408,7 @@ class TopicController extends Controller
             }]);
 
         if ($search) {
-            $query->where('topic_name', 'like', '%' . $search . '%');
+            $query->where('topic_name', 'like', '%'.$search.'%');
         }
 
         $validSortColumns = ['questions_count', 'topic_name', 'created_at'];
@@ -444,9 +447,6 @@ class TopicController extends Controller
 
     /**
      * Get topics by tags.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
     public function getByTags(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
@@ -472,7 +472,6 @@ class TopicController extends Controller
      * Get topic with detailed analytics.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getWithAnalytics($id): \Illuminate\Http\JsonResponse
     {
@@ -510,12 +509,11 @@ class TopicController extends Controller
      * Get approved questions for a specific topic (for students).
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getApprovedQuestions($id): \Illuminate\Http\JsonResponse
     {
         $topic = Topic::findOrFail($id);
-        
+
         $questions = Question::where('topic_id', $id)
             ->where('approved', true)
             ->with(['options', 'topic'])
@@ -537,12 +535,11 @@ class TopicController extends Controller
      *
      * @param  int  $id
      * @param  string  $difficulty
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsByDifficulty($id, $difficulty): \Illuminate\Http\JsonResponse
     {
         $topic = Topic::findOrFail($id);
-        
+
         $validator = Validator::make(['difficulty' => $difficulty], [
             'difficulty' => 'required|in:beginner,intermediate,advanced',
         ]);
@@ -572,12 +569,11 @@ class TopicController extends Controller
      * Get all questions for a specific topic.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestions($id): \Illuminate\Http\JsonResponse
     {
         $topic = Topic::findOrFail($id);
-        
+
         $questions = Question::where('topic_id', $id)
             ->with(['options', 'topic'])
             ->orderBy('created_at', 'desc')
@@ -597,8 +593,6 @@ class TopicController extends Controller
      * Create an exam from a topic's questions.
      *
      * @param  int  $id
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function createExamFromTopic($id, Request $request): \Illuminate\Http\JsonResponse
     {
@@ -626,15 +620,15 @@ class TopicController extends Controller
         $randomize = $request->input('randomize_questions', false);
 
         if ($questionCount < $questions->count()) {
-            $selectedQuestions = $randomize 
-                ? $questions->random($questionCount) 
+            $selectedQuestions = $randomize
+                ? $questions->random($questionCount)
                 : $questions->take($questionCount);
         } else {
             $selectedQuestions = $questions;
         }
 
         $exam = \App\Models\Exam::create([
-            'exam_title' => $topic->topic_name . ' Assessment',
+            'exam_title' => $topic->topic_name.' Assessment',
             'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
             'total_time' => $request->total_time,
             'passing_score' => $request->input('passing_score', 50),

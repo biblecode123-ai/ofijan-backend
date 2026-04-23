@@ -6,7 +6,7 @@ use App\Http\Resources\ScholarshipResource;
 use App\Models\Scholarship;
 use App\Models\ScholarshipImage;
 use App\Models\StudentScholarshipPreference;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Services\ImageService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -129,7 +129,7 @@ class ScholarshipController extends Controller
         $scholarship->load(['scholarshipType', 'createdBy', 'images']);
 
         // Log activity
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => optional($request->user())->id ?? $request->created_by,
             'activity_type' => 'scholarship_creation',
             'description' => 'Created scholarship: ' . $scholarship->title,

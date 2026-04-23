@@ -2,28 +2,29 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Leaderboard;
-use App\Models\Exam;
-use App\Models\User;
 use App\Models\ExamAttempt;
+use App\Models\Leaderboard;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class LeaderboardSeeder extends Seeder
 {
     const POINTS_PER_EXAM = 10;
+
     const BONUS_POINTS_PERFECT_SCORE = 5;
 
     public function run(): void
     {
         $this->command->info('Starting LeaderboardSeeder...');
 
-        $students = User::where('role', 'student')
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
             ->where('is_active', true)
             ->get();
 
         if ($students->isEmpty()) {
             $this->command->warn('No active student users found.');
+
             return;
         }
 
@@ -33,6 +34,7 @@ class LeaderboardSeeder extends Seeder
 
         if ($examAttempts->isEmpty()) {
             $this->command->warn('No exam attempts found.');
+
             return;
         }
 
@@ -63,7 +65,7 @@ class LeaderboardSeeder extends Seeder
             $studentPoints = [];
 
             foreach ($filteredAttempts as $attempt) {
-                if (!isset($studentPoints[$attempt->user_id])) {
+                if (! isset($studentPoints[$attempt->user_id])) {
                     $studentPoints[$attempt->user_id] = 0;
                 }
 
@@ -123,7 +125,7 @@ class LeaderboardSeeder extends Seeder
                 Leaderboard::insert($chunk);
             }
 
-            $this->command->info("Created " . count($entries) . " {$type} leaderboard entries.");
+            $this->command->info('Created '.count($entries)." {$type} leaderboard entries.");
         }
     }
 
@@ -134,7 +136,7 @@ class LeaderboardSeeder extends Seeder
         $studentPoints = [];
 
         foreach ($allAttempts as $attempt) {
-            if (!isset($studentPoints[$attempt->user_id])) {
+            if (! isset($studentPoints[$attempt->user_id])) {
                 $studentPoints[$attempt->user_id] = 0;
             }
 
@@ -194,7 +196,7 @@ class LeaderboardSeeder extends Seeder
             Leaderboard::insert($chunk);
         }
 
-        $this->command->info("Created " . count($entries) . " lifetime leaderboard entries.");
+        $this->command->info('Created '.count($entries).' lifetime leaderboard entries.');
     }
 
     private function sortByPointsAndAssignRanks(array &$entries): array
@@ -236,7 +238,7 @@ class LeaderboardSeeder extends Seeder
             $topPoints = Leaderboard::where('leaderboard_type', $type)->max('total_points');
 
             $this->command->info(sprintf(
-                "  %-15s: %3d entries | Total Points: %6d | Top Points: %6d",
+                '  %-15s: %3d entries | Total Points: %6d | Top Points: %6d',
                 ucfirst($type),
                 $count,
                 $totalPoints ?? 0,
@@ -253,7 +255,7 @@ class LeaderboardSeeder extends Seeder
         foreach ($topPerformers as $performer) {
             $student = User::find($performer->student_id);
             $this->command->info(sprintf(
-                "  #%d: %s (Points: %d, Exams: %d)",
+                '  #%d: %s (Points: %d, Exams: %d)',
                 $performer->rank,
                 $student?->name ?? 'Unknown',
                 $performer->total_points,

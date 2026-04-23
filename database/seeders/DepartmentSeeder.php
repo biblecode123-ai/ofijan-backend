@@ -38,6 +38,26 @@ class DepartmentSeeder extends LegacyBaseSeeder
             }
         ]);
 
+        // Fallback departments if none seeded from SQL
+        if (Department::count() <= 0) {
+            $fallbacks = [
+                ['id' => 1, 'name' => 'Nursing', 'college_id' => 1],
+                ['id' => 2, 'name' => 'Public Health', 'college_id' => 1],
+                ['id' => 3, 'name' => 'Computer Science', 'college_id' => 2],
+                ['id' => 4, 'name' => 'Biology', 'college_id' => 2],
+                ['id' => 5, 'name' => 'Accounting and Finance', 'college_id' => 3],
+                ['id' => 6, 'name' => 'Economics', 'college_id' => 3],
+                ['id' => 7, 'name' => 'Law', 'college_id' => 4],
+                ['id' => 8, 'name' => 'Sociology', 'college_id' => 4],
+                ['id' => 9, 'name' => 'Civil Engineering', 'college_id' => 5],
+                ['id' => 10, 'name' => 'Electrical Engineering', 'college_id' => 5],
+            ];
+
+            foreach ($fallbacks as $fb) {
+                Department::updateOrCreate(['id' => $fb['id']], $fb);
+            }
+        }
+
         $this->command->info('Departments seeded successfully!');
     }
 }

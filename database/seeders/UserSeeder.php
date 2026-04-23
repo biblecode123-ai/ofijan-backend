@@ -13,20 +13,23 @@ class UserSeeder extends LegacyBaseSeeder
      */
     public function run()
     {
+        // 0. Pre-fetch role IDs
+        $roleIds = \App\Models\Role::pluck('id', 'slug')->toArray();
+
         // 1. Core System Users
         User::updateOrCreate(
             ['email' => 'admin@ofijan.com'],
             [
                 'name' => 'Asfaw Tenagash',
                 'password' => Hash::make('password123'),
-                'role' => 'admin',
+                'role_id' => $roleIds['admin'] ?? 1,
                 'is_active' => true,
             ]
         );
 
         // 2. Legacy Migration chunk
         $this->parseSqlStream('users.sql', [
-            'users' => function ($data) {
+            'users' => function ($data) use ($roleIds) {
                 $email = $this->cleanFieldValue($data['email']);
                 if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     return; // Skip invalid emails
@@ -38,12 +41,15 @@ class UserSeeder extends LegacyBaseSeeder
                     $name = $data['name'] ?? 'Legacy User ' . $data['id'];
                 }
 
+                $roleSlug = $this->mapRole($data['role'] ?? 'student');
+                $roleId = $roleIds[$roleSlug] ?? ($roleIds['student'] ?? 4);
+
                 User::updateOrCreate(
                     ['email' => $email],
                     [
                         'name' => $name,
                         'password' => $data['password'] ?? Hash::make('password123'),
-                        'role' => $this->mapRole($data['role'] ?? 'student'),
+                        'role_id' => $roleId,
                         'phone_number' => $data['phone'] ?? null,
                         'is_active' => ($data['status'] ?? 1) == 1,
                         'created_at' => $this->parseDate($data['created_at']),
@@ -59,7 +65,7 @@ class UserSeeder extends LegacyBaseSeeder
                 'name' => 'Sample Teacher',
                 'email' => 'teacher@ofijan.com',
                 'password' => Hash::make('password123'),
-                'role' => 'teacher',
+                'role_id' => $roleIds['teacher'] ?? 3,
                 'is_active' => true,
             ]);
 
@@ -67,7 +73,7 @@ class UserSeeder extends LegacyBaseSeeder
                 'name' => 'Sample Student',
                 'email' => 'student@ofijan.com',
                 'password' => Hash::make('password123'),
-                'role' => 'student',
+                'role_id' => $roleIds['student'] ?? 4,
                 'is_active' => true,
             ]);
         }

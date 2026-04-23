@@ -3,21 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\QuestionResource;
+use App\Models\Exam;
+use App\Models\MatchingPair;
+use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\QuestionImage;
-use App\Models\Topic;
-use App\Models\Milestone;
-use App\Services\ImageService;
-use Illuminate\Http\Request;
-use App\Models\MatchingPair;
 use App\Models\QuestionOption;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Topic;
+use App\Services\ImageService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\JsonResponse;
-use App\Models\ExamQuestion;
-use App\Models\Exam;
+use Illuminate\Support\Facades\Validator;
 
 class QuestionController extends Controller
 {
@@ -27,10 +26,9 @@ class QuestionController extends Controller
     {
         $this->imageService = $imageService;
     }
+
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -38,24 +36,23 @@ class QuestionController extends Controller
             $questions = Question::with(['topic', 'options', 'createdBy'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(20);
+
             return QuestionResource::collection($questions);
         } catch (\Exception $e) {
-            \Log::error('QuestionController::index error: ' . $e->getMessage());
+            \Log::error('QuestionController::index error: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load questions',
-                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
             ], 500);
         }
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return QuestionResource|\Illuminate\Http\JsonResponse
      */
-    public function store(Request $request): QuestionResource|\Illuminate\Http\JsonResponse
+    public function store(Request $request): QuestionResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
@@ -81,7 +78,8 @@ class QuestionController extends Controller
         ]);
 
         if ($validator->fails()) {
-            Log::error('VAL_FAIL QuestionController::store: ' . json_encode($validator->errors()));
+            Log::error('VAL_FAIL QuestionController::store: '.json_encode($validator->errors()));
+
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
@@ -94,7 +92,7 @@ class QuestionController extends Controller
             }
 
             // Set order_number if not provided
-            if (!isset($questionData['order_number']) && isset($questionData['exam_id'])) {
+            if (! isset($questionData['order_number']) && isset($questionData['exam_id'])) {
                 $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
             }
 
@@ -148,6 +146,7 @@ class QuestionController extends Controller
 
             // Load relationships for response
             $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
+
             return new QuestionResource($question);
         });
     }
@@ -156,22 +155,20 @@ class QuestionController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return QuestionResource
      */
     public function show($id): QuestionResource
     {
-        $question = Question::with(['topic', 'options', 'createdBy', 'images'])->findOrFail($id);
+        $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats'])->findOrFail($id);
+
         return new QuestionResource($question);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return QuestionResource|\Illuminate\Http\JsonResponse
      */
-    public function update(Request $request, $id): QuestionResource|\Illuminate\Http\JsonResponse
+    public function update(Request $request, $id): QuestionResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
@@ -195,7 +192,7 @@ class QuestionController extends Controller
         }
 
         $question = Question::findOrFail($id);
-        
+
         return DB::transaction(function () use ($request, $question) {
             $questionData = $request->except(['matching_pairs', 'options']);
 
@@ -203,26 +200,26 @@ class QuestionController extends Controller
             if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                 try {
                     // Extract base64 encoded image
-                    $image_parts = explode(";base64,", $questionData['question_image']);
-                    $image_type_aux = explode("image/", $image_parts[0]);
+                    $image_parts = explode(';base64,', $questionData['question_image']);
+                    $image_type_aux = explode('image/', $image_parts[0]);
                     $image_type = $image_type_aux[1];
                     $image_base64 = base64_decode($image_parts[1]);
-                    
+
                     // Generate a unique file name
-                    $fileName = 'questions/' . uniqid() . '.' . $image_type;
-                    
+                    $fileName = 'questions/'.uniqid().'.'.$image_type;
+
                     // Save the image
                     \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
-                    
+
                     // Store the path in database
                     $questionData['question_image'] = $fileName;
-                    
+
                     // Optionally delete old image if it exists and is not an external URL
-                    if ($question->question_image && !filter_var($question->question_image, FILTER_VALIDATE_URL)) {
+                    if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
                         \Illuminate\Support\Facades\Storage::disk('public')->delete($question->question_image);
                     }
                 } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: ' . $e->getMessage());
+                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: '.$e->getMessage());
                     unset($questionData['question_image']);
                 }
             }
@@ -252,8 +249,9 @@ class QuestionController extends Controller
                     ]);
                 }
             }
-            
+
             $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs']);
+
             return new QuestionResource($question);
         });
     }
@@ -262,9 +260,8 @@ class QuestionController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id): \Illuminate\Http\JsonResponse
+    public function destroy($id): JsonResponse
     {
         $question = Question::findOrFail($id);
         $question->delete();
@@ -276,9 +273,8 @@ class QuestionController extends Controller
      * Get questions by topic.
      *
      * @param  int  $topicId
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByTopic($topicId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getByTopic($topicId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
             'topic_id' => 'required|exists:topics,id',
@@ -300,9 +296,8 @@ class QuestionController extends Controller
      * Get questions by type.
      *
      * @param  string  $type
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['question_type' => $type], [
             'question_type' => 'required|in:multiple_choice,true_false,essay',
@@ -322,8 +317,6 @@ class QuestionController extends Controller
 
     /**
      * Get approved questions.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -339,8 +332,6 @@ class QuestionController extends Controller
 
     /**
      * Get pending questions.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getPending(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -356,9 +347,8 @@ class QuestionController extends Controller
      * Get questions by creator.
      *
      * @param  int  $creatorId
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getByCreator($creatorId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getByCreator($creatorId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['created_by' => $creatorId], [
             'created_by' => 'required|exists:users,id',
@@ -378,11 +368,8 @@ class QuestionController extends Controller
 
     /**
      * Search questions by text.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'query' => 'required|string|min:2',
@@ -392,7 +379,7 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $questions = Question::where('question_text', 'like', '%' . $request->query . '%')
+        $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
             ->paginate(20);
@@ -402,8 +389,6 @@ class QuestionController extends Controller
 
     /**
      * Get questions with options.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getWithOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -417,8 +402,6 @@ class QuestionController extends Controller
 
     /**
      * Get questions without options.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function getWithoutOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -432,15 +415,13 @@ class QuestionController extends Controller
 
     /**
      * Get question statistics.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function getStatistics(): \Illuminate\Http\JsonResponse
+    public function getStatistics(): JsonResponse
     {
         $totalQuestions = Question::count();
         $approvedQuestions = Question::where('approved', true)->count();
         $pendingQuestions = Question::where('approved', false)->count();
-        
+
         $questionsByType = Question::select('question_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('question_type')
@@ -473,7 +454,6 @@ class QuestionController extends Controller
      * Approve a question.
      *
      * @param  int  $id
-     * @return QuestionResource
      */
     public function approve($id): QuestionResource
     {
@@ -487,7 +467,6 @@ class QuestionController extends Controller
      * Reject a question.
      *
      * @param  int  $id
-     * @return QuestionResource
      */
     public function reject($id): QuestionResource
     {
@@ -499,11 +478,8 @@ class QuestionController extends Controller
 
     /**
      * Get random questions.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getRandom(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getRandom(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'count' => 'nullable|integer|min:1|max:50',
@@ -538,11 +514,8 @@ class QuestionController extends Controller
 
     /**
      * Get questions for exam preparation.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getForExamPrep(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getForExamPrep(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|exists:topics,id',
@@ -570,11 +543,8 @@ class QuestionController extends Controller
 
     /**
      * Bulk approve questions.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function bulkApprove(Request $request): \Illuminate\Http\JsonResponse
+    public function bulkApprove(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
@@ -596,11 +566,8 @@ class QuestionController extends Controller
 
     /**
      * Bulk reject questions.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function bulkReject(Request $request): \Illuminate\Http\JsonResponse
+    public function bulkReject(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
@@ -623,7 +590,6 @@ class QuestionController extends Controller
     /**
      * Get questions grouped by topic with analytics.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function getQuestionsByTopicAnalytics(Request $request)
@@ -642,35 +608,35 @@ class QuestionController extends Controller
 
         // Get topics with question counts and popularity metrics
         $topicsQuery = Topic::withCount(['questions' => function ($query) use ($includeInactive) {
-            if (!$includeInactive) {
+            if (! $includeInactive) {
                 $query->where('approved', true);
             }
         }])
         ->with(['questions' => function ($query) use ($includeInactive) {
-            if (!$includeInactive) {
+            if (! $includeInactive) {
                 $query->where('approved', true);
             }
             $query->with(['options', 'createdBy'])
                   ->latest();
         }]);
 
-        if (!$includeInactive) {
+        if (! $includeInactive) {
             $topicsQuery->where('is_active', true);
         }
 
         // Calculate popularity score based on question frequency, exam usage, and metadata
         $topics = $topicsQuery->get()->map(function ($topic) {
             $questionCount = $topic->questions_count;
-            
+
             // Base popularity from question count
             $popularityScore = $questionCount * 10;
-            
+
             // Additional score from exam usage (count unique exams using this topic's questions)
             $examUsageCount = Question::where('topic_id', $topic->id)
                 ->whereNotNull('exam_id')
                 ->distinct('exam_id')
                 ->count('exam_id');
-            
+
             // Additional score from topic metadata (tags, learning objectives)
             if (is_array($topic->tags)) {
                 $popularityScore += count($topic->tags) * 2;
@@ -678,7 +644,7 @@ class QuestionController extends Controller
             if (is_array($topic->learning_objectives)) {
                 $popularityScore += count($topic->learning_objectives) * 3;
             }
-            
+
             // Recent activity bonus
             $recentQuestions = $topic->questions->where('created_at', '>', now()->subDays(30))->count();
             $popularityScore += $recentQuestions * 15;
@@ -708,9 +674,9 @@ class QuestionController extends Controller
                 'total_topics_analyzed' => $topics->count(),
                 'parameters' => [
                     'limit' => $limit,
-                    'include_inactive' => $includeInactive
-                ]
-            ]
+                    'include_inactive' => $includeInactive,
+                ],
+            ],
         ]);
     }
 
@@ -718,7 +684,6 @@ class QuestionController extends Controller
      * Get questions for a specific topic.
      *
      * @param  int  $topicId
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function getTopicQuestions($topicId, Request $request)
@@ -742,13 +707,13 @@ class QuestionController extends Controller
         $sortOrder = $request->get('sort_order', 'desc');
 
         $topic = Topic::find($topicId);
-        if (!$topic) {
+        if (! $topic) {
             return response()->json(['error' => 'Topic not found'], 404);
         }
 
         $questionsQuery = $topic->questions()->with(['options', 'createdBy', 'topic']);
 
-        if (!$includeUnapproved) {
+        if (! $includeUnapproved) {
             $questionsQuery->where('approved', true);
         }
 
@@ -789,8 +754,8 @@ class QuestionController extends Controller
                     'total' => $questions->total(),
                     'from' => $questions->firstItem(),
                     'to' => $questions->lastItem(),
-                ]
-            ]
+                ],
+            ],
         ]);
     }
 
@@ -798,7 +763,6 @@ class QuestionController extends Controller
      * Create exam from a topic.
      *
      * @param  int  $topicId
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function createExamFromTopic($topicId, Request $request)
@@ -818,7 +782,7 @@ class QuestionController extends Controller
         }
 
         $topic = Topic::find($topicId);
-        if (!$topic) {
+        if (! $topic) {
             return response()->json(['error' => 'Topic not found'], 404);
         }
 
@@ -833,11 +797,11 @@ class QuestionController extends Controller
         // Determine which questions to use
         $useAllQuestions = $request->get('use_all_questions', true);
         $questionCount = $request->get('question_count');
-        
+
         if ($useAllQuestions) {
             $selectedQuestions = $allQuestions;
         } elseif ($questionCount && $questionCount <= $allQuestions->count()) {
-            $selectedQuestions = $request->get('randomize_questions', false) 
+            $selectedQuestions = $request->get('randomize_questions', false)
                 ? $allQuestions->random($questionCount)
                 : $allQuestions->take($questionCount);
         } else {
@@ -856,7 +820,7 @@ class QuestionController extends Controller
         foreach ($selectedQuestions as $index => $question) {
             $exam->questions()->attach($question->id, [
                 'order_number' => $index + 1,
-                'points' => $question->points ?? 1
+                'points' => $question->points ?? 1,
             ]);
         }
 
@@ -885,7 +849,7 @@ class QuestionController extends Controller
                         'points' => $question->points,
                     ];
                 }),
-            ]
+            ],
         ]);
     }
 
@@ -893,9 +857,8 @@ class QuestionController extends Controller
      * Get a question by ID with related questions.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function getWithRelated($id): \Illuminate\Http\JsonResponse
+    public function getWithRelated($id): JsonResponse
     {
         $validator = Validator::make(['id' => $id], [
             'id' => 'required|exists:questions,id',
@@ -906,12 +869,12 @@ class QuestionController extends Controller
         }
 
         $question = Question::with(['topic', 'options', 'createdBy'])->findOrFail($id);
-        
+
         // Get related questions
         $relatedIds = $question->related_questions ?? [];
         $relatedQuestions = [];
-        
-        if (!empty($relatedIds)) {
+
+        if (! empty($relatedIds)) {
             $relatedQuestions = Question::whereIn('id', $relatedIds)
                 ->with(['topic', 'options'])
                 ->get();
@@ -939,11 +902,8 @@ class QuestionController extends Controller
      * Store multiple questions for matching questions (frontend format).
      * This endpoint supports the frontend's original approach of creating
      * multiple individual questions from Column A items.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function storeMultiple(Request $request): \Illuminate\Http\JsonResponse
+    public function storeMultiple(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'questions' => 'required|array|min:1',
@@ -962,7 +922,8 @@ class QuestionController extends Controller
         ]);
 
         if ($validator->fails()) {
-            Log::error('VAL_FAIL QuestionController::storeMultiple: ' . json_encode($validator->errors()));
+            Log::error('VAL_FAIL QuestionController::storeMultiple: '.json_encode($validator->errors()));
+
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
@@ -1020,7 +981,7 @@ class QuestionController extends Controller
                 'data' => [
                     'questions' => $createdQuestions,
                     'total_created' => count($createdQuestions),
-                ]
+                ],
             ]);
         });
     }

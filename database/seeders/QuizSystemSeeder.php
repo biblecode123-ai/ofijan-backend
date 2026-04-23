@@ -29,8 +29,8 @@ class QuizSystemSeeder extends Seeder
         $this->command->info('  ✓ Quiz category created');
 
         // Get users
-        $users = User::where('role', 'student')->take(20)->get();
-        $admin = User::where('role', 'admin')->first();
+        $users = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->take(20)->get();
+        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
 
         // Create quizzes in Quiz category only
         for ($i = 0; $i < 5; $i++) {

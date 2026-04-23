@@ -320,7 +320,7 @@ class UserController extends Controller
             'examAttempts',
             'studentScholarshipPreferences',
             'studentExamPreferences',
-            'studentActivityLogs'
+            'UserActivityLogs'
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 

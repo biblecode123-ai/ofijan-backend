@@ -32,8 +32,6 @@ class ScholarshipTypeController extends Controller
             'name' => 'nullable|string|max:255',
             'type_name' => 'required|string|max:255|unique:scholarship_types,type_name',
             'description' => 'required|string',
-            'icon' => 'nullable|string|max:50',
-            'color' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
         ]);
 
@@ -70,8 +68,6 @@ class ScholarshipTypeController extends Controller
             'name' => 'nullable|string|max:255',
             'type_name' => 'sometimes|required|string|max:255|unique:scholarship_types,type_name,' . $id,
             'description' => 'sometimes|required|string',
-            'icon' => 'nullable|string|max:50',
-            'color' => 'nullable|string|max:20',
             'is_active' => 'nullable|boolean',
         ]);
 

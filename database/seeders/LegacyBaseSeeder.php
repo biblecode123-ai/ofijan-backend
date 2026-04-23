@@ -19,8 +19,14 @@ abstract class LegacyBaseSeeder extends Seeder
     {
         $path = base_path("database/sql_splits/{$filename}");
         if (!File::exists($path)) {
-            $this->command->warn("SQL file not found: {$path}. Skipping this migration chunk.");
-            return;
+            // Check in root directory as fallback
+            $rootPath = base_path($filename);
+            if (File::exists($rootPath)) {
+                $path = $rootPath;
+            } else {
+                $this->command->warn("SQL file not found: {$path}. Skipping this migration chunk.");
+                return;
+            }
         }
 
         $this->command->info("Streaming migration from {$filename}...");

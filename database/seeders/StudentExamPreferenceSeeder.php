@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\StudentExamPreference;
 use App\Models\ExamCategory;
-use App\Models\Topic;
+use App\Models\StudentExamPreference;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class StudentExamPreferenceSeeder extends Seeder
 {
@@ -18,10 +17,11 @@ class StudentExamPreferenceSeeder extends Seeder
     public function run()
     {
         // Get students
-        $students = User::where('role', 'student')->get();
-        
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
+
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
+
             return;
         }
 
@@ -30,11 +30,12 @@ class StudentExamPreferenceSeeder extends Seeder
 
         if ($categories->isEmpty()) {
             $this->command->warn('No exam categories found. Please run ExamCategorySeeder first.');
+
             return;
         }
 
         $preferences = [];
-        
+
         foreach ($students as $student) {
             $randomCategories = $categories->random(min(2, $categories->count()));
             foreach ($randomCategories as $category) {

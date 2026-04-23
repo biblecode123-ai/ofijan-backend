@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +47,7 @@ class GoogleAuthController extends Controller
             $token = $user->createToken('auth-token')->plainTextToken;
 
             // Log activity
-            StudentActivityLog::create([
+            UserActivityLog::create([
                 'user_id' => $user->id,
                 'activity_type' => 'login',
                 'description' => 'Logged in with Google',
@@ -95,7 +95,7 @@ class GoogleAuthController extends Controller
             $token = $existingUser->createToken('auth-token')->plainTextToken;
 
             // Log activity
-            StudentActivityLog::create([
+            UserActivityLog::create([
                 'user_id' => $existingUser->id,
                 'activity_type' => 'login',
                 'description' => 'Linked and logged in with Google',
@@ -140,7 +140,7 @@ class GoogleAuthController extends Controller
         $token = $user->createToken('auth-token')->plainTextToken;
 
         // Log activity
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $user->id,
             'activity_type' => 'registration',
             'description' => 'Registered with Google',

@@ -15,7 +15,7 @@ class TutorMessageSeeder extends Seeder
      */
     public function run()
     {
-        $students = User::where('role', 'student')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
 
         if ($students->count() < 2) {
             $this->command->warn('Not enough students found. Please run UserSeeder first.');

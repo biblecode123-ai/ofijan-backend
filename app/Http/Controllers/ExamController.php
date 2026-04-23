@@ -49,15 +49,17 @@ class ExamController extends Controller
     /**
      * Create exam from topic.
      */
+    /**
+     * Create exam from topic (CORE FEATURE).
+     * POST /api/exams/from-topic
+     */
     public function createFromTopic(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|integer|exists:topics,id',
-            'exam_title' => 'nullable|string|max:255',
-            'total_time' => 'nullable|integer|min:5|max:180',
-            'description' => 'nullable|string|max:1000',
-            'exam_type' => 'nullable|string|in:practice,real,quiz',
-            'department_id' => 'nullable|exists:departments,id',
+            'category_id' => 'required|integer|exists:exam_categories,id',
+            'limit' => 'nullable|integer|min:1',
+            'shuffle' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -68,14 +70,14 @@ class ExamController extends Controller
             ], 400);
         }
 
-        $topic = Topic::with('category')->findOrFail($request->input('topic_id'));
+        $topic = Topic::findOrFail($request->input('topic_id'));
 
-        // Get all questions for this topic
+        // Fetch all questions WHERE topic_id = given
         $questions = Question::where('topic_id', $topic->id)
             ->where('approved', true)
-            ->with('options')
             ->get();
 
+        // If no questions → return error
         if ($questions->isEmpty()) {
             return response()->json([
                 'status' => 'error',
@@ -83,37 +85,38 @@ class ExamController extends Controller
             ], 404);
         }
 
-        // Use topic name as exam title if not provided
-        $examTitle = $request->input('exam_title', $topic->topic_name.' Assessment');
+        // Optionally shuffle
+        if ($request->input('shuffle', false)) {
+            $questions = $questions->shuffle();
+        }
 
+        // Optionally limit
+        $limit = $request->input('limit');
+        if ($limit && $limit < $questions->count()) {
+            $questions = $questions->take($limit);
+        }
+
+        // Create exam: exam_title = topic_name (IMPORTANT)
         $exam = Exam::create([
-            'exam_title' => $examTitle,
-            'category_id' => $topic->category_id,
-            'department_id' => $request->input('department_id'),
-            'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
-            'total_time' => $request->input('total_time', 30),
-            'exam_type' => $request->input('exam_type', 'practice'),
+            'exam_title' => $topic->topic_name,
+            'category_id' => $request->input('category_id'),
+            'total_time' => 60, // Default time
             'is_active' => true,
-            'created_by' => auth()->id() ?? 1, // Default to admin if no auth
+            'created_by' => auth()->id() ?? 1,
         ]);
 
-        // Attach questions to exam
+        // Update questions with exam_id and order_number
         foreach ($questions as $index => $question) {
-            $exam->questions()->attach($question->id, [
-                'points' => $question->points ?? 1,
-                'order' => $index + 1,
+            $question->update([
+                'exam_id' => $exam->id,
+                'order_number' => $index + 1,
             ]);
         }
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Exam created successfully from topic',
-            'data' => [
-                'exam' => new ExamResource($exam->load(['category', 'questions'])),
-                'topic' => $topic,
-                'questions_count' => $questions->count(),
-            ],
-        ], 201);
+            'exam' => new ExamResource($exam->load('category')),
+            'total_questions_added' => $questions->count(),
+        ]);
     }
 
     /**

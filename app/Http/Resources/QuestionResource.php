@@ -29,7 +29,7 @@ class QuestionResource extends JsonResource
             'explanation' => $this->explanation,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            
+
             // Include relationships when loaded
             'topic' => $this->whenLoaded('topic', function () {
                 return [
@@ -37,7 +37,10 @@ class QuestionResource extends JsonResource
                     'topic_name' => $this->topic->topic_name,
                 ];
             }),
-            
+
+            'difficulty_index' => $this->difficulty_index,
+            'difficulty_level' => $this->difficulty_level,
+
             'options' => $this->whenLoaded('options', function () {
                 return $this->options->map(function ($option) {
                     return [
@@ -47,7 +50,7 @@ class QuestionResource extends JsonResource
                     ];
                 });
             }),
-            
+
             'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
                 return $this->matchingPairs->map(function ($pair) {
                     return [
@@ -58,7 +61,6 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            
             'creator' => $this->whenLoaded('createdBy', function () {
                 return [
                     'id' => $this->createdBy->id,
@@ -67,30 +69,30 @@ class QuestionResource extends JsonResource
                     'role' => $this->createdBy->role,
                 ];
             }),
-            
+
             // Multiple images support
             'images' => $this->whenLoaded('images', function () {
                 return $this->images->map(function ($image) {
                     return [
                         'id' => $image->id,
-                        'url' => asset('storage/' . $image->image_url),
+                        'url' => asset('storage/'.$image->image_url),
                         'image_url' => $image->image_url,
                         'sort_order' => $image->sort_order,
                     ];
                 });
             }),
-            
+
             'has_multiple_images' => $this->whenLoaded('images', function () {
                 return $this->images->isNotEmpty();
             }),
-            
+
             'image_count' => $this->whenLoaded('images', function () {
                 return $this->images->count();
             }),
-            
+
             // Computed properties
             'is_approved' => $this->approved,
-            'has_image' => !empty($this->question_image),
+            'has_image' => ! empty($this->question_image),
             'has_options' => $this->whenLoaded('options', function () {
                 return $this->options->isNotEmpty();
             }),
@@ -105,7 +107,7 @@ class QuestionResource extends JsonResource
             'is_multiple_choice' => $this->question_type === 'multiple_choice',
             'is_true_false' => $this->question_type === 'true_false',
             'is_essay' => $this->question_type === 'essay',
-            
+
             // Additional metadata for different contexts
             'summary' => $this->when($request->routeIs('questions.index'), function () {
                 return [
@@ -119,7 +121,7 @@ class QuestionResource extends JsonResource
                     'created_at' => $this->created_at,
                 ];
             }),
-            
+
             'detailed' => $this->when($request->routeIs('questions.show'), function () {
                 return [
                     'full_question' => $this->question_text,
@@ -144,7 +146,7 @@ class QuestionResource extends JsonResource
                     ],
                 ];
             }),
-            
+
             'exam_ready' => $this->when($request->routeIs('questions.exam-prep') || $request->routeIs('questions.random'), function () {
                 return [
                     'id' => $this->id,
@@ -162,11 +164,11 @@ class QuestionResource extends JsonResource
                     }),
                 ];
             }),
-            
+
             'management' => $this->when($request->routeIs('content.questions') || $request->routeIs('questions.approved') || $request->routeIs('questions.pending'), function () {
                 return [
                     'id' => $this->id,
-                    'question_text' => substr($this->question_text, 0, 100) . (strlen($this->question_text) > 100 ? '...' : ''),
+                    'question_text' => substr($this->question_text, 0, 100).(strlen($this->question_text) > 100 ? '...' : ''),
                     'type' => $this->question_type,
                     'approved' => $this->approved,
                     'has_options' => $this->whenLoaded('questionOptions', function () {
@@ -184,7 +186,7 @@ class QuestionResource extends JsonResource
             }),
         ];
     }
-    
+
     /**
      * Get human-readable question type label.
      *
@@ -200,10 +202,10 @@ class QuestionResource extends JsonResource
             'blank' => 'Fill-in-the-Blank',
             'essay' => 'Essay',
         ];
-        
+
         return $labels[$this->question_type] ?? 'Unknown';
     }
-    
+
     /**
      * Determine if the answer should be included in the response.
      * Answer is ONLY shown for admin and encoder users - never exposed to students.
@@ -218,11 +220,11 @@ class QuestionResource extends JsonResource
         if ($request->user() && in_array($request->user()->role, ['admin', 'encoder'])) {
             return true;
         }
-        
+
         // Never include answer for any other case
         return false;
     }
-    
+
     /**
      * Get approval status with human-readable text.
      *

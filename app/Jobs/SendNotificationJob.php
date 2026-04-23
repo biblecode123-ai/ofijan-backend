@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -137,14 +137,14 @@ class SendNotificationJob implements ShouldQueue
     }
 
     /**
-     * Create in-app notification using StudentActivityLog
+     * Create in-app notification using UserActivityLog
      */
     protected function createInAppNotification(User $user): void
     {
         // Map notification type to activity log action
         $action = $this->mapTypeToAction($this->type);
 
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $user->id,
             'action' => $action,
             'description' => $this->message,

@@ -15,10 +15,11 @@ class SocialHubSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::where('role', 'admin')->first() ?? User::first();
-        
-        if (!$admin) {
+        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first() ?? User::first();
+
+        if (! $admin) {
             $this->command->error('No user found to assign as author. Run UserSeeder first.');
+
             return;
         }
 
@@ -46,7 +47,7 @@ class SocialHubSeeder extends Seeder
             ],
         ];
 
-        // Clear existing to avoid mix if needed, or just sync. 
+        // Clear existing to avoid mix if needed, or just sync.
         // For a clean social hub focus, we sync carefully.
 
         foreach ($contentData as $categorySlug => $posts) {
@@ -60,9 +61,9 @@ class SocialHubSeeder extends Seeder
                     ['slug' => Str::slug($postData['title'])],
                     [
                         'title' => $postData['title'],
-                        'content' => 'Full body content for: ' . $postData['title'] . '. ' . str_repeat('This is high-quality student resource content that provides actionable value and insights. ', 8),
+                        'content' => 'Full body content for: '.$postData['title'].'. '.str_repeat('This is high-quality student resource content that provides actionable value and insights. ', 8),
                         'excerpt' => $postData['excerpt'],
-                        'featured_image' => 'https://images.unsplash.com/photo-' . (1500000000000 + rand(0, 999999999)) . '?q=80&w=800&auto=format&fit=crop',
+                        'featured_image' => 'https://images.unsplash.com/photo-'.(1500000000000 + rand(0, 999999999)).'?q=80&w=800&auto=format&fit=crop',
                         'author_id' => $admin->id,
                         'status' => 'published',
                         'is_featured' => rand(0, 1),

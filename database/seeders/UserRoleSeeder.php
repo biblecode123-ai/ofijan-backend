@@ -36,7 +36,7 @@ class UserRoleSeeder extends Seeder
             $dagemUser->roles()->sync([$studentRole->id]);
         }
 
-        $students = User::where('role', 'student')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
         if ($studentRole) {
             foreach ($students as $student) {
                 $student->roles()->sync([$studentRole->id]);

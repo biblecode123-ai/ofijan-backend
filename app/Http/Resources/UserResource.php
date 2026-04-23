@@ -89,8 +89,8 @@ class UserResource extends JsonResource
                 });
             }),
             
-            'student_activity_logs' => $this->whenLoaded('studentActivityLogs', function () {
-                return $this->studentActivityLogs->map(function ($log) {
+            'student_activity_logs' => $this->whenLoaded('UserActivityLogs', function () {
+                return $this->UserActivityLogs->map(function ($log) {
                     return [
                         'id' => $log->id,
                         'activity_type' => $log->activity_type,

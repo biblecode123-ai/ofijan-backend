@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Exam;
 use App\Models\Question;
 use App\Models\Topic;
-use App\Models\Exam;
-use Illuminate\Support\Facades\DB;
-
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class QuestionSeeder extends LegacyBaseSeeder
@@ -20,19 +18,21 @@ class QuestionSeeder extends LegacyBaseSeeder
     {
         $topicIds = Topic::pluck('id')->toArray();
         $examIds = Exam::pluck('id')->toArray();
-        $adminId = \App\Models\User::where('role', 'admin')->first()->id ?? 1;
+        $adminId = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first()->id ?? 1;
 
         $this->parseSqlStream('questions.sql', [
             'questions' => function ($data) use ($topicIds, $examIds, $adminId) {
-                if (empty($data['question_text'])) return;
+                if (empty($data['question_text'])) {
+                    return;
+                }
 
-                $examId = !empty($data['exam_id']) ? (int)$data['exam_id'] : null;
-                if ($examId && !in_array($examId, $examIds)) {
+                $examId = ! empty($data['exam_id']) ? (int) $data['exam_id'] : null;
+                if ($examId && ! in_array($examId, $examIds)) {
                     $examId = null;
                 }
 
-                $topicId = !empty($data['topic_id']) ? (int)$data['topic_id'] : null;
-                if ($topicId && !in_array($topicId, $topicIds)) {
+                $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : null;
+                if ($topicId && ! in_array($topicId, $topicIds)) {
                     $topicId = null;
                 }
 
@@ -43,7 +43,7 @@ class QuestionSeeder extends LegacyBaseSeeder
                         'question_type' => $this->deriveQuestionType($data['question_type'] ?? '1'),
                         'topic_id' => $topicId,
                         'exam_id' => $examId,
-                        'points' => (int)($data['marks'] ?? 1),
+                        'points' => (int) ($data['marks'] ?? 1),
                         'explanation' => $data['explanation'] ?? null,
                         'approved' => ($data['status'] ?? 1) == 1,
                         'created_by' => $adminId,
@@ -51,7 +51,7 @@ class QuestionSeeder extends LegacyBaseSeeder
                         'updated_at' => $this->parseDate($data['updated_at']),
                     ]
                 );
-            }
+            },
         ]);
 
         $this->command->info('Questions migrated successfully!');

@@ -2,26 +2,28 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamMode;
-use App\Models\Exam;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class ExamAttemptSeeder extends Seeder
 {
     public function run()
     {
-        $students = User::where('role', 'student')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
         $exams = Exam::all();
 
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
+
             return;
         }
 
         if ($exams->isEmpty()) {
             $this->command->warn('No exams found. Please run ExamSeeder first.');
+
             return;
         }
 
@@ -30,6 +32,7 @@ class ExamAttemptSeeder extends Seeder
 
         if ($modeIds->isEmpty()) {
             $this->command->warn('No exam modes found. Please run ExamModeSeeder first.');
+
             return;
         }
 
@@ -41,14 +44,14 @@ class ExamAttemptSeeder extends Seeder
                 $modeName = $availableModes[array_rand($availableModes)];
 
                 $attempts[] = [
-                    'user_id'      => $student->id,
-                    'exam_id'      => $exam->id,
+                    'user_id' => $student->id,
+                    'exam_id' => $exam->id,
                     'exam_mode_id' => $modeIds[$modeName],
-                    'score'        => rand(60, 95),
-                    'start_time'   => now()->subHours(rand(1, 24)),
-                    'end_time'     => now()->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
-                    'created_at'   => now()->subDays(rand(1, 60)),
-                    'updated_at'   => now()->subDays(rand(1, 60)),
+                    'score' => rand(60, 95),
+                    'start_time' => now()->subHours(rand(1, 24)),
+                    'end_time' => now()->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
+                    'created_at' => now()->subDays(rand(1, 60)),
+                    'updated_at' => now()->subDays(rand(1, 60)),
                 ];
             }
         }

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
+            RoleSeeder::class,
             CollegeSeeder::class,
             DepartmentSeeder::class,
             UserSeeder::class,
@@ -34,7 +35,7 @@ class DatabaseSeeder extends Seeder
             MatchingPairSeeder::class,
             ExamModeSeeder::class,
             ExamAttemptSeeder::class,
-            StudentActivityLogSeeder::class,
+            UserActivityLogSeeder::class,
             StudentAnswerSeeder::class,
             StudentExamPreferenceSeeder::class,
             StudentScholarshipPreferenceSeeder::class,

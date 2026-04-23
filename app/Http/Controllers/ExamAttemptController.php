@@ -8,7 +8,7 @@ use App\Models\ExamAttempt;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
 use App\Models\QuestionStat;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -264,7 +264,7 @@ class ExamAttemptController extends Controller
             'time_taken' => 0,
         ]);
 
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $request->user_id,
             'activity_type' => 'exam_started',
             'description' => 'Started exam: '.$exam->exam_title,
@@ -487,7 +487,7 @@ class ExamAttemptController extends Controller
             'status' => 'abandoned',
         ]);
 
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $attempt->user_id,
             'activity_type' => 'exam_abandoned',
             'description' => 'Abandoned exam attempt',

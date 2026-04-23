@@ -9,7 +9,7 @@ use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\Topic;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -147,7 +147,7 @@ class AdminController extends Controller
             // Get recent activity with safety
             try {
                 if ($this->safeSchemaCheck('student_activity_logs')) {
-                    $recentActivity = StudentActivityLog::with('user')
+                    $recentActivity = UserActivityLog::with('user')
                         ->latest()
                         ->limit(10)
                         ->get()
@@ -851,7 +851,7 @@ class AdminController extends Controller
 
             $logs = [];
             try {
-                $logs = StudentActivityLog::with('user')
+                $logs = UserActivityLog::with('user')
                     ->latest()
                     ->limit(10)
                     ->get();

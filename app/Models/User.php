@@ -51,7 +51,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $sentTutorMessages
  * @property-read int|null $sent_tutor_messages_count
  * @property-read \App\Models\ShowcasedStudent|null $showcasedStudent
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentActivityLog> $studentActivityLogs
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserActivityLog> $UserActivityLogs
  * @property-read int|null $student_activity_logs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
  * @property-read int|null $student_exam_preferences_count
@@ -257,17 +257,17 @@ class User extends Authenticatable
 
     public function studentScholarshipPreferences()
     {
-        return $this->hasMany(StudentScholarshipPreference::class, 'user_id');
+        return $this->hasMany(StudentScholarshipPreference::class, 'student_id');
     }
 
     public function studentExamPreferences()
     {
-        return $this->hasMany(StudentExamPreference::class, 'user_id');
+        return $this->hasMany(StudentExamPreference::class, 'student_id');
     }
 
-    public function studentActivityLogs()
+    public function UserActivityLogs()
     {
-        return $this->hasMany(StudentActivityLog::class, 'user_id');
+        return $this->hasMany(UserActivityLog::class, 'student_id');
     }
 
     /**

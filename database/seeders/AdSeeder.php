@@ -2,20 +2,21 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Ad;
 use App\Models\User;
-use Faker\Factory;
 use Carbon\Carbon;
+use Faker\Factory;
+use Illuminate\Database\Seeder;
 
 class AdSeeder extends Seeder
 {
     public function run()
     {
-        $creators = User::where('role', 'admin')->get();
+        $creators = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
 
         if ($creators->isEmpty()) {
             $this->command->warn('No admin users found. Please run UserSeeder first.');
+
             return;
         }
 
@@ -25,7 +26,7 @@ class AdSeeder extends Seeder
         // Use predefined video URLs for a bit more realism
         $videoUrls = [
             'https://www.w3schools.com/html/mov_bbb.mp4',
-            'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+            'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
         ];
 
         foreach ($creators as $creator) {
@@ -34,7 +35,7 @@ class AdSeeder extends Seeder
 
                 $mediaUrl = $type === 'video'
                     ? $faker->randomElement($videoUrls)
-                    : 'https://picsum.photos/seed/' . $faker->uuid() . '/800/600';
+                    : 'https://picsum.photos/seed/'.$faker->uuid().'/800/600';
 
                 $ads[] = [
                     'title' => rtrim($faker->sentence(rand(4, 8)), '.'),

@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentAnswer> $studentAnswers
  * @property-read int|null $student_answers_count
  * @property-read \App\Models\Topic|null $topic
+ *
  * @method static \Illuminate\Database\Eloquent\Builder|Question newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Question newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Question query()
@@ -52,6 +53,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Question whereQuestionType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Question whereTopicId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Question whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class Question extends Model
@@ -123,7 +125,7 @@ class Question extends Model
     }
 
     /**
-     * Alias for exam relationship for backward compatibility as requested.
+     * Alias for exam relationship for backward compatibility.
      */
     public function exams()
     {
@@ -172,6 +174,39 @@ class Question extends Model
      */
     public function questionStats()
     {
-        return $this->hasMany(QuestionStat::class, 'question_id');
+        return $this->hasOne(QuestionStat::class, 'question_id');
+    }
+
+    /**
+     * Get the difficulty index for this question.
+     */
+    public function getDifficultyIndexAttribute()
+    {
+        $stats = $this->questionStats;
+        if (! $stats || $stats->total_attempts == 0) {
+            return null;
+        }
+
+        return $stats->correct_answers / $stats->total_attempts;
+    }
+
+    /**
+     * Get the difficulty level for this question.
+     */
+    public function getDifficultyLevelAttribute()
+    {
+        $index = $this->difficulty_index;
+
+        if ($index === null) {
+            return 'unknown';
+        }
+
+        if ($index >= 0.75) {
+            return 'easy';
+        } elseif ($index >= 0.40) {
+            return 'medium';
+        } else {
+            return 'hard';
+        }
     }
 }

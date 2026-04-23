@@ -16,7 +16,7 @@ class ShowcasedStudentSeeder extends Seeder
      */
     public function run()
     {
-        $students = User::where('role', 'student')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
 
         if ($students->isEmpty()) {
             $this->command->warn('No students found. Please run UserSeeder first.');

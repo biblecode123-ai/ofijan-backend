@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\UserExamAttempt;
 use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +30,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read string $exam_type_label
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder|Exam active()
  * @method static \Illuminate\Database\Eloquent\Builder|Exam dailyQuiz()
  * @method static \Database\Factories\ExamFactory factory($count = null, $state = [])
@@ -54,6 +54,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|Exam withoutTrashed()
+ *
  * @mixin \Eloquent
  */
 class Exam extends Model
@@ -153,7 +154,7 @@ class Exam extends Model
 
     public function category()
     {
-        return $this->belongsTo(ExamCategory::class , 'category_id');
+        return $this->belongsTo(ExamCategory::class, 'category_id');
     }
 
     public function department()
@@ -163,7 +164,7 @@ class Exam extends Model
 
     public function createdBy()
     {
-        return $this->belongsTo(User::class , 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**
@@ -171,13 +172,13 @@ class Exam extends Model
      */
     public function creator()
     {
-        return $this->belongsTo(User::class , 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function questions()
     {
         return $this->hasMany(Question::class, 'exam_id')
-            ->orderBy('id'); // Default ordering if order_number was removed
+            ->orderBy('order_number');
     }
 
     /**
@@ -198,7 +199,7 @@ class Exam extends Model
 
     public function examAttempts()
     {
-        return $this->hasMany(ExamAttempt::class , 'exam_id');
+        return $this->hasMany(ExamAttempt::class, 'exam_id');
     }
 
     public function userExams()
@@ -320,11 +321,12 @@ class Exam extends Model
      */
     public function getRemainingTimeSeconds(): ?int
     {
-        if (!$this->hasCountdownEnabled()) {
+        if (! $this->hasCountdownEnabled()) {
             return null;
         }
 
         $categoryEndTime = $this->category->getNextEndTime();
+
         return $categoryEndTime ? $categoryEndTime->diffInSeconds(now()) : null;
     }
 
@@ -334,6 +336,7 @@ class Exam extends Model
     public function isTimeExpired(): bool
     {
         $remainingTime = $this->getRemainingTimeSeconds();
+
         return $remainingTime !== null && $remainingTime <= 0;
     }
 }

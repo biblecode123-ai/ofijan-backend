@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
-use App\Models\StudentActivityLog;
+use App\Models\UserActivityLog;
 use App\Models\User;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -58,7 +58,7 @@ class AuthController extends Controller
         $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: {$user->role}");
 
         // Log to Activity Log
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $user->id,
             'activity_type' => 'registration',
             'description' => 'User registered a new account',
@@ -128,7 +128,7 @@ class AuthController extends Controller
         ]);
 
         // Log to Activity Log
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $user->id,
             'activity_type' => 'login',
             'description' => 'User logged into the system',
@@ -150,7 +150,7 @@ class AuthController extends Controller
     public function profile(Request $request): \Illuminate\Http\JsonResponse
     {
         return response()->json([
-            'user' => new UserResource($request->user()->load(['studentScholarshipPreferences', 'studentExamPreferences', 'studentActivityLogs'])),
+            'user' => new UserResource($request->user()->load(['studentScholarshipPreferences', 'studentExamPreferences', 'UserActivityLogs'])),
         ]);
     }
 
@@ -302,7 +302,7 @@ class AuthController extends Controller
     public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
         // Log to Activity Log before revoking token
-        StudentActivityLog::create([
+        UserActivityLog::create([
             'user_id' => $request->user()->id,
             'activity_type' => 'logout',
             'description' => 'User logged out of the system',

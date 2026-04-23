@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Notification;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 /**
  * Seeds realistic notifications for admin, encoder, and students.
@@ -14,9 +14,9 @@ class NotificationSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin   = User::where('role', 'admin')->first();
-        $encoder = User::where('role', 'encoder')->first();
-        $students = User::where('role', 'student')->inRandomOrder()->limit(10)->get();
+        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
+        $encoder = User::whereHas('role', fn ($q) => $q->where('slug', 'encoder'))->first();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->inRandomOrder()->limit(10)->get();
 
         // ── Admin notifications ──────────────────────────
         if ($admin) {
@@ -25,7 +25,7 @@ class NotificationSeeder extends Seeder
                 ['title' => 'New Student Joined',  'message' => 'Abebe Balcha has registered and is waiting for account activation.',         'type' => 'info',    'is_read' => false],
                 ['title' => 'Payment Pending',     'message' => 'A payment of 99 ETB from Sarah J. is awaiting manual approval.',             'type' => 'warning', 'is_read' => false],
                 ['title' => 'Exam Published',      'message' => '3 new exams were published in the "Grade 12 EUEE" category.',               'type' => 'info',    'is_read' => false],
-                ['title' => 'Subscription Expired','message' => '12 student subscriptions have expired this week.',                          'type' => 'warning', 'is_read' => false],
+                ['title' => 'Subscription Expired', 'message' => '12 student subscriptions have expired this week.',                          'type' => 'warning', 'is_read' => false],
                 ['title' => 'Leaderboard Reset',   'message' => 'Weekly leaderboard has been reset automatically.',                          'type' => 'success', 'is_read' => true],
                 ['title' => 'Server Backup',       'message' => 'Automated database backup completed successfully at 02:00 AM.',              'type' => 'success', 'is_read' => true],
                 ['title' => 'New Feedback',        'message' => 'A student submitted feedback: "Great platform, love the daily quizzes!"',    'type' => 'info',    'is_read' => false],
@@ -33,7 +33,7 @@ class NotificationSeeder extends Seeder
 
             foreach ($adminNotifications as $index => $n) {
                 Notification::create(array_merge($n, [
-                    'user_id'    => $admin->id,
+                    'user_id' => $admin->id,
                     'created_at' => Carbon::now()->subHours($index * 5),
                     'updated_at' => Carbon::now()->subHours($index * 5),
                 ]));
@@ -50,7 +50,7 @@ class NotificationSeeder extends Seeder
 
             foreach ($encoderNotifications as $index => $n) {
                 Notification::create(array_merge($n, [
-                    'user_id'    => $encoder->id,
+                    'user_id' => $encoder->id,
                     'created_at' => Carbon::now()->subHours($index * 3),
                     'updated_at' => Carbon::now()->subHours($index * 3),
                 ]));
@@ -72,17 +72,17 @@ class NotificationSeeder extends Seeder
             $templates = collect($studentTemplates)->shuffle()->take(rand(2, 4));
             foreach ($templates as $index => $t) {
                 Notification::create([
-                    'user_id'    => $student->id,
-                    'title'      => $t['title'],
-                    'message'    => $t['message'],
-                    'type'       => $t['type'],
-                    'is_read'    => (bool) rand(0, 1),
+                    'user_id' => $student->id,
+                    'title' => $t['title'],
+                    'message' => $t['message'],
+                    'type' => $t['type'],
+                    'is_read' => (bool) rand(0, 1),
                     'created_at' => Carbon::now()->subHours($index * rand(2, 12)),
                     'updated_at' => Carbon::now()->subHours($index * rand(2, 12)),
                 ]);
             }
         }
 
-        $this->command->info('Notifications seeded for admin, encoder, and ' . $students->count() . ' students.');
+        $this->command->info('Notifications seeded for admin, encoder, and '.$students->count().' students.');
     }
 }

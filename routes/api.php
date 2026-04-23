@@ -29,7 +29,7 @@ use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizLeaderboardController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\ScholarshipTypeController;
-use App\Http\Controllers\StudentActivityLogController;
+use App\Http\Controllers\UserActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentPerformanceController;
@@ -327,8 +327,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer']);
 
         // Student activity logs (SECURED)
-        Route::get('/student/activities', [StudentActivityLogController::class, 'getMyLogs']);
-        Route::get('/student/activities/summary', [StudentActivityLogController::class, 'getMySummary']);
+        Route::get('/student/activities', [UserActivityLogController::class, 'getMyLogs']);
+        Route::get('/student/activities/summary', [UserActivityLogController::class, 'getMySummary']);
 
         // Student exam preferences (SECURED)
         Route::get('/student/exam-preferences', [StudentExamPreferenceController::class, 'getMyPreferences']);
@@ -597,6 +597,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/admin/topics', [TopicController::class, 'store'])->name('topics.store');
         Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
         Route::get('/admin/topics/with-questions-count', [TopicController::class, 'withQuestionsCount']);
+        Route::get('/api/topics/with-question-count', [TopicController::class, 'withQuestionCount']);
         Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
         Route::get('/admin/topics/{id}', [TopicController::class, 'show'])->name('topics.show');
         Route::put('/admin/topics/{id}', [TopicController::class, 'update'])->name('topics.update');
@@ -702,18 +703,18 @@ Route::middleware('auth:sanctum')->group(function () {
         // Route::apiResource('feedback', FeedbackController::class);
 
         // Student activity logs - SPECIFIC routes MUST be defined BEFORE apiResource
-        Route::get('/student-activity-logs/recent', [StudentActivityLogController::class, 'getRecent']);
-        Route::get('/student-activity-logs/date-range', [StudentActivityLogController::class, 'getActivitiesByDateRange']);
-        Route::get('/student-activity-logs/search', [StudentActivityLogController::class, 'search']);
-        Route::get('/student-activity-logs/statistics', [StudentActivityLogController::class, 'getStatistics']);
-        Route::get('/student-activity-logs/dashboard', [StudentActivityLogController::class, 'getDashboardOverview']);
-        Route::get('/student-activity-logs/student/{studentId}', [StudentActivityLogController::class, 'getStudentLogs']);
-        Route::get('/student-activity-logs/student/{studentId}/summary', [StudentActivityLogController::class, 'getStudentSummary']);
-        Route::get('/student-activity-logs/type/{type}', [StudentActivityLogController::class, 'getByType']);
-        Route::get('/student-activity-logs/session/{sessionId}', [StudentActivityLogController::class, 'getActivitiesBySession']);
+        Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
+        Route::get('/user-activity-logs/date-range', [UserActivityLogController::class, 'getActivitiesByDateRange']);
+        Route::get('/user-activity-logs/search', [UserActivityLogController::class, 'search']);
+        Route::get('/user-activity-logs/statistics', [UserActivityLogController::class, 'getStatistics']);
+        Route::get('/user-activity-logs/dashboard', [UserActivityLogController::class, 'getDashboardOverview']);
+        Route::get('/user-activity-logs/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
+        Route::get('/user-activity-logs/student/{studentId}/summary', [UserActivityLogController::class, 'getStudentSummary']);
+        Route::get('/user-activity-logs/type/{type}', [UserActivityLogController::class, 'getByType']);
+        Route::get('/user-activity-logs/session/{sessionId}', [UserActivityLogController::class, 'getActivitiesBySession']);
 
         // Student activity logs (Full CRUD) - MUST be after specific routes
-        Route::apiResource('student-activity-logs', StudentActivityLogController::class);
+        Route::apiResource('user-activity-logs', UserActivityLogController::class);
 
         // Student answers (Full CRUD)
         Route::apiResource('student-answers', StudentAnswerController::class);
@@ -935,10 +936,10 @@ Route::middleware('auth:sanctum')->group(function () {
         // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
 
         // Activity logs (create/read)
-        Route::post('/activities/log', [StudentActivityLogController::class, 'store']);
-        Route::get('/activities/recent', [StudentActivityLogController::class, 'getRecent']);
-        Route::get('/activities/student/{studentId}', [StudentActivityLogController::class, 'getStudentLogs']);
-        Route::get('/activities/type/{type}', [StudentActivityLogController::class, 'getByType']);
+        Route::post('/activities/log', [UserActivityLogController::class, 'store']);
+        Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
+        Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
+        Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
 
         // Notifications
         Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);

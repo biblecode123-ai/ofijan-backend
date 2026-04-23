@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\StudentActivityLog;
 use App\Models\Exam;
+use App\Models\UserActivityLog;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
-class StudentActivityLogSeeder extends Seeder
+class UserActivityLogSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -17,10 +17,11 @@ class StudentActivityLogSeeder extends Seeder
     public function run()
     {
         // Get students (excluding admin)
-        $students = User::where('role', 'student')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
 
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
+
             return;
         }
 
@@ -28,18 +29,18 @@ class StudentActivityLogSeeder extends Seeder
         $exams = Exam::all();
 
         $activityTypes = ['login', 'logout', 'quiz_start', 'quiz_complete', 'exam_start', 'exam_complete', 'study_session', 'resource_access'];
-        
+
         $activities = [];
-        
+
         foreach ($students as $student) {
             foreach ($activityTypes as $index => $activityType) {
                 $referenceId = null;
-                
+
                 // Set reference_id based on activity type
                 if (in_array($activityType, ['exam_start', 'exam_complete', 'quiz_start', 'quiz_complete']) && $exams->isNotEmpty()) {
                     $referenceId = $exams->random()->id;
                 }
-                
+
                 $activities[] = [
                     'user_id' => $student->id,
                     'activity_type' => $activityType,
@@ -53,7 +54,7 @@ class StudentActivityLogSeeder extends Seeder
 
         // Create activities in batches
         foreach (array_chunk($activities, 100) as $chunk) {
-            StudentActivityLog::insert($chunk);
+            UserActivityLog::insert($chunk);
         }
     }
 
@@ -63,7 +64,7 @@ class StudentActivityLogSeeder extends Seeder
             'login' => "$studentName logged into the system",
             'logout' => "$studentName logged out of the system",
             'quiz_start' => "$studentName started a quiz session",
-            'quiz_complete' => "$studentName completed a quiz with score " . rand(70, 100) . "%",
+            'quiz_complete' => "$studentName completed a quiz with score ".rand(70, 100).'%',
             'exam_start' => "$studentName started an examination",
             'exam_complete' => "$studentName completed an examination",
             'study_session' => "$studentName began a study session",

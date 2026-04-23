@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\StudentActivityLogResource;
-use App\Models\StudentActivityLog;
+use App\Http\Resources\UserActivityLogResource;
+use App\Models\UserActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-class StudentActivityLogController extends Controller
+class UserActivityLogController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -17,7 +17,7 @@ class StudentActivityLogController extends Controller
      */
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $query = StudentActivityLog::with(['student']);
+        $query = UserActivityLog::with(['student']);
 
         // Filter by date range
         if ($request->has('start_date')) {
@@ -49,7 +49,7 @@ class StudentActivityLogController extends Controller
         $perPage = $request->get('per_page', 15);
         $activityLogs = $query->paginate($perPage);
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -77,8 +77,8 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLog = StudentActivityLog::create($request->all());
-        return new StudentActivityLogResource($activityLog);
+        $activityLog = UserActivityLog::create($request->all());
+        return new UserActivityLogResource($activityLog);
     }
 
     /**
@@ -89,8 +89,8 @@ class StudentActivityLogController extends Controller
      */
     public function show($id): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $activityLog = StudentActivityLog::with(['student'])->findOrFail($id);
-        return new StudentActivityLogResource($activityLog);
+        $activityLog = UserActivityLog::with(['student'])->findOrFail($id);
+        return new UserActivityLogResource($activityLog);
     }
 
     /**
@@ -119,10 +119,10 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLog = StudentActivityLog::findOrFail($id);
+        $activityLog = UserActivityLog::findOrFail($id);
         $activityLog->update($request->all());
         
-        return new StudentActivityLogResource($activityLog);
+        return new UserActivityLogResource($activityLog);
     }
 
     /**
@@ -133,7 +133,7 @@ class StudentActivityLogController extends Controller
      */
     public function destroy($id): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $activityLog = StudentActivityLog::findOrFail($id);
+        $activityLog = UserActivityLog::findOrFail($id);
         $activityLog->delete();
 
         return response()->json(['message' => 'Student activity log deleted successfully']);
@@ -155,12 +155,12 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLogs = StudentActivityLog::where('student_id', $studentId)
+        $activityLogs = UserActivityLog::where('student_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -174,12 +174,12 @@ class StudentActivityLogController extends Controller
     {
         $user = $request->user();
         
-        $activityLogs = StudentActivityLog::where('student_id', $user->id)
+        $activityLogs = UserActivityLog::where('student_id', $user->id)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -198,12 +198,12 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLogs = StudentActivityLog::where('activity_type', $activityType)
+        $activityLogs = UserActivityLog::where('activity_type', $activityType)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -223,7 +223,7 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLogs = StudentActivityLog::whereBetween('created_at', [
+        $activityLogs = UserActivityLog::whereBetween('created_at', [
             $request->start_date,
             $request->end_date . ' 23:59:59'
         ])
@@ -231,7 +231,7 @@ class StudentActivityLogController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -252,12 +252,12 @@ class StudentActivityLogController extends Controller
 
         $limit = $request->get('limit', 50);
 
-        $activityLogs = StudentActivityLog::with(['student'])
+        $activityLogs = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit($limit)
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -277,7 +277,7 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $query = StudentActivityLog::query();
+        $query = UserActivityLog::query();
 
         if ($request->has('start_date')) {
             $query->where('created_at', '>=', $request->start_date);
@@ -300,7 +300,7 @@ class StudentActivityLogController extends Controller
               ->orWhere('activity_type', 'like', '%quiz_complete%');
         })->count();
 
-        $todayActivities = StudentActivityLog::whereDate('created_at', today())->count();
+        $todayActivities = UserActivityLog::whereDate('created_at', today())->count();
 
         $activitiesByType = $query->select('activity_type')
             ->selectRaw('COUNT(*) as count')
@@ -351,25 +351,25 @@ class StudentActivityLogController extends Controller
 
         $student = User::findOrFail($studentId);
         
-        $totalActivities = StudentActivityLog::where('student_id', $studentId)->count();
+        $totalActivities = UserActivityLog::where('student_id', $studentId)->count();
         
-        $activitiesByType = StudentActivityLog::where('student_id', $studentId)
+        $activitiesByType = UserActivityLog::where('student_id', $studentId)
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
             ->get();
 
-        $recentActivities = StudentActivityLog::where('student_id', $studentId)
+        $recentActivities = UserActivityLog::where('student_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $averageDuration = StudentActivityLog::where('student_id', $studentId)
+        $averageDuration = UserActivityLog::where('student_id', $studentId)
             ->whereNotNull('duration_seconds')
             ->avg('duration_seconds');
 
-        $totalDuration = StudentActivityLog::where('student_id', $studentId)
+        $totalDuration = UserActivityLog::where('student_id', $studentId)
             ->whereNotNull('duration_seconds')
             ->sum('duration_seconds');
 
@@ -387,7 +387,7 @@ class StudentActivityLogController extends Controller
                 'average_duration_formatted' => $this->formatDuration($averageDuration),
                 'total_duration_formatted' => $this->formatDuration($totalDuration),
             ],
-            'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+            'recent_activities' => UserActivityLogResource::collection($recentActivities),
         ]);
     }
 
@@ -402,25 +402,25 @@ class StudentActivityLogController extends Controller
     {
         $user = $request->user();
         
-        $totalActivities = StudentActivityLog::where('student_id', $user->id)->count();
+        $totalActivities = UserActivityLog::where('student_id', $user->id)->count();
         
-        $activitiesByType = StudentActivityLog::where('student_id', $user->id)
+        $activitiesByType = UserActivityLog::where('student_id', $user->id)
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
             ->get();
 
-        $recentActivities = StudentActivityLog::where('student_id', $user->id)
+        $recentActivities = UserActivityLog::where('student_id', $user->id)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $averageDuration = StudentActivityLog::where('student_id', $user->id)
+        $averageDuration = UserActivityLog::where('student_id', $user->id)
             ->whereNotNull('duration_seconds')
             ->avg('duration_seconds');
 
-        $totalDuration = StudentActivityLog::where('student_id', $user->id)
+        $totalDuration = UserActivityLog::where('student_id', $user->id)
             ->whereNotNull('duration_seconds')
             ->sum('duration_seconds');
 
@@ -435,7 +435,7 @@ class StudentActivityLogController extends Controller
                     'average_duration_formatted' => $this->formatDuration($averageDuration),
                     'total_duration_formatted' => $this->formatDuration($totalDuration),
                 ],
-                'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+                'recent_activities' => UserActivityLogResource::collection($recentActivities),
             ],
             'message' => 'Your activity summary retrieved successfully'
         ]);
@@ -457,7 +457,7 @@ class StudentActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLogs = StudentActivityLog::where('activity_description', 'like', '%' . $request->query . '%')
+        $activityLogs = UserActivityLog::where('activity_description', 'like', '%' . $request->query . '%')
             ->orWhereHas('student', function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->query . '%')
                     ->orWhere('email', 'like', '%' . $request->query . '%');
@@ -466,7 +466,7 @@ class StudentActivityLogController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -477,12 +477,12 @@ class StudentActivityLogController extends Controller
      */
     public function getBySession($sessionId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $activityLogs = StudentActivityLog::where('session_id', $sessionId)
+        $activityLogs = UserActivityLog::where('session_id', $sessionId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return StudentActivityLogResource::collection($activityLogs);
+        return UserActivityLogResource::collection($activityLogs);
     }
 
     /**
@@ -492,24 +492,24 @@ class StudentActivityLogController extends Controller
      */
     public function getDashboardOverview(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $totalActivities = StudentActivityLog::count();
-        $todayActivities = StudentActivityLog::whereDate('created_at', today())->count();
-        $thisWeekActivities = StudentActivityLog::whereBetween('created_at', [
+        $totalActivities = UserActivityLog::count();
+        $todayActivities = UserActivityLog::whereDate('created_at', today())->count();
+        $thisWeekActivities = UserActivityLog::whereBetween('created_at', [
             now()->startOfWeek(),
             now()->endOfWeek()
         ])->count();
         
-        $activitiesByType = StudentActivityLog::select('activity_type')
+        $activitiesByType = UserActivityLog::select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
             ->get();
 
-        $recentActivities = StudentActivityLog::with(['student'])
+        $recentActivities = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        $activeStudentsToday = StudentActivityLog::whereDate('created_at', today())
+        $activeStudentsToday = UserActivityLog::whereDate('created_at', today())
             ->distinct('student_id')
             ->count();
 
@@ -521,7 +521,7 @@ class StudentActivityLogController extends Controller
                 'active_students_today' => $activeStudentsToday,
             ],
             'activities_by_type' => $activitiesByType,
-            'recent_activities' => StudentActivityLogResource::collection($recentActivities),
+            'recent_activities' => UserActivityLogResource::collection($recentActivities),
         ]);
     }
 
@@ -558,11 +558,11 @@ class StudentActivityLogController extends Controller
      * @param  string  $description
      * @param  int|null  $referenceId
      * @param  array|null  $metadata
-     * @return \App\Models\StudentActivityLog
+     * @return \App\Models\UserActivityLog
      */
     public static function logActivity($studentId, $activityType, $description, $referenceId = null, $metadata = null)
     {
-        return StudentActivityLog::create([
+        return UserActivityLog::create([
             'user_id' => $studentId,
             'activity_type' => $activityType,
             'description' => $description,

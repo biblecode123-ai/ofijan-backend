@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\StudentScholarshipPreference;
 use App\Models\ScholarshipType;
+use App\Models\StudentScholarshipPreference;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class StudentScholarshipPreferenceSeeder extends Seeder
 {
@@ -17,10 +17,11 @@ class StudentScholarshipPreferenceSeeder extends Seeder
     public function run()
     {
         // Get students
-        $students = User::where('role', 'student')->get();
-        
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
+
         if ($students->isEmpty()) {
             $this->command->warn('No student users found. Please run UserSeeder first.');
+
             return;
         }
 
@@ -29,11 +30,12 @@ class StudentScholarshipPreferenceSeeder extends Seeder
 
         if ($scholarshipTypes->isEmpty()) {
             $this->command->warn('No scholarship types found. Please run ScholarshipTypeSeeder first.');
+
             return;
         }
 
         $preferences = [];
-        
+
         $educationLevels = ['high_school', 'undergraduate', 'graduate', 'postgraduate', 'phd'];
         $deadlineRanges = ['immediate', '1_month', '3_months', '6_months', '1_year', 'flexible'];
         $locations = ['Ethiopia', 'USA', 'Germany', 'Canada', 'UK', 'China', 'Kenya'];

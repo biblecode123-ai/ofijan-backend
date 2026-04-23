@@ -25,9 +25,9 @@ class SqlAddStudsSeeder extends LegacyBaseSeeder
                 // Ensure email is valid (Old system used registration number in email field)
                 $regNumber = $data['email'] ?? $data['name'];
                 $cleanReg = preg_replace('/[^a-zA-Z0-9]/', '', $regNumber);
-                $dummyEmail = strtolower($cleanReg) . '@ofijan.com';
+                $dummyEmail = strtolower($cleanReg) . '_' . $data['id'] . '@ofijan.com';
 
-                User::updateOrCreate(
+                User::withTrashed()->updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'name' => $data['name'] ?? 'Unknown Student',
