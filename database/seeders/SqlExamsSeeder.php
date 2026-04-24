@@ -17,7 +17,7 @@ class SqlExamsSeeder extends LegacyBaseSeeder
                     Exam::updateOrCreate(
                         ['id' => $data['id']],
                         [
-                            'exam_title' => $data['name'] ?? 'Unnamed Exam',
+                            'exam_title' => $data['exam_name'] ?? 'Unnamed Exam',
                             'description' => $data['description'] ?? null,
                             'category_id' => 1, // Defaulting to Exit Exam category
                             'department_id' => empty($data['department_id']) ? 1 : $data['department_id'],
@@ -32,9 +32,9 @@ class SqlExamsSeeder extends LegacyBaseSeeder
                         ]
                     );
                 });
-            }
+            },
         ]);
 
-        $this->command->info("Exams migrated successfully!");
+        $this->command->info('Exams migrated successfully!');
     }
 }
