@@ -26,14 +26,14 @@ class QuestionSeeder extends LegacyBaseSeeder
                     return;
                 }
 
-                $examId = ! empty($data['exam_id']) ? (int) $data['exam_id'] : null;
-                if ($examId && ! in_array($examId, $examIds)) {
-                    $examId = null;
+                $examId = ! empty($data['exam_id']) ? (int) $data['exam_id'] : (count($examIds) > 0 ? $examIds[0] : 1);
+                if (! in_array($examId, $examIds) && count($examIds) > 0) {
+                    $examId = $examIds[0];
                 }
 
-                $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : null;
-                if ($topicId && ! in_array($topicId, $topicIds)) {
-                    $topicId = null;
+                $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : 1;
+                if (! in_array($topicId, $topicIds)) {
+                    $topicId = 1;
                 }
 
                 Question::updateOrCreate(
