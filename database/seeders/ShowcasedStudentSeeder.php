@@ -16,6 +16,11 @@ class ShowcasedStudentSeeder extends Seeder
      */
     public function run()
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('showcased_students')) {
+            $this->command->warn('Table showcased_students does not exist. Skipping seeder.');
+            return;
+        }
+
         $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
 
         if ($students->isEmpty()) {
@@ -50,7 +55,7 @@ class ShowcasedStudentSeeder extends Seeder
             if (isset($students[$data['student_index']])) {
                 $student = $students[$data['student_index']];
 
-                ShowcasedStudent::firstOrCreate(
+                ShowcasedStudent::withTrashed()->firstOrCreate(
                     ['student_id' => $student->id],
                     [
                         'profile_type' => $data['profile_type'],
