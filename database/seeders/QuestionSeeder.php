@@ -36,7 +36,7 @@ class QuestionSeeder extends LegacyBaseSeeder
                     $topicId = null;
                 }
 
-                Question::withTrashed()->updateOrCreate(
+                Question::updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'question_text' => $data['question_text'] ?? '',

@@ -35,7 +35,7 @@ class ExamSeeder extends LegacyBaseSeeder
                     $deptId = null;
                 }
 
-                Exam::withTrashed()->updateOrCreate(
+                Exam::updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'exam_title' => $examTitle,
