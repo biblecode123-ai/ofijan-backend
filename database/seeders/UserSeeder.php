@@ -16,7 +16,7 @@ class UserSeeder extends LegacyBaseSeeder
         $roleIds = \App\Models\Role::pluck('id', 'slug')->toArray();
 
         // 1. Core System Users
-        User::updateOrCreate(
+        User::withTrashed()->updateOrCreate(
             ['email' => 'admin@ofijan.com'],
             [
                 'name' => 'Asfaw Tenagash',
@@ -44,7 +44,7 @@ class UserSeeder extends LegacyBaseSeeder
                 $roleSlug = $this->mapRole($data['role_id'] ?? 'student');
                 $roleId = $roleIds[$roleSlug] ?? ($roleIds['student'] ?? 4);
 
-                User::updateOrCreate(
+                User::withTrashed()->updateOrCreate(
                     ['email' => $email],
                     [
                         'name' => $name,

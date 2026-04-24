@@ -26,7 +26,7 @@ class DepartmentSeeder extends LegacyBaseSeeder
                     $collegeId = 999; // Fallback to Miscellaneous
                 }
 
-                Department::updateOrCreate(
+                Department::withTrashed()->updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'name' => $name,
@@ -55,7 +55,7 @@ class DepartmentSeeder extends LegacyBaseSeeder
             ];
 
             foreach ($fallbacks as $fb) {
-                Department::updateOrCreate(['id' => $fb['id']], $fb);
+                Department::withTrashed()->updateOrCreate(['id' => $fb['id']], $fb);
             }
         }
 

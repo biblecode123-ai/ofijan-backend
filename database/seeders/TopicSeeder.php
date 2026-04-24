@@ -17,7 +17,7 @@ class TopicSeeder extends LegacyBaseSeeder
                     return;
                 }
 
-                Topic::updateOrCreate(
+                Topic::withTrashed()->updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'topic_name' => $data['title'],
@@ -39,7 +39,7 @@ class TopicSeeder extends LegacyBaseSeeder
         ];
 
         foreach ($fallbacks as $f) {
-            Topic::updateOrCreate(['id' => $f['id']], ['topic_name' => $f['name'], 'is_active' => true]);
+            Topic::withTrashed()->updateOrCreate(['id' => $f['id']], ['topic_name' => $f['name'], 'is_active' => true]);
         }
 
         $this->command->info('Topics migrated successfully!');

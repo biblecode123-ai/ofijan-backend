@@ -48,7 +48,7 @@ class StudentAnswerSeeder extends Seeder
         foreach ($examAttempts as $attempt) {
             // Get questions for this specific exam
             $examQuestions = Question::where('exam_id', $attempt->exam_id)->whereHas('options')->get();
-            
+
             if ($examQuestions->isEmpty()) {
                 continue;
             }
@@ -71,8 +71,6 @@ class StudentAnswerSeeder extends Seeder
                     'is_correct' => $isCorrect,
                     'points' => $question->points ?? 1,
                     'answered_at' => (clone $attempt->start_time)->addMinutes(rand(1, 30)),
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ];
             }
 

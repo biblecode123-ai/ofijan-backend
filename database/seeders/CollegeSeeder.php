@@ -13,7 +13,7 @@ class CollegeSeeder extends LegacyBaseSeeder
     {
         $this->parseSqlStream('ofijancom_meeas.sql', [
             'colleges' => function ($data) {
-                College::updateOrCreate(
+                College::withTrashed()->updateOrCreate(
                     ['id' => $data['id']],
                     [
                         'name' => $data['name'],
@@ -47,12 +47,12 @@ class CollegeSeeder extends LegacyBaseSeeder
             ];
 
             foreach ($fallbacks as $fb) {
-                College::updateOrCreate(['id' => $fb['id']], $fb);
+                College::withTrashed()->updateOrCreate(['id' => $fb['id']], $fb);
             }
         }
 
         // Add a fallback college for orphan departments
-        College::updateOrCreate(
+        College::withTrashed()->updateOrCreate(
             ['id' => 999],
             ['name' => 'Miscellaneous / Other', 'abbreviation' => 'MISC']
         );
