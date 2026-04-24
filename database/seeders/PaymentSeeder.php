@@ -22,7 +22,7 @@ class PaymentSeeder extends Seeder
             return;
         }
 
-        $services = ['Chapa', 'Telebirr', 'CBE Birr', 'Manual'];
+        $services = ['Telebirr', 'CBE Birr', 'Manual'];
         $statuses = ['pending', 'completed', 'failed', 'cancelled'];
 
         $payments = [];
@@ -34,7 +34,7 @@ class PaymentSeeder extends Seeder
                 'amount' => rand(100, 2000),
                 'currency' => 'ETB',
                 'transaction_reference' => 'TXN_'.Str::upper(Str::random(10)),
-                'chapa_tx_id' => (rand(0, 1) ? 'CH_'.Str::random(12) : null),
+                'chapa_tx_id' => null,
                 'payment_status' => $status,
                 'paid_at' => ($status === 'completed' ? now()->subDays(rand(1, 30)) : null),
                 'created_at' => now()->subDays(rand(1, 35)),

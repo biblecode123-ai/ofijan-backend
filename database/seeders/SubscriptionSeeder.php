@@ -59,7 +59,7 @@ class SubscriptionSeeder extends Seeder
             if (($status === 'active' || rand(0, 1)) && \Illuminate\Support\Facades\Schema::hasTable('payments')) {
                 DB::table('payments')->insert([
                     'user_id' => $student->id,
-                    'service_name' => ['Chapa', 'Telebirr', 'CBE Birr'][array_rand(['Chapa', 'Telebirr', 'CBE Birr'])],
+                    'service_name' => ['Telebirr', 'CBE Birr'][array_rand(['Telebirr', 'CBE Birr'])],
                     'amount' => $plan->price,
                     'currency' => 'ETB',
                     'transaction_reference' => 'TXN_'.Str::upper(Str::random(10)),
