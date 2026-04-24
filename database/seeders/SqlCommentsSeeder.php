@@ -25,7 +25,7 @@ class SqlCommentsSeeder extends LegacyBaseSeeder
                         'user_id' => $data['user_id'] ?? 1,
                         'post_id' => $data['context_id'] ?? null,
                         'parent_id' => empty($data['parent_id']) ? null : $data['parent_id'],
-                        'content' => empty($data['content']) ? '[Empty Comment]' : $data['content'],
+                        'comment' => empty($data['content']) ? '[Empty Comment]' : $data['content'],
                         'created_at' => $data['created_at'] ?? now(),
                         'updated_at' => $data['updated_at'] ?? now(),
                     ]
