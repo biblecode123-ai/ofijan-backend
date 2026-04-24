@@ -18,7 +18,7 @@ class ExamSeeder extends LegacyBaseSeeder
         $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
         $adminId = $admin ? $admin->id : 1;
 
-        $this->parseSqlStream('exams.sql', [
+        $this->parseSqlStream('ofijancom_meeas.sql', [
             'exams' => function ($data) use ($categories, $departmentIds, $adminId) {
                 $examTitle = $data['exam_name'] ?? ('Exam '.$data['id']);
                 if (empty($examTitle)) {
