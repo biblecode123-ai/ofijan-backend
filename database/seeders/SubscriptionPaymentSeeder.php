@@ -14,6 +14,9 @@ class SubscriptionPaymentSeeder extends Seeder
      */
     public function run(): void
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('subscription_payments')) {
+            return;
+        }
         $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->limit(20)->get();
         $plans = Plan::all();
         $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();

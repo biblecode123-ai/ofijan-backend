@@ -56,7 +56,7 @@ class SubscriptionSeeder extends Seeder
             }
 
             // Create corresponding payment record for completed subscriptions
-            if ($status === 'active' || rand(0, 1)) {
+            if (($status === 'active' || rand(0, 1)) && \Illuminate\Support\Facades\Schema::hasTable('payments')) {
                 DB::table('payments')->insert([
                     'user_id' => $student->id,
                     'service_name' => ['Chapa', 'Telebirr', 'CBE Birr'][array_rand(['Chapa', 'Telebirr', 'CBE Birr'])],
