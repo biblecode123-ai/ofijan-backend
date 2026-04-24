@@ -21,15 +21,15 @@ class QuestionOptionSeeder extends Seeder
             for ($i = 1; $i <= 4; $i++) {
                 $options[] = [
                     'question_id' => $question->id,
-                    'option_text' => "Option " . chr(64 + $i) . " for question " . $question->id,
+                    'option_text' => encrypt("Option " . chr(64 + $i) . " for question " . $question->id),
                     'is_correct' => $i === 1,
                 ];
             }
         }
 
-        // Create options
-        foreach ($options as $optionData) {
-            QuestionOption::create($optionData);
+        // Create options in batches
+        foreach (array_chunk($options, 100) as $chunk) {
+            QuestionOption::insert($chunk);
         }
     }
 }

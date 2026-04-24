@@ -44,20 +44,21 @@ class StudentAnswerSeeder extends Seeder
             return;
         }
 
-        // Create student answers
-        $answers = [];
-        foreach ($students as $studentIndex => $student) {
-            foreach ($questions as $questionIndex => $question) {
-                // Get attempt for this student
-                $attempt = $examAttempts->where('user_id', $student->id)->first();
+        // Create student answers by iterating over attempts
+        foreach ($examAttempts as $attempt) {
+            // Get questions for this specific exam
+            $examQuestions = Question::where('exam_id', $attempt->exam_id)->whereHas('options')->get();
+            
+            if ($examQuestions->isEmpty()) {
+                continue;
+            }
 
-                if (! $attempt) {
-                    continue;
-                }
-
+            $answers = [];
+            foreach ($examQuestions as $question) {
                 $isCorrect = rand(0, 1) == 1;
-                $correctOption = $question->options->where('is_correct', true)->first();
-                $wrongOptions = $question->options->where('is_correct', false);
+                $options = $question->options;
+                $correctOption = $options->where('is_correct', true)->first();
+                $wrongOptions = $options->where('is_correct', false);
 
                 $selectedOption = $isCorrect ?
                     ($correctOption ? $correctOption->option_text : null) :
@@ -68,15 +69,17 @@ class StudentAnswerSeeder extends Seeder
                     'question_id' => $question->id,
                     'selected_option' => $selectedOption,
                     'is_correct' => $isCorrect,
-                    'points' => rand(1, 5),
-                    'answered_at' => now()->subMinutes(rand(1, 1440)),
+                    'points' => $question->points ?? 1,
+                    'answered_at' => (clone $attempt->start_time)->addMinutes(rand(1, 30)),
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ];
             }
-        }
 
-        // Insert answers in batches
-        foreach (array_chunk($answers, 100) as $chunk) {
-            StudentAnswer::insert($chunk);
+            // Insert answers for this attempt in batches
+            foreach (array_chunk($answers, 100) as $chunk) {
+                StudentAnswer::insert($chunk);
+            }
         }
     }
 }

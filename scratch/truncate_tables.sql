@@ -1,0 +1,4 @@
+SET FOREIGN_KEY_CHECKS=0;
+TRUNCATE question_options;
+TRUNCATE student_answers;
+SET FOREIGN_KEY_CHECKS=1;

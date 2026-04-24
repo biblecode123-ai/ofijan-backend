@@ -48,8 +48,6 @@ class StudentScholarshipPreferenceSeeder extends Seeder
                     'student_id' => $student->id,
                     'scholarship_type_id' => $type->id,
                     'preferred_amount_min' => rand(1000, 10000),
-                    'preferred_amount_max' => rand(10001, 50000),
-                    'preferred_currency' => (rand(0, 1) === 1 ? 'USD' : 'ETB'),
                     'preferred_deadline_range' => $deadlineRanges[array_rand($deadlineRanges)],
                     'preferred_location' => $locations[array_rand($locations)],
                     'preferred_study_field' => $studyFields[array_rand($studyFields)],
@@ -57,7 +55,6 @@ class StudentScholarshipPreferenceSeeder extends Seeder
                     'application_reminder_enabled' => true,
                     'deadline_alert_enabled' => true,
                     'new_scholarship_alert_enabled' => true,
-                    'auto_apply_enabled' => (rand(0, 1) === 1),
                     'created_at' => now()->subDays(rand(1, 30)),
                     'updated_at' => now()->subDays(rand(1, 30)),
                 ];

@@ -40,18 +40,21 @@ class ExamAttemptSeeder extends Seeder
 
         $attempts = [];
         foreach ($students as $student) {
-            foreach ($exams as $exam) {
+            // Seed a random selection of 5 exams per student instead of every exam
+            $randomExams = $exams->random(min(5, $exams->count()));
+            foreach ($randomExams as $exam) {
                 $modeName = $availableModes[array_rand($availableModes)];
+                $baseTime = now();
 
                 $attempts[] = [
                     'user_id' => $student->id,
                     'exam_id' => $exam->id,
                     'exam_mode_id' => $modeIds[$modeName],
                     'score' => rand(60, 95),
-                    'start_time' => now()->subHours(rand(1, 24)),
-                    'end_time' => now()->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
-                    'created_at' => now()->subDays(rand(1, 60)),
-                    'updated_at' => now()->subDays(rand(1, 60)),
+                    'start_time' => (clone $baseTime)->subHours(rand(1, 24)),
+                    'end_time' => (clone $baseTime)->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
+                    'created_at' => (clone $baseTime)->subDays(rand(1, 60)),
+                    'updated_at' => (clone $baseTime)->subDays(rand(1, 60)),
                 ];
             }
         }
