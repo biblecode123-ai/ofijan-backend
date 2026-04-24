@@ -90,7 +90,7 @@ class MasterSeeder extends Seeder
         $this->call([
             ExamAttemptSeeder::class,          // exam_attempts (FK → users, exams, exam_modes)
             StudentAnswerSeeder::class,        // student_answers (FK → exam_attempts, questions)
-            StudentActivityLogSeeder::class,   // student_activity_logs (FK → users)
+            UserActivityLogSeeder::class,          // user_activity_logs (FK → users)
             StudentExamPreferenceSeeder::class,        // student_exam_preferences
             StudentScholarshipPreferenceSeeder::class, // student_scholarship_preferences
         ]);
