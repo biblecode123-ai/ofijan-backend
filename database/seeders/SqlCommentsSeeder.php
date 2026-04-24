@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\PostComment;
-use Illuminate\Support\Str;
 
 class SqlCommentsSeeder extends LegacyBaseSeeder
 {
@@ -30,9 +29,9 @@ class SqlCommentsSeeder extends LegacyBaseSeeder
                         'updated_at' => $data['updated_at'] ?? now(),
                     ]
                 );
-            }
+            },
         ]);
 
-        $this->command->info("Comments migrated successfully!");
+        $this->command->info('Comments migrated successfully!');
     }
 }
