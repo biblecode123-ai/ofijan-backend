@@ -27,7 +27,7 @@ class UserSeeder extends LegacyBaseSeeder
         );
 
         // 2. Legacy Migration chunk
-        $this->parseSqlStream('users.sql', [
+        $this->parseSqlStream('ofijancom_meeas.sql', [
             'users' => function ($data) use ($roleIds) {
                 $email = $this->cleanFieldValue($data['email']);
                 if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {

@@ -20,7 +20,7 @@ class QuestionSeeder extends LegacyBaseSeeder
         $examIds = Exam::pluck('id')->toArray();
         $adminId = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first()->id ?? 1;
 
-        $this->parseSqlStream('questions.sql', [
+        $this->parseSqlStream('ofijancom_meeas.sql', [
             'questions' => function ($data) use ($topicIds, $examIds, $adminId) {
                 if (empty($data['question_text'])) {
                     return;

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Department;
-use Illuminate\Database\Seeder;
 
 class DepartmentSeeder extends LegacyBaseSeeder
 {
@@ -14,14 +13,16 @@ class DepartmentSeeder extends LegacyBaseSeeder
     {
         $collegeIds = \App\Models\College::pluck('id')->toArray();
 
-        $this->parseSqlStream('departments.sql', [
+        $this->parseSqlStream('ofijancom_meeas.sql', [
             'departments' => function ($data) use ($collegeIds) {
                 // Ensure name is clean (title in legacy = name in new)
                 $name = $data['title'] ?? null;
-                if (!$name || $name === '.') return;
+                if (! $name || $name === '.') {
+                    return;
+                }
 
                 $collegeId = $data['college_id'] ?? null;
-                if (empty($collegeId) || !in_array($collegeId, $collegeIds)) {
+                if (empty($collegeId) || ! in_array($collegeId, $collegeIds)) {
                     $collegeId = 999; // Fallback to Miscellaneous
                 }
 
@@ -35,7 +36,7 @@ class DepartmentSeeder extends LegacyBaseSeeder
                         'deleted_at' => $this->parseDate($data['deleted_at']),
                     ]
                 );
-            }
+            },
         ]);
 
         // Fallback departments if none seeded from SQL

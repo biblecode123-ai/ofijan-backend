@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Topic;
-use Illuminate\Support\Facades\DB;
 
 class TopicSeeder extends LegacyBaseSeeder
 {
@@ -12,9 +11,11 @@ class TopicSeeder extends LegacyBaseSeeder
      */
     public function run()
     {
-        $this->parseSqlStream('topics.sql', [
+        $this->parseSqlStream('ofijancom_meeas.sql', [
             'topics' => function ($data) {
-                if (empty($data['title'])) return;
+                if (empty($data['title'])) {
+                    return;
+                }
 
                 Topic::updateOrCreate(
                     ['id' => $data['id']],
@@ -25,7 +26,7 @@ class TopicSeeder extends LegacyBaseSeeder
                         'updated_at' => $this->parseDate($data['updated_at']),
                     ]
                 );
-            }
+            },
         ]);
 
         // Create fallback topics if they don't exist
