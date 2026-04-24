@@ -14,6 +14,9 @@ class PaymentSeeder extends Seeder
      */
     public function run(): void
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('payments')) {
+            return;
+        }
         $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->limit(30)->get();
         if ($students->isEmpty()) {
             return;

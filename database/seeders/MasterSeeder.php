@@ -146,7 +146,6 @@ class MasterSeeder extends Seeder
         // ────────────────────────────────────────────
         $this->command->info('[Phase 11] Payments & subscriptions');
         $this->call([
-            PaymentSettingSeeder::class,
             PlanSeeder::class,
             SubscriptionSeeder::class,
             SubscriptionPaymentSeeder::class,
