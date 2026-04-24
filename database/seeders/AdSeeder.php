@@ -12,6 +12,9 @@ class AdSeeder extends Seeder
 {
     public function run()
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('ads')) {
+            return;
+        }
         $creators = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
 
         if ($creators->isEmpty()) {

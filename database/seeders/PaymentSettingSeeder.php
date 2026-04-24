@@ -12,6 +12,9 @@ class PaymentSettingSeeder extends Seeder
      */
     public function run(): void
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('payment_settings')) {
+            return;
+        }
         $settings = [
             [
                 'service_name' => 'Telebirr',
