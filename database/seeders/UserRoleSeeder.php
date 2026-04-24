@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class UserRoleSeeder extends Seeder
 {
@@ -21,25 +22,26 @@ class UserRoleSeeder extends Seeder
         $dagemUser = User::where('email', 'dagem@ofijan.com')->first();
 
         if ($adminUser && $adminRole) {
-            $adminUser->roles()->sync([$adminRole->id]);
+            $adminUser->update(['role_id' => $adminRole->id]);
         }
 
         if ($encoderUser && $encoderRole) {
-            $encoderUser->roles()->sync([$encoderRole->id]);
+            $encoderUser->update(['role_id' => $encoderRole->id]);
         }
 
         if ($teacherUser && $teacherRole) {
-            $teacherUser->roles()->sync([$teacherRole->id]);
+            $teacherUser->update(['role_id' => $teacherRole->id]);
         }
 
         if ($dagemUser && $studentRole) {
-            $dagemUser->roles()->sync([$studentRole->id]);
+            $dagemUser->update(['role_id' => $studentRole->id]);
         }
 
+        // Assign student role to all legacy users with role_id = 3 in old DB
         $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
         if ($studentRole) {
             foreach ($students as $student) {
-                $student->roles()->sync([$studentRole->id]);
+                $student->update(['role_id' => $studentRole->id]);
             }
         }
 
