@@ -24,6 +24,17 @@ abstract class LegacyBaseSeeder extends Seeder
             if (File::exists($rootPath)) {
                 $path = $rootPath;
             } else {
+                // If it's the master file that's missing, try to find table-specific fragments
+                if ($filename === 'ofijancom_meeas.sql') {
+                    foreach ($handlers as $tableName => $handler) {
+                        $fragmentPath = base_path("database/sql_splits/{$tableName}.sql");
+                        if (File::exists($fragmentPath)) {
+                            $this->parseSqlStream("{$tableName}.sql", [$tableName => $handler]);
+                        }
+                    }
+                    return;
+                }
+                
                 $this->command->warn("SQL file not found: {$path}. Skipping this migration chunk.");
                 return;
             }
