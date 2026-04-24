@@ -868,7 +868,24 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $question = Question::with(['topic', 'options', 'createdBy'])->findOrFail($id);
+        $question = Question::with(['topic', 'options', 'createdBy', 'exam.category'])->findOrFail($id);
+
+        // Check if question belongs to a "Quiz" category (Premium Only)
+        $isQuiz = $question->exam && $question->exam->category && 
+                  in_array($question->exam->category->slug, ['quiz', 'daily-quiz']);
+
+        if ($isQuiz) {
+            $user = auth('sanctum')->user();
+            $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+
+            if (! $isPremium) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Premium access required for quiz related questions.',
+                    'require_premium' => true,
+                ], 403);
+            }
+        }
 
         // Get related questions
         $relatedIds = $question->related_questions ?? [];

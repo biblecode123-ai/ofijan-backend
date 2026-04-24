@@ -18,10 +18,15 @@ class QuestionOptionSeeder extends Seeder
 
         $options = [];
         foreach ($questions as $question) {
+            // Check if encryption is required for this question
+            $shouldEncrypt = $question->exam && $question->exam->category && 
+                            $question->exam->category->slug === 'real-exam';
+
             for ($i = 1; $i <= 4; $i++) {
+                $text = "Option " . chr(64 + $i) . " for question " . $question->id;
                 $options[] = [
                     'question_id' => $question->id,
-                    'option_text' => encrypt("Option " . chr(64 + $i) . " for question " . $question->id),
+                    'option_text' => $shouldEncrypt ? encrypt($text) : $text,
                     'is_correct' => $i === 1,
                 ];
             }

@@ -39,13 +39,13 @@ class QuestionSeeder extends LegacyBaseSeeder
                 Question::updateOrCreate(
                     ['id' => $data['id']],
                     [
-                        'question_text' => $data['question_text'],
-                        'question_type' => $this->deriveQuestionType($data['question_type'] ?? '1'),
+                        'question_text' => $data['question_text'] ?? '',
+                        'question_type' => $this->deriveQuestionType($data['type'] ?? '1'),
                         'topic_id' => $topicId,
                         'exam_id' => $examId,
-                        'points' => (int) ($data['marks'] ?? 1),
-                        'explanation' => $data['explanation'] ?? null,
-                        'approved' => ($data['status'] ?? 1) == 1,
+                        'points' => (int) ($data['grade'] ?? 1),
+                        'explanation' => $data['answer_description'] ?? null,
+                        'approved' => true,
                         'created_by' => $adminId,
                         'created_at' => $this->parseDate($data['created_at']),
                         'updated_at' => $this->parseDate($data['updated_at']),

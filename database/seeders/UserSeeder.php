@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends LegacyBaseSeeder
@@ -31,17 +30,18 @@ class UserSeeder extends LegacyBaseSeeder
         $this->parseSqlStream('users.sql', [
             'users' => function ($data) use ($roleIds) {
                 $email = $this->cleanFieldValue($data['email']);
-                if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     return; // Skip invalid emails
                 }
 
                 // Merge fname and lname if both exist, otherwise use name
-                $name = trim(($data['fname'] ?? '') . ' ' . ($data['lname'] ?? ''));
+                $name = trim(($data['fname'] ?? '').' '.($data['lname'] ?? ''));
                 if (empty($name)) {
-                    $name = $data['name'] ?? 'Legacy User ' . $data['id'];
+                    $name = $data['name'] ?? 'Legacy User '.$data['id'];
                 }
 
-                $roleSlug = $this->mapRole($data['role'] ?? 'student');
+                // Map legacy role_id to new role slug
+                $roleSlug = $this->mapRole($data['role_id'] ?? 'student');
                 $roleId = $roleIds[$roleSlug] ?? ($roleIds['student'] ?? 4);
 
                 User::updateOrCreate(
@@ -51,12 +51,12 @@ class UserSeeder extends LegacyBaseSeeder
                         'password' => $data['password'] ?? Hash::make('password123'),
                         'role_id' => $roleId,
                         'phone_number' => $data['phone'] ?? null,
-                        'is_active' => ($data['status'] ?? 1) == 1,
+                        'is_active' => true,
                         'created_at' => $this->parseDate($data['created_at']),
                         'updated_at' => $this->parseDate($data['updated_at']),
                     ]
                 );
-            }
+            },
         ]);
 
         // 3. Fallback Sample Users (if sql_splits/users.sql was missing)
@@ -89,8 +89,9 @@ class UserSeeder extends LegacyBaseSeeder
             '3' => 'student',
             'admin' => 'admin',
             'teacher' => 'teacher',
-            'student' => 'student'
+            'student' => 'student',
         ];
+
         return $roleMap[strtolower($legacyRole)] ?? 'student';
     }
 }

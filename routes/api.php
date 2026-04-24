@@ -168,6 +168,7 @@ Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show'])->middleware('exam.category.auth');
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])->middleware('exam.category.auth');
+Route::get('/questions/{id}/related', [QuestionController::class, 'getWithRelated']);
 
 // ---------- PUBLIC EXAM CATEGORIES (Public) ----------
 // IMPORTANT: Specific routes MUST come BEFORE parameterized routes
