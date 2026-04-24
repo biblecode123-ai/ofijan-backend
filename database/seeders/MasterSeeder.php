@@ -33,6 +33,8 @@ class MasterSeeder extends Seeder
         // ────────────────────────────────────────────
         $this->command->info('[Phase 1] Users & Lookup tables');
         $this->call([
+            CollegeSeeder::class,          // colleges (no deps)
+            DepartmentSeeder::class,       // departments (FK → colleges)
             UserSeeder::class,             // users (with legacy role column)
             RoleSeeder::class,             // roles (new table)
             PermissionSeeder::class,       // permissions (new table)
@@ -40,7 +42,7 @@ class MasterSeeder extends Seeder
             ExamCategorySeeder::class,     // exam_categories
             ExamModeSeeder::class,         // exam_modes
             ScholarshipTypeSeeder::class,  // scholarship_types
-            ExamSeeder::class,             // exams (FK → exam_categories, users)
+            ExamSeeder::class,             // exams (FK → exam_categories, departments, users)
         ]);
 
         // ────────────────────────────────────────────
