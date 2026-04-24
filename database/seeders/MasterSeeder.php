@@ -35,14 +35,16 @@ class MasterSeeder extends Seeder
         $this->call([
             CollegeSeeder::class,          // colleges (no deps)
             DepartmentSeeder::class,       // departments (FK → colleges)
-            UserSeeder::class,             // users (with legacy role column)
-            RoleSeeder::class,             // roles (new table)
-            PermissionSeeder::class,       // permissions (new table)
-            UserRoleSeeder::class,         // role_user pivot (assigns roles to users)
+            UserSeeder::class,             // users
+            RoleSeeder::class,             // roles
+            PermissionSeeder::class,       // permissions
+            UserRoleSeeder::class,         // role_user pivot
             ExamCategorySeeder::class,     // exam_categories
             ExamModeSeeder::class,         // exam_modes
             ScholarshipTypeSeeder::class,  // scholarship_types
+            QuizTimeLimitSeeder::class,    // quiz_time_limits
             ExamSeeder::class,             // exams (FK → exam_categories, departments, users)
+            ExamShuffleSettingsSeeder::class, // exam_shuffle_settings
         ]);
 
         // ────────────────────────────────────────────
@@ -58,6 +60,8 @@ class MasterSeeder extends Seeder
             EssayAnswerSeeder::class,      // essay_answers (FK → questions)
             BlankAnswerSeeder::class,      // blank_answers (FK → questions)
             MatchingPairSeeder::class,     // matching_pairs (FK → questions)
+            QuestionRelatedSeeder::class,  // question_relateds (FK → questions)
+            QuestionShuffleRuleSeeder::class, // question_shuffle_rules (FK → questions)
         ]);
 
         // ────────────────────────────────────────────
@@ -164,9 +168,11 @@ class MasterSeeder extends Seeder
         // Phase 13 — System Configuration
         // (no FK deps — idempotent, safe last)
         // ────────────────────────────────────────────
-        $this->command->info('[Phase 13] System settings');
+        $this->command->info('[Phase 13] System settings & Templates');
         $this->call([
             SystemSettingSeeder::class,
+            TemplateCategorySeeder::class,
+            TemplateSeeder::class,
         ]);
 
         $this->command->info('═══════════════════════════════════════');
