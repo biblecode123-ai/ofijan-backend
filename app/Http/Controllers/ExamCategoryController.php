@@ -68,7 +68,19 @@ class ExamCategoryController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $category = ExamCategory::create($request->only(['name', 'description']));
+        // Auto-generate slug from name, ensure uniqueness
+        $slug = \Illuminate\Support\Str::slug($request->name);
+        $originalSlug = $slug;
+        $counter = 1;
+        while (ExamCategory::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter++;
+        }
+
+        $category = ExamCategory::create([
+            'name'        => $request->name,
+            'slug'        => $slug,
+            'description' => $request->description,
+        ]);
         return new ExamCategoryResource($category);
     }
 
@@ -103,8 +115,21 @@ class ExamCategoryController extends Controller
         }
 
         $category = ExamCategory::findOrFail($id);
-        $category->update($request->only(['name', 'description']));
-        
+
+        $updateData = ['description' => $request->description ?? $category->description];
+
+        if ($request->has('name') && $request->name !== $category->name) {
+            $slug = \Illuminate\Support\Str::slug($request->name);
+            $originalSlug = $slug;
+            $counter = 1;
+            while (ExamCategory::where('slug', $slug)->where('id', '!=', $id)->exists()) {
+                $slug = $originalSlug . '-' . $counter++;
+            }
+            $updateData['name'] = $request->name;
+            $updateData['slug'] = $slug;
+        }
+
+        $category->update($updateData);
         return new ExamCategoryResource($category);
     }
 
@@ -116,7 +141,15 @@ class ExamCategoryController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        $category = ExamCategory::findOrFail($id);
+        $category = ExamCategory::withCount('exams')->findOrFail($id);
+
+        if ($category->exams_count > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => "Cannot delete category '{$category->name}' because it has {$category->exams_count} associated exams. Please delete or reassign the exams first."
+            ], 422);
+        }
+
         $category->delete();
 
         return response()->json(['message' => 'Exam category deleted successfully']);

@@ -15,11 +15,12 @@ class ExamCategoryResource extends JsonResource
     public function toArray($request)
     {
         $data = [
-            'id' => $this->id,
-            'name' => $this->name,
+            'id'          => $this->id,
+            'name'        => $this->name,
+            'slug'        => $this->slug,
             'description' => $this->description,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at'  => $this->created_at,
+            'updated_at'  => $this->updated_at,
             
             // Include optional stats if available
             'question_count' => $this->when(isset($this->question_count), $this->question_count),
