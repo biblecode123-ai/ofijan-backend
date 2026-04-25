@@ -28,45 +28,42 @@ class ExamCategoryController extends Controller
             // WRAP each count in its own safety if needed, but try all first
             $query = ExamCategory::query();
             
-            // Check if we can safely run these counts
-            $categories = $query->withCount(['exams', 'topics', 'questions'])
-                ->withCount(['exams as active_exams_count' => function ($query) {
-                    $query->where('is_active', true);
-                }])
-                ->get();
+            // Try to load counts safely
+            try {
+                $categories = $query->withCount(['exams', 'topics', 'questions'])
+                    ->withCount(['exams as active_exams_count' => function ($q) {
+                        // Ensure column exists or handle gracefully
+                        $q->where('is_active', true);
+                    }])
+                    ->get();
+            } catch (\Exception $subE) {
+                Log::warning('ExamCategoryController::index fallback to basic fetch due to: ' . $subE->getMessage());
+                $categories = ExamCategory::all();
+            }
             
             // Map counts to the names expected by the Resource and Frontend
             $categories->each(function ($category) {
                 // Safely handle cases where counts might be missing
-                $category->exam_count = $category->exams_count ?? 0;
+                $category->exam_count = $category->exams_count ?? $category->exams()->count() ?? 0;
                 $category->active_exams = $category->active_exams_count ?? 0;
                 $category->question_count = $category->questions_count ?? 0;
             });
             
             return ExamCategoryResource::collection($categories);
-        } catch (\Illuminate\Database\QueryException $qe) {
-            Log::error('ExamCategoryController::index SQL error: ' . $qe->getMessage());
+        } catch (\Exception $e) {
+            Log::error('ExamCategoryController::index critical error: ' . $e->getMessage());
             
-            // Fallback for cases where some relationships might be missing in DB
+            // Absolute bare minimum fallback
             try {
-                $categories = ExamCategory::all();
+                $categories = ExamCategory::select('id', 'name', 'slug', 'description')->get();
                 return ExamCategoryResource::collection($categories);
-            } catch (\Exception $e2) {
+            } catch (\Exception $finalE) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Critical database error',
-                    'error' => config('app.debug') ? $e2->getMessage() : 'Server error'
+                    'error' => config('app.debug') ? $finalE->getMessage() : 'Server error'
                 ], 500);
             }
-        } catch (\Exception $e) {
-            Log::error('ExamCategoryController::index error: ' . $e->getMessage());
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to load exam categories',
-                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
-                'data' => []
-            ], 500);
         }
     }
 
@@ -385,12 +382,18 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            $categories = ExamCategory::select('id', 'name', 'description', 'slug')
-                ->withCount('exams')
-                ->with(['exams' => function ($query) {
-                    $query->withCount('questions');
-                }])
-                ->get();
+            // Try exhaustive fetch with counts
+            try {
+                $categories = ExamCategory::select('id', 'name', 'description', 'slug')
+                    ->withCount('exams')
+                    ->with(['exams' => function ($query) {
+                        $query->withCount('questions');
+                    }])
+                    ->get();
+            } catch (\Exception $subE) {
+                Log::warning('getCategoryDistribution fallback: ' . $subE->getMessage());
+                $categories = ExamCategory::select('id', 'name', 'description', 'slug')->get();
+            }
             
             // Return empty array if no categories exist
             if ($categories->isEmpty()) {

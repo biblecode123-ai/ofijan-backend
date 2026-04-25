@@ -91,7 +91,7 @@ class ExamCategory extends Model
     public function getDisplayNameAttribute()
     {
         return $this->is_real_exam
-            ? ($this->encrypted_name ? Crypt::decryptString($this->encrypted_name) : null) ?? $this->name
+            ? ($this->encrypted_name ?? $this->name)
             : $this->name;
     }
 
@@ -101,7 +101,7 @@ class ExamCategory extends Model
     public function getDisplayDescriptionAttribute()
     {
         return $this->is_real_exam
-            ? ($this->encrypted_description ? Crypt::decryptString($this->encrypted_description) : null) ?? $this->description
+            ? ($this->encrypted_description ?? $this->description)
             : $this->description;
     }
 
