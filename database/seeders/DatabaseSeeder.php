@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             ScholarshipImageSeeder::class,
             ExamSeeder::class,
             QuestionSeeder::class,
-            QuestionOptionSeeder::class,
+            SqlQuestionsOptionsSeeder::class,  // Reads REAL options from ofijancom_meeas.sql
             QuestionImageSeeder::class,
             EssayAnswerSeeder::class,
             BlankAnswerSeeder::class,

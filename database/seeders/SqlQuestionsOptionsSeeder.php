@@ -11,22 +11,36 @@ class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
      */
     public function run(): void
     {
+        // Pre-fetch all valid question IDs to skip orphaned options
+        $validQuestionIds = \App\Models\Question::pluck('id')->flip()->toArray();
+
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
         $this->parseSqlStream('ofijancom_meeas.sql', [
-            'questions_options' => function (array $data) {
-                QuestionOption::withoutEvents(function () use ($data) {
-                    // Many-to-One with Question
+            'questions_options' => function (array $data) use ($validQuestionIds) {
+                $questionId = empty($data['question_id']) ? null : (int) $data['question_id'];
+
+                // Skip options that reference non-existent questions
+                if (!$questionId || !isset($validQuestionIds[$questionId])) {
+                    return;
+                }
+
+                QuestionOption::withoutEvents(function () use ($data, $questionId) {
                     QuestionOption::updateOrCreate(
                         ['id' => $data['id']],
                         [
-                            'question_id' => empty($data['question_id']) ? null : $data['question_id'],
-                            'option_text' => empty($data['option']) ? '[Empty Option]' : $data['option'], // Handled by Model Encryption
-                            'is_correct' => (bool) ($data['correct'] ?? false),
+                            'question_id' => $questionId,
+                            'option_text'  => empty($data['option']) ? '[Empty Option]' : $data['option'],
+                            'is_correct'   => (bool) ($data['correct'] ?? false),
                         ]
                     );
                 });
             }
         ]);
 
-        $this->command->info("Question Options migrated successfully!");
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        $count = \App\Models\QuestionOption::count();
+        $this->command->info("Question Options migrated successfully! Total: {$count}");
     }
 }
