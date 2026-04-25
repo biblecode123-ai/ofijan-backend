@@ -345,6 +345,37 @@ class ExamController extends Controller
     }
 
     /**
+     * Update exam settings (e.g. shuffle).
+     * PATCH /api/exams/{id}/settings
+     */
+    public function updateSettings(Request $request, $id): \Illuminate\Http\JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'shuffle_questions' => 'sometimes|boolean',
+            'question_shuffle_seed' => 'sometimes|nullable|integer',
+            'is_active' => 'sometimes|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $exam = Exam::findOrFail($id);
+        
+        // Basic ownership check for non-admins
+        if ($request->user() && !in_array($request->user()->role, ['admin', 'encoder']) && $exam->created_by !== $request->user()->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $exam->update($validator->validated());
+
+        return response()->json([
+            'message' => 'Exam settings updated successfully',
+            'data' => new ExamResource($exam)
+        ]);
+    }
+
+    /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id

@@ -24,46 +24,71 @@ class ExamCategoryController extends Controller
     public function index()
     {
         try {
-            // Use withCount for high performance resource counting
-            // WRAP each count in its own safety if needed, but try all first
-            $query = ExamCategory::query();
+            $categories = ExamCategory::all();
             
-            // Try to load counts safely
+            // 1. Fetch total exam counts per category
+            $examCounts = DB::table('exams')
+                ->select('category_id', DB::raw('count(*) as total'))
+                ->whereNull('deleted_at')
+                ->groupBy('category_id')
+                ->pluck('total', 'category_id');
+                
+            // 2. Fetch active exam counts per category (handle missing column)
+            $activeExamCounts = collect();
             try {
-                $categories = $query->withCount(['exams', 'topics', 'questions'])
-                    ->withCount(['exams as active_exams_count' => function ($q) {
-                        // Ensure column exists or handle gracefully
-                        $q->where('is_active', true);
-                    }])
-                    ->get();
-            } catch (\Exception $subE) {
-                Log::warning('ExamCategoryController::index fallback to basic fetch due to: ' . $subE->getMessage());
-                $categories = ExamCategory::all();
+                $activeExamCounts = DB::table('exams')
+                    ->where('is_active', true)
+                    ->whereNull('deleted_at')
+                    ->select('category_id', DB::raw('count(*) as total'))
+                    ->groupBy('category_id')
+                    ->pluck('total', 'category_id');
+            } catch (\Exception $e) {
+                Log::warning('Active exam count column missing: ' . $e->getMessage());
+                // Fallback: assume all exams are active if column missing
+                $activeExamCounts = $examCounts;
             }
-            
-            // Map counts to the names expected by the Resource and Frontend
-            $categories->each(function ($category) {
-                // Safely handle cases where counts might be missing
-                $category->exam_count = $category->exams_count ?? $category->exams()->count() ?? 0;
-                $category->active_exams = $category->active_exams_count ?? 0;
-                $category->question_count = $category->questions_count ?? 0;
+
+            // 3. Fetch total question counts per category
+            // We check both one-to-many (exam_id on questions) and many-to-many (exam_questions table)
+            $questionCounts = collect();
+            try {
+                // Try many-to-many (via exam_questions)
+                $questionCounts = DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->whereNull('exams.deleted_at')
+                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('total', 'exams.category_id');
+                
+                // If many-to-many returned nothing, try one-to-many
+                if ($questionCounts->isEmpty()) {
+                    $questionCounts = DB::table('questions')
+                        ->join('exams', 'questions.exam_id', '=', 'exams.id')
+                        ->whereNull('exams.deleted_at')
+                        ->select('exams.category_id', DB::raw('count(questions.id) as total'))
+                        ->groupBy('exams.category_id')
+                        ->pluck('total', 'exams.category_id');
+                }
+            } catch (\Exception $e) {
+                Log::warning('Question count aggregation failed: ' . $e->getMessage());
+            }
+
+            // Map counts to categories
+            $categories->each(function ($category) use ($examCounts, $activeExamCounts, $questionCounts) {
+                $category->exam_count = $examCounts[$category->id] ?? 0;
+                $category->active_exams = $activeExamCounts[$category->id] ?? 0;
+                $category->question_count = $questionCounts[$category->id] ?? 0;
             });
             
             return ExamCategoryResource::collection($categories);
         } catch (\Exception $e) {
             Log::error('ExamCategoryController::index critical error: ' . $e->getMessage());
             
-            // Absolute bare minimum fallback
-            try {
-                $categories = ExamCategory::select('id', 'name', 'slug', 'description')->get();
-                return ExamCategoryResource::collection($categories);
-            } catch (\Exception $finalE) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Critical database error',
-                    'error' => config('app.debug') ? $finalE->getMessage() : 'Server error'
-                ], 500);
-            }
+            return response()->json([
+                'success' => false,
+                'message' => 'Critical database error',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
     }
 
@@ -382,18 +407,36 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            // Try exhaustive fetch with counts
+            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->get();
+            
+            // Fetch total question counts per category for the summary
+            $categoryQuestionCounts = collect();
             try {
-                $categories = ExamCategory::select('id', 'name', 'description', 'slug')
-                    ->withCount('exams')
-                    ->with(['exams' => function ($query) {
-                        $query->withCount('questions');
-                    }])
-                    ->get();
-            } catch (\Exception $subE) {
-                Log::warning('getCategoryDistribution fallback: ' . $subE->getMessage());
-                $categories = ExamCategory::select('id', 'name', 'description', 'slug')->get();
+                // Try many-to-many (via exam_questions)
+                $categoryQuestionCounts = DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->whereNull('exams.deleted_at')
+                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('total', 'exams.category_id');
+                
+                // If many-to-many returned nothing, try one-to-many
+                if ($categoryQuestionCounts->isEmpty()) {
+                    $categoryQuestionCounts = DB::table('questions')
+                        ->join('exams', 'questions.exam_id', '=', 'exams.id')
+                        ->whereNull('exams.deleted_at')
+                        ->select('exams.category_id', DB::raw('count(questions.id) as total'))
+                        ->groupBy('exams.category_id')
+                        ->pluck('total', 'exams.category_id');
+                }
+            } catch (\Exception $e) {
+                Log::warning('Distribution question count aggregation failed: ' . $e->getMessage());
             }
+
+            // Fetch exams with their individual question counts
+            $categories->load(['exams' => function ($query) {
+                $query->withCount('questions');
+            }]);
             
             // Return empty array if no categories exist
             if ($categories->isEmpty()) {
@@ -404,20 +447,20 @@ class ExamCategoryController extends Controller
                 ]);
             }
 
-            $result = $categories->map(function ($category) {
+            $result = $categories->map(function ($category) use ($categoryQuestionCounts) {
                 return [
                     'id'              => $category->id,
                     'name'            => $category->name ?? 'Unnamed',
-                    'exam_count'      => $category->exams_count ?? 0,
-                    'question_count'  => $category->questions_count ?? 0,
+                    'exam_count'      => $category->exams->count(),
+                    'question_count'  => $categoryQuestionCounts[$category->id] ?? 0,
                     'resource_status' => 'Stable',
-                    'exams'           => $category->exams?->map(function ($exam) {
+                    'exams'           => $category->exams->map(function ($exam) {
                         return [
                             'id'             => $exam->id,
                             'exam_title'     => $exam->exam_title ?? 'Unnamed Exam',
                             'question_count' => $exam->questions_count ?? 0,
                         ];
-                    })->toArray() ?? [],
+                    })->toArray(),
                 ];
             });
 
@@ -426,7 +469,7 @@ class ExamCategoryController extends Controller
                 'data'    => $result,
             ]);
         } catch (\Exception $e) {
-            \Log::error('getCategoryDistribution error: ' . $e->getMessage());
+            Log::error('getCategoryDistribution error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load category distribution',

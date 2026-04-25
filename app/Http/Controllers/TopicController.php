@@ -6,6 +6,7 @@ use App\Http\Resources\TopicResource;
 use App\Models\Question;
 use App\Models\Topic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class TopicController extends Controller
@@ -32,19 +33,37 @@ class TopicController extends Controller
      */
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $includes = $request->query('include', '');
-        $relations = [];
+        try {
+            $includes = $request->query('include', '');
+            $hasQuestions = $request->boolean('has_questions', false);
+            $relations = [];
 
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
+            // Backward compatibility: allow clients to include questions
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $query = Topic::query();
+
+            // Only filter by questions if explicitly requested
+            if ($hasQuestions) {
+                $query->has('questions');
+            }
+
+            if (! empty($relations)) {
+                $query->with($relations);
+            }
+
+            $topics = $query->orderBy('topic_name', 'asc')->paginate(15);
+
+            return TopicResource::collection($topics);
+        } catch (\Exception $e) {
+            Log::error('TopicController::index error: ' . $e->getMessage());
+            
+            // Fail-safe fallback: return basic topics without complex filters
+            $fallbackTopics = Topic::orderBy('topic_name', 'asc')->paginate(15);
+            return TopicResource::collection($fallbackTopics);
         }
-
-        $topics = ! empty($relations)
-            ? Topic::has('questions')->with($relations)->orderBy('topic_name', 'asc')->paginate(15)
-            : Topic::has('questions')->orderBy('topic_name', 'asc')->paginate(15);
-
-        return TopicResource::collection($topics);
     }
 
     /**

@@ -446,6 +446,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Exams management (CRUD)
         Route::post('/exams', [ExamController::class, 'store']);
         Route::put('/exams/{id}', [ExamController::class, 'update']);
+        Route::patch('/exams/{id}/settings', [ExamController::class, 'updateSettings']);
         Route::delete('/exams/{id}', [ExamController::class, 'destroy']);
         Route::post('/exams/{id}/send-telegram', [ExamController::class, 'sendViaTelegram']);
         Route::post('/exams/{id}/activate', [ExamController::class, 'activate']);
