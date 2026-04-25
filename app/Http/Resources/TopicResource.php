@@ -177,23 +177,20 @@ class TopicResource extends JsonResource
                 ];
             }),
             
-            'with_counts' => $this->when($request->routeIs('topics.get-with-questions-count'), function () {
+            'with_counts' => $this->when($request->routeIs('topics.get-with-questions-count') || $request->routeIs('topics.index'), function () {
                 return [
                     'id' => $this->id,
                     'topic_name' => $this->topic_name,
                     'difficulty_level' => $this->difficulty_level,
                     'difficulty_level_label' => $this->getDifficultyLevelLabel(),
                     'is_active' => $this->is_active,
+                    'questions_count' => $this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0),
                     'content_counts' => [
-                        'questions_count' => $this->whenLoaded('questions', function () {
-                            return $this->questions->count();
-                        }),
+                        'questions_count' => $this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0),
                         'daily_quizzes_count' => $this->whenLoaded('dailyQuizzes', function () {
                             return $this->dailyQuizzes->count();
                         }),
-                        'total_content_items' => $this->whenLoaded('questions', function () {
-                            return $this->questions->count() + $this->dailyQuizzes->count();
-                        }),
+                        'total_content_items' => ($this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0)) + ($this->relationLoaded('dailyQuizzes') ? $this->dailyQuizzes->count() : 0),
                     ],
                     'estimated_hours' => $this->estimated_hours,
                     'tag_count' => $this->tag_count,

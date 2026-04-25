@@ -263,11 +263,12 @@ class SubscriptionController extends Controller
                 'success' => true,
                 'data' => [
                     'monthly' => round($monthlyRevenue, 2),
-                    'yearly' => round($totalRevenue, 2), // Changed to actual total instead of projection
+                    'yearly' => round($totalRevenue, 2), 
                     'total' => round($totalRevenue, 2),
                     'currency' => 'ETB',
                     'total_premium_subscribers' => $totalPremiumCount,
                     'paid_premium_subscribers' => $paidPremiumCount,
+                    'active_paid_subscribers' => $paidPremiumCount, // Explicitly named for dashboard
                     'premium_subscribers' => $totalPremiumCount, // Legacy support
                     'by_month' => $byMonth
                 ],

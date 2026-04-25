@@ -44,6 +44,9 @@ class TopicController extends Controller
             }
 
             $query = Topic::query();
+            
+            // Always include question count for the dashboard
+            $query->withCount('questions');
 
             // Only filter by questions if explicitly requested
             if ($hasQuestions) {
@@ -54,14 +57,16 @@ class TopicController extends Controller
                 $query->with($relations);
             }
 
-            $topics = $query->orderBy('topic_name', 'asc')->paginate(15);
+            // Increase pagination for dashboard visibility
+            $perPage = $request->get('per_page', 100);
+            $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
 
             return TopicResource::collection($topics);
         } catch (\Exception $e) {
             Log::error('TopicController::index error: ' . $e->getMessage());
             
-            // Fail-safe fallback: return basic topics without complex filters
-            $fallbackTopics = Topic::orderBy('topic_name', 'asc')->paginate(15);
+            // Fail-safe fallback: return basic topics with counts
+            $fallbackTopics = Topic::withCount('questions')->orderBy('topic_name', 'asc')->paginate(100);
             return TopicResource::collection($fallbackTopics);
         }
     }
@@ -446,7 +451,6 @@ class TopicController extends Controller
                 'topic_name' => $topic->topic_name,
                 'questions_count' => $topic->questions_count ?? 0,
                 'exams_count' => $topic->exams_count ?? 0,
-                'is_active' => $topic->is_active,
                 'created_at' => $topic->created_at,
             ];
         });
