@@ -16,8 +16,12 @@ use Illuminate\Support\Facades\DB;
 
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
+use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 
 class AdminController extends Controller
 {
@@ -99,49 +103,49 @@ class AdminController extends Controller
                 // Strictly Students + Admins
                 $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
             }
             
             try {
                 $totalQuestions = Question::count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Question count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Question count failed: ' . $e->getMessage());
             }
             
             try {
                 $totalExams = Exam::count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Exam count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Exam count failed: ' . $e->getMessage());
             }
             
             try {
                 $totalCategories = ExamCategory::count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Category count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Category count failed: ' . $e->getMessage());
             }
             
             try {
                 $activeStudents = User::where('role', 'student')->where('is_active', true)->count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Active students count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Active students count failed: ' . $e->getMessage());
             }
             
             try {
                 $pendingQuestions = Question::where('approved', false)->count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Pending questions count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Pending questions count failed: ' . $e->getMessage());
             }
             
             try {
                 $totalAttempts = ExamAttempt::count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Attempts count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Attempts count failed: ' . $e->getMessage());
             }
             
             try {
                 $completedAttempts = ExamAttempt::where('status', 'completed')->count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Completed attempts count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Completed attempts count failed: ' . $e->getMessage());
             }
 
             // Get recent activity with safety
@@ -162,28 +166,28 @@ class AdminController extends Controller
                         })->toArray();
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Recent activity fetch failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Recent activity fetch failed: ' . $e->getMessage());
             }
 
             // Calculate revenue from approved payments only
             try {
                 if ($this->safeSchemaCheck('subscription_payments')) {
-                    $totalRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                    $totalRevenue = SubscriptionPayment::where('status', 'approved')
                         ->sum('amount') ?? 0;
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
             }
 
             // Count active subscriptions with safety
             try {
                 if ($this->safeSchemaCheck('subscriptions')) {
-                    $activeSubscriptions = \App\Models\Subscription::where('status', 'active')
+                    $activeSubscriptions = Subscription::where('status', 'active')
                         ->where('end_date', '>', now())
                         ->count();
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::dashboard - Active subscriptions count failed: ' . $e->getMessage());
+                Log::warning('AdminController::dashboard - Active subscriptions count failed: ' . $e->getMessage());
             }
 
             return response()->json([
