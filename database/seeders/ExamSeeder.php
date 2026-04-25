@@ -13,90 +13,86 @@ class ExamSeeder extends LegacyBaseSeeder
      */
     public function run()
     {
-        $categories = ExamCategory::pluck('id', 'slug')->toArray();
-        $departmentIds = \App\Models\Department::pluck('id')->toArray();
-        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
-        $adminId = $admin ? $admin->id : 1;
+        $categories   = ExamCategory::pluck('id', 'slug')->toArray();
+        $departmentIds = \App\Models\Department::pluck('id')->flip()->toArray();
+        $admin        = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
+        $adminId      = $admin ? $admin->id : 1;
+
+        // Default fallback category
+        $defaultCategoryId = $categories['exit-exam'] ?? $categories['real-exam'] ?? array_values($categories)[0] ?? 1;
+
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        $batch     = [];
+        $batchSize = 200;
+        $total     = 0;
 
         $this->parseSqlStream('ofijancom_meeas.sql', [
-            'exams' => function ($data) use ($categories, $departmentIds, $adminId) {
-                $examTitle = $data['exam_name'] ?? ('Exam '.$data['id']);
+            'exams' => function ($data) use ($categories, $departmentIds, $adminId, $defaultCategoryId, &$batch, &$total, $batchSize) {
+                $examTitle = $this->cleanFieldValue($data['exam_name'] ?? '');
                 if (empty($examTitle)) {
                     return;
                 }
 
-                $slug = $this->deriveCategorySlug($data['exam_type'] ?? '');
-                $categoryId = $categories['exit-exam'] ?? 1; // Force all exams to 'Exit Exam'
+                // Properly derive category from exam_type field
+                $slug       = $this->deriveCategorySlug($data['exam_type'] ?? '');
+                $categoryId = $categories[$slug] ?? $defaultCategoryId;
 
-                $deptId = ! empty($data['department_id']) ? (int) $data['department_id'] : null;
-                if ($deptId && ! in_array($deptId, $departmentIds)) {
-                    // Try to find if department existed but has different ID
-                    // or just use null if it really doesn't exist
+                $deptId = !empty($data['department_id']) ? (int) $data['department_id'] : null;
+                if ($deptId && !isset($departmentIds[$deptId])) {
                     $deptId = null;
                 }
 
-                Exam::updateOrCreate(
-                    ['id' => $data['id']],
-                    [
-                        'exam_title' => $examTitle,
-                        'description' => $data['description'] ?? null,
-                        'category_id' => $categoryId,
-                        'department_id' => $deptId,
-                        'total_time' => (int) ($data['exam_duration'] ?? 1440),
-                        'password' => $data['exam_password'] ?? null,
-                        'is_active' => ($data['status'] ?? 1) == 1,
-                        'created_by' => $adminId,
-                        'created_at' => $this->parseDate($data['created_at']),
-                        'updated_at' => $this->parseDate($data['updated_at']),
-                    ]
-                );
+                $batch[] = [
+                    'id'          => (int) $data['id'],
+                    'exam_title'  => $examTitle,
+                    'description' => $data['description'] ?? null,
+                    'category_id' => $categoryId,
+                    'department_id' => $deptId,
+                    'total_time'  => (int) ($data['exam_duration'] ?? 1440),
+                    'password'    => $data['exam_password'] ?? null,
+                    'is_active'   => ($data['status'] ?? 1) == 1,
+                    'created_by'  => $adminId,
+                    'created_at'  => $this->parseDate($data['created_at']),
+                    'updated_at'  => $this->parseDate($data['updated_at']),
+                ];
+
+                if (count($batch) >= $batchSize) {
+                    \Illuminate\Support\Facades\DB::table('exams')->insertOrIgnore($batch);
+                    $total += count($batch);
+                    $batch  = [];
+                }
             },
         ]);
 
-        // Fallback exams if none seeded from SQL
-        if (Exam::count() <= 0) {
-            $categoryId = $categories['exit-exam'] ?? 1;
-            $fallbacks = [
-                ['id' => 1, 'exam_title' => 'Nursing Fundamentals Exit Exam', 'department_id' => 1],
-                ['id' => 2, 'name' => 'Computer Science Exit Exam', 'department_id' => 3],
-                ['id' => 3, 'name' => 'Economics Qualification Exam', 'department_id' => 6],
-                ['id' => 4, 'name' => 'Civil Engineering Professional Exam', 'department_id' => 9],
-            ];
-
-            foreach ($fallbacks as $fb) {
-                Exam::create([
-                    'exam_title' => $fb['exam_title'] ?? $fb['name'],
-                    'department_id' => $fb['department_id'],
-                    'category_id' => $categoryId,
-                    'created_by' => $adminId,
-                    'total_time' => 1440,
-                    'is_active' => true,
-                ]);
-            }
+        // Flush remaining
+        if (!empty($batch)) {
+            \Illuminate\Support\Facades\DB::table('exams')->insertOrIgnore($batch);
+            $total += count($batch);
         }
 
-        $this->command->info('Exams migrated successfully!');
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        $this->command->info("Exams migrated successfully! Total inserted: {$total}");
+        $this->command->info("Exams in DB: " . Exam::count());
     }
 
     private function deriveCategorySlug($legacyType)
     {
         $type = strtolower($this->cleanFieldValue($legacyType));
-        if (str_contains($type, 'quiz')) {
-            return 'quiz';
-        }
-        if (str_contains($type, 'gat')) {
-            return 'gat';
-        }
-        if (str_contains($type, 'exit')) {
-            return 'exit-exam';
-        }
-        if (str_contains($type, 'coc')) {
-            return 'coc';
-        }
-        if (str_contains($type, 'job')) {
-            return 'job-exam';
-        }
 
-        return 'real-exam'; // Default
+        if (str_contains($type, 'quiz'))                         return 'quiz';
+        if (str_contains($type, 'gat'))                          return 'gat';
+        if (str_contains($type, 'exit'))                         return 'exit-exam';
+        if (str_contains($type, 'coc'))                          return 'coc';
+        if (str_contains($type, 'job'))                          return 'job-exam';
+        if (str_contains($type, 'grade 12') || str_contains($type, 'grade12')) {
+            return str_contains($type, 'social') ? 'grade-12-social' : 'grade-12-natural';
+        }
+        if (str_contains($type, 'grade 8')  || str_contains($type, 'grade8'))  return 'grade-8';
+        if (str_contains($type, 'grade 6')  || str_contains($type, 'grade6'))  return 'grade-6';
+        if (str_contains($type, 'real'))                         return 'real-exam';
+
+        return 'real-exam'; // Default fallback
     }
 }
