@@ -26,6 +26,16 @@ class UserSeeder extends LegacyBaseSeeder
             ]
         );
 
+        User::withTrashed()->updateOrCreate(
+            ['email' => 'encoder@ofijan.com'],
+            [
+                'name' => 'Data Encoder',
+                'password' => Hash::make('password123'),
+                'role_id' => $roleIds['encoder'] ?? 2,
+                'is_active' => true,
+            ]
+        );
+
         // 2. Legacy Migration chunk
         $this->parseSqlStream('ofijancom_meeas.sql', [
             'users' => function ($data) use ($roleIds) {
