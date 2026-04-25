@@ -18,17 +18,27 @@ class PostSeeder extends LegacyBaseSeeder
         // Pre-fetch all user IDs for fast lookup
         $validUserIds = User::pluck('id')->flip()->toArray();
 
+        // Ensure "Exit Exam" blog category exists
+        $exitExamCategory = \App\Models\Category::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            [
+                'name' => 'Exit Exam',
+                'description' => 'Preparation resources and news for Exit Exams'
+            ]
+        );
+
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         // ─── Phase 1: Seed Posts from legacy blogs ────────────────────────────
         $this->command->info('Seeding posts from legacy blogs...');
 
         $postBatch   = [];
+        $categoryBatch = [];
         $batchSize   = 100;
         $totalPosts  = 0;
 
         $this->parseSqlStream('ofijancom_meeas.sql', [
-            'blogs' => function (array $data) use ($adminId, $validUserIds, &$postBatch, &$totalPosts, $batchSize) {
+            'blogs' => function (array $data) use ($adminId, $validUserIds, $exitExamCategory, &$postBatch, &$categoryBatch, &$totalPosts, $batchSize) {
                 $title = $this->cleanFieldValue($data['title'] ?? '');
                 if (empty($title)) return;
 
@@ -38,8 +48,9 @@ class PostSeeder extends LegacyBaseSeeder
                     ? (int) $data['user_id']
                     : $adminId;
 
+                $postId = (int) $data['id'];
                 $postBatch[] = [
-                    'id'            => (int) $data['id'],
+                    'id'            => $postId,
                     'title'         => $title,
                     'slug'          => $slug,
                     'content'       => $content,
@@ -54,10 +65,18 @@ class PostSeeder extends LegacyBaseSeeder
                     'updated_at'    => $this->parseDate($data['updated_at']),
                 ];
 
+                // Associate with Exit Exam category
+                $categoryBatch[] = [
+                    'post_id' => $postId,
+                    'category_id' => $exitExamCategory->id
+                ];
+
                 if (count($postBatch) >= $batchSize) {
                     DB::table('posts')->insertOrIgnore($postBatch);
+                    DB::table('post_categories')->insertOrIgnore($categoryBatch);
                     $totalPosts += count($postBatch);
                     $postBatch   = [];
+                    $categoryBatch = [];
                 }
             },
         ]);
@@ -65,6 +84,7 @@ class PostSeeder extends LegacyBaseSeeder
         // Flush remaining posts
         if (!empty($postBatch)) {
             DB::table('posts')->insertOrIgnore($postBatch);
+            DB::table('post_categories')->insertOrIgnore($categoryBatch);
             $totalPosts += count($postBatch);
         }
 
@@ -81,13 +101,14 @@ class PostSeeder extends LegacyBaseSeeder
 
         $this->parseSqlStream('ofijancom_meeas.sql', [
             'comments' => function (array $data) use ($validUserIds, $validPostIds, $adminId, &$commentBatch, &$totalComments, $batchSize) {
-                // Map to post_id — legacy may use blog_id or post_id
-                $postId = !empty($data['blog_id'])  ? (int) $data['blog_id']
-                        : (!empty($data['post_id']) ? (int) $data['post_id'] : null);
+                // Legacy uses polymorphic context_type/context_id
+                $contextType = $data['context_type'] ?? '';
+                if ($contextType !== 'blog' && $contextType !== 'post') return;
 
+                $postId = (int) ($data['context_id'] ?? 0);
                 if (!$postId || !isset($validPostIds[$postId])) return;
 
-                $commentText = $this->cleanFieldValue($data['comment'] ?? $data['body'] ?? $data['content'] ?? '');
+                $commentText = $this->cleanFieldValue($data['content'] ?? $data['comment'] ?? $data['body'] ?? '');
                 if (empty($commentText)) return;
 
                 $userId = !empty($data['user_id']) && isset($validUserIds[(int)$data['user_id']])
@@ -99,7 +120,7 @@ class PostSeeder extends LegacyBaseSeeder
                     'post_id'    => $postId,
                     'user_id'    => $userId,
                     'comment'    => $commentText,
-                    'parent_id'  => !empty($data['parent_id']) ? (int) $data['parent_id'] : null,
+                    'parent_id'  => (!empty($data['parent_id']) && is_numeric($data['parent_id'])) ? (int) $data['parent_id'] : null,
                     'created_at' => $this->parseDate($data['created_at']),
                     'updated_at' => $this->parseDate($data['updated_at']),
                 ];

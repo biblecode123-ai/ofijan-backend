@@ -922,105 +922,74 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100); // Max 100 per page
             
-            // Get users with PAID subscriptions only (plan price > 0)
-            $query = User::whereHas('subscriptions', function ($q) {
-                $q->where('status', 'active')
-                  ->where('end_date', '>', now())
-                  ->whereHas('plan', function ($pq) {
-                      $pq->where('price', '>', 0);
-                  });
-            })->orderBy('created_at', 'desc');
+            // Get ALL active premium users (Paid + Giveaway)
+            $query = User::where('is_premium', true)
+                ->where(function ($q) {
+                    $q->where('premium_expires_at', '>', now())
+                        ->orWhereNull('premium_expires_at');
+                })->orderBy('created_at', 'desc');
 
             $total = $query->count();
             $users = $query->offset(($page - 1) * $limit)->limit($limit)->get();
 
             // Format users with subscription and payment info
             $formattedUsers = $users->map(function ($user) {
-                // Get latest active paid subscription
+                // Get latest active subscription (could be paid or free)
                 $latestSubscription = $user->subscriptions()
                     ->with('plan')
                     ->where('status', 'active')
-                    ->where('end_date', '>', now())
-                    ->whereHas('plan', function ($q) {
-                        $q->where('price', '>', 0);
-                    })
                     ->latest('start_date')
                     ->first();
                 
-                if (!$latestSubscription) {
-                    return null;
-                }
+                $plan = $latestSubscription?->plan;
                 
-                $plan = $latestSubscription->plan;
+                // Determine source for display
+                $source = 'Premium';
+                $amountPaid = 0;
                 
-                // Calculate billing cycle from plan duration
-                $billingCycle = $this->calculateBillingCycle($plan?->duration_days);
-                
-                // Get payment info for this subscription period with safety
-                $amountPaid = number_format($plan?->price ?? 0, 2);
-                try {
-                    if ($this->safeSchemaCheck('subscription_payments')) {
-                        $payment = \App\Models\SubscriptionPayment::where('user_id', $user->id)
-                            ->where('status', 'approved')
-                            ->whereBetween('created_at', [
-                                $latestSubscription->start_date->copy()->subDays(7),
-                                $latestSubscription->start_date->copy()->addDays(7)
-                            ])
-                            ->latest()
-                            ->first();
-                        
-                        if ($payment) {
-                            $amountPaid = number_format($payment->amount, 2);
-                        }
+                if ($latestSubscription) {
+                    if ($latestSubscription->source === 'giveaway') {
+                        $source = 'Giveaway';
+                    } elseif ($latestSubscription->source === 'admin') {
+                        $source = 'Admin Grant';
+                    } elseif ($latestSubscription->source === 'payment' || ($plan && $plan->price > 0)) {
+                        $source = 'Paid Subscription';
+                        $amountPaid = (float) ($plan?->price ?? 0);
                     }
-                } catch (\Exception $e) {
-                    \Log::warning('AdminController::getPremiumUsers - Payment fetch failed: ' . $e->getMessage());
                 }
                 
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'is_premium' => true,
-                    'role' => $user->role,
-                    'created_at' => $user->created_at,
-                    'subscription' => [
-                        'plan_name' => $plan?->name ?? 'N/A',
-                        'amount_paid' => $amountPaid,
-                        'billing_cycle' => $billingCycle,
-                        'status' => $latestSubscription->status,
-                        'expiry_date' => $latestSubscription->end_date?->format('Y-m-d'),
-                        'start_date' => $latestSubscription->start_date,
-                        'end_date' => $latestSubscription->end_date,
-                    ],
+                    'phone' => $user->phone,
+                    'is_premium' => $user->is_premium,
+                    'premium_expires_at' => $user->premium_expires_at?->toISOString(),
+                    'plan_name' => $plan?->name ?? $source,
+                    'source' => $source,
+                    'plan_id' => $plan?->id,
+                    'amount_paid' => $amountPaid,
+                    'currency' => 'ETB',
+                    'payment_status' => $latestSubscription?->status ?? 'active',
+                    'last_payment_date' => $latestSubscription?->start_date?->toISOString(),
                 ];
-            })->filter(); // Remove null values
+            });
 
             return response()->json([
                 'success' => true,
-                'data' => $formattedUsers->values(),
-                'pagination' => [
-                    'current_page' => $page,
-                    'per_page' => $limit,
-                    'total' => $total,
-                    'total_pages' => (int) ceil($total / $limit),
-                ]
+                'data' => $formattedUsers,
+                'total' => $total,
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total_pages' => (int) ceil($total / $limit),
             ]);
         } catch (\Exception $e) {
             \Log::error('AdminController::getPremiumUsers error: ' . $e->getMessage());
-            \Log::error($e->getTraceAsString());
-            
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load premium users',
                 'error' => config('app.debug') ? $e->getMessage() : 'Server error',
                 'data' => [],
-                'pagination' => [
-                    'current_page' => 1,
-                    'per_page' => 10,
-                    'total' => 0,
-                    'total_pages' => 0,
-                ]
             ], 500);
         }
     }

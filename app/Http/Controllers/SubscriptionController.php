@@ -211,17 +211,33 @@ class SubscriptionController extends Controller
     {
         try {
             $now = Carbon::now();
+            $startOfMonth = $now->copy()->startOfMonth();
+            $endOfMonth = $now->copy()->endOfMonth();
 
-            // Total revenue from approved payments
+            // Total revenue from approved payments (Lifetime)
             $totalRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
                 ->sum('amount') ?? 0;
 
-            $premiumCount = \App\Models\Subscription::where('status', 'active')
-                ->where('end_date', '>', Carbon::now())
-                ->count();
+            // Real Monthly revenue (This month only)
+            $monthlyRevenue = \App\Models\SubscriptionPayment::where('status', 'approved')
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->sum('amount') ?? 0;
 
-            // Monthly revenue is estimated (total / 12) or we can calculate real monthly
-            $monthlyRevenue = $totalRevenue / (max(1, \App\Models\SubscriptionPayment::where('status', 'approved')->distinct()->count(\DB::raw('MONTH(created_at)'))) ?: 1);
+            // Count ALL active premium subscribers (Paid + Giveaway)
+            $totalPremiumCount = User::where('is_premium', true)
+                ->where(function($q) use ($now) {
+                    $q->where('premium_expires_at', '>', $now)
+                      ->orWhereNull('premium_expires_at');
+                })->count();
+
+            // Count only PAID premium subscribers
+            $paidPremiumCount = User::whereHas('subscriptions', function ($q) use ($now) {
+                $q->where('status', 'active')
+                  ->where('end_date', '>', $now)
+                  ->whereHas('plan', function ($pq) {
+                      $pq->where('price', '>', 0);
+                  });
+            })->count();
 
             // Calculate by month for the last 6 months using REAL payment data
             $byMonth = [];
@@ -239,7 +255,7 @@ class SubscriptionController extends Controller
                     'year' => $month->year,
                     'revenue' => round($monthRevenue, 2),
                     'monthly' => round($monthRevenue, 2),
-                    'yearly' => round($monthRevenue * 12, 2)
+                    'total' => round($monthRevenue, 2)
                 ];
             }
 
@@ -247,10 +263,12 @@ class SubscriptionController extends Controller
                 'success' => true,
                 'data' => [
                     'monthly' => round($monthlyRevenue, 2),
-                    'yearly' => round($totalRevenue, 2),
+                    'yearly' => round($totalRevenue, 2), // Changed to actual total instead of projection
                     'total' => round($totalRevenue, 2),
                     'currency' => 'ETB',
-                    'premium_subscribers' => $premiumCount,
+                    'total_premium_subscribers' => $totalPremiumCount,
+                    'paid_premium_subscribers' => $paidPremiumCount,
+                    'premium_subscribers' => $totalPremiumCount, // Legacy support
                     'by_month' => $byMonth
                 ],
                 'message' => null
