@@ -956,16 +956,26 @@ class AdminController extends Controller
                 // Calculate billing cycle from plan duration
                 $billingCycle = $this->calculateBillingCycle($plan?->duration_days);
                 
-                // Get payment info for this subscription period
-                $payment = \DB::table('payments')
-                    ->where('user_id', $user->id)
-                    ->where('payment_status', 'completed')
-                    ->whereBetween('paid_at', [
-                        $latestSubscription->start_date->subDays(7),
-                        $latestSubscription->start_date->addDays(7)
-                    ])
-                    ->orderBy('paid_at', 'desc')
-                    ->first();
+                // Get payment info for this subscription period with safety
+                $amountPaid = number_format($plan?->price ?? 0, 2);
+                try {
+                    if ($this->safeSchemaCheck('subscription_payments')) {
+                        $payment = \App\Models\SubscriptionPayment::where('user_id', $user->id)
+                            ->where('status', 'approved')
+                            ->whereBetween('created_at', [
+                                $latestSubscription->start_date->copy()->subDays(7),
+                                $latestSubscription->start_date->copy()->addDays(7)
+                            ])
+                            ->latest()
+                            ->first();
+                        
+                        if ($payment) {
+                            $amountPaid = number_format($payment->amount, 2);
+                        }
+                    }
+                } catch (\Exception $e) {
+                    \Log::warning('AdminController::getPremiumUsers - Payment fetch failed: ' . $e->getMessage());
+                }
                 
                 return [
                     'id' => $user->id,
@@ -976,7 +986,7 @@ class AdminController extends Controller
                     'created_at' => $user->created_at,
                     'subscription' => [
                         'plan_name' => $plan?->name ?? 'N/A',
-                        'amount_paid' => $payment ? number_format($payment->amount, 2) : number_format($plan?->price ?? 0, 2),
+                        'amount_paid' => $amountPaid,
                         'billing_cycle' => $billingCycle,
                         'status' => $latestSubscription->status,
                         'expiry_date' => $latestSubscription->end_date?->format('Y-m-d'),
