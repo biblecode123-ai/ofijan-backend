@@ -101,11 +101,10 @@ class PostSeeder extends LegacyBaseSeeder
 
         $this->parseSqlStream('ofijancom_meeas.sql', [
             'comments' => function (array $data) use ($validUserIds, $validPostIds, $adminId, &$commentBatch, &$totalComments, $batchSize) {
-                // Legacy uses polymorphic context_type/context_id
-                $contextType = $data['context_type'] ?? '';
-                if ($contextType !== 'blog' && $contextType !== 'post') return;
-
-                $postId = (int) ($data['context_id'] ?? 0);
+                // Map to post_id
+                $postId = (int) ($data['context_id'] ?? $data['post_id'] ?? $data['blog_id'] ?? 0);
+                
+                // Only seed if it's a valid post ID we just seeded
                 if (!$postId || !isset($validPostIds[$postId])) return;
 
                 $commentText = $this->cleanFieldValue($data['content'] ?? $data['comment'] ?? $data['body'] ?? '');
