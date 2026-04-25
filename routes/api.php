@@ -47,6 +47,8 @@ use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\CollegeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -113,6 +115,9 @@ Route::get('/health', function () {
 });
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
+Route::get('/departments', [DepartmentController::class, 'index']);
+Route::get('/departments/{id}', [DepartmentController::class, 'show']);
+Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
