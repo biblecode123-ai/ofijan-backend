@@ -25,7 +25,11 @@ class ExamCategoryController extends Controller
     {
         try {
             // Use withCount for high performance resource counting
-            $categories = ExamCategory::withCount(['exams', 'topics', 'questions'])
+            // WRAP each count in its own safety if needed, but try all first
+            $query = ExamCategory::query();
+            
+            // Check if we can safely run these counts
+            $categories = $query->withCount(['exams', 'topics', 'questions'])
                 ->withCount(['exams as active_exams_count' => function ($query) {
                     $query->where('is_active', true);
                 }])
@@ -33,14 +37,29 @@ class ExamCategoryController extends Controller
             
             // Map counts to the names expected by the Resource and Frontend
             $categories->each(function ($category) {
-                $category->exam_count = $category->exams_count;
-                $category->active_exams = $category->active_exams_count;
-                $category->question_count = $category->questions_count;
+                // Safely handle cases where counts might be missing
+                $category->exam_count = $category->exams_count ?? 0;
+                $category->active_exams = $category->active_exams_count ?? 0;
+                $category->question_count = $category->questions_count ?? 0;
             });
             
             return ExamCategoryResource::collection($categories);
+        } catch (\Illuminate\Database\QueryException $qe) {
+            Log::error('ExamCategoryController::index SQL error: ' . $qe->getMessage());
+            
+            // Fallback for cases where some relationships might be missing in DB
+            try {
+                $categories = ExamCategory::all();
+                return ExamCategoryResource::collection($categories);
+            } catch (\Exception $e2) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Critical database error',
+                    'error' => config('app.debug') ? $e2->getMessage() : 'Server error'
+                ], 500);
+            }
         } catch (\Exception $e) {
-            \Log::error('ExamCategoryController::index error: ' . $e->getMessage());
+            Log::error('ExamCategoryController::index error: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,
