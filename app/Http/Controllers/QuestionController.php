@@ -86,6 +86,22 @@ class QuestionController extends Controller
         return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
             $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
 
+            // Handle base64 question_image
+            if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
+                try {
+                    $image_parts = explode(';base64,', $questionData['question_image']);
+                    $image_type_aux = explode('image/', $image_parts[0]);
+                    $image_type = $image_type_aux[1];
+                    $image_base64 = base64_decode($image_parts[1]);
+                    $fileName = 'questions/'.uniqid().'.'.$image_type;
+                    \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
+                    $questionData['question_image'] = $fileName;
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on store: '.$e->getMessage());
+                    unset($questionData['question_image']);
+                }
+            }
+
             // Auto-set created_by from the authenticated user if not provided
             if (empty($questionData['created_by']) && $request->user()) {
                 $questionData['created_by'] = $request->user()->id;
