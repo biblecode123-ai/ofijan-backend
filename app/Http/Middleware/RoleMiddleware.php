@@ -37,7 +37,13 @@ class RoleMiddleware
             // Fallback to legacy role column if relationship returns false
             if (! $hasRequiredRole) {
                 $userRole = $user->getAttribute('role') ?? $user->role;
-                $hasRequiredRole = $userRole === $role;
+                
+                // If it's a role object/model, compare the slug
+                if (is_object($userRole) && isset($userRole->slug)) {
+                    $hasRequiredRole = $userRole->slug === $role;
+                } else {
+                    $hasRequiredRole = $userRole === $role;
+                }
             }
 
             if (! $hasRequiredRole) {

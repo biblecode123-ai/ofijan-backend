@@ -58,6 +58,7 @@ class ExamController extends Controller
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|integer|exists:topics,id',
             'category_id' => 'required|integer|exists:exam_categories,id',
+            'department_id' => 'nullable|integer|exists:departments,id',
             'limit' => 'nullable|integer|min:1',
             'shuffle' => 'nullable|boolean',
         ]);
@@ -98,8 +99,9 @@ class ExamController extends Controller
 
         // Create exam: exam_title = topic_name (IMPORTANT)
         $exam = Exam::create([
-            'exam_title' => $topic->topic_name,
+            'exam_title' => $topic->topic_name . ' Exam',
             'category_id' => $request->input('category_id'),
+            'department_id' => $request->input('department_id'),
             'total_time' => 60, // Default time
             'is_active' => true,
             'created_by' => auth()->id() ?? 1,
@@ -154,9 +156,13 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
+            'academic_year' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'instruction' => 'nullable|string',
             'password' => 'nullable|string|max:255',
             'total_time' => 'required|integer|min:1',
+            'passing_percentage' => 'nullable|integer|min:0|max:100',
+            'points_per_question' => 'nullable|integer|min:0',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'nullable|exists:departments,id',
             'created_by' => 'nullable|exists:users,id',
@@ -314,8 +320,13 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
+            'academic_year' => 'sometimes|nullable|string|max:255',
             'description' => 'nullable|string',
+            'instruction' => 'nullable|string',
+            'password' => 'sometimes|nullable|string|max:255',
             'total_time' => 'sometimes|required|integer|min:1',
+            'passing_percentage' => 'sometimes|nullable|integer|min:0|max:100',
+            'points_per_question' => 'sometimes|nullable|integer|min:0',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
             'is_active' => 'sometimes|boolean',

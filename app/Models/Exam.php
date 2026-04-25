@@ -63,11 +63,15 @@ class Exam extends Model
 
     protected $fillable = [
         'exam_title',
+        'academic_year',
         'description',
+        'instruction',
         'category_id',
         'department_id',
         'password',
         'total_time',
+        'passing_percentage',
+        'points_per_question',
         'created_by',
         'is_active',
         'is_daily_quiz',

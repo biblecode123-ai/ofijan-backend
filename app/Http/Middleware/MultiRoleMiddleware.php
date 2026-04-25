@@ -38,11 +38,20 @@ class MultiRoleMiddleware
             $userRole = $user->getAttribute('role');
 
             // Check if user has any of the required roles
-            if (!in_array($userRole, $roles)) {
+            $hasAccess = false;
+            if (method_exists($user, 'hasAnyRole')) {
+                $hasAccess = $user->hasAnyRole($roles);
+            } else {
+                // Manual fallback check
+                $userRoleSlug = is_object($userRole) && isset($userRole->slug) ? $userRole->slug : (string)$userRole;
+                $hasAccess = in_array($userRoleSlug, $roles);
+            }
+
+            if (!$hasAccess) {
                 return response()->json([
                     'message' => 'Unauthorized. You do not have permission to access this resource.',
                     'required_roles' => $roles,
-                    'your_role' => $userRole
+                    'your_role' => is_object($userRole) && isset($userRole->slug) ? $userRole->slug : $userRole
                 ], 403);
             }
 
