@@ -54,7 +54,6 @@ class DatabaseSeeder extends Seeder
             SubscriptionSeeder::class,
             SubscriptionPaymentSeeder::class,
             PaymentSeeder::class,
-            CategorySeeder::class,
             TagSeeder::class,
             BlogCategorySeeder::class,
             PostSeeder::class,

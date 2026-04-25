@@ -39,8 +39,8 @@ class BlogCategorySeeder extends Seeder
             );
         }
 
-        // 2. Soft delete categories not in the required list
-        Category::whereNotIn('slug', $requiredSlugs)->delete();
+        // 2. We no longer soft-delete other categories here to avoid conflicts with other seeders
+        // Category::whereNotIn('slug', $requiredSlugs)->delete();
 
         $this->command->info('Blog categories seeded successfully with: ' . implode(', ', $requiredCategories));
     }
