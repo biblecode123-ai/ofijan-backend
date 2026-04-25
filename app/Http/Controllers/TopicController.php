@@ -86,7 +86,6 @@ class TopicController extends Controller
             'tags' => 'nullable|array',
             'is_active' => 'boolean',
             'metadata' => 'nullable|array',
-            'category_id' => 'nullable|integer|exists:exam_categories,id',
         ]);
 
         if ($validator->fails()) {
@@ -127,7 +126,6 @@ class TopicController extends Controller
             'tags' => 'nullable|array',
             'is_active' => 'boolean',
             'metadata' => 'nullable|array',
-            'category_id' => 'nullable|integer|exists:exam_categories,id',
         ]);
 
         if ($validator->fails()) {

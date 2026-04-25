@@ -31,7 +31,27 @@ class QuestionSeeder extends LegacyBaseSeeder
                     $examId = $examIds[0];
                 }
 
+                $questionText = $data['question_text'] ?? '';
                 $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : 1;
+                
+                // Categorize by keywords if topic is default (1) or 0
+                if ($topicId <= 1) {
+                    $text = strtolower($questionText);
+                    
+                    // Math keywords
+                    if (preg_match('/(calculate|solve|find x|equation|plus|minus|multiplied|divided|triangle|circle|square|geometry|algebra|calculus|integral|derivative|sum of|product of|ratio|percentage|probability|statistics|mean|median|mode)/', $text)) {
+                        $topicId = 3; // Mathematics
+                    }
+                    // English keywords
+                    elseif (preg_match('/(grammar|verb|noun|adjective|adverb|pronoun|preposition|conjunction|interjection|sentence|spelling|vocabulary|literature|poem|novel|story|author|write|read|listen|speak|english)/', $text)) {
+                        $topicId = 4; // English
+                    }
+                    // Science keywords
+                    elseif (preg_match('/(biology|physics|chemistry|science|atom|molecule|cell|organism|species|ecosystem|planet|star|galaxy|universe|gravity|force|energy|reaction|chemical|acid|base|ph|laboratory|experiment|hypothesis|theory|evolution|dna|rna|protein|enzyme)/', $text)) {
+                        $topicId = 5; // Science
+                    }
+                }
+
                 if (! in_array($topicId, $topicIds)) {
                     $topicId = 1;
                 }
@@ -39,7 +59,7 @@ class QuestionSeeder extends LegacyBaseSeeder
                 Question::updateOrCreate(
                     ['id' => $data['id']],
                     [
-                        'question_text' => $data['question_text'] ?? '',
+                        'question_text' => $questionText,
                         'question_type' => $this->deriveQuestionType($data['type'] ?? '1'),
                         'topic_id' => $topicId,
                         'exam_id' => $examId,
