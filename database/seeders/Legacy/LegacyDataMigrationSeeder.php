@@ -113,25 +113,11 @@ class LegacyDataMigrationSeeder extends Seeder
 
             // Mapping: id, fname, lname, email, phone, dept_id, password, role_id...
             $roleMap = [1 => 'admin', 2 => 'student', 3 => 'encoder'];
-            $roleId = (int)$data[7];
-            $role = $roleMap[$roleId] ?? 'student';
-
-            $email = $this->clean($data[3]);
-            $id = $data[0];
-
-            if (empty($email)) {
-                $email = "user-{$id}@example.com";
-            }
-
-            // Handle duplicate emails or registration numbers used as emails
-            $existing = User::where('email', $email)->where('id', '!=', $id)->first();
-            if ($existing) {
-                if (str_contains($email, '@')) {
-                    $email = str_replace('@', "-dup-{$id}@", $email);
-                } else {
-                    $email = $email . "-dup-" . $id;
-                }
-            }
+            $roleSlug = $roleMap[$roleId] ?? 'student';
+            
+            // Map slug to actual ID in DB
+            $roleDbIds = \App\Models\Role::pluck('id', 'slug')->toArray();
+            $dbRoleId = $roleDbIds[$roleSlug] ?? ($roleDbIds['student'] ?? 2);
 
             User::updateOrCreate(
                 ['id' => $id],
@@ -139,7 +125,7 @@ class LegacyDataMigrationSeeder extends Seeder
                     'name' => $this->clean($data[1]) . ' ' . $this->clean($data[2]),
                     'email' => $email,
                     'password' => $this->clean($data[6]),
-                    'role' => $role,
+                    'role_id' => $dbRoleId,
                     'created_at' => $this->date($data[10] ?? null),
                     'updated_at' => $this->date($data[11] ?? null),
                 ]

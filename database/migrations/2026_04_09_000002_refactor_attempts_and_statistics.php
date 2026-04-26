@@ -64,8 +64,12 @@ return new class extends Migration
         }
 
         Schema::table('user_exams', function (Blueprint $table) {
-            $table->unsignedBigInteger('user_id')->nullable(false)->change();
-            $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+            if (Schema::hasColumn('user_exams', 'user_id')) {
+                $table->unsignedBigInteger('user_id')->nullable(false)->change();
+            }
+            if (Schema::hasColumn('user_exams', 'exam_id')) {
+                $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+            }
         });
 
         // 4. Exam Attempts Refinement
@@ -80,8 +84,12 @@ return new class extends Migration
             if (!Schema::hasColumn('exam_attempts', 'created_at')) {
                 $table->timestamps();
             }
-            $table->unsignedBigInteger('user_id')->nullable(false)->change();
-            $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+            if (Schema::hasColumn('exam_attempts', 'user_id')) {
+                $table->unsignedBigInteger('user_id')->nullable(false)->change();
+            }
+            if (Schema::hasColumn('exam_attempts', 'exam_id')) {
+                $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+            }
         });
 
         // 5. Question Stats Refinement
