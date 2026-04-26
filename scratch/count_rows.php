@@ -1,8 +1,26 @@
 <?php
-$c = file_get_contents('database/sql_splits/questions.sql.bak');
-preg_match_all('/INSERT INTO/i', $c, $m);
-echo "Inserts: " . count($m[0]) . "\n";
-preg_match_all('/\), \(/', $c, $m);
-echo "Row separators (approx rows): " . count($m[0]) . "\n";
-preg_match_all('/\),[\r\n\s]+\(/', $c, $m);
-echo "Multi-line row separators: " . count($m[0]) . "\n";
+$f = fopen('ofijancom_meeas.sql', 'r');
+$tableRows = [];
+$currentTable = null;
+
+while (($l = fgets($f)) !== false) {
+    if (preg_match('/INSERT INTO `(\w+)`/', $l, $m)) {
+        $currentTable = $m[1];
+        if (!isset($tableRows[$currentTable])) $tableRows[$currentTable] = 0;
+    }
+    
+    if ($currentTable) {
+        // Count occurrences of "),(" or " VALUES ("
+        $tableRows[$currentTable] += substr_count($l, '),(');
+        $tableRows[$currentTable] += substr_count($l, ' VALUES (');
+        // Handle last row in statement
+        if (str_contains($l, ');')) {
+            $currentTable = null;
+        }
+    }
+}
+
+arsort($tableRows);
+foreach ($tableRows as $table => $count) {
+    echo "{$table}: {$count}\n";
+}
