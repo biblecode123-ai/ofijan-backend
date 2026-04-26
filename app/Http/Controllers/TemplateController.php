@@ -32,7 +32,7 @@ class TemplateController extends Controller
                     'id' => $template->id,
                     'title' => $template->title,
                     'description' => $template->description,
-                    'category' => $template->category->name,
+                    'category' => $template->category ? $template->category->name : 'Uncategorized',
                     'preview_images' => $template->getPreviewImagesArray(),
                     'is_premium' => $template->is_premium,
                     'downloads_count' => $template->downloads_count,
