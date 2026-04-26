@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,60 +14,150 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        $this->command->info('═══════════════════════════════════════');
+        $this->command->info('  Ofijan — Central Database Seeder');
+        $this->command->info('═══════════════════════════════════════');
+
+        // Disable foreign key checks for seeding
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        try {
+            $this->seedAuth();
+            $this->seedAcademic();
+            $this->seedContent();
+            $this->seedFinance();
+            $this->seedSystem();
+            $this->seedActivity();
+            
+            // Legacy/Migration (Optional)
+            // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
+            
+        } catch (\Exception $e) {
+            $this->command->error('Seeding failed: ' . $e->getMessage());
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
+
+        $this->command->info('═══════════════════════════════════════');
+        $this->command->info('  ✅ All organized seeders completed!');
+        $this->command->info('═══════════════════════════════════════');
+    }
+
+    /**
+     * Phase 1: Authentication & Authorization
+     */
+    private function seedAuth()
+    {
+        $this->command->info('[Phase 1] Seeding Auth & Users...');
         $this->call([
-            RoleSeeder::class,
-            CollegeSeeder::class,
-            DepartmentSeeder::class,
-            UserSeeder::class,
-            ExamCategorySeeder::class,
-            QuizTimeLimitSeeder::class,
-            TopicSeeder::class,
-            QuestionRelatedSeeder::class,
-            ScholarshipTypeSeeder::class,
-            ScholarshipSeeder::class,
-            ScholarshipImageSeeder::class,
-            ExamSeeder::class,
-            QuestionSeeder::class,
-            SqlQuestionsOptionsSeeder::class,  // Reads REAL options from ofijancom_meeas.sql
-            QuestionImageSeeder::class,
-            EssayAnswerSeeder::class,
-            BlankAnswerSeeder::class,
-            MatchingPairSeeder::class,
-            ExamModeSeeder::class,
-            ExamAttemptSeeder::class,
-            UserActivityLogSeeder::class,
-            StudentAnswerSeeder::class,
-            StudentExamPreferenceSeeder::class,
-            StudentScholarshipPreferenceSeeder::class,
-            TelegramScholarshipNotificationSeeder::class,
-            AdSeeder::class,
-            LeaderboardSeeder::class,
-            TutorProfileSeeder::class,
-            TutorGradeSeeder::class,
-            ShowcasedStudentSeeder::class,
-            TutorMessageSeeder::class,
-            OptionStatisticSeeder::class,
+            Auth\RoleSeeder::class,
+            Auth\PermissionSeeder::class,
+            Auth\UserSeeder::class,
+            Auth\UserRoleSeeder::class,
+        ]);
+    }
 
-            PaymentSettingSeeder::class,
-            SystemSettingSeeder::class,
-            PlanSeeder::class,
-            SubscriptionSeeder::class,
-            SubscriptionPaymentSeeder::class,
-            PaymentSeeder::class,
-            TagSeeder::class,
-            BlogCategorySeeder::class,
-            PostSeeder::class,
-            PostLikeSeeder::class,
-            PostCommentSeeder::class,
-            PostMediaSeeder::class,
+    /**
+     * Phase 2: Academic Core
+     */
+    private function seedAcademic()
+    {
+        $this->command->info('[Phase 2] Seeding Academic Data...');
+        $this->call([
+            Academic\CollegeSeeder::class,
+            Academic\DepartmentSeeder::class,
+            Academic\ExamCategorySeeder::class,
+            Academic\ExamModeSeeder::class,
+            Academic\QuizTimeLimitSeeder::class,
+            Academic\TopicSeeder::class,
+            Academic\ExamSeeder::class,
+            Academic\QuestionSeeder::class,
+            Academic\QuestionOptionSeeder::class,
+            Legacy\SqlQuestionsOptionsSeeder::class, // Legacy override for real options
+            Academic\QuestionImageSeeder::class,
+            Academic\EssayAnswerSeeder::class,
+            Academic\BlankAnswerSeeder::class,
+            Academic\MatchingPairSeeder::class,
+            Academic\QuestionRelatedSeeder::class,
+            Academic\ExamShuffleSettingsSeeder::class,
+            Academic\QuestionShuffleRuleSeeder::class,
+        ]);
+    }
 
-            // New exam shuffling seeders
-            ExamShuffleSettingsSeeder::class,
-            QuestionShuffleRuleSeeder::class,
+    /**
+     * Phase 3: Content & Engagement
+     */
+    private function seedContent()
+    {
+        $this->command->info('[Phase 3] Seeding Content & Social...');
+        $this->call([
+            Content\TagSeeder::class,
+            Content\BlogCategorySeeder::class,
+            Content\PostSeeder::class,
+            Content\PostLikeSeeder::class,
+            Content\PostCommentSeeder::class,
+            Content\PostMediaSeeder::class,
+            Content\ScholarshipTypeSeeder::class,
+            Content\ScholarshipSeeder::class,
+            Content\ScholarshipImageSeeder::class,
+            Content\AdSeeder::class,
+            Content\SocialHubSeeder::class,
+            Content\TelegramScholarshipNotificationSeeder::class,
+            Content\ShowcasedStudentSeeder::class,
+        ]);
+    }
 
-            // Template system seeders
-            TemplateCategorySeeder::class,
-            TemplateSeeder::class,
+    /**
+     * Phase 4: Finance & Subscriptions
+     */
+    private function seedFinance()
+    {
+        $this->command->info('[Phase 4] Seeding Finance...');
+        $this->call([
+            Finance\PaymentSettingSeeder::class,
+            Finance\PlanSeeder::class,
+            Finance\SubscriptionSeeder::class,
+            Finance\SubscriptionPaymentSeeder::class,
+            Finance\PaymentSeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 5: System & Templates
+     */
+    private function seedSystem()
+    {
+        $this->command->info('[Phase 5] Seeding System Config...');
+        $this->call([
+            System\SystemSettingSeeder::class,
+            System\FeatureSettingSeeder::class,
+            System\QuizSystemSeeder::class,
+            System\TemplateCategorySeeder::class,
+            System\TemplateSeeder::class,
+            System\TelegramCampaignSeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 6: Activity, Tutor & Analytics
+     */
+    private function seedActivity()
+    {
+        $this->command->info('[Phase 6] Seeding Activity & Tutor...');
+        $this->call([
+            Activity\ExamAttemptSeeder::class,
+            Activity\StudentAnswerSeeder::class,
+            Activity\UserActivityLogSeeder::class,
+            Activity\StudentExamPreferenceSeeder::class,
+            Activity\StudentScholarshipPreferenceSeeder::class,
+            Activity\LeaderboardSeeder::class,
+            Activity\TutorProfileSeeder::class,
+            Activity\TutorGradeSeeder::class,
+            Activity\TutorMessageSeeder::class,
+            Activity\NotificationSeeder::class,
+            Activity\OptionStatisticSeeder::class,
+            Activity\QuestionStatSeeder::class,
+            Activity\ResumeSeeder::class,
         ]);
     }
 }

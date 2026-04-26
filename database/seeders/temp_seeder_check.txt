@@ -1,8 +1,0 @@
-Seeder Classes That Need to Be Checked:
-
-The following seeder classes are referenced in DatabaseSeeder but may not exist:
-- DailyQuizSeeder
-- DailyQuizAnswerSeeder
-- DailyQuizQuestionSeeder
-
-These classes should be created or verified to exist before running the seeder.
