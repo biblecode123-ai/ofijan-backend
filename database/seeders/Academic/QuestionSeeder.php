@@ -3,11 +3,12 @@
 namespace Database\Seeders\Academic;
 
 use Database\Seeders\Base\LegacyBaseSeeder;
-
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\Topic;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\File;
 
 class QuestionSeeder extends LegacyBaseSeeder
 {
@@ -26,7 +27,7 @@ class QuestionSeeder extends LegacyBaseSeeder
         $batchSize = 500;
         $total = 0;
 
-        $handlers = [
+        $allHandlers = [
             'questions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
                 $this->processQuestion($data, 'multiple_choice', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
             },
@@ -41,7 +42,29 @@ class QuestionSeeder extends LegacyBaseSeeder
             },
         ];
 
-        $this->parseSqlStream('ofijancom_meeas.sql', $handlers);
+        // Use fragment files for specific question types if they exist
+        $fragments = ['tfquestions', 'bsquestions', 'equestions'];
+        $mainHandlers = [];
+        foreach ($allHandlers as $table => $handler) {
+            $fragmentPath = database_path("sql_splits/{$table}.sql");
+            if (in_array($table, $fragments) && File::exists($fragmentPath)) {
+                $this->command->info("Streaming migration from {$table}.sql...");
+                $this->parseSqlStream("{$table}.sql", [$table => $handler]);
+            } else {
+                $mainHandlers[$table] = $handler;
+            }
+        }
+
+        // Process the main dump for remaining tables (primarily 'questions')
+        if (!empty($mainHandlers)) {
+            $mainDump = base_path('ofijancom_meeas.sql');
+            if (!File::exists($mainDump)) {
+                $this->command->warn("Main dump not found: {$mainDump}. Skipping tables: " . implode(', ', array_keys($mainHandlers)));
+            } else {
+                $this->command->info("Streaming migration from ofijancom_meeas.sql (main dump)...");
+                $this->streamFromMainDump($mainDump, $mainHandlers);
+            }
+        }
 
         // Flush remaining
         if (!empty($batch)) {
@@ -50,6 +73,170 @@ class QuestionSeeder extends LegacyBaseSeeder
         }
 
         $this->command->info("Questions migrated successfully! Total: {$total}");
+    }
+
+    /**
+     * Stream and parse the main dump file directly, processing only specified handlers.
+     * This avoids the fragment-detection recursion issues.
+     */
+    private function streamFromMainDump(string $path, array $handlers)
+    {
+        $handle = fopen($path, "r");
+        $buffer = "";
+        $currentTable = null;
+        $columns = [];
+
+        while (($line = fgets($handle)) !== false) {
+            $line = trim($line);
+            if (empty($line) || str_starts_with($line, '--') || str_starts_with($line, '/*')) {
+                continue;
+            }
+
+            // Detect start of INSERT
+            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)/i', $line, $matches)) {
+                $tableName = $matches[1];
+                if (isset($handlers[$tableName])) {
+                    if ($currentTable) {
+                        $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
+                    }
+
+                    $currentTable = $tableName;
+                    $columns = array_map(fn($col) => trim($col, '`" '), explode(',', $matches[2]));
+
+                    if (preg_match('/VALUES/i', $line)) {
+                        $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    } else {
+                        $buffer = "";
+                    }
+                } else {
+                    $currentTable = null;
+                    $buffer = "";
+                }
+                continue;
+            }
+
+            if ($currentTable) {
+                if (empty($buffer) && preg_match('/^\s*VALUES/i', $line)) {
+                    $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    continue;
+                }
+
+                if (empty($buffer) && !preg_match('/^\s*VALUES/i', $line) && !str_contains($line, '(')) {
+                    continue;
+                }
+
+                $buffer .= " " . $line;
+
+                if (str_contains($line, ';') || strlen($buffer) > 100000) {
+                    $foundSemicolon = false;
+                    $rows = $this->tokenizeRows($buffer, $foundSemicolon);
+                    foreach ($rows as $rowStr) {
+                        $values = $this->splitMigrationValues($rowStr);
+                        if (count($values) === count($columns)) {
+                            $handlers[$currentTable](array_combine($columns, $values));
+                        }
+                    }
+
+                    if ($foundSemicolon) {
+                        $currentTable = null;
+                        $buffer = "";
+                    } else {
+                        $lastParen = strrpos($buffer, ')');
+                        if ($lastParen !== false) {
+                            $buffer = substr($buffer, $lastParen + 1);
+                        }
+                    }
+                }
+            }
+        }
+        fclose($handle);
+    }
+}
+
+        // Flush remaining
+        if (!empty($batch)) {
+            Question::upsert($batch, ['id'], ['question_text', 'question_type', 'topic_id', 'exam_id', 'points', 'explanation', 'updated_at']);
+            $total += count($batch);
+        }
+
+        $this->command->info("Questions migrated successfully! Total: {$total}");
+    }
+
+    /**
+     * Stream and parse the main dump file directly, processing only handlers we need.
+     * This bypasses the fragment-detection logic which may skip the main file incorrectly.
+     */
+    private function streamFromMainDump(string $path, array $handlers)
+    {
+        $handle = fopen($path, "r");
+        $buffer = "";
+        $currentTable = null;
+        $columns = [];
+
+        while (($line = fgets($handle)) !== false) {
+            $line = trim($line);
+            if (empty($line) || str_starts_with($line, '--') || str_starts_with($line, '/*')) {
+                continue;
+            }
+
+            // Detect start of INSERT
+            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)/i', $line, $matches)) {
+                $tableName = $matches[1];
+                if (isset($handlers[$tableName])) {
+                    if ($currentTable) {
+                        $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
+                    }
+
+                    $currentTable = $tableName;
+                    $columns = array_map(fn($col) => trim($col, '`" '), explode(',', $matches[2]));
+
+                    if (preg_match('/VALUES/i', $line)) {
+                        $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    } else {
+                        $buffer = "";
+                    }
+                } else {
+                    $currentTable = null;
+                    $buffer = "";
+                }
+                continue;
+            }
+
+            if ($currentTable) {
+                if (empty($buffer) && preg_match('/^\s*VALUES/i', $line)) {
+                    $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    continue;
+                }
+
+                if (empty($buffer) && !preg_match('/^\s*VALUES/i', $line) && !str_contains($line, '(')) {
+                    continue;
+                }
+
+                $buffer .= " " . $line;
+
+                if (str_contains($line, ';') || strlen($buffer) > 100000) {
+                    $foundSemicolon = false;
+                    $rows = $this->tokenizeRows($buffer, $foundSemicolon);
+                    foreach ($rows as $rowStr) {
+                        $values = $this->splitMigrationValues($rowStr);
+                        if (count($values) === count($columns)) {
+                            $handlers[$currentTable](array_combine($columns, $values));
+                        }
+                    }
+
+                    if ($foundSemicolon) {
+                        $currentTable = null;
+                        $buffer = "";
+                    } else {
+                        $lastParen = strrpos($buffer, ')');
+                        if ($lastParen !== false) {
+                            $buffer = substr($buffer, $lastParen + 1);
+                        }
+                    }
+                }
+            }
+        }
+        fclose($handle);
     }
 
     private function processQuestion($data, $type, $topicIds, $examIds, $adminId, &$batch, &$total, $batchSize, $idOffset = 0)
