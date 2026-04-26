@@ -49,33 +49,41 @@ abstract class LegacyBaseSeeder extends Seeder
         $currentTable = null;
         $columns = [];
 
+        $headerBuffer = "";
         while (($line = fgets($handle)) !== false) {
             $line = trim($line);
             if (empty($line) || str_starts_with($line, '--') || str_starts_with($line, '/*')) {
                 continue;
             }
 
-            // Detect start of INSERT (could be multiline, so we look for the start)
-            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)/i', $line, $matches)) {
-                $tableName = $matches[1];
-                if (isset($handlers[$tableName])) {
-                    // Process any previous buffer before starting a new one
-                    if ($currentTable) {
-                        $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
-                    }
-
-                    $currentTable = $tableName;
-                    $columns = array_map(fn($col) => trim($col, '`" '), explode(',', $matches[2]));
-                    
-                    // Look for VALUES in this line or wait for it
-                    if (preg_match('/VALUES/i', $line)) {
-                        $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+            // Detect start of INSERT
+            if (str_starts_with(strtoupper($line), 'INSERT INTO') || !empty($headerBuffer)) {
+                $headerBuffer .= " " . $line;
+                if (preg_match('/INSERT INTO `?(\w+)`?\s+\((.*?)\)/i', $headerBuffer, $matches)) {
+                    $tableName = $matches[1];
+                    if (isset($handlers[$tableName])) {
+                        if ($currentTable) {
+                            $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
+                        }
+                        $currentTable = $tableName;
+                        $columns = array_map(fn($col) => trim($col, '`" '), explode(',', $matches[2]));
+                        
+                        if (preg_match('/VALUES/i', $headerBuffer)) {
+                            $buffer = substr($headerBuffer, strpos(strtoupper($headerBuffer), 'VALUES') + 6);
+                        } else {
+                            $buffer = "";
+                        }
+                        $headerBuffer = "";
                     } else {
-                        $buffer = ""; // Wait for values in next lines
+                        $currentTable = null;
+                        $buffer = "";
+                        $headerBuffer = "";
                     }
-                } else {
-                    $currentTable = null;
-                    $buffer = "";
+                    continue;
+                }
+                // If it's a very long header and still no match, reset to avoid memory leak
+                if (strlen($headerBuffer) > 2000) {
+                    $headerBuffer = "";
                 }
                 continue;
             }
