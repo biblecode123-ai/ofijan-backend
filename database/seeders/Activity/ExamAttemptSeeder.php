@@ -32,37 +32,39 @@ class ExamAttemptSeeder extends Seeder
 
         if ($modeIds->isEmpty()) {
             $this->command->warn('No exam modes found. Please run ExamModeSeeder first.');
-
             return;
         }
 
         $availableModes = $modeIds->keys()->all(); // ['study', 'test', 'gaming', 'real_state']
 
-        $attempts = [];
-        foreach ($students as $student) {
-            // Seed a random selection of 5 exams per student instead of every exam
-            $randomExams = $exams->random(min(5, $exams->count()));
-            foreach ($randomExams as $exam) {
-                $modeName = $availableModes[array_rand($availableModes)];
-                $baseTime = now();
+        $totalAttempts = 0;
+        User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
+            ->orderBy('id')
+            ->chunk(100, function ($students) use ($exams, $modeIds, $availableModes, &$totalAttempts) {
+                $attempts = [];
+                foreach ($students as $student) {
+                    // Seed a random selection of 2 exams per student instead of 5 to reduce DB size
+                    $randomExams = $exams->random(min(2, $exams->count()));
+                    foreach ($randomExams as $exam) {
+                        $modeName = $availableModes[array_rand($availableModes)];
+                        $baseTime = now();
 
-                $attempts[] = [
-                    'user_id' => $student->id,
-                    'exam_id' => $exam->id,
-                    'exam_mode_id' => $modeIds[$modeName],
-                    'score' => rand(60, 95),
-                    'start_time' => (clone $baseTime)->subHours(rand(1, 24)),
-                    'end_time' => (clone $baseTime)->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
-                    'created_at' => (clone $baseTime)->subDays(rand(1, 60)),
-                    'updated_at' => (clone $baseTime)->subDays(rand(1, 60)),
-                ];
-            }
-        }
+                        $attempts[] = [
+                            'user_id' => $student->id,
+                            'exam_id' => $exam->id,
+                            'exam_mode_id' => $modeIds[$modeName],
+                            'score' => rand(60, 95),
+                            'start_time' => (clone $baseTime)->subHours(rand(1, 24)),
+                            'end_time' => (clone $baseTime)->subHours(rand(1, 24))->addMinutes(rand(60, 120)),
+                            'created_at' => (clone $baseTime)->subDays(rand(1, 60)),
+                            'updated_at' => (clone $baseTime)->subDays(rand(1, 60)),
+                        ];
+                    }
+                }
+                ExamAttempt::insert($attempts);
+                $totalAttempts += count($attempts);
+            });
 
-        foreach (array_chunk($attempts, 100) as $chunk) {
-            ExamAttempt::insert($chunk);
-        }
-
-        $this->command->info('Exam attempts seeded successfully!');
+        $this->command->info("Exam attempts seeded successfully! Total: {$totalAttempts}");
     }
 }
