@@ -31,13 +31,13 @@ class QuestionSeeder extends LegacyBaseSeeder
                 $this->processQuestion($data, 'multiple_choice', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
             },
             'tfquestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
-                $this->processQuestion($data, 'true_false', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+                $this->processQuestion($data, 'true_false', $topicIds, $examIds, $adminId, $batch, $total, $batchSize, 1000000);
             },
             'bsquestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
-                $this->processQuestion($data, 'blank', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+                $this->processQuestion($data, 'blank', $topicIds, $examIds, $adminId, $batch, $total, $batchSize, 2000000);
             },
             'equestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
-                $this->processQuestion($data, 'essay', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+                $this->processQuestion($data, 'essay', $topicIds, $examIds, $adminId, $batch, $total, $batchSize, 3000000);
             },
         ];
 
@@ -52,7 +52,7 @@ class QuestionSeeder extends LegacyBaseSeeder
         $this->command->info("Questions migrated successfully! Total: {$total}");
     }
 
-    private function processQuestion($data, $type, $topicIds, $examIds, $adminId, &$batch, &$total, $batchSize)
+    private function processQuestion($data, $type, $topicIds, $examIds, $adminId, &$batch, &$total, $batchSize, $idOffset = 0)
     {
         static $seen = 0;
         $seen++;
@@ -90,7 +90,7 @@ class QuestionSeeder extends LegacyBaseSeeder
         }
 
         $batch[] = [
-            'id'            => (int) $data['id'],
+            'id'            => (int) $data['id'] + $idOffset,
             'question_text' => $questionText,
             'question_type' => $type,
             'topic_id'      => $topicId,
