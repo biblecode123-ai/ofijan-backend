@@ -35,10 +35,10 @@ class QuizSystemSeeder extends Seeder
         // Create quizzes in Quiz category only
         for ($i = 0; $i < 5; $i++) {
             $date = Carbon::now()->subDays($i);
+            $title = 'Quiz - '.$date->format('M d');
             Exam::updateOrCreate(
-                ['category_id' => $quizCategory->id, 'quiz_date' => $date],
+                ['category_id' => $quizCategory->id, 'exam_title' => $title],
                 [
-                    'exam_title' => 'Quiz - '.$date->format('M d'),
                     'total_time' => 1440,
                     'created_by' => $admin?->id ?? 1,
                     'is_active' => true,
@@ -63,8 +63,9 @@ class QuizSystemSeeder extends Seeder
                     'approved' => true,
                 ]);
 
-                // Link to exam via pivot table
-                $q->exams()->attach($quiz->id, [
+                // Link to exam via direct property (One-to-Many relationship)
+                $q->update([
+                    'exam_id' => $quiz->id,
                     'order_number' => $i + 1,
                     'points' => 1,
                 ]);
