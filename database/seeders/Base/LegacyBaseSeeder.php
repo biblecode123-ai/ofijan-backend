@@ -21,7 +21,7 @@ abstract class LegacyBaseSeeder extends Seeder
         if ($filename === 'ofijancom_meeas.sql') {
             $remainingHandlers = [];
             foreach ($handlers as $tableName => $handler) {
-                $fragmentPath = base_path("database/sql_splits/{$tableName}.sql");
+                $fragmentPath = database_path("sql_splits/{$tableName}.sql");
                 if (File::exists($fragmentPath)) {
                     $this->parseSqlStream("{$tableName}.sql", [$tableName => $handler]);
                 } else {
