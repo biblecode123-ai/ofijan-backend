@@ -14,15 +14,9 @@ class ExamShuffleSettingsSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get or create admin user
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@ofijan.com'],
-            [
-                'name' => 'Admin User',
-                'password' => bcrypt('password'),
-                'role' => 'admin',
-            ]
-        );
+        // Get admin user
+        $admin = User::whereHas('role', fn($q) => $q->where('slug', 'admin'))->first();
+        $adminId = $admin ? $admin->id : 1;
 
         // Get some exams to apply shuffle settings to
         $exams = Exam::take(5)->get();
