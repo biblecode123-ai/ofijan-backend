@@ -18,9 +18,13 @@ class AdSeeder extends Seeder
         $creators = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
 
         if ($creators->isEmpty()) {
-            $this->command->warn('No admin users found. Please run UserSeeder first.');
-
-            return;
+            $admin = User::where('email', 'admin@ofijan.com')->first();
+            if ($admin) {
+                $creators = collect([$admin]);
+            } else {
+                $this->command->warn('No admin users found. Please run UserSeeder first.');
+                return;
+            }
         }
 
         $faker = Factory::create();

@@ -12,7 +12,8 @@ class ScholarshipSeeder extends Seeder
     public function run()
     {
         $types = ScholarshipType::all();
-        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
+        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first()
+                 ?? User::where('email', 'admin@ofijan.com')->first();
 
         if ($types->isEmpty()) {
             $this->command->warn('No scholarship types found. Please run ScholarshipTypeSeeder first.');

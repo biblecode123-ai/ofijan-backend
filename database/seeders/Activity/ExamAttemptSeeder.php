@@ -43,8 +43,8 @@ class ExamAttemptSeeder extends Seeder
             ->chunk(100, function ($students) use ($exams, $modeIds, $availableModes, &$totalAttempts) {
                 $attempts = [];
                 foreach ($students as $student) {
-                    // Seed a random selection of 2 exams per student instead of 5 to reduce DB size
-                    $randomExams = $exams->random(min(2, $exams->count()));
+                    // Seed a random selection of 1 exam per student instead of 2 to speed up seeding
+                    $randomExams = $exams->random(min(1, $exams->count()));
                     foreach ($randomExams as $exam) {
                         $modeName = $availableModes[array_rand($availableModes)];
                         $baseTime = now();
