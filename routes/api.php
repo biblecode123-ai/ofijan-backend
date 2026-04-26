@@ -555,21 +555,21 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/testimonials/statistics', [StudentTestimonialController::class, 'statistics']);
 
         // Admin exam shuffle management
-        Route::get('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'getSettings']);
-        Route::post('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'saveSettings']);
-        Route::delete('/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'deleteSettings']);
-        Route::get('/exams/{examId}/shuffle-question-rules', [ExamShuffleController::class, 'getQuestionRules']);
-        Route::post('/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'saveQuestionRule']);
-        Route::delete('/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'deleteQuestionRule']);
-        Route::post('/exams/{examId}/shuffle-question-rules/bulk', [ExamShuffleController::class, 'bulkUpdateQuestionRules']);
-        Route::get('/exams/{examId}/shuffle-preview', [ExamShuffleController::class, 'previewShuffledExam']);
-        Route::get('/exams/{examId}/shuffle-statistics', [ExamShuffleController::class, 'getStatistics']);
+        Route::get('/admin/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'getSettings']);
+        Route::post('/admin/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'saveSettings']);
+        Route::delete('/admin/exams/{examId}/shuffle-settings', [ExamShuffleController::class, 'deleteSettings']);
+        Route::get('/admin/exams/{examId}/shuffle-question-rules', [ExamShuffleController::class, 'getQuestionRules']);
+        Route::post('/admin/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'saveQuestionRule']);
+        Route::delete('/admin/exams/{examId}/questions/{questionId}/shuffle-rule', [ExamShuffleController::class, 'deleteQuestionRule']);
+        Route::post('/admin/exams/{examId}/shuffle-question-rules/bulk', [ExamShuffleController::class, 'bulkUpdateQuestionRules']);
+        Route::get('/admin/exams/{examId}/shuffle-preview', [ExamShuffleController::class, 'previewShuffledExam']);
+        Route::get('/admin/exams/{examId}/shuffle-statistics', [ExamShuffleController::class, 'getStatistics']);
 
         // Advanced MCQ shuffle features
-        Route::get('/shuffle/strategies', [ExamShuffleController::class, 'getAvailableStrategies']);
-        Route::get('/exams/{examId}/questions/{questionId}/shuffle-suggested-strategy', [ExamShuffleController::class, 'getSuggestedStrategy']);
-        Route::post('/exams/{examId}/questions/{questionId}/shuffle-advanced-preview', [ExamShuffleController::class, 'generateAdvancedPreview']);
-        Route::get('/exams/{examId}/questions/{questionId}/shuffle-validate', [ExamShuffleController::class, 'validateAdvancedConfig']);
+        Route::get('/admin/shuffle/strategies', [ExamShuffleController::class, 'getAvailableStrategies']);
+        Route::get('/admin/exams/{examId}/questions/{questionId}/shuffle-suggested-strategy', [ExamShuffleController::class, 'getSuggestedStrategy']);
+        Route::post('/admin/exams/{examId}/questions/{questionId}/shuffle-advanced-preview', [ExamShuffleController::class, 'generateAdvancedPreview']);
+        Route::get('/admin/exams/{examId}/questions/{questionId}/shuffle-validate', [ExamShuffleController::class, 'validateAdvancedConfig']);
 
         // Admin leaderboard management
         Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('leaderboard.index');
