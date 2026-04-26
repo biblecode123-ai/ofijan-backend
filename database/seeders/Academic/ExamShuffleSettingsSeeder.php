@@ -30,7 +30,7 @@ class ExamShuffleSettingsSeeder extends Seeder
                     'shuffle_type' => ['all', 'specific', 'none'][$index % 3],
                     'shuffle_specific_questions' => $index % 2 === 0 ? [1, 3, 5] : null,
                     'enabled' => true,
-                    'created_by' => $admin->id,
+                    'created_by' => $adminId,
                 ]
             );
         }

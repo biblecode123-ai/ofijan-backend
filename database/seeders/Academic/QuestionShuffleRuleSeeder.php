@@ -32,7 +32,7 @@ class QuestionShuffleRuleSeeder extends Seeder
                     'shuffle_options' => true,
                     'shuffle_strategy' => $strategy,
                     'shuffle_notes' => "Advanced shuffle using {$strategy} strategy",
-                    'created_by' => $admin->id,
+                    'created_by' => $adminId,
                 ], $this->getAdvancedShuffleConfig($strategy, $index))
             );
         }
