@@ -56,18 +56,24 @@ abstract class LegacyBaseSeeder extends Seeder
                 continue;
             }
 
-            // Detect start of INSERT
-            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)\s+VALUES/i', $line, $matches)) {
-                // Process any previous buffer before starting a new one
-                if ($currentTable) {
-                    $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
-                }
-
+            // Detect start of INSERT (could be multiline, so we look for the start)
+            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)/i', $line, $matches)) {
                 $tableName = $matches[1];
                 if (isset($handlers[$tableName])) {
+                    // Process any previous buffer before starting a new one
+                    if ($currentTable) {
+                        $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
+                    }
+
                     $currentTable = $tableName;
                     $columns = array_map(fn($col) => trim($col, '`" '), explode(',', $matches[2]));
-                    $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    
+                    // Look for VALUES in this line or wait for it
+                    if (preg_match('/VALUES/i', $line)) {
+                        $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    } else {
+                        $buffer = ""; // Wait for values in next lines
+                    }
                 } else {
                     $currentTable = null;
                     $buffer = "";
@@ -76,6 +82,16 @@ abstract class LegacyBaseSeeder extends Seeder
             }
 
             if ($currentTable) {
+                // If we are waiting for VALUES keyword
+                if (empty($buffer) && preg_match('/^\s*VALUES/i', $line)) {
+                    $buffer = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+                    continue;
+                }
+                
+                if (empty($buffer) && !preg_match('/^\s*VALUES/i', $line) && !str_contains($line, '(')) {
+                    continue; // Still skipping header lines before VALUES
+                }
+
                 $buffer .= " " . $line;
                 
                 // If we have a lot of data, process it in chunks

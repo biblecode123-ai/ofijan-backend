@@ -18,7 +18,9 @@ class AdSeeder extends Seeder
         $creators = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
 
         if ($creators->isEmpty()) {
-            $admin = User::where('email', 'admin@ofijan.com')->first();
+            $admin = User::where('email', 'admin@ofijan.com')->first()
+                 ?? User::whereHas('role', fn ($q) => $q->where('slug', 'super_admin'))->first()
+                 ?? User::where('email', 'like', '%admin%')->first();
             if ($admin) {
                 $creators = collect([$admin]);
             } else {
