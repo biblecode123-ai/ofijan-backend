@@ -21,8 +21,8 @@ class ScholarshipTypeResource extends JsonResource
             'icon' => $this->icon,
             'color' => $this->color,
             'is_active' => $this->is_active,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
             
             // Include relationships when loaded
             'scholarships' => $this->whenLoaded('scholarships', function () {
@@ -97,9 +97,9 @@ class ScholarshipTypeResource extends JsonResource
                         'has_color' => !empty($this->color),
                     ],
                     'analytics' => [
-                        'created_at' => $this->created_at,
-                        'updated_at' => $this->updated_at,
-                        'days_since_creation' => $this->created_at->diffInDays(now()),
+                        'created_at' => $this->created_at?->toIso8601String(),
+                        'updated_at' => $this->updated_at?->toIso8601String(),
+                        'days_since_creation' => $this->created_at ? $this->created_at->diffInDays(now()) : 0,
                     ],
                 ];
             }),
@@ -117,10 +117,8 @@ class ScholarshipTypeResource extends JsonResource
             return false;
         }
         
-        $averageScholarships = \App\Models\ScholarshipType::withCount('scholarships')
-            ->avg('scholarships_count');
-        
-        return $this->scholarships_count > $averageScholarships;
+        // Avoid N+1 queries in resource. In production, this should be pre-calculated or cached.
+        return ($this->scholarships_count ?? 0) > 5; 
     }
     
     /**
@@ -160,11 +158,7 @@ class ScholarshipTypeResource extends JsonResource
             return null;
         }
         
-        $allTypes = \App\Models\ScholarshipType::withCount('scholarships')
-            ->orderBy('scholarships_count', 'desc')
-            ->pluck('id')
-            ->search($this->id);
-        
-        return $allTypes !== false ? $allTypes + 1 : null;
+        // Avoid expensive queries in resource.
+        return null;
     }
 }

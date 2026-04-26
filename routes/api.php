@@ -641,6 +641,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/scholarships/dashboard', [ScholarshipController::class, 'getDashboardOverview']);
         Route::post('/scholarships/{id}/send-telegram', [ScholarshipController::class, 'sendViaTelegram']);
 
+        // PPT Templates
+        Route::apiResource('template-categories', TemplateCategoryController::class);
+        Route::apiResource('templates', TemplateController::class);
+        Route::get('/templates/category/{categoryId}', [TemplateController::class, 'getByCategory']);
+        Route::post('/templates/{id}/download', [TemplateController::class, 'download']);
+        Route::get('/templates/{id}/download-file', [TemplateController::class, 'downloadFile'])->name('templates.download.file');
+        Route::get('/my-template-downloads', [TemplateController::class, 'getUserDownloads']);
+
         // Daily quizzes (Full CRUD - TODO: Create DailyQuizController)
         // Route::apiResource('daily-quizzes', DailyQuizController::class);
         // Daily quizzes endpoints

@@ -266,4 +266,138 @@ class TemplateController extends Controller
             'data' => $downloads,
         ]);
     }
+
+    /**
+     * Store new template
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'required|exists:template_categories,id',
+            'is_premium' => 'boolean',
+            'file' => 'required|file|max:20480', // 20MB max
+            'preview_images' => 'nullable|array',
+            'preview_images.*' => 'image|max:5120',
+        ]);
+
+        $data = $request->except(['file', 'preview_images']);
+
+        // Handle PPTX file upload
+        if ($request->hasFile('file')) {
+            $path = $request->file('file')->store('templates', 'public');
+            $data['file_path'] = $path;
+        }
+
+        // Handle preview images
+        $previewPaths = [];
+        if ($request->hasFile('preview_images')) {
+            foreach ($request->file('preview_images') as $image) {
+                $previewPaths[] = $image->store('templates/previews', 'public');
+            }
+        }
+        $data['preview_images'] = $previewPaths;
+
+        $template = Template::create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template uploaded successfully',
+            'data' => $template,
+        ], 201);
+    }
+
+    /**
+     * Update template
+     */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $template = Template::find($id);
+
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'sometimes|required|exists:template_categories,id',
+            'is_premium' => 'boolean',
+            'file' => 'nullable|file|max:20480',
+            'preview_images' => 'nullable|array',
+            'preview_images.*' => 'image|max:5120',
+        ]);
+
+        $data = $request->except(['file', 'preview_images']);
+
+        // Handle PPTX file update
+        if ($request->hasFile('file')) {
+            // Delete old file
+            if ($template->file_path) {
+                Storage::disk('public')->delete($template->file_path);
+            }
+            $data['file_path'] = $request->file('file')->store('templates', 'public');
+        }
+
+        // Handle preview images update
+        if ($request->hasFile('preview_images')) {
+            // Delete old previews
+            if ($template->preview_images) {
+                foreach ($template->preview_images as $oldPath) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+            
+            $previewPaths = [];
+            foreach ($request->file('preview_images') as $image) {
+                $previewPaths[] = $image->store('templates/previews', 'public');
+            }
+            $data['preview_images'] = $previewPaths;
+        }
+
+        $template->update($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template updated successfully',
+            'data' => $template,
+        ]);
+    }
+
+    /**
+     * Delete template
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $template = Template::find($id);
+
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+            ], 404);
+        }
+
+        // Delete files
+        if ($template->file_path) {
+            Storage::disk('public')->delete($template->file_path);
+        }
+
+        if ($template->preview_images) {
+            foreach ($template->preview_images as $path) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        $template->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template deleted successfully',
+        ]);
+    }
 }
