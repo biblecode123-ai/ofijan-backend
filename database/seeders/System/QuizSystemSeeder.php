@@ -85,13 +85,14 @@ class QuizSystemSeeder extends Seeder
         foreach ($quizzes->take(3) as $quiz) {
             foreach ($users->take(10) as $user) {
                 if (rand(0, 1)) {
-                    UserExamAttempt::create([
-                        'user_id' => $user->id,
-                        'exam_id' => $quiz->id,
-                        'attempted_at' => now()->subDays(rand(1, 5)),
-                        'completed' => true,
-                        'completed_at' => now()->subDays(rand(1, 5)),
-                    ]);
+                    UserExamAttempt::updateOrCreate(
+                        ['user_id' => $user->id, 'exam_id' => $quiz->id],
+                        [
+                            'attempted_at' => now()->subDays(rand(1, 5)),
+                            'completed' => true,
+                            'completed_at' => now()->subDays(rand(1, 5)),
+                        ]
+                    );
                     ExamAttempt::create([
                         'user_id' => $user->id,
                         'exam_id' => $quiz->id,

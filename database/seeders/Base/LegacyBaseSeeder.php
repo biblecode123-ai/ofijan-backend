@@ -32,13 +32,12 @@ abstract class LegacyBaseSeeder extends Seeder
             $handlers = $remainingHandlers;
         }
 
-        $path = base_path("database/sql_splits/{$filename}");
+        $path = database_path("sql_splits/{$filename}");
         if (!File::exists($path)) {
-            $rootPath = base_path($filename);
-            if (File::exists($rootPath)) {
-                $path = $rootPath;
-            } else {
-                $this->command->warn("SQL file not found: {$filename}. Skipping.");
+            // Try project root as fallback (for main dump files)
+            $path = base_path($filename);
+            if (!File::exists($path)) {
+                $this->command->warn("SQL file not found: {$filename} (Checked in database/sql_splits/ and root). Skipping.");
                 return;
             }
         }
