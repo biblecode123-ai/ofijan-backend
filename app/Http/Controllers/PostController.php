@@ -14,16 +14,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use App\Services\ImageService;
 
 class PostController extends Controller
 {
     protected GeminiService $geminiService;
     protected OpenAIService $openaiService;
+    protected ImageService $imageService;
 
-    public function __construct(GeminiService $gemini, OpenAIService $openai)
+    public function __construct(GeminiService $gemini, OpenAIService $openai, ImageService $imageService)
     {
         $this->geminiService = $gemini;
         $this->openaiService = $openai;
+        $this->imageService = $imageService;
     }
 
     /**
@@ -1202,5 +1205,41 @@ class PostController extends Controller
         } catch (\Exception $e) {
             \Log::error('Job Notification Error: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Upload an image for a blog post.
+     */
+    public function uploadImage(Request $request)
+    {
+        if (!$request->user() || !$request->user()->canPublishPosts()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. Only Admin and Data Encoder can upload images.',
+            ], 403);
+        }
+
+        $request->validate([
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+        ]);
+
+        $file = $request->file('image') ?: $request->file('file');
+
+        if ($file) {
+            $path = $this->imageService->upload($file, 'posts');
+            $url = $this->imageService->getUrl($path);
+
+            return response()->json([
+                'success' => true,
+                'url' => $url,
+                'path' => $path,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'No image file uploaded.',
+        ], 400);
     }
 }

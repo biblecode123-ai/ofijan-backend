@@ -868,6 +868,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/posts', [PostController::class, 'adminIndex']);
         // Admin: Get a single post for editing
         Route::get('/admin/posts/{id}', [PostController::class, 'adminShow']);
+        Route::post('/posts/upload-image', [PostController::class, 'uploadImage']);
 
         // Post Image Management
         Route::post('/posts/{postId}/images', [PostController::class, 'addImages']);
