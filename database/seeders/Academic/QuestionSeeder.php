@@ -26,58 +26,22 @@ class QuestionSeeder extends LegacyBaseSeeder
         $batchSize = 500;
         $total = 0;
 
-        $this->parseSqlStream('ofijancom_meeas.sql', [
+        $handlers = [
             'questions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
-                if (empty($data['question_text'])) {
-                    return;
-                }
-
-                $examId = ! empty($data['exam_id']) ? (int) $data['exam_id'] : (count($examIds) > 0 ? $examIds[0] : 1);
-                // Fallback if exam doesn't exist yet
-                if (! in_array($examId, $examIds) && count($examIds) > 0) {
-                    $examId = $examIds[0];
-                }
-
-                $questionText = $data['question_text'] ?? '';
-                $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : 1;
-                
-                // Categorize by keywords if topic is default (1) or 0
-                if ($topicId <= 1) {
-                    $text = strtolower($questionText);
-                    if (preg_match('/(calculate|solve|find x|equation|plus|minus|multiplied|divided|triangle|circle|square|geometry|algebra|calculus|integral|derivative|sum of|product of|ratio|percentage|probability|statistics|mean|median|mode)/', $text)) {
-                        $topicId = 3; // Mathematics
-                    } elseif (preg_match('/(grammar|verb|noun|adjective|adverb|pronoun|preposition|conjunction|interjection|sentence|spelling|vocabulary|literature|poem|novel|story|author|write|read|listen|speak|english)/', $text)) {
-                        $topicId = 4; // English
-                    } elseif (preg_match('/(biology|physics|chemistry|science|atom|molecule|cell|organism|species|ecosystem|planet|star|galaxy|universe|gravity|force|energy|reaction|chemical|acid|base|ph|laboratory|experiment|hypothesis|theory|evolution|dna|rna|protein|enzyme)/', $text)) {
-                        $topicId = 5; // Science
-                    }
-                }
-
-                if (! in_array($topicId, $topicIds)) {
-                    $topicId = 1;
-                }
-
-                $batch[] = [
-                    'id'            => (int) $data['id'],
-                    'question_text' => $questionText,
-                    'question_type' => $this->deriveQuestionType($data['type'] ?? '1'),
-                    'topic_id'      => $topicId,
-                    'exam_id'       => $examId,
-                    'points'        => (int) ($data['grade'] ?? 1),
-                    'explanation'   => $data['answer_description'] ?? null,
-                    'approved'      => true,
-                    'created_by'    => $adminId,
-                    'created_at'    => $this->parseDate($data['created_at']),
-                    'updated_at'    => $this->parseDate($data['updated_at']),
-                ];
-
-                if (count($batch) >= $batchSize) {
-                    Question::upsert($batch, ['id'], ['question_text', 'question_type', 'topic_id', 'exam_id', 'points', 'explanation', 'updated_at']);
-                    $total += count($batch);
-                    $batch = [];
-                }
+                $this->processQuestion($data, 'multiple_choice', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
             },
-        ]);
+            'tfquestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
+                $this->processQuestion($data, 'true_false', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+            },
+            'bsquestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
+                $this->processQuestion($data, 'blank', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+            },
+            'equestions' => function ($data) use ($topicIds, $examIds, $adminId, &$batch, &$total, $batchSize) {
+                $this->processQuestion($data, 'essay', $topicIds, $examIds, $adminId, $batch, $total, $batchSize);
+            },
+        ];
+
+        $this->parseSqlStream('ofijancom_meeas.sql', $handlers);
 
         // Flush remaining
         if (!empty($batch)) {
@@ -88,18 +52,61 @@ class QuestionSeeder extends LegacyBaseSeeder
         $this->command->info("Questions migrated successfully! Total: {$total}");
     }
 
-    private function deriveQuestionType($legacyType)
+    private function processQuestion($data, $type, $topicIds, $examIds, $adminId, &$batch, &$total, $batchSize)
     {
-        // Simple mapping based on legacy observation
-        // 1: multiple_choice, etc.
-        $mapping = [
-            '1' => 'multiple_choice',
-            '2' => 'true_false',
-            '3' => 'matching',
-            '4' => 'essay',
-            '5' => 'blank',
+        static $seen = 0;
+        $seen++;
+        if ($seen % 1000 === 0) {
+            $this->command->info("Processed {$seen} rows so far...");
+        }
+
+        if (empty($data['question_text'])) {
+            return;
+        }
+
+        $examId = ! empty($data['exam_id']) ? (int) $data['exam_id'] : (count($examIds) > 0 ? $examIds[0] : 1);
+        // Fallback if exam doesn't exist yet
+        if (! in_array($examId, $examIds) && count($examIds) > 0) {
+            $examId = $examIds[0];
+        }
+
+        $questionText = $data['question_text'] ?? '';
+        $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : 1;
+        
+        // Categorize by keywords if topic is default (1) or 0
+        if ($topicId <= 1) {
+            $text = strtolower($questionText);
+            if (preg_match('/(calculate|solve|find x|equation|plus|minus|multiplied|divided|triangle|circle|square|geometry|algebra|calculus|integral|derivative|sum of|product of|ratio|percentage|probability|statistics|mean|median|mode)/', $text)) {
+                $topicId = 3; // Mathematics
+            } elseif (preg_match('/(grammar|verb|noun|adjective|adverb|pronoun|preposition|conjunction|interjection|sentence|spelling|vocabulary|literature|poem|novel|story|author|write|read|listen|speak|english)/', $text)) {
+                $topicId = 4; // English
+            } elseif (preg_match('/(biology|physics|chemistry|science|atom|molecule|cell|organism|species|ecosystem|planet|star|galaxy|universe|gravity|force|energy|reaction|chemical|acid|base|ph|laboratory|experiment|hypothesis|theory|evolution|dna|rna|protein|enzyme)/', $text)) {
+                $topicId = 5; // Science
+            }
+        }
+
+        if (! in_array($topicId, $topicIds)) {
+            $topicId = 1;
+        }
+
+        $batch[] = [
+            'id'            => (int) $data['id'],
+            'question_text' => $questionText,
+            'question_type' => $type,
+            'topic_id'      => $topicId,
+            'exam_id'       => $examId,
+            'points'        => (int) ($data['grade'] ?? 1),
+            'explanation'   => $data['answer_description'] ?? null,
+            'approved'      => true,
+            'created_by'    => $adminId,
+            'created_at'    => $this->parseDate($data['created_at'] ?? null),
+            'updated_at'    => $this->parseDate($data['updated_at'] ?? null),
         ];
 
-        return $mapping[$legacyType] ?? 'multiple_choice';
+        if (count($batch) >= $batchSize) {
+            Question::upsert($batch, ['id'], ['question_text', 'question_type', 'topic_id', 'exam_id', 'points', 'explanation', 'updated_at']);
+            $total += count($batch);
+            $batch = [];
+        }
     }
 }

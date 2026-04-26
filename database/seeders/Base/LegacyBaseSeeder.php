@@ -17,22 +17,28 @@ abstract class LegacyBaseSeeder extends Seeder
      */
     protected function parseSqlStream(string $filename, array $handlers)
     {
+        // Special case for the main dump: handle fragments if they exist, fallback to main if not
+        if ($filename === 'ofijancom_meeas.sql') {
+            $remainingHandlers = [];
+            foreach ($handlers as $tableName => $handler) {
+                $fragmentPath = base_path("database/sql_splits/{$tableName}.sql");
+                if (File::exists($fragmentPath)) {
+                    $this->parseSqlStream("{$tableName}.sql", [$tableName => $handler]);
+                } else {
+                    $remainingHandlers[$tableName] = $handler;
+                }
+            }
+            if (empty($remainingHandlers)) return;
+            $handlers = $remainingHandlers;
+        }
+
         $path = base_path("database/sql_splits/{$filename}");
         if (!File::exists($path)) {
             $rootPath = base_path($filename);
             if (File::exists($rootPath)) {
                 $path = $rootPath;
             } else {
-                if ($filename === 'ofijancom_meeas.sql') {
-                    foreach ($handlers as $tableName => $handler) {
-                        $fragmentPath = base_path("database/sql_splits/{$tableName}.sql");
-                        if (File::exists($fragmentPath)) {
-                            $this->parseSqlStream("{$tableName}.sql", [$tableName => $handler]);
-                        }
-                    }
-                    return;
-                }
-                $this->command->warn("SQL file not found: {$path}. Skipping.");
+                $this->command->warn("SQL file not found: {$filename}. Skipping.");
                 return;
             }
         }
@@ -51,7 +57,12 @@ abstract class LegacyBaseSeeder extends Seeder
             }
 
             // Detect start of INSERT
-            if (preg_match('/INSERT INTO `?(\w+)`?\s+\((.*?)\)\s+VALUES/i', $line, $matches)) {
+            if (preg_match('/^INSERT INTO `?(\w+)`?\s+\((.*?)\)\s+VALUES/i', $line, $matches)) {
+                // Process any previous buffer before starting a new one
+                if ($currentTable) {
+                    $this->processRemainingBuffer($buffer, $columns, $handlers[$currentTable]);
+                }
+
                 $tableName = $matches[1];
                 if (isset($handlers[$tableName])) {
                     $currentTable = $tableName;
@@ -61,27 +72,30 @@ abstract class LegacyBaseSeeder extends Seeder
                     $currentTable = null;
                     $buffer = "";
                 }
-                // Don't continue; the same line might contain the first row(s)
+                continue;
             }
 
             if ($currentTable) {
-                if (!str_contains($line, 'INSERT INTO')) {
-                    $buffer .= " " . $line;
-                }
+                $buffer .= " " . $line;
                 
-                // If we have a complete set of rows (ending in ; or we've accumulated a lot)
-                if (str_contains($buffer, ';') || strlen($buffer) > 50000) {
-                    $this->processTableBuffer($buffer, $columns, $handlers[$currentTable]);
+                // If we have a lot of data, process it in chunks
+                if (str_contains($line, ';') || strlen($buffer) > 100000) {
+                    $foundSemicolon = false;
+                    $rows = $this->tokenizeRows($buffer, $foundSemicolon);
+                    foreach ($rows as $rowStr) {
+                        $values = $this->splitMigrationValues($rowStr);
+                        if (count($values) === count($columns)) {
+                            $handlers[$currentTable](array_combine($columns, $values));
+                        }
+                    }
                     
-                    // If it ended with ;, we are done with this INSERT block
-                    if (str_contains($buffer, ';')) {
+                    if ($foundSemicolon) {
                         $currentTable = null;
                         $buffer = "";
                     } else {
                         // Keep the last partial row if any
                         $lastParen = strrpos($buffer, ')');
                         if ($lastParen !== false) {
-                            $processed = substr($buffer, 0, $lastParen + 1);
                             $buffer = substr($buffer, $lastParen + 1);
                         }
                     }
@@ -91,18 +105,20 @@ abstract class LegacyBaseSeeder extends Seeder
         fclose($handle);
     }
 
-    private function processTableBuffer(string &$buffer, array $columns, callable $handler)
+    private function processRemainingBuffer(string &$buffer, array $columns, callable $handler)
     {
-        $rows = $this->tokenizeRows($buffer);
+        $dummy = false;
+        $rows = $this->tokenizeRows($buffer, $dummy);
         foreach ($rows as $rowStr) {
             $values = $this->splitMigrationValues($rowStr);
             if (count($values) === count($columns)) {
                 $handler(array_combine($columns, $values));
             }
         }
+        $buffer = "";
     }
 
-    private function tokenizeRows(string $buffer)
+    protected function tokenizeRows(string $buffer, &$foundSemicolon = false)
     {
         $rows = [];
         $current = '';
@@ -110,19 +126,23 @@ abstract class LegacyBaseSeeder extends Seeder
         $inString = false;
         $quoteChar = '';
         $len = strlen($buffer);
+        $foundSemicolon = false;
 
         for ($i = 0; $i < $len; $i++) {
             $char = $buffer[$i];
 
+            if ($char === '\\' && $i + 1 < $len) {
+                if ($depth > 0) {
+                    $current .= $char . $buffer[$i+1];
+                }
+                $i++;
+                continue;
+            }
+
             if ($inString) {
-                if ($char === '\\' && $i + 1 < $len) {
-                    $current .= $buffer[$i+1];
-                    $i++;
-                } elseif ($char === $quoteChar) {
+                $current .= $char;
+                if ($char === $quoteChar) {
                     $inString = false;
-                    $current .= $char;
-                } else {
-                    $current .= $char;
                 }
                 continue;
             }
@@ -130,7 +150,9 @@ abstract class LegacyBaseSeeder extends Seeder
             if ($char === "'" || $char === '"') {
                 $inString = true;
                 $quoteChar = $char;
-                $current .= $char;
+                if ($depth > 0) {
+                    $current .= $char;
+                }
                 continue;
             }
 
@@ -152,6 +174,7 @@ abstract class LegacyBaseSeeder extends Seeder
             }
 
             if ($char === ';' && $depth === 0) {
+                $foundSemicolon = true;
                 break; // End of INSERT statement
             }
 
