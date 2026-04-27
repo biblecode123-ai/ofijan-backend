@@ -5,6 +5,20 @@ namespace Database\Seeders\Legacy;
 use Database\Seeders\Base\LegacyBaseSeeder;
 
 use App\Models\QuestionOption;
+
+class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        // Pre-fetch all valid question IDs for fast lookup
+        $validQuestionIds = \App\Models\Question::pluck('id')->flip()->toArray();
+
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        $batch = [];
         $batchSize = 500;
         $total = 0;
 
