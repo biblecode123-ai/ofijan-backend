@@ -72,8 +72,8 @@ class DatabaseSeeder extends Seeder
             Academic\TopicSeeder::class,
             Academic\ExamSeeder::class,
             Academic\QuestionSeeder::class,
-            Academic\QuestionOptionSeeder::class,
-            Legacy\SqlQuestionsOptionsSeeder::class, // Legacy override for real options
+            // Academic\QuestionOptionSeeder::class, // REMOVED: duplicates options from SQL dump
+            Legacy\SqlQuestionsOptionsSeeder::class,
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,

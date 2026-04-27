@@ -22,7 +22,7 @@ class TopicSeeder extends LegacyBaseSeeder
                 Topic::updateOrCreate(
                     ['id' => $data['id']],
                     [
-                        'topic_name' => $data['title'],
+                        'topic_name' => trim(strip_tags(html_entity_decode($data['title']))),
                         'is_active' => ($data['deleted_at'] === null),
                         'created_at' => $this->parseDate($data['created_at']),
                         'updated_at' => $this->parseDate($data['updated_at']),

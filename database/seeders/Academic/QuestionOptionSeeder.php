@@ -18,6 +18,11 @@ class QuestionOptionSeeder extends Seeder
 
         $options = [];
         foreach ($questions as $question) {
+            // Skip if question already has options
+            if ($question->options()->count() > 0) {
+                continue;
+            }
+
             // Check if encryption is required for this question
             $shouldEncrypt = $question->exam && $question->exam->category && 
                             $question->exam->category->slug === 'real-exam';

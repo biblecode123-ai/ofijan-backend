@@ -71,6 +71,9 @@ class QuestionSeeder extends LegacyBaseSeeder
         }
 
         $questionText = $data['question_text'] ?? '';
+        // Clean up HTML tags like <p>, <strong>, and <quillbot-extension-portal>
+        $questionText = trim(strip_tags(html_entity_decode($questionText)));
+        
         $topicId = ! empty($data['topic_id']) ? (int) $data['topic_id'] : 1;
 
         // Auto-categorize by keywords
@@ -96,7 +99,7 @@ class QuestionSeeder extends LegacyBaseSeeder
             'topic_id'      => $topicId,
             'exam_id'       => $examId,
             'points'        => (int) ($data['grade'] ?? 1),
-            'explanation'   => $data['answer_description'] ?? null,
+            'explanation'   => isset($data['answer_description']) ? trim(strip_tags(html_entity_decode($data['answer_description']))) : null,
             'approved'      => true,
             'created_by'    => $adminId,
             'created_at'    => $this->parseDate($data['created_at'] ?? null),
