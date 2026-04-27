@@ -13,6 +13,11 @@ class TopicSeeder extends LegacyBaseSeeder
      */
     public function run()
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('topics')) {
+            $this->command->warn('Table topics does not exist. Skipping seeder.');
+            return;
+        }
+
         $this->parseSqlStream('ofijancom_meeas.sql', [
             'topics' => function ($data) {
                 if (empty($data['title'])) {

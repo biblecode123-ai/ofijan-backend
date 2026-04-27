@@ -18,6 +18,11 @@ class QuestionSeeder extends LegacyBaseSeeder
      */
     public function run()
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('questions')) {
+            $this->command->warn('Table questions does not exist. Skipping seeder.');
+            return;
+        }
+
         $topicIds = Topic::pluck('id')->toArray();
         $examIds = Exam::pluck('id')->toArray();
         $adminId = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first()->id ?? 1;
