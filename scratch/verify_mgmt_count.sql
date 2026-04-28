@@ -1,5 +1,3 @@
-SELECT e.id, e.exam_title, COUNT(q.id) as total_questions
-FROM exams e
-LEFT JOIN questions q ON q.exam_id = e.id
-WHERE e.exam_title = 'Management Exit Exam 2018'
-GROUP BY e.id;
+version https://git-lfs.github.com/spec/v1
+oid sha256:4d91cef00ee2d99625135275829bfcdc1adc412dfeaa437d013ffacf5291a4a3
+size 177

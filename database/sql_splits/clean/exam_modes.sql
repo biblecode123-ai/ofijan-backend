@@ -1,9 +1,3 @@
--- Split from: ofijan (2)_cleaned.sql
--- Table: `exam_modes`
-
-INSERT INTO `exam_modes` (`id`, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(5, 'quiz', 'Standard quiz mode - 24 minutes, single attempt, premium only', '2026-04-22 21:24:22', '2026-04-22 21:24:22', NULL),
-(6, 'study', 'Relaxed mode for learning — answers are shown after each question.', '2026-04-24 22:46:19', '2026-04-24 22:46:19', NULL),
-(7, 'test', 'Classic timed exam — results are revealed at the end.', '2026-04-24 22:46:19', '2026-04-24 22:46:19', NULL),
-(8, 'gaming', 'Competitive, streak-based mode for premium users.', '2026-04-24 22:46:19', '2026-04-24 22:46:19', NULL),
-(9, 'real_state', 'Password-protected, strictly timed mode that simulates an official exam.', '2026-04-24 22:46:19', '2026-04-24 22:46:19', NULL);;
+version https://git-lfs.github.com/spec/v1
+oid sha256:d6b7473ee857626ed886cf219d118769609d5ace1b62419388bea65249da9526
+size 826

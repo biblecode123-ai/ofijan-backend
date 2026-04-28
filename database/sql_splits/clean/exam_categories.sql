@@ -1,13 +1,3 @@
--- Split from: ofijan (2)_cleaned.sql
--- Table: `exam_categories`
-
-INSERT INTO `exam_categories` (`id`, `name`, `slug`, `description`, `time_limit_minutes`, `has_countdown`, `countdown_type`, `is_real_exam`, `encrypted_name`, `encrypted_description`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Grade 6', 'grade-6', 'Grade 6 category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:15', '2026-04-24 22:46:15', NULL),
-(2, 'Grade 8', 'grade-8', 'Grade 8 category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:15', '2026-04-24 22:46:15', NULL),
-(3, 'Grade 12-natural', 'grade-12', 'Grade 12-natural category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:15', '2026-04-24 22:46:16', NULL),
-(4, 'COC', 'coc', 'COC category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:16', '2026-04-24 22:46:16', NULL),
-(5, 'Exit Exam', 'exit-exam', 'Exit Exam category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:16', '2026-04-24 22:46:16', NULL),
-(6, 'Job Exam', 'job-exam', 'Job Exam category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:16', '2026-04-24 22:46:16', NULL),
-(7, 'GAT', 'gat', 'GAT category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:16', '2026-04-24 22:46:16', NULL),
-(8, 'Real Exam', 'real-exam', 'Real Exam category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:17', '2026-04-24 22:46:17', NULL),
-(9, 'Quiz', 'quiz', 'Quiz category', NULL, 0, NULL, 0, NULL, NULL, '2026-04-24 22:46:18', '2026-04-24 22:46:18', NULL);;
+version https://git-lfs.github.com/spec/v1
+oid sha256:da403b89d2504ecfe1e29a29ad2c63dbf2a8d8bb09ca8ecb11442d21e8cae186
+size 1463

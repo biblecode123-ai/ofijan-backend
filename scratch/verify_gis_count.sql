@@ -1,5 +1,3 @@
-SELECT e.id, e.exam_title, COUNT(q.id) as total_questions
-FROM exams e
-LEFT JOIN questions q ON q.exam_id = e.id
-WHERE e.exam_title = 'GIS Exit Exam 2018'
-GROUP BY e.id;
+version https://git-lfs.github.com/spec/v1
+oid sha256:89aad851bb24132f5fc342dab228ba62ae9580d178b7426a28bbe9eed9f4abd0
+size 170

@@ -1,5 +1,3 @@
-SELECT e.id, e.exam_title, COUNT(q.id) as total_questions
-FROM exams e
-LEFT JOIN questions q ON q.exam_id = e.id
-WHERE e.exam_title = 'Economics Exit Exam 2018'
-GROUP BY e.id;
+version https://git-lfs.github.com/spec/v1
+oid sha256:ecb4332018fd9cd6b3848aa33f2937b92185f6e2a3d86e6d6f2faac21ab13e30
+size 176

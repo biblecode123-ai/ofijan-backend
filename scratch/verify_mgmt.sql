@@ -1,3 +1,3 @@
-SELECT id, name FROM departments WHERE name LIKE '%Management%' OR name LIKE '%Business%';
-SELECT id, name FROM exam_categories WHERE name LIKE '%Exit%';
-SELECT id, exam_title FROM exams WHERE exam_title LIKE '%Management%';
+version https://git-lfs.github.com/spec/v1
+oid sha256:390f8061863c46fade6db6eb63ef69c4b913e9b1a49c078ae416fcae733063d5
+size 225

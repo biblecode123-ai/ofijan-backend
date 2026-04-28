@@ -1,5 +1,3 @@
-SELECT e.id, e.exam_title, COUNT(q.id) as total_questions
-FROM exams e
-LEFT JOIN questions q ON q.exam_id = e.id
-WHERE e.exam_title = 'Biology Exit Exam 2018'
-GROUP BY e.id;
+version https://git-lfs.github.com/spec/v1
+oid sha256:3895746c8657ce1fd9502d14d86e7707aa8d4e87e1dc44bb2d4880a4785f252f
+size 174
