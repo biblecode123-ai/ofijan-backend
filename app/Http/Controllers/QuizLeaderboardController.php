@@ -35,19 +35,19 @@ class QuizLeaderboardController extends Controller
 
         $leaderboard = QuizLeaderboard::with('user')
             ->orderBy('rank', 'asc')
-            ->take(100)
-            ->get()
-            ->map(function ($entry) use ($user) {
-                return [
-                    'rank' => $entry->rank,
-                    'user_id' => $entry->user_id,
-                    'name' => $entry->user->name,
-                    'is_current_user' => $entry->user_id === $user->id,
-                    'total_points' => $entry->total_points,
-                    'quizzes_attempted' => $entry->quizzes_attempted,
-                    'accuracy_rate' => $entry->getFormattedAccuracy(),
-                ];
-            });
+            ->paginate(10);
+
+        $leaderboard->getCollection()->transform(function ($entry) use ($user) {
+            return [
+                'rank' => $entry->rank,
+                'user_id' => $entry->user_id,
+                'name' => $entry->user->name,
+                'is_current_user' => $entry->user_id === $user->id,
+                'total_points' => $entry->total_points,
+                'quizzes_attempted' => $entry->quizzes_attempted,
+                'accuracy_rate' => $entry->getFormattedAccuracy(),
+            ];
+        });
 
         // Get current user's rank
         $userRank = QuizLeaderboard::where('user_id', $user->id)->first();

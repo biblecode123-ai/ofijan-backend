@@ -2,148 +2,28 @@
 
 namespace Database\Seeders\Content;
 
-use Database\Seeders\Base\LegacyBaseSeeder;
-
-use App\Models\Post;
-use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
-class PostSeeder extends LegacyBaseSeeder
+class PostSeeder extends Seeder
 {
     public function run(): void
     {
-        // Get admin as fallback author
-        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
-        $adminId = $admin ? $admin->id : 1;
+        $data = [
+            ['id' => '1', 'title' => 'Breaking: Latest Technology Trends in 2026', 'slug' => 'latest-technology-trends-2026', 'content' => '<h2>Technology Trends Shaping 2026</h2><p>The technology landscape is evolving rapidly with AI, quantum computing, and sustainable tech leading the way.</p><h2>Artificial Intelligence Revolution</h2><p>AI continues to transform industries with breakthrough applications in healthcare, finance, and education.</p><h2>Quantum Computing Breakthrough</h2><p>Major advances in quantum computing promise to solve complex problems previously thought impossible.</p><h2>Sustainable Technology</h2><p>Green tech solutions are becoming mainstream as companies focus on environmental impact.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Discover the groundbreaking technology trends that will define 2026 and beyond.', 'featured_image' => 'https://example.com/images/tech-trends.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '245', 'share_platforms' => '{"facebook":120,"twitter":80,"linkedin":45}', 'seo_title' => 'Latest Technology Trends 2026 | AI & Quantum Computing', 'seo_description' => 'Explore the top technology trends for 2026 including AI, quantum computing, and sustainable tech innovations.', 'seo_keywords' => 'technology trends 2026, AI, quantum computing, sustainable tech', 'is_featured' => '1', 'published_at' => '2026-04-24 03:49:42', 'created_at' => '2026-04-25 03:49:43', 'updated_at' => '2026-04-25 03:49:43', 'deleted_at' => null],
+            ['id' => '2', 'title' => 'Top 10 High-Paying Jobs in Technology Sector', 'slug' => 'high-paying-tech-jobs-2026', 'content' => '<h2>Career Opportunities in Tech</h2><p>The technology sector continues to offer some of the highest-paying jobs in the market. Here are the top 10 positions to consider.</p><h2>1. AI Engineer</h2><p>AI engineers are in high demand with salaries ranging from $120,000 to $200,000.</p><h2>2. Data Scientist</h2><p>Data scientists help companies make data-driven decisions with competitive compensation packages.</p><h2>3. Cloud Architect</h2><p>Cloud computing expertise commands premium salaries in the current market.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Explore the most lucrative career opportunities in the technology sector for 2026.', 'featured_image' => 'https://example.com/images/tech-jobs.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '189', 'share_platforms' => '{"facebook":95,"twitter":60,"linkedin":34}', 'seo_title' => 'High-Paying Tech Jobs 2026 | Career Guide', 'seo_description' => 'Discover the top 10 highest-paying jobs in technology with salary information and career requirements.', 'seo_keywords' => 'tech jobs, high paying jobs, technology careers, AI engineer salary', 'is_featured' => '1', 'published_at' => '2026-04-22 03:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '3', 'title' => 'Business Strategy: How to Scale Your Startup in 2026', 'slug' => 'scale-startup-business-strategy-2026', 'content' => '<h2>Startup Growth Strategies</h2><p>Scaling a startup requires careful planning and execution. Here are proven strategies for sustainable growth.</p><h2>Market Expansion</h2><p>Identify new markets and customer segments to expand your reach.</p><h2>Product Diversification</h2><p>Diversify your product offerings to reduce dependency on single revenue streams.</p><h2>Strategic Partnerships</h2><p>Form partnerships with complementary businesses to enhance value propositions.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Learn proven strategies to scale your startup business effectively in 2026.', 'featured_image' => 'https://example.com/images/business-growth.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '156', 'share_platforms' => '{"facebook":78,"twitter":50,"linkedin":28}', 'seo_title' => 'Scale Your Startup 2026 | Business Growth Strategies', 'seo_description' => 'Essential business strategies for scaling your startup in 2026. Expert tips for sustainable growth.', 'seo_keywords' => 'business strategy, startup growth, scaling business, entrepreneurship', 'is_featured' => '0', 'published_at' => '2026-04-20 03:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '4', 'title' => 'Personal Finance Tips: How to Build Wealth in Your 20s', 'slug' => 'personal-finance-tips-20s', 'content' => '<h2>Building Wealth Early</h2><p>Your 20s are the perfect time to start building wealth. Here are essential finance tips for young professionals.</p><h2>Start Investing Early</h2><p>The power of compound interest works best when you start young.</p><h2>Budget Wisely</h2><p>Create a budget that allows for both saving and enjoying life.</p><h2>Emergency Fund</h2><p>Build an emergency fund covering 3-6 months of expenses.</p><h2>Retirement Planning</h2><p>Start contributing to retirement accounts as early as possible.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Essential personal finance tips for building wealth in your 20s and securing your financial future.', 'featured_image' => 'https://example.com/images/personal-finance.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '312', 'share_platforms' => '{"facebook":156,"twitter":102,"linkedin":54}', 'seo_title' => 'Personal Finance Tips for 20s | Build Wealth Guide', 'seo_description' => 'Learn how to build wealth in your 20s with expert personal finance tips and investment strategies.', 'seo_keywords' => 'personal finance, wealth building, investing tips, financial planning', 'is_featured' => '1', 'published_at' => '2026-04-23 03:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '5', 'title' => 'Scientific Breakthrough: New Cancer Treatment Shows Promise', 'slug' => 'new-cancer-treatment-breakthrough', 'content' => '<h2>Revolutionary Cancer Treatment</h2><p>Scientists have developed a groundbreaking cancer treatment that shows remarkable success rates in clinical trials.</p><h2>How It Works</h2><p>The new treatment uses targeted immunotherapy to attack cancer cells while sparing healthy tissue.</p><h2>Clinical Trial Results</h2><p>Early results show an 85% success rate with minimal side effects compared to traditional chemotherapy.</p><h2>Future Implications</h2><p>This breakthrough could revolutionize cancer treatment and save millions of lives worldwide.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Revolutionary cancer treatment breakthrough shows promise with 85% success rate in clinical trials.', 'featured_image' => 'https://example.com/images/cancer-research.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '428', 'share_platforms' => '{"facebook":214,"twitter":138,"linkedin":76}', 'seo_title' => 'New Cancer Treatment Breakthrough | Medical Research', 'seo_description' => 'Revolutionary cancer treatment shows 85% success rate in clinical trials. Latest medical research breakthrough.', 'seo_keywords' => 'cancer treatment, medical breakthrough, immunotherapy, cancer research', 'is_featured' => '1', 'published_at' => '2026-04-24 21:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '6', 'title' => 'Research Study: Impact of Remote Work on Productivity', 'slug' => 'remote-work-productivity-research', 'content' => '<h2>Remote Work Productivity Study</h2><p>A comprehensive research study reveals the impact of remote work on employee productivity and well-being.</p><h2>Study Methodology</h2><p>Researchers analyzed data from 10,000 employees across 500 companies over a 2-year period.</p><h2>Key Findings</h2><p>Remote workers showed a 23% increase in productivity and reported higher job satisfaction.</p><h2>Challenges Identified</h2><p>Communication and collaboration challenges were the main concerns for remote teams.</p><h2>Recommendations</h2><p>Hybrid models appear to offer the best balance of flexibility and collaboration.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Comprehensive research study reveals remote work increases productivity by 23% with proper implementation.', 'featured_image' => 'https://example.com/images/remote-work.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '267', 'share_platforms' => '{"facebook":134,"twitter":86,"linkedin":47}', 'seo_title' => 'Remote Work Productivity Research | Study Results', 'seo_description' => 'Research study shows 23% productivity increase with remote work. Comprehensive analysis of remote work impact.', 'seo_keywords' => 'remote work, productivity research, workplace study, remote work statistics', 'is_featured' => '0', 'published_at' => '2026-04-21 03:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '7', 'title' => 'Exam Preparation: 10 Study Tips That Actually Work', 'slug' => 'exam-preparation-study-tips', 'content' => '<h2>Effective Study Techniques</h2><p>These scientifically-backed study tips will help you prepare for exams more effectively.</p><h2>1. Spaced Repetition</h2><p>Study material at increasing intervals for better retention.</p><h2>2. Active Recall</h2><p>Test yourself instead of just re-reading material.</p><h2>3. Pomodoro Technique</h2><p>Study in focused 25-minute sessions with 5-minute breaks.</p><h2>4. Mind Mapping</h2><p>Create visual connections between concepts for better understanding.</p><h2>5. Practice Testing</h2><p>Take practice tests under exam conditions.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Discover 10 scientifically-proven study tips that will improve your exam preparation and performance.', 'featured_image' => 'https://example.com/images/study-tips.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '534', 'share_platforms' => '{"facebook":267,"twitter":172,"linkedin":95}', 'seo_title' => 'Exam Preparation Tips | Study Techniques That Work', 'seo_description' => '10 scientifically-proven study tips for effective exam preparation. Boost your academic performance.', 'seo_keywords' => 'exam preparation, study tips, study techniques, academic success', 'is_featured' => '1', 'published_at' => '2026-04-24 03:49:42', 'created_at' => '2026-04-25 03:49:44', 'updated_at' => '2026-04-25 03:49:44', 'deleted_at' => null],
+            ['id' => '8', 'title' => 'Breaking: Championship Finals Results 2026', 'slug' => 'championship-finals-results-2026', 'content' => '<h2>Championship Finals Highlights</h2><p>The 2026 championship finals delivered thrilling performances across all major sports categories.</p><h2>Football Championship</h2><p>The final match ended with a dramatic penalty shootout after extra time.</p><h2>Basketball Finals</h2><p>Underdogs claimed victory in a stunning upset against the defending champions.</p><h2>Tennis Grand Slam</h2><p>The championship match showcased incredible skill and sportsmanship.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Complete coverage of 2026 championship finals results and highlights.', 'featured_image' => 'https://example.com/images/championship.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '189', 'share_platforms' => '{"facebook":95,"twitter":62,"linkedin":32}', 'seo_title' => 'Championship Finals 2026 | Sports Results', 'seo_description' => 'Complete results and highlights from the 2026 championship finals across all major sports.', 'seo_keywords' => 'championship, sports, finals, results, highlights', 'is_featured' => '1', 'published_at' => '2026-04-24 21:49:42', 'created_at' => '2026-04-25 03:49:45', 'updated_at' => '2026-04-25 03:49:45', 'deleted_at' => null],
+            ['id' => '9', 'title' => 'Top 10 Productivity Apps for 2026', 'slug' => 'top-productivity-apps-2026', 'content' => '<h2>Essential Productivity Apps</h2><p>Discover the best apps and software to boost your productivity in 2026.</p><h2>1. Task Management Apps</h2><p>Stay organized with these powerful task management applications.</p><h2>2. Note-Taking Software</h2><p>Capture and organize your thoughts with advanced note-taking tools.</p><h2>3. Time Tracking Apps</h2><p>Monitor your productivity and optimize your time management.</p><h2>4. Collaboration Tools</h2><p>Work better with your team using these collaboration platforms.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Discover the best productivity apps and software to boost your efficiency in 2026.', 'featured_image' => 'https://example.com/images/productivity-apps.jpg', 'author_id' => '1', 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => '267', 'share_platforms' => '{"facebook":134,"twitter":86,"linkedin":47}', 'seo_title' => 'Top Productivity Apps 2026 | Software Reviews', 'seo_description' => 'Discover the best productivity apps and software to boost your efficiency in 2026.', 'seo_keywords' => 'productivity apps, software, tools, efficiency, time management', 'is_featured' => '0', 'published_at' => '2026-04-23 03:49:42', 'created_at' => '2026-04-25 03:49:45', 'updated_at' => '2026-04-25 03:49:45', 'deleted_at' => null],
+        ];
 
-        // Pre-fetch all user IDs for fast lookup
-        $validUserIds = User::pluck('id')->flip()->toArray();
-
-        // Ensure "Exit Exam" blog category exists
-        $exitExamCategory = \App\Models\Category::firstOrCreate(
-            ['slug' => 'exit-exam'],
-            [
-                'name' => 'Exit Exam',
-                'description' => 'Preparation resources and news for Exit Exams'
-            ]
-        );
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        // ─── Phase 1: Seed Posts from legacy blogs ────────────────────────────
-        $this->command->info('Seeding posts from legacy blogs...');
-
-        $postBatch   = [];
-        $categoryBatch = [];
-        $batchSize   = 100;
-        $totalPosts  = 0;
-
-        $this->parseSqlStream('ofijancom_meeas.sql', [
-            'blogs' => function (array $data) use ($adminId, $validUserIds, $exitExamCategory, &$postBatch, &$categoryBatch, &$totalPosts, $batchSize) {
-                $title = $this->cleanFieldValue($data['title'] ?? '');
-                if (empty($title)) return;
-
-                $content = $data['body'] ?? $data['content'] ?? $data['description'] ?? '';
-                $slug    = Str::slug($title) . '-' . $data['id'];
-                $authorId = !empty($data['user_id']) && isset($validUserIds[(int)$data['user_id']])
-                    ? (int) $data['user_id']
-                    : $adminId;
-
-                $postId = (int) $data['id'];
-                $postBatch[] = [
-                    'id'            => $postId,
-                    'title'         => $title,
-                    'slug'          => $slug,
-                    'content'       => $content,
-                    'excerpt'       => $data['excerpt'] ?? Str::limit(strip_tags($content), 200),
-                    'featured_image'=> $data['image'] ?? $data['thumbnail'] ?? $data['cover_image'] ?? null,
-                    'author_id'     => $authorId,
-                    'status'        => ($data['status'] ?? 1) == 1 ? 'published' : 'draft',
-                    'is_featured'   => (bool) ($data['is_featured'] ?? false),
-                    'shares_count'  => (int) ($data['shares'] ?? $data['shares_count'] ?? 0),
-                    'published_at'  => $this->parseDate($data['created_at']),
-                    'created_at'    => $this->parseDate($data['created_at']),
-                    'updated_at'    => $this->parseDate($data['updated_at']),
-                ];
-
-                // Associate with Exit Exam category
-                $categoryBatch[] = [
-                    'post_id' => $postId,
-                    'category_id' => $exitExamCategory->id
-                ];
-
-                if (count($postBatch) >= $batchSize) {
-                    DB::table('posts')->insertOrIgnore($postBatch);
-                    DB::table('post_categories')->insertOrIgnore($categoryBatch);
-                    $totalPosts += count($postBatch);
-                    $postBatch   = [];
-                    $categoryBatch = [];
-                }
-            },
-        ]);
-
-        // Flush remaining posts
-        if (!empty($postBatch)) {
-            DB::table('posts')->insertOrIgnore($postBatch);
-            DB::table('post_categories')->insertOrIgnore($categoryBatch);
-            $totalPosts += count($postBatch);
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('posts')->insert($chunk);
         }
-
-        $this->command->info("Posts seeded: {$totalPosts}");
-
-        // ─── Phase 2: Seed Comments from legacy comments ──────────────────────
-        $this->command->info('Seeding comments from legacy comments...');
-
-        // Pre-fetch valid post IDs
-        $validPostIds = DB::table('posts')->pluck('id')->flip()->toArray();
-
-        $commentBatch   = [];
-        $totalComments  = 0;
-
-        $this->parseSqlStream('ofijancom_meeas.sql', [
-            'comments' => function (array $data) use ($validUserIds, $validPostIds, $adminId, &$commentBatch, &$totalComments, $batchSize) {
-                // Map to post_id
-                $postId = (int) ($data['context_id'] ?? $data['post_id'] ?? $data['blog_id'] ?? 0);
-                
-                // Only seed if it's a valid post ID we just seeded
-                if (!$postId || !isset($validPostIds[$postId])) return;
-
-                $commentText = $this->cleanFieldValue($data['content'] ?? $data['comment'] ?? $data['body'] ?? '');
-                if (empty($commentText)) return;
-
-                $userId = !empty($data['user_id']) && isset($validUserIds[(int)$data['user_id']])
-                    ? (int) $data['user_id']
-                    : $adminId;
-
-                $commentBatch[] = [
-                    'id'         => (int) $data['id'],
-                    'post_id'    => $postId,
-                    'user_id'    => $userId,
-                    'comment'    => $commentText,
-                    'parent_id'  => (!empty($data['parent_id']) && is_numeric($data['parent_id'])) ? (int) $data['parent_id'] : null,
-                    'created_at' => $this->parseDate($data['created_at']),
-                    'updated_at' => $this->parseDate($data['updated_at']),
-                ];
-
-                if (count($commentBatch) >= $batchSize) {
-                    DB::table('post_comments')->insertOrIgnore($commentBatch);
-                    $totalComments += count($commentBatch);
-                    $commentBatch   = [];
-                }
-            },
-        ]);
-
-        // Flush remaining comments
-        if (!empty($commentBatch)) {
-            DB::table('post_comments')->insertOrIgnore($commentBatch);
-            $totalComments += count($commentBatch);
-        }
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-        $this->command->info("Comments seeded: {$totalComments}");
-        $this->command->info('Posts total in DB: ' . DB::table('posts')->count());
-        $this->command->info('Comments total in DB: ' . DB::table('post_comments')->count());
+        $this->command->info("Seeded " . count($data) . " records into 'posts'.");
     }
 }

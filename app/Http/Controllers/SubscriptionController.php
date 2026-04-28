@@ -291,8 +291,7 @@ class SubscriptionController extends Controller
     public function premiumUsers(Request $request)
     {
         try {
-            $limit = $request->limit ?? 100;
-            $page = $request->page ?? 1;
+            $limit = 10;
 
             $query = User::where('is_premium', true)
                 ->where(function ($query) {
@@ -300,17 +299,14 @@ class SubscriptionController extends Controller
                         ->orWhereNull('premium_expires_at');
                 });
 
-            $total = $query->count();
-
             $premiumUsers = $query->with([
                 'subscriptions.plan' => function ($query) {
                     $query->latest('start_date')->limit(1);
                 }
             ])
-            ->offset(($page - 1) * $limit)
-            ->limit($limit)
-            ->get()
-            ->map(function ($user) {
+            ->paginate($limit);
+
+            $premiumUsers->getCollection()->transform(function ($user) {
                 $latestSubscription = $user->subscriptions()->with('plan')->latest('start_date')->first();
 
                 return [
@@ -333,9 +329,6 @@ class SubscriptionController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $premiumUsers,
-                'total' => $total,
-                'current_page' => $page,
-                'per_page' => $limit,
                 'message' => null
             ]);
         } catch (\Exception $e) {

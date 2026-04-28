@@ -3,49 +3,23 @@
 namespace Database\Seeders\Academic;
 
 use Illuminate\Database\Seeder;
-use App\Models\ExamMode;
+use Illuminate\Support\Facades\DB;
 
 class ExamModeSeeder extends Seeder
 {
-    /**
-     * Seed the exam_modes table with the standard mode definitions.
-     * These modes replace the old hardcoded enum on exam_attempts.mode.
-     *
-     * @return void
-     */
     public function run(): void
     {
-        $modes = [
-            [
-                'name'        => 'study',
-                'description' => 'Relaxed mode for learning — answers are shown after each question.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-            [
-                'name'        => 'test',
-                'description' => 'Classic timed exam — results are revealed at the end.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-            [
-                'name'        => 'gaming',
-                'description' => 'Competitive, streak-based mode for premium users.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-            [
-                'name'        => 'real_state',
-                'description' => 'Password-protected, strictly timed mode that simulates an official exam.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
+        $data = [
+            ['id' => '5', 'name' => 'quiz', 'description' => 'Standard quiz mode - 24 minutes, single attempt, premium only', 'created_at' => '2026-04-22 21:24:22', 'updated_at' => '2026-04-22 21:24:22', 'deleted_at' => null],
+            ['id' => '6', 'name' => 'study', 'description' => 'Relaxed mode for learning — answers are shown after each question.', 'created_at' => '2026-04-24 22:46:19', 'updated_at' => '2026-04-24 22:46:19', 'deleted_at' => null],
+            ['id' => '7', 'name' => 'test', 'description' => 'Classic timed exam — results are revealed at the end.', 'created_at' => '2026-04-24 22:46:19', 'updated_at' => '2026-04-24 22:46:19', 'deleted_at' => null],
+            ['id' => '8', 'name' => 'gaming', 'description' => 'Competitive, streak-based mode for premium users.', 'created_at' => '2026-04-24 22:46:19', 'updated_at' => '2026-04-24 22:46:19', 'deleted_at' => null],
+            ['id' => '9', 'name' => 'real_state', 'description' => 'Password-protected, strictly timed mode that simulates an official exam.', 'created_at' => '2026-04-24 22:46:19', 'updated_at' => '2026-04-24 22:46:19', 'deleted_at' => null],
         ];
 
-        foreach ($modes as $mode) {
-            ExamMode::updateOrCreate(['name' => $mode['name']], $mode);
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('exam_modes')->insert($chunk);
         }
-
-        $this->command->info('Exam modes seeded: study, test, gaming, real_state');
+        $this->command->info("Seeded " . count($data) . " records into 'exam_modes'.");
     }
 }

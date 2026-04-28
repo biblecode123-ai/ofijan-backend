@@ -19,7 +19,7 @@ class TelegramScholarshipNotificationController extends Controller
      */
     public function index()
     {
-        $notifications = TelegramScholarshipNotification::with(['scholarship', 'scholarshipType', 'sentBy'])->orderBy('created_at', 'desc')->get();
+        $notifications = TelegramScholarshipNotification::with(['scholarship', 'scholarshipType', 'sentBy'])->orderBy('created_at', 'desc')->paginate(10);
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
 
@@ -149,7 +149,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('scholarship_id', $scholarshipId)
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -173,7 +173,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('scholarship_type_id', $typeId)
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -197,7 +197,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('notification_type', $notificationType)
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -221,7 +221,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('priority', $priority)
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -236,7 +236,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::whereNotNull('sent_at')
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('sent_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -252,7 +252,7 @@ class TelegramScholarshipNotificationController extends Controller
             ->where('scheduled_at', '>', now())
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('scheduled_at', 'asc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -267,7 +267,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('status', 'failed')
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -303,7 +303,7 @@ class TelegramScholarshipNotificationController extends Controller
             })
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }
@@ -323,29 +323,29 @@ class TelegramScholarshipNotificationController extends Controller
         $notificationsByType = TelegramScholarshipNotification::select('notification_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('notification_type')
-            ->get();
+            ->paginate(10);
 
         $notificationsByPriority = TelegramScholarshipNotification::select('priority')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('priority')
-            ->get();
+            ->paginate(10);
 
         $notificationsByAudience = TelegramScholarshipNotification::select('target_audience')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('target_audience')
-            ->get();
+            ->paginate(10);
 
         $notificationsBySender = TelegramScholarshipNotification::select('sent_by')
             ->selectRaw('COUNT(*) as count')
             ->with(['sentBy:id,name'])
             ->groupBy('sent_by')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $recentNotifications = TelegramScholarshipNotification::with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'overview' => [
@@ -377,12 +377,12 @@ class TelegramScholarshipNotificationController extends Controller
         $notificationsByType = TelegramScholarshipNotification::select('notification_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('notification_type')
-            ->get();
+            ->paginate(10);
 
         $recentNotifications = TelegramScholarshipNotification::with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $upcomingNotifications = TelegramScholarshipNotification::whereNotNull('scheduled_at')
             ->where('scheduled_at', '>', now())
@@ -390,7 +390,7 @@ class TelegramScholarshipNotificationController extends Controller
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('scheduled_at', 'asc')
             ->limit(5)
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'overview' => [
@@ -587,7 +587,7 @@ class TelegramScholarshipNotificationController extends Controller
         $notifications = TelegramScholarshipNotification::where('sent_by', $senderId)
             ->with(['scholarship', 'scholarshipType', 'sentBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return TelegramScholarshipNotificationResource::collection($notifications);
     }

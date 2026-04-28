@@ -123,7 +123,7 @@ class TutorController extends Controller
             });
         }
 
-        $tutors = $query->get();
+        $tutors = $query->paginate(10);
 
         return response()->json($tutors);
     }
@@ -182,7 +182,7 @@ class TutorController extends Controller
             $query->where('status', 'active');
         }
 
-        $showcases = $query->get();
+        $showcases = $query->paginate(10);
 
         return response()->json($showcases);
     }
@@ -309,7 +309,7 @@ class TutorController extends Controller
             ->orWhere('sender_id', $userId)
             ->with(['sender:id,name,email', 'receiver:id,name,email'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json($messages);
     }
@@ -331,7 +331,7 @@ class TutorController extends Controller
         })
             ->with(['sender:id,name,email', 'receiver:id,name,email'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -365,7 +365,7 @@ class TutorController extends Controller
             // Get active tutors with their grades
             $tutors = TutorProfile::where('status', 'active')
                 ->with(['student:id,name', 'grades'])
-                ->get();
+                ->paginate(10);
 
             // Get active showcases
             $showcases = ShowcasedStudent::where('status', 'active')
@@ -380,7 +380,7 @@ class TutorController extends Controller
                         ->orWhere('end_date', '>=', $now);
                 })
                 ->with(['student:id,name', 'tutorProfile.grades'])
-                ->get();
+                ->paginate(10);
 
             return response()->json([
                 'success' => true,

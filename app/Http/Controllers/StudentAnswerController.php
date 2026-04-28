@@ -165,7 +165,7 @@ class StudentAnswerController extends Controller
      */
     public function index()
     {
-        $studentAnswers = StudentAnswer::with(['question', 'attempt.user'])->orderBy('created_at', 'desc')->paginate(20);
+        $studentAnswers = StudentAnswer::with(['question', 'attempt.user'])->orderBy('created_at', 'desc')->paginate(10);
         return StudentAnswerResource::collection($studentAnswers);
     }
 
@@ -291,7 +291,7 @@ class StudentAnswerController extends Controller
         })
             ->with(['attempt', 'question', 'attempt.user'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -312,7 +312,7 @@ class StudentAnswerController extends Controller
         })
             ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -340,7 +340,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('question_id', $questionId)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -372,7 +372,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('attempt_id', $attemptId)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -387,7 +387,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('is_correct', true)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -402,7 +402,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('is_correct', false)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -426,7 +426,7 @@ class StudentAnswerController extends Controller
         $studentAnswers = StudentAnswer::where('confidence_level', $confidenceLevel)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -471,14 +471,14 @@ class StudentAnswerController extends Controller
             $answersByConfidence = (clone $query)->select('confidence_level')
                 ->selectRaw('COUNT(*) as count')
                 ->groupBy('confidence_level')
-                ->get();
+                ->paginate(10);
 
             $answersByUser = (clone $query)->select('user_id')
                 ->selectRaw('COUNT(*) as count')
                 ->with(['attempt.user:id,name'])
                 ->groupBy('user_id')
                 ->limit(10)
-                ->get();
+                ->paginate(10);
 
             $averageTimeTaken = (clone $query)->whereNotNull('time_taken_seconds')->avg('time_taken_seconds');
             $averageConfidence = (clone $query)->whereNotNull('confidence_level')->avg('confidence_level');
@@ -539,7 +539,7 @@ class StudentAnswerController extends Controller
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->get();
+            ->paginate(10);
 
         $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
             $query->where('user_id', $userId);
@@ -547,7 +547,7 @@ class StudentAnswerController extends Controller
             ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageTimeTaken = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
             $query->where('user_id', $userId);
@@ -615,7 +615,7 @@ class StudentAnswerController extends Controller
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->get();
+            ->paginate(10);
 
         $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
             $query->where('user_id', $user->id);
@@ -623,7 +623,7 @@ class StudentAnswerController extends Controller
             ->with(['question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageTimeTaken = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
             $query->where('user_id', $user->id);
@@ -684,7 +684,7 @@ class StudentAnswerController extends Controller
             })
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -712,7 +712,7 @@ class StudentAnswerController extends Controller
         ])
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return StudentAnswerResource::collection($studentAnswers);
     }
@@ -733,12 +733,12 @@ class StudentAnswerController extends Controller
         $answersByConfidence = StudentAnswer::select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->get();
+            ->paginate(10);
 
         $recentAnswers = StudentAnswer::with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $activeUsersToday = StudentAnswer::whereDate('created_at', today())
             ->whereHas('attempt', function($query) {

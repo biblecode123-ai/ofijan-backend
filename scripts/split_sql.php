@@ -1,5 +1,5 @@
 <?php
-$inputFile = 'ofijancom_meeas.sql';
+$inputFile = 'ofijan (2).sql';
 $outputDir = 'database/sql_splits';
 
 if (!is_dir($outputDir)) {

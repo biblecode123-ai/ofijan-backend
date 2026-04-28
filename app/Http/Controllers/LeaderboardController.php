@@ -25,7 +25,7 @@ class LeaderboardController extends Controller
             })
             ->with(['student'])
             ->orderBy('rank', 'asc')
-            ->get();
+            ->paginate(10);
         return LeaderboardResource::collection($leaderboard);
     }
 
@@ -131,8 +131,9 @@ class LeaderboardController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getDailyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getDailyLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = 10;
         $dailyLeaderboard = Leaderboard::where('leaderboard_type', 'daily')
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -140,9 +141,10 @@ class LeaderboardController extends Controller
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $dailyLeaderboard->getCollection()->transform(function ($entry, $index) use ($dailyLeaderboard, $perPage) {
+            $entry->rank = ($dailyLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -154,8 +156,9 @@ class LeaderboardController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getWeeklyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getWeeklyLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = 10;
         $weeklyLeaderboard = Leaderboard::where('leaderboard_type', 'weekly')
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -163,9 +166,10 @@ class LeaderboardController extends Controller
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $weeklyLeaderboard->getCollection()->transform(function ($entry, $index) use ($weeklyLeaderboard, $perPage) {
+            $entry->rank = ($weeklyLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -177,8 +181,9 @@ class LeaderboardController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getMonthlyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getMonthlyLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = 10;
         $monthlyLeaderboard = Leaderboard::where('leaderboard_type', 'monthly')
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -186,9 +191,10 @@ class LeaderboardController extends Controller
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $monthlyLeaderboard->getCollection()->transform(function ($entry, $index) use ($monthlyLeaderboard, $perPage) {
+            $entry->rank = ($monthlyLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -200,8 +206,9 @@ class LeaderboardController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getYearlyLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getYearlyLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = 10;
         $yearlyLeaderboard = Leaderboard::where('leaderboard_type', 'yearly')
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -209,9 +216,10 @@ class LeaderboardController extends Controller
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $yearlyLeaderboard->getCollection()->transform(function ($entry, $index) use ($yearlyLeaderboard, $perPage) {
+            $entry->rank = ($yearlyLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -223,8 +231,9 @@ class LeaderboardController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
-    public function getAllTimeLeaderboard(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getAllTimeLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = 10;
         $allTimeLeaderboard = Leaderboard::where('leaderboard_type', 'lifetime')
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -232,9 +241,10 @@ class LeaderboardController extends Controller
             ->with(['student'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $allTimeLeaderboard->getCollection()->transform(function ($entry, $index) use ($allTimeLeaderboard, $perPage) {
+            $entry->rank = ($allTimeLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -247,7 +257,7 @@ class LeaderboardController extends Controller
      * @param  int  $examId
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function getExamLeaderboard($examId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
+    public function getExamLeaderboard(Request $request, $examId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make(['exam_id' => $examId], [
             'exam_id' => 'required|exists:exams,id',
@@ -257,6 +267,7 @@ class LeaderboardController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = 10;
         $examLeaderboard = Leaderboard::where('leaderboard_type', 'exam_specific')
             ->where('exam_id', $examId)
             ->whereHas('student', function ($query) {
@@ -265,9 +276,10 @@ class LeaderboardController extends Controller
             ->with(['student', 'exam'])
             ->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $examLeaderboard->getCollection()->transform(function ($entry, $index) use ($examLeaderboard, $perPage) {
+            $entry->rank = ($examLeaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -397,7 +409,7 @@ class LeaderboardController extends Controller
         $entriesByType = Leaderboard::select('leaderboard_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('leaderboard_type')
-            ->get();
+            ->paginate(10);
 
         $topPerformers = Leaderboard::with(['student'])
             ->orderBy('score', 'desc')
@@ -518,7 +530,7 @@ class LeaderboardController extends Controller
         $type = $request->input('leaderboard_type');
         $examId = $request->input('exam_id');
         $page = $request->input('page', 1);
-        $perPage = $request->input('per_page', 20);
+        $perPage = $request->input('per_page', 10);
         $includeUserRank = $request->boolean('include_user_rank', false);
         $userId = $request->input('user_id');
 
@@ -742,7 +754,7 @@ class LeaderboardController extends Controller
         }
 
         $page = $request->input('page', 1);
-        $perPage = $request->input('per_page', 20);
+        $perPage = $request->input('per_page', 10);
 
         // Get exam details
         $exam = Exam::findOrFail($examId);

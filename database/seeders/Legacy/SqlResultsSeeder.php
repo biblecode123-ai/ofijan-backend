@@ -18,22 +18,22 @@ class SqlResultsSeeder extends LegacyBaseSeeder
      */
     public function run(): void
     {
-        // 1. Prepare Question-to-Exam mapping for fast lookup
+        // 1. Prepare maps for fast lookup
         $questionExamMap = DB::table('questions')->pluck('exam_id', 'id')->toArray();
+        $userIds = DB::table('users')->pluck('id')->flip()->toArray();
+        $examIds = DB::table('exams')->pluck('id')->flip()->toArray();
 
         // 2. We'll store open attempts in memory to group answers by (user, exam, date_hour)
-        // This is a simplified grouping strategy: results within the same hour for the same user/exam
-        // are considered part of the same "attempt session".
         $activeAttempts = [];
 
         $this->parseSqlStream('ofijancom_meeas.sql', [
-            'results' => function (array $data) use (&$activeAttempts, $questionExamMap) {
-                $userId = $data['user_id'];
-                $questionId = $data['question_id'];
+            'results' => function (array $data) use (&$activeAttempts, $questionExamMap, $userIds, $examIds) {
+                $userId = $data['user_id'] ?? null;
+                $questionId = $data['question_id'] ?? null;
                 $examId = $questionExamMap[$questionId] ?? null;
 
-                if (!$examId || !$userId) {
-                    return; // Skip if we can't link to an exam or user
+                if (!$examId || !$userId || !isset($userIds[$userId]) || !isset($examIds[$examId])) {
+                    return; // Skip if we can't link to a valid exam or user
                 }
 
                 $date = Carbon::parse($data['date'] ?? $data['created_at'] ?? now());
@@ -60,11 +60,7 @@ class SqlResultsSeeder extends LegacyBaseSeeder
                 StudentAnswer::create([
                     'attempt_id' => $attemptId,
                     'question_id' => $questionId,
-                    'is_correct' => (bool) ($data['answered'] == 1), // Assuming 1=Corrected/Attempted correct? No, check 'correct' field.
-                    // Wait, logic: in old DB 'answered' field has the choice? 
-                    // Let's re-examine: 'correct' field was varchar(255) in results table.
-                    // 'answered' was int(11).
-                    'is_correct' => ($data['correct'] == '1' || $data['correct'] === true),
+                    'is_correct' => ($data['correct'] == '1' || ($data['correct'] ?? false) === true),
                     'answered_at' => $date,
                 ]);
             }

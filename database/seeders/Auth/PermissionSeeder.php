@@ -2,98 +2,27 @@
 
 namespace Database\Seeders\Auth;
 
-use App\Models\Permission;
-use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        $permissions = [
-            [
-                'name' => 'Manage Users',
-                'slug' => 'manage_users',
-                'description' => 'Create, edit, delete and manage user accounts',
-            ],
-            [
-                'name' => 'Create Questions',
-                'slug' => 'create_questions',
-                'description' => 'Create and manage exam questions',
-            ],
-            [
-                'name' => 'Create Exams',
-                'slug' => 'create_exams',
-                'description' => 'Create and manage exams',
-            ],
-            [
-                'name' => 'View Analytics',
-                'slug' => 'view_analytics',
-                'description' => 'View student performance and analytics',
-            ],
-            [
-                'name' => 'Publish Posts',
-                'slug' => 'publish_posts',
-                'description' => 'Publish blog posts and social content',
-            ],
-            [
-                'name' => 'Manage Scholarships',
-                'slug' => 'manage_scholarships',
-                'description' => 'Create and manage scholarship listings',
-            ],
-            [
-                'name' => 'Take Exams',
-                'slug' => 'take_exams',
-                'description' => 'Take exams and view results',
-            ],
-            [
-                'name' => 'Manage Settings',
-                'slug' => 'manage_settings',
-                'description' => 'Manage system settings and configurations',
-            ],
+        $data = [
+            ['id' => '1', 'name' => 'Manage Users', 'slug' => 'manage_users', 'description' => 'Create, edit, delete and manage user accounts', 'created_at' => '2026-04-24 22:45:04', 'updated_at' => '2026-04-24 22:45:04'],
+            ['id' => '2', 'name' => 'Create Questions', 'slug' => 'create_questions', 'description' => 'Create and manage exam questions', 'created_at' => '2026-04-24 22:45:05', 'updated_at' => '2026-04-24 22:45:05'],
+            ['id' => '3', 'name' => 'Create Exams', 'slug' => 'create_exams', 'description' => 'Create and manage exams', 'created_at' => '2026-04-24 22:45:05', 'updated_at' => '2026-04-24 22:45:05'],
+            ['id' => '4', 'name' => 'View Analytics', 'slug' => 'view_analytics', 'description' => 'View student performance and analytics', 'created_at' => '2026-04-24 22:45:06', 'updated_at' => '2026-04-24 22:45:06'],
+            ['id' => '5', 'name' => 'Publish Posts', 'slug' => 'publish_posts', 'description' => 'Publish blog posts and social content', 'created_at' => '2026-04-24 22:45:07', 'updated_at' => '2026-04-24 22:45:07'],
+            ['id' => '6', 'name' => 'Manage Scholarships', 'slug' => 'manage_scholarships', 'description' => 'Create and manage scholarship listings', 'created_at' => '2026-04-24 22:45:08', 'updated_at' => '2026-04-24 22:45:08'],
+            ['id' => '7', 'name' => 'Take Exams', 'slug' => 'take_exams', 'description' => 'Take exams and view results', 'created_at' => '2026-04-24 22:45:09', 'updated_at' => '2026-04-24 22:45:09'],
+            ['id' => '8', 'name' => 'Manage Settings', 'slug' => 'manage_settings', 'description' => 'Manage system settings and configurations', 'created_at' => '2026-04-24 22:45:09', 'updated_at' => '2026-04-24 22:45:09'],
         ];
 
-        foreach ($permissions as $permission) {
-            Permission::updateOrCreate(
-                ['slug' => $permission['slug']],
-                $permission
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('permissions')->insert($chunk);
         }
-
-        $adminRole = Role::where('slug', 'admin')->first();
-        $encoderRole = Role::where('slug', 'encoder')->first();
-        $teacherRole = Role::where('slug', 'teacher')->first();
-        $studentRole = Role::where('slug', 'student')->first();
-
-        if ($adminRole) {
-            $allPermissions = Permission::all();
-            $adminRole->permissions()->sync($allPermissions->pluck('id'));
-        }
-
-        if ($encoderRole) {
-            $encoderPermissions = Permission::whereIn('slug', [
-                'create_questions',
-                'create_exams',
-                'publish_posts',
-                'manage_scholarships',
-            ])->get();
-            $encoderRole->permissions()->sync($encoderPermissions->pluck('id'));
-        }
-
-        if ($teacherRole) {
-            $teacherPermissions = Permission::whereIn('slug', [
-                'create_exams',
-                'view_analytics',
-                'publish_posts',
-            ])->get();
-            $teacherRole->permissions()->sync($teacherPermissions->pluck('id'));
-        }
-
-        if ($studentRole) {
-            $studentPermissions = Permission::where('slug', 'take_exams')->get();
-            $studentRole->permissions()->sync($studentPermissions->pluck('id'));
-        }
-
-        $this->command->info('Permissions seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'permissions'.");
     }
 }

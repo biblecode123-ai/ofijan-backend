@@ -16,7 +16,7 @@ class MilestoneController extends Controller
      */
     public function index()
     {
-        $milestones = Milestone::with('encoder')->orderBy('created_at', 'desc')->get();
+        $milestones = Milestone::with('encoder')->orderBy('created_at', 'desc')->paginate(10);
         return MilestoneResource::collection($milestones);
     }
 
@@ -114,7 +114,7 @@ class MilestoneController extends Controller
         $milestones = Milestone::where('encoder_id', $encoderId)
             ->with('encoder')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return MilestoneResource::collection($milestones);
     }

@@ -70,7 +70,7 @@ class PostController extends Controller
         $query->orderBy($sortBy, $sortOrder);
 
         // Pagination
-        $perPage = $request->per_page ?? 15;
+        $perPage = $request->per_page ?? 10;
         $posts = $query->paginate($perPage);
 
         return response()->json([
@@ -585,7 +585,7 @@ class PostController extends Controller
     }
 
     /**
-     * Get all posts for admin panel (without pagination)
+     * Get all posts for admin panel (paginated)
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -603,7 +603,8 @@ class PostController extends Controller
         $sortOrder = $request->order ?? 'desc';
         $query->orderBy($sortBy, $sortOrder);
 
-        $posts = $query->get();
+        $perPage = $request->per_page ?? 10;
+        $posts = $query->paginate($perPage);
 
         return response()->json([
             'success' => true,
@@ -645,7 +646,7 @@ class PostController extends Controller
         $sortOrder = $request->order ?? 'desc';
         $query->orderBy($sortBy, $sortOrder);
 
-        $perPage = $request->per_page ?? 15;
+        $perPage = $request->per_page ?? 10;
         $posts = $query->paginate($perPage);
 
         return response()->json([

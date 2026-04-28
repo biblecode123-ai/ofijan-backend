@@ -28,17 +28,34 @@ class TeacherResultsController extends Controller
             ->where('status', 'completed')
             ->with(['student:id,name,email,avatar'])
             ->orderBy('score', 'desc')
-            ->get();
+            ->paginate(10);
 
         $totalAssigned = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
             ->count();
 
-        $totalCompleted = $attempts->count();
-        $avgScore = $attempts->avg('score') ?? 0;
-        $maxScore = $attempts->max('score') ?? 0;
-        $minScore = $attempts->min('score') ?? 0;
-        $avgTime = $attempts->avg('time_taken') ?? 0;
+        $totalCompleted = $attempts->total();
+        $avgScore = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('score') ?? 0;
+        $maxScore = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->max('score') ?? 0;
+        $minScore = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->min('score') ?? 0;
+        $avgTime = ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->avg('time_taken') ?? 0;
+
+        $attempts->getCollection()->transform(function ($attempt, $index) use ($attempts) {
+            return [
+                'rank' => (($attempts->currentPage() - 1) * $attempts->perPage()) + $index + 1,
+                'student_id' => $attempt->student_id,
+                'student_name' => $attempt->student->name ?? 'N/A',
+                'student_email' => $attempt->student->email ?? 'N/A',
+                'avatar' => $attempt->student->avatar,
+                'score' => $attempt->score,
+                'correct_answers' => $attempt->correct_answers,
+                'wrong_answers' => $attempt->wrong_answers,
+                'skipped_answers' => $attempt->skipped_answers,
+                'total_questions' => $attempt->total_questions,
+                'time_taken' => $attempt->time_taken,
+                'completed_at' => $attempt->end_time,
+            ];
+        });
 
         return response()->json([
             'exam' => [
@@ -56,25 +73,10 @@ class TeacherResultsController extends Controller
                 'lowest_score' => round($minScore, 2),
                 'average_time_seconds' => round($avgTime),
                 'pass_rate' => $totalCompleted > 0
-                    ? round(($attempts->where('score', '>=', 50)->count() / $totalCompleted) * 100, 2)
+                    ? round((ExamAttempt::where('exam_id', $examId)->where('status', 'completed')->where('score', '>=', 50)->count() / $totalCompleted) * 100, 2)
                     : 0,
             ],
-            'results' => $attempts->map(function ($attempt, $index) {
-                return [
-                    'rank' => $index + 1,
-                    'student_id' => $attempt->student_id,
-                    'student_name' => $attempt->student->name ?? 'N/A',
-                    'student_email' => $attempt->student->email ?? 'N/A',
-                    'avatar' => $attempt->student->avatar,
-                    'score' => $attempt->score,
-                    'correct_answers' => $attempt->correct_answers,
-                    'wrong_answers' => $attempt->wrong_answers,
-                    'skipped_answers' => $attempt->skipped_answers,
-                    'total_questions' => $attempt->total_questions,
-                    'time_taken' => $attempt->time_taken,
-                    'completed_at' => $attempt->end_time,
-                ];
-            }),
+            'results' => $attempts,
         ]);
     }
 
@@ -102,7 +104,19 @@ class TeacherResultsController extends Controller
 
         $answers = StudentAnswer::where('attempt_id', $attempt->id)
             ->with(['question:id,question_text,question_type', 'selectedOption:id,option_text,is_correct'])
-            ->get();
+            ->paginate(10);
+
+        $answers->getCollection()->transform(function ($answer) {
+            return [
+                'question_id' => $answer->question_id,
+                'question_text' => $answer->question->question_text ?? 'N/A',
+                'question_type' => $answer->question->question_type ?? 'N/A',
+                'selected_option' => $answer->selectedOption?->option_text ?? $answer->selected_option,
+                'is_correct' => $answer->is_correct,
+                'points' => $answer->points,
+                'time_taken_seconds' => $answer->time_taken_seconds,
+            ];
+        });
 
         return response()->json([
             'exam' => $exam->only(['id', 'exam_title', 'total_time']),
@@ -118,17 +132,7 @@ class TeacherResultsController extends Controller
                 'start_time' => $attempt->start_time,
                 'end_time' => $attempt->end_time,
             ],
-            'answers' => $answers->map(function ($answer) {
-                return [
-                    'question_id' => $answer->question_id,
-                    'question_text' => $answer->question->question_text ?? 'N/A',
-                    'question_type' => $answer->question->question_type ?? 'N/A',
-                    'selected_option' => $answer->selectedOption?->option_text ?? $answer->selected_option,
-                    'is_correct' => $answer->is_correct,
-                    'points' => $answer->points,
-                    'time_taken_seconds' => $answer->time_taken_seconds,
-                ];
-            }),
+            'answers' => $answers,
         ]);
     }
 
@@ -155,30 +159,32 @@ class TeacherResultsController extends Controller
             ->where('status', 'completed')
             ->with(['exam:id,exam_title,total_time'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         $totalExams = ExamStudent::where('student_id', $studentId)
             ->whereIn('exam_id', $examIds)
             ->where('is_active', true)
             ->count();
 
+        $attempts->getCollection()->transform(function ($attempt) {
+            return [
+                'exam_id' => $attempt->exam_id,
+                'exam_title' => $attempt->exam->exam_title ?? 'N/A',
+                'score' => $attempt->score,
+                'correct_answers' => $attempt->correct_answers,
+                'wrong_answers' => $attempt->wrong_answers,
+                'total_questions' => $attempt->total_questions,
+                'time_taken' => $attempt->time_taken,
+                'completed_at' => $attempt->end_time,
+            ];
+        });
+
         return response()->json([
             'student_id' => $studentId,
             'total_exams_assigned' => $totalExams,
-            'total_completed' => $attempts->count(),
-            'average_score' => round($attempts->avg('score') ?? 0, 2),
-            'results' => $attempts->map(function ($attempt) {
-                return [
-                    'exam_id' => $attempt->exam_id,
-                    'exam_title' => $attempt->exam->exam_title ?? 'N/A',
-                    'score' => $attempt->score,
-                    'correct_answers' => $attempt->correct_answers,
-                    'wrong_answers' => $attempt->wrong_answers,
-                    'total_questions' => $attempt->total_questions,
-                    'time_taken' => $attempt->time_taken,
-                    'completed_at' => $attempt->end_time,
-                ];
-            }),
+            'total_completed' => $attempts->total(),
+            'average_score' => round(ExamAttempt::where('student_id', $studentId)->whereIn('exam_id', $examIds)->where('status', 'completed')->avg('score') ?? 0, 2),
+            'results' => $attempts,
         ]);
     }
 
@@ -205,13 +211,13 @@ class TeacherResultsController extends Controller
 
         $pendingStudents = \App\Models\User::whereIn('id', $pendingStudentIds)
             ->select('id', 'name', 'email', 'avatar')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'exam' => $exam->only(['id', 'exam_title']),
             'total_assigned' => $assignedStudentIds->count(),
             'total_completed' => $completedStudentIds->count(),
-            'total_pending' => $pendingStudents->count(),
+            'total_pending' => $pendingStudents->total(),
             'pending_students' => $pendingStudents,
         ]);
     }

@@ -1,0 +1,1 @@
+[{"'": "prev !== '\\') {\n            $count++;"}, {'Line " . ($i+1) .': 'as odd unescaped single quotes:', '\\n': 'oddLine = $i+1;\n        break;'}]

@@ -235,7 +235,7 @@ class StudentTestimonialController extends Controller
             ->selectRaw('rating, COUNT(*) as count')
             ->groupBy('rating')
             ->orderBy('rating', 'desc')
-            ->get();
+            ->paginate(10);
 
         $averageRating = StudentTestimonial::approved()->avg('rating');
 

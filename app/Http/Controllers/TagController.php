@@ -21,7 +21,7 @@ class TagController extends Controller
         $query->orderBy($sortBy, $sortOrder);
 
         // Pagination
-        $perPage = $request->per_page ?? 15;
+        $perPage = $request->per_page ?? 10;
         $tags = $query->paginate($perPage);
 
         return response()->json([

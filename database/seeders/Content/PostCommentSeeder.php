@@ -2,31 +2,48 @@
 
 namespace Database\Seeders\Content;
 
-use App\Models\Post;
-use App\Models\PostComment;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Faker\Factory;
+use Illuminate\Support\Facades\DB;
 
 class PostCommentSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        $faker = Factory::create();
-        $users = User::all();
-        $posts = Post::all();
+        $data = [
+            ['id' => '1', 'post_id' => '1', 'user_id' => '5306', 'comment' => 'Sit architecto odio vel accusamus alias. Fuga qui nihil mollitia illum quis quia. In harum in dolorem vel sint est sit.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '2', 'post_id' => '1', 'user_id' => '21548', 'comment' => 'Voluptatem sapiente quos dolorem nobis. Asperiores qui et ut ea necessitatibus nemo deleniti eos. Voluptatem temporibus omnis sint odit quis saepe. Et adipisci qui sunt nihil.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '3', 'post_id' => '2', 'user_id' => '5142', 'comment' => 'Consequuntur vero architecto qui est velit aut ducimus nulla. Dolore delectus veniam omnis. Ea repudiandae et minus eligendi iure suscipit ut.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '4', 'post_id' => '2', 'user_id' => '4883', 'comment' => 'Officiis rerum aut est dolores. Quod velit libero veniam voluptate dolore. Laborum culpa perferendis rem. Repudiandae fuga amet dolor at reiciendis.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '5', 'post_id' => '3', 'user_id' => '6349', 'comment' => 'Dolor molestiae est qui dolor saepe quos. Cumque similique architecto quis omnis quod. Consequatur rem facere nihil maxime id tempore sit voluptates. Reiciendis molestiae adipisci nemo vero sapiente.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '6', 'post_id' => '3', 'user_id' => '26955', 'comment' => 'Numquam sit quidem expedita ullam exercitationem quis fuga. Distinctio dicta dolor quisquam velit. Enim aut iusto est autem iure accusamus.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '7', 'post_id' => '3', 'user_id' => '11606', 'comment' => 'Velit dolorum quisquam ipsum. Alias possimus quis in optio. Veniam vel adipisci ab aut ipsa.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '8', 'post_id' => '3', 'user_id' => '8286', 'comment' => 'Minima soluta delectus provident voluptas ea et. Natus explicabo rerum dolor quibusdam qui. Et in nobis earum porro illum qui eveniet.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '9', 'post_id' => '3', 'user_id' => '19112', 'comment' => 'Molestias neque magnam in magni quo aliquam non. Nam exercitationem error et ut enim. Assumenda adipisci unde magnam quo.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '10', 'post_id' => '4', 'user_id' => '24299', 'comment' => 'Accusamus et non dolore sunt nisi. Quibusdam qui ipsam totam minima quia ut. Voluptatem nemo eveniet vero nesciunt. Consectetur dolor quidem consectetur nihil ut incidunt sunt.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '11', 'post_id' => '4', 'user_id' => '17555', 'comment' => 'Nihil quasi molestiae ullam in consectetur. Laboriosam dolore cupiditate quis eum et delectus. Aut voluptas qui deserunt voluptas nihil. Consequatur officia est est est veniam.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:51', 'updated_at' => '2026-04-25 03:49:51', 'deleted_at' => null],
+            ['id' => '12', 'post_id' => '5', 'user_id' => '5915', 'comment' => 'Omnis labore quia ea omnis magni. Et adipisci atque laudantium exercitationem omnis. Dolores quaerat tempora ab quia. Voluptatibus molestias quibusdam voluptates distinctio iure. Eligendi omnis dolores labore.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '13', 'post_id' => '5', 'user_id' => '23613', 'comment' => 'Veniam consequuntur optio sit hic voluptatem voluptatem et. Adipisci fuga distinctio alias ea saepe qui. Sequi animi adipisci et. Eum a tempora sit blanditiis.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '14', 'post_id' => '6', 'user_id' => '19155', 'comment' => 'Et aliquid quia optio dolores. Libero est qui reiciendis repellat est iure est. Neque et dignissimos aut ad nemo minus. Numquam reiciendis voluptas enim fugiat.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '15', 'post_id' => '6', 'user_id' => '12538', 'comment' => 'Molestias corrupti minima saepe molestiae veniam. Error amet neque saepe eius. Quia dolor est nemo iusto suscipit ex libero.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '16', 'post_id' => '6', 'user_id' => '5705', 'comment' => 'Libero voluptas hic omnis voluptatem eveniet occaecati voluptatem est. Possimus eum ullam perferendis omnis quos. Eos dolorem accusantium ut ratione. Aut sed quidem voluptatem repudiandae in similique excepturi sed. Mollitia id cumque dolore voluptas.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '17', 'post_id' => '7', 'user_id' => '22032', 'comment' => 'Nihil hic labore atque dicta. Provident iusto quia praesentium vero laboriosam exercitationem. Deserunt voluptatem velit eaque ipsam enim. Non et qui et provident sint animi modi.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '18', 'post_id' => '7', 'user_id' => '2851', 'comment' => 'Rem tenetur blanditiis est quis quia aut enim consequuntur. Saepe qui facilis qui unde corrupti illo. Explicabo aut dicta aperiam voluptatem dolore aspernatur iste.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '19', 'post_id' => '7', 'user_id' => '13402', 'comment' => 'Dignissimos sint omnis est repudiandae distinctio aperiam quas. Eligendi voluptate aut sapiente et tempore. Illo a cupiditate reiciendis totam. Veniam quos voluptas maiores.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '20', 'post_id' => '7', 'user_id' => '19063', 'comment' => 'In rerum voluptate veritatis qui nesciunt vitae nam. Quia voluptas assumenda eum beatae. Adipisci provident iure corrupti voluptate vero repudiandae et. Saepe aut sed saepe impedit.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '21', 'post_id' => '8', 'user_id' => '22060', 'comment' => 'Laudantium saepe a vero officia. Reprehenderit modi natus consequatur. Reiciendis omnis non maiores iste. Deleniti molestiae ullam sint autem ad error quia.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:52', 'updated_at' => '2026-04-25 03:49:52', 'deleted_at' => null],
+            ['id' => '22', 'post_id' => '8', 'user_id' => '1213', 'comment' => 'Eos quam voluptatem rem totam unde et. Unde inventore voluptatem assumenda reprehenderit. Magnam impedit tempora et nobis sit aliquid. Error voluptatem reiciendis qui excepturi incidunt qui maiores.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '23', 'post_id' => '8', 'user_id' => '14390', 'comment' => 'Dolor voluptates architecto nostrum blanditiis nulla tenetur in. Sunt quam eligendi soluta exercitationem.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '24', 'post_id' => '8', 'user_id' => '6887', 'comment' => 'Ullam repellat explicabo consequatur eos. Molestiae quo omnis tempore repudiandae reprehenderit temporibus. Id ad ullam unde nesciunt in consectetur. Consequuntur debitis eos delectus. Ut et pariatur dolores pariatur earum inventore corporis.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '25', 'post_id' => '8', 'user_id' => '11354', 'comment' => 'Quidem accusamus eos dicta. At magni aut ipsum quae natus. Praesentium et eos itaque omnis sunt.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '26', 'post_id' => '9', 'user_id' => '11626', 'comment' => 'Consequatur qui et harum et inventore quia. Distinctio deserunt quia omnis qui eum excepturi placeat. Voluptas minima voluptatem laboriosam impedit.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '27', 'post_id' => '9', 'user_id' => '16659', 'comment' => 'Et quas culpa sunt sed cupiditate a quisquam eos. Molestias omnis voluptate ducimus quibusdam sunt ad. Tempora dicta et necessitatibus et nulla. Sapiente laborum quos qui nihil.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '28', 'post_id' => '9', 'user_id' => '17355', 'comment' => 'Ipsam perspiciatis incidunt quia atque et soluta. Officia nostrum in sapiente incidunt hic maiores et. Ut quasi excepturi repellat nam omnis quam quod.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+            ['id' => '29', 'post_id' => '9', 'user_id' => '13539', 'comment' => 'Dignissimos quam reprehenderit ea recusandae est ducimus. Voluptatem rerum quod similique itaque nostrum reiciendis. Aut praesentium rem libero error quasi omnis eveniet.', 'parent_id' => null, 'created_at' => '2026-04-25 03:49:53', 'updated_at' => '2026-04-25 03:49:53', 'deleted_at' => null],
+        ];
 
-        foreach ($posts as $post) {
-            $numComments = rand(2, 5);
-            for ($i = 0; $i < $numComments; $i++) {
-                PostComment::firstOrCreate([
-                    'post_id' => $post->id,
-                    'user_id' => $users->random()->id,
-                    'comment' => $faker->paragraph,
-                ]);
-            }
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('post_comments')->insert($chunk);
         }
-        
-        $this->command->info('Post comments seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'post_comments'.");
     }
 }

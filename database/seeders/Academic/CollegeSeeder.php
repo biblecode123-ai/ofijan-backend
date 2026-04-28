@@ -2,74 +2,36 @@
 
 namespace Database\Seeders\Academic;
 
-use Database\Seeders\Base\LegacyBaseSeeder;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
-use App\Models\College;
-
-class CollegeSeeder extends LegacyBaseSeeder
+class CollegeSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run()
+    public function run(): void
     {
-        $this->parseSqlStream('ofijancom_meeas.sql', [
-            'colleges' => function ($data) {
-                College::withTrashed()->updateOrCreate(
-                    ['id' => $data['id']],
-                    [
-                        'name' => $data['name'],
-                        'abbreviation' => $data['abrevation'] ?? null,
-                        'created_at' => $this->parseDate($data['created_at']),
-                        'updated_at' => $this->parseDate($data['updated_at']),
-                    ]
-                );
-            },
-        ]);
-
-        // Colleges from colleges.sql
-        $sqlColleges = [
-            ['id' => 1, 'name' => 'College of Computing', 'abbreviation' => 'COMP'],
-            ['id' => 2, 'name' => 'College of Engineering', 'abbreviation' => 'ENG'],
-            ['id' => 3, 'name' => 'College of Agriculture and Natural Science', 'abbreviation' => 'AGRI'],
-            ['id' => 4, 'name' => 'College of Natural Science and Computational', 'abbreviation' => 'APSc'],
-            ['id' => 5, 'name' => 'College of Social Science and Humanities', 'abbreviation' => 'SScH'],
-            ['id' => 7, 'name' => 'College of Education and Behavioral Studies', 'abbreviation' => 'EBS'],
-            ['id' => 8, 'name' => 'School of Law', 'abbreviation' => 'Law'],
-            ['id' => 9, 'name' => 'College of Medicine', 'abbreviation' => 'MED'],
-            ['id' => 10, 'name' => 'College of Business and Economics', 'abbreviation' => 'FBE'],
-            ['id' => 11, 'name' => 'College of Health Science', 'abbreviation' => 'HSc'],
-            ['id' => 12, 'name' => 'MWU', 'abbreviation' => 'MWU'],
+        $data = [
+            ['id' => '1', 'name' => 'College of Computing', 'abbreviation' => 'COMP', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '2', 'name' => 'College of Engineering', 'abbreviation' => 'ENG', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '3', 'name' => 'College of Agriculture and Natural Science', 'abbreviation' => 'AGRI', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '4', 'name' => 'College of Natural Science and Computational', 'abbreviation' => 'APSc', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '5', 'name' => 'College of Social Science and Humanities', 'abbreviation' => 'SScH', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '6', 'name' => 'College of computing', 'abbreviation' => 'coc', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+            ['id' => '7', 'name' => 'College of Education and Behavioral Studies', 'abbreviation' => 'EBS', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '8', 'name' => 'School of Law', 'abbreviation' => 'Law', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '9', 'name' => 'College of Medicine', 'abbreviation' => 'MED', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '10', 'name' => 'College of Business and Economics', 'abbreviation' => 'FBE', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '11', 'name' => 'College of Health Science', 'abbreviation' => 'HSc', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '12', 'name' => 'MWU', 'abbreviation' => 'MWU', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+            ['id' => '13', 'name' => 'job', 'abbreviation' => 'job', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+            ['id' => '14', 'name' => 'Gat', 'abbreviation' => 'gat', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+            ['id' => '15', 'name' => 'Grade6', 'abbreviation' => 'g6', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+            ['id' => '16', 'name' => 'Grade8', 'abbreviation' => 'g8', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+            ['id' => '999', 'name' => 'Miscellaneous / Other', 'abbreviation' => 'MISC', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
         ];
 
-        foreach ($sqlColleges as $college) {
-            College::withTrashed()->updateOrCreate(
-                ['id' => $college['id']],
-                [
-                    'name' => $college['name'],
-                    'abbreviation' => $college['abbreviation'],
-                ]
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('colleges')->insert($chunk);
         }
-
-        // Keep existing fallbacks that don't conflict with SQL data
-        $fallbacks = [
-            ['id' => 13, 'name' => 'job', 'abbreviation' => 'job'],
-            ['id' => 14, 'name' => 'Gat', 'abbreviation' => 'gat'],
-            ['id' => 15, 'name' => 'Grade6', 'abbreviation' => 'g6'],
-            ['id' => 16, 'name' => 'Grade8', 'abbreviation' => 'g8'],
-        ];
-
-        foreach ($fallbacks as $fb) {
-            College::withTrashed()->updateOrCreate(['id' => $fb['id']], $fb);
-        }
-
-        // Add a fallback college for orphan departments
-        College::withTrashed()->updateOrCreate(
-            ['id' => 999],
-            ['name' => 'Miscellaneous / Other', 'abbreviation' => 'MISC']
-        );
-
-        $this->command->info('Colleges seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'colleges'.");
     }
 }

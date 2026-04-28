@@ -26,19 +26,20 @@ class TemplateController extends Controller
     {
         $templates = Template::with('category')
             ->select('id', 'title', 'description', 'category_id', 'preview_images', 'is_premium', 'downloads_count', 'created_at')
-            ->get()
-            ->map(function ($template) {
-                return [
-                    'id' => $template->id,
-                    'title' => $template->title,
-                    'description' => $template->description,
-                    'category' => $template->category ? $template->category->name : 'Uncategorized',
-                    'preview_images' => $template->getPreviewImagesArray(),
-                    'is_premium' => $template->is_premium,
-                    'downloads_count' => $template->downloads_count,
-                    'created_at' => $template->created_at,
-                ];
-            });
+            ->paginate(10);
+
+        $templates->getCollection()->transform(function ($template) {
+            return [
+                'id' => $template->id,
+                'title' => $template->title,
+                'description' => $template->description,
+                'category' => $template->category ? $template->category->name : 'Uncategorized',
+                'preview_images' => $template->getPreviewImagesArray(),
+                'is_premium' => $template->is_premium,
+                'downloads_count' => $template->downloads_count,
+                'created_at' => $template->created_at,
+            ];
+        });
 
         return response()->json([
             'success' => true,
@@ -94,18 +95,19 @@ class TemplateController extends Controller
 
         $templates = Template::where('category_id', $categoryId)
             ->select('id', 'title', 'description', 'preview_images', 'is_premium', 'downloads_count', 'created_at')
-            ->get()
-            ->map(function ($template) {
-                return [
-                    'id' => $template->id,
-                    'title' => $template->title,
-                    'description' => $template->description,
-                    'preview_images' => $template->getPreviewImagesArray(),
-                    'is_premium' => $template->is_premium,
-                    'downloads_count' => $template->downloads_count,
-                    'created_at' => $template->created_at,
-                ];
-            });
+            ->paginate(10);
+
+        $templates->getCollection()->transform(function ($template) {
+            return [
+                'id' => $template->id,
+                'title' => $template->title,
+                'description' => $template->description,
+                'preview_images' => $template->getPreviewImagesArray(),
+                'is_premium' => $template->is_premium,
+                'downloads_count' => $template->downloads_count,
+                'created_at' => $template->created_at,
+            ];
+        });
 
         return response()->json([
             'success' => true,
@@ -250,16 +252,17 @@ class TemplateController extends Controller
         $downloads = TemplateDownload::with('template.category')
             ->where('user_id', $user->id)
             ->orderBy('downloaded_at', 'desc')
-            ->get()
-            ->map(function ($download) {
-                return [
-                    'template_id' => $download->template_id,
-                    'title' => $download->template->title,
-                    'category' => $download->template->category->name,
-                    'preview_images' => $download->template->getPreviewImagesArray(),
-                    'downloaded_at' => $download->downloaded_at,
-                ];
-            });
+            ->paginate(10);
+
+        $downloads->getCollection()->transform(function ($download) {
+            return [
+                'template_id' => $download->template_id,
+                'title' => $download->template->title,
+                'category' => $download->template->category->name,
+                'preview_images' => $download->template->getPreviewImagesArray(),
+                'downloaded_at' => $download->downloaded_at,
+            ];
+        });
 
         return response()->json([
             'success' => true,

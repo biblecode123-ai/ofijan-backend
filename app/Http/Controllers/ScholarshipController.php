@@ -31,7 +31,7 @@ class ScholarshipController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function index(Request $request)
+        public function index(Request $request)
     {
         $this->checkExpirations();
         try {
@@ -40,11 +40,12 @@ class ScholarshipController extends Controller
             // Filter by active status - default to only active scholarships (breaking change)
             // Use ?include_inactive=true to include inactive scholarships
             $includeInactive = $request->boolean('include_inactive', false);
-            if (!$includeInactive) {
+            if (! $includeInactive) {
                 $query->where('is_active', true);
             }
 
-            $scholarships = $query->orderBy('created_at', 'desc')->get();
+            $perPage = $request->query('per_page', 10);
+            $scholarships = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
             return response()->json([
                 'success' => true,
@@ -227,7 +228,7 @@ class ScholarshipController extends Controller
         $scholarships = Scholarship::where('scholarship_type_id', $typeId)
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'asc')
-            ->get();
+            ->paginate(10);
 
         return ScholarshipResource::collection($scholarships);
     }
@@ -251,7 +252,7 @@ class ScholarshipController extends Controller
         $scholarships = Scholarship::where('created_by', $creatorId)
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return ScholarshipResource::collection($scholarships);
     }
@@ -279,7 +280,7 @@ class ScholarshipController extends Controller
             ->where('deadline', '<=', $deadline)
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'asc')
-            ->get();
+            ->paginate(10);
 
         return ScholarshipResource::collection($scholarships);
     }
@@ -294,7 +295,7 @@ class ScholarshipController extends Controller
         $scholarships = Scholarship::where('deadline', '<=', now())
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'desc')
-            ->get();
+            ->paginate(10);
 
         return ScholarshipResource::collection($scholarships);
     }
@@ -319,7 +320,7 @@ class ScholarshipController extends Controller
             ->orWhere('description', 'like', '%' . $request->input('query') . '%')
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('deadline', 'asc')
-            ->get();
+            ->paginate(10);
 
         return ScholarshipResource::collection($scholarships);
     }
@@ -380,7 +381,7 @@ class ScholarshipController extends Controller
             ->with(['scholarshipType', 'createdBy'])
             ->orderBy('created_at', 'desc')
             ->limit($limit)
-            ->get();
+            ->paginate($limit);
 
         return ScholarshipResource::collection($scholarships);
     }

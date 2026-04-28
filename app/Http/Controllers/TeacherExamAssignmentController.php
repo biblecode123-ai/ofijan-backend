@@ -86,12 +86,12 @@ class TeacherExamAssignmentController extends Controller
         $assignments = ExamStudent::where('exam_id', $exam->id)
             ->where('is_active', true)
             ->with(['student:id,name,email,phone_number,avatar,is_active'])
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'exam' => $exam->only(['id', 'exam_title', 'total_time']),
             'assigned_students' => $assignments,
-            'total_assigned' => $assignments->count(),
+            'total_assigned' => $assignments->total(),
         ]);
     }
 
@@ -139,7 +139,7 @@ class TeacherExamAssignmentController extends Controller
             ->where('is_active', true)
             ->with(['exam:id,exam_title,total_time,is_active,category_id', 'exam.category:id,name'])
             ->withCount(['exam:id'])
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'student_id' => $studentId,

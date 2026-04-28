@@ -2,61 +2,22 @@
 
 namespace Database\Seeders\Activity;
 
-use App\Models\TutorProfile;
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TutorProfileSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        // Get students from users table
-        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
-
-        if ($students->isEmpty()) {
-            $this->command->warn('No students found. Please run UserSeeder first.');
-
-            return;
-        }
-
-        // Create tutor profiles for some students
-        $tutorData = [
-            [
-                'student_index' => 0, // First student
-                'bio' => 'Experienced math tutor with 5 years of teaching experience. I love helping students understand complex concepts.',
-                'status' => 'active',
-            ],
-            [
-                'student_index' => 1, // Second student
-                'bio' => 'Science enthusiast specializing in physics and chemistry. Patient and dedicated to student success.',
-                'status' => 'active',
-            ],
-            [
-                'student_index' => 2, // Third student
-                'bio' => 'English literature graduate. Helps students improve writing and comprehension skills.',
-                'status' => 'inactive',
-            ],
+        $data = [
+            ['id' => '1', 'student_id' => '3', 'bio' => 'Experienced math tutor with 5 years of teaching experience. I love helping students understand complex concepts.', 'status' => 'active', 'created_at' => '2026-04-25 03:49:38', 'updated_at' => '2026-04-25 03:49:38', 'deleted_at' => null],
+            ['id' => '2', 'student_id' => '64', 'bio' => 'Science enthusiast specializing in physics and chemistry. Patient and dedicated to student success.', 'status' => 'active', 'created_at' => '2026-04-25 03:49:38', 'updated_at' => '2026-04-25 03:49:38', 'deleted_at' => null],
+            ['id' => '3', 'student_id' => '65', 'bio' => 'English literature graduate. Helps students improve writing and comprehension skills.', 'status' => 'inactive', 'created_at' => '2026-04-25 03:49:38', 'updated_at' => '2026-04-25 03:49:38', 'deleted_at' => null],
         ];
 
-        foreach ($tutorData as $data) {
-            if (isset($students[$data['student_index']])) {
-                $student = $students[$data['student_index']];
-
-                TutorProfile::firstOrCreate(
-                    ['student_id' => $student->id],
-                    [
-                        'bio' => $data['bio'],
-                        'status' => $data['status'],
-                    ]
-                );
-            }
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('tutor_profiles')->insert($chunk);
         }
-
-        $this->command->info('Tutor profiles seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'tutor_profiles'.");
     }
 }

@@ -27,7 +27,7 @@ class CommentController extends Controller
             ->whereNull('parent_id')
             ->with(['user:id,name,avatar', 'replies.user:id,name,avatar'])
             ->orderBy('created_at', 'desc')
-            ->paginate($request->per_page ?? 15);
+            ->paginate($request->per_page ?? 10);
 
         return response()->json([
             'success' => true,

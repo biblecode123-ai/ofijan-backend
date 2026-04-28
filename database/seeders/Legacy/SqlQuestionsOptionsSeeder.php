@@ -13,6 +13,11 @@ class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
      */
     public function run(): void
     {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('question_options')) {
+            $this->command->warn('Table question_options does not exist. Skipping seeder.');
+            return;
+        }
+
         // Pre-fetch all valid question IDs for fast lookup
         $validQuestionIds = \App\Models\Question::pluck('id')->flip()->toArray();
 
@@ -22,7 +27,7 @@ class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
         $batchSize = 500;
         $total = 0;
 
-        $this->parseSqlStream('ofijancom_meeas.sql', [
+        $this->parseSqlStream('clean/question_options.sql', [
             'questions_options' => function (array $data) use ($validQuestionIds, &$batch, &$total, $batchSize) {
                 $questionId = empty($data['question_id']) ? null : (int) $data['question_id'];
 
@@ -31,10 +36,17 @@ class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
                     return;
                 }
 
+                $optionText = $data['option'] ?? '';
+
+                // Skip dummy options created by previous seeder runs
+                if (preg_match('/^Option [A-Z] for question \d+$/', $optionText)) {
+                    return;
+                }
+
                 $batch[] = [
                     'id'          => (int) $data['id'],
                     'question_id' => $questionId,
-                    'option_text' => empty($data['option']) ? '[Empty Option]' : $data['option'],
+                    'option_text' => $this->cleanText($optionText ?: '[Empty Option]'),
                     'is_correct'  => (bool) ($data['correct'] ?? false),
                 ];
 
@@ -56,5 +68,23 @@ class SqlQuestionsOptionsSeeder extends LegacyBaseSeeder
         \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         $this->command->info("Question Options migrated successfully! Total inserted: {$total}");
+    }
+
+    private function cleanText(?string $text): ?string
+    {
+        if ($text === null || $text === '') {
+            return $text;
+        }
+
+        if (str_starts_with($text, 'eyJpdiI6')) {
+            return $text;
+        }
+
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace(['&nbsp;', "\xc2\xa0"], ' ', $text);
+        $text = strip_tags($text);
+        $text = preg_replace('/<[^>]*>/', '', $text);
+        return trim($text);
     }
 }

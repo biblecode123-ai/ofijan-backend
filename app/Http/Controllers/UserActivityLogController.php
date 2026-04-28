@@ -46,7 +46,7 @@ class UserActivityLogController extends Controller
         $query->orderBy('created_at', 'desc');
 
         // Default to pagination unless explicitly requested otherwise
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->get('per_page', 10);
         $activityLogs = $query->paginate($perPage);
 
         return UserActivityLogResource::collection($activityLogs);
@@ -158,7 +158,7 @@ class UserActivityLogController extends Controller
         $activityLogs = UserActivityLog::where('student_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -177,7 +177,7 @@ class UserActivityLogController extends Controller
         $activityLogs = UserActivityLog::where('student_id', $user->id)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -201,7 +201,7 @@ class UserActivityLogController extends Controller
         $activityLogs = UserActivityLog::where('activity_type', $activityType)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -229,7 +229,7 @@ class UserActivityLogController extends Controller
         ])
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -255,7 +255,7 @@ class UserActivityLogController extends Controller
         $activityLogs = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit($limit)
-            ->get();
+            ->paginate($limit);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -305,14 +305,14 @@ class UserActivityLogController extends Controller
         $activitiesByType = $query->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->get();
+            ->paginate(10);
 
         $activitiesByStudent = $query->select('student_id')
             ->selectRaw('COUNT(*) as count')
             ->with(['student:id,name'])
             ->groupBy('student_id')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageDuration = $query->whereNotNull('duration_seconds')->avg('duration_seconds');
         $totalDuration = $query->whereNotNull('duration_seconds')->sum('duration_seconds');
@@ -357,13 +357,13 @@ class UserActivityLogController extends Controller
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->get();
+            ->paginate(10);
 
         $recentActivities = UserActivityLog::where('student_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageDuration = UserActivityLog::where('student_id', $studentId)
             ->whereNotNull('duration_seconds')
@@ -408,13 +408,13 @@ class UserActivityLogController extends Controller
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->get();
+            ->paginate(10);
 
         $recentActivities = UserActivityLog::where('student_id', $user->id)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageDuration = UserActivityLog::where('student_id', $user->id)
             ->whereNotNull('duration_seconds')
@@ -464,7 +464,7 @@ class UserActivityLogController extends Controller
             })
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -480,7 +480,7 @@ class UserActivityLogController extends Controller
         $activityLogs = UserActivityLog::where('session_id', $sessionId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return UserActivityLogResource::collection($activityLogs);
     }
@@ -502,12 +502,12 @@ class UserActivityLogController extends Controller
         $activitiesByType = UserActivityLog::select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->get();
+            ->paginate(10);
 
         $recentActivities = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $activeStudentsToday = UserActivityLog::whereDate('created_at', today())
             ->distinct('student_id')

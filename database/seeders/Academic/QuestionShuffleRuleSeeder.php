@@ -2,101 +2,24 @@
 
 namespace Database\Seeders\Academic;
 
-use App\Models\Question;
-use App\Models\QuestionShuffleRule;
-use App\Models\Exam;
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class QuestionShuffleRuleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Get admin user
-        $admin = User::whereHas('role', fn($q) => $q->where('slug', 'admin'))->first();
-        $adminId = $admin ? $admin->id : 1;
+        $data = [
+            ['id' => '1', 'exam_id' => '1', 'question_id' => '1', 'shuffle_options' => '1', 'option_groups' => null, 'keep_correct_position' => '0', 'shuffle_notes' => 'Advanced shuffle using random strategy', 'created_by' => '1', 'created_at' => '2026-04-24 23:30:14', 'updated_at' => '2026-04-24 23:30:14', 'deleted_at' => null, 'choice_positions' => null, 'position_constraints' => '{"0":{"is_correct":false},"3":{"exclude_from_last":true}}', 'shuffle_strategy' => 'random', 'shuffle_weights' => null, 'position_patterns' => null, 'preserve_relative_order' => '0', 'fixed_positions' => '{"101":0}', 'enable_adaptive_shuffling' => '0', 'adaptive_rules' => null],
+            ['id' => '2', 'exam_id' => '1', 'question_id' => '2', 'shuffle_options' => '1', 'option_groups' => null, 'keep_correct_position' => '0', 'shuffle_notes' => 'Advanced shuffle using weighted strategy', 'created_by' => '1', 'created_at' => '2026-04-24 23:30:15', 'updated_at' => '2026-04-24 23:30:15', 'deleted_at' => null, 'choice_positions' => null, 'position_constraints' => '{"1":{"min_position":1}}', 'shuffle_strategy' => 'weighted', 'shuffle_weights' => '{"111":3,"112":2,"113":1,"114":4}', 'position_patterns' => null, 'preserve_relative_order' => '0', 'fixed_positions' => null, 'enable_adaptive_shuffling' => '0', 'adaptive_rules' => null],
+            ['id' => '3', 'exam_id' => '1', 'question_id' => '3', 'shuffle_options' => '1', 'option_groups' => null, 'keep_correct_position' => '0', 'shuffle_notes' => 'Advanced shuffle using pattern strategy', 'created_by' => '1', 'created_at' => '2026-04-24 23:30:15', 'updated_at' => '2026-04-24 23:30:15', 'deleted_at' => null, 'choice_positions' => null, 'position_constraints' => null, 'shuffle_strategy' => 'pattern', 'shuffle_weights' => null, 'position_patterns' => '{"0":{"style":"bold"},"2":{"prefix":"\\u2605"}}', 'preserve_relative_order' => '1', 'fixed_positions' => null, 'enable_adaptive_shuffling' => '0', 'adaptive_rules' => null],
+            ['id' => '4', 'exam_id' => '1', 'question_id' => '4', 'shuffle_options' => '1', 'option_groups' => null, 'keep_correct_position' => '0', 'shuffle_notes' => 'Advanced shuffle using fixed strategy', 'created_by' => '1', 'created_at' => '2026-04-24 23:30:15', 'updated_at' => '2026-04-24 23:30:15', 'deleted_at' => null, 'choice_positions' => '{"131":0,"132":2,"133":null,"134":3}', 'position_constraints' => null, 'shuffle_strategy' => 'fixed', 'shuffle_weights' => null, 'position_patterns' => null, 'preserve_relative_order' => '0', 'fixed_positions' => null, 'enable_adaptive_shuffling' => '0', 'adaptive_rules' => null],
+            ['id' => '5', 'exam_id' => '1', 'question_id' => '5', 'shuffle_options' => '1', 'option_groups' => null, 'keep_correct_position' => '0', 'shuffle_notes' => 'Advanced shuffle using random strategy', 'created_by' => '1', 'created_at' => '2026-04-24 23:30:15', 'updated_at' => '2026-04-24 23:30:15', 'deleted_at' => null, 'choice_positions' => null, 'position_constraints' => '{"0":{"is_correct":false},"3":{"exclude_from_last":true}}', 'shuffle_strategy' => 'random', 'shuffle_weights' => null, 'position_patterns' => null, 'preserve_relative_order' => '0', 'fixed_positions' => '{"141":0}', 'enable_adaptive_shuffling' => '0', 'adaptive_rules' => null],
+        ];
 
-        // Get some exams and questions
-        $exam = Exam::first();
-        $questions = Question::where('question_type', 'multiple_choice')->take(5)->get();
-
-        foreach ($questions as $index => $question) {
-            $strategy = ['random', 'weighted', 'pattern', 'fixed'][$index % 4];
-            
-            QuestionShuffleRule::updateOrCreate(
-                ['exam_id' => $exam->id, 'question_id' => $question->id],
-                array_merge([
-                    'shuffle_options' => true,
-                    'shuffle_strategy' => $strategy,
-                    'shuffle_notes' => "Advanced shuffle using {$strategy} strategy",
-                    'created_by' => $adminId,
-                ], $this->getAdvancedShuffleConfig($strategy, $index))
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('question_shuffle_rules')->insert($chunk);
         }
-
-        $this->command->info('Question shuffle rules seeded successfully!');
-    }
-
-    /**
-     * Get advanced shuffle configuration based on strategy.
-     */
-    private function getAdvancedShuffleConfig(string $strategy, int $index): array
-    {
-        $config = [];
-
-        switch ($strategy) {
-            case 'random':
-                $config = [
-                    'position_constraints' => [
-                        '0' => ['is_correct' => false], // Correct answer never first
-                        '3' => ['exclude_from_last' => true], // Wrong answer never last
-                    ],
-                    'fixed_positions' => [
-                        ($index * 10 + 101) => 0, // Fix first option position
-                    ],
-                ];
-                break;
-
-            case 'weighted':
-                $config = [
-                    'shuffle_weights' => [
-                        ($index * 10 + 101) => 3, // Higher weight for specific options
-                        ($index * 10 + 102) => 2,
-                        ($index * 10 + 103) => 1,
-                        ($index * 10 + 104) => 4,
-                    ],
-                    'position_constraints' => [
-                        '1' => ['min_position' => 1], // Minimum position constraint
-                    ],
-                ];
-                break;
-
-            case 'pattern':
-                $config = [
-                    'position_patterns' => [
-                        '0' => ['style' => 'bold'], // First option bold
-                        '2' => ['prefix' => '★'], // Third option gets star
-                    ],
-                    'preserve_relative_order' => true,
-                ];
-                break;
-
-            case 'fixed':
-                $config = [
-                    'choice_positions' => [
-                        ($index * 10 + 101) => 0, // Exact position control
-                        ($index * 10 + 102) => 2,
-                        ($index * 10 + 103) => null, // Can be shuffled
-                        ($index * 10 + 104) => 3,
-                    ],
-                    'enable_adaptive_shuffling' => false,
-                ];
-                break;
-        }
-
-        return $config;
+        $this->command->info("Seeded " . count($data) . " records into 'question_shuffle_rules'.");
     }
 }

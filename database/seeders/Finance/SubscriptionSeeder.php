@@ -2,73 +2,34 @@
 
 namespace Database\Seeders\Finance;
 
-use App\Models\Plan;
-use App\Models\Subscription;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class SubscriptionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     * Only creates PAID subscriptions (plan price > 0).
-     */
     public function run(): void
     {
-        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->get();
-        $paidPlans = Plan::where('price', '>', 0)->get();
-        $admin = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first();
+        $data = [
+            ['id' => '1', 'user_id' => '3', 'plan_id' => '2', 'start_date' => '2026-03-23 20:49:55', 'end_date' => '2027-03-23 20:49:55', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:55', 'updated_at' => '2026-04-25 03:49:55', 'deleted_at' => null],
+            ['id' => '2', 'user_id' => '64', 'plan_id' => '2', 'start_date' => '2026-04-12 20:49:55', 'end_date' => '2027-04-12 20:49:55', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:55', 'updated_at' => '2026-04-25 03:49:55', 'deleted_at' => null],
+            ['id' => '3', 'user_id' => '65', 'plan_id' => '2', 'start_date' => '2026-04-11 20:49:56', 'end_date' => '2027-04-11 20:49:56', 'status' => 'expired', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '4', 'user_id' => '66', 'plan_id' => '2', 'start_date' => '2026-01-30 20:49:56', 'end_date' => '2027-01-30 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '5', 'user_id' => '67', 'plan_id' => '2', 'start_date' => '2026-02-12 20:49:56', 'end_date' => '2027-02-12 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '6', 'user_id' => '78', 'plan_id' => '2', 'start_date' => '2026-04-21 20:49:56', 'end_date' => '2027-04-21 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '7', 'user_id' => '79', 'plan_id' => '2', 'start_date' => '2026-03-20 20:49:56', 'end_date' => '2027-03-20 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '8', 'user_id' => '80', 'plan_id' => '2', 'start_date' => '2026-01-26 20:49:56', 'end_date' => '2027-01-26 20:49:56', 'status' => 'cancelled', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '9', 'user_id' => '81', 'plan_id' => '2', 'start_date' => '2026-02-10 20:49:56', 'end_date' => '2027-02-10 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '10', 'user_id' => '82', 'plan_id' => '2', 'start_date' => '2026-04-10 20:49:56', 'end_date' => '2027-04-10 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '11', 'user_id' => '83', 'plan_id' => '2', 'start_date' => '2026-03-25 20:49:56', 'end_date' => '2027-03-25 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '12', 'user_id' => '84', 'plan_id' => '2', 'start_date' => '2026-03-09 20:49:56', 'end_date' => '2027-03-09 20:49:56', 'status' => 'cancelled', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '13', 'user_id' => '85', 'plan_id' => '2', 'start_date' => '2026-03-01 20:49:56', 'end_date' => '2027-03-01 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '14', 'user_id' => '86', 'plan_id' => '2', 'start_date' => '2026-01-27 20:49:56', 'end_date' => '2027-01-27 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
+            ['id' => '15', 'user_id' => '87', 'plan_id' => '2', 'start_date' => '2026-04-04 20:49:57', 'end_date' => '2027-04-04 20:49:57', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:57', 'updated_at' => '2026-04-25 03:49:57', 'deleted_at' => null],
+        ];
 
-        if ($students->isEmpty() || $paidPlans->isEmpty()) {
-            return;
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('subscriptions')->insert($chunk);
         }
-
-        foreach ($students->take(15) as $student) {
-            $plan = $paidPlans->random();
-            $startDate = now()->subDays(rand(1, 90));
-            $endDate = $startDate->copy()->addDays($plan->duration_days);
-
-            // 80% active, 20% expired/cancelled
-            $status = (rand(0, 4) > 0 ? 'active' : (rand(0, 1) ? 'expired' : 'cancelled'));
-
-            // All paid subscriptions should have payment source
-            $source = 'payment';
-
-            // Create subscription
-            $subscription = Subscription::create([
-                'user_id' => $student->id,
-                'plan_id' => $plan->id,
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'status' => $status,
-                'source' => $source,
-                'created_by' => null, // Payment source means user paid, not admin created
-            ]);
-
-            // Update user premium status based on subscription
-            if ($status === 'active' && $endDate > now()) {
-                $student->update([
-                    'is_premium' => true,
-                    'premium_expires_at' => $endDate,
-                ]);
-            }
-
-            // Create corresponding payment record for completed subscriptions
-            if (($status === 'active' || rand(0, 1)) && \Illuminate\Support\Facades\Schema::hasTable('payments')) {
-                DB::table('payments')->insert([
-                    'user_id' => $student->id,
-                    'service_name' => ['Telebirr', 'CBE Birr'][array_rand(['Telebirr', 'CBE Birr'])],
-                    'amount' => $plan->price,
-                    'currency' => 'ETB',
-                    'transaction_reference' => 'TXN_'.Str::upper(Str::random(10)),
-                    'payment_status' => 'completed',
-                    'paid_at' => $startDate,
-                    'created_at' => $startDate,
-                    'updated_at' => $startDate,
-                ]);
-            }
-        }
+        $this->command->info("Seeded " . count($data) . " records into 'subscriptions'.");
     }
 }

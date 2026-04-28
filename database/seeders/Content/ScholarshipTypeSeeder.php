@@ -3,25 +3,23 @@
 namespace Database\Seeders\Content;
 
 use Illuminate\Database\Seeder;
-use App\Models\ScholarshipType;
+use Illuminate\Support\Facades\DB;
 
 class ScholarshipTypeSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        $types = [
-            ['name' => 'Academic Scholarship', 'type_name' => 'academic'],
-            ['name' => 'Athletic Scholarship', 'type_name' => 'athletic'],
-            ['name' => 'Need-Based Scholarship', 'type_name' => 'need_based'],
-            ['name' => 'International Scholarship', 'type_name' => 'international'],
-            ['name' => 'STEM Scholarship', 'type_name' => 'stem'],
+        $data = [
+            ['id' => '1', 'name' => 'Academic Scholarship', 'type_name' => 'academic', 'description' => null, 'is_active' => '1', 'deleted_at' => null],
+            ['id' => '2', 'name' => 'Athletic Scholarship', 'type_name' => 'athletic', 'description' => null, 'is_active' => '1', 'deleted_at' => null],
+            ['id' => '3', 'name' => 'Need-Based Scholarship', 'type_name' => 'need_based', 'description' => null, 'is_active' => '1', 'deleted_at' => null],
+            ['id' => '4', 'name' => 'International Scholarship', 'type_name' => 'international', 'description' => null, 'is_active' => '1', 'deleted_at' => null],
+            ['id' => '5', 'name' => 'STEM Scholarship', 'type_name' => 'stem', 'description' => null, 'is_active' => '1', 'deleted_at' => null],
         ];
 
-        foreach ($types as $type) {
-            ScholarshipType::updateOrCreate(
-                ['name' => $type['name']],
-                ['type_name' => $type['type_name'], 'is_active' => true]
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('scholarship_types')->insert($chunk);
         }
+        $this->command->info("Seeded " . count($data) . " records into 'scholarship_types'.");
     }
 }

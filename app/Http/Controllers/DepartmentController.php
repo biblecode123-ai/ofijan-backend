@@ -13,7 +13,7 @@ class DepartmentController extends Controller
     public function indexByCollege($collegeId): JsonResponse
     {
         try {
-            $departments = Department::where('college_id', $collegeId)->withCount('exams')->get();
+            $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate(10);
             return response()->json([
                 'success' => true,
                 'data' => $departments
@@ -30,7 +30,7 @@ class DepartmentController extends Controller
     public function index(): JsonResponse
     {
         try {
-            $departments = Department::with('college')->withCount('exams')->get();
+            $departments = Department::with('college')->withCount('exams')->paginate(10);
             return response()->json([
                 'success' => true,
                 'data' => $departments

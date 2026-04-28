@@ -13,7 +13,7 @@ class CollegeController extends Controller
     public function index(): JsonResponse
     {
         try {
-            $colleges = College::withCount('departments')->get();
+            $colleges = College::withCount('departments')->paginate(10);
             return response()->json([
                 'success' => true,
                 'data' => $colleges

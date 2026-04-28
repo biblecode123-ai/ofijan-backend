@@ -1,46 +1,65 @@
-INSERT INTO `tags` (`id`, `title`, `subtopic`, `description`, `reference_id`, `user_id`, `department_id`, `created_at`, `updated_at`) VALUES
-(1, 'falacy', 'wechew gud', 'le go', 1, 16, NULL, '2024-02-01 15:12:27', '2024-02-01 15:12:27'),
-(2, 'falacy', 'fantacy', 'fancy', 1, NULL, NULL, '2024-02-01 15:12:37', '2024-02-01 15:12:37'),
-(3, 'Artificial Intelligence', 'ss', 'sas', 8, NULL, NULL, '2024-03-06 11:35:45', '2024-03-06 11:35:45'),
-(4, 'Three-Schema Architecture', 'Database Design', '..', 9, NULL, NULL, '2024-03-10 07:57:42', '2024-03-10 07:57:42'),
-(5, 'Computer Programming', 'Programming Languages ', 'Understanding, Applying, Understanding, Remembering', 1, 16, NULL, '2025-01-06 07:19:12', '2025-01-06 07:19:12'),
-(6, 'Database Systems', 'Database Systems', 'Understanding, Remembering', 1, 16, NULL, '2025-01-06 07:33:18', '2025-01-06 07:33:18'),
-(7, 'Object Oriented Programming ', 'Object Oriented Programming ', 'Understanding, Applying , Remembering', 1, 16, NULL, '2025-01-06 07:35:17', '2025-01-06 07:35:17'),
-(8, 'Computer organization and Architecture', 'Computer organization and Architecture', 'Computer organization and Architecture', 1, 16, NULL, '2025-01-06 07:35:58', '2025-01-06 07:35:58'),
-(9, 'Data Communication and Computer Networking', 'Data Communication and Computer Networking', 'Data Communication and Computer Networking', 1, 16, NULL, '2025-01-06 07:36:11', '2025-01-06 07:36:11'),
-(10, 'Data Structures and Algorithms', 'Data Structures and Algorithms', 'Data Structures and Algorithms', 1, 16, NULL, '2025-01-06 07:36:22', '2025-01-06 07:36:22'),
-(11, 'Web programming', 'Web programming', 'Web programming', 1, 16, NULL, '2025-01-06 07:36:35', '2025-01-06 07:36:35'),
-(12, 'Operating System', 'Operating System', 'Operating System', 1, 16, NULL, '2025-01-06 07:36:46', '2025-01-06 07:36:46'),
-(13, 'Software Engineering', 'Software Engineering', 'Software Engineering', 1, 16, NULL, '2025-01-06 07:36:59', '2025-01-06 07:36:59'),
-(14, 'Design and Analysis of Algorithms', 'Design and Analysis of Algorithms', 'Design and Analysis of Algorithms', 1, 16, NULL, '2025-01-06 07:37:14', '2025-01-06 07:37:14'),
-(15, 'Introduction to Artificial Intelligence', 'Introduction to Artificial Intelligence', 'Introduction to Artificial Intelligence', 1, 16, NULL, '2025-01-06 07:37:48', '2025-01-06 07:37:48'),
-(16, 'Computer Security', 'Computer Security', 'Computer Security', 1, 16, NULL, '2025-01-06 07:38:04', '2025-01-06 07:38:04'),
-(17, 'Network and System Administration', 'Network and System Administration', 'Network and System Administration', 1, 16, NULL, '2025-01-06 07:38:18', '2025-01-06 07:38:18'),
-(18, 'Automata and Complexity Theory', 'Automata and Complexity Theory', 'Automata and Complexity Theory', 1, 16, NULL, '2025-01-06 07:38:33', '2025-01-06 07:38:33'),
-(19, 'Compiler Design', 'Compiler Design', 'Compiler Design', 1, 16, NULL, '2025-01-06 07:38:49', '2025-01-06 07:38:49'),
-(20, 'labor ', 'labor ', 'labor ', 11, NULL, NULL, '2025-02-04 11:48:32', '2025-02-04 11:48:32'),
-(21, 'd', 'd', 'd', 11, NULL, NULL, '2025-02-04 11:52:23', '2025-02-04 11:52:23'),
-(22, 'c', 'dd', 'd', 11, NULL, NULL, '2025-02-04 11:53:19', '2025-02-04 11:53:19'),
-(23, 'new', 'new', 'new', 1, 16, NULL, '2025-02-04 12:08:52', '2025-02-04 12:08:52');
+INSERT INTO `tags` (`id`, `name`, `slug`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 'Mathematics', 'mathematics', '2026-04-25 03:49:41', '2026-04-25 03:49:41', NULL),
+(2, 'Biology', 'biology', '2026-04-25 03:49:41', '2026-04-25 03:49:41', NULL),
+(3, 'Physics', 'physics', '2026-04-25 03:49:41', '2026-04-25 03:49:41', NULL),
+(4, 'Chemistry', 'chemistry', '2026-04-25 03:49:41', '2026-04-25 03:49:41', NULL),
+(5, 'Exam Strategy', 'exam-strategy', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(6, 'Study Tips', 'study-tips', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(7, 'Scholarship', 'scholarship', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(8, 'University', 'university', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(9, 'Grade 12', 'grade-12', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(10, 'Past Papers', 'past-papers', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(11, 'Practice Questions', 'practice-questions', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(12, 'Time Management', 'time-management', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(13, 'English', 'english', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(14, 'Essay Writing', 'essay-writing', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL),
+(15, 'Revision', 'revision', '2026-04-25 03:49:42', '2026-04-25 03:49:42', NULL);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `temporary_selected_answers`
+-- Table structure for table `teacher_students`
 --
 
-CREATE TABLE `temporary_selected_answers` (
+CREATE TABLE `teacher_students` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `ugr` varchar(200) NOT NULL,
-  `exam_id` bigint(20) UNSIGNED NOT NULL,
-  `question_id` bigint(20) UNSIGNED NOT NULL,
-  `option_id` bigint(20) UNSIGNED NOT NULL,
-  `correct` tinyint(1) NOT NULL DEFAULT 0,
+  `teacher_id` bigint(20) UNSIGNED NOT NULL,
+  `student_id` bigint(20) UNSIGNED NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 
 --
--- Dumping data for table `temporary_selected_answers`
+-- Table structure for table `telegram_scholarship_notifications`
+--
+
+CREATE TABLE `telegram_scholarship_notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `scholarship_id` bigint(20) UNSIGNED NOT NULL,
+  `scholarship_type_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `notification_type` enum('new_scholarship','deadline_reminder','deadline_alert','application_reminder','status_update','promotional') NOT NULL,
+  `message_template` text NOT NULL,
+  `custom_message` text DEFAULT NULL,
+  `target_audience` enum('all','subscribed','specific_users','by_preference','by_type') NOT NULL,
+  `target_user_ids` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`target_user_ids`)),
+  `scheduled_at` timestamp NULL DEFAULT NULL,
+  `sent_at` timestamp NULL DEFAULT NULL,
+  `priority` enum('low','normal','high','urgent') NOT NULL DEFAULT 'normal',
+  `status` enum('pending','sent','failed','cancelled') NOT NULL DEFAULT 'pending',
+  `sent_by` bigint(20) UNSIGNED NOT NULL,
+  `include_scholarship_details` tinyint(1) NOT NULL DEFAULT 1,
+  `include_deadline_info` tinyint(1) NOT NULL DEFAULT 1,
+  `include_application_link` tinyint(1) NOT NULL DEFAULT 1,
+  `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `telegram_scholarship_notifications`
 --
 

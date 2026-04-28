@@ -24,7 +24,7 @@ class AdController extends Controller
      */
     public function index()
     {
-        $ads = Ad::with(['createdBy', 'media'])->get();
+        $ads = Ad::with(['createdBy', 'media'])->paginate(10);
         return AdResource::collection($ads);
     }
 
@@ -163,7 +163,7 @@ class AdController extends Controller
             ->where('start_date', '<=', now())
             ->where('expiration_date', '>=', now())
             ->with(['createdBy'])
-            ->get();
+            ->paginate(10);
 
         return AdResource::collection($ads);
     }

@@ -22,7 +22,7 @@ class TeacherStudentController extends Controller
             ->join('users', 'users.id', '=', 'teacher_students.student_id')
             ->select('teacher_students.*')
             ->orderBy('users.name')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($request->get('per_page', 10));
 
         return response()->json($students);
     }
@@ -258,9 +258,6 @@ class TeacherStudentController extends Controller
         return response()->json(['message' => 'Student removed from your list']);
     }
 
-    /**
-     * Search students by name or email.
-     */
     public function search(Request $request)
     {
         $request->validate([
@@ -276,8 +273,8 @@ class TeacherStudentController extends Controller
                   ->orWhere('email', 'like', "%{$query}%");
             })
             ->with(['student:id,name,email,phone_number,avatar,is_active'])
-            ->get();
+            ->paginate(10);
 
-        return response()->json(['students' => $students]);
+        return response()->json($students);
     }
 }

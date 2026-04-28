@@ -23,7 +23,7 @@ class TeacherExamController extends Controller
             ->with(['category:id,name,slug', 'questions'])
             ->withCount(['questions', 'examAttempts'])
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($request->get('per_page', 10));
 
         return response()->json($exams);
     }
@@ -268,7 +268,7 @@ class TeacherExamController extends Controller
         $topics = Topic::where('is_active', true)
             ->select('id', 'topic_name')
             ->orderBy('topic_name')
-            ->get();
+            ->paginate(10);
 
         return response()->json(['topics' => $topics]);
     }
@@ -280,7 +280,7 @@ class TeacherExamController extends Controller
     {
         $categories = ExamCategory::select('id', 'name', 'slug')
             ->orderBy('name')
-            ->get();
+            ->paginate(10);
 
         return response()->json(['categories' => $categories]);
     }

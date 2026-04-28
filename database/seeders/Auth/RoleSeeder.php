@@ -2,43 +2,23 @@
 
 namespace Database\Seeders\Auth;
 
-use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        $roles = [
-            [
-                'name' => 'Admin',
-                'slug' => 'admin',
-                'description' => 'Full system access with all permissions',
-            ],
-            [
-                'name' => 'Encoder',
-                'slug' => 'encoder',
-                'description' => 'Can create and manage exam content and questions',
-            ],
-            [
-                'name' => 'Teacher',
-                'slug' => 'teacher',
-                'description' => 'Can manage students and view analytics',
-            ],
-            [
-                'name' => 'Student',
-                'slug' => 'student',
-                'description' => 'Default role for learners',
-            ],
+        $data = [
+            ['id' => '1', 'name' => 'Admin', 'slug' => 'admin', 'description' => 'Full system access with all permissions', 'created_by' => null, 'created_at' => '2026-04-22 21:24:48', 'updated_at' => '2026-04-22 21:24:48'],
+            ['id' => '2', 'name' => 'Encoder', 'slug' => 'encoder', 'description' => 'Can create and manage exam content and questions', 'created_by' => null, 'created_at' => '2026-04-22 21:24:48', 'updated_at' => '2026-04-22 21:24:48'],
+            ['id' => '3', 'name' => 'Teacher', 'slug' => 'teacher', 'description' => 'Can manage students and view analytics', 'created_by' => null, 'created_at' => '2026-04-22 21:24:48', 'updated_at' => '2026-04-22 21:24:48'],
+            ['id' => '4', 'name' => 'Student', 'slug' => 'student', 'description' => 'Default role for learners', 'created_by' => null, 'created_at' => '2026-04-22 21:24:48', 'updated_at' => '2026-04-22 21:24:48'],
         ];
 
-        foreach ($roles as $role) {
-            Role::updateOrCreate(
-                ['slug' => $role['slug']],
-                $role
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('roles')->insert($chunk);
         }
-
-        $this->command->info('Roles seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'roles'.");
     }
 }

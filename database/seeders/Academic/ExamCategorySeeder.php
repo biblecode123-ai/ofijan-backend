@@ -2,41 +2,28 @@
 
 namespace Database\Seeders\Academic;
 
-use App\Models\ExamCategory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ExamCategorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run()
+    public function run(): void
     {
-        $categories = [
-            ['name' => 'Grade 6', 'slug' => 'grade-6', 'description' => 'Grade 6 national exam preparation'],
-            ['name' => 'Grade 8', 'slug' => 'grade-8', 'description' => 'Grade 8 national exam preparation'],
-            ['name' => 'Grade 12 Natural', 'slug' => 'grade-12-natural', 'description' => 'Grade 12 Natural Science'],
-            ['name' => 'Grade 12 Social', 'slug' => 'grade-12-social', 'description' => 'Grade 12 Social Science'],
-            ['name' => 'COC', 'slug' => 'coc', 'description' => 'Certificate of Competence'],
-            ['name' => 'Exit Exam', 'slug' => 'exit-exam', 'description' => 'University Exit Exam'],
-            ['name' => 'Real Exam', 'slug' => 'real-exam', 'description' => 'Main exam category for certification tests'],
-            ['name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Quiz category for practice'],
-            ['name' => 'Job Exam', 'slug' => 'job-exam', 'description' => 'Job recruitment exam'],
-            ['name' => 'GAT', 'slug' => 'gat', 'description' => 'Graduate Admission Test'],
+        $data = [
+            ['id' => '1', 'name' => 'Grade 6', 'slug' => 'grade-6', 'description' => 'Grade 6 category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:15', 'updated_at' => '2026-04-24 22:46:15', 'deleted_at' => null],
+            ['id' => '2', 'name' => 'Grade 8', 'slug' => 'grade-8', 'description' => 'Grade 8 category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:15', 'updated_at' => '2026-04-24 22:46:15', 'deleted_at' => null],
+            ['id' => '3', 'name' => 'Grade 12-natural', 'slug' => 'grade-12', 'description' => 'Grade 12-natural category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:15', 'updated_at' => '2026-04-24 22:46:16', 'deleted_at' => null],
+            ['id' => '4', 'name' => 'COC', 'slug' => 'coc', 'description' => 'COC category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:16', 'updated_at' => '2026-04-24 22:46:16', 'deleted_at' => null],
+            ['id' => '5', 'name' => 'Exit Exam', 'slug' => 'exit-exam', 'description' => 'Exit Exam category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:16', 'updated_at' => '2026-04-24 22:46:16', 'deleted_at' => null],
+            ['id' => '6', 'name' => 'Job Exam', 'slug' => 'job-exam', 'description' => 'Job Exam category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:16', 'updated_at' => '2026-04-24 22:46:16', 'deleted_at' => null],
+            ['id' => '7', 'name' => 'GAT', 'slug' => 'gat', 'description' => 'GAT category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:16', 'updated_at' => '2026-04-24 22:46:16', 'deleted_at' => null],
+            ['id' => '8', 'name' => 'Real Exam', 'slug' => 'real-exam', 'description' => 'Real Exam category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:17', 'updated_at' => '2026-04-24 22:46:17', 'deleted_at' => null],
+            ['id' => '9', 'name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Quiz category', 'time_limit_minutes' => null, 'has_countdown' => '0', 'countdown_type' => null, 'is_real_exam' => '0', 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:18', 'updated_at' => '2026-04-24 22:46:18', 'deleted_at' => null],
         ];
 
-        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        ExamCategory::truncate();
-        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-        foreach ($categories as $category) {
-            ExamCategory::updateOrCreate(
-                ['slug' => $category['slug']],
-                [
-                    'name' => $category['name'], 
-                    'description' => $category['description']
-                ]
-            );
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('exam_categories')->insert($chunk);
         }
+        $this->command->info("Seeded " . count($data) . " records into 'exam_categories'.");
     }
 }

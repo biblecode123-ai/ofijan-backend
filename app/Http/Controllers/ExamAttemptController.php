@@ -22,7 +22,7 @@ class ExamAttemptController extends Controller
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $attempts = ExamAttempt::with(['student', 'exam', 'exam.category'])->get();
+        $attempts = ExamAttempt::with(['student', 'exam', 'exam.category'])->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -139,7 +139,7 @@ class ExamAttemptController extends Controller
         $attempts = ExamAttempt::where('user_id', $userId)
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -157,7 +157,7 @@ class ExamAttemptController extends Controller
         $attempts = ExamAttempt::where('user_id', $user->id)
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -185,7 +185,7 @@ class ExamAttemptController extends Controller
         $attempts = ExamAttempt::where('exam_id', $examId)
             ->with(['user', 'exam.category'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -384,14 +384,14 @@ class ExamAttemptController extends Controller
             ->select('status')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('status')
-            ->get();
+            ->paginate(10);
 
         $topPerformers = ExamAttempt::where('exam_id', $examId)
             ->where('status', 'completed')
             ->with(['user:id,name,email'])
             ->orderBy('score', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'total_attempts' => $totalAttempts,
@@ -429,7 +429,7 @@ class ExamAttemptController extends Controller
             ->with(['exam', 'exam.category'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
-            ->get();
+            ->paginate(10);
 
         $performanceByExam = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
@@ -439,7 +439,7 @@ class ExamAttemptController extends Controller
             ->selectRaw('AVG(exam_attempts.score) as avg_score')
             ->selectRaw('COUNT(*) as attempts')
             ->groupBy('exams.id', 'exams.exam_title', 'exam_categories.name')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'total_attempts' => $totalAttempts,
@@ -460,7 +460,7 @@ class ExamAttemptController extends Controller
         $ongoingAttempts = ExamAttempt::whereIn('status', ['started', 'in_progress'])
             ->with(['user', 'exam', 'exam.category'])
             ->orderBy('start_time', 'asc')
-            ->get();
+            ->paginate(10);
 
         return ExamAttemptResource::collection($ongoingAttempts);
     }
@@ -540,7 +540,7 @@ class ExamAttemptController extends Controller
 
         $statistics = QuestionStat::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type'])
-            ->get();
+            ->paginate(10);
 
         $analytics = $statistics->map(function ($stat) {
             return [
@@ -578,7 +578,7 @@ class ExamAttemptController extends Controller
 
         $optionStats = OptionStatistic::where('question_id', $questionId)
             ->with(['option:id,option_text,is_correct'])
-            ->get();
+            ->paginate(10);
 
         $analytics = $optionStats->map(function ($stat) {
             return [

@@ -18,16 +18,17 @@ class TemplateCategoryController extends Controller
     public function index(): JsonResponse
     {
         $categories = TemplateCategory::withCount('templates')
-            ->get()
-            ->map(function ($category) {
-                return [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                    'slug' => $category->slug,
-                    'description' => $category->description,
-                    'templates_count' => $category->templates_count,
-                ];
-            });
+            ->paginate(10);
+
+        $categories->getCollection()->transform(function ($category) {
+            return [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'description' => $category->description,
+                'templates_count' => $category->templates_count,
+            ];
+        });
 
         return response()->json([
             'success' => true,

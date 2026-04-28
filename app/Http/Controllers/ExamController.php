@@ -34,14 +34,14 @@ class ExamController extends Controller
             ->where('approved', true)
             ->with('options')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'status' => 'success',
             'data' => [
                 'topic' => new \App\Http\Resources\TopicResource($topic),
                 'questions' => \App\Http\Resources\QuestionResource::collection($questions),
-                'total_questions' => $questions->count(),
+                'total_questions' => $questions->total(),
             ],
         ]);
     }
@@ -128,7 +128,7 @@ class ExamController extends Controller
     {
         $includes = $request->query('include', '');
         $relations = ['category', 'creator', 'department.college'];
-        $perPage = $request->query('per_page', 15);
+        $perPage = $request->query('per_page', 10);
 
         // Backward compatibility: allow clients to include questions
         if (str_contains($includes, 'questions')) {
@@ -414,7 +414,7 @@ class ExamController extends Controller
         $exams = Exam::where('category_id', $categoryId)
             ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -438,7 +438,7 @@ class ExamController extends Controller
         })
             ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -446,12 +446,13 @@ class ExamController extends Controller
     /**
      * Get exams with statistics.
      */
-    public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getWithStatistics(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = $request->query('per_page', 10);
         $exams = Exam::withCount(['questions', 'examAttempts'])
             ->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage);
 
         return ExamResource::collection($exams);
     }
@@ -480,7 +481,7 @@ class ExamController extends Controller
         $exams = Exam::where('exam_title', 'like', '%'.$request->query.'%')
             ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -543,7 +544,7 @@ class ExamController extends Controller
             ->with($relations)
             ->withCount(['questions'])
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -624,10 +625,11 @@ class ExamController extends Controller
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 
+        $perPage = $request->query('per_page', 10);
         $attempts = ExamAttempt::where('exam_id', $id)
             ->with(['student:id,name,email'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage);
 
         return response()->json([
             'exam' => [
@@ -635,7 +637,7 @@ class ExamController extends Controller
                 'exam_title' => $exam->exam_title,
                 'total_questions' => $exam->questions()->count(),
             ],
-            'results' => $attempts->map(function ($attempt) {
+            'results' => $attempts->getCollection()->map(function ($attempt) {
                 return [
                     'id' => $attempt->id,
                     'student_name' => $attempt->student ? $attempt->student->name : 'Guest',
@@ -650,6 +652,12 @@ class ExamController extends Controller
                     'submitted_at' => $attempt->end_time,
                 ];
             }),
+            'pagination' => [
+                'current_page' => $attempts->currentPage(),
+                'last_page' => $attempts->lastPage(),
+                'per_page' => $attempts->perPage(),
+                'total' => $attempts->total(),
+            ],
         ]);
     }
 
@@ -679,7 +687,7 @@ class ExamController extends Controller
         $exams = Exam::where('created_by', $userId)
             ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -699,7 +707,7 @@ class ExamController extends Controller
         $exams = Exam::dailyQuiz()
             ->with($relations)
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -737,7 +745,7 @@ class ExamController extends Controller
             $query->having('questions_count', '<=', $request->max_questions);
         }
 
-        $exams = $query->orderBy('questions_count', 'desc')->paginate(15);
+        $exams = $query->orderBy('questions_count', 'desc')->paginate(10);
 
         return ExamResource::collection($exams);
     }

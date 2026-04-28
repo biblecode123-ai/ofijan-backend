@@ -35,7 +35,7 @@ class QuestionController extends Controller
         try {
             $questions = Question::with(['topic', 'options', 'createdBy'])
                 ->orderBy('created_at', 'desc')
-                ->paginate(20);
+                ->paginate(10);
 
             return QuestionResource::collection($questions);
         } catch (\Exception $e) {
@@ -303,7 +303,7 @@ class QuestionController extends Controller
         $questions = Question::where('topic_id', $topicId)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -326,7 +326,7 @@ class QuestionController extends Controller
         $questions = Question::where('question_type', $type)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -341,7 +341,7 @@ class QuestionController extends Controller
             ->whereNotNull('exam_id')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -354,7 +354,7 @@ class QuestionController extends Controller
         $questions = Question::where('approved', false)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -377,7 +377,7 @@ class QuestionController extends Controller
         $questions = Question::where('created_by', $creatorId)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -398,7 +398,7 @@ class QuestionController extends Controller
         $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -411,7 +411,7 @@ class QuestionController extends Controller
         $questions = Question::with(['topic', 'options', 'createdBy'])
             ->whereHas('options')
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }
@@ -424,7 +424,7 @@ class QuestionController extends Controller
         $questions = Question::with(['topic', 'createdBy'])
             ->whereDoesntHave('options')
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }

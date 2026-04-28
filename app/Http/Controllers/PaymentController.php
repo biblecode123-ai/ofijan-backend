@@ -19,7 +19,7 @@ class PaymentController extends Controller
     public function myPayments(Request $request)
     {
         $user = $request->user();
-        $payments = $user->subscriptionPayments()->with('plan')->orderBy('created_at', 'desc')->get();
+        $payments = $user->subscriptionPayments()->with('plan')->orderBy('created_at', 'desc')->paginate(10);
 
         return response()->json(['payments' => $payments]);
     }
@@ -106,7 +106,7 @@ class PaymentController extends Controller
     {
         $payments = SubscriptionPayment::with(['user', 'plan'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json(['payments' => $payments]);
     }
@@ -120,7 +120,7 @@ class PaymentController extends Controller
         $payments = SubscriptionPayment::with(['user', 'plan'])
             ->where('status', 'pending')
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->paginate(10);
 
         return response()->json(['payments' => $payments]);
     }

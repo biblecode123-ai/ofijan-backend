@@ -19,8 +19,7 @@ class NotificationController extends Controller
     {
         $notifications = Notification::where('user_id', $request->user()->id)
             ->orderBy('created_at', 'desc')
-            ->limit(50)
-            ->get();
+            ->paginate(10);
 
         return NotificationResource::collection($notifications);
     }

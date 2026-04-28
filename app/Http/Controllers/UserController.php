@@ -133,7 +133,7 @@ class UserController extends Controller
         try {
             // Get pagination parameters with validation
             $page = (int) $request->input('page', 1);
-            $perPage = (int) $request->input('per_page', 15);
+            $perPage = (int) $request->input('per_page', 10);
             
             // Ensure valid pagination values
             $page = max(1, $page);

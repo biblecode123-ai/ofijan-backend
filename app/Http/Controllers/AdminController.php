@@ -210,7 +210,7 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             // CRITICAL: Log error but return 200 OK with safe fallback
             // NEVER return 500 in production analytics
-            \Log::error('AdminController::dashboard - CRITICAL ERROR: ' . $e->getMessage(), [
+            Log::error('AdminController::dashboard - CRITICAL ERROR: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -324,7 +324,7 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             // CRITICAL: Log error but return 200 OK with safe fallback
             // NEVER return 500 in production analytics
-            \Log::error('AdminController::getDashboardStats - CRITICAL ERROR: ' . $e->getMessage(), [
+            Log::error('AdminController::getDashboardStats - CRITICAL ERROR: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -380,7 +380,7 @@ class AdminController extends Controller
             // Check required tables exist before querying (with its own safety wrapper)
             try {
                 if (!$this->checkRequiredTables()) {
-                    \Log::warning('AdminController::getDetailedAnalytics - Required tables missing, returning fallback data');
+                    Log::warning('AdminController::getDetailedAnalytics - Required tables missing, returning fallback data');
                     return response()->json([
                         'success' => true,
                         'data' => $safeFallback,
@@ -389,7 +389,7 @@ class AdminController extends Controller
                     ], 200);
                 }
             } catch (\Exception $tableError) {
-                \Log::error('AdminController::getDetailedAnalytics - Table check failed: ' . $tableError->getMessage());
+                Log::error('AdminController::getDetailedAnalytics - Table check failed: ' . $tableError->getMessage());
                 return response()->json([
                     'success' => true,
                     'data' => $safeFallback,
@@ -409,7 +409,7 @@ class AdminController extends Controller
                     'lifetime' => $this->safeCount(ExamAttempt::query()),
                 ];
             } catch (\Exception $attemptError) {
-                \Log::warning('AdminController::getDetailedAnalytics - Attempt counts failed: ' . $attemptError->getMessage());
+                Log::warning('AdminController::getDetailedAnalytics - Attempt counts failed: ' . $attemptError->getMessage());
                 // Keep fallback values for attempts
             }
 
@@ -422,7 +422,7 @@ class AdminController extends Controller
                     try {
                         $categoryStats[] = $this->getCategoryStats($category);
                     } catch (\Exception $categoryError) {
-                        \Log::warning("AdminController::getDetailedAnalytics - Category {$category->id} stats failed: " . $categoryError->getMessage());
+                        Log::warning("AdminController::getDetailedAnalytics - Category {$category->id} stats failed: " . $categoryError->getMessage());
                         // Add safe fallback for this category
                         $categoryStats[] = [
                             'id' => $category->id ?? 0,
@@ -437,7 +437,7 @@ class AdminController extends Controller
                 
                 $stats['categories'] = $categoryStats;
             } catch (\Exception $categoriesError) {
-                \Log::warning('AdminController::getDetailedAnalytics - Categories fetch failed: ' . $categoriesError->getMessage());
+                Log::warning('AdminController::getDetailedAnalytics - Categories fetch failed: ' . $categoriesError->getMessage());
                 // Keep empty categories array
             }
             
@@ -447,7 +447,7 @@ class AdminController extends Controller
                 $stats['total_questions'] = array_sum(array_column($stats['categories'], 'question_count'));
                 $stats['total_attempts'] = array_sum(array_column($stats['categories'], 'total_attempts'));
             } catch (\Exception $computeError) {
-                \Log::warning('AdminController::getDetailedAnalytics - Computed totals failed: ' . $computeError->getMessage());
+                Log::warning('AdminController::getDetailedAnalytics - Computed totals failed: ' . $computeError->getMessage());
             }
 
             return response()->json([
@@ -459,7 +459,7 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             // CRITICAL: Log the error but return 200 OK with safe fallback
             // NEVER return 500 in production analytics
-            \Log::error('AdminController::getDetailedAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
+            Log::error('AdminController::getDetailedAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -499,15 +499,15 @@ class AdminController extends Controller
             $requiredTables = ['exams', 'exam_attempts', 'exam_categories', 'questions'];
             
             foreach ($requiredTables as $table) {
-                if (!\Schema::hasTable($table)) {
-                    \Log::error("Required table missing: {$table}");
+                if (!Schema::hasTable($table)) {
+                    Log::error("Required table missing: {$table}");
                     return false;
                 }
             }
             
             return true;
         } catch (\Exception $e) {
-            \Log::error('Error checking tables: ' . $e->getMessage());
+            Log::error('Error checking tables: ' . $e->getMessage());
             return false;
         }
     }
@@ -523,7 +523,7 @@ class AdminController extends Controller
         try {
             return $query->count();
         } catch (\Exception $e) {
-            \Log::warning('Count query failed: ' . $e->getMessage());
+            Log::warning('Count query failed: ' . $e->getMessage());
             return 0;
         }
     }
@@ -538,7 +538,7 @@ class AdminController extends Controller
     {
         // Validate category object
         if (!$category || !isset($category->id)) {
-            \Log::warning('AdminController::getCategoryStats - Invalid category object');
+            Log::warning('AdminController::getCategoryStats - Invalid category object');
             return [
                 'id' => 0,
                 'name' => 'Unknown',
@@ -560,67 +560,67 @@ class AdminController extends Controller
         
         // Count exams in this category (with safety wrapper)
         try {
-            $examCount = \DB::table('exams')
+            $examCount = DB::table('exams')
                 ->where('category_id', $categoryId)
                 ->count();
         } catch (\Exception $e) {
-            \Log::warning("AdminController::getCategoryStats - Exam count failed for category {$categoryId}: " . $e->getMessage());
+            Log::warning("AdminController::getCategoryStats - Exam count failed for category {$categoryId}: " . $e->getMessage());
         }
         
         // Count questions - check if topics has category_id column first (with safety)
         try {
             if ($this->safeSchemaCheck('topics') && $this->safeSchemaCheck('topics', 'category_id')) {
                 // Topics table has category_id - use join
-                $questionCount = \DB::table('questions')
+                $questionCount = DB::table('questions')
                     ->join('topics', 'questions.topic_id', '=', 'topics.id')
                     ->where('topics.category_id', $categoryId)
                     ->distinct('questions.id')
                     ->count('questions.id');
             } elseif ($this->safeSchemaCheck('exam_questions')) {
                 // Count questions through exam_questions pivot for exams in this category
-                $examIds = \DB::table('exams')
+                $examIds = DB::table('exams')
                     ->where('category_id', $categoryId)
                     ->pluck('id');
                 
                 if ($examIds && $examIds->isNotEmpty()) {
-                    $questionCount = \DB::table('exam_questions')
+                    $questionCount = DB::table('exam_questions')
                         ->whereIn('exam_id', $examIds)
                         ->distinct('question_id')
                         ->count('question_id');
                 }
             }
         } catch (\Exception $e) {
-            \Log::warning("AdminController::getCategoryStats - Question count failed for category {$categoryId}: " . $e->getMessage());
+            Log::warning("AdminController::getCategoryStats - Question count failed for category {$categoryId}: " . $e->getMessage());
         }
         
         // Get exam IDs for this category and count attempts (with safety)
         try {
-            $examIds = \DB::table('exams')
+            $examIds = DB::table('exams')
                 ->where('category_id', $categoryId)
                 ->pluck('id');
             
             if ($examIds && $examIds->isNotEmpty()) {
                 // Count unique students who attempted exams in this category
                 try {
-                    $uniqueStudents = \DB::table('exam_attempts')
+                    $uniqueStudents = DB::table('exam_attempts')
                         ->whereIn('exam_id', $examIds)
                         ->distinct('student_id')
                         ->count('student_id');
                 } catch (\Exception $e) {
-                    \Log::warning("AdminController::getCategoryStats - Student count failed for category {$categoryId}: " . $e->getMessage());
+                    Log::warning("AdminController::getCategoryStats - Student count failed for category {$categoryId}: " . $e->getMessage());
                 }
                 
                 // Count total attempts
                 try {
-                    $totalAttempts = \DB::table('exam_attempts')
+                    $totalAttempts = DB::table('exam_attempts')
                         ->whereIn('exam_id', $examIds)
                         ->count();
                 } catch (\Exception $e) {
-                    \Log::warning("AdminController::getCategoryStats - Attempt count failed for category {$categoryId}: " . $e->getMessage());
+                    Log::warning("AdminController::getCategoryStats - Attempt count failed for category {$categoryId}: " . $e->getMessage());
                 }
             }
         } catch (\Exception $e) {
-            \Log::warning("AdminController::getCategoryStats - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage());
+            Log::warning("AdminController::getCategoryStats - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage());
         }
 
         return [
@@ -644,17 +644,17 @@ class AdminController extends Controller
     private function safeSchemaCheck(string $table, ?string $column = null): bool
     {
         try {
-            if (!\Schema::hasTable($table)) {
+            if (!Schema::hasTable($table)) {
                 return false;
             }
             
-            if ($column !== null && !\Schema::hasColumn($table, $column)) {
+            if ($column !== null && !Schema::hasColumn($table, $column)) {
                 return false;
             }
             
             return true;
         } catch (\Exception $e) {
-            \Log::warning("AdminController::safeSchemaCheck - Failed for table: {$table}, column: {$column}: " . $e->getMessage());
+            Log::warning("AdminController::safeSchemaCheck - Failed for table: {$table}, column: {$column}: " . $e->getMessage());
             return false;
         }
     }
@@ -690,16 +690,16 @@ class AdminController extends Controller
             try {
                 $totalCvs = User::whereNotNull('cv_data')->count();
             } catch (\Exception $e) {
-                \Log::warning('AdminController::getCareerAnalytics - CV count failed: ' . $e->getMessage());
+                Log::warning('AdminController::getCareerAnalytics - CV count failed: ' . $e->getMessage());
             }
             
             // Count job preferences with safety
             try {
                 if ($this->safeSchemaCheck('job_preferences')) {
-                    $totalPreferences = \DB::table('job_preferences')->count();
+                    $totalPreferences = DB::table('job_preferences')->count();
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::getCareerAnalytics - Preferences count failed: ' . $e->getMessage());
+                Log::warning('AdminController::getCareerAnalytics - Preferences count failed: ' . $e->getMessage());
             }
 
             // Get monthly CV creation trends with safety
@@ -714,7 +714,7 @@ class AdminController extends Controller
                             ->whereMonth('updated_at', $date->month)
                             ->count();
                     } catch (\Exception $e) {
-                        \Log::warning("AdminController::getCareerAnalytics - Trend count failed for month {$i}: " . $e->getMessage());
+                        Log::warning("AdminController::getCareerAnalytics - Trend count failed for month {$i}: " . $e->getMessage());
                     }
                     
                     $trends[] = [
@@ -723,13 +723,13 @@ class AdminController extends Controller
                     ];
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::getCareerAnalytics - Trends generation failed: ' . $e->getMessage());
+                Log::warning('AdminController::getCareerAnalytics - Trends generation failed: ' . $e->getMessage());
             }
 
             // Aggregate top categories from job_preferences with safety
             try {
                 if ($this->safeSchemaCheck('job_preferences')) {
-                    $preferences = \DB::table('job_preferences')->get();
+                    $preferences = DB::table('job_preferences')->get();
                     $categories = [];
                     
                     foreach ($preferences as $p) {
@@ -756,7 +756,7 @@ class AdminController extends Controller
                     }
                 }
             } catch (\Exception $e) {
-                \Log::warning('AdminController::getCareerAnalytics - Categories aggregation failed: ' . $e->getMessage());
+                Log::warning('AdminController::getCareerAnalytics - Categories aggregation failed: ' . $e->getMessage());
             }
 
             // Safe division for completion rate
@@ -782,7 +782,7 @@ class AdminController extends Controller
             
         } catch (\Exception $e) {
             // CRITICAL: Log error but return 200 OK with safe fallback
-            \Log::error('AdminController::getCareerAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
+            Log::error('AdminController::getCareerAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -845,7 +845,7 @@ class AdminController extends Controller
                     ], 200);
                 }
             } catch (\Exception $schemaError) {
-                \Log::warning('AdminController::getRecentActivity - Schema check failed: ' . $schemaError->getMessage());
+                Log::warning('AdminController::getRecentActivity - Schema check failed: ' . $schemaError->getMessage());
                 return response()->json([
                     'success' => true,
                     'data' => [],
@@ -857,10 +857,9 @@ class AdminController extends Controller
             try {
                 $logs = UserActivityLog::with('user')
                     ->latest()
-                    ->limit(10)
-                    ->get();
+                    ->paginate(10);
             } catch (\Exception $logsError) {
-                \Log::warning('AdminController::getRecentActivity - Logs fetch failed: ' . $logsError->getMessage());
+                Log::warning('AdminController::getRecentActivity - Logs fetch failed: ' . $logsError->getMessage());
                 return response()->json([
                     'success' => true,
                     'data' => [],
@@ -881,20 +880,26 @@ class AdminController extends Controller
                     ];
                 })->toArray();
             } catch (\Exception $formatError) {
-                \Log::warning('AdminController::getRecentActivity - Log formatting failed: ' . $formatError->getMessage());
+                Log::warning('AdminController::getRecentActivity - Log formatting failed: ' . $formatError->getMessage());
                 $formattedLogs = [];
             }
 
             return response()->json([
                 'success' => true,
-                'data' => $formattedLogs,
+                'data' => $logs->items(),
+                'pagination' => [
+                    'current_page' => $logs->currentPage(),
+                    'per_page' => $logs->perPage(),
+                    'total' => $logs->total(),
+                    'total_pages' => $logs->lastPage(),
+                ],
                 'message' => 'Recent activity retrieved successfully'
             ], 200);
             
         } catch (\Exception $e) {
             // CRITICAL: Log error but return 200 OK with safe fallback
             // NEVER return 500 in production analytics
-            \Log::error('AdminController::getRecentActivity - CRITICAL ERROR: ' . $e->getMessage(), [
+            Log::error('AdminController::getRecentActivity - CRITICAL ERROR: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -933,8 +938,8 @@ class AdminController extends Controller
                         ->orWhereNull('premium_expires_at');
                 })->orderBy('created_at', 'desc');
 
-            $total = $query->count();
-            $users = $query->offset(($page - 1) * $limit)->limit($limit)->get();
+            $paginator = $query->paginate($limit);
+            $users = $paginator->getCollection();
 
             // Format users with subscription and payment info
             $formattedUsers = $users->map(function ($user) {
@@ -982,13 +987,15 @@ class AdminController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $formattedUsers,
-                'total' => $total,
-                'current_page' => $page,
-                'per_page' => $limit,
-                'total_pages' => (int) ceil($total / $limit),
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'total_pages' => $paginator->lastPage(),
+                ],
             ]);
         } catch (\Exception $e) {
-            \Log::error('AdminController::getPremiumUsers error: ' . $e->getMessage());
+            Log::error('AdminController::getPremiumUsers error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load premium users',
@@ -1055,11 +1062,8 @@ class AdminController extends Controller
                 $query->where('role', $role);
             }
 
-            $total = $query->count();
-            $users = $query->orderBy('created_at', 'desc')
-                ->offset(($page - 1) * $limit)
-                ->limit($limit)
-                ->get();
+            $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
+            $users = $paginator->getCollection();
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
@@ -1079,14 +1083,14 @@ class AdminController extends Controller
                 'success' => true,
                 'data' => $formattedUsers,
                 'pagination' => [
-                    'current_page' => $page,
-                    'per_page' => $limit,
-                    'total' => $total,
-                    'total_pages' => (int) ceil($total / $limit),
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'total_pages' => $paginator->lastPage(),
                 ]
             ]);
         } catch (\Exception $e) {
-            \Log::error('AdminController::getAllUsers error: ' . $e->getMessage());
+            Log::error('AdminController::getAllUsers error: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,

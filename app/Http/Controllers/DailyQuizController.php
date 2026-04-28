@@ -75,7 +75,7 @@ class DailyQuizController extends Controller
         try {
             $quizzes = DailyQuiz::with(['category', 'topic', 'creator'])
                 ->whereDate('quiz_date', Carbon::today())
-                ->get();
+                ->paginate(10);
 
             return $this->successResponse($quizzes, 'Today\'s quizzes retrieved successfully');
         } catch (\Exception $e) {

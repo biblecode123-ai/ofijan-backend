@@ -13,6 +13,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Models\ExamAttempt;
 
 class ExamCategoryController extends Controller
 {
@@ -24,7 +27,7 @@ class ExamCategoryController extends Controller
     public function index()
     {
         try {
-            $categories = ExamCategory::all();
+            $categories = ExamCategory::paginate(10);
             
             // 1. Fetch total exam counts per category
             $examCounts = DB::table('exams')
@@ -110,7 +113,7 @@ class ExamCategoryController extends Controller
         }
 
         // Auto-generate slug from name, ensure uniqueness
-        $slug = \Illuminate\Support\Str::slug($request->name);
+        $slug = Str::slug($request->name);
         $originalSlug = $slug;
         $counter = 1;
         while (ExamCategory::where('slug', $slug)->exists()) {
@@ -160,7 +163,7 @@ class ExamCategoryController extends Controller
         $updateData = ['description' => $request->description ?? $category->description];
 
         if ($request->has('name') && $request->name !== $category->name) {
-            $slug = \Illuminate\Support\Str::slug($request->name);
+            $slug = Str::slug($request->name);
             $originalSlug = $slug;
             $counter = 1;
             while (ExamCategory::where('slug', $slug)->where('id', '!=', $id)->exists()) {
@@ -210,7 +213,7 @@ class ExamCategoryController extends Controller
             ->with(['exams' => function ($query) {
                 $query->withCount('questions');
             }])
-            ->get();
+            ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
     }
@@ -243,7 +246,7 @@ class ExamCategoryController extends Controller
                       $subQuery->select('id', 'question_text', 'topic_id', 'question_type');
                   }]);
         }])
-        ->get();
+        ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
     }
@@ -260,7 +263,7 @@ class ExamCategoryController extends Controller
             // Remove selection of non-existent exam_id from questions table
             // In Many-to-Many, we don't select exam_id from the question itself
         }])
-        ->get();
+        ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
     }
@@ -309,7 +312,7 @@ class ExamCategoryController extends Controller
         $categories = ExamCategory::where('name', 'like', '%' . $request->input('query') . '%')
             ->orWhere('description', 'like', '%' . $request->input('query') . '%')
             ->with(['topics', 'exams'])
-            ->get();
+            ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
     }
@@ -326,7 +329,7 @@ class ExamCategoryController extends Controller
                 $query->whereNull('deleted_at')
                       ->withCount('questions');
             }])
-            ->get();
+            ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
     }
@@ -345,7 +348,7 @@ class ExamCategoryController extends Controller
         $totalTopics = $category->topics()->count();
         $totalQuestions = $category->topics()->withCount('questions')->get()->sum('questions_count');
         
-        $examAttempts = \App\Models\ExamAttempt::whereHas('exam', function ($query) use ($id) {
+        $examAttempts = ExamAttempt::whereHas('exam', function ($query) use ($id) {
             $query->where('category_id', $id);
         })->count();
 
@@ -368,7 +371,7 @@ class ExamCategoryController extends Controller
     public function testEndpoint()
     {
         try {
-            \Log::info('testEndpoint called');
+            Log::info('testEndpoint called');
             
             // Test basic database connection
             $categoryCount = ExamCategory::count();
@@ -376,7 +379,7 @@ class ExamCategoryController extends Controller
             $questionCount = Question::count();
             $examQuestionCount = ExamQuestion::count();
             
-            \Log::info("Database counts: categories={$categoryCount}, exams={$examCount}, questions={$questionCount}, exam_questions={$examQuestionCount}");
+            Log::info("Database counts: categories={$categoryCount}, exams={$examCount}, questions={$questionCount}, exam_questions={$examQuestionCount}");
             
             return response()->json([
                 'success' => true,
@@ -389,7 +392,7 @@ class ExamCategoryController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            \Log::error('testEndpoint error: ' . $e->getMessage());
+            Log::error('testEndpoint error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'error'   => $e->getMessage(),
@@ -407,7 +410,7 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->get();
+            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->paginate(10);
             
             // Fetch total question counts per category for the summary
             $categoryQuestionCounts = collect();
@@ -447,7 +450,7 @@ class ExamCategoryController extends Controller
                 ]);
             }
 
-            $result = $categories->map(function ($category) use ($categoryQuestionCounts) {
+            $categories->getCollection()->transform(function ($category) use ($categoryQuestionCounts) {
                 return [
                     'id'              => $category->id,
                     'name'            => $category->name ?? 'Unnamed',
@@ -463,11 +466,8 @@ class ExamCategoryController extends Controller
                     })->toArray(),
                 ];
             });
-
-            return response()->json([
-                'success' => true,
-                'data'    => $result,
-            ]);
+            
+            return response()->json($categories);
         } catch (\Exception $e) {
             Log::error('getCategoryDistribution error: ' . $e->getMessage());
             return response()->json([
@@ -486,9 +486,9 @@ class ExamCategoryController extends Controller
      */
     public function getSummary(): JsonResponse
     {
-        $categories = ExamCategory::withCount(['exams', 'questions'])->get();
+        $categories = ExamCategory::withCount(['exams', 'questions'])->paginate(10);
 
-        $categoriesWithCounts = $categories->map(function ($category) {
+        $categories->getCollection()->transform(function ($category) {
             return [
                 'id' => $category->id,
                 'name' => $category->name,
@@ -498,7 +498,7 @@ class ExamCategoryController extends Controller
             ];
         });
 
-        return response()->json($categoriesWithCounts);
+        return response()->json($categories);
     }
 
     /**
@@ -528,7 +528,7 @@ class ExamCategoryController extends Controller
                 ->with(['category', 'createdBy'])
                 ->withCount('questions')
                 ->orderBy('exam_title', 'asc')
-                ->paginate(20);
+                ->paginate(10);
 
             return response()->json([
                 'success' => true,
@@ -538,15 +538,15 @@ class ExamCategoryController extends Controller
                     'description' => $category->description,
                 ],
                 'data' => $exams->items(),
-                'meta' => [
+                'pagination' => [
                     'current_page' => $exams->currentPage(),
-                    'last_page' => $exams->lastPage(),
                     'per_page' => $exams->perPage(),
                     'total' => $exams->total(),
+                    'total_pages' => $exams->lastPage(),
                 ],
             ]);
         } catch (\Exception $e) {
-            \Log::error('ExamCategoryController::getExams error: ' . $e->getMessage());
+            Log::error('ExamCategoryController::getExams error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load exams for category',

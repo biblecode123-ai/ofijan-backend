@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -31,6 +32,8 @@ class DatabaseSeeder extends Seeder
             
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
+            // To import the whole cleaned dump (INSERTs only):
+            // php artisan db:seed --class="Database\Seeders\Legacy\OfijanCleanedSqlSeeder"
             
         } catch (\Exception $e) {
             $this->command->error('Seeding failed: ' . $e->getMessage());

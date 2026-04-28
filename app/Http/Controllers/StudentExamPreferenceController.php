@@ -20,7 +20,7 @@ class StudentExamPreferenceController extends Controller
      */
     public function index()
     {
-        $examPreferences = StudentExamPreference::with(['student', 'category', 'department'])->orderBy('created_at', 'desc')->get();
+        $examPreferences = StudentExamPreference::with(['student', 'category', 'department'])->orderBy('created_at', 'desc')->paginate(10);
         return StudentExamPreferenceResource::collection($examPreferences);
     }
 
@@ -136,7 +136,7 @@ class StudentExamPreferenceController extends Controller
         $examPreferences = StudentExamPreference::where('student_id', $studentId)
             ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return StudentExamPreferenceResource::collection($examPreferences);
     }
@@ -155,7 +155,7 @@ class StudentExamPreferenceController extends Controller
         $examPreferences = StudentExamPreference::where('student_id', $user->id)
             ->with(['category', 'department'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -185,7 +185,7 @@ class StudentExamPreferenceController extends Controller
         $examPreferences = StudentExamPreference::where('preferred_difficulty', $difficulty)
             ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return StudentExamPreferenceResource::collection($examPreferences);
     }
@@ -204,14 +204,14 @@ class StudentExamPreferenceController extends Controller
         $preferencesByDifficulty = StudentExamPreference::select('preferred_difficulty')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('preferred_difficulty')
-            ->get();
+            ->paginate(10);
 
         $preferencesByStudent = StudentExamPreference::select('student_id')
             ->selectRaw('COUNT(*) as count')
             ->with(['student:id,name'])
             ->groupBy('student_id')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $averageTimeLimit = StudentExamPreference::whereNotNull('preferred_time_limit')->avg('preferred_time_limit');
 
@@ -249,13 +249,13 @@ class StudentExamPreferenceController extends Controller
             ->select('preferred_difficulty')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('preferred_difficulty')
-            ->get();
+            ->paginate(10);
 
         $recentPreferences = StudentExamPreference::where('student_id', $studentId)
             ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'student' => [
@@ -288,13 +288,13 @@ class StudentExamPreferenceController extends Controller
             ->select('preferred_difficulty')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('preferred_difficulty')
-            ->get();
+            ->paginate(10);
 
         $recentPreferences = StudentExamPreference::where('student_id', $user->id)
             ->with(['category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -331,7 +331,7 @@ class StudentExamPreferenceController extends Controller
             })
             ->with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return StudentExamPreferenceResource::collection($examPreferences);
     }
@@ -349,12 +349,12 @@ class StudentExamPreferenceController extends Controller
         $preferencesByDifficulty = StudentExamPreference::select('preferred_difficulty')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('preferred_difficulty')
-            ->get();
+            ->paginate(10);
 
         $recentPreferences = StudentExamPreference::with(['student', 'category', 'department'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
-            ->get();
+            ->paginate(10);
 
         $activeStudentsToday = StudentExamPreference::whereDate('created_at', today())
             ->distinct('student_id')

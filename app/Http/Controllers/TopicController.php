@@ -23,7 +23,7 @@ class TopicController extends Controller
         $query->having('questions_count', '>=', $minQuestions);
 
         $topics = $query->orderBy('topic_name', 'asc')
-            ->paginate(20);
+            ->paginate(10);
 
         return TopicResource::collection($topics);
     }
@@ -58,7 +58,7 @@ class TopicController extends Controller
             }
 
             // Increase pagination for dashboard visibility
-            $perPage = $request->get('per_page', 100);
+            $perPage = $request->get('per_page', 10);
             $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
 
             return TopicResource::collection($topics);
@@ -66,7 +66,7 @@ class TopicController extends Controller
             Log::error('TopicController::index error: ' . $e->getMessage());
             
             // Fail-safe fallback: return basic topics with counts
-            $fallbackTopics = Topic::withCount('questions')->orderBy('topic_name', 'asc')->paginate(100);
+            $fallbackTopics = Topic::withCount('questions')->orderBy('topic_name', 'asc')->paginate(10);
             return TopicResource::collection($fallbackTopics);
         }
     }
@@ -168,9 +168,9 @@ class TopicController extends Controller
 
         $topics = Topic::has('questions')
             ->where('difficulty_level', $difficulty)
-            ->with('questions')
+            ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->get();
+            ->paginate(10);
 
         return TopicResource::collection($topics);
     }
@@ -182,9 +182,9 @@ class TopicController extends Controller
     {
         $topics = Topic::has('questions')
             ->where('is_active', true)
-            ->with('questions')
+            ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->get();
+            ->paginate(10);
 
         return TopicResource::collection($topics);
     }
@@ -221,9 +221,10 @@ class TopicController extends Controller
             $query->where('category_id', $request->input('category_id'));
         }
 
-        $topics = $query->with('questions')
+        $perPage = $request->get('per_page', 10);
+        $topics = $query->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->get();
+            ->paginate($perPage);
 
         return TopicResource::collection($topics);
     }
@@ -355,7 +356,7 @@ class TopicController extends Controller
     public function getAdminTopicsOverview(Request $request): \Illuminate\Http\JsonResponse
     {
         $search = $request->query('search', '');
-        $perPage = $request->query('per_page', 15);
+        $perPage = $request->query('per_page', 10);
 
         // Get topics with question counts - only topics that HAVE questions
         $query = Topic::has('questions')
@@ -419,7 +420,7 @@ class TopicController extends Controller
         $search = $request->query('search', '');
         $sortBy = $request->query('sort_by', 'questions_count');
         $sortOrder = $request->query('sort_order', 'desc');
-        $perPage = $request->query('per_page', 15);
+        $perPage = $request->query('per_page', 10);
 
         // Get topics that have questions, with counts
         $query = Topic::has('questions')
@@ -482,9 +483,9 @@ class TopicController extends Controller
 
         $topics = Topic::has('questions')
             ->whereJsonContains('tags', $request->tags)
-            ->with('questions')
+            ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->get();
+            ->paginate(10);
 
         return TopicResource::collection($topics);
     }
@@ -539,15 +540,21 @@ class TopicController extends Controller
             ->where('approved', true)
             ->with(['options', 'topic'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'topic' => [
                 'id' => $topic->id,
                 'topic_name' => $topic->topic_name,
             ],
-            'questions' => $questions,
-            'question_count' => $questions->count(),
+            'questions' => $questions->items(),
+            'question_count' => $questions->total(),
+            'pagination' => [
+                'current_page' => $questions->currentPage(),
+                'last_page' => $questions->lastPage(),
+                'per_page' => $questions->perPage(),
+                'total' => $questions->total(),
+            ],
         ]);
     }
 
@@ -573,7 +580,7 @@ class TopicController extends Controller
             ->where('difficulty_level', $difficulty)
             ->with(['options', 'topic'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'topic' => [
@@ -581,8 +588,14 @@ class TopicController extends Controller
                 'topic_name' => $topic->topic_name,
             ],
             'difficulty' => $difficulty,
-            'questions' => $questions,
-            'question_count' => $questions->count(),
+            'questions' => $questions->items(),
+            'question_count' => $questions->total(),
+            'pagination' => [
+                'current_page' => $questions->currentPage(),
+                'last_page' => $questions->lastPage(),
+                'per_page' => $questions->perPage(),
+                'total' => $questions->total(),
+            ],
         ]);
     }
 
@@ -598,15 +611,21 @@ class TopicController extends Controller
         $questions = Question::where('topic_id', $id)
             ->with(['options', 'topic'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
 
         return response()->json([
             'topic' => [
                 'id' => $topic->id,
                 'topic_name' => $topic->topic_name,
             ],
-            'questions' => $questions,
-            'question_count' => $questions->count(),
+            'questions' => $questions->items(),
+            'question_count' => $questions->total(),
+            'pagination' => [
+                'current_page' => $questions->currentPage(),
+                'last_page' => $questions->lastPage(),
+                'per_page' => $questions->perPage(),
+                'total' => $questions->total(),
+            ],
         ]);
     }
 

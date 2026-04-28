@@ -123,7 +123,7 @@ class PublicExamController extends Controller
             });
         }
 
-        $exams = $query->paginate(20);
+        $exams = $query->paginate(10);
 
         return response()->json([
             'exams' => collect($exams->items())->map(function ($exam) {
@@ -559,16 +559,16 @@ class PublicExamController extends Controller
      */
     public function getCategories(): \Illuminate\Http\JsonResponse
     {
-        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->get();
+        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate(10);
 
         return response()->json([
-            'categories' => $categories->map(function ($category) {
-                return [
-                    'id' => $category->id,
-                    'category_name' => $category->name,
-                    'description' => $category->description,
-                ];
-            }),
+            'categories' => $categories->items(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'last_page' => $categories->lastPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+            ],
         ]);
     }
 
@@ -583,7 +583,7 @@ class PublicExamController extends Controller
             ->with(['category', 'createdBy'])
             ->withCount('questions')
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         return response()->json([
             'exams' => collect($exams->items())->map(function ($exam) {

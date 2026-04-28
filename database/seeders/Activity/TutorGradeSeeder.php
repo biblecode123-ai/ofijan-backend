@@ -2,70 +2,28 @@
 
 namespace Database\Seeders\Activity;
 
-use App\Models\TutorGrade;
-use App\Models\TutorProfile;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TutorGradeSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        $tutorProfiles = TutorProfile::where('status', 'active')->get();
-
-        if ($tutorProfiles->isEmpty()) {
-            $this->command->warn('No active tutor profiles found. Please run TutorProfileSeeder first.');
-
-            return;
-        }
-
-        $gradeData = [
-            // First tutor - Math
-            [
-                'tutor_index' => 0,
-                'grades' => [
-                    ['grade_level' => 6, 'hourly_rate' => 25.00, 'is_negotiable' => false],
-                    ['grade_level' => 7, 'hourly_rate' => 25.00, 'is_negotiable' => false],
-                    ['grade_level' => 8, 'hourly_rate' => 30.00, 'is_negotiable' => true],
-                    ['grade_level' => 9, 'hourly_rate' => 35.00, 'is_negotiable' => false],
-                    ['grade_level' => 10, 'hourly_rate' => 40.00, 'is_negotiable' => true],
-                ],
-            ],
-            // Second tutor - Science
-            [
-                'tutor_index' => 1,
-                'grades' => [
-                    ['grade_level' => 9, 'hourly_rate' => 30.00, 'is_negotiable' => false],
-                    ['grade_level' => 10, 'hourly_rate' => 35.00, 'is_negotiable' => false],
-                    ['grade_level' => 11, 'hourly_rate' => 40.00, 'is_negotiable' => true],
-                    ['grade_level' => 12, 'hourly_rate' => 45.00, 'is_negotiable' => false],
-                ],
-            ],
+        $data = [
+            ['id' => '1', 'tutor_profile_id' => '1', 'grade_level' => '6', 'hourly_rate' => '25.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '2', 'tutor_profile_id' => '1', 'grade_level' => '7', 'hourly_rate' => '25.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '3', 'tutor_profile_id' => '1', 'grade_level' => '8', 'hourly_rate' => '30.00', 'is_negotiable' => '1', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '4', 'tutor_profile_id' => '1', 'grade_level' => '9', 'hourly_rate' => '35.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '5', 'tutor_profile_id' => '1', 'grade_level' => '10', 'hourly_rate' => '40.00', 'is_negotiable' => '1', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '6', 'tutor_profile_id' => '2', 'grade_level' => '9', 'hourly_rate' => '30.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '7', 'tutor_profile_id' => '2', 'grade_level' => '10', 'hourly_rate' => '35.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '8', 'tutor_profile_id' => '2', 'grade_level' => '11', 'hourly_rate' => '40.00', 'is_negotiable' => '1', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+            ['id' => '9', 'tutor_profile_id' => '2', 'grade_level' => '12', 'hourly_rate' => '45.00', 'is_negotiable' => '0', 'created_at' => '2026-04-25 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
         ];
 
-        foreach ($gradeData as $data) {
-            if (isset($tutorProfiles[$data['tutor_index']])) {
-                $tutorProfile = $tutorProfiles[$data['tutor_index']];
-
-                foreach ($data['grades'] as $grade) {
-                    TutorGrade::firstOrCreate(
-                        [
-                            'tutor_profile_id' => $tutorProfile->id,
-                            'grade_level' => $grade['grade_level'],
-                        ],
-                        [
-                            'hourly_rate' => $grade['hourly_rate'],
-                            'is_negotiable' => $grade['is_negotiable'],
-                        ]
-                    );
-                }
-            }
+        foreach (array_chunk($data, 200) as $chunk) {
+            DB::table('tutor_grades')->insert($chunk);
         }
-
-        $this->command->info('Tutor grades seeded successfully!');
+        $this->command->info("Seeded " . count($data) . " records into 'tutor_grades'.");
     }
 }
