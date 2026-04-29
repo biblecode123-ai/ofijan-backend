@@ -521,9 +521,7 @@ class GISExamSeeder extends Seeder
                     'question_id' => $questionId,
                     'option_label' => $opt['label'],
                     'option_text' => $opt['text'],
-                    'is_correct' => $opt['is_correct'],
-                    'created_at' => $now,
-                    'updated_at' => $now
+                    'is_correct' => $opt['is_correct']
                 ]);
             }
         }
