@@ -1057,7 +1057,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 1007, 'name' => 'Firew Tariku', 'email' => 'ugr1934612_1007@ofijan.com', 'phone_number' => null, 'password' => '$2y$10$Y9LJVDW6s6xH4KyxFgAJquLf2L8N/E4ur0n5EfIIJrGVfx.v8dEMO', 'role_id' => 4, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2023-05-17 11:20:52', 'updated_at' => '2023-05-17 11:24:43', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart2(): void
@@ -2065,7 +2065,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 2007, 'name' => 'Yealemsew Guadie Alamrew', 'email' => 'ugr687011_2007@ofijan.com', 'phone_number' => null, 'password' => '$2y$10$bj1WGXmvLxsoPe3XkYmc6.Ng6owpP00dD21ICvGZeutvz5pIwYE7.', 'role_id' => 4, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2023-06-10 13:32:57', 'updated_at' => '2023-06-10 13:32:57', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart3(): void
@@ -3071,7 +3071,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 3007, 'name' => 'Ashu Tadu', 'email' => 'ashutedu@gmail.com', 'phone_number' => '1234567890', 'password' => '$2y$10$WVhn5o2bxXwIM0UiT2eXKu/BEYJl7LHryAcYxdWb5XkwV3DsRM8ey', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-04-18 20:09:21', 'updated_at' => '2024-04-18 20:09:21', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart4(): void
@@ -4077,7 +4077,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 4007, 'name' => 'michael nigusu', 'email' => 'nmike7798@gmail.com', 'phone_number' => '1234567890', 'password' => '$2y$10$zVbcOiuZLE0MklxwUFrQWuHeGJ/2K4U02Pst0/wXFBJumDJyzyfiO', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-05-12 14:03:33', 'updated_at' => '2024-05-12 14:03:33', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart5(): void
@@ -5084,7 +5084,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 5007, 'name' => 'yohannes arega', 'email' => 'aregayohannes064@gmail.com', 'phone_number' => '0929503043', 'password' => '$2y$10$Rkbj/orYTryES7xtKF0yDOfbsKB2lRYbBfgGbdgg7jHtbeMwBZTj2', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-03 01:42:36', 'updated_at' => '2024-06-03 01:42:36', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart6(): void
@@ -6092,7 +6092,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 6007, 'name' => 'Wendante Shemles', 'email' => 'wendantedmu@gmail.com', 'phone_number' => '1234567890', 'password' => '$2y$10$uyvGLMiGqPODl1dAy7g5xeDUJd1YrQO4enjYOcyyIU1JjI5.bN39i', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-10 18:46:39', 'updated_at' => '2024-06-10 18:46:39', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart7(): void
@@ -7100,7 +7100,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 7007, 'name' => 'semimat ahmedin', 'email' => 'semimathmedin@gmail.Com', 'phone_number' => '0941959044', 'password' => '$2y$10$O9L.DTIK095xomtevRr.q.aNbOQ/ppoxrJafJx30wDNWxaJRDpW0.', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-14 01:26:11', 'updated_at' => '2024-06-14 01:26:11', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart8(): void
@@ -8108,7 +8108,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 8007, 'name' => 'Abrham Mekonnen', 'email' => 'abrhammekonnen62@gmail.com', 'phone_number' => '1234567890', 'password' => '$2y$10$jIpIZzdDBSbQMSP5nXiILuOlQs9fJFRzkCfvv16OvM5B8yWlgI1m2', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-16 15:56:47', 'updated_at' => '2024-06-16 15:56:47', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart9(): void
@@ -9116,7 +9116,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 9007, 'name' => 'hothyiech Nyaweny', 'email' => 'eriksonhoth@gmail.com', 'phone_number' => '1234567890', 'password' => '$2y$10$TkqNshPrW6amYig6mKGXw.vRhl41T.7r/B4TEfv2th3dnmHaeT0xW', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-18 18:38:32', 'updated_at' => '2024-06-18 18:38:32', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart10(): void
@@ -10124,7 +10124,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 10007, 'name' => 'Binyam Mehari', 'email' => 'Binyammehari34@gmail.com', 'phone_number' => '0989111212', 'password' => '$2y$10$2FbAMPVqq4ByVZu38eAtYOg66NkgleQaSAoR3xrryFqVmkebskR82', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-20 01:19:07', 'updated_at' => '2024-06-20 01:19:07', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart11(): void
@@ -11132,7 +11132,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 11007, 'name' => 'Dereje Tadesse', 'email' => 'derejemamo.chem21@gmail.com', 'phone_number' => '0934111956', 'password' => '$2y$10$egSnjMhHPSQemuJ94gsBXux0cj/wl694zL92bpcvcu7OlhWabZS7O', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-20 21:38:06', 'updated_at' => '2024-06-20 21:38:06', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart12(): void
@@ -12140,7 +12140,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 12007, 'name' => 'samuel aragaw', 'email' => 'samuelaragaw8@gmail.com', 'phone_number' => '0935449356', 'password' => '$2y$10$/BcXQ1I5NLj5TD0xvXx33.ewtIONZor.MKPuPTcjmUP.wORFdjQ9m', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-22 01:25:08', 'updated_at' => '2024-06-22 01:25:08', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart13(): void
@@ -13148,7 +13148,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 13007, 'name' => 'Elias Gech', 'email' => 'Elias@gech.com', 'phone_number' => '0916172842', 'password' => '$2y$10$dyHSiVpmpMD6ux.iE..yTO.42l5SAc7sLjVHmT9HYfxG2SLLWJ/nm', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-06-24 21:14:12', 'updated_at' => '2026-04-24 22:13:44', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart14(): void
@@ -14155,7 +14155,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 14007, 'name' => 'Abdu Shikur', 'email' => 'a123@gmail.com', 'phone_number' => '0938886508', 'password' => '$2y$10$5FOL.dqVwnlAeB3BqhDeuejudLwXmDn9pevD23sS.9xC/n0AM1xVq', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2024-11-20 03:33:02', 'updated_at' => '2024-11-20 03:33:02', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart15(): void
@@ -15162,7 +15162,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 15007, 'name' => 'hailemariam abuhay', 'email' => 'hailemariamabuhay@25gimail.com', 'phone_number' => '0984473934', 'password' => '$2y$10$3zNzITszRNUM8MRAEDVXeO13zA7ugAWKh3SuJV6vmszvnX0LuQgAS', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-01-02 04:19:09', 'updated_at' => '2025-01-02 04:19:09', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart16(): void
@@ -16169,7 +16169,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 16007, 'name' => 'demboba getachew', 'email' => 'dembobagetachew916@gmail.com', 'phone_number' => '251966475539', 'password' => '$2y$10$MW5QihC6wntk.VFaIivxmupjMuRjT9ND5NE0MqNnMoU2D6xrYQah2', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-01-19 02:08:48', 'updated_at' => '2025-01-19 02:08:48', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart17(): void
@@ -17177,7 +17177,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 17007, 'name' => 'robel matusal', 'email' => 'robelmatusal661@gmail.com', 'phone_number' => '0934326128', 'password' => '$2y$10$biw.NzwZ2R8/oOtfC1RzK.IUa2K0XKJvV/Ljn8mBNf8YT2BbMlMv.', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-01-28 15:43:03', 'updated_at' => '2025-01-28 15:43:03', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart18(): void
@@ -18185,7 +18185,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 18007, 'name' => 'Raey Ayecheh', 'email' => 'raeyayecheh94@gmail.com', 'phone_number' => '0983400084', 'password' => '$2y$10$wjWBqni5flT1TN5Q7iEMXe1l0lkI8/ku1OglTl7x5vZvAdOc8zGyy', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-02-02 17:16:18', 'updated_at' => '2026-04-24 22:21:23', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart19(): void
@@ -19193,7 +19193,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 19007, 'name' => 'bethany f', 'email' => 'fbetlehem@gmail.com', 'phone_number' => '0929084828', 'password' => '$2y$10$.rolT5Fr3sedHVR/UF2OauHSODk0ARTK.IDuKlctkvH5F0q4PAaSq', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-02-05 14:35:14', 'updated_at' => '2025-02-05 14:35:14', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart20(): void
@@ -20201,7 +20201,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 20007, 'name' => 'Tsega Addisu', 'email' => 'tsegansr208713@students.wku.edu.et', 'phone_number' => '0986650811', 'password' => '$2y$10$qqwhku94C3MAw434656BE.zKa7z9gP5ROCiJH7izrqtSPBFTJ/CyO', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-03-04 03:47:03', 'updated_at' => '2025-03-04 03:47:03', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart21(): void
@@ -21209,7 +21209,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 21007, 'name' => 'Abdisa Haji', 'email' => 'abdisahajiaki@gmail.com', 'phone_number' => '0949015941', 'password' => '$2y$10$5q8pM3sFZSBYFKpPkM0k9.Idvytj402fuTE0RkbKKZlvoTrNjvruq', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-04-10 14:30:25', 'updated_at' => '2025-04-10 14:30:25', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart22(): void
@@ -22217,7 +22217,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 22007, 'name' => 'Chalachew Shitu', 'email' => 'chalstar2424@gmail.com', 'phone_number' => '0949348725', 'password' => '$2y$10$NtUBgTYW6vmJmTSxslUp.uz0n.CXF8J7KHF.UcLO6XBmA7qmHKiyq', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-05-11 15:37:50', 'updated_at' => '2025-05-11 15:37:50', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart23(): void
@@ -23225,7 +23225,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 23007, 'name' => 'Yodit Gomesha', 'email' => 'gomeshayodit@gmail.com', 'phone_number' => '0973516211', 'password' => '$2y$10$lqTlGGQqnIXWrsRgSX4Ti.GNdDpI51wZqPpORS/zMslEEKkQdU/mi', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-05-23 23:44:47', 'updated_at' => '2025-05-23 23:44:47', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart24(): void
@@ -24233,7 +24233,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 24007, 'name' => 'Baml K', 'email' => 'bamlk1212@gmail.com', 'phone_number' => '0912270251', 'password' => '$2y$10$2RcdZRPJRBlOO1sYaRG5Q.PssE3wpCKGKD6b.3sf6eowYzb/PBfsa', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2025-12-11 00:03:44', 'updated_at' => '2025-12-11 00:03:44', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart25(): void
@@ -25241,7 +25241,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 25007, 'name' => 'Mriku Begna', 'email' => 'mitukubegna@gmail.com', 'phone_number' => '0922954793', 'password' => '$2y$10$fDx0ccNwrqiKckk9E24hGeKL44C7f.uOMq6IQ/wjvFMAuJwDhSA0W', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2026-01-21 13:27:57', 'updated_at' => '2026-01-21 13:27:57', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart26(): void
@@ -26249,7 +26249,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 26007, 'name' => 'manenderas mesfin', 'email' => 'manenderasmesfin40@gmail.com', 'phone_number' => '0970424293', 'password' => '$2y$10$LQcHeXTg4QrrFRlN8Z8Xse83aNQnpfgk9I1w0Q1KmSy7w3rQkjKMa', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2026-02-21 17:01:16', 'updated_at' => '2026-02-21 17:01:16', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart27(): void
@@ -27255,7 +27255,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 27007, 'name' => 'nigga jkhbkhj', 'email' => 'zfirstalpha@gmail.com', 'phone_number' => '0909090908', 'password' => '$2y$10$6A/uvtUGvdHaPwYkXgBBQeLVj1B68mSxVHtX0k/2cxZo7HfqlUqMy', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2026-03-04 02:38:42', 'updated_at' => '2026-03-04 02:38:42', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
     private function seedPart28(): void
@@ -27323,7 +27323,7 @@ Shanka', 'email' => 'ugr1645812_142@ofijan.com', 'phone_number' => null, 'passwo
             ['id' => 27067, 'name' => 'Yohanis Cheneke', 'email' => 'yohanischeneke112@gmail.com', 'phone_number' => '0910080173', 'password' => '$2y$10$ZWczA.Gx4Z0d97J8QDDtQeqqxL/sBEUp5H.87X9Sw4zU40H4Boeve', 'role_id' => 3, 'is_active' => 1, 'is_premium' => 0, 'premium_expires_at' => null, 'google_id' => null, 'avatar' => null, 'email_verified' => 0, 'telegram_username' => null, 'telegram_chat_id' => null, 'telegram_user_id' => null, 'telegram_link_expires_at' => null, 'created_at' => '2026-03-09 07:21:20', 'updated_at' => '2026-03-09 07:21:20', 'deleted_at' => null],
         ];
 
-        DB::table('users')->insert($data);
+        DB::table('users')->insertOrIgnore($data);
     }
 
 }
