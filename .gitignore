@@ -17,6 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-database/sql_splits/selected_answers.sql
+database/sql_splits/
 ofijancom_meeas.sql
 ofijan (2)_cleaned.sql
