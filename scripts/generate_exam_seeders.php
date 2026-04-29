@@ -183,23 +183,23 @@ function generateSeeder($className, $data) {
 
     $questionsPhp = "";
     foreach ($questions as $q) {
-        $text = addslashes($q['text']);
-        $explanation = addslashes($q['explanation']);
+        $text = addcslashes($q['text'], "'\\");
+        $explanation = addcslashes($q['explanation'], "'\\");
         $answer = $q['answer'];
-        $topic = addslashes($q['topic']);
+        $topic = addcslashes($q['topic'], "'\\");
         
         $optionsPhp = "";
         foreach ($q['options'] as $o) {
-            $optText = addslashes($o['text']);
+            $optText = addcslashes($o['text'], "'\\");
             $isCorrect = $o['is_correct'] ? 'true' : 'false';
-            $optionsPhp .= "                ['label' => '{$o['label']}', 'text' => \"{$optText}\", 'is_correct' => {$isCorrect}],\n";
+            $optionsPhp .= "                ['label' => '{$o['label']}', 'text' => '{$optText}', 'is_correct' => {$isCorrect}],\n";
         }
 
         $questionsPhp .= "            [\n";
-        $questionsPhp .= "                'topic' => \"{$topic}\",\n";
-        $questionsPhp .= "                'text' => \"{$text}\",\n";
-        $questionsPhp .= "                'explanation' => \"{$explanation}\",\n";
-        $questionsPhp .= "                'answer' => \"{$answer}\",\n";
+        $questionsPhp .= "                'topic' => '{$topic}',\n";
+        $questionsPhp .= "                'text' => '{$text}',\n";
+        $questionsPhp .= "                'explanation' => '{$explanation}',\n";
+        $questionsPhp .= "                'answer' => '{$answer}',\n";
         $questionsPhp .= "                'options' => [\n{$optionsPhp}                ]\n";
         $questionsPhp .= "            ],\n";
     }
