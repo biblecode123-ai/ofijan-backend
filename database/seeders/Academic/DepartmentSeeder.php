@@ -90,5 +90,4 @@ class DepartmentSeeder extends Seeder
 
         DB::table('departments')->insertOrIgnore($data);
     }
-
 }
