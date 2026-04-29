@@ -17,7 +17,7 @@ class EconExamSeeder extends Seeder
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
         if (!$categoryId) {
             $categoryId = DB::table('exam_categories')->insertGetId([
-                'category_name' => 'Exit Exam',
+                'name' => 'Exit Exam',
                 'slug' => 'exit-exam',
                 'created_at' => $now,
                 'updated_at' => $now

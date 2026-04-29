@@ -117,6 +117,13 @@ class AdminController extends Controller
             } catch (\Exception $e) {
                 Log::warning('AdminController::dashboard - Exam count failed: ' . $e->getMessage());
             }
+
+            try {
+                $activeExams = Exam::where('is_active', true)->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Active exams count failed: ' . $e->getMessage());
+                $activeExams = $totalExams; // Fallback
+            }
             
             try {
                 $totalCategories = ExamCategory::count();
@@ -196,6 +203,7 @@ class AdminController extends Controller
                     'total_users' => $totalUsers,
                     'total_questions' => $totalQuestions,
                     'total_exams' => $totalExams,
+                    'active_exams' => $activeExams,
                     'total_categories' => $totalCategories,
                     'active_students' => $activeStudents,
                     'pending_questions' => $pendingQuestions,
