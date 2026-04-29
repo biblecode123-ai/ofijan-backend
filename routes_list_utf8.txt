@@ -1,0 +1,571 @@
+﻿
+  GET|HEAD        / .................................................................................................. 
+  POST            _ignition/execute-solution ignition.executeSolution › Spatie\LaravelIgnition › ExecuteSolutionContr…
+  GET|HEAD        _ignition/health-check ....... ignition.healthCheck › Spatie\LaravelIgnition › HealthCheckController
+  POST            _ignition/update-config .... ignition.updateConfig › Spatie\LaravelIgnition › UpdateConfigController
+  POST            api/activities/log ................................................. UserActivityLogController@store
+  GET|HEAD        api/activities/recent .......................................... UserActivityLogController@getRecent
+  GET|HEAD        api/activities/student/{studentId} ........................ UserActivityLogController@getStudentLogs
+  GET|HEAD        api/activities/type/{type} ..................................... UserActivityLogController@getByType
+  GET|HEAD        api/admin/all-users .................................................... AdminController@getAllUsers
+  GET|HEAD        api/admin/analytics/content ................................ AnalyticsController@getContentAnalytics
+  GET|HEAD        api/admin/analytics/dashboard ..................................... AnalyticsController@getDashboard
+  GET|HEAD        api/admin/analytics/exams ..................................... AnalyticsController@getExamAnalytics
+  GET|HEAD        api/admin/analytics/questions ............................. AnalyticsController@getQuestionAnalytics
+  GET|HEAD        api/admin/analytics/revenue ................................ AnalyticsController@getRevenueAnalytics
+  GET|HEAD        api/admin/analytics/topics ................................... AnalyticsController@getTopicAnalytics
+  GET|HEAD        api/admin/analytics/users ..................................... AnalyticsController@getUserAnalytics
+  GET|HEAD        api/admin/career/analytics ...................................... AdminController@getCareerAnalytics
+  GET|HEAD        api/admin/dashboard ...................................................... AdminController@dashboard
+  GET|HEAD        api/admin/detailed-analytics .................................. AdminController@getDetailedAnalytics
+  POST            api/admin/exams/{examId}/questions/{questionId}/shuffle-advanced-preview ExamShuffleController@gene…
+  POST            api/admin/exams/{examId}/questions/{questionId}/shuffle-rule ExamShuffleController@saveQuestionRule
+  DELETE          api/admin/exams/{examId}/questions/{questionId}/shuffle-rule ExamShuffleController@deleteQuestionRu…
+  GET|HEAD        api/admin/exams/{examId}/questions/{questionId}/shuffle-suggested-strategy ExamShuffleController@ge…
+  GET|HEAD        api/admin/exams/{examId}/questions/{questionId}/shuffle-validate ExamShuffleController@validateAdva…
+  GET|HEAD        api/admin/exams/{examId}/shuffle-preview ................. ExamShuffleController@previewShuffledExam
+  GET|HEAD        api/admin/exams/{examId}/shuffle-question-rules ............. ExamShuffleController@getQuestionRules
+  POST            api/admin/exams/{examId}/shuffle-question-rules/bulk . ExamShuffleController@bulkUpdateQuestionRules
+  GET|HEAD        api/admin/exams/{examId}/shuffle-settings ........................ ExamShuffleController@getSettings
+  POST            api/admin/exams/{examId}/shuffle-settings ....................... ExamShuffleController@saveSettings
+  DELETE          api/admin/exams/{examId}/shuffle-settings ..................... ExamShuffleController@deleteSettings
+  GET|HEAD        api/admin/exams/{examId}/shuffle-statistics .................... ExamShuffleController@getStatistics
+  GET|HEAD        api/admin/jobs/analytics ............................................... PostController@jobAnalytics
+  GET|HEAD        api/admin/payments ......................................................... PaymentController@index
+  GET|HEAD        api/admin/payments/pending ............................................... PaymentController@pending
+  POST            api/admin/payments/{id}/approve .......................................... PaymentController@approve
+  POST            api/admin/payments/{id}/reject ............................................ PaymentController@reject
+  GET|HEAD        api/admin/posts .......................................................... PostController@adminIndex
+  GET|HEAD        api/admin/posts/{id} ...................................................... PostController@adminShow
+  GET|HEAD        api/admin/premium-users ............................................ AdminController@getPremiumUsers
+  GET|HEAD        api/admin/questions ....................................................... QuestionController@index
+  GET|HEAD        api/admin/questions/by-topic-analytics ............. QuestionController@getQuestionsByTopicAnalytics
+  GET|HEAD        api/admin/questions/topic/{topicId} ........................... QuestionController@getTopicQuestions
+  GET|HEAD        api/admin/revenue ................................................... SubscriptionController@revenue
+  GET|HEAD        api/admin/settings ..................................................... AdminController@getSettings
+  PUT             api/admin/settings .................................................. AdminController@updateSettings
+  GET|HEAD        api/admin/showcased-students .................................. TutorController@getShowcasedStudents
+  POST            api/admin/showcased-students ........................................ TutorController@createShowcase
+  PUT             api/admin/showcased-students/{id} ................................... TutorController@updateShowcase
+  DELETE          api/admin/showcased-students/{id} ................................... TutorController@deleteShowcase
+  GET|HEAD        api/admin/shuffle/strategies .......................... ExamShuffleController@getAvailableStrategies
+  GET|HEAD        api/admin/stats .................................................. AdminController@getDashboardStats
+  GET|HEAD        api/admin/subscription-plans ............................................. PlanController@adminIndex
+  POST            api/admin/subscription-plans .................................................. PlanController@store
+  PUT             api/admin/subscription-plans/{id} ............................................ PlanController@update
+  DELETE          api/admin/subscription-plans/{id} ........................................... PlanController@destroy
+  GET|HEAD        api/admin/subscriptions ............................................... SubscriptionController@index
+  GET|HEAD        api/admin/topics .............................................. topics.index › TopicController@index
+  POST            api/admin/topics .............................................. topics.store › TopicController@store
+  POST            api/admin/topics/by-tags ................................................. TopicController@getByTags
+  GET|HEAD        api/admin/topics/overview ................................... TopicController@getAdminTopicsOverview
+  GET|HEAD        api/admin/topics/with-questions-count ........................... TopicController@withQuestionsCount
+  GET|HEAD        api/admin/topics/{id} ........................................... topics.show › TopicController@show
+  PUT             api/admin/topics/{id} ....................................... topics.update › TopicController@update
+  DELETE          api/admin/topics/{id} ..................................... topics.destroy › TopicController@destroy
+  POST            api/admin/topics/{id}/activate ............................................ TopicController@activate
+  GET|HEAD        api/admin/topics/{id}/analytics ................................... TopicController@getWithAnalytics
+  POST            api/admin/topics/{id}/create-exam .............................. TopicController@createExamFromTopic
+  POST            api/admin/topics/{id}/deactivate ........................................ TopicController@deactivate
+  GET|HEAD        api/admin/topics/{id}/questions ....................................... TopicController@getQuestions
+  GET|HEAD        api/admin/topics/{id}/questions/approved ...................... TopicController@getApprovedQuestions
+  GET|HEAD        api/admin/topics/{id}/questions/difficulty/{difficulty} ... TopicController@getQuestionsByDifficulty
+  POST            api/admin/topics/{topicId}/create-exam ...................... QuestionController@createExamFromTopic
+  GET|HEAD        api/admin/tutor-stats ................................................ TutorController@getTutorStats
+  POST            api/admin/users/{id}/giveaway ...................................... SubscriptionController@giveaway
+  POST            api/admin/users/{id}/make-premium ............................... SubscriptionController@makePremium
+  POST            api/admin/users/{id}/remove-premium ........................... SubscriptionController@removePremium
+  GET|HEAD        api/admin/users/{id}/subscriptions ........................ SubscriptionController@userSubscriptions
+  GET|HEAD        api/ads ............................................................. ads.index › AdController@index
+  POST            api/ads ............................................................. ads.store › AdController@store
+  GET|HEAD        api/ads/{ad} .......................................................... ads.show › AdController@show
+  PUT|PATCH       api/ads/{ad} ...................................................... ads.update › AdController@update
+  DELETE          api/ads/{ad} .................................................... ads.destroy › AdController@destroy
+  POST            api/ai/enhance-content ............................................... PostController@enhanceContent
+  POST            api/ai/explain-question ............................................. PostController@explainQuestion
+  POST            api/ai/fix-grammar ....................................................... PostController@fixGrammar
+  POST            api/ai/generate-application-letter ........................ UserController@generateApplicationLetter
+  POST            api/ai/optimize-headline ........................................... PostController@optimizeHeadline
+  POST            api/ai/validate-content ............................................. PostController@validateContent
+  GET|HEAD        api/answers .......................................................... StudentAnswerController@index
+  GET|HEAD        api/api/topics/with-question-count ............................... TopicController@withQuestionCount
+  GET|HEAD        api/auth/google .............................................. GoogleAuthController@redirectToGoogle
+  GET|HEAD        api/auth/google/callback ................................. GoogleAuthController@handleGoogleCallback
+  POST            api/auth/google/check ......................................... GoogleAuthController@checkGoogleLink
+  GET|HEAD        api/auth/google/link ........................................ GoogleAuthController@linkGoogleAccount
+  GET|HEAD        api/auth/google/link/callback .............................. GoogleAuthController@handleLinkCallback
+  POST            api/auth/google/unlink .................................... GoogleAuthController@unlinkGoogleAccount
+  GET|HEAD        api/categories ............................................................ CategoryController@index
+  POST            api/categories ............................................................ CategoryController@store
+  PUT             api/categories/{id} ...................................................... CategoryController@update
+  DELETE          api/categories/{id} ..................................................... CategoryController@destroy
+  GET|HEAD        api/categories/{slug} ...................................................... CategoryController@show
+  POST            api/change-password .................................................. AuthController@changePassword
+  GET|HEAD        api/colleges ............................................................... CollegeController@index
+  GET|HEAD        api/colleges/{id} ........................................................... CollegeController@show
+  GET|HEAD        api/colleges/{id}/departments .................................. DepartmentController@indexByCollege
+  PUT             api/comments/{id} ......................................................... CommentController@update
+  DELETE          api/comments/{id} ........................................................ CommentController@destroy
+  POST            api/competitions/sync ......................................... DeltaSyncController@syncCompetitions
+  GET|HEAD        api/content/exam-categories ........................................... ExamCategoryController@index
+  GET|HEAD        api/content/exams ............................................................. ExamController@index
+  GET|HEAD        api/content/exams/{id}/questions ................................... ExamController@getWithQuestions
+  GET|HEAD        api/content/question-options ........................................ QuestionOptionController@index
+  GET|HEAD        api/content/questions ..................................................... QuestionController@index
+  GET|HEAD        api/daily-quizzes ........................................................ DailyQuizController@index
+  GET|HEAD        api/daily-quizzes/statistics ..................................... DailyQuizController@getStatistics
+  GET|HEAD        api/daily-quizzes/today ........................................ DailyQuizController@getTodayQuizzes
+  GET|HEAD        api/debug/tables ................................................................................... 
+  GET|HEAD        api/departments ......................................................... DepartmentController@index
+  GET|HEAD        api/departments/{id} ..................................................... DepartmentController@show
+  GET|HEAD        api/encoder/dashboard .............................................. UserController@encoderDashboard
+  GET|HEAD        api/encoder/milestones ............................................................................. 
+  GET|HEAD        api/exam-attempts ...................................................... ExamAttemptController@index
+  GET|HEAD        api/exam-attempts/by-day-of-week .............................. ExamAttemptController@getByDayOfWeek
+  GET|HEAD        api/exam-attempts/exam/{examId} ................................. ExamAttemptController@examAttempts
+  GET|HEAD        api/exam-attempts/ongoing ................................. ExamAttemptController@getOngoingAttempts
+  GET|HEAD        api/exam-attempts/performance/{studentId} .............. ExamAttemptController@getStudentPerformance
+  POST            api/exam-attempts/start ............................................ ExamAttemptController@startExam
+  GET|HEAD        api/exam-attempts/statistics/{examId} ...................... ExamAttemptController@getExamStatistics
+  GET|HEAD        api/exam-attempts/student/{studentId} ........................ ExamAttemptController@studentAttempts
+  GET|HEAD        api/exam-attempts/{exam_attempt} ................... exam-attempts.show › ExamAttemptController@show
+  POST            api/exam-attempts/{id}/abandon ................................ ExamAttemptController@abandonAttempt
+  GET|HEAD        api/exam-attempts/{id}/result ...................................... ExamAttemptController@getResult
+  POST            api/exam-attempts/{id}/submit ..................................... ExamAttemptController@submitExam
+  GET|HEAD        api/exam-categories ........................... exam-categories.index › ExamCategoryController@index
+  POST            api/exam-categories ........................... exam-categories.store › ExamCategoryController@store
+  GET|HEAD        api/exam-categories/available-exams ................... ExamCategoryController@getWithAvailableExams
+  GET|HEAD        api/exam-categories/dashboard .......................... ExamCategoryController@getDashboardOverview
+  GET|HEAD        api/exam-categories/distribution .................... ExamCategoryController@getCategoryDistribution
+  GET|HEAD        api/exam-categories/exams-questions ................ ExamCategoryController@getWithExamsAndQuestions
+  GET|HEAD        api/exam-categories/name/{name} ................................... ExamCategoryController@getByName
+  GET|HEAD        api/exam-categories/search ........................................... ExamCategoryController@search
+  GET|HEAD        api/exam-categories/statistics ............................ ExamCategoryController@getWithStatistics
+  GET|HEAD        api/exam-categories/test ....................................... ExamCategoryController@testEndpoint
+  GET|HEAD        api/exam-categories/topics-questions .............. ExamCategoryController@getWithTopicsAndQuestions
+  GET|HEAD        api/exam-categories/{exam_category} ............. exam-categories.show › ExamCategoryController@show
+  PUT|PATCH       api/exam-categories/{exam_category} ......... exam-categories.update › ExamCategoryController@update
+  DELETE          api/exam-categories/{exam_category} ....... exam-categories.destroy › ExamCategoryController@destroy
+  GET|HEAD        api/exam-categories/{id} ............................................... ExamCategoryController@show
+  GET|HEAD        api/exam-categories/{id}/exams ..................................... ExamCategoryController@getExams
+  GET|HEAD        api/exam-categories/{id}/statistics ................ ExamCategoryController@getPerformanceStatistics
+  GET|HEAD        api/exams ..................................................................... ExamController@index
+  POST            api/exams ..................................................................... ExamController@store
+  GET|HEAD        api/exams/available ............................................... ExamController@getAvailableExams
+  GET|HEAD        api/exams/by-questions ........................................... ExamController@getByQuestionCount
+  GET|HEAD        api/exams/category/{categoryId} ....................................... ExamController@getByCategory
+  GET|HEAD        api/exams/category/{categoryId}/top-topics ................... ExamController@getTopTopicsByCategory
+  GET|HEAD        api/exams/creator/{userId} ............................................. ExamController@getByCreator
+  GET|HEAD        api/exams/daily-quizzes ............................................. ExamController@getDailyQuizzes
+  GET|HEAD        api/exams/dashboard ............................................ ExamController@getDashboardOverview
+  POST            api/exams/from-questions ........................................ ExamController@createFromQuestions
+  POST            api/exams/from-topic ................................................ ExamController@createFromTopic
+  GET|HEAD        api/exams/public ........................................................ PublicExamController@index
+  POST            api/exams/public/attempt/{id}/submit ............................ PublicExamController@submitAttempt
+  GET|HEAD        api/exams/public/categories ..................................... PublicExamController@getCategories
+  GET|HEAD        api/exams/public/category/{categoryId} .......................... PublicExamController@getByCategory
+  GET|HEAD        api/exams/public/{id} .................................................... PublicExamController@show
+  GET|HEAD        api/exams/public/{id}/questions .................................. PublicExamController@getQuestions
+  POST            api/exams/public/{id}/start ...................................... PublicExamController@startAttempt
+  GET|HEAD        api/exams/questions-by-topic ................... ExamController@getQuestionsWithSameTopicAcrossExams
+  GET|HEAD        api/exams/questions/by-title/{title} ........................ ExamController@getQuestionsByExamTitle
+  GET|HEAD        api/exams/search ............................................................. ExamController@search
+  GET|HEAD        api/exams/statistics .............................................. ExamController@getWithStatistics
+  POST            api/exams/sync ....................................................... DeltaSyncController@syncExams
+  GET|HEAD        api/exams/topic/{topicId}/category/{categoryId}/questions ExamController@getQuestionsByTopicAndCate…
+  GET|HEAD        api/exams/topics-with-counts ................................ ExamController@getTopicsWithExamCounts
+  GET|HEAD        api/exams/type/{type} ..................................................... ExamController@getByType
+  GET|HEAD        api/exams/{examId}/attempts .................................. ExamController@getExamStudentAttempts
+  GET|HEAD        api/exams/{examId}/questions/by-topic .................... ExamController@getQuestionsByTopicForExam
+  GET|HEAD        api/exams/{examId}/student-attempts/{userId} ........... ExamController@getStudentExamAttemptDetails
+  GET|HEAD        api/exams/{exam} .................................................. exams.show › ExamController@show
+  GET|HEAD        api/exams/{exam}/results ................................................. ExamController@getResults
+  GET|HEAD        api/exams/{id} ................................................................. ExamController@show
+  PUT             api/exams/{id} ............................................................... ExamController@update
+  DELETE          api/exams/{id} .............................................................. ExamController@destroy
+  POST            api/exams/{id}/activate .................................................... ExamController@activate
+  POST            api/exams/{id}/deactivate ................................................ ExamController@deactivate
+  GET|HEAD        api/exams/{id}/question-analytics ....................... ExamAttemptController@getQuestionAnalytics
+  GET|HEAD        api/exams/{id}/questions ........................................... ExamController@getWithQuestions
+  POST            api/exams/{id}/send-telegram ........................................ ExamController@sendViaTelegram
+  PATCH           api/exams/{id}/settings .............................................. ExamController@updateSettings
+  GET|HEAD        api/exams/{id}/statistics .................................. ExamController@getPerformanceStatistics
+  POST            api/exams/{id}/toggle-status ........................................... ExamController@toggleStatus
+  GET|HEAD        api/fix-topics-seeder .............................................................................. 
+  POST            api/forgot-password .................................................. AuthController@forgotPassword
+  GET|HEAD        api/general/info ........................................................ UserController@generalInfo
+  GET|HEAD        api/health ......................................................................................... 
+  POST            api/leaderboard .................................... leaderboard.store › LeaderboardController@store
+  GET|HEAD        api/leaderboard ........................................................ LeaderboardController@index
+  GET|HEAD        api/leaderboard/all-time ............................... LeaderboardController@getAllTimeLeaderboard
+  GET|HEAD        api/leaderboard/daily .................................... LeaderboardController@getDailyLeaderboard
+  GET|HEAD        api/leaderboard/exam/{examId} ............................. LeaderboardController@getExamLeaderboard
+  GET|HEAD        api/leaderboard/lifetime ............................... LeaderboardController@getAllTimeLeaderboard
+  GET|HEAD        api/leaderboard/monthly ................................ LeaderboardController@getMonthlyLeaderboard
+  GET|HEAD        api/leaderboard/quiz/category/{categoryId} ........ LeaderboardController@getQuizCategoryLeaderboard
+  GET|HEAD        api/leaderboard/quiz/category/{categoryId}/user/{userId} ..... LeaderboardController@getUserQuizRank
+  GET|HEAD        api/leaderboard/quiz/slug/{slug} .................... LeaderboardController@getQuizLeaderboardBySlug
+  GET|HEAD        api/leaderboard/top ......................................... LeaderboardController@getTopPerformers
+  GET|HEAD        api/leaderboard/user/{userId} ............................... LeaderboardController@getUserPositions
+  GET|HEAD        api/leaderboard/weekly .................................. LeaderboardController@getWeeklyLeaderboard
+  GET|HEAD        api/leaderboard/yearly .................................. LeaderboardController@getYearlyLeaderboard
+  PUT             api/leaderboard/{id} .................................................. LeaderboardController@update
+  GET|HEAD        api/leaderboard/{id} .................................................... LeaderboardController@show
+  GET|HEAD        api/leaderboard/{leaderboard} ........................ leaderboard.show › LeaderboardController@show
+  PUT|PATCH       api/leaderboard/{leaderboard} .................... leaderboard.update › LeaderboardController@update
+  DELETE          api/leaderboard/{leaderboard} .................. leaderboard.destroy › LeaderboardController@destroy
+  GET|HEAD        api/leaderboards .................................. leaderboards.index › LeaderboardController@index
+  POST            api/leaderboards .................................. leaderboards.store › LeaderboardController@store
+  GET|HEAD        api/leaderboards/date-range ................................... LeaderboardController@getByDateRange
+  GET|HEAD        api/leaderboards/exam/{examId} ............................ LeaderboardController@getExamLeaderboard
+  GET|HEAD        api/leaderboards/exam/{examId}/details leaderboard.exam-details › LeaderboardController@getExamLead…
+  POST            api/leaderboards/generate ........................... LeaderboardController@generateFromExamAttempts
+  POST            api/leaderboards/generate-period ......................... LeaderboardController@generateLeaderboard
+  GET|HEAD        api/leaderboards/period/all-time ....................... LeaderboardController@getAllTimeLeaderboard
+  GET|HEAD        api/leaderboards/period/daily ............................ LeaderboardController@getDailyLeaderboard
+  GET|HEAD        api/leaderboards/period/lifetime ....................... LeaderboardController@getAllTimeLeaderboard
+  GET|HEAD        api/leaderboards/period/monthly ........................ LeaderboardController@getMonthlyLeaderboard
+  GET|HEAD        api/leaderboards/period/weekly .......................... LeaderboardController@getWeeklyLeaderboard
+  GET|HEAD        api/leaderboards/period/yearly .......................... LeaderboardController@getYearlyLeaderboard
+  GET|HEAD        api/leaderboards/ranked ............ leaderboard.ranked › LeaderboardController@getRankedLeaderboard
+  GET|HEAD        api/leaderboards/statistics .................................... LeaderboardController@getStatistics
+  GET|HEAD        api/leaderboards/stats ............... leaderboard.stats › LeaderboardController@getLeaderboardStats
+  GET|HEAD        api/leaderboards/summary ........................... LeaderboardController@getAllLeaderboardsSummary
+  GET|HEAD        api/leaderboards/top-performers ............................. LeaderboardController@getTopPerformers
+  GET|HEAD        api/leaderboards/user/{userId}/positions .................... LeaderboardController@getUserPositions
+  GET|HEAD        api/leaderboards/user/{userId}/statistics .................. LeaderboardController@getUserStatistics
+  GET|HEAD        api/leaderboards/{leaderboard} ...................... leaderboards.show › LeaderboardController@show
+  PUT|PATCH       api/leaderboards/{leaderboard} .................. leaderboards.update › LeaderboardController@update
+  DELETE          api/leaderboards/{leaderboard} ................ leaderboards.destroy › LeaderboardController@destroy
+  POST            api/login ..................................................................... AuthController@login
+  POST            api/logout ................................................................... AuthController@logout
+  POST            api/logout-all ............................................................ AuthController@logoutAll
+  GET|HEAD        api/messages ......................................................... TutorController@getMyMessages
+  POST            api/messages/send ...................................................... TutorController@sendMessage
+  PUT             api/messages/{id}/read ........................................... TutorController@markMessageAsRead
+  GET|HEAD        api/milestones ........................................ milestones.index › MilestoneController@index
+  POST            api/milestones ........................................ milestones.store › MilestoneController@store
+  GET|HEAD        api/milestones/encoder/{encoderId} ................................ MilestoneController@getByEncoder
+  GET|HEAD        api/milestones/{milestone} .............................. milestones.show › MilestoneController@show
+  PUT|PATCH       api/milestones/{milestone} .......................... milestones.update › MilestoneController@update
+  DELETE          api/milestones/{milestone} ........................ milestones.destroy › MilestoneController@destroy
+  GET|HEAD        api/my-template-downloads ...................................... TemplateController@getUserDownloads
+  GET|HEAD        api/notifications ..................................................... NotificationController@index
+  PUT             api/notifications/mark-all-as-read ............................ NotificationController@markAllAsRead
+  POST            api/notifications/sync ....................................... DeltaSyncController@syncNotifications
+  GET|HEAD        api/notifications/unread-count .................................. NotificationController@unreadCount
+  DELETE          api/notifications/{id} .............................................. NotificationController@destroy
+  PUT             api/notifications/{id}/mark-as-read .............................. NotificationController@markAsRead
+  POST            api/payments/initialize ............................................... PaymentController@initialize
+  POST            api/payments/initiate ................................................... PaymentController@initiate
+  GET|HEAD        api/payments/my ....................................................... PaymentController@myPayments
+  POST            api/payments/upload-proof ............................................ PaymentController@uploadProof
+  GET|HEAD        api/performance/challenge ..................... StudentPerformanceController@getMyChallengeQuestions
+  GET|HEAD        api/performance/me ................................... StudentPerformanceController@getMyPerformance
+  GET|HEAD        api/performance/question-types ................ StudentPerformanceController@getQuestionTypeAnalysis
+  GET|HEAD        api/performance/student/{studentId} ............. StudentPerformanceController@getStudentPerformance
+  GET|HEAD        api/performance/topics/search ................ StudentPerformanceController@searchMyTopicPerformance
+  GET|HEAD        api/plans ..................................................................... PlanController@index
+  PUT             api/post-media/{id} ..................................................... PostMediaController@update
+  DELETE          api/post-media/{id} .................................................... PostMediaController@destroy
+  GET|HEAD        api/posts ........................................................ blog.index › PostController@index
+  POST            api/posts ..................................................................... PostController@store
+  GET|HEAD        api/posts/all ................................................................... PostController@all
+  POST            api/posts/enhance ....................................................... PostController@enhanceBlog
+  GET|HEAD        api/posts/featured ......................................................... PostController@featured
+  POST            api/posts/upload-image .................................................. PostController@uploadImage
+  PUT             api/posts/{id} ............................................................... PostController@update
+  DELETE          api/posts/{id} .............................................................. PostController@destroy
+  POST            api/posts/{id}/ai/ask ......................................................... PostController@askAI
+  POST            api/posts/{id}/ai/questions .................................. PostController@generateStudyQuestions
+  POST            api/posts/{id}/ai/summary ........................................... PostController@generateSummary
+  GET|HEAD        api/posts/{postId}/comments ................................................ CommentController@index
+  POST            api/posts/{postId}/comments ................................................ CommentController@store
+  POST            api/posts/{postId}/images ................................................. PostController@addImages
+  GET|HEAD        api/posts/{postId}/images ................................................. PostController@getImages
+  POST            api/posts/{postId}/images/reorder ..................................... PostController@reorderImages
+  PUT             api/posts/{postId}/images/{imageId} ..................................... PostController@updateImage
+  DELETE          api/posts/{postId}/images/{imageId} ..................................... PostController@deleteImage
+  POST            api/posts/{postId}/like ...................................................... LikeController@toggle
+  GET|HEAD        api/posts/{postId}/like/check ................................................. LikeController@check
+  GET|HEAD        api/posts/{postId}/likes ...................................................... LikeController@index
+  GET|HEAD        api/posts/{postId}/media ................................................. PostMediaController@index
+  POST            api/posts/{postId}/media ................................................. PostMediaController@store
+  GET|HEAD        api/posts/{slug} ................................................... blog.show › PostController@show
+  GET|HEAD        api/posts/{slug}/related .................................................... PostController@related
+  GET|HEAD        api/profile ................................................................. AuthController@profile
+  PUT             api/profile ........................................................... AuthController@updateProfile
+  POST            api/question-options ................................................ QuestionOptionController@store
+  GET|HEAD        api/question-options/correct/{questionId} ............... QuestionOptionController@getCorrectOptions
+  GET|HEAD        api/question-options/exam/{questionId} ......................... QuestionOptionController@getForExam
+  GET|HEAD        api/question-options/incorrect/{questionId} ........... QuestionOptionController@getIncorrectOptions
+  GET|HEAD        api/question-options/question/{questionId} .................. QuestionOptionController@getByQuestion
+  GET|HEAD        api/question-options/search ........................................ QuestionOptionController@search
+  GET|HEAD        api/question-options/statistics ............................. QuestionOptionController@getStatistics
+  GET|HEAD        api/question-options/validate/{questionId} ........ QuestionOptionController@validateQuestionOptions
+  PUT             api/question-options/{id} .......................................... QuestionOptionController@update
+  DELETE          api/question-options/{id} ......................................... QuestionOptionController@destroy
+  GET|HEAD        api/question-options/{question_option} ....... question-options.show › QuestionOptionController@show
+  GET|HEAD        api/questions ............................................................. QuestionController@index
+  POST            api/questions ............................................................. QuestionController@store
+  GET|HEAD        api/questions/approved .............................................. QuestionController@getApproved
+  POST            api/questions/bulk-approve .......................................... QuestionController@bulkApprove
+  POST            api/questions/bulk-reject ............................................ QuestionController@bulkReject
+  GET|HEAD        api/questions/creator/{creatorId} .................................. QuestionController@getByCreator
+  GET|HEAD        api/questions/exam-prep .......................................... QuestionController@getForExamPrep
+  POST            api/questions/multiple ............................................ QuestionController@storeMultiple
+  GET|HEAD        api/questions/pending ................................................ QuestionController@getPending
+  GET|HEAD        api/questions/random .................................................. QuestionController@getRandom
+  GET|HEAD        api/questions/search ..................................................... QuestionController@search
+  GET|HEAD        api/questions/statistics .......................................... QuestionController@getStatistics
+  GET|HEAD        api/questions/top-five ............................................... QuestionController@getTopFive
+  GET|HEAD        api/questions/topic/{topicId} ........................................ QuestionController@getByTopic
+  GET|HEAD        api/questions/type/{type} ............................................. QuestionController@getByType
+  GET|HEAD        api/questions/with-options ....................................... QuestionController@getWithOptions
+  GET|HEAD        api/questions/without-options ................................. QuestionController@getWithoutOptions
+  PUT             api/questions/{id} ....................................................... QuestionController@update
+  DELETE          api/questions/{id} ...................................................... QuestionController@destroy
+  PUT             api/questions/{id}/approve .............................................. QuestionController@approve
+  PUT             api/questions/{id}/reject ................................................ QuestionController@reject
+  GET|HEAD        api/questions/{id}/related ....................................... QuestionController@getWithRelated
+  GET|HEAD        api/questions/{question} .................................. questions.show › QuestionController@show
+  GET|HEAD        api/quiz/analytics/30days .................................... QuizAnalyticsController@getLast30Days
+  GET|HEAD        api/quiz/analytics/7days ...................................... QuizAnalyticsController@getLast7Days
+  GET|HEAD        api/quiz/analytics/dashboard .................................. QuizAnalyticsController@getDashboard
+  GET|HEAD        api/quiz/analytics/range/{startDate}/{endDate} .................... QuizAnalyticsController@getRange
+  GET|HEAD        api/quiz/analytics/today .......................................... QuizAnalyticsController@getToday
+  POST            api/quiz/exams/{id}/start ....................................... QuizAttemptController@startAttempt
+  POST            api/quiz/exams/{id}/submit ..................................... QuizAttemptController@submitAttempt
+  GET|HEAD        api/quiz/exams/{id}/time-remaining .......................... QuizAttemptController@getTimeRemaining
+  GET|HEAD        api/quiz/history .............................................. QuizAttemptController@getUserHistory
+  GET|HEAD        api/quiz/leaderboard ............................................... QuizLeaderboardController@index
+  GET|HEAD        api/quiz/leaderboard/user/{userId} ........................ QuizLeaderboardController@getUserDetails
+  POST            api/register ............................................................... AuthController@register
+  GET|HEAD        api/reports/performance .......................................... AdminController@getDashboardStats
+  POST            api/reset-password .................................................... AuthController@resetPassword
+  GET|HEAD        api/scholarship-types .............................................. ScholarshipTypeController@index
+  POST            api/scholarship-types .................... scholarship-types.store › ScholarshipTypeController@store
+  GET|HEAD        api/scholarship-types/active ................................... ScholarshipTypeController@getActive
+  GET|HEAD        api/scholarship-types/dashboard ..................... ScholarshipTypeController@getDashboardOverview
+  GET|HEAD        api/scholarship-types/search ...................................... ScholarshipTypeController@search
+  GET|HEAD        api/scholarship-types/statistics ........................... ScholarshipTypeController@getStatistics
+  GET|HEAD        api/scholarship-types/status/{status} ........................ ScholarshipTypeController@getByStatus
+  GET|HEAD        api/scholarship-types/with-scholarships .............. ScholarshipTypeController@getWithScholarships
+  GET|HEAD        api/scholarship-types/{id} .......................................... ScholarshipTypeController@show
+  PUT             api/scholarship-types/{id}/activate ............................. ScholarshipTypeController@activate
+  PUT             api/scholarship-types/{id}/deactivate ......................... ScholarshipTypeController@deactivate
+  GET|HEAD        api/scholarship-types/{scholarship_type} ... scholarship-types.show › ScholarshipTypeController@show
+  PUT|PATCH       api/scholarship-types/{scholarship_type} scholarship-types.update › ScholarshipTypeController@update
+  DELETE          api/scholarship-types/{scholarship_type} scholarship-types.destroy › ScholarshipTypeController@dest…
+  GET|HEAD        api/scholarships .................................. scholarships.index › ScholarshipController@index
+  POST            api/scholarships .................................. scholarships.store › ScholarshipController@store
+  GET|HEAD        api/scholarships/creator/{creatorId} ............................ ScholarshipController@getByCreator
+  GET|HEAD        api/scholarships/dashboard .............................. ScholarshipController@getDashboardOverview
+  GET|HEAD        api/scholarships/expired .......................................... ScholarshipController@getExpired
+  GET|HEAD        api/scholarships/featured ........................................ ScholarshipController@getFeatured
+  GET|HEAD        api/scholarships/search ............................................... ScholarshipController@search
+  GET|HEAD        api/scholarships/statistics .................................... ScholarshipController@getStatistics
+  GET|HEAD        api/scholarships/type/{typeId} ..................................... ScholarshipController@getByType
+  GET|HEAD        api/scholarships/upcoming-deadlines ..................... ScholarshipController@getUpcomingDeadlines
+  GET|HEAD        api/scholarships/{id} ................................................... ScholarshipController@show
+  PUT             api/scholarships/{id} ................................................. ScholarshipController@update
+  DELETE          api/scholarships/{id} ................................................ ScholarshipController@destroy
+  PUT             api/scholarships/{id}/activate ...................................... ScholarshipController@activate
+  PUT             api/scholarships/{id}/deactivate .................................. ScholarshipController@deactivate
+  POST            api/scholarships/{id}/send-telegram .......................... ScholarshipController@sendViaTelegram
+  GET|HEAD        api/scholarships/{scholarship} ...................... scholarships.show › ScholarshipController@show
+  PUT|PATCH       api/scholarships/{scholarship} .................. scholarships.update › ScholarshipController@update
+  DELETE          api/scholarships/{scholarship} ................ scholarships.destroy › ScholarshipController@destroy
+  GET|HEAD        api/student-answers .......................... student-answers.index › StudentAnswerController@index
+  POST            api/student-answers .......................... student-answers.store › StudentAnswerController@store
+  GET|HEAD        api/student-answers/confidence/{level} .............. StudentAnswerController@getAnswersByConfidence
+  GET|HEAD        api/student-answers/correct .............................. StudentAnswerController@getCorrectAnswers
+  GET|HEAD        api/student-answers/dashboard ......................... StudentAnswerController@getDashboardOverview
+  GET|HEAD        api/student-answers/date-range ....................... StudentAnswerController@getAnswersByDateRange
+  GET|HEAD        api/student-answers/exam-attempt/{examAttemptId} .. StudentAnswerController@getAnswersForExamAttempt
+  GET|HEAD        api/student-answers/incorrect .......................... StudentAnswerController@getIncorrectAnswers
+  GET|HEAD        api/student-answers/question/{questionId} ............ StudentAnswerController@getAnswersForQuestion
+  GET|HEAD        api/student-answers/search .......................................... StudentAnswerController@search
+  GET|HEAD        api/student-answers/statistics ............................... StudentAnswerController@getStatistics
+  GET|HEAD        api/student-answers/student/{studentId} .................. StudentAnswerController@getStudentAnswers
+  GET|HEAD        api/student-answers/student/{studentId}/performance .. StudentAnswerController@getStudentPerformance
+  GET|HEAD        api/student-answers/{student_answer} ........... student-answers.show › StudentAnswerController@show
+  PUT|PATCH       api/student-answers/{student_answer} ....... student-answers.update › StudentAnswerController@update
+  DELETE          api/student-answers/{student_answer} ..... student-answers.destroy › StudentAnswerController@destroy
+  GET|HEAD        api/student-exam-preferences student-exam-preferences.index › StudentExamPreferenceController@index
+  POST            api/student-exam-preferences student-exam-preferences.store › StudentExamPreferenceController@store
+  GET|HEAD        api/student-exam-preferences/amount .................... StudentExamPreferenceController@getByAmount
+  GET|HEAD        api/student-exam-preferences/category/{categoryId} ... StudentExamPreferenceController@getByCategory
+  GET|HEAD        api/student-exam-preferences/dashboard ........ StudentExamPreferenceController@getDashboardOverview
+  GET|HEAD        api/student-exam-preferences/difficulty/{difficulty} StudentExamPreferenceController@getByDifficulty
+  GET|HEAD        api/student-exam-preferences/exam-type/{examType} .... StudentExamPreferenceController@getByExamType
+  GET|HEAD        api/student-exam-preferences/search ......................... StudentExamPreferenceController@search
+  GET|HEAD        api/student-exam-preferences/statistics .............. StudentExamPreferenceController@getStatistics
+  GET|HEAD        api/student-exam-preferences/student/{studentId} StudentExamPreferenceController@getStudentPreferen…
+  GET|HEAD        api/student-exam-preferences/student/{studentId}/summary StudentExamPreferenceController@getStudent…
+  GET|HEAD        api/student-exam-preferences/topic/{topicId} ............ StudentExamPreferenceController@getByTopic
+  GET|HEAD        api/student-exam-preferences/{student_exam_preference} student-exam-preferences.show › StudentExamP…
+  PUT|PATCH       api/student-exam-preferences/{student_exam_preference} student-exam-preferences.update › StudentExa…
+  DELETE          api/student-exam-preferences/{student_exam_preference} student-exam-preferences.destroy › StudentEx…
+  GET|HEAD        api/student-scholarship-preferences student-scholarship-preferences.index › StudentScholarshipPrefe…
+  POST            api/student-scholarship-preferences student-scholarship-preferences.store › StudentScholarshipPrefe…
+  GET|HEAD        api/student-scholarship-preferences/amount ...... StudentScholarshipPreferenceController@getByAmount
+  GET|HEAD        api/student-scholarship-preferences/dashboard StudentScholarshipPreferenceController@getDashboardOv…
+  GET|HEAD        api/student-scholarship-preferences/deadline-range/{range} StudentScholarshipPreferenceController@g…
+  GET|HEAD        api/student-scholarship-preferences/education-level/{level} StudentScholarshipPreferenceController@…
+  GET|HEAD        api/student-scholarship-preferences/search ........... StudentScholarshipPreferenceController@search
+  GET|HEAD        api/student-scholarship-preferences/statistics StudentScholarshipPreferenceController@getStatistics
+  GET|HEAD        api/student-scholarship-preferences/student/{studentId} StudentScholarshipPreferenceController@getS…
+  GET|HEAD        api/student-scholarship-preferences/student/{studentId}/summary StudentScholarshipPreferenceControl…
+  GET|HEAD        api/student-scholarship-preferences/type/{typeId} StudentScholarshipPreferenceController@getBySchol…
+  GET|HEAD        api/student-scholarship-preferences/{id}/matching-scholarships StudentScholarshipPreferenceControll…
+  GET|HEAD        api/student-scholarship-preferences/{student_scholarship_preference} student-scholarship-preference…
+  PUT|PATCH       api/student-scholarship-preferences/{student_scholarship_preference} student-scholarship-preference…
+  DELETE          api/student-scholarship-preferences/{student_scholarship_preference} student-scholarship-preference…
+  GET|HEAD        api/student/activities ......................................... UserActivityLogController@getMyLogs
+  GET|HEAD        api/student/activities/summary .............................. UserActivityLogController@getMySummary
+  GET|HEAD        api/student/answers ........................................... StudentAnswerController@getMyAnswers
+  GET|HEAD        api/student/answers/performance ........................... StudentAnswerController@getMyPerformance
+  POST            api/student/answers/submit .................................... StudentAnswerController@submitAnswer
+  GET|HEAD        api/student/dashboard .............................................. UserController@studentDashboard
+  GET|HEAD        api/student/exam-attempts ...................................... ExamAttemptController@getMyAttempts
+  GET|HEAD        api/student/exam-preferences ...................... StudentExamPreferenceController@getMyPreferences
+  GET|HEAD        api/student/exam-preferences/summary .................. StudentExamPreferenceController@getMySummary
+  GET|HEAD        api/student/scholarship-preferences ........ StudentScholarshipPreferenceController@getMyPreferences
+  GET|HEAD        api/student/scholarship-preferences/summary .... StudentScholarshipPreferenceController@getMySummary
+  POST            api/submissions/sync ........................................... DeltaSyncController@syncSubmissions
+  GET|HEAD        api/subscriptions/my ......................................... SubscriptionController@mySubscription
+  GET|HEAD        api/sync/status .................................................. DeltaSyncController@getSyncStatus
+  GET|HEAD        api/tags ....................................................................... TagController@index
+  POST            api/tags ....................................................................... TagController@store
+  PUT             api/tags/{id} ................................................................. TagController@update
+  DELETE          api/tags/{id} ................................................................ TagController@destroy
+  GET|HEAD        api/tags/{slug} ................................................................. TagController@show
+  GET|HEAD        api/teacher/categories ......................................... TeacherExamController@getCategories
+  GET|HEAD        api/teacher/dashboard ........................................... TeacherResultsController@dashboard
+  GET|HEAD        api/teacher/exams ...................................................... TeacherExamController@index
+  POST            api/teacher/exams ...................................................... TeacherExamController@store
+  POST            api/teacher/exams/{examId}/assign-all ............ TeacherExamAssignmentController@assignAllStudents
+  POST            api/teacher/exams/{examId}/assign-students .......... TeacherExamAssignmentController@assignStudents
+  GET|HEAD        api/teacher/exams/{examId}/assigned-students ... TeacherExamAssignmentController@getAssignedStudents
+  GET|HEAD        api/teacher/exams/{examId}/pending-students ............ TeacherResultsController@getPendingStudents
+  GET|HEAD        api/teacher/exams/{examId}/question-statistics ... QuestionStatisticsController@getExamQuestionStats
+  POST            api/teacher/exams/{examId}/questions ............................ TeacherExamController@addQuestions
+  DELETE          api/teacher/exams/{examId}/questions/{questionId} ............. TeacherExamController@removeQuestion
+  GET|HEAD        api/teacher/exams/{examId}/questions/{questionId}/student-answers QuestionStatisticsController@getQ…
+  GET|HEAD        api/teacher/exams/{examId}/results ......................... TeacherResultsController@getExamResults
+  DELETE          api/teacher/exams/{examId}/students/{studentId} .... TeacherExamAssignmentController@unassignStudent
+  GET|HEAD        api/teacher/exams/{examId}/students/{studentId}/result ... TeacherResultsController@getStudentResult
+  PUT             api/teacher/exams/{examId}/time ................................... TeacherExamController@updateTime
+  GET|HEAD        api/teacher/exams/{id} .................................................. TeacherExamController@show
+  PUT             api/teacher/exams/{id} ................................................ TeacherExamController@update
+  DELETE          api/teacher/exams/{id} ............................................... TeacherExamController@destroy
+  GET|HEAD        api/teacher/questions/{questionId}/statistics ........ QuestionStatisticsController@getQuestionStats
+  GET|HEAD        api/teacher/statistics/difficulty-overview ...... QuestionStatisticsController@getDifficultyOverview
+  GET|HEAD        api/teacher/students ................................................ TeacherStudentController@index
+  POST            api/teacher/students ................................................ TeacherStudentController@store
+  POST            api/teacher/students/import ........................................ TeacherStudentController@import
+  GET|HEAD        api/teacher/students/search ........................................ TeacherStudentController@search
+  DELETE          api/teacher/students/{studentId} .................................. TeacherStudentController@destroy
+  GET|HEAD        api/teacher/students/{studentId}/exams ............. TeacherExamAssignmentController@getStudentExams
+  GET|HEAD        api/teacher/students/{studentId}/results ............. TeacherResultsController@getStudentAllResults
+  GET|HEAD        api/teacher/topics ................................................. TeacherExamController@getTopics
+  GET|HEAD        api/telegram-scholarship-notifications ............. TelegramScholarshipNotificationController@index
+  POST            api/telegram-scholarship-notifications ............. TelegramScholarshipNotificationController@store
+  GET|HEAD        api/telegram-scholarship-notifications/dashboard TelegramScholarshipNotificationController@getDashb…
+  GET|HEAD        api/telegram-scholarship-notifications/failed .. TelegramScholarshipNotificationController@getFailed
+  GET|HEAD        api/telegram-scholarship-notifications/notification-type/{type} TelegramScholarshipNotificationCont…
+  GET|HEAD        api/telegram-scholarship-notifications/priority/{priority} TelegramScholarshipNotificationControlle…
+  GET|HEAD        api/telegram-scholarship-notifications/scheduled TelegramScholarshipNotificationController@getSched…
+  GET|HEAD        api/telegram-scholarship-notifications/scholarship/{scholarshipId} TelegramScholarshipNotificationC…
+  GET|HEAD        api/telegram-scholarship-notifications/search ..... TelegramScholarshipNotificationController@search
+  GET|HEAD        api/telegram-scholarship-notifications/sender/{senderId} TelegramScholarshipNotificationController@…
+  GET|HEAD        api/telegram-scholarship-notifications/sent ...... TelegramScholarshipNotificationController@getSent
+  GET|HEAD        api/telegram-scholarship-notifications/statistics TelegramScholarshipNotificationController@getStat…
+  GET|HEAD        api/telegram-scholarship-notifications/type/{typeId} TelegramScholarshipNotificationController@getB…
+  GET|HEAD        api/telegram-scholarship-notifications/{notification} TelegramScholarshipNotificationController@show
+  PUT             api/telegram-scholarship-notifications/{notification} TelegramScholarshipNotificationController@upd…
+  DELETE          api/telegram-scholarship-notifications/{notification} TelegramScholarshipNotificationController@des…
+  POST            api/telegram-scholarship-notifications/{notification}/cancel TelegramScholarshipNotificationControl…
+  POST            api/telegram-scholarship-notifications/{notification}/duplicate TelegramScholarshipNotificationCont…
+  POST            api/telegram-scholarship-notifications/{notification}/resend TelegramScholarshipNotificationControl…
+  POST            api/telegram-scholarship-notifications/{notification}/schedule TelegramScholarshipNotificationContr…
+  POST            api/telegram-scholarship-notifications/{notification}/send TelegramScholarshipNotificationControlle…
+  GET|HEAD        api/telegram/set-webhook ...................................... TelegramWebhookController@setWebhook
+  POST            api/telegram/webhook ....................................... TelegramWebhookController@handleWebhook
+  GET|HEAD        api/template-categories ............... template-categories.index › TemplateCategoryController@index
+  POST            api/template-categories ............... template-categories.store › TemplateCategoryController@store
+  GET|HEAD        api/template-categories/{id} ....................................... TemplateCategoryController@show
+  GET|HEAD        api/template-categories/{template_category} template-categories.show › TemplateCategoryController@s…
+  PUT|PATCH       api/template-categories/{template_category} template-categories.update › TemplateCategoryController…
+  DELETE          api/template-categories/{template_category} template-categories.destroy › TemplateCategoryControlle…
+  GET|HEAD        api/templates ........................................... templates.index › TemplateController@index
+  POST            api/templates ........................................... templates.store › TemplateController@store
+  GET|HEAD        api/templates/category/{categoryId} ............................... TemplateController@getByCategory
+  GET|HEAD        api/templates/{id} ......................................................... TemplateController@show
+  POST            api/templates/{id}/download ............................................ TemplateController@download
+  GET|HEAD        api/templates/{id}/download-file ......... templates.download.file › TemplateController@downloadFile
+  GET|HEAD        api/templates/{template} .................................. templates.show › TemplateController@show
+  PUT|PATCH       api/templates/{template} .............................. templates.update › TemplateController@update
+  DELETE          api/templates/{template} ............................ templates.destroy › TemplateController@destroy
+  GET|HEAD        api/testimonials ................................................ StudentTestimonialController@index
+  POST            api/testimonials ................................................ StudentTestimonialController@store
+  GET|HEAD        api/testimonials/featured .................................... StudentTestimonialController@featured
+  GET|HEAD        api/testimonials/pending ...................................... StudentTestimonialController@pending
+  GET|HEAD        api/testimonials/statistics ................................ StudentTestimonialController@statistics
+  GET|HEAD        api/testimonials/{id} ............................................ StudentTestimonialController@show
+  PUT             api/testimonials/{id} .......................................... StudentTestimonialController@update
+  DELETE          api/testimonials/{id} ......................................... StudentTestimonialController@destroy
+  POST            api/testimonials/{id}/approve ................................. StudentTestimonialController@approve
+  POST            api/testimonials/{id}/feature ................................. StudentTestimonialController@feature
+  POST            api/testimonials/{id}/unfeature ............................. StudentTestimonialController@unfeature
+  GET|HEAD        api/topics ................................................................... TopicController@index
+  GET|HEAD        api/topics/active ........................................................ TopicController@getActive
+  GET|HEAD        api/topics/category/{categoryId} ..................................... TopicController@getByCategory
+  GET|HEAD        api/topics/dashboard .......................................... TopicController@getDashboardOverview
+  GET|HEAD        api/topics/difficulty/{difficulty} ................................. TopicController@getByDifficulty
+  GET|HEAD        api/topics/has-questions .................................... TopicController@getTopicsWithQuestions
+  GET|HEAD        api/topics/search ........................................................... TopicController@search
+  GET|HEAD        api/topics/statistics ................................................ TopicController@getStatistics
+  GET|HEAD        api/topics/with-many-questions .......................... TopicController@getTopicsWithManyQuestions
+  GET|HEAD        api/topics/{id} ............................................................... TopicController@show
+  GET|HEAD        api/topics/{id}/questions .................................... TopicController@getTopicWithQuestions
+  GET|HEAD        api/tutors ............................................................... TutorController@getTutors
+  GET|HEAD        api/tutors/marketplace .............................................. TutorController@getMarketplace
+  POST            api/tutors/profile ................................................... TutorController@createProfile
+  GET|HEAD        api/tutors/profile/{studentId} .......................................... TutorController@getProfile
+  GET|HEAD        api/user ....................................................................... UserController@user
+  GET|HEAD        api/user-activity-logs .................. user-activity-logs.index › UserActivityLogController@index
+  POST            api/user-activity-logs .................. user-activity-logs.store › UserActivityLogController@store
+  GET|HEAD        api/user-activity-logs/dashboard .................... UserActivityLogController@getDashboardOverview
+  GET|HEAD        api/user-activity-logs/date-range ............... UserActivityLogController@getActivitiesByDateRange
+  GET|HEAD        api/user-activity-logs/recent .................................. UserActivityLogController@getRecent
+  GET|HEAD        api/user-activity-logs/search ..................................... UserActivityLogController@search
+  GET|HEAD        api/user-activity-logs/session/{sessionId} ........ UserActivityLogController@getActivitiesBySession
+  GET|HEAD        api/user-activity-logs/statistics .......................... UserActivityLogController@getStatistics
+  GET|HEAD        api/user-activity-logs/student/{studentId} ................ UserActivityLogController@getStudentLogs
+  GET|HEAD        api/user-activity-logs/student/{studentId}/summary ..... UserActivityLogController@getStudentSummary
+  GET|HEAD        api/user-activity-logs/type/{type} ............................. UserActivityLogController@getByType
+  GET|HEAD        api/user-activity-logs/{user_activity_log} user-activity-logs.show › UserActivityLogController@show
+  PUT|PATCH       api/user-activity-logs/{user_activity_log} user-activity-logs.update › UserActivityLogController@up…
+  DELETE          api/user-activity-logs/{user_activity_log} user-activity-logs.destroy › UserActivityLogController@d…
+  POST            api/user/cv-data ......................................................... UserController@saveCvData
+  GET|HEAD        api/user/cv-data .......................................................... UserController@getCvData
+  POST            api/user/job-preferences ......................................... UserController@saveJobPreferences
+  GET|HEAD        api/user/job-preferences .......................................... UserController@getJobPreferences
+  GET|HEAD        api/user/payments ................................................... PaymentController@userPayments
+  POST            api/user/refine-cv-content .......................................... UserController@refineCvContent
+  GET|HEAD        api/user/telegram-link-code ..................................... UserController@getTelegramLinkCode
+  GET|HEAD        api/users ....................................................... users.index › UserController@index
+  POST            api/users ....................................................... users.store › UserController@store
+  PUT             api/users/{id}/activate .................................................... UserController@activate
+  PUT             api/users/{id}/deactivate ................................................ UserController@deactivate
+  GET|HEAD        api/users/{user} .................................................. users.show › UserController@show
+  PUT|PATCH       api/users/{user} .............................................. users.update › UserController@update
+  DELETE          api/users/{user} ............................................ users.destroy › UserController@destroy
+  OPTIONS         api/{any} .......................................................................................... 
+  GET|HEAD        posts/enhance ...................................................................................... 
+  GET|HEAD        sanctum/csrf-cookie .............. sanctum.csrf-cookie › Laravel\Sanctum › CsrfCookieController@show
+
+                                                                                                  Showing [567] routes
+

@@ -115,11 +115,13 @@ Route::get('/health', function () {
 });
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
-Route::get('/departments', [DepartmentController::class, 'index']);
-Route::get('/departments/{id}', [DepartmentController::class, 'show']);
-Route::get('/colleges', [CollegeController::class, 'index']);
-Route::get('/colleges/{id}', [CollegeController::class, 'show']);
-Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
+// ---------- ACADEMIC DATA (Public) ----------
+Route::get('departments', [DepartmentController::class, 'index']);
+Route::get('departments/{id}', [DepartmentController::class, 'show']);
+Route::get('colleges', [CollegeController::class, 'index']);
+Route::get('colleges/{id}', [CollegeController::class, 'show']);
+Route::get('colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
+
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
