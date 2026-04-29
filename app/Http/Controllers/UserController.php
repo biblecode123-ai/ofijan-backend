@@ -152,7 +152,9 @@ class UserController extends Controller
 
             // Filter by role if requested
             if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->where('role', $request->input('role'));
+                $query->whereHas('role', function ($q) use ($request) {
+                    $q->where('slug', $request->input('role'));
+                });
             }
 
             // Filter by premium status if requested

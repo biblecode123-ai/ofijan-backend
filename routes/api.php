@@ -117,6 +117,8 @@ Route::get('/health', function () {
 Route::get('/general/info', [UserController::class, 'generalInfo']);
 Route::get('/departments', [DepartmentController::class, 'index']);
 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
+Route::get('/colleges', [CollegeController::class, 'index']);
+Route::get('/colleges/{id}', [CollegeController::class, 'show']);
 Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
@@ -471,6 +473,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Route::delete('/daily-quiz-questions/{id}', [DailyQuizQuestionController::class , 'destroy']);
 
         // Exam attempts - View all (encoder can see all)
+        Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
         Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
         Route::get('/exam-attempts/student/{studentId}', [ExamAttemptController::class, 'studentAttempts']);
         Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
@@ -652,6 +655,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Daily quizzes (Full CRUD - TODO: Create DailyQuizController)
         // Route::apiResource('daily-quizzes', DailyQuizController::class);
         // Daily quizzes endpoints
+        Route::get('/daily-quizzes', [DailyQuizController::class, 'index']);
         Route::get('/daily-quizzes/today', [DailyQuizController::class, 'getTodayQuizzes']);
         Route::get('/daily-quizzes/statistics', [DailyQuizController::class, 'getStatistics']);
         // Route::get('/daily-quizzes/by-date-range', [DailyQuizController::class , 'getQuizzesByDateRange']);

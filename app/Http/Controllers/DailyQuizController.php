@@ -13,6 +13,22 @@ use Illuminate\Support\Facades\Schema;
 class DailyQuizController extends Controller
 {
     use ApiResponseTrait;
+    
+    /**
+     * Display a listing of the daily quizzes.
+     */
+    public function index()
+    {
+        try {
+            $quizzes = DailyQuiz::with(['category', 'topic', 'creator'])
+                ->orderBy('quiz_date', 'desc')
+                ->paginate(10);
+
+            return $this->successResponse($quizzes, 'Daily quizzes retrieved successfully');
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Failed to load daily quizzes', $e, 'DailyQuizController::index');
+        }
+    }
 
     /**
      * Get statistics for daily quizzes (admin).

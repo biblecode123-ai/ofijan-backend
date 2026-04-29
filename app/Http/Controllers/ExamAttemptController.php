@@ -11,6 +11,7 @@ use App\Models\QuestionStat;
 use App\Models\UserActivityLog;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class ExamAttemptController extends Controller
@@ -22,7 +23,7 @@ class ExamAttemptController extends Controller
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $attempts = ExamAttempt::with(['student', 'exam', 'exam.category'])->paginate(10);
+        $attempts = ExamAttempt::with(['user', 'exam', 'exam.category'])->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -593,5 +594,32 @@ class ExamAttemptController extends Controller
             'question_id' => $questionId,
             'options' => $analytics,
         ]);
+    }
+    /**
+     * Get exam attempts count by day of week.
+     */
+    public function getByDayOfWeek()
+    {
+        try {
+            $data = ExamAttempt::select(
+                DB::raw('DAYNAME(created_at) as day'),
+                DB::raw('COUNT(*) as count')
+            )
+                ->where('created_at', '>=', now()->subDays(30))
+                ->groupBy('day')
+                ->orderBy(DB::raw('DAYOFWEEK(created_at)'))
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve analytics',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }
