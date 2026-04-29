@@ -516,7 +516,7 @@ class GISExamSeeder extends Seeder
             ]);
 
             foreach ($qData['options'] as $opt) {
-                DB::table('question_options')->insert([
+                DB::table('question_options')->insertOrIgnore([
                     'question_id' => $questionId,
                     'option_label' => $opt['label'],
                     'option_text' => $opt['text'],

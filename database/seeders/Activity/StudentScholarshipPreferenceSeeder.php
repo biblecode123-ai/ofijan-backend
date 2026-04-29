@@ -7141,7 +7141,7 @@ class StudentScholarshipPreferenceSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('student_scholarship_preferences')->insert($chunk);
+            DB::table('student_scholarship_preferences')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'student_scholarship_preferences'.");
     }

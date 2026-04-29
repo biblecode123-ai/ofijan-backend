@@ -534,7 +534,7 @@ class TopicSeeder extends Seeder
             ['id' => 516, 'topic_name' => 'History of Economic Thought', 'created_at' => '2026-04-24 10:57:43', 'updated_at' => '2026-04-24 10:57:43', 'deleted_at' => null, 'is_active' => 1],
         ];
 
-        DB::table('topics')->insert($data);
+        DB::table('topics')->insertOrIgnore($data);
     }
 
 }

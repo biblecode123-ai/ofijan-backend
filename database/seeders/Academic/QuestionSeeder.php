@@ -2086,7 +2086,7 @@ The variance of X is
 \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2023-06-11 23:06:24\'', 'updated_at' => '\'2026-04-24 22:52:52\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart2(): void
@@ -3909,7 +3909,7 @@ energy dissipation because_________?\'', 'instruction' => 'NULL', 'question_imag
 \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2023-06-14 14:43:48\'', 'updated_at' => '\'2026-04-24 22:57:32\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart3(): void
@@ -5771,7 +5771,7 @@ address.
             ['id' => 3696, 'exam_id' => 124, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'Constitution of a certain country X requires complex amendment procedures and almost it is difficult to amend it. What do we call such constitutions?\'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2023-06-15 15:14:10\'', 'updated_at' => '\'2026-04-24 23:00:23\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart4(): void
@@ -7570,7 +7570,7 @@ hypertension in this individual?\'', 'instruction' => 'NULL', 'question_image' =
             ['id' => 4959, 'exam_id' => 59, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'One is not true about Advantages of solution dosage forms.\'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2023-06-22 19:52:44\'', 'updated_at' => '\'2026-04-24 23:03:25\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart5(): void
@@ -8326,7 +8326,7 @@ hypertension in this individual?\'', 'instruction' => 'NULL', 'question_image' =
             ['id' => 6010, 'exam_id' => 161, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'Which one is not the type of Addressing Mode?\'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'empty\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2024-05-02 10:03:26\'', 'updated_at' => '\'2026-04-24 23:12:48\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart6(): void
@@ -9102,7 +9102,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 7044, 'exam_id' => 176, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'What does Strength represent in a SWOT analysis? \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2024-05-20 21:07:17\'', 'updated_at' => '\'2026-04-24 23:17:25\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart7(): void
@@ -9876,7 +9876,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 8050, 'exam_id' => 173, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'Among the Dimensions of Service Quality which one is dealing about customer easily approach to the place of services offering and all about the ease to get the services? \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2024-05-23 20:38:24\'', 'updated_at' => '\'2026-04-24 23:20:39\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart8(): void
@@ -10680,7 +10680,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 9054, 'exam_id' => 197, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'Which of these isoelectronic species has the smallest radius?\'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'empty\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2024-05-29 19:01:08\'', 'updated_at' => '\'2026-04-24 23:23:06\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart9(): void
@@ -11411,7 +11411,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 10818, 'exam_id' => 217, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'76 - The competitive position of a company can be improved by ___________.  \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2024-12-19 16:48:54\'', 'updated_at' => '\'2026-04-24 23:25:29\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart10(): void
@@ -11885,7 +11885,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 11852, 'exam_id' => 232, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'Identify the correct statement which is important the for functioning of lewis growth theory  \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'empty\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2025-02-12 15:52:57\'', 'updated_at' => '\'2026-04-24 23:23:35\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart11(): void
@@ -12181,7 +12181,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 12845, 'exam_id' => 257, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'If x = 0.323323332 … and y = 0.232232223 … then x + y is equal to: \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'<h3>Given Problem:</h3><p>If</p><p>x=0.323323332…x = 0.323323332\\\\ldotsx=0.323323332…</p><p>and</p><p>y=0.232232223…y = 0.232232223\\\\ldotsy=0.232232223…</p><p>then find x+yx + yx+y.</p><h4><strong>Step 1: Recognizing the Pattern</strong></h4><p>Both numbers have a repeating pattern in their decimal expansion:</p><ul><li>x=0.323323332…x = 0.323323332\\\\ldotsx=0.323323332… follows a pattern where the number of repeating 3s increases.</li><li>y=0.232232223…y = 0.232232223\\\\ldotsy=0.232232223… follows a similar pattern with increasing 2s.</li></ul><p>This suggests they can be expressed as an infinite series.</p><h4><strong>Step 2: Expressing the Numbers as a Sum of Fractions</strong></h4><p>The sum of such sequences often results in a simple fraction when calculated. Using known mathematical techniques for such sequences:</p><p>x+y=59x + y = \\\\frac{5}{9}x+y=95​</p>\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2025-03-31 19:36:36\'', 'updated_at' => '\'2026-04-24 23:28:14\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart12(): void
@@ -12487,7 +12487,7 @@ Producing X no more fit to the new technology and become unemployed. Such type 
             ['id' => 13846, 'exam_id' => 289, 'order_number' => 0, 'topic_id' => 1, 'question_text' => '\'The organized set of activities of an organization to ensure it has the right number of people at the right time is: \'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => '\'\'', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2026-02-28 21:15:12\'', 'updated_at' => '\'2026-04-24 23:29:23\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
     private function seedPart13(): void
@@ -12781,7 +12781,7 @@ Answer: C\'', 'answer' => '\'d\'', 'points' => 1, 'created_at' => '\'2026-04-24 
             ['id' => 14816, 'exam_id' => 1, 'order_number' => 5, 'topic_id' => 2, 'question_text' => '\'What is the capital of Portugal?\'', 'instruction' => 'NULL', 'question_image' => 'NULL', 'question_type' => '\'multiple_choice\'', 'created_by' => 1, 'approved' => 1, 'explanation' => 'NULL', 'answer' => 'NULL', 'points' => 1, 'created_at' => '\'2026-04-24 23:30:14\'', 'updated_at' => '\'2026-04-24 23:30:14\'', 'deleted_at' => 'NULL'],
         ];
 
-        DB::table('questions')->insert($data);
+        DB::table('questions')->insertOrIgnore($data);
     }
 
 }

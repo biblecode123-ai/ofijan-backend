@@ -9,7 +9,7 @@ class ExamsSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('exams')->insert([
+        DB::table('exams')->insertOrIgnore([
             [
                 'id' => 1,
                 'exam_title' => 'Mats',

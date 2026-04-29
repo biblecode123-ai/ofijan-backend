@@ -24,7 +24,7 @@ class TemplateSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('templates')->insert($chunk);
+            DB::table('templates')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'templates'.");
     }

@@ -35,7 +35,7 @@ class BlogCategorySeeder extends Seeder
             ['id' => 17, 'name' => 'Exam Tips', 'slug' => 'exam-tips', 'description' => 'Proven strategies and tips for various academic examinations', 'telegram_channel_id' => null, 'telegram_channel_username' => null, 'created_at' => '2026-04-25 03:49:41', 'updated_at' => '2026-04-25 03:49:41', 'deleted_at' => null],
         ];
 
-        DB::table('blog_categories')->insert($data);
+        DB::table('blog_categories')->insertOrIgnore($data);
     }
 
 }

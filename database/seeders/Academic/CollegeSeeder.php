@@ -35,7 +35,7 @@ class CollegeSeeder extends Seeder
             ['id' => 999, 'name' => 'Miscellaneous / Other', 'abbreviation' => 'MISC', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
         ];
 
-        DB::table('colleges')->insert($data);
+        DB::table('colleges')->insertOrIgnore($data);
     }
 
 }

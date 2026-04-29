@@ -9,7 +9,7 @@ class QuestionOptionsSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 1,
                 'question_id' => 1,
@@ -4452,7 +4452,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 577,
                 'question_id' => 146,
@@ -8671,7 +8671,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 1102,
                 'question_id' => 278,
@@ -13042,7 +13042,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 1647,
                 'question_id' => 419,
@@ -17197,7 +17197,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 2166,
                 'question_id' => 552,
@@ -21224,7 +21224,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 2669,
                 'question_id' => 681,
@@ -25371,7 +25371,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 3187,
                 'question_id' => 811,
@@ -29542,7 +29542,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 3708,
                 'question_id' => 942,
@@ -33561,7 +33561,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 4210,
                 'question_id' => 1071,
@@ -41324,7 +41324,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 5181,
                 'question_id' => 1315,
@@ -48855,7 +48855,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 6122,
                 'question_id' => 1553,
@@ -52930,7 +52930,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 6631,
                 'question_id' => 1681,
@@ -60245,7 +60245,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 7545,
                 'question_id' => 1910,
@@ -68112,7 +68112,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 8528,
                 'question_id' => 2156,
@@ -75811,7 +75811,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 9490,
                 'question_id' => 2398,
@@ -79862,7 +79862,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 9996,
                 'question_id' => 2524,
@@ -87465,7 +87465,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 10947,
                 'question_id' => 2762,
@@ -95196,7 +95196,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 11913,
                 'question_id' => 3004,
@@ -102431,7 +102431,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 12816,
                 'question_id' => 3230,
@@ -109850,7 +109850,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 13743,
                 'question_id' => 3463,
@@ -114005,7 +114005,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 14263,
                 'question_id' => 3593,
@@ -121576,7 +121576,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 15209,
                 'question_id' => 3829,
@@ -129475,7 +129475,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 16196,
                 'question_id' => 4077,
@@ -136902,7 +136902,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 17124,
                 'question_id' => 4309,
@@ -143889,7 +143889,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 17997,
                 'question_id' => 4528,
@@ -151716,7 +151716,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 18977,
                 'question_id' => 4775,
@@ -159311,7 +159311,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 19926,
                 'question_id' => 5015,
@@ -166754,7 +166754,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 20856,
                 'question_id' => 5249,
@@ -173437,7 +173437,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 21691,
                 'question_id' => 5465,
@@ -177944,7 +177944,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 22254,
                 'question_id' => 5606,
@@ -185451,7 +185451,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 23192,
                 'question_id' => 5840,
@@ -193462,7 +193462,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 24193,
                 'question_id' => 6090,
@@ -200681,7 +200681,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 25095,
                 'question_id' => 6316,
@@ -205116,7 +205116,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 25649,
                 'question_id' => 6454,
@@ -212639,7 +212639,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 26589,
                 'question_id' => 6689,
@@ -217050,7 +217050,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 27140,
                 'question_id' => 6827,
@@ -221157,7 +221157,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 27653,
                 'question_id' => 6955,
@@ -228728,7 +228728,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 28599,
                 'question_id' => 7194,
@@ -236451,7 +236451,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 29564,
                 'question_id' => 7435,
@@ -244254,7 +244254,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 30539,
                 'question_id' => 7679,
@@ -251865,7 +251865,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 31490,
                 'question_id' => 7917,
@@ -259364,7 +259364,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 32427,
                 'question_id' => 8151,
@@ -266695,7 +266695,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 33343,
                 'question_id' => 8380,
@@ -274506,7 +274506,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 34319,
                 'question_id' => 8624,
@@ -281789,7 +281789,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 35229,
                 'question_id' => 8851,
@@ -285960,7 +285960,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 35750,
                 'question_id' => 8982,
@@ -289971,7 +289971,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 36251,
                 'question_id' => 9107,
@@ -299350,7 +299350,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 37423,
                 'question_id' => 9400,
@@ -304745,7 +304745,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 38097,
                 'question_id' => 9569,
@@ -310140,7 +310140,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 38771,
                 'question_id' => 9737,
@@ -315183,7 +315183,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 39401,
                 'question_id' => 9895,
@@ -322770,7 +322770,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 40349,
                 'question_id' => 10132,
@@ -327013,7 +327013,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 40879,
                 'question_id' => 10265,
@@ -331024,7 +331024,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 41380,
                 'question_id' => 10390,
@@ -335275,7 +335275,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 41911,
                 'question_id' => 10523,
@@ -339414,7 +339414,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 42428,
                 'question_id' => 10652,
@@ -343729,7 +343729,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 42971,
                 'question_id' => 10788,
@@ -351884,7 +351884,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 43990,
                 'question_id' => 11053,
@@ -359887,7 +359887,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 44990,
                 'question_id' => 11303,
@@ -364394,7 +364394,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 45553,
                 'question_id' => 11444,
@@ -368797,7 +368797,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 46103,
                 'question_id' => 11582,
@@ -375968,7 +375968,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 46999,
                 'question_id' => 11806,
@@ -383595,7 +383595,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 47952,
                 'question_id' => 12048,
@@ -391422,7 +391422,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 48930,
                 'question_id' => 12292,
@@ -399505,7 +399505,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 49940,
                 'question_id' => 12545,
@@ -407580,7 +407580,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 50949,
                 'question_id' => 12797,
@@ -411727,7 +411727,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 51467,
                 'question_id' => 12943,
@@ -415818,7 +415818,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 51978,
                 'question_id' => 13070,
@@ -423213,7 +423213,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 52902,
                 'question_id' => 13301,
@@ -430448,7 +430448,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 53806,
                 'question_id' => 13527,
@@ -437155,7 +437155,7 @@ class QuestionOptionsSeeder extends Seeder
             ],
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'id' => 54644,
                 'question_id' => 13742,

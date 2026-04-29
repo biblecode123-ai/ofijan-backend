@@ -22,7 +22,7 @@ class TutorGradeSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('tutor_grades')->insert($chunk);
+            DB::table('tutor_grades')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'tutor_grades'.");
     }

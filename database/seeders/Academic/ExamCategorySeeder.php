@@ -27,7 +27,7 @@ class ExamCategorySeeder extends Seeder
             ['id' => 9, 'name' => 'Quiz', 'slug' => 'quiz', 'description' => 'Quiz category', 'time_limit_minutes' => null, 'has_countdown' => 0, 'countdown_type' => null, 'is_real_exam' => 0, 'encrypted_name' => null, 'encrypted_description' => null, 'created_at' => '2026-04-24 22:46:18', 'updated_at' => '2026-04-24 22:46:18', 'deleted_at' => null],
         ];
 
-        DB::table('exam_categories')->insert($data);
+        DB::table('exam_categories')->insertOrIgnore($data);
     }
 
 }

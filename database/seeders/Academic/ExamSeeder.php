@@ -306,7 +306,7 @@ class ExamSeeder extends Seeder
             ['id' => 300, 'exam_title' => 'Economics Exit Exam 2018', 'description' => 'Official Economics Exit Examination for 2018 graduating class.', 'password' => null, 'category_id' => 5, 'department_id' => 10, 'is_active' => 1, 'is_premium' => 0, 'total_time' => 120, 'created_by' => 1, 'created_at' => '2026-04-24 10:44:01', 'updated_at' => '2026-04-24 10:44:01', 'deleted_at' => null, 'is_public' => 1, 'is_featured' => 0, 'allow_student_access_without_login' => 0],
         ];
 
-        DB::table('exams')->insert($data);
+        DB::table('exams')->insertOrIgnore($data);
     }
 
 }

@@ -36,7 +36,7 @@ class PostMediaSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('post_media')->insert($chunk);
+            DB::table('post_media')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'post_media'.");
     }

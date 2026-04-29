@@ -433,7 +433,7 @@ class ScholarshipImageSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('scholarship_images')->insert($chunk);
+            DB::table('scholarship_images')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'scholarship_images'.");
     }

@@ -333,7 +333,7 @@ class ScholarshipSeeder extends Seeder
 3. Letters of recommendation', 'benefits' => 'Full tuition coverage plus monthly stipend.', 'amount' => '33502.00', 'currency' => 'USD', 'status' => 'active', 'telegram_sent_at' => null, 'contact_email' => null, 'contact_phone' => null, 'education_level' => 'high_school', 'is_fully_funded' => 0, 'image' => null, 'deleted_at' => null],
         ];
 
-        DB::table('scholarships')->insert($data);
+        DB::table('scholarships')->insertOrIgnore($data);
     }
 
 }

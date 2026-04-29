@@ -101365,7 +101365,7 @@ class OptionStatisticSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('option_statistics')->insert($chunk);
+            DB::table('option_statistics')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'option_statistics'.");
     }

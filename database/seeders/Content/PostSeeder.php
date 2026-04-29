@@ -27,7 +27,7 @@ class PostSeeder extends Seeder
             ['id' => 9, 'title' => 'Top 10 Productivity Apps for 2026', 'slug' => 'top-productivity-apps-2026', 'content' => '<h2>Essential Productivity Apps</h2><p>Discover the best apps and software to boost your productivity in 2026.</p><h2>1. Task Management Apps</h2><p>Stay organized with these powerful task management applications.</p><h2>2. Note-Taking Software</h2><p>Capture and organize your thoughts with advanced note-taking tools.</p><h2>3. Time Tracking Apps</h2><p>Monitor your productivity and optimize your time management.</p><h2>4. Collaboration Tools</h2><p>Work better with your team using these collaboration platforms.</p>', 'references' => null, 'metadata' => null, 'excerpt' => 'Discover the best productivity apps and software to boost your efficiency in 2026.', 'featured_image' => 'https://example.com/images/productivity-apps.jpg', 'author_id' => 1, 'status' => 'published', 'telegram_sent_at' => null, 'shares_count' => 267, 'share_platforms' => '{"facebook":134,"twitter":86,"linkedin":47}', 'seo_title' => 'Top Productivity Apps 2026 | Software Reviews', 'seo_description' => 'Discover the best productivity apps and software to boost your efficiency in 2026.', 'seo_keywords' => 'productivity apps, software, tools, efficiency, time management', 'is_featured' => 0, 'published_at' => '2026-04-23 03:49:42', 'created_at' => '2026-04-25 03:49:45', 'updated_at' => '2026-04-25 03:49:45', 'deleted_at' => null],
         ];
 
-        DB::table('posts')->insert($data);
+        DB::table('posts')->insertOrIgnore($data);
     }
 
 }

@@ -88,7 +88,7 @@ class DepartmentSeeder extends Seeder
             ['id' => 71, 'name' => 'GIS (Geographic Information Systems)', 'college_id' => 0, 'created_at' => '2026-04-24 10:19:34', 'updated_at' => '2026-04-24 10:19:34', 'deleted_at' => null],
         ];
 
-        DB::table('departments')->insert($data);
+        DB::table('departments')->insertOrIgnore($data);
     }
 
 }

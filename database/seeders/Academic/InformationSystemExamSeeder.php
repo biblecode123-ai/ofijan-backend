@@ -61,7 +61,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -100,7 +100,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -139,7 +139,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -178,7 +178,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -217,7 +217,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -256,7 +256,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -295,7 +295,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -334,7 +334,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -373,7 +373,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -412,7 +412,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -451,7 +451,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -490,7 +490,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -529,7 +529,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -568,7 +568,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -607,7 +607,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -646,7 +646,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -685,7 +685,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -724,7 +724,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -763,7 +763,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -802,7 +802,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -841,7 +841,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -880,7 +880,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -919,7 +919,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -958,7 +958,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -997,7 +997,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1036,7 +1036,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1075,7 +1075,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1114,7 +1114,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1153,7 +1153,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1192,7 +1192,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1231,7 +1231,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1270,7 +1270,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1309,7 +1309,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1348,7 +1348,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1387,7 +1387,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1426,7 +1426,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1465,7 +1465,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1504,7 +1504,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1543,7 +1543,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1582,7 +1582,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1621,7 +1621,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1660,7 +1660,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1699,7 +1699,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1738,7 +1738,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1777,7 +1777,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1816,7 +1816,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1855,7 +1855,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1894,7 +1894,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1933,7 +1933,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -1972,7 +1972,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2011,7 +2011,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2050,7 +2050,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2089,7 +2089,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2128,7 +2128,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2167,7 +2167,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2206,7 +2206,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2245,7 +2245,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2284,7 +2284,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2323,7 +2323,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2362,7 +2362,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2401,7 +2401,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2440,7 +2440,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2479,7 +2479,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2518,7 +2518,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2557,7 +2557,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2596,7 +2596,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2635,7 +2635,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2674,7 +2674,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2713,7 +2713,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2752,7 +2752,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2791,7 +2791,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2830,7 +2830,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2869,7 +2869,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2908,7 +2908,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2947,7 +2947,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -2986,7 +2986,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -3025,7 +3025,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -3064,7 +3064,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -3103,7 +3103,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',
@@ -3142,7 +3142,7 @@ class InformationSystemExamSeeder extends Seeder
             'updated_at' => now(),
         ]);
 
-        DB::table('question_options')->insert([
+        DB::table('question_options')->insertOrIgnore([
             [
                 'question_id' => $qId,
                 'option_label' => 'a',

@@ -23,7 +23,7 @@ class PostTagSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('post_tags')->insert($chunk);
+            DB::table('post_tags')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'post_tags'.");
     }

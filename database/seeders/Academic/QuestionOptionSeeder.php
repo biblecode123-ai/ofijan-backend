@@ -1119,7 +1119,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 1000, 'question_id' => 316, 'option_label' => null, 'option_text' => 'eyJpdiI6IjhvZUwvUGJVY3BpeUlRa1ZtVnN5dVE9PSIsInZhbHVlIjoiRzNLbkxaWnBWMWR4TU5OSkx6WnJnNWtaN1ZybFByYTZ3bERGMitHQ2ZIMXpIazNpcVgyRjFMNE5CNzZLZWFDViIsIm1hYyI6ImQwZTQxNWUxNTVkZTgyNDczNmMyYzBlOWYyMDI5YzJmMjFlYTE5ODJkYjUzNTEyN2VhMjVkNTFmNzIxYjg1OGYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart2(): void
@@ -2127,7 +2127,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 2000, 'question_id' => 654, 'option_label' => null, 'option_text' => 'eyJpdiI6InVDcjdzWFA3RGJzSXhUd3Y1N2RYS3c9PSIsInZhbHVlIjoiOVk4THdLY0t5MGpOcitvMTVjKy92SzhmWHI3ZVlNWUUrbDRpeDNIMW0rMDE4SmdjRURMVjBJdzFJc3QzSlNCdCIsIm1hYyI6Ijk1NmYyZDQ3Yzk5ZmNhOTk4ODAwOTc4Y2YxYzllMjNkZjlkMjA4NjM0ZTIyYWVhYjRmNjhiNjc5ZmM1ZWE3NjQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart3(): void
@@ -3135,7 +3135,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 3000, 'question_id' => 956, 'option_label' => null, 'option_text' => 'eyJpdiI6IktFVHJ4OTgzUjVqaDgyK0FMWG5KSHc9PSIsInZhbHVlIjoiR3VlNEdoU1JwdnJPM2JocmNCbENmRHpTSjFmMm9rR2hpNDRwMkt5Y0R4MHFvT0RkNy9GelhUSFdCRHRYVnhtMCIsIm1hYyI6IjRmMWZiNzUzZWMwNmVlMTA2OWFmNmYzN2E0MTUyMGZjNjUwNzNmNTYxNDJlYmM3YjA5YmFmMThjZDkwZTRjZDMiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart4(): void
@@ -4143,7 +4143,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 4000, 'question_id' => 1272, 'option_label' => null, 'option_text' => 'eyJpdiI6IkU0WFhZQ3QyYnpTb0UvQ05McFRWc3c9PSIsInZhbHVlIjoibFY5VWJzVVVQaVBsbUxQL2k5RW8yTG1xdUpNSUxya3AxU3hMUXBjLzRSOXZmU3RqZ3RJaGhNRkQ2eVBiQjJvTyIsIm1hYyI6IjFkNzI2ZDJhYmE0NDU2YWFmNDVmOGRiMTc0ZGQxYjU1ZTU5MGZlM2MyMWYxNmZlZDcxZjQ2ZGNhNTljNmRkZTYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart5(): void
@@ -5151,7 +5151,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 5000, 'question_id' => 1551, 'option_label' => null, 'option_text' => 'eyJpdiI6IjFoTFV3SHAvaHZkVjdXTE55ZE1yYUE9PSIsInZhbHVlIjoiVDBGSEhXa2tnWDdQZ3pXWktsVWpNNktSd1dIZGxKVW42Q2tyZk1YeVpVOVlPM3ZiK1ZDY0lLWUJrRy8zdEZncSIsIm1hYyI6IjM3ZDk0NjViZmRiY2ZkMzVkY2I3Zjg5ODhiYmIwMDQ4ZGM0NWMxMDgyZDA2OTBiZTNmNDVjZTg5ZTA1MmY1ZDEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart6(): void
@@ -6159,7 +6159,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 6000, 'question_id' => 2006, 'option_label' => null, 'option_text' => 'eyJpdiI6InZXUUFxVkRVb2dhcWcycG5DRWJXZEE9PSIsInZhbHVlIjoiV0J6VXFiUXpkc0hoc3pxeWE1d1ZCUzQ0MHY3WVY0aFVIV0FlN1NXOGt4bmk1eFFERFdyMmJtWUtoVHRCNlR1aiIsIm1hYyI6ImRlZmNlOWI4ODUxNmJhNmQ5ZTRkZGE2ZWExMzBkNDg4ZDlhZDNjYmIzZGMzNzM5YTc1ZGY1YTI1MmFhZTExZjQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart7(): void
@@ -7167,7 +7167,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 7000, 'question_id' => 2261, 'option_label' => null, 'option_text' => 'eyJpdiI6IjhpeXArR0NHRHh1bnVLWlJnQ3dKWlE9PSIsInZhbHVlIjoiUlUxcHJlMlBzakF0cExMOVE4UktqRTM3QWV4am9pNHdYSXBCN2VJYWFkcG52blcrbGhFcWd5RGdQOVk5TFBVcyIsIm1hYyI6IjNiNWJkNzc3MjFhMzQ1OGI1YzRkMGFlMmUzOGI3NjdmMzAxYTE0ZmQ1Nzk3YzNkM2FiZGE3MGQzNjIwNDIwYjIiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart8(): void
@@ -8175,7 +8175,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 8000, 'question_id' => 2516, 'option_label' => null, 'option_text' => 'eyJpdiI6InJweWw4ZmZRdEtCN2dhWE9qUHNoa0E9PSIsInZhbHVlIjoiaHlsMlZjVEg1Z1YrU1BsbEh2L3EwNmJEd2dKaU5QVVZhSzhLS2F2cS9OYjFpcWZtSmFBNWJvNElDZmdEQnVoayIsIm1hYyI6IjBmYzQ2ZjFkYTE5ZDJjODJlYmZhMzgwNDRmZThkYjQ4N2ExYWNkNDA0MGNiNmFiNGIzZDg3OGIwODA2MmRhM2UiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart9(): void
@@ -9183,7 +9183,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 9000, 'question_id' => 2861, 'option_label' => null, 'option_text' => 'eyJpdiI6IllSekJsbWw0M1hZdHNVN0U3ZmxqbWc9PSIsInZhbHVlIjoiKzZiTXFWL0FhYkNWSUNKazB6T0VGQmJsWFlaZCt4L0NNakhJZlE3OVg5L21CdnR0M2lyQkhTQm4waVN0SE9MWiIsIm1hYyI6IjczNjQ0ODMyZTQwZDQ5NjI4NzMxZWY5MjAxZGY2ZmIzMDQ5MGRhMzQwZDM1ZTgzNTI5YTljNTYwMjZmNzIxNmUiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart10(): void
@@ -10191,7 +10191,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 10000, 'question_id' => 3114, 'option_label' => null, 'option_text' => 'eyJpdiI6ImdrMWRNNys0ZitneHdjam9acVRiQkE9PSIsInZhbHVlIjoiYksveEh6dWZVOFRPd3lUQ3lkc1VqMlIzLzFiai9SWnVNeW1jY013U0o3cHJNMmkvbFJqZVN0eXNOZ3grUG1GcyIsIm1hYyI6IjU5NDkyOTA2OGM4NWRjM2VjZjUzYjJmY2FlZTJjN2RhYTk2M2NkMmRmNTJjOGM4ODJhN2M1MjBhNWIwNjVhNzAiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart11(): void
@@ -11199,7 +11199,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 11000, 'question_id' => 3443, 'option_label' => null, 'option_text' => 'eyJpdiI6ImYyVzFPQVVveXQxRjQrT1FENjU3Q0E9PSIsInZhbHVlIjoid0RjME1vdVU5TmpEM0VFQzlvUlptaFFMWDdWQlB5L2duUTVOWTVVc28rdGxYaW9sMGJSYlQrTjkxTEVzbDVxZiIsIm1hYyI6IjYzYmQwYzIwODRiMDFiYTRiNzRmNDYwMDM3N2I0NDY4NDMzZjM5N2M3Y2E5Y2ZlMmRhMjU0NjdlZDI0N2U0YmQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart12(): void
@@ -12207,7 +12207,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 12000, 'question_id' => 3696, 'option_label' => null, 'option_text' => 'eyJpdiI6IlNYODBrcnhBUEZwSWRiazJZMjlyWnc9PSIsInZhbHVlIjoidFRQQVZJNVh3UHBzRVpsM0IzVGJIUWVsODNJR3I1QjN3UFhTclFxYldBK1BwWWZndnhORlVCU0p6VG8rYndwMCIsIm1hYyI6ImUxNmQxNzg4N2ZjZDNjM2YzOGQ0NDFiZjQ2MjQxYTZmMDhkNzIxZGRhYzRjMmM1Mjg2OWZlMGMxNjQyYzc0NjYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart13(): void
@@ -13215,7 +13215,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 13000, 'question_id' => 3955, 'option_label' => null, 'option_text' => 'eyJpdiI6Im9nNC96TVBxYlVZWHU4V0U2NDVkdkE9PSIsInZhbHVlIjoiUURESmhLc1ZUajZ1ZHVZaGRKU091VzY5Z2NDcUFxUFVNT1Z0OGE4aHJIUER0ZDZVd3B1NmdzOHg1Z1pPdFpBNSIsIm1hYyI6IjVlMGJkZDgyZjc1Y2JjZGNkMjBmMDY3MWZjYzJkZmQ0ZmMwYTc0NjE5MmRkODQ5MmJlYzBjOTdiZTE5Mzk3OWYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart14(): void
@@ -14223,7 +14223,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 14000, 'question_id' => 4210, 'option_label' => null, 'option_text' => 'eyJpdiI6IkJESmdQbnVYZ0RzN2s1WmVycCsvN0E9PSIsInZhbHVlIjoid2ZRWUJORzh1NUdTOUlsN3RmRW9zRmtYbithNWNsbXN6am45bFg5eXA3dzd6U1hmZkhpRFZlcnhXMTZLUXIyeiIsIm1hYyI6IjllNDE0MWQ3NjEwZGQ2MzAyZDEwYWIzNmIyMTc1NjZiYjcwNWNhMmU3NDA4ZDRiNWNmNGViOWYxYTNjZThiMDYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart15(): void
@@ -15231,7 +15231,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 15000, 'question_id' => 4594, 'option_label' => null, 'option_text' => 'eyJpdiI6Ik9WekI4M2p5cG1NUDJiQjN0V2lJanc9PSIsInZhbHVlIjoiTkxaYXYxZUsxT25EVXhSV2Zkd01VVi9lL3VIZlZNRXZCOXlDa0dnc21iVnhOVGJrQm9aQzlnV2ZCdzV2WHJRUCIsIm1hYyI6Ijc1MzFiM2Q1NWZkN2M3Yjk3NDMyMDE4OTE5YzRjN2YzODUxY2QxZjVjNTIwYTlkZTJiZTMyYmUzNjA4OTQ0MWYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart16(): void
@@ -16239,7 +16239,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 16000, 'question_id' => 4960, 'option_label' => null, 'option_text' => 'eyJpdiI6IkpHT0JyNUJRLzMva014c0VaaVM2TUE9PSIsInZhbHVlIjoiaFNIL0dzdDBvSEplVkdlWWhiNTZrY2FKaGFXcTVRZVArWVlyYkJpNm5HMnE2d3JvS2VTMWlMTW1PUFZaQWdUbyIsIm1hYyI6ImZlNWU3ZWQ4ZDQyYTg5NTI0ODkzMjU2M2NjMDMzNGMzMmE5OGVjMTQ0ZTQ4YWY3ZTQ5NjQzNGUzZjEwYjE0MTgiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart17(): void
@@ -17247,7 +17247,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 17000, 'question_id' => 5225, 'option_label' => null, 'option_text' => 'eyJpdiI6ImNEYUxEdXpmUWpMYVFCTnlSZmw5ZEE9PSIsInZhbHVlIjoiRDZXazVQU0llMDRhalhudGdYRkZtc2NuTDk5Nm4razVGOTBOU0hvdGVacE9zV1YvWkdDYzJIbUVOQUxOWWFQYiIsIm1hYyI6IjJhYzNlNzAzYTFlMTU5MGJhMjZhMjU4MDAxZWExYWIzNTJiYjkyZGY4ZWQ2ZGFmMjczZGU0ZjYyYmVhYWIxMTgiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart18(): void
@@ -18255,7 +18255,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 18000, 'question_id' => 5484, 'option_label' => null, 'option_text' => 'eyJpdiI6IjAyQjBia0p2WjlWekJiQTJoTDlYS2c9PSIsInZhbHVlIjoic3RycVVXQkxhZUVwd1pVbnlRNno1aVo3dkliMmRLbXdkU3ZuR1dSS1VrK1BuS2VydDVjRS96MXRuV1JQbG8xQSIsIm1hYyI6IjdlZWY1MGM5NjM4Y2MwN2JhYWVkZGZiOTFiNjVhNzc2NzYzOGQ4M2FkOWEwZjJlNTlhYmUwMWFhNmUyMWQwNjEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart19(): void
@@ -19263,7 +19263,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 19000, 'question_id' => 5735, 'option_label' => null, 'option_text' => 'eyJpdiI6Ilh1azBFeEFjejVTcFRYQmdPK0J0ZFE9PSIsInZhbHVlIjoiZEllMnFaQkNTZHE3MUcyd2dOVitQcFBNUkRGcnp1V1EvNmtIY2ZpUFkzeHBFUjViM3VRclF6VkZGRno0MlRsMCIsIm1hYyI6IjUxMWYzY2RhYjA0ZjVhMGU0Nzc0MTYyODY1MDRhYTA5N2Q1MDhjZmU4NzQ5NTBmMzJiODY5NTI5MTkyMjcyN2UiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart20(): void
@@ -20271,7 +20271,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 20000, 'question_id' => 6010, 'option_label' => null, 'option_text' => 'eyJpdiI6IlFTSnVrWlRRRFZaM0JYVmY4aU9ycmc9PSIsInZhbHVlIjoiYTZ5a2FaREk0c3RVNkFiTU0rWmN5VW5hWGM2MTk4ZG1BWUhaeWZFY3ZubHZZU2lDUFZvUklYckdUQThkUUtVTiIsIm1hYyI6IjlhNzg0OWY2MTE5OTM2NDA4YWJmZmQwMmQwYmRlZWRjZDJjZTFhM2ZkYTEwZDk2MzYyNGQ1NTMxYWZjZDc1MzQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart21(): void
@@ -21279,7 +21279,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 21000, 'question_id' => 6280, 'option_label' => null, 'option_text' => 'eyJpdiI6InVHYmhudHdYR1lWY3p3c1lvUC9LVlE9PSIsInZhbHVlIjoiTWwvS0VVT0MyTnhXRzZLRm0xZVVqOTZyQmhRZDRyOGFRdTMzOUpPT3Z0VUQ4SXAwRlhvUjlUWmZ4aC9rekJtViIsIm1hYyI6IjRmYmYwOTQ5Y2M1ZWFjOWEwOGJkY2UxNzNlODQ2NzgyYTFkNjJlY2ZlYjEwYmQ5NmE2ZGZjMGE2MDgzZDcxZWYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart22(): void
@@ -22287,7 +22287,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 22000, 'question_id' => 6537, 'option_label' => null, 'option_text' => 'eyJpdiI6ImJERlN2MlArOVUwR1JQSHBYVzh3NGc9PSIsInZhbHVlIjoiUW4rWXdtUExDVlh6cVhiV2N1eXNCUGN6b2RLbHl6UWp1b3U0RG8xQnJTWGtaaElJWXBPcFdOMEI4emZYbmxmZiIsIm1hYyI6ImU5ZDFlZjUxY2EyZjY1ZjRkZWNlMjQ3YzI2MTJjMjM0OTEwYjVlYTJlOGZhZDgwMGY5MDM1YzExNWE1NmVmNmUiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart23(): void
@@ -23295,7 +23295,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 23000, 'question_id' => 6793, 'option_label' => null, 'option_text' => 'eyJpdiI6IklCSkZYSWcrS2NFdUdKUkgwNXMrZWc9PSIsInZhbHVlIjoiYWNyUVFLTTlnWGJGSWE3TDJ0MFljUTRzSGVrdGxhLzNXY0lHMUZzMUlCamxTaGxaRnRoWGxvWFBFZjBvaStqUiIsIm1hYyI6IjVjMjdmOWQ4ZTNhNmZiNmVkYzA2MjIyZjMzOGNhZTM5MDNjY2FlMTdkYzA4YTg4N2NiZmI0NDY1YzdmNDU5YTQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart24(): void
@@ -24303,7 +24303,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 24000, 'question_id' => 7047, 'option_label' => null, 'option_text' => 'eyJpdiI6IkVOUVhXdkw3U2EvVUhneUZjNGp5c3c9PSIsInZhbHVlIjoibVZIWkFZVUUvb01aUFpGY05qanJnVXZCM0gyRkVDd1p0ZEpncWNmdDBlYzgwUGplc2d2RklDMllJdTJXdlFSdCIsIm1hYyI6ImY0YzgzNTYzZGU0MDU4MDlkYjU0YjZlY2I1OWZkY2MyN2ViMmJiNTFjODBjNzY0MGJjZTZkMGRmZjY0OWM4OTIiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart25(): void
@@ -25311,7 +25311,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 25000, 'question_id' => 7299, 'option_label' => null, 'option_text' => 'eyJpdiI6IkIwd1VEQ1B1ZmRCU1BzRWJwb0dSeHc9PSIsInZhbHVlIjoiUXNZRzhZOTAwQmV4MGRCTnBTOXNwRFV5Z25mNVpseE5meTJiQjFjdTVPMjlIOTBiQ2xuenhqZ3hCRHRvTGUrbiIsIm1hYyI6IjViNDBjY2ExOWYzOWU5ZTJlOGEyZWU2ODMwZWFjZGYzNmUwNjhiOWU4YjliMTUxYmM3M2NjMDliZDYwNjlmMWEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart26(): void
@@ -26319,7 +26319,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 26000, 'question_id' => 7550, 'option_label' => null, 'option_text' => 'eyJpdiI6InFDRk1Hcjc1N04vNUQ2Y3A4N2JFNmc9PSIsInZhbHVlIjoiYUVJNDNPUWlYQ1M0ZHV1VlhPL0p4Wk1qdm50TGxMT0ZxQnpCTFhCMXdYWWJ3VGVhTnpDQmp5b000aTJ1OE5ENiIsIm1hYyI6ImZkYTU5MDllZWIwZWEzYTJmNWY0NzYwYWIyOTE5OGRkYzc0MGNlODZiZTZkMWY5ZDRiYTc5ODc2ZjAzYTAwMGUiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart27(): void
@@ -27327,7 +27327,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 27000, 'question_id' => 7800, 'option_label' => null, 'option_text' => 'eyJpdiI6IlRjT2l0U3BRSWUyL0cyVG9MRnR3YVE9PSIsInZhbHVlIjoiUW9kMjJhZ0NuYTU1eG5qNFRoZDFXaHV5YUZFSlA4Vnlxa1liUlRWb3ViTXJ5ZlFqNDI3a3YxRTA5Mzl1TU1CdyIsIm1hYyI6IjJhN2NmN2YzNTc5YzhmYTZiNmM5YmI1YjgzMGM0YmFmODNmZTI3M2E1NGIwNWJiZmQ0YzA5MzM3ZDU2ZGFlNTciLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart28(): void
@@ -28335,7 +28335,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 28000, 'question_id' => 8050, 'option_label' => null, 'option_text' => 'eyJpdiI6IjJ2RWw2dXlHenZDVkYxUlhzS1B2UkE9PSIsInZhbHVlIjoiMzB2a3ZJWUVjMmN4c0dUc2VWVmVsNXgvN1lwZmlkam9WS1NTM0k4Q2xVZCtRMCtwYmRMV05KOWxIY2ROZHU1TyIsIm1hYyI6IjNmMzE1NTk5YTE4YTZlMWI0NGFkOTQ0ZjYwZWUyYzM2NzY5ZjQ1Y2I3ZmVjNjdhZmE3NTkyYzZmMzgyYjFhZDgiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart29(): void
@@ -29343,7 +29343,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 29000, 'question_id' => 8300, 'option_label' => null, 'option_text' => 'eyJpdiI6InpDajZQeUVKVlcxNTQ2c0UxVzYvSmc9PSIsInZhbHVlIjoiUVJrUVJhM0lNdTZjRExsSytYVDI4WDJmZm5CdHR6SEpFSkJTQUJ5SWpXdkJEOHZMM09XSzFnWEsxZTlyeHFiRiIsIm1hYyI6ImM3YWVhZTAxOWRjZThiZTA0YzdiNjIzYzk2YTZlNGE2Mjc2MmU2ZTE4N2Q5MTYzYzhjOTQ1MTE0MDAyN2VkZTMiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart30(): void
@@ -30351,7 +30351,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 30000, 'question_id' => 8550, 'option_label' => null, 'option_text' => 'eyJpdiI6IjRENWRjRzF6ajJxSCtTWWpxV1h0dWc9PSIsInZhbHVlIjoieSs4RzdSUG5GT3BaZmNJY1BaSExQNTFwWUtmUW14NHB2UXdlUjlZTVlOc2V4RnlsbVhUbTlkTmo3T1JaajRnNiIsIm1hYyI6Ijk2NmNmOTI5ODgxOTBjOTRlNDUwNjFiYWRiYmFlNDQ4ZmZmNDhiOGVjMzcwMDNjYzQ1MjY0ZTJkYTQ4MGYxMmQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart31(): void
@@ -31359,7 +31359,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 31000, 'question_id' => 8804, 'option_label' => null, 'option_text' => 'eyJpdiI6ImpuMS9pbG9WcFkrVFVmbnNiYmVPS2c9PSIsInZhbHVlIjoiMWZjNjdBODFERzZKNXdJMGRUYTNQeU9menVBZ1BUOWVaL1RFdXFuSTdjNTFqVnRaWFN3VU1rTGlRU29wLzhXViIsIm1hYyI6IjQzY2Y3NjBhZDJlNWM3NzlhYzY3NGM4NDNiYTAzOTg4NzE1ZWQ2YjVjMWUyMjk4NWU2Y2EwOGM5MGVmYzg5NGEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart32(): void
@@ -32367,7 +32367,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 32000, 'question_id' => 9054, 'option_label' => null, 'option_text' => 'eyJpdiI6IlVNN0dxcmd2dVQ3RlphUjJCZGdoUkE9PSIsInZhbHVlIjoiVlptWXJsLzVDdXFZbG9FOEhsSDRXOFFXbjgzZlRoMWVRTVd3RGVMTCtlWWVJVWREMWlDaGJqYU1DRmtxSlZ4UiIsIm1hYyI6IjZmNmZjZjEyODVjM2Y0MGFiMzJiYmYzMTNmMDNkNzBlYmY4NTBlMjM5MTU2NWQwYWMyNDU5YWM5MWJlODA1NDEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart33(): void
@@ -33375,7 +33375,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 33000, 'question_id' => 10067, 'option_label' => null, 'option_text' => 'eyJpdiI6Inl3aldGSWZGaFgwRDRYZTI5cmhOTEE9PSIsInZhbHVlIjoiOWQ0WXZnc0w1ajJrNi83VlpNOS9IdkU3TzZ0bVBpOUt4U0x5dUVWZ0pJQzZ4Zi9MZ1U1RkNJanNQbEsxNDBEbyIsIm1hYyI6ImVkNDA4NjgzODMxMDBiMTE5ZjYyZDIzNGI2NTMwYjkyYmYzODVhNzc3ODM5ZGI3ZDRiZjZlNGM5YTgxZDBkOGEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart34(): void
@@ -34383,7 +34383,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 34000, 'question_id' => 10317, 'option_label' => null, 'option_text' => 'eyJpdiI6Im1CRjBKNWRtQmR0OE1IUlRockhscFE9PSIsInZhbHVlIjoiS0xZdWhYeWE1bDJpclZRY0RZOTlac0ppRlhBbDlpR2RYYlVucnNLQ2N6clQrVUg5dUFVNy94ZllDN2h6MzlGYyIsIm1hYyI6IjJlMWM4Y2U4OTVmZTM2MGIxYzRiZDZkZTlkMmI2YmQ5ZjgzN2U0MGM2MTNiZTU1MzhkOWVmMzk3MzdhNzk1MzIiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart35(): void
@@ -35391,7 +35391,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 35000, 'question_id' => 10568, 'option_label' => null, 'option_text' => 'eyJpdiI6IjRqQlFKSlg4d3F1cWZ3OVBCMHZGRHc9PSIsInZhbHVlIjoid3RjK0FKUmJvOXo3Z1VyS1ZwVjZJRmpLdVFNNEdSZUVwSDB0SEh1SFQxQmhEemNibmRncnk1eVN2bXM2QnY2cSIsIm1hYyI6ImNkMjM5MWQ1Y2VmYmQ0MDkzNzJhYjM4YTU0MWIxODAzNWZkYWEyMDA0MTg0N2U1NjViM2FjYWZkMjI0MTY1ZTciLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart36(): void
@@ -36399,7 +36399,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 36000, 'question_id' => 10819, 'option_label' => null, 'option_text' => 'eyJpdiI6Ink4TEZMRUhOQzJsWFZaL1BvOW8rUVE9PSIsInZhbHVlIjoiZXFWWGVmUE9sSWMzNzh1TDJOWU1Uenh3MGl2RjVZUnNiNklZcS9QZGlycUpKazB1TU4yeU9CbXozUTExUC9JTSIsIm1hYyI6IjQ2MzQyN2Y3Mjc0NWQxMWJjNTRlZDkyM2FkZWZjMTk0M2VlNGI5MWM0YTVjOGRmN2Q0MmFlNjRjNzA2MjIxNTEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart37(): void
@@ -37407,7 +37407,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 37000, 'question_id' => 11090, 'option_label' => null, 'option_text' => 'eyJpdiI6IlV6SE9XMUxuejNLay9NbE4ralNiR1E9PSIsInZhbHVlIjoibHVlVjBqTndZMXVRYmdNUEIyVFNwRU15eHo1WjBFcTVWbW0ybk9kMHNNSkpUSVlMSVVtQ204cUtFbERHSU1aSiIsIm1hYyI6ImE1Mzc3ZTk4NmQ3ZTk5YjYyZDc2MWFiOTJjMDY4ZDNjZTAyMGNiN2FlZjY3NzllYWY0NTZmOTViMGM1ODhmMGEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart38(): void
@@ -38415,7 +38415,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 38000, 'question_id' => 11341, 'option_label' => null, 'option_text' => 'eyJpdiI6InhLQWZnb1RMT2tiaXhNbmFBd2ZzQ3c9PSIsInZhbHVlIjoib1U3MTdDTlY1dU5KWFVPbjltWVQ1dHFCa2NEc3MvNXF6ajFKZll4cndLUnNGdzF0OUNXTmU4ZjhxdVBpMFRYNSIsIm1hYyI6IjdkODQwMzQyZmM3MWM5OTM2ZjBmMDNhYjgyNWI5MzIwNWVlYWFiY2UwYWQ1MTFmZDU5NmU1MGVlNDA5NGU4MWQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart39(): void
@@ -39423,7 +39423,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 39000, 'question_id' => 11591, 'option_label' => null, 'option_text' => 'eyJpdiI6Ilk2aUFYNkFSTkszWjVLdjlQY3JHNGc9PSIsInZhbHVlIjoiNWdkbkxjdXhiNEswN3l2N0ovUVI3ZUlJMlRuM2dBR0RTdWQzRXVPRG9hbU1FWkhBVlhBLzBnbythOW5mb2VKTyIsIm1hYyI6ImU0OGJjN2JlOGIxY2UzM2M3ZDRmOWUzMDMwYTQzZWY4MzNiNTg3ZGVjMDI5OTEzNjViNDMwOTZmODZlZWQ2YTAiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart40(): void
@@ -40431,7 +40431,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 40000, 'question_id' => 11852, 'option_label' => null, 'option_text' => 'eyJpdiI6IkM1QTZrTndEZStlQ3lRT2xvSllRM0E9PSIsInZhbHVlIjoiak43Vkc1OGhUeUlyRW96WmQvd05qenI4bTN6eCt1T2tpek9YUzVmUDJJM05xUkFXRTVFZE5Cc1M2bmdxcml1MyIsIm1hYyI6IjAxMTBlM2Y0MjFmMThkY2YyY2FhZmZmOWZjYjA3YzdmZTFhMTQzMzA5MDE2OWUwNjMwYzlmOWYxNjY5ODQ0ZjMiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart41(): void
@@ -41439,7 +41439,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 41000, 'question_id' => 12103, 'option_label' => null, 'option_text' => 'eyJpdiI6Ilo5SWdXczZZMnh1aDZVQk9jM3JlUmc9PSIsInZhbHVlIjoiNFFyUDB6am83ZWdPa1JFWTM4a0VvbDVrWExnZnVvVUxBc0VPeUQ5Rm8rd0FYVThFMUx2TnNpR2ozc0hHZS9aTCIsIm1hYyI6ImE2NzY2MmMyYzliMTlmZWNjNjZlNzg2NmQ1MjRlNjdkNzM3ZmFjNmJiOTUxNmQyMWVlMDAxYjJiZDVlMGNmYmYiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart42(): void
@@ -42447,7 +42447,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 42000, 'question_id' => 12353, 'option_label' => null, 'option_text' => 'eyJpdiI6IlN6M3RqckNmTmlXclQxNWx1bDdGbWc9PSIsInZhbHVlIjoieFlKNVhOVUR4LzI5RHpnRFZReCs3MTZXUVY4cWtpMlpmcmZEbDkzZDFEbzlwSEVnelIwWDVVVGFKY3VqVE1QcyIsIm1hYyI6IjBlYzZlMjkzNjE4N2FhNzZmNWYwMTcyYjM2MjkzNTM4ZDYzNGEyZGY4MTRhMmRiMjU4MDQ5NzM3ZjU5NTczZWIiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart43(): void
@@ -43455,7 +43455,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 43000, 'question_id' => 12603, 'option_label' => null, 'option_text' => 'eyJpdiI6IjI4eXFHWGQzZi9zcnc3T3p5ZmlVdmc9PSIsInZhbHVlIjoiM0txRVIxYlJIRzhUVDhlS0VDNTQxeDVUYVpNek1ja09NWVFmSTZGOFFTY0ZVbWwzbUJEVjJOaXBSZnFqaWJObCIsIm1hYyI6IjNkMTI4NjliMDZhMWI5ZTIzMWQ5MTE4NWRiMGVjYzdkOTAxMDQwYjZjNTA3MGE4ZDNlN2IxODMyOTk3YTNiMjQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart44(): void
@@ -44463,7 +44463,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 44000, 'question_id' => 12853, 'option_label' => null, 'option_text' => 'eyJpdiI6IjZMelJZM01uYTBHdGJxUkpWRFZqSGc9PSIsInZhbHVlIjoiUFdtS3kvTVJQbHd3emVaaHc1Ujh6ekpMZ1k0Tzc2QlBYZU82SkZUSlVOOWlxNlA5cGFUS25IbktuK1NRTkxEYiIsIm1hYyI6IjgwNTczOTI1NTBhZTYyNDFhZTI1MzcwMDJlMGU1Y2RlZWIwYmE4ZWQzMzdiYzk5ZmU3MDhmYjQyNzk0YjBlNWEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart45(): void
@@ -45471,7 +45471,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 45000, 'question_id' => 13103, 'option_label' => null, 'option_text' => 'eyJpdiI6Ik1UTnRySVZIeEpqNk1FeEdhRWhJT0E9PSIsInZhbHVlIjoiSlllOEI4SWVxaWtsQVRKU1AzSU5OMU5TWC8wL2dDc3N2WDlJSDdHeHU1RmFqVWZXekwvc2ZJa3gxekNLRTgvZyIsIm1hYyI6ImRjMGNiNTliNDkyYjQ1MWJhYTJlMzk0ODIwYzMyODgyNDllNjBjYTBjMTEwYWY3OWQ2ZDkxZGM2NDc5MmE1ODciLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart46(): void
@@ -46479,7 +46479,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 46000, 'question_id' => 13353, 'option_label' => null, 'option_text' => 'eyJpdiI6IlArbitZYldXZ2wxWExMZVY0Y0dVTXc9PSIsInZhbHVlIjoiT08xN0xHTnVRQnpYSHVPRlNDTDJDNS9QZjU4YkYzWDYrbko1dmd4YXNEVllJOFcvRlRiVzFSelhrbHYxeENTYSIsIm1hYyI6ImEzMGIzZTEwN2FiOWMzYzc5NTFjZDM5MDBjOGI2MGQ1YzZjYzQwNTg4ZDRiYjBhNzk0NjhiM2ZkNDkwNmEyOWMiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart47(): void
@@ -47487,7 +47487,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 47000, 'question_id' => 13603, 'option_label' => null, 'option_text' => 'eyJpdiI6IlErZXEyZGtMM05yemF5WnV5NVRlbFE9PSIsInZhbHVlIjoiWDlUZnF3bUpFYzBsYXljdTM0WmNMUFVvWTRUYmRqUUhtTjlhRVNHNW5ocHJETkNvcTcrQklvVzRMR3JnSFFJSCIsIm1hYyI6IjY3OTRmZTEzODM4YmU4OTljNzE1NWE5ZTIwNzMyZjQwMDkyZGQ5NDRlMTcwNTNiNzlmMjgzMTEzNzFlNzhmZjIiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart48(): void
@@ -48495,7 +48495,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 48000, 'question_id' => 13854, 'option_label' => null, 'option_text' => 'eyJpdiI6IkJOaWRtY2RYd0N6cHlQR0FHUktXVUE9PSIsInZhbHVlIjoiL0dQS05lNi85a1IyNm4xSEZxclJDdGV0aVZpSUpickU0Yzd6T3orNjdwcFhBYmtUMXJReDRZYWlqck15bWxoVCIsIm1hYyI6IjU5NWQ5ODg3ZTA3NGZlZmJlNGE1NDNmOWJhNGIzYTc3NjE0ODc4NTQ2NzAyN2E0Mzc1MGFlNzg0NjJjNzJmOWMiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart49(): void
@@ -49503,7 +49503,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 49000, 'question_id' => 14392, 'option_label' => null, 'option_text' => 'eyJpdiI6ImZER0lZaGt6dmFVc1hkUW5JWVZjZkE9PSIsInZhbHVlIjoiaWczK0xrbjRQeTBabGJ0aER4NjdDeVZzS1pCdUcxU3p2WFVCMHZFdEJmajRqSEltc1FCSXRMUmxuV2thdDViZiIsIm1hYyI6ImQ1NzQ2ZTJjMjExNzgwYzBlNWFjOWNjYzczNjRkNDQzY2Y0NTJjMGVhZDlkMTdjODg5OGJiMjc1Njk4YTk1MGEiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart50(): void
@@ -50511,7 +50511,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 50000, 'question_id' => 14642, 'option_label' => null, 'option_text' => 'eyJpdiI6Ims0MFlIcnVwbENwbGNGVGJQNmx5Y0E9PSIsInZhbHVlIjoiTjl4NlRNUjd4RUM5VkwvT1ZLWXRtN3czRXRBWVl5LzZqTGNFV3Q2bTJaMHZpSHI1QStGUkwyekYxT3JRZXQwOSIsIm1hYyI6ImU2NjcxMTdmMzY1ZGYxNWMwYmYwNWEzMzRmMDA0ZjdiOWMxOTg5NGYxNGUwZjIzNzU4YmQ3YmUxNWRkNGNhNmQiLCJ0YWciOiIifQ==', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart51(): void
@@ -51519,7 +51519,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 51000, 'question_id' => 83, 'option_label' => null, 'option_text' => 'Option D for question 83', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart52(): void
@@ -52527,7 +52527,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 52000, 'question_id' => 420, 'option_label' => null, 'option_text' => 'Option D for question 420', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart53(): void
@@ -53535,7 +53535,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 53000, 'question_id' => 748, 'option_label' => null, 'option_text' => 'Option D for question 748', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart54(): void
@@ -54543,7 +54543,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 54000, 'question_id' => 1075, 'option_label' => null, 'option_text' => 'Option D for question 1075', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart55(): void
@@ -55551,7 +55551,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 55000, 'question_id' => 1357, 'option_label' => null, 'option_text' => 'Option D for question 1357', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart56(): void
@@ -56559,7 +56559,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 56000, 'question_id' => 1632, 'option_label' => null, 'option_text' => 'Option D for question 1632', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart57(): void
@@ -57567,7 +57567,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 57000, 'question_id' => 2089, 'option_label' => null, 'option_text' => 'Option D for question 2089', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart58(): void
@@ -58575,7 +58575,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 58000, 'question_id' => 2346, 'option_label' => null, 'option_text' => 'Option D for question 2346', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart59(): void
@@ -59583,7 +59583,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 59000, 'question_id' => 2632, 'option_label' => null, 'option_text' => 'Option D for question 2632', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart60(): void
@@ -60591,7 +60591,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 60000, 'question_id' => 2942, 'option_label' => null, 'option_text' => 'Option D for question 2942', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart61(): void
@@ -61599,7 +61599,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 61000, 'question_id' => 3198, 'option_label' => null, 'option_text' => 'Option D for question 3198', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart62(): void
@@ -62607,7 +62607,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 62000, 'question_id' => 3526, 'option_label' => null, 'option_text' => 'Option D for question 3526', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart63(): void
@@ -63615,7 +63615,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 63000, 'question_id' => 3781, 'option_label' => null, 'option_text' => 'Option D for question 3781', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart64(): void
@@ -64623,7 +64623,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 64000, 'question_id' => 4040, 'option_label' => null, 'option_text' => 'Option D for question 4040', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart65(): void
@@ -65631,7 +65631,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 65000, 'question_id' => 4293, 'option_label' => null, 'option_text' => 'Option D for question 4293', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart66(): void
@@ -66639,7 +66639,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 66000, 'question_id' => 4675, 'option_label' => null, 'option_text' => 'Option D for question 4675', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart67(): void
@@ -67647,7 +67647,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 67000, 'question_id' => 5052, 'option_label' => null, 'option_text' => 'Option D for question 5052', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart68(): void
@@ -68655,7 +68655,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 68000, 'question_id' => 5306, 'option_label' => null, 'option_text' => 'Option D for question 5306', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart69(): void
@@ -69663,7 +69663,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 69000, 'question_id' => 5565, 'option_label' => null, 'option_text' => 'Option D for question 5565', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart70(): void
@@ -70671,7 +70671,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 70000, 'question_id' => 5822, 'option_label' => null, 'option_text' => 'Option D for question 5822', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart71(): void
@@ -71679,7 +71679,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 71000, 'question_id' => 6098, 'option_label' => null, 'option_text' => 'Option D for question 6098', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart72(): void
@@ -72687,7 +72687,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 72000, 'question_id' => 6363, 'option_label' => null, 'option_text' => 'Option D for question 6363', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart73(): void
@@ -73695,7 +73695,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 73000, 'question_id' => 6623, 'option_label' => null, 'option_text' => 'Option D for question 6623', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart74(): void
@@ -74703,7 +74703,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 74000, 'question_id' => 6877, 'option_label' => null, 'option_text' => 'Option D for question 6877', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart75(): void
@@ -75711,7 +75711,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 75000, 'question_id' => 7128, 'option_label' => null, 'option_text' => 'Option D for question 7128', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart76(): void
@@ -76719,7 +76719,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 76000, 'question_id' => 7380, 'option_label' => null, 'option_text' => 'Option D for question 7380', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart77(): void
@@ -77727,7 +77727,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 77000, 'question_id' => 7631, 'option_label' => null, 'option_text' => 'Option D for question 7631', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart78(): void
@@ -78735,7 +78735,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 78000, 'question_id' => 7881, 'option_label' => null, 'option_text' => 'Option D for question 7881', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart79(): void
@@ -79743,7 +79743,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 79000, 'question_id' => 8131, 'option_label' => null, 'option_text' => 'Option D for question 8131', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart80(): void
@@ -80751,7 +80751,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 80000, 'question_id' => 8381, 'option_label' => null, 'option_text' => 'Option D for question 8381', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart81(): void
@@ -81759,7 +81759,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 81000, 'question_id' => 8631, 'option_label' => null, 'option_text' => 'Option D for question 8631', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart82(): void
@@ -82767,7 +82767,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 82000, 'question_id' => 8885, 'option_label' => null, 'option_text' => 'Option D for question 8885', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart83(): void
@@ -83775,7 +83775,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 83000, 'question_id' => 9135, 'option_label' => null, 'option_text' => 'Option D for question 9135', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart84(): void
@@ -84783,7 +84783,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 84000, 'question_id' => 10148, 'option_label' => null, 'option_text' => 'Option D for question 10148', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart85(): void
@@ -85791,7 +85791,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 85000, 'question_id' => 10399, 'option_label' => null, 'option_text' => 'Option D for question 10399', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart86(): void
@@ -86799,7 +86799,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 86000, 'question_id' => 10649, 'option_label' => null, 'option_text' => 'Option D for question 10649', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart87(): void
@@ -87807,7 +87807,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 87000, 'question_id' => 10914, 'option_label' => null, 'option_text' => 'Option D for question 10914', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart88(): void
@@ -88815,7 +88815,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 88000, 'question_id' => 11172, 'option_label' => null, 'option_text' => 'Option D for question 11172', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart89(): void
@@ -89823,7 +89823,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 89000, 'question_id' => 11422, 'option_label' => null, 'option_text' => 'Option D for question 11422', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart90(): void
@@ -90831,7 +90831,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 90000, 'question_id' => 11677, 'option_label' => null, 'option_text' => 'Option D for question 11677', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart91(): void
@@ -91839,7 +91839,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 91000, 'question_id' => 11933, 'option_label' => null, 'option_text' => 'Option D for question 11933', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart92(): void
@@ -92847,7 +92847,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 92000, 'question_id' => 12184, 'option_label' => null, 'option_text' => 'Option D for question 12184', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart93(): void
@@ -93855,7 +93855,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 93000, 'question_id' => 12434, 'option_label' => null, 'option_text' => 'Option D for question 12434', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart94(): void
@@ -94863,7 +94863,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 94000, 'question_id' => 12684, 'option_label' => null, 'option_text' => 'Option D for question 12684', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart95(): void
@@ -95871,7 +95871,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 95000, 'question_id' => 12934, 'option_label' => null, 'option_text' => 'Option D for question 12934', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart96(): void
@@ -96879,7 +96879,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 96000, 'question_id' => 13184, 'option_label' => null, 'option_text' => 'Option D for question 13184', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart97(): void
@@ -97887,7 +97887,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 97000, 'question_id' => 13434, 'option_label' => null, 'option_text' => 'Option D for question 13434', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart98(): void
@@ -98895,7 +98895,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 98000, 'question_id' => 13684, 'option_label' => null, 'option_text' => 'Option D for question 13684', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart99(): void
@@ -99903,7 +99903,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 99000, 'question_id' => 14223, 'option_label' => null, 'option_text' => 'Option D for question 14223', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart100(): void
@@ -100911,7 +100911,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 100000, 'question_id' => 14473, 'option_label' => null, 'option_text' => 'Option D for question 14473', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart101(): void
@@ -101919,7 +101919,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 101000, 'question_id' => 14723, 'option_label' => null, 'option_text' => 'Option D for question 14723', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
     private function seedPart102(): void
@@ -102279,7 +102279,7 @@ class QuestionOptionSeeder extends Seeder
             ['id' => 101352, 'question_id' => 14811, 'option_label' => null, 'option_text' => 'Option D for question 14811', 'is_correct' => 0, 'deleted_at' => null],
         ];
 
-        DB::table('question_options')->insert($data);
+        DB::table('question_options')->insertOrIgnore($data);
     }
 
 }

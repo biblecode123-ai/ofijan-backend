@@ -35,7 +35,7 @@ class SystemSettingSeeder extends Seeder
             ['id' => 17, 'setting_key' => 'telegram_channel', 'setting_value' => '@ofijan_official', 'description' => 'Official Telegram channel handle', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
         ];
 
-        DB::table('system_settings')->insert($data);
+        DB::table('system_settings')->insertOrIgnore($data);
     }
 
 }

@@ -9,7 +9,7 @@ class CollegesSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('colleges')->insert([
+        DB::table('colleges')->insertOrIgnore([
             [
                 'id' => 1,
                 'name' => 'College of Computing',

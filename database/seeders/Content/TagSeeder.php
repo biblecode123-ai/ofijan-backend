@@ -33,7 +33,7 @@ class TagSeeder extends Seeder
             ['id' => 15, 'name' => 'Revision', 'slug' => 'revision', 'created_at' => '2026-04-25 03:49:42', 'updated_at' => '2026-04-25 03:49:42', 'deleted_at' => null],
         ];
 
-        DB::table('tags')->insert($data);
+        DB::table('tags')->insertOrIgnore($data);
     }
 
 }

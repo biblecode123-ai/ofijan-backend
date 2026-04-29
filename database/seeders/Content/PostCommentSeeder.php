@@ -42,7 +42,7 @@ class PostCommentSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('post_comments')->insert($chunk);
+            DB::table('post_comments')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'post_comments'.");
     }

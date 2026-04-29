@@ -33,7 +33,7 @@ class SubscriptionPaymentSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('subscription_payments')->insert($chunk);
+            DB::table('subscription_payments')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'subscription_payments'.");
     }

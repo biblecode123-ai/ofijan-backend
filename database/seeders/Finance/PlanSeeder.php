@@ -20,7 +20,7 @@ class PlanSeeder extends Seeder
             ['id' => 2, 'name' => 'Premium', 'price' => '200.00', 'duration_days' => 365, 'trial_type' => 'time', 'feature_limits' => null, 'has_unlimited_access' => 1, 'description' => 'Full access to all exams and features for one year.', 'is_active' => 1, 'created_at' => '2026-04-25 03:49:55', 'updated_at' => '2026-04-25 03:49:55', 'deleted_at' => null],
         ];
 
-        DB::table('plans')->insert($data);
+        DB::table('plans')->insertOrIgnore($data);
     }
 
 }

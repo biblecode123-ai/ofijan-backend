@@ -1055,7 +1055,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 1000, 'user_id' => 5146, 'session_id' => 'legacy_sel_5146_103_2024-06-07_06', 'exam_id' => 103, 'exam_mode_id' => null, 'score' => null, 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2024-06-07 12:43:55', 'end_time' => '2024-06-07 13:03:55', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'completed', 'total_questions' => null, 'created_at' => '2024-06-07 13:03:55', 'updated_at' => '2024-06-07 13:03:55', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart2(): void
@@ -2063,7 +2063,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 2000, 'user_id' => 8498, 'session_id' => 'legacy_sel_8498_149_2024-06-17_07', 'exam_id' => 149, 'exam_mode_id' => null, 'score' => null, 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2024-06-17 14:27:49', 'end_time' => '2024-06-17 14:47:49', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'completed', 'total_questions' => null, 'created_at' => '2024-06-17 14:47:49', 'updated_at' => '2024-06-17 14:47:49', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart3(): void
@@ -3071,7 +3071,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 3000, 'user_id' => 182, 'session_id' => null, 'exam_id' => 114, 'exam_mode_id' => 5, 'score' => '89.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 14:04:33', 'end_time' => '2026-04-24 06:35:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-07 20:04:33', 'updated_at' => '2026-03-17 19:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart4(): void
@@ -4079,7 +4079,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 4000, 'user_id' => 433, 'session_id' => null, 'exam_id' => 47, 'exam_mode_id' => 7, 'score' => '69.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 08:04:33', 'end_time' => '2026-04-24 15:02:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-27 19:04:33', 'updated_at' => '2026-03-19 19:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart5(): void
@@ -5087,7 +5087,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 5000, 'user_id' => 923, 'session_id' => null, 'exam_id' => 67, 'exam_mode_id' => 6, 'score' => '72.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 10:04:33', 'end_time' => '2026-04-24 06:57:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-19 19:04:33', 'updated_at' => '2026-02-27 20:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart6(): void
@@ -6095,7 +6095,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 6000, 'user_id' => 1181, 'session_id' => null, 'exam_id' => 28, 'exam_mode_id' => 8, 'score' => '80.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 14:04:33', 'end_time' => '2026-04-24 01:51:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-31 19:04:33', 'updated_at' => '2026-02-26 20:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart7(): void
@@ -7103,7 +7103,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 7000, 'user_id' => 1485, 'session_id' => null, 'exam_id' => 149, 'exam_mode_id' => 9, 'score' => '86.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 07:04:33', 'end_time' => '2026-04-24 14:19:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-16 19:04:33', 'updated_at' => '2026-02-27 20:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart8(): void
@@ -8111,7 +8111,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 8000, 'user_id' => 1758, 'session_id' => null, 'exam_id' => 56, 'exam_mode_id' => 8, 'score' => '85.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 07:04:33', 'end_time' => '2026-04-24 02:02:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-12 19:04:33', 'updated_at' => '2026-04-06 19:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart9(): void
@@ -9119,7 +9119,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 9000, 'user_id' => 1991, 'session_id' => null, 'exam_id' => 17, 'exam_mode_id' => 7, 'score' => '95.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 02:04:33', 'end_time' => '2026-04-23 21:51:33', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-16 19:04:33', 'updated_at' => '2026-04-17 19:04:33', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart10(): void
@@ -10127,7 +10127,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 10000, 'user_id' => 2239, 'session_id' => null, 'exam_id' => 62, 'exam_mode_id' => 7, 'score' => '94.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 14:04:34', 'end_time' => '2026-04-24 11:15:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-10 19:04:34', 'updated_at' => '2026-02-26 20:04:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart11(): void
@@ -11135,7 +11135,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 11000, 'user_id' => 2441, 'session_id' => null, 'exam_id' => 56, 'exam_mode_id' => 7, 'score' => '81.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 18:04:34', 'end_time' => '2026-04-24 06:49:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-23 19:04:34', 'updated_at' => '2026-02-27 20:04:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart12(): void
@@ -12143,7 +12143,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 12000, 'user_id' => 244, 'session_id' => null, 'exam_id' => 16, 'exam_mode_id' => 8, 'score' => '72.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-23 23:06:35', 'end_time' => '2026-04-24 03:23:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-10 19:06:35', 'updated_at' => '2026-03-29 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart13(): void
@@ -13151,7 +13151,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 13000, 'user_id' => 545, 'session_id' => null, 'exam_id' => 151, 'exam_mode_id' => 9, 'score' => '84.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 09:06:35', 'end_time' => '2026-04-24 03:15:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-12 19:06:35', 'updated_at' => '2026-03-24 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart14(): void
@@ -14159,7 +14159,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 14000, 'user_id' => 1043, 'session_id' => null, 'exam_id' => 77, 'exam_mode_id' => 5, 'score' => '65.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 16:06:35', 'end_time' => '2026-04-23 23:25:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-25 19:06:35', 'updated_at' => '2026-02-26 20:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart15(): void
@@ -15167,7 +15167,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 15000, 'user_id' => 1243, 'session_id' => null, 'exam_id' => 142, 'exam_mode_id' => 5, 'score' => '88.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 06:06:35', 'end_time' => '2026-04-24 14:42:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-17 19:06:35', 'updated_at' => '2026-03-18 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart16(): void
@@ -16175,7 +16175,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 16000, 'user_id' => 1547, 'session_id' => null, 'exam_id' => 274, 'exam_mode_id' => 7, 'score' => '72.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-23 22:06:35', 'end_time' => '2026-04-24 11:50:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-14 19:06:35', 'updated_at' => '2026-03-18 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart17(): void
@@ -17183,7 +17183,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 17000, 'user_id' => 1825, 'session_id' => null, 'exam_id' => 152, 'exam_mode_id' => 7, 'score' => '76.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 02:06:35', 'end_time' => '2026-04-24 12:14:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-10 19:06:35', 'updated_at' => '2026-04-03 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart18(): void
@@ -18191,7 +18191,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 18000, 'user_id' => 2078, 'session_id' => null, 'exam_id' => 80, 'exam_mode_id' => 9, 'score' => '66.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 07:06:35', 'end_time' => '2026-04-24 01:18:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-13 19:06:35', 'updated_at' => '2026-04-09 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart19(): void
@@ -19199,7 +19199,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 19000, 'user_id' => 2301, 'session_id' => null, 'exam_id' => 120, 'exam_mode_id' => 5, 'score' => '91.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 09:06:35', 'end_time' => '2026-04-24 18:09:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-01 20:06:35', 'updated_at' => '2026-03-12 19:06:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart20(): void
@@ -20207,7 +20207,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 20000, 'user_id' => 100, 'session_id' => null, 'exam_id' => 30, 'exam_mode_id' => 7, 'score' => '76.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 14:16:34', 'end_time' => '2026-04-23 22:28:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-09 19:16:34', 'updated_at' => '2026-03-31 19:16:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart21(): void
@@ -21215,7 +21215,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 21000, 'user_id' => 323, 'session_id' => null, 'exam_id' => 117, 'exam_mode_id' => 5, 'score' => '76.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-23 22:16:34', 'end_time' => '2026-04-24 14:36:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-15 19:16:34', 'updated_at' => '2026-03-27 19:16:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart22(): void
@@ -22223,7 +22223,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 22000, 'user_id' => 620, 'session_id' => null, 'exam_id' => 177, 'exam_mode_id' => 5, 'score' => '74.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 09:16:34', 'end_time' => '2026-04-24 07:41:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-02-24 20:16:34', 'updated_at' => '2026-04-04 19:16:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart23(): void
@@ -23231,7 +23231,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 23000, 'user_id' => 1105, 'session_id' => null, 'exam_id' => 84, 'exam_mode_id' => 8, 'score' => '88.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 09:16:34', 'end_time' => '2026-04-23 20:25:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-27 19:16:34', 'updated_at' => '2026-04-06 19:16:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart24(): void
@@ -24239,7 +24239,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 24000, 'user_id' => 1408, 'session_id' => null, 'exam_id' => 59, 'exam_mode_id' => 9, 'score' => '70.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 16:16:34', 'end_time' => '2026-04-24 18:10:34', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-02-24 20:16:34', 'updated_at' => '2026-03-09 19:16:34', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart25(): void
@@ -25247,7 +25247,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 25000, 'user_id' => 1609, 'session_id' => null, 'exam_id' => 45, 'exam_mode_id' => 5, 'score' => '63.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 17:16:35', 'end_time' => '2026-04-24 07:57:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-06 19:16:35', 'updated_at' => '2026-03-07 20:16:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart26(): void
@@ -26255,7 +26255,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 26000, 'user_id' => 1890, 'session_id' => null, 'exam_id' => 193, 'exam_mode_id' => 6, 'score' => '87.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 15:16:35', 'end_time' => '2026-04-24 16:25:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-05 20:16:35', 'updated_at' => '2026-03-11 19:16:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart27(): void
@@ -27263,7 +27263,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 27000, 'user_id' => 2163, 'session_id' => null, 'exam_id' => 134, 'exam_mode_id' => 5, 'score' => '72.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 10:16:35', 'end_time' => '2026-04-24 00:28:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-01 19:16:35', 'updated_at' => '2026-03-20 19:16:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart28(): void
@@ -28271,7 +28271,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 28000, 'user_id' => 2364, 'session_id' => null, 'exam_id' => 54, 'exam_mode_id' => 5, 'score' => '66.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 01:16:35', 'end_time' => '2026-04-24 03:16:35', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-02 19:16:35', 'updated_at' => '2026-04-20 19:16:35', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart29(): void
@@ -29279,7 +29279,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 29000, 'user_id' => 168, 'session_id' => null, 'exam_id' => 164, 'exam_mode_id' => 5, 'score' => '86.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 13:30:22', 'end_time' => '2026-04-24 12:25:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-02-26 00:30:22', 'updated_at' => '2026-02-26 00:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart30(): void
@@ -30287,7 +30287,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 30000, 'user_id' => 391, 'session_id' => null, 'exam_id' => 170, 'exam_mode_id' => 5, 'score' => '74.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 20:30:22', 'end_time' => '2026-04-24 04:13:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-15 23:30:22', 'updated_at' => '2026-04-17 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart31(): void
@@ -31295,7 +31295,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 31000, 'user_id' => 909, 'session_id' => null, 'exam_id' => 86, 'exam_mode_id' => 8, 'score' => '65.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 12:30:22', 'end_time' => '2026-04-24 21:40:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-23 23:30:22', 'updated_at' => '2026-04-12 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart32(): void
@@ -32303,7 +32303,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 32000, 'user_id' => 1167, 'session_id' => null, 'exam_id' => 62, 'exam_mode_id' => 9, 'score' => '94.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 06:30:22', 'end_time' => '2026-04-24 09:16:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-26 23:30:22', 'updated_at' => '2026-04-14 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart33(): void
@@ -33311,7 +33311,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 33000, 'user_id' => 1471, 'session_id' => null, 'exam_id' => 136, 'exam_mode_id' => 7, 'score' => '91.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 13:30:22', 'end_time' => '2026-04-24 03:39:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-22 23:30:22', 'updated_at' => '2026-03-28 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart34(): void
@@ -34319,7 +34319,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 34000, 'user_id' => 1744, 'session_id' => null, 'exam_id' => 248, 'exam_mode_id' => 8, 'score' => '67.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 12:30:22', 'end_time' => '2026-04-24 10:19:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-03-18 23:30:22', 'updated_at' => '2026-03-15 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart35(): void
@@ -35327,7 +35327,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 35000, 'user_id' => 1977, 'session_id' => null, 'exam_id' => 82, 'exam_mode_id' => 9, 'score' => '77.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 08:30:22', 'end_time' => '2026-04-24 21:00:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-16 23:30:22', 'updated_at' => '2026-03-22 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart36(): void
@@ -36335,7 +36335,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 36000, 'user_id' => 2225, 'session_id' => null, 'exam_id' => 48, 'exam_mode_id' => 6, 'score' => '83.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 18:30:22', 'end_time' => '2026-04-24 02:53:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-22 23:30:22', 'updated_at' => '2026-04-06 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart37(): void
@@ -37343,7 +37343,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 37000, 'user_id' => 2427, 'session_id' => null, 'exam_id' => 47, 'exam_mode_id' => 7, 'score' => '65.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 06:30:22', 'end_time' => '2026-04-24 13:40:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-12 23:30:22', 'updated_at' => '2026-04-18 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
     private function seedPart38(): void
@@ -38054,7 +38054,7 @@ class ExamAttemptSeeder extends Seeder
             ['id' => 37703, 'user_id' => 4364, 'session_id' => null, 'exam_id' => 298, 'exam_mode_id' => 6, 'score' => '64.00', 'correct_answers' => null, 'wrong_answers' => null, 'skipped_answers' => null, 'time_taken' => null, 'start_time' => '2026-04-24 18:30:22', 'end_time' => '2026-04-24 02:44:22', 'extra_time_used' => 0, 'time_expired' => 0, 'status' => 'started', 'total_questions' => null, 'created_at' => '2026-04-03 23:30:22', 'updated_at' => '2026-04-19 23:30:22', 'deleted_at' => null],
         ];
 
-        DB::table('exam_attempts')->insert($data);
+        DB::table('exam_attempts')->insertOrIgnore($data);
     }
 
 }

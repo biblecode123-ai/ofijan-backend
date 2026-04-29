@@ -9,7 +9,7 @@ class UsersSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('users')->insert([
+        DB::table('users')->insertOrIgnore([
             [
                 'id' => 17,
                 'name' => 'isayas',
@@ -4926,7 +4926,7 @@ class UsersSeeder extends Seeder
             ],
         ]);
 
-        DB::table('users')->insert([
+        DB::table('users')->insertOrIgnore([
             [
                 'id' => 556,
                 'name' => 'Bali Bule Jilo',
@@ -9771,7 +9771,7 @@ class UsersSeeder extends Seeder
             ],
         ]);
 
-        DB::table('users')->insert([
+        DB::table('users')->insertOrIgnore([
             [
                 'id' => 1094,
                 'name' => 'Abdi Mathewos Wandimu',
@@ -14742,7 +14742,7 @@ class UsersSeeder extends Seeder
             ],
         ]);
 
-        DB::table('users')->insert([
+        DB::table('users')->insertOrIgnore([
             [
                 'id' => 1646,
                 'name' => 'Ermias  Fetena',
@@ -19650,7 +19650,7 @@ class UsersSeeder extends Seeder
             ],
         ]);
 
-        DB::table('users')->insert([
+        DB::table('users')->insertOrIgnore([
             [
                 'id' => 2192,
                 'name' => 'Ethiopia Abiya',

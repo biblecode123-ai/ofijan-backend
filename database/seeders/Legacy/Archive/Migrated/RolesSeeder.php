@@ -9,7 +9,7 @@ class RolesSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('roles')->insert([
+        DB::table('roles')->insertOrIgnore([
             [
                 'id' => 1,
                 'role_name' => 'Administrator (can create other users)',

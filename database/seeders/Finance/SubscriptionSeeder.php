@@ -33,7 +33,7 @@ class SubscriptionSeeder extends Seeder
             ['id' => 15, 'user_id' => 87, 'plan_id' => 2, 'start_date' => '2026-04-04 20:49:57', 'end_date' => '2027-04-04 20:49:57', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:57', 'updated_at' => '2026-04-25 03:49:57', 'deleted_at' => null],
         ];
 
-        DB::table('subscriptions')->insert($data);
+        DB::table('subscriptions')->insertOrIgnore($data);
     }
 
 }

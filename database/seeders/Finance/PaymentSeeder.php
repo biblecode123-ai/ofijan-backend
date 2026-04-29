@@ -43,7 +43,7 @@ class PaymentSeeder extends Seeder
         }
 
         foreach (array_chunk($payments, 50) as $chunk) {
-            DB::table('payments')->insert($chunk);
+            DB::table('payments')->insertOrIgnore($chunk);
         }
     }
 }

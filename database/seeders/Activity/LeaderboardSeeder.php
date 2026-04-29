@@ -1023,7 +1023,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 1000, 'exam_id' => null, 'category_id' => null, 'student_id' => 2283, 'is_premium' => 0, 'score' => '80.00', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => '2026-04-17', 'period_end' => '2026-04-24', 'participation_count' => 2, 'average_score' => '80.00', 'total_points' => 20, 'points_earned' => 20, 'total_questions' => 0, 'rank' => 711, 'time_taken' => 1019, 'leaderboard_type' => 'weekly', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:18:00', 'updated_at' => '2026-04-25 03:18:00', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
     private function seedPart2(): void
@@ -2031,7 +2031,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 2000, 'exam_id' => null, 'category_id' => null, 'student_id' => 347, 'is_premium' => 0, 'score' => '76.58', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => '2026-03-25', 'period_end' => '2026-04-24', 'participation_count' => 12, 'average_score' => '76.58', 'total_points' => 120, 'points_earned' => 120, 'total_questions' => 0, 'rank' => 447, 'time_taken' => 1029, 'leaderboard_type' => 'monthly', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:19:39', 'updated_at' => '2026-04-25 03:19:39', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
     private function seedPart3(): void
@@ -3039,7 +3039,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 3000, 'exam_id' => null, 'category_id' => null, 'student_id' => 1243, 'is_premium' => 0, 'score' => '78.25', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => '2026-03-25', 'period_end' => '2026-04-24', 'participation_count' => 8, 'average_score' => '78.25', 'total_points' => 80, 'points_earned' => 80, 'total_questions' => 0, 'rank' => 1415, 'time_taken' => 1771, 'leaderboard_type' => 'monthly', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:22:35', 'updated_at' => '2026-04-25 03:22:35', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
     private function seedPart4(): void
@@ -4047,7 +4047,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 4000, 'exam_id' => null, 'category_id' => null, 'student_id' => 1382, 'is_premium' => 0, 'score' => '76.30', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => null, 'period_end' => null, 'participation_count' => 20, 'average_score' => '76.30', 'total_points' => 220, 'points_earned' => 220, 'total_questions' => 0, 'rank' => 476, 'time_taken' => 1380, 'leaderboard_type' => 'lifetime', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:37:47', 'updated_at' => '2026-04-25 03:37:47', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
     private function seedPart5(): void
@@ -5055,7 +5055,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 5000, 'exam_id' => null, 'category_id' => null, 'student_id' => 1812, 'is_premium' => 0, 'score' => '74.60', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => null, 'period_end' => null, 'participation_count' => 20, 'average_score' => '74.60', 'total_points' => 205, 'points_earned' => 205, 'total_questions' => 0, 'rank' => 1510, 'time_taken' => 1477, 'leaderboard_type' => 'lifetime', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:41:49', 'updated_at' => '2026-04-25 03:41:49', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
     private function seedPart6(): void
@@ -5253,7 +5253,7 @@ class LeaderboardSeeder extends Seeder
             ['id' => 5190, 'exam_id' => null, 'category_id' => null, 'student_id' => 2569, 'is_premium' => 0, 'score' => '74.20', 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 0, 'period_start' => null, 'period_end' => null, 'participation_count' => 5, 'average_score' => '74.20', 'total_points' => 50, 'points_earned' => 50, 'total_questions' => 0, 'rank' => 1789, 'time_taken' => 900, 'leaderboard_type' => 'lifetime', 'mode' => 'exam', 'accuracy_rate' => '0.00', 'created_at' => '2026-04-25 03:49:34', 'updated_at' => '2026-04-25 03:49:34', 'deleted_at' => null, 'quiz_id' => null],
         ];
 
-        DB::table('leaderboards')->insert($data);
+        DB::table('leaderboards')->insertOrIgnore($data);
     }
 
 }

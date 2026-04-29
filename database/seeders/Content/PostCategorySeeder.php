@@ -21,7 +21,7 @@ class PostCategorySeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('post_categories')->insert($chunk);
+            DB::table('post_categories')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'post_categories'.");
     }

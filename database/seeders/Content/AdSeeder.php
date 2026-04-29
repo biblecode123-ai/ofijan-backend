@@ -71,7 +71,7 @@ class AdSeeder extends Seeder
             ['id' => 149, 'title' => 'Dolor tenetur nemo facere in', 'description' => 'She stretched herself up and down, and nobody spoke for some minutes. The Caterpillar was the Rabbit say to this: so she.', 'ad_type' => 'video', 'media_url' => 'https://www.w3schools.com/html/mov_bbb.mp4', 'placement' => 'content', 'start_date' => '2026-04-05', 'expiration_date' => '2027-01-07', 'created_by' => 3543, 'is_active' => 1, 'slideshow_timer' => 5000, 'is_slideshow' => 0, 'created_at' => '2026-01-31 04:49:58', 'updated_at' => '2026-01-28 04:49:58', 'deleted_at' => null],
         ];
 
-        DB::table('ads')->insert($data);
+        DB::table('ads')->insertOrIgnore($data);
     }
 
 }

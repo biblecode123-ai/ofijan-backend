@@ -22,7 +22,7 @@ class RoleSeeder extends Seeder
             ['id' => 4, 'name' => 'Student', 'slug' => 'student', 'description' => 'Default role for learners', 'created_by' => null, 'created_at' => '2026-04-22 21:24:48', 'updated_at' => '2026-04-22 21:24:48'],
         ];
 
-        DB::table('roles')->insert($data);
+        DB::table('roles')->insertOrIgnore($data);
     }
 
 }

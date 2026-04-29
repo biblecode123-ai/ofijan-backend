@@ -54,7 +54,7 @@ class CreateTestUsersSeeder extends Seeder
         unset($user);
 
         // Insert all at once
-        DB::table('users')->insert($usersToCreate);
+        DB::table('users')->insertOrIgnore($usersToCreate);
 
         $this->command->info('9 test users created: 3 admin, 3 teacher, 3 encoder.');
     }
