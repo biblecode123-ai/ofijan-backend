@@ -31,6 +31,7 @@ class ManagementExamSeeder extends Seeder
             'category_id' => $categoryId,
             'department_id' => null,
             'is_active' => 1,
+            'total_time' => 120,
             'created_by' => 1,
             'created_at' => $now,
             'updated_at' => $now
