@@ -113,7 +113,6 @@ class DatabaseSeeder extends Seeder
             Content\AdSeeder::class,
             Content\SocialHubSeeder::class,
             Content\TelegramScholarshipNotificationSeeder::class,
-            Content\ShowcasedStudentSeeder::class,
         ]);
     }
 
@@ -124,11 +123,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 4] Seeding Finance...');
         $this->call([
-            Finance\PaymentSettingSeeder::class,
             Finance\PlanSeeder::class,
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
-            Finance\PaymentSeeder::class,
         ]);
     }
 
@@ -140,11 +137,9 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 5] Seeding System Config...');
         $this->call([
             System\SystemSettingSeeder::class,
-            System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TemplateCategorySeeder::class,
             System\TemplateSeeder::class,
-            System\TelegramCampaignSeeder::class,
         ]);
     }
 
