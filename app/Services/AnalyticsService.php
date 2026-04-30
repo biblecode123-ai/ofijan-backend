@@ -46,7 +46,7 @@ class AnalyticsService
     public function getExamAnalytics(): array
     {
         return [
-            'categories' => $this->getCategoryAttemptStats(),
+            'by_category' => $this->getCategoryAttemptStats(),
             'exams' => $this->getExamAttemptStats(),
             'daily' => $this->getDailyAttemptStats(),
         ];
@@ -133,10 +133,27 @@ class AnalyticsService
     {
         return [
             'summary' => $this->getQuestionSummary(),
+            'by_category' => $this->getQuestionCategoryStats(),
             'performance' => $this->getQuestionPerformance(),
             'failed_questions' => $this->getMostFailedQuestions(10),
             'easy_questions' => $this->getMostEasyQuestions(10),
         ];
+    }
+
+    private function getQuestionCategoryStats(): array
+    {
+        return ExamCategory::withCount('questions')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'questions_count' => $category->questions_count ?? 0,
+                ];
+            })
+            ->sortByDesc('questions_count')
+            ->values()
+            ->toArray();
     }
 
     private function getQuestionSummary(): array
@@ -418,7 +435,8 @@ class AnalyticsService
         $activeSubscribers = count($activeSubscribersIds);
 
         return [
-            'total_students' => $totalStudents,
+        return [
+            'total_users' => $totalStudents,
             'premium_users' => $premiumUsers,
             'free_users' => $freeUsers,
             'premium_percentage' => $totalStudents > 0 ? round(($premiumUsers / $totalStudents) * 100, 1) : 0,
