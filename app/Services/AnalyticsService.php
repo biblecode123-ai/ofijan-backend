@@ -438,7 +438,6 @@ class AnalyticsService
         $activeSubscribers = count($activeSubscribersIds);
 
         return [
-        return [
             'total_users' => $totalStudents,
             'premium_users' => $premiumUsers,
             'free_users' => $freeUsers,
