@@ -122,8 +122,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 4] Seeding Finance...');
         $this->call([
-            Refactored\PurchasesSeeder::class,
-            Refactored\SellerEdusSeeder::class,
+            // Refactored\PurchasesSeeder::class, // Legacy
+            // Refactored\SellerEdusSeeder::class, // Legacy
             Finance\PlanSeeder::class,
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
@@ -137,7 +137,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 5] Seeding System Config...');
         $this->call([
-            Refactored\MigrationsSeeder::class,
+            // Refactored\MigrationsSeeder::class, // Legacy
             System\SystemSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TemplateCategorySeeder::class,
@@ -152,12 +152,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 6] Seeding Activity & Tutor...');
         $this->call([
-            Refactored\ExamStatsSeeder::class,
-            Refactored\EnrolledStudentsSeeder::class,
-            Refactored\ResultsSeeder::class,
-            Refactored\SelectedAnswersSeeder::class,
-            Refactored\UserActionsSeeder::class,
-            Refactored\ViewsSeeder::class,
+            // Refactored\ExamStatsSeeder::class, // Legacy
+            // Refactored\EnrolledStudentsSeeder::class, // Legacy
+            // Refactored\ResultsSeeder::class, // Legacy
+            // Refactored\SelectedAnswersSeeder::class, // Legacy
+            // Refactored\UserActionsSeeder::class, // Legacy
+            // Refactored\ViewsSeeder::class, // Legacy
             Activity\ExamAttemptSeeder::class,
             Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,
