@@ -12,6 +12,9 @@ class ExamsSeeder extends Seeder
         DB::table('exams')->truncate();
         $this->seedPart1();
         $this->seedPart2();
+
+        // Fix missing category_id by assigning to a default category (ID 1)
+        DB::table('exams')->whereNull('category_id')->update(['category_id' => 1]);
     }
 
     private function seedPart1(): void
