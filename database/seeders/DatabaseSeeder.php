@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             $this->seedFinance();
             $this->seedSystem();
             $this->seedActivity();
+            $this->seedDataIntegrity();
             
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
@@ -95,10 +96,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 3] Seeding Content & Social...');
         $this->call([
-            Refactored\BlogsSeeder::class,
-            Refactored\CommentsSeeder::class,
-            Refactored\PdfsSeeder::class,
-            Refactored\TagsSeeder::class,
+            // Refactored\BlogsSeeder::class, // Table dropped/merged
+            // Refactored\CommentsSeeder::class, // Table dropped/merged
+            // Refactored\PdfsSeeder::class, // Table dropped/merged
+            // Refactored\TagsSeeder::class, // Table dropped/merged
             Content\TagSeeder::class,
             Content\BlogCategorySeeder::class,
             Content\PostSeeder::class,
@@ -170,6 +171,17 @@ class DatabaseSeeder extends Seeder
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
             Activity\ResumeSeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 7: Data Integrity Checks
+     */
+    private function seedDataIntegrity()
+    {
+        $this->command->info('[Phase 7] Enforcing Data Integrity...');
+        $this->call([
+            Academic\DataIntegritySeeder::class,
         ]);
     }
 }
