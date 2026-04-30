@@ -8,24 +8,17 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('study_materials', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+        // Dummy migration to prevent FileNotFoundException during rollback/fresh
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
-        Schema::dropIfExists('study_materials');
+        //
     }
 };

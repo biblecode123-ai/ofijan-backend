@@ -244,6 +244,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/tutors/marketplace', [TutorController::class, 'getMarketplace']);
 Route::get('/tutors', [TutorController::class, 'getTutors']);
 
+// ---------- STUDY MATERIALS (Public - Read Only) ----------
+Route::get('/study-materials', [\App\Http\Controllers\Api\StudyMaterialController::class, 'index']);
+Route::get('/study-materials/{studyMaterial}', [\App\Http\Controllers\Api\StudyMaterialController::class, 'show']);
+
 // ---------- BLOG/CONTENT (Public - Read Only) ----------
 Route::get('/posts', [PostController::class, 'index'])->name('blog.index');
 Route::get('/posts/{slug}', [PostController::class, 'show'])->name('blog.show');
@@ -294,6 +298,9 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    // ---------- STUDY MATERIAL DOWNLOADS ----------
+    Route::get('/study-materials/{studyMaterial}/download', [\App\Http\Controllers\Api\StudyMaterialController::class, 'download']);
+
     // ---------- USER PROFILE (All Authenticated Users) ----------
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
@@ -433,6 +440,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // ==============================================================
 
     Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+        // Study Materials management (CRUD)
+        Route::post('/study-materials', [\App\Http\Controllers\Api\StudyMaterialController::class, 'store']);
+        Route::put('/study-materials/{studyMaterial}', [\App\Http\Controllers\Api\StudyMaterialController::class, 'update']);
+        Route::delete('/study-materials/{studyMaterial}', [\App\Http\Controllers\Api\StudyMaterialController::class, 'destroy']);
+
         // Questions management (CRUD)
         Route::get('/questions', [QuestionController::class, 'index']);
         Route::post('/questions', [QuestionController::class, 'store']);

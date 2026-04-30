@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('original_filename')->nullable();
             $table->string('file_extension')->nullable();
             $table->unsignedBigInteger('file_size')->nullable(); // in bytes
-            $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('department_id')->nullable();
+            $table->foreign('department_id')->references('id')->on('departments')->nullOnDelete();
             $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
             $table->boolean('is_active')->default(true);
             $table->integer('download_count')->default(0);
