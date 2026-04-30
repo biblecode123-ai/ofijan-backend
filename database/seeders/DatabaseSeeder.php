@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
+
 
 class DatabaseSeeder extends Seeder
 {
@@ -53,10 +53,11 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 1] Seeding Auth & Users...');
         $this->call([
-            Auth\RoleSeeder::class,
+            Refactored\RolesSeeder::class,
             Auth\PermissionSeeder::class,
-            Auth\UserSeeder::class,
+            Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
+            Refactored\PersonalAccessTokensSeeder::class,
         ]);
     }
 
@@ -67,23 +68,16 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
-            Academic\CollegeSeeder::class,
-            Academic\DepartmentSeeder::class,
-            Academic\ExamCategorySeeder::class,
-            Academic\ExamModeSeeder::class,
-            Academic\QuizTimeLimitSeeder::class,
-            Academic\TopicSeeder::class,
+            Refactored\CollegesSeeder::class,
+            Refactored\DepartmentsSeeder::class,
+            // Use Academic version for TopicSeeder if Refactored is missing
+            Academic\TopicSeeder::class, 
             Academic\ExamSeeder::class,
             Academic\QuestionSeeder::class,
             Academic\QuestionOptionSeeder::class,
-            Academic\InformationSystemExamSeeder::class,
-            Academic\ITExamSeeder::class,
-            Academic\BiologyExamSeeder::class,
-            Academic\CSExamSeeder::class,
-            Academic\EconExamSeeder::class,
-            Academic\GISExamSeeder::class,
-            Academic\ManagementExamSeeder::class,
-            Academic\MarketingExamSeeder::class,
+            Academic\ExtraExamsSeeder::class,
+            Refactored\BsquestionsSeeder::class,
+            Refactored\EquestionsSeeder::class,
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,
@@ -101,6 +95,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 3] Seeding Content & Social...');
         $this->call([
+            Refactored\BlogsSeeder::class,
+            Refactored\CommentsSeeder::class,
+            Refactored\PdfsSeeder::class,
+            Refactored\TagsSeeder::class,
             Content\TagSeeder::class,
             Content\BlogCategorySeeder::class,
             Content\PostSeeder::class,
@@ -123,6 +121,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 4] Seeding Finance...');
         $this->call([
+            Refactored\PurchasesSeeder::class,
+            Refactored\SellerEdusSeeder::class,
             Finance\PlanSeeder::class,
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
@@ -136,6 +136,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 5] Seeding System Config...');
         $this->call([
+            Refactored\MigrationsSeeder::class,
             System\SystemSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TemplateCategorySeeder::class,
@@ -150,6 +151,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 6] Seeding Activity & Tutor...');
         $this->call([
+            Refactored\ExamStatsSeeder::class,
+            Refactored\EnrolledStudentsSeeder::class,
+            Refactored\ResultsSeeder::class,
+            Refactored\SelectedAnswersSeeder::class,
+            Refactored\UserActionsSeeder::class,
+            Refactored\ViewsSeeder::class,
             Activity\ExamAttemptSeeder::class,
             Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,
