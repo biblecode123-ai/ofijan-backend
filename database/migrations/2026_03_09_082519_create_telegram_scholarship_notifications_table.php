@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('telegram_scholarship_notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('scholarship_id')->constrained('scholarships')->cascadeOnDelete();
-            $table->foreignId('scholarship_type_id')->nullable()->constrained('scholarship_types')->nullOnDelete();
+            $table->foreignId('scholarship_id')->constrained('scholarships', 'id', 'tsn_scholarship_id_foreign')->cascadeOnDelete();
+            $table->foreignId('scholarship_type_id')->nullable()->constrained('scholarship_types', 'id', 'tsn_scholarship_type_id_foreign')->nullOnDelete();
             $table->enum('notification_type', ['new_scholarship', 'deadline_reminder', 'deadline_alert', 'application_reminder', 'status_update', 'promotional']);
             $table->text('message_template');
             $table->text('custom_message')->nullable();
