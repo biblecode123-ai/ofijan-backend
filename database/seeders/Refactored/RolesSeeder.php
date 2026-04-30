@@ -16,9 +16,9 @@ class RolesSeeder extends Seeder
     private function seedPart1(): void
     {
         $data = [
-            ['id' => 1, 'title' => 'Administrator (can create other users)', 'created_at' => ' NULL', 'updated_at' => ' NULL', 'deleted_at' => ' NULL'],
-            ['id' => 2, 'title' => 'Student', 'created_at' => ' NULL', 'updated_at' => ' NULL', 'deleted_at' => ' NULL'],
-            ['id' => 3, 'title' => 'Teacher', 'created_at' => ' NULL', 'updated_at' => ' NULL', 'deleted_at' => ' NULL'],
+            ['id' => 1, 'title' => 'Administrator (can create other users)'],
+            ['id' => 2, 'title' => 'Student'],
+            ['id' => 3, 'title' => 'Teacher'],
         ];
         DB::table('roles')->insertOrIgnore($data);
     }
