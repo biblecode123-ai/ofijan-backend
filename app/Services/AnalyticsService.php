@@ -34,8 +34,11 @@ class AnalyticsService
         $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
         $totalCategories = ExamCategory::count();
 
+        $activeExams = Exam::where('is_active', true)->count();
+
         return [
             'total_exams' => $totalExams,
+            'active_exams' => $activeExams,
             'total_questions' => $totalQuestions,
             'total_attempts' => $totalAttempts,
             'total_users' => $totalUsers,
