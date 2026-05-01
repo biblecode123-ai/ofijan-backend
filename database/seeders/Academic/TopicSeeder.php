@@ -10,7 +10,8 @@ class TopicSeeder extends Seeder
     public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::statement('TRUNCATE TABLE topics');
+        DB::table('topics')->delete();
+        DB::statement('ALTER TABLE topics AUTO_INCREMENT = 1');
         $this->seedPart1();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
