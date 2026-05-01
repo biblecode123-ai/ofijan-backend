@@ -6,6 +6,13 @@
 $questionsFile = __DIR__ . '/database/seeders/Refactored/QuestionsSeeder.php';
 $content = file_get_contents($questionsFile);
 
+// Fix syntax error: remove extra brace after SET FOREIGN_KEY_CHECKS
+$content = preg_replace(
+    "/DB::statement\('SET FOREIGN_KEY_CHECKS=0;'\);\s*\{\s*DB::beginTransaction\(\);/",
+    "DB::statement('SET FOREIGN_KEY_CHECKS=0');\n        DB::beginTransaction();",
+    $content
+);
+
 // Fix 1: topic_id = 0 -> 1
 $content = preg_replace_callback(
     "/'topic_id'\s*=>\s*0\b/",
