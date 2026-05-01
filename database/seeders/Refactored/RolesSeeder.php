@@ -14,7 +14,6 @@ class RolesSeeder extends Seeder
         $this->seedPart1();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
-}
 
     private function seedPart1(): void
     {
@@ -26,5 +25,6 @@ class RolesSeeder extends Seeder
         ];
         DB::table('roles')->insertOrIgnore($data);
     }
+}
 
 }

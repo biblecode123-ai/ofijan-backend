@@ -475,11 +475,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/exams/{examId}/attempts', [ExamController::class, 'getExamStudentAttempts']);
     });
 
-    Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
-        // Daily quizzes management (CRUD - TODO: Create DailyQuizController)
-        // Route::post('/daily-quizzes', [DailyQuizController::class , 'store']);
-        // Route::put('/daily-quizzes/{id}', [DailyQuizController::class , 'update']);
-        // Route::delete('/daily-quizzes/{id}', [DailyQuizController::class , 'destroy']);
+        Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+            // Daily quizzes management (CRUD - TODO: Create DailyQuizController)
+            Route::post('/daily-quizzes', [DailyQuizController::class , 'store']);
+            Route::put('/daily-quizzes/{id}', [DailyQuizController::class , 'update']);
+            Route::delete('/daily-quizzes/{id}', [DailyQuizController::class , 'destroy']);
 
         // Daily quiz questions management (TODO: Create DailyQuizQuestionController)
         // Route::post('/daily-quiz-questions', [DailyQuizQuestionController::class , 'store']);
@@ -667,7 +667,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/my-template-downloads', [TemplateController::class, 'getUserDownloads']);
 
         // Daily quizzes (Full CRUD - TODO: Create DailyQuizController)
-        // Route::apiResource('daily-quizzes', DailyQuizController::class);
+        Route::apiResource('daily-quizzes', DailyQuizController::class);
         // Daily quizzes endpoints
         Route::get('/daily-quizzes', [DailyQuizController::class, 'index']);
         Route::get('/daily-quizzes/today', [DailyQuizController::class, 'getTodayQuizzes']);
