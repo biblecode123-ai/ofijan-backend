@@ -23,13 +23,14 @@ class AfaanOromoBedExit2018Seeder extends Seeder
         DB::beginTransaction();
         try {
             // Department ID 34 is "Afan Oromo & literature" based on ExamsSeeder.php
+            $adminId = DB::table('users')->first()->id ?? null;
             $examId = DB::table('exams')->insertGetId([
                 'exam_title' => $examTitle,
                 'category_id' => 1,
                 'department_id' => 34,
                 'total_time' => 120,
                 'is_active' => 1,
-                'created_by' => 1,
+                'created_by' => $adminId,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -40,7 +41,6 @@ class AfaanOromoBedExit2018Seeder extends Seeder
             if (!$topic) {
                 $topicId = DB::table('topics')->insertGetId([
                     'topic_name' => $topicName,
-                    'department_id' => 34,
                     'is_active' => 1,
                     'created_at' => now(),
                     'updated_at' => now()
@@ -512,14 +512,41 @@ COMMIT;
             // The questions inserts look like: (2001, 11, 201, ...
             // We use regex to target the values in the questions table insert.
             // Notice we only replace in the questions table insert part by looking for 3 numbers at the start of a tuple.
-            $sql = preg_replace_callback('/\((\d+),\s*11,\s*\d+,/', function($m) use ($examId, $topicId) {
+            $sql = preg_replace_callback('/\\((\\d+),\\s*11,\\s*\\d+,/', function($m) use ($examId, $topicId) {
                 return '(' . $m[1] . ', ' . $examId . ', ' . $topicId . ',';
             }, $sql);
             $sql = str_replace(['START TRANSACTION;', 'COMMIT;'], '', $sql);
 
+            // Inject created_by into questions INSERT
+            $sql = str_replace(
+                'INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES',
+                'INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points, created_by) VALUES',
+                $sql
+            );
+            // Add created_by value at end of each question row
+            $sql = preg_replace("/('multiple_choice', (\\d+))\\)/", '$1, ' . $adminId . ')', $sql);
+
             DB::unprepared($sql);
-            
-            DB::commit();
+
+            // Validation: ensure exactly 100 questions were inserted
+            $questionCount = DB::table('questions')->where('exam_id', $examId)->count();
+            if ($questionCount !== 100) {
+                throw new Exception("Expected 100 questions, but found {$questionCount}");
+            }
+
+            // Validation: ensure each question has exactly 4 options
+            $optionCounts = DB::table('question_options')
+                ->whereIn('question_id', function($query) use ($examId) {
+                    $query->select('id')->from('questions')->where('exam_id', $examId);
+                })
+                ->select('question_id', DB::raw('COUNT(*) as cnt'))
+                ->groupBy('question_id')
+                ->havingRaw('COUNT(*) != 4')
+                ->get();
+            if ($optionCounts->isNotEmpty()) {
+                $ids = $optionCounts->pluck('question_id')->join(', ');
+                throw new Exception("Questions with IDs {$ids} do not have exactly 4 options");
+            }
             echo "Successfully seeded " . __CLASS__ . ".\n";
             
         } catch (Exception $e) {

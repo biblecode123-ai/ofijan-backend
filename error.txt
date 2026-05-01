@@ -1,52 +1,6 @@
 
    INFO  Seeding database.  
 
-[2026-05-01 12:40:18] local.ERROR: Failed to seed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`ofijan`.`exams`, CONSTRAINT `exams_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE) (SQL: insert into `exams` (`exam_title`, `category_id`, `department_id`, `total_time`, `is_active`, `created_by`, `created_at`, `updated_at`) values (Afaan Oromo Exit Exam 2018, 1, 34, 120, 1, 1, 2026-05-01 12:40:15, 2026-05-01 12:40:15)) {"exception":"[object] (Exception(code: 0): Failed to seed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`ofijan`.`exams`, CONSTRAINT `exams_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE) (SQL: insert into `exams` (`exam_title`, `category_id`, `department_id`, `total_time`, `is_active`, `created_by`, `created_at`, `updated_at`) values (Afaan Oromo Exit Exam 2018, 1, 34, 120, 1, 1, 2026-05-01 12:40:15, 2026-05-01 12:40:15)) at C:\\Users\\PC\\Documents\\ofijan-backend\\database\\seeders\\Refactored\\AfaanOromoExit2018Seeder.php:538)
-[stacktrace]
-#0 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(36): Database\\Seeders\\Refactored\\AfaanOromoExit2018Seeder->run()
-#1 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Util.php(41): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
-#2 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(93): Illuminate\\Container\\Util::unwrapIfClosure(Object(Closure))
-#3 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod(Object(Illuminate\\Foundation\\Application), Array, Object(Closure))
-#4 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Container.php(661): Illuminate\\Container\\BoundMethod::call(Object(Illuminate\\Foundation\\Application), Array, Array, NULL)
-#5 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Seeder.php(184): Illuminate\\Container\\Container->call(Array, Array)
-#6 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Seeder.php(193): Illuminate\\Database\\Seeder->Illuminate\\Database\\{closure}()
-#7 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Console\\Seeds\\SeedCommand.php(81): Illuminate\\Database\\Seeder->__invoke()
-#8 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Eloquent\\Concerns\\GuardsAttributes.php(155): Illuminate\\Database\\Console\\Seeds\\SeedCommand->Illuminate\\Database\\Console\\Seeds\\{closure}()
-#9 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Console\\Seeds\\SeedCommand.php(80): Illuminate\\Database\\Eloquent\\Model::unguarded(Object(Closure))
-#10 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(36): Illuminate\\Database\\Console\\Seeds\\SeedCommand->handle()
-#11 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Util.php(41): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
-#12 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(93): Illuminate\\Container\\Util::unwrapIfClosure(Object(Closure))
-#13 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod(Object(Illuminate\\Foundation\\Application), Array, Object(Closure))
-#14 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Container.php(661): Illuminate\\Container\\BoundMethod::call(Object(Illuminate\\Foundation\\Application), Array, Array, NULL)
-#15 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(183): Illuminate\\Container\\Container->call(Array)
-#16 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\symfony\\console\\Command\\Command.php(291): Illuminate\\Console\\Command->execute(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
-#17 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(152): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
-#18 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\symfony\\console\\Application.php(1014): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#19 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\symfony\\console\\Application.php(301): Symfony\\Component\\Console\\Application->doRunCommand(Object(Illuminate\\Database\\Console\\Seeds\\SeedCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#20 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\symfony\\console\\Application.php(171): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#21 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Application.php(102): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#22 C:\\Users\\PC\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(155): Illuminate\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#23 C:\\Users\\PC\\Documents\\ofijan-backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
-#24 {main}
-"} 
-
-
-   Exception 
-
-  Failed to seed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`ofijan`.`exams`, CONSTRAINT `exams_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE) (SQL: insert into `exams` (`exam_title`, `category_id`, `department_id`, `total_time`, `is_active`, `created_by`, `created_at`, `updated_at`) values (Afaan Oromo Exit Exam 2018, 1, 34, 120, 1, 1, 2026-05-01 12:40:15, 2026-05-01 12:40:15))
-
-  at C:\Users\PC\Documents\ofijan-backend\database\seeders\Refactored\AfaanOromoExit2018Seeder.php:538
-    534▕             echo "Successfully seeded " . __CLASS__ . ".\n";
-    535▕             
-    536▕         } catch (Exception $e) {
-    537▕             DB::rollBack();
-  ➜ 538▕             throw new Exception("Failed to seed: " . $e->getMessage());
-    539▕         }
-    540▕     }
-    541▕ }
-
-  1   C:\Users\PC\Documents\ofijan-backend\vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:36
-      Database\Seeders\Refactored\AfaanOromoExit2018Seeder::run()
-
-  2   C:\Users\PC\Documents\ofijan-backend\vendor\laravel\framework\src\Illuminate\Container\Util.php:41
-      Illuminate\Container\BoundMethod::Illuminate\Container\{closure}()
+Created exam 'Afaan Oromo B.Ed Exit Exam 2018' with ID 299
+Using topic 'Afaan Oromo B.Ed 2018 General' (ID 522)
+Successfully seeded Database\Seeders\Refactored\AfaanOromoBedExit2018Seeder.

@@ -13,34 +13,41 @@ class AfaanOromoExit2018Seeder extends Seeder
         $examTitle = 'Afaan Oromo Exit Exam 2018';
         $topicName = 'Afaan Oromo Exit 2018 General';
         
-        // 1. Create Exam
-        $existingExam = DB::table('exams')->where('exam_title', $examTitle)->first();
-        if ($existingExam) {
-            echo "Exam '$examTitle' already exists (ID {$existingExam->id}). Skipping.\n";
-            return;
-        }
+        $adminId = DB::table('users')->first()->id ?? null;
 
         DB::beginTransaction();
         try {
-            // Department ID 34 is "Afan Oromo & literature" based on ExamsSeeder.php
-            $examId = DB::table('exams')->insertGetId([
-                'exam_title' => $examTitle,
-                'category_id' => 1,
-                'department_id' => 34,
-                'total_time' => 120,
-                'is_active' => 1,
-                'created_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            echo "Created exam '$examTitle' with ID $examId\n";
+            // 1. Create Exam
+            $existingExam = DB::table('exams')->where('exam_title', $examTitle)->first();
+            if ($existingExam) {
+                $examId = $existingExam->id;
+                echo "Exam '$examTitle' already exists (ID {$examId}). Cleaning up old questions/options.\n";
+                
+                // Ensure a clean slate for this exam
+                DB::table('questions')->where('exam_id', $examId)->delete();
+                DB::table('question_options')->whereIn('question_id', function($q) use ($examId) {
+                    $q->select('id')->from('questions')->where('exam_id', $examId);
+                })->delete();
+            } else {
+                // Department ID 34 is "Afan Oromo & literature" based on ExamsSeeder.php
+                $examId = DB::table('exams')->insertGetId([
+                    'exam_title' => $examTitle,
+                    'category_id' => 1,
+                    'department_id' => 34,
+                    'total_time' => 120,
+                    'is_active' => 1,
+                    'created_by' => $adminId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                echo "Created exam '$examTitle' with ID $examId\n";
+            }
 
             // 2. Create Topic
             $topic = DB::table('topics')->where('topic_name', $topicName)->first();
             if (!$topic) {
                 $topicId = DB::table('topics')->insertGetId([
                     'topic_name' => $topicName,
-                    'department_id' => 34,
                     'is_active' => 1,
                     'created_at' => now(),
                     'updated_at' => now()
@@ -519,16 +526,58 @@ INSERT INTO question_options (question_id, option_label, option_text, is_correct
 COMMIT;
 ';
             
-            // Replace the hardcoded exam_id (11) and topic_ids (like 201, 401) with our new dynamic IDs.
-            // The questions inserts look like: (2001, 11, 201, ...
-            // We use regex to target the values in the questions table insert.
-            // Notice we only replace in the questions table insert part by looking for 3 numbers at the start of a tuple.
-            $sql = preg_replace_callback('/\((\d+),\s*11,\s*\d+,/', function($m) use ($examId, $topicId) {
-                return '(' . $m[1] . ', ' . $examId . ', ' . $topicId . ',';
+            // Define ID offset to avoid overlapping with other seeders
+            $idOffset = 1000;
+            
+            // Adjust question IDs with offset
+            $sql = preg_replace_callback('/\((\d+),\s*11,\s*\d+,/', function($m) use ($examId, $topicId, $idOffset) {
+                $newId = $m[1] + $idOffset;
+                return '(' . $newId . ', ' . $examId . ', ' . $topicId . ',';
             }, $sql);
+
+            // Adjust option question_id references with same offset
+            foreach (['a', 'b', 'c', 'd'] as $label) {
+                $pattern = "/\((\d+),\s*'{$label}'/";
+                $sql = preg_replace_callback($pattern, function($m) use ($idOffset, $label) {
+                    $newQId = $m[1] + $idOffset;
+                    return '(' . $newQId . ", '{$label}'";
+                }, $sql);
+            }
+
             $sql = str_replace(['START TRANSACTION;', 'COMMIT;'], '', $sql);
 
+            // Inject created_by into questions INSERT
+            $sql = str_replace(
+                'INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES',
+                'INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points, created_by) VALUES',
+                $sql
+            );
+            
+            // Add created_by value at end of each question row
+            $sql = preg_replace("/('multiple_choice', (\d+))\)/", '$1, ' . $adminId . ')', $sql);
+
             DB::unprepared($sql);
+            
+            // Validation: ensure exactly 100 questions were inserted
+            $questionCount = DB::table('questions')->where('exam_id', $examId)->count();
+            if ($questionCount !== 100) {
+                throw new Exception("Expected 100 questions, but found {$questionCount}");
+            }
+
+            // Validation: ensure each question has exactly 4 options
+            $optionCounts = DB::table('question_options')
+                ->whereIn('question_id', function($q) use ($examId) {
+                    $q->select('id')->from('questions')->where('exam_id', $examId);
+                })
+                ->select('question_id', DB::raw('COUNT(*) as cnt'))
+                ->groupBy('question_id')
+                ->havingRaw('COUNT(*) != 4')
+                ->get();
+                
+            if ($optionCounts->isNotEmpty()) {
+                $ids = $optionCounts->pluck('question_id')->join(', ');
+                throw new Exception("Questions with IDs {$ids} do not have exactly 4 options");
+            }
             
             DB::commit();
             echo "Successfully seeded " . __CLASS__ . ".\n";
