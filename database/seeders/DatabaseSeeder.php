@@ -76,6 +76,9 @@ class DatabaseSeeder extends Seeder
             Refactored\ExamsSeeder::class,
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
+            Refactored\ITBedExitExamSeeder::class,
+            Refactored\AfaanOromoExit2018Seeder::class,
+            Refactored\AfaanOromoBedExit2018Seeder::class,
             Academic\ExtraExamsSeeder::class,
             // Refactored\BsquestionsSeeder::class, // Table dropped/merged
             // Refactored\EquestionsSeeder::class, // Table dropped/merged

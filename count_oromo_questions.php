@@ -1,0 +1,1 @@
+[{'Afaan Oromo Exit 2018 (exam_id 11)': "preg_match_all('/d+),s*11,s*d+,s*'[^']*',s*'[a-d]',/", 'matches': "count':", 'Questions: $count': '}, {\'Afaan Oromo Bed 2018 (exam_id 12)\': "preg_match_all(', "d+),s*12,s*d+,s*'[^']*',s*'[a-d]',/": 'matches', 'count': 'count($matches[0]);\necho "Questions: $count\n";'}]
