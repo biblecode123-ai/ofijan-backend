@@ -9,7 +9,9 @@ class UsersSeeder extends Seeder
 {
     public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('users')->truncate();
+        
         $this->seedPart1();
         $this->seedPart2();
         $this->seedPart3();
@@ -21,6 +23,8 @@ class UsersSeeder extends Seeder
         $this->seedPart9();
         $this->seedPart10();
         $this->seedPart11();
+        
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 
     private function seedPart1(): void
@@ -2572,6 +2576,8 @@ class UsersSeeder extends Seeder
                 'email' => 'sysadmin@ofijan.com',
                 'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
                 'role_id' => 1,
+                'is_premium' => 0,
+                'premium_expires_at' => null,
                 'created_at' => '2023-07-01 00:00:00',
                 'updated_at' => '2023-07-01 00:00:00',
             ],
@@ -2582,6 +2588,8 @@ class UsersSeeder extends Seeder
                 'email' => 'teacher.user@ofijan.com',
                 'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
                 'role_id' => 3,
+                'is_premium' => 0,
+                'premium_expires_at' => null,
                 'created_at' => '2023-07-01 00:00:00',
                 'updated_at' => '2023-07-01 00:00:00',
             ],
@@ -2592,6 +2600,8 @@ class UsersSeeder extends Seeder
                 'email' => 'encoder.user@ofijan.com',
                 'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
                 'role_id' => 4,
+                'is_premium' => 0,
+                'premium_expires_at' => null,
                 'created_at' => '2023-07-01 00:00:00',
                 'updated_at' => '2023-07-01 00:00:00',
             ],
@@ -2615,6 +2625,7 @@ class UsersSeeder extends Seeder
                 'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
                 'role_id' => 2,
                 'is_premium' => 0,
+                'premium_expires_at' => null,
                 'created_at' => '2023-07-01 00:00:00',
                 'updated_at' => '2023-07-01 00:00:00',
             ],
