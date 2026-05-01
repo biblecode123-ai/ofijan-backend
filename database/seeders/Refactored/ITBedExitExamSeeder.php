@@ -1,1 +1,99 @@
-[{'run()': "void\n    {\n        $examTitle = 'IT Bed Exit Exam 2018';\n        $categorySlug = 'exit-exam';\n        $createdBy = 1; // admin\n\n        // Check if exam already exists\n        $existing = DB::table('exams')->where('exam_title'", 'this->command->info(': 'kipping IT Bed Exit Exam (already exists', 'existing->id})': 'return;'}, {'$categorySlug': 'ot found. Run exam category seeder first.', 'DB': "beginTransaction();\n        try {\n            // Create exam record\n            $examId = DB::table('exams')->insertGetId([\n                'exam_title' => $examTitle", 'category_id\' => $categoryId,\n                \'exam_type\' => \'normal\',\n                \'total_time\' => 180,\n                \'points_per_question\' => null,\n                \'created_by\' => $createdBy,\n                \'created_at\' => now(),\n                \'updated_at\' => now(),\n            ]);\n            $this->command->info("Created exam \'$examTitle\' with ID $examId");\n\n            // Create a single generic topic for all IT Bed questions\n            $topicName = \'IT Bed General': "topic = DB::table('topics')->firstOrCreate(\n                ['topic_name' => $topicName]", 'is_active\' => 1, \'created_at\' => now(), \'updated_at\' => now()]\n            );\n            $topicId = $topic->id;\n            $this->command->info("Using topic \'$topicName\' (ID $topicId)");\n\n            // Load the fixed SQL data file (questions and options)\n            $sqlFile = database_path(\'seeders/Refactored/ITBedExitExamData.sql': 'if (!File::exists($sqlFile)) {\n                throw new RuntimeException(', 'found': 'sqlFile', 'File': 'get($sqlFile);\n\n            // Replace exam_id occurrences: (qid', "/(d+),s*10,s*d+/';\n            $sql = preg_replace_callback(\n                $pattern,\n                function($m) use ($examId, $topicId) {\n                    return $m[1] . ', ' . $examId . ',": 'topicId;'}, {'DB': "rollBack();\n            $this->command->error('Failed to seed IT Bed Exit Exam 2018: ' . $e->getMessage());\n            throw $e;"}]
+<?php
+
+namespace Database\Seeders\Refactored;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Exception;
+use RuntimeException;
+
+class ITBedExitExamSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $examTitle = 'IT Bed Exit Exam 2018';
+        $topicName = 'IT Bed General';
+        $categorySlug = 'exit-exam';
+        $deptId = 7; // Information Systems (Fallback for IT)
+        $createdBy = 1; // admin
+
+        // Check if exam already exists
+        $existing = DB::table('exams')->where('exam_title', $examTitle)->first();
+        if ($existing) {
+            $this->command->info("Exam '$examTitle' already exists (ID {$existing->id}). Skipping.");
+            return;
+        }
+
+        // Get category by slug
+        $category = DB::table('exam_categories')->where('slug', $categorySlug)->first();
+        if (!$category) {
+            $this->command->warn("Category with slug '$categorySlug' not found. Skipping '$examTitle'.");
+            return;
+        }
+        $categoryId = $category->id;
+
+        DB::beginTransaction();
+        try {
+            // Create exam record
+            $examId = DB::table('exams')->insertGetId([
+                'exam_title' => $examTitle,
+                'category_id' => $categoryId,
+                'department_id' => $deptId,
+                'exam_type' => 'normal',
+                'total_time' => 180,
+                'points_per_question' => null,
+                'is_active' => 1,
+                'created_by' => $createdBy,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->command->info("Created exam '$examTitle' with ID $examId");
+
+            // Create a single generic topic for all IT Bed questions
+            $topic = DB::table('topics')->firstOrCreate(
+                ['topic_name' => $topicName, 'category_id' => $categoryId],
+                ['is_active' => 1, 'created_at' => now(), 'updated_at' => now()]
+            );
+            $topicId = $topic->id;
+            $this->command->info("Using topic '$topicName' (ID $topicId)");
+
+            // Load the SQL data file (questions and options)
+            $sqlFile = database_path('seeders/Refactored/ITBedExitExamData.sql');
+            if (!File::exists($sqlFile)) {
+                $this->command->error("SQL data file not found: $sqlFile");
+                $this->command->warn("Skipping questions import for '$examTitle'.");
+                DB::commit(); // Still keep the exam record? Or rollback? 
+                // Let's rollback to be clean if the data is missing.
+                DB::rollBack();
+                return;
+            }
+
+            $sql = File::get($sqlFile);
+
+            // Replace exam_id and topic_id if necessary
+            // The pattern expects (qid, 10, tid, ...) based on the old seeder's logic
+            $pattern = '/(\d+),\s*10,\s*\d+/'; 
+            $sql = preg_replace_callback(
+                $pattern,
+                function ($m) use ($examId, $topicId) {
+                    $questionId = $m[1];
+                    return $questionId . ', ' . $examId . ', ' . $topicId;
+                },
+                $sql
+            );
+
+            // Execute the SQL
+            DB::unprepared($sql);
+            DB::commit();
+            $this->command->info("Successfully seeded questions and options for '$examTitle'");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            $this->command->error("Failed to seed '$examTitle': " . $e->getMessage());
+            throw $e;
+        }
+    }
+}
