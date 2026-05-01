@@ -20,6 +20,7 @@ class UsersSeeder extends Seeder
         $this->seedPart8();
         $this->seedPart9();
         $this->seedPart10();
+        $this->seedPart11();
     }
 
     private function seedPart1(): void
@@ -2561,4 +2562,63 @@ class UsersSeeder extends Seeder
         DB::table('users')->insertOrIgnore($data);
     }
 
+    private function seedPart11(): void
+    {
+        $data = [
+            // Admin
+            [
+                'id' => 3000,
+                'name' => 'System Admin',
+                'email' => 'sysadmin@ofijan.com',
+                'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
+                'role_id' => 1,
+                'created_at' => '2023-07-01 00:00:00',
+                'updated_at' => '2023-07-01 00:00:00',
+            ],
+            // Teacher
+            [
+                'id' => 3001,
+                'name' => 'System Teacher',
+                'email' => 'teacher.user@ofijan.com',
+                'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
+                'role_id' => 3,
+                'created_at' => '2023-07-01 00:00:00',
+                'updated_at' => '2023-07-01 00:00:00',
+            ],
+            // Encoder
+            [
+                'id' => 3002,
+                'name' => 'System Encoder',
+                'email' => 'encoder.user@ofijan.com',
+                'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
+                'role_id' => 4,
+                'created_at' => '2023-07-01 00:00:00',
+                'updated_at' => '2023-07-01 00:00:00',
+            ],
+            // Premium Student
+            [
+                'id' => 3003,
+                'name' => 'Premium Student',
+                'email' => 'premium.student@ofijan.com',
+                'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
+                'role_id' => 2,
+                'is_premium' => 1,
+                'premium_expires_at' => '2030-01-01 00:00:00',
+                'created_at' => '2023-07-01 00:00:00',
+                'updated_at' => '2023-07-01 00:00:00',
+            ],
+            // Free Student
+            [
+                'id' => 3004,
+                'name' => 'Free Student',
+                'email' => 'free.student@ofijan.com',
+                'password' => '$2y$10$zmaej7GOaIEZ7qtkyq82ce.mDr1KXaAPmBn/P7Mo/s/4h4GUSvYme',
+                'role_id' => 2,
+                'is_premium' => 0,
+                'created_at' => '2023-07-01 00:00:00',
+                'updated_at' => '2023-07-01 00:00:00',
+            ],
+        ];
+        DB::table('users')->insertOrIgnore($data);
+    }
 }
