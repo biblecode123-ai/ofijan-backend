@@ -9,6 +9,8 @@ class QuestionsSeeder extends Seeder
 {
     public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+    {
         DB::beginTransaction();
         try {
             echo "Truncating and seeding questions...\n";

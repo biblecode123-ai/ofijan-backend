@@ -9,8 +9,11 @@ class BsquestionsSeeder extends Seeder
 {
     public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+    {
         DB::table('bsquestions')->truncate();
         $this->seedPart1();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 
     private function seedPart1(): void

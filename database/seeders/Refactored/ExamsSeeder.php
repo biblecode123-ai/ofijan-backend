@@ -9,9 +9,13 @@ class ExamsSeeder extends Seeder
 {
     public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+    {
         DB::table('exams')->truncate();
         $this->seedPart1();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart2();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         // Fix missing category_id by assigning to a default category (ID 1)
         DB::table('exams')->whereNull('category_id')->update(['category_id' => 1]);

@@ -9,13 +9,21 @@ class CommentsSeeder extends Seeder
 {
     public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+    {
         DB::table('comments')->truncate();
         $this->seedPart1();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart2();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart3();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart4();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart5();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->seedPart6();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 
     private function seedPart1(): void
