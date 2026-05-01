@@ -9,55 +9,25 @@ class QuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('questions')->truncate();
-        $this->seedPart1();
-        $this->seedPart2();
-        $this->seedPart3();
-        $this->seedPart4();
-        $this->seedPart5();
-        $this->seedPart6();
-        $this->seedPart7();
-        $this->seedPart8();
-        $this->seedPart9();
-        $this->seedPart10();
-        $this->seedPart11();
-        $this->seedPart12();
-        $this->seedPart13();
-        $this->seedPart14();
-        $this->seedPart15();
-        $this->seedPart16();
-        $this->seedPart17();
-        $this->seedPart18();
-        $this->seedPart19();
-        $this->seedPart20();
-        $this->seedPart21();
-        $this->seedPart22();
-        $this->seedPart23();
-        $this->seedPart24();
-        $this->seedPart25();
-        $this->seedPart26();
-        $this->seedPart27();
-        $this->seedPart28();
-        $this->seedPart29();
-        $this->seedPart30();
-        $this->seedPart31();
-        $this->seedPart32();
-        $this->seedPart33();
-        $this->seedPart34();
-        $this->seedPart35();
-        $this->seedPart36();
-        $this->seedPart37();
-        $this->seedPart38();
-        $this->seedPart39();
-        $this->seedPart40();
-        $this->seedPart41();
-        $this->seedPart42();
-        $this->seedPart43();
-        $this->seedPart44();
-        $this->seedPart45();
-        $this->seedPart46();
-        $this->seedPart47();
-        $this->seedPart48();
+        DB::beginTransaction();
+        try {
+            echo "Truncating and seeding questions...\n";
+            DB::table('questions')->truncate();
+            
+            for ($i = 1; $i <= 48; $i++) {
+                $method = "seedPart{$i}";
+                if (method_exists($this, $method)) {
+                    $this->$method();
+                }
+            }
+            
+            DB::commit();
+            echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
+        } catch (\Exception $e) {
+            DB::rollBack();
+            echo "Error seeding questions: " . $e->getMessage() . "\n";
+            throw $e;
+        }
     }
 
     private function seedPart1(): void
