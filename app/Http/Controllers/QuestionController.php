@@ -981,11 +981,12 @@ class QuestionController extends Controller
                     'question_image' => $questionInput['question_image'] ?? null,
                     'question_type' => $questionInput['question_type'],
                     'topic_id' => $questionInput['topic_id'],
-                    'exam_id' => $questionInput['exam_id'],
+                    'exam_id' => $questionInput['exam_id'] ?? null,
                     'points' => $questionInput['points'] ?? 1,
                     'explanation' => $questionInput['explanation'] ?? null,
                     'approved' => $questionInput['approved'] ?? true,
-                    'order_number' => $index + 1,
+                    'order_number' => $questionInput['exam_id'] ? $index + 1 : 0,
+                    'created_by' => $questionData['created_by'] ?? $questionInput['created_by'] ?? null,
                 ]);
 
                 // Update active milestones for encoder
