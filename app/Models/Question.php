@@ -119,17 +119,18 @@ class Question extends Model
     /**
      * Get the exam that this question belongs to.
      */
-    public function exam()
+    public function exams()
     {
-        return $this->belongsTo(Exam::class, 'exam_id');
+        return $this->belongsToMany(Exam::class, 'exam_questions', 'question_id', 'exam_id')
+            ->withPivot('order_number', 'points');
     }
 
     /**
-     * Alias for exam relationship for backward compatibility.
+     * Get the first exam this question belongs to (for backward compatibility).
      */
-    public function exams()
+    public function exam()
     {
-        return $this->exam();
+        return $this->exams()->first();
     }
 
     public function studentAnswers()

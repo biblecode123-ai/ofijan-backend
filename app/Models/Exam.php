@@ -181,8 +181,9 @@ class Exam extends Model
 
     public function questions()
     {
-        return $this->hasMany(Question::class, 'exam_id')
-            ->orderBy('order_number');
+        return $this->belongsToMany(Question::class, 'exam_questions', 'exam_id', 'question_id')
+            ->withPivot('order_number', 'points')
+            ->orderBy('pivot_order_number');
     }
 
     /**

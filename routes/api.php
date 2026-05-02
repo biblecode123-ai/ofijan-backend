@@ -621,7 +621,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/admin/topics', [TopicController::class, 'store'])->name('topics.store');
         Route::get('/admin/topics/overview', [TopicController::class, 'getAdminTopicsOverview']);
         Route::get('/admin/topics/with-questions-count', [TopicController::class, 'withQuestionsCount']);
-        Route::get('/api/topics/with-question-count', [TopicController::class, 'withQuestionCount']);
+        Route::get('/topics-with-count', [TopicController::class, 'withQuestionCount']);
+        Route::get('/topics/{id}/questions', [TopicController::class, 'getQuestions']);
+        Route::post('/exams/from-topic', [TopicController::class, 'createExamFromTopic']);
         Route::post('/admin/topics/by-tags', [TopicController::class, 'getByTags']);
         Route::get('/admin/topics/{id}', [TopicController::class, 'show'])->name('topics.show');
         Route::put('/admin/topics/{id}', [TopicController::class, 'update'])->name('topics.update');
