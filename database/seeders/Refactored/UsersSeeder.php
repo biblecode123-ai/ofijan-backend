@@ -29,6 +29,22 @@ class UsersSeeder extends Seeder
         }
     }
 
+    private function normalizeData(array $data): array
+    {
+        $defaults = [
+            'dept_id' => null,
+            'section' => null,
+            'remember_token' => null,
+            'is_premium' => 0,
+            'premium_expires_at' => null,
+            'deleted_at' => null,
+        ];
+
+        return array_map(function ($row) use ($defaults) {
+            return array_merge($defaults, $row);
+        }, $data);
+    }
+
     private function seedPart1(): void
     {
         $data = [
@@ -284,7 +300,7 @@ class UsersSeeder extends Seeder
             ['id' => 258, 'name' => 'Elias', 'email' => 'ugr1593120_258@ofijan.com',   'password' => '$2y$10$lQHCXMQTj.2QJuhtc4mPB.PWJrB3ibnf5GEvkIW0RfEb9WEfyFDz6', 'role_id' =>  2,  'created_at' => '2023-05-10 06:05:22', 'updated_at' => '2023-06-05 07:25:40', ],
             ['id' => 259, 'name' => 'Ermias', 'email' => 'ugr1593121_259@ofijan.com',   'password' => '$2y$10$6axvRSQI8ywMH5/ObYerSuNH8mxE15yLHI95IDOHG9Bn1xu6Tu5Uq', 'role_id' =>  2,  'created_at' => '2023-05-10 06:05:22', 'updated_at' => '2023-06-05 07:25:20', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart2(): void
@@ -541,7 +557,7 @@ class UsersSeeder extends Seeder
             ['id' => 508, 'name' => 'Amare Bekele Taye', 'email' => 'ugr1534012_508@ofijan.com',   'password' => '$2y$10$X/PZIP0NUnHcoXHGiTkDsuRCHQjyRgy6GF1M7JwwBlSZVyMid0/zi', 'role_id' =>  2,  'created_at' => '2023-05-10 06:28:02', 'updated_at' => '2023-05-10 06:28:02', ],
             ['id' => 509, 'name' => 'Aschalew Kasew Takele', 'email' => 'ugr1562212_509@ofijan.com',   'password' => '$2y$10$7qgbh1Q4DHglYx0PQrvC/.koxwQvAV0bZEkk6kWucb4QUqnSA8vYO', 'role_id' =>  2,  'created_at' => '2023-05-10 06:28:02', 'updated_at' => '2023-05-10 06:28:02', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart3(): void
@@ -798,7 +814,7 @@ class UsersSeeder extends Seeder
             ['id' => 758, 'name' => 'Meron Aschenaki Wondimagegnehu', 'email' => 'ugr784611_758@ofijan.com',   'password' => '$2y$10$8DUDO9dpM/WTf4tKZrKST.rEAXtuYn2hBoN4TiI6Fe.DRny6dl1Wq', 'role_id' =>  2,  'created_at' => '2023-05-10 12:13:30', 'updated_at' => '2023-05-17 07:19:34', ],
             ['id' => 759, 'name' => 'Mesfin Girma Dagne', 'email' => 'ugr782911_759@ofijan.com',   'password' => '$2y$10$PtpCc8kBWfJ8bUkohd/TU.FyK7/FXMhPnZUWu6RzzHmUcq2M7PaQK', 'role_id' =>  2,  'created_at' => '2023-05-10 12:13:31', 'updated_at' => '2023-05-17 07:19:37', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart4(): void
@@ -1055,7 +1071,7 @@ class UsersSeeder extends Seeder
             ['id' => 1008, 'name' => 'Hana Tsidat Asfaw', 'email' => 'ugr1610012_1008@ofijan.com',   'password' => '$2y$10$.uCzmTxbJppE84jNNhjTE.zejgNNywUGs9nw7bsVuOl2XqaAQq9p.', 'role_id' =>  2,  'created_at' => '2023-05-17 04:20:53', 'updated_at' => '2023-05-17 04:24:59', ],
             ['id' => 1009, 'name' => 'Kaled Kader Abalulesa', 'email' => 'ugr1596812_1009@ofijan.com',   'password' => '$2y$10$ICiCkmCsfDF74uQED.ZXnuXvM8vGel9K.G1IvS4xYg41JjVKi5U9e', 'role_id' =>  2,  'created_at' => '2023-05-17 04:20:53', 'updated_at' => '2023-05-17 04:25:16', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart5(): void
@@ -1312,7 +1328,7 @@ class UsersSeeder extends Seeder
             ['id' => 1258, 'name' => 'Yordanos  Tezazu  Berta', 'email' => 'ugr766511_1258@ofijan.com',   'password' => '$2y$10$FdfW8DjrLp.jTdadiROiIOOyxdXORVMGokJzSjUgsN6RBNDnu.8.G', 'role_id' =>  2,  'created_at' => '2023-05-18 13:30:36', 'updated_at' => '2023-05-18 13:30:36', ],
             ['id' => 1259, 'name' => 'Ashenafi  Gashaw  Abebe', 'email' => 'ugr771511_1259@ofijan.com',   'password' => '$2y$10$VqGtvvBofOdnCN8cBRjQ4u0T1YXdIt.cBtdf/Te5HalPcjRIK57vi', 'role_id' =>  2,  'created_at' => '2023-05-18 13:30:36', 'updated_at' => '2023-05-18 13:30:36', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart6(): void
@@ -1569,7 +1585,7 @@ class UsersSeeder extends Seeder
             ['id' => 1508, 'name' => 'Samuel ', 'email' => 'ugr734711_1508@ofijan.com',   'password' => '$2y$10$wR/890PCj494gI0TAt.0A.eCSUXVdhZ4Yntc.a/S/TRa0A.U/D1AC', 'role_id' =>  2,  'created_at' => '2023-06-02 06:35:03', 'updated_at' => '2023-06-02 06:35:03', ],
             ['id' => 1509, 'name' => 'Daniel ', 'email' => 'ugr775811_1509@ofijan.com',   'password' => '$2y$10$Mi9X2gXpuvzYXYSFwPksBe4P6bH5dZqiqVqdGTgKLr9ubEPuNbCYa', 'role_id' =>  2,  'created_at' => '2023-06-02 06:35:03', 'updated_at' => '2023-06-02 06:35:03', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart7(): void
@@ -1826,7 +1842,7 @@ class UsersSeeder extends Seeder
             ['id' => 1758, 'name' => 'Mulatu  Sakuma', 'email' => 'ugr757711_1758@ofijan.com',   'password' => '$2y$10$iprrhh30ZwpQY/vOh8agDuAeJRd.sxuPvksAGo2pS5Sy8d9yDqHvq', 'role_id' =>  2,  'created_at' => '2023-06-04 17:33:01', 'updated_at' => '2023-06-04 17:34:52', ],
             ['id' => 1759, 'name' => 'Luwa  Tesemma', 'email' => 'ugr758411_1759@ofijan.com',   'password' => '$2y$10$Xfn8xkAy4a0z/ygbtRm1mOLU.eFKDGmTC5CKYx1560geXenesMtFq', 'role_id' =>  2,  'created_at' => '2023-06-04 17:33:01', 'updated_at' => '2023-06-04 17:34:13', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart8(): void
@@ -2083,7 +2099,7 @@ class UsersSeeder extends Seeder
             ['id' => 2008, 'name' => 'Ehitye Erkie Missganaw', 'email' => 'ugr696011_2008@ofijan.com',   'password' => '$2y$10$OKUlUSA51Cgvb1A0fWUR2e5tGFAPdC7xzphauM8.sENj2Q3SxIsga', 'role_id' =>  2,  'created_at' => '2023-06-10 06:32:57', 'updated_at' => '2023-06-10 06:32:57', ],
             ['id' => 2009, 'name' => 'Eden Amare Mamo', 'email' => 'ugr749111_2009@ofijan.com',   'password' => '$2y$10$ZSpFi1/ZO6o/TgT8ivhWG.cqKdhm05LkkzvwkbGbYiuWZfbtMRDaG', 'role_id' =>  2,  'created_at' => '2023-06-10 06:32:57', 'updated_at' => '2023-06-10 06:32:57', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart9(): void
@@ -2340,7 +2356,7 @@ class UsersSeeder extends Seeder
             ['id' => 2259, 'name' => 'Kebena Asefa Mamo', 'email' => 'ugr1725112_2259@ofijan.com',   'password' => '$2y$10$hK4LgP3YgdQVHqRnxNs.AucwlXbe2VoquW0jKVkvplLRn7p/NImje', 'role_id' =>  2,  'created_at' => '2023-06-14 13:06:08', 'updated_at' => '2023-06-14 13:06:08', ],
             ['id' => 2260, 'name' => 'Kedir Ketema Beriso', 'email' => 'ugr1725312 _2260@ofijan.com',   'password' => '$2y$10$nY9IcDH.WYP6yE92AqNAeOern69NZL/S7ShtI6T/AZ8LUtebo3wfK', 'role_id' =>  2,  'created_at' => '2023-06-14 13:06:08', 'updated_at' => '2023-06-14 13:06:08', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart10(): void
@@ -2566,7 +2582,7 @@ class UsersSeeder extends Seeder
             ['id' => 2478, 'name' => 'BERISO KEDIR', 'email' => 'shcce14911_2478@ofijan.com',   'password' => '$2y$10$BQqia6wWATIsv2VFrv1vweZjQoBaOTChFuEMzXoQlhhIZj7SLdFcm', 'role_id' =>  2,  'created_at' => '2023-06-30 13:01:07', 'updated_at' => '2023-06-30 13:01:07', ],
             ['id' => 2479, 'name' => 'nUR HUSSIEN', 'email' => 'shcce17511_2479@ofijan.com',   'password' => '$2y$10$2cpV3xUzofijja20iDQJ3uioQAYG5ppxdD5JuTywwe6Ol/bBG8S32', 'role_id' =>  2,  'created_at' => '2023-06-30 13:03:02', 'updated_at' => '2023-06-30 13:03:02', ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 
     private function seedPart11(): void
@@ -2633,6 +2649,6 @@ class UsersSeeder extends Seeder
                 'updated_at' => '2023-07-01 00:00:00',
             ],
         ];
-        DB::table('users')->insertOrIgnore($data);
+        DB::table('users')->insertOrIgnore($this->normalizeData($data));
     }
 }
