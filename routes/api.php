@@ -470,6 +470,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/exams/{id}/toggle-status', [ExamController::class, 'toggleStatus']);
         Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
 
+        // Topics management
+        Route::post('/topics', [TopicController::class, 'store']);
+        Route::put('/admin/topics/{id}', [TopicController::class, 'update']);
+        Route::delete('/admin/topics/{id}', [TopicController::class, 'destroy']);
+
+        // User Activity Logs (Admin/CMS compatibility)
+        Route::get('/user-activity-logs', [UserActivityLogController::class, 'index']);
+        Route::post('/user-activity-logs', [UserActivityLogController::class, 'store']);
+        Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
+        Route::get('/user-activity-logs/{id}', [UserActivityLogController::class, 'show']);
+        Route::put('/user-activity-logs/{id}', [UserActivityLogController::class, 'update']);
+        Route::delete('/user-activity-logs/{id}', [UserActivityLogController::class, 'destroy']);
+
     // ==============================================================
     // 6. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
     // ==============================================================
@@ -655,6 +668,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // Activity logs (create/read)
         Route::post('/activities/log', [UserActivityLogController::class, 'store']);
         Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
+        // Alias for backward compatibility with frontend
+        Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
         Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
         Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
 
@@ -759,6 +774,8 @@ Route::middleware('auth:sanctum')->group(function () {
         
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
+        // Admin topics endpoint
+        Route::get('/admin/topics', [TopicController::class, 'index']);
         
         // Fix restrictive resources for index access
         Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);

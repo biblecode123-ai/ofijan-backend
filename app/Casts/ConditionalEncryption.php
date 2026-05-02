@@ -61,18 +61,10 @@ class ConditionalEncryption implements CastsAttributes
                     }
                     $shouldEncrypt = self::$shouldEncryptCache['exam_' . $examId];
                 } else {
-                    // Check if many-to-many relationship indicates encryption
-                    // We check if the table exists to avoid crashes during migration/seeding
-                    // Check if many-to-many relationship indicates encryption using raw DB to avoid Eloquent overhead/crashes
-                    $isRealExam = \Illuminate\Support\Facades\DB::table('exam_questions')
-                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                        ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
-                        ->where('exam_questions.question_id', $model->id)
-                        ->where('exam_categories.slug', 'real-exam')
-                        ->exists();
-                    $shouldEncrypt = $isRealExam;
+                    // No exam_id - don't encrypt, fail safe
+                    $shouldEncrypt = false;
                 }
-            } 
+            }  
             // Handle QuestionOption model
             elseif ($model instanceof \App\Models\QuestionOption) {
                 // Use DB directly or first() carefully to avoid relationship loading issues
