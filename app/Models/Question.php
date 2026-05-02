@@ -63,15 +63,26 @@ class Question extends Model
     protected static function booted()
     {
         static::saved(function ($question) {
-            if ($question->exam_id && \Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
+            if ($question->exam_id) {
                 try {
-                    // Automatically link to exam in pivot table if not already linked for backward compatibility
-                    $question->exams()->syncWithoutDetaching([$question->exam_id => [
-                        'points' => $question->points ?? 1,
-                        'order_number' => $question->order_number ?? 0
-                    ]]);
+                    // Automatically link to exam in pivot table using raw DB to avoid relationship loading issues
+                    $exists = \Illuminate\Support\Facades\DB::table('exam_questions')
+                        ->where('exam_id', $question->exam_id)
+                        ->where('question_id', $question->id)
+                        ->exists();
+
+                    if (!$exists) {
+                        \Illuminate\Support\Facades\DB::table('exam_questions')->insertOrIgnore([
+                            'exam_id' => $question->exam_id,
+                            'question_id' => $question->id,
+                            'points' => $question->points ?? 1,
+                            'order_number' => $question->order_number ?? 0,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
                 } catch (\Throwable $e) {
-                    // Silently fail to ensure the main save operation completes
+                    // Silently fail to ensure the main save operation completes (e.g. table missing)
                 }
             }
         });
@@ -148,14 +159,23 @@ class Question extends Model
     public function exam()
     {
         try {
-            return $this->exams()->first();
+            // Try raw query first for better safety during migrations
+            $pivot = \Illuminate\Support\Facades\DB::table('exam_questions')
+                ->where('question_id', $this->id)
+                ->first();
+            
+            if ($pivot) {
+                return Exam::find($pivot->exam_id);
+            }
         } catch (\Throwable $e) {
             // Fallback to exam_id column if pivot table doesn't exist or query fails
-            if (isset($this->exam_id)) {
-                return Exam::find($this->exam_id);
-            }
-            return null;
         }
+
+        if (isset($this->exam_id)) {
+            return Exam::find($this->exam_id);
+        }
+
+        return null;
     }
 
     public function studentAnswers()

@@ -63,11 +63,14 @@ class ConditionalEncryption implements CastsAttributes
                 } else {
                     // Check if many-to-many relationship indicates encryption
                     // We check if the table exists to avoid crashes during migration/seeding
-                    if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
-                        $shouldEncrypt = $model->exams()->whereHas('category', function($q) {
-                            $q->where('slug', 'real-exam');
-                        })->exists();
-                    }
+                    // Check if many-to-many relationship indicates encryption using raw DB to avoid Eloquent overhead/crashes
+                    $isRealExam = \Illuminate\Support\Facades\DB::table('exam_questions')
+                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                        ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                        ->where('exam_questions.question_id', $model->id)
+                        ->where('exam_categories.slug', 'real-exam')
+                        ->exists();
+                    $shouldEncrypt = $isRealExam;
                 }
             } 
             // Handle QuestionOption model
@@ -87,11 +90,14 @@ class ConditionalEncryption implements CastsAttributes
                             self::$shouldEncryptCache['exam_' . $examId] = ($exam && $exam->category && $exam->category->slug === 'real-exam');
                         }
                         $shouldEncrypt = self::$shouldEncryptCache['exam_' . $examId];
-                    } elseif (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
-                        // Check many-to-many relationship
-                        $shouldEncrypt = $question->exams()->whereHas('category', function($q) {
-                            $q->where('slug', 'real-exam');
-                        })->exists();
+                        // Check many-to-many relationship using raw DB
+                        $isRealExam = \Illuminate\Support\Facades\DB::table('exam_questions')
+                            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                            ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                            ->where('exam_questions.question_id', $question->id)
+                            ->where('exam_categories.slug', 'real-exam')
+                            ->exists();
+                        $shouldEncrypt = $isRealExam;
                     }
                 }
             }

@@ -105,5 +105,40 @@ class DataIntegritySeeder extends Seeder
         if (empty($optionsToDelete) && empty($optionsToInsert)) {
             $this->command->info('✅ All questions already have exactly 4 options.');
         }
+
+        // 4. Sync exam_questions pivot table
+        $this->command->info('Syncing exam_questions pivot table...');
+        if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
+            $unpivotedQuestions = DB::table('questions')
+                ->whereNotNull('exam_id')
+                ->whereNotExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('exam_questions')
+                        ->whereRaw('exam_questions.question_id = questions.id')
+                        ->whereRaw('exam_questions.exam_id = questions.exam_id');
+                })
+                ->select('id as question_id', 'exam_id', 'order_number', 'points')
+                ->get();
+
+            if ($unpivotedQuestions->isNotEmpty()) {
+                $pivotData = $unpivotedQuestions->map(function ($q) {
+                    return [
+                        'exam_id' => $q->exam_id,
+                        'question_id' => $q->question_id,
+                        'order_number' => $q->order_number ?? 0,
+                        'points' => $q->points ?? 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                })->toArray();
+
+                foreach (array_chunk($pivotData, 1000) as $chunk) {
+                    DB::table('exam_questions')->insertOrIgnore($chunk);
+                }
+                $this->command->info('✅ Synced ' . count($pivotData) . ' questions to the exam_questions pivot table.');
+            } else {
+                $this->command->info('✅ All questions are already synced to the pivot table.');
+            }
+        }
     }
 }
