@@ -94,7 +94,15 @@ function splitValues($str) {
                 $i++;
                 continue;
             }
-            if ($i > 0 && $str[$i-1] === '\\') {
+            // Count preceding backslashes
+            $backslashes = 0;
+            $j = $i - 1;
+            while ($j >= 0 && $str[$j] === '\\') {
+                $backslashes++;
+                $j--;
+            }
+            
+            if ($backslashes % 2 !== 0) {
                 // It's an escaped quote \', already handled by current .= $ch
             } else {
                 $inQuote = !$inQuote;

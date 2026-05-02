@@ -77,7 +77,6 @@ class DatabaseSeeder extends Seeder
             Refactored\ExamsSeeder::class,
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
-            Academic\DataIntegritySeeder::class, // Synchronize pivot table immediately
             // Exit Exams 2018 (New Clean Modular Seeders)
             Academic\BiologyExitExamSeeder::class,
             Academic\EconomicsExitExamSeeder::class,
@@ -91,6 +90,7 @@ class DatabaseSeeder extends Seeder
             Academic\AfaanOromoBedExitExamSeeder::class,
             Academic\ITExitExamSeeder::class,
             Academic\InformationSystemExitExamSeeder::class,
+            Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
             // Refactored\BsquestionsSeeder::class, // Table dropped/merged
             // Refactored\EquestionsSeeder::class, // Table dropped/merged
             Academic\QuestionImageSeeder::class,
