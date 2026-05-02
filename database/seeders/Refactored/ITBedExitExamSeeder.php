@@ -69,12 +69,10 @@ class ITBedExitExamSeeder extends Seeder
             // Create a single generic topic for all IT Bed questions
             $topic = DB::table('topics')
                 ->where('topic_name', $topicName)
-                ->where('category_id', $categoryId)
                 ->first();
             if (!$topic) {
                 $topicId = DB::table('topics')->insertGetId([
                     'topic_name' => $topicName,
-                    'category_id' => $categoryId,
                     'is_active' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -84,7 +82,6 @@ class ITBedExitExamSeeder extends Seeder
                 $topicId = $topic->id;
                 $this->command->info("Using existing topic '$topicName' (ID $topicId)");
             }
-            $this->command->info("Using topic '$topicName' (ID $topicId)");
 
             // Load the SQL data file (questions and options)
             $sqlFile = database_path('seeders/Refactored/ITBedExitExamData.sql');

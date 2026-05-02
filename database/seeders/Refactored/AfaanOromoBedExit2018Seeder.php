@@ -65,12 +65,10 @@ class AfaanOromoBedExit2018Seeder extends Seeder
             // Create a single generic topic for all questions
             $topic = DB::table('topics')
                 ->where('topic_name', $topicName)
-                ->where('category_id', $categoryId)
                 ->first();
             if (!$topic) {
                 $topicId = DB::table('topics')->insertGetId([
                     'topic_name' => $topicName,
-                    'category_id' => $categoryId,
                     'is_active' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -79,7 +77,7 @@ class AfaanOromoBedExit2018Seeder extends Seeder
             } else {
                 $topicId = $topic->id;
             }
-            echo "Using topic '$topicName' (ID $topicId) under category ID $categoryId\n";
+            echo "Using topic '$topicName' (ID $topicId)\n";
 
             // Load the SQL data file (questions and options)
             $sqlFile = database_path('seeders/Refactored/AfaanOromoBedExit2018Data.sql');
