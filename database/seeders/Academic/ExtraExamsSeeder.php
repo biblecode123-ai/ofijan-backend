@@ -33,6 +33,9 @@ class ExtraExamsSeeder extends Seeder
             $categoryId = $category->id;
         }
 
+        // Get first available user ID
+        $createdBy = DB::table('users')->min('id') ?? 1;
+
         foreach (["Parasitology","Ecology","Genetics","Molecular Biology","Microbiology","Research Methods","Microeconomics","Macroeconomics","Development Economics","Game Theory","History of Economic Thought","Spatial Analysis","Remote Sensing","GIS Core Concepts","Data Models","Coordinate Systems & Projections","GIS Databases","Cartography","Business Ethics","Organizational Behavior","Entrepreneurship","Operations Management","Strategic Management","Principles of Management","Human Resource Management","Marketing Management","Financial Management","Decision Making","General","International Trade Documentation: Customs Declarations","The Hierarchy of Effects Model in Personal Selling","Digital Marketing / Search Engine Optimization (SEO)","Research Methodology (specifically, the formulation of Research Problems and Objectives).","Logistics and Supply Chain Management","Financial Derivatives / Futures Markets (Finance and Investment)","Digital Marketing / E-Marketing (specifically Search Engine Optimization)","Consumer Behavior / Hierarchy of Effects","Integrated Marketing Communications (IMC)"] as $t) { Topic::updateOrCreate(['topic_name' => $t], ['topic_name' => $t]); }
 
         $exams = array (
@@ -43,7 +46,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 20,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   1 => 
   array (
@@ -52,7 +55,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 30,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   2 => 
   array (
@@ -61,7 +64,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 31,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   3 => 
   array (
@@ -70,7 +73,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 32,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   4 => 
   array (
@@ -79,7 +82,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 33,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   5 => 
   array (
@@ -88,7 +91,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 10,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   6 => 
   array (
@@ -97,7 +100,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 11,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
   7 => 
   array (
@@ -106,7 +109,7 @@ class ExtraExamsSeeder extends Seeder
     'category_id' => $categoryId,
     'department_id' => 13,
     'is_active' => 1,
-    'created_by' => 1,
+    'created_by' => $createdBy,
   ),
 );
         foreach ($exams as $data) { Exam::updateOrCreate(['id' => $data['id']], $data); }
