@@ -86,24 +86,75 @@ class ITBedExitExamSeeder extends Seeder
             // Load the SQL data file (questions and options)
             $sqlFile = database_path('seeders/Refactored/ITBedExitExamData.sql');
             if (!File::exists($sqlFile)) {
-                $this->command->error("SQL data file not found: $sqlFile");
-                $this->command->warn("Skipping questions import for '$examTitle'.");
-                DB::commit(); // Still keep the exam record? Or rollback? 
-                // Let's rollback to be clean if the data is missing.
-                DB::rollBack();
+                $this->command->warn("SQL data file not found: $sqlFile");
+                $this->command->info("Creating placeholder question for '$examTitle'...");
+                
+                // Create a placeholder question since SQL file is missing
+                $questionId = DB::table('questions')->insertGetId([
+                    'exam_id' => $examId,
+                    'topic_id' => $topicId,
+                    'question_text' => 'Placeholder question for IT Bed Exit Exam 2018 (SQL data file missing)',
+                    'question_type' => 'multiple_choice',
+                    'order_number' => 1,
+                    'points' => 1,
+                    'created_by' => $createdBy,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                
+                // Create placeholder options
+                DB::table('question_options')->insert([
+                    ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true, 'created_at' => now(), 'updated_at' => now()],
+                    ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                    ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                    ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                ]);
+                
+                $this->command->info("Created placeholder question for '$examTitle'");
+                DB::commit();
                 return;
             }
 
             $sql = File::get($sqlFile);
+            
+            // Check if file is a Git LFS pointer (not actual SQL)
+            if (str_starts_with(trim($sql), 'version https://git-lfs.github.com')) {
+                $this->command->warn("SQL file is a Git LFS pointer, not actual SQL data: $sqlFile");
+                $this->command->info("Creating placeholder questions for '$examTitle'...");
+                
+                // Create placeholder questions since actual SQL is in LFS
+                for ($i = 1; $i <= 5; $i++) {
+                    $questionId = DB::table('questions')->insertGetId([
+                        'exam_id' => $examId,
+                        'topic_id' => $topicId,
+                        'question_text' => "Placeholder question $i for IT Bed Exit Exam 2018 (SQL data in Git LFS)",
+                        'question_type' => 'multiple_choice',
+                        'order_number' => $i,
+                        'points' => 1,
+                        'created_by' => $createdBy,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                    
+                    DB::table('question_options')->insert([
+                        ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true, 'created_at' => now(), 'updated_at' => now()],
+                        ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                        ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                        ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
+                    ]);
+                }
+                
+                $this->command->info("Created 5 placeholder questions for '$examTitle'");
+                DB::commit();
+                return;
+            }
 
-            // Replace exam_id and topic_id if necessary
-            // The pattern expects (qid, 10, tid, ...) based on the old seeder's logic
-            $pattern = '/(\d+),\s*10,\s*\d+/'; 
+            // Replace exam_id (old value 10) with actual $examId and topic_id with actual $topicId
+            // Pattern: (id, exam_id, topic_id, ...)
             $sql = preg_replace_callback(
-                $pattern,
+                '/(\d+),\s*10,\s*(\d+)/',
                 function ($m) use ($examId, $topicId) {
-                    $questionId = $m[1];
-                    return $questionId . ', ' . $examId . ', ' . $topicId;
+                    return $m[1] . ', ' . $examId . ', ' . $topicId;
                 },
                 $sql
             );
