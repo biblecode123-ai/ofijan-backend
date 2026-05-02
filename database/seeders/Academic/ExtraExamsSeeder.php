@@ -121,7 +121,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -130,7 +130,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -139,7 +139,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -148,7 +148,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -157,7 +157,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -166,7 +166,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -175,7 +175,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -184,7 +184,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -193,7 +193,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -202,7 +202,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -211,7 +211,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -220,7 +220,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -229,7 +229,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -238,7 +238,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -247,7 +247,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -256,7 +256,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -265,7 +265,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -274,7 +274,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -283,7 +283,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -292,7 +292,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -301,7 +301,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -310,7 +310,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -319,7 +319,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -328,7 +328,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -337,7 +337,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -346,7 +346,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -355,7 +355,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -364,7 +364,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -373,7 +373,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -382,7 +382,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -391,7 +391,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -400,7 +400,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -409,7 +409,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -418,7 +418,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -427,7 +427,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -436,7 +436,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -445,7 +445,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -454,7 +454,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -463,7 +463,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -472,7 +472,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -481,7 +481,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -490,7 +490,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -499,7 +499,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -508,7 +508,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -517,7 +517,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -526,7 +526,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -535,7 +535,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -544,7 +544,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -553,7 +553,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -562,7 +562,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -571,7 +571,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -580,7 +580,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -589,7 +589,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -598,7 +598,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -607,7 +607,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -616,7 +616,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -625,7 +625,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -634,7 +634,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -643,7 +643,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -652,7 +652,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -661,7 +661,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -670,7 +670,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -679,7 +679,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -688,7 +688,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -697,7 +697,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -706,7 +706,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -715,7 +715,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -724,7 +724,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -733,7 +733,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -742,7 +742,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -751,7 +751,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -760,7 +760,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -769,7 +769,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -778,7 +778,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -787,7 +787,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -796,7 +796,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -805,7 +805,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -814,7 +814,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -823,7 +823,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -832,7 +832,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -841,7 +841,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -850,7 +850,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -859,7 +859,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -868,7 +868,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -877,7 +877,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -886,7 +886,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -895,7 +895,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -904,7 +904,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -913,7 +913,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -922,7 +922,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -931,7 +931,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -940,7 +940,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -949,7 +949,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -958,7 +958,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -967,7 +967,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -976,7 +976,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -985,7 +985,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -994,7 +994,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1003,7 +1003,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1012,7 +1012,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1021,7 +1021,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1030,7 +1030,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1039,7 +1039,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1048,7 +1048,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1057,7 +1057,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1066,7 +1066,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1075,7 +1075,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1084,7 +1084,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1093,7 +1093,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1102,7 +1102,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1111,7 +1111,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1120,7 +1120,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1129,7 +1129,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1138,7 +1138,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1147,7 +1147,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1156,7 +1156,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1165,7 +1165,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1174,7 +1174,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1183,7 +1183,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1192,7 +1192,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1201,7 +1201,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1210,7 +1210,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1219,7 +1219,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1228,7 +1228,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1237,7 +1237,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1246,7 +1246,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1255,7 +1255,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1264,7 +1264,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1273,7 +1273,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1282,7 +1282,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1291,7 +1291,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1300,7 +1300,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1309,7 +1309,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1318,7 +1318,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1327,7 +1327,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1336,7 +1336,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1345,7 +1345,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1354,7 +1354,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1363,7 +1363,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1372,7 +1372,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1381,7 +1381,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1390,7 +1390,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1399,7 +1399,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1408,7 +1408,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1417,7 +1417,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1426,7 +1426,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1435,7 +1435,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1444,7 +1444,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1453,7 +1453,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1462,7 +1462,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1471,7 +1471,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1480,7 +1480,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1489,7 +1489,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1498,7 +1498,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1507,7 +1507,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1516,7 +1516,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1525,7 +1525,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1534,7 +1534,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1543,7 +1543,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1552,7 +1552,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1561,7 +1561,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1570,7 +1570,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1579,7 +1579,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1588,7 +1588,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1597,7 +1597,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1606,7 +1606,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1615,7 +1615,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1624,7 +1624,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1633,7 +1633,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1642,7 +1642,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1651,7 +1651,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1660,7 +1660,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1669,7 +1669,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1678,7 +1678,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1687,7 +1687,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1696,7 +1696,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1705,7 +1705,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1714,7 +1714,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1723,7 +1723,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1732,7 +1732,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1741,7 +1741,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1750,7 +1750,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1759,7 +1759,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1768,7 +1768,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1777,7 +1777,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1786,7 +1786,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1795,7 +1795,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1804,7 +1804,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1813,7 +1813,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1822,7 +1822,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1831,7 +1831,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1840,7 +1840,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1849,7 +1849,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1858,7 +1858,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1867,7 +1867,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1876,7 +1876,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1885,7 +1885,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1894,7 +1894,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1903,7 +1903,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1912,7 +1912,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
         ];
@@ -1925,7 +1925,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1934,7 +1934,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1943,7 +1943,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1952,7 +1952,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1961,7 +1961,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1970,7 +1970,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1979,7 +1979,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1988,7 +1988,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -1997,7 +1997,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2006,7 +2006,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2015,7 +2015,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2024,7 +2024,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2033,7 +2033,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2042,7 +2042,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2051,7 +2051,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2060,7 +2060,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2069,7 +2069,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2078,7 +2078,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2087,7 +2087,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2096,7 +2096,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2105,7 +2105,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2114,7 +2114,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2123,7 +2123,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2132,7 +2132,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2141,7 +2141,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2150,7 +2150,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2159,7 +2159,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2168,7 +2168,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2177,7 +2177,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2186,7 +2186,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2195,7 +2195,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2204,7 +2204,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2213,7 +2213,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2222,7 +2222,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2231,7 +2231,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2240,7 +2240,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2249,7 +2249,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2258,7 +2258,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2267,7 +2267,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2276,7 +2276,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2285,7 +2285,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2294,7 +2294,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2303,7 +2303,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2312,7 +2312,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2321,7 +2321,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2330,7 +2330,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2339,7 +2339,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2348,7 +2348,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2357,7 +2357,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2366,7 +2366,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2375,7 +2375,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2384,7 +2384,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2393,7 +2393,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2402,7 +2402,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2411,7 +2411,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2420,7 +2420,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2429,7 +2429,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2438,7 +2438,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2447,7 +2447,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2456,7 +2456,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2465,7 +2465,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2474,7 +2474,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2483,7 +2483,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2492,7 +2492,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2501,7 +2501,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2510,7 +2510,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2519,7 +2519,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2528,7 +2528,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2537,7 +2537,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2546,7 +2546,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2555,7 +2555,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2564,7 +2564,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2573,7 +2573,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2582,7 +2582,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2591,7 +2591,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2600,7 +2600,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2609,7 +2609,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2618,7 +2618,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2627,7 +2627,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2636,7 +2636,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2645,7 +2645,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2654,7 +2654,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2663,7 +2663,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2672,7 +2672,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2681,7 +2681,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2690,7 +2690,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2699,7 +2699,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2708,7 +2708,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2717,7 +2717,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2726,7 +2726,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2735,7 +2735,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2744,7 +2744,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2753,7 +2753,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2762,7 +2762,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2771,7 +2771,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2780,7 +2780,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2789,7 +2789,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2798,7 +2798,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2807,7 +2807,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2816,7 +2816,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2825,7 +2825,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2834,7 +2834,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2843,7 +2843,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2852,7 +2852,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2861,7 +2861,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2870,7 +2870,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2879,7 +2879,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2888,7 +2888,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2897,7 +2897,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2906,7 +2906,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2915,7 +2915,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2924,7 +2924,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2933,7 +2933,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2942,7 +2942,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2951,7 +2951,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2960,7 +2960,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2969,7 +2969,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2978,7 +2978,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2987,7 +2987,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -2996,7 +2996,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3005,7 +3005,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3014,7 +3014,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3023,7 +3023,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3032,7 +3032,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3041,7 +3041,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3050,7 +3050,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3059,7 +3059,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3068,7 +3068,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3077,7 +3077,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3086,7 +3086,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3095,7 +3095,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3104,7 +3104,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3113,7 +3113,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3122,7 +3122,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3131,7 +3131,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3140,7 +3140,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3149,7 +3149,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3158,7 +3158,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3167,7 +3167,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3176,7 +3176,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3185,7 +3185,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3194,7 +3194,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3203,7 +3203,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3212,7 +3212,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3221,7 +3221,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3230,7 +3230,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3239,7 +3239,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3248,7 +3248,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3257,7 +3257,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3266,7 +3266,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3275,7 +3275,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3284,7 +3284,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3293,7 +3293,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3302,7 +3302,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3311,7 +3311,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3320,7 +3320,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3329,7 +3329,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3338,7 +3338,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3347,7 +3347,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3356,7 +3356,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3365,7 +3365,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3374,7 +3374,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3383,7 +3383,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3392,7 +3392,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3401,7 +3401,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3410,7 +3410,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3419,7 +3419,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3428,7 +3428,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3437,7 +3437,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3446,7 +3446,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3455,7 +3455,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3464,7 +3464,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3473,7 +3473,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3482,7 +3482,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3491,7 +3491,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3500,7 +3500,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3509,7 +3509,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3518,7 +3518,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3527,7 +3527,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3536,7 +3536,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3545,7 +3545,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3554,7 +3554,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3563,7 +3563,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3572,7 +3572,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3581,7 +3581,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3590,7 +3590,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3599,7 +3599,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3608,7 +3608,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3617,7 +3617,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3626,7 +3626,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3635,7 +3635,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3644,7 +3644,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3653,7 +3653,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3662,7 +3662,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3671,7 +3671,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3680,7 +3680,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3689,7 +3689,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3698,7 +3698,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3707,7 +3707,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3716,7 +3716,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
         ];
@@ -3729,7 +3729,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______________ compares the means of two independent groups in order to determine whether there is statistical evidence that the associated population means are significantly different. a. Chi-square ($X^2$) Tests',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3738,7 +3738,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The document that provides information about the goods, their origin, estimated value, and destination is known as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'International Trade Documentation: Customs Declarations')->first()?->id]),
             array_merge(array (
@@ -3747,7 +3747,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'AIDA in sales management stands for a. Attention-Interest-Decide-Action b. Attitude-Interest-Discrete-Action c. Attention-Interest-Desire-Action d. Attention-Interest-Discrete-Action The AIDA model is a classic marketing and sales framework that describes the cognitive stages a consumer goes through during the buying process. It functions like a funnel: Attention: The salesperson or advertisement must first grab the prospect\'s focus. Interest: Once focused, the prospect must become curious about the product\'s features or benefits. Desire: The prospect moves from "liking" the product to "wanting" it, often through emotional appeal or demonstrated value. Action: The final stage where the prospect performs a specific task, such as making a purchase or signing a contract.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'The Hierarchy of Effects Model in Personal Selling')->first()?->id]),
             array_merge(array (
@@ -3756,7 +3756,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The document that provides information about the goods, their origin, estimated value, and destination is known as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3765,7 +3765,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '______ search engine optimizing strategy is based on website architecture.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Digital Marketing / Search Engine Optimization (SEO)')->first()?->id]),
             array_merge(array (
@@ -3774,7 +3774,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '______ is the one in which equipment or work processes are arranged according to the progressive steps by which the product is made.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3783,7 +3783,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Moisture content, degree of discoloration, MOG, percentage of broken kernel are all variables used in',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3792,7 +3792,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_____ is defined as, "a tendency to distort or ignore information that is either personally threatening or culturally unacceptable',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3801,7 +3801,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'One of the following is not the part of agricultural production subsystem',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3810,7 +3810,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '__________under this term the seller undertakes the delivery of goods to the place named in the country of import, most likely the buyer\'s warehouse, with all costs and duties paid.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3819,7 +3819,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______is and export document that contains particulars of the product and its destination, and is used to control exports and compile statistical information about exports.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3828,7 +3828,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A Research Objective is a goal-oriented statement or question that specifies what information is needed to solve a problem. Identify which of the following is not true about setting research objective?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Research Methodology (specifically, the formulation of Research Problems and Objectives).')->first()?->id]),
             array_merge(array (
@@ -3837,7 +3837,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______ is the cheapest, safest, and most reliable form of transporting gas and liquids.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Logistics and Supply Chain Management')->first()?->id]),
             array_merge(array (
@@ -3846,7 +3846,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______ is a standardized agreements between a buyer and a seller to exchange a pre-agreed quantity of an asset of pre-specified quality at a specific price, and at a pre-specified future date',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Financial Derivatives / Futures Markets (Finance and Investment)')->first()?->id]),
             array_merge(array (
@@ -3855,7 +3855,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which e-marketing strategy would you use to optimize visibility of a website via search engine results?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Digital Marketing / E-Marketing (specifically Search Engine Optimization)')->first()?->id]),
             array_merge(array (
@@ -3864,7 +3864,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which marketing communication tool involves paid, non-personal presentation and promotion of ideas, goods, or services by an identified sponsor?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Consumer Behavior / Hierarchy of Effects')->first()?->id]),
             array_merge(array (
@@ -3873,7 +3873,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Cognitive: They learn about the product (Think).',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3882,7 +3882,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Affective: They develop feelings/attitudes about it (Feel).',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3891,7 +3891,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Behavior: They make a purchase (Do). ________________________________________ Question 84 Extracted Text: ___ typically has the largest market share and, by virtue of its pricing, advertising intensity, distribution coverage, technological advance and rate of new product introductions, it determines the nature, pace and bases of competition.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'Integrated Marketing Communications (IMC)')->first()?->id]),
             array_merge(array (
@@ -3900,7 +3900,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______________ compares the means of two independent groups in order to determine whether there is statistical evidence that the associated population means are significantly different.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3909,7 +3909,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The document that provides information about the goods, their origin, estimated value, and destination is known as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3918,7 +3918,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'AIDA in sales management stands for',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3927,7 +3927,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The document that provides information about the goods, their origin, estimated value, and destination is known as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3936,7 +3936,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '______ search engine optimizing strategy is based on website architecture.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3945,7 +3945,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '______ is the one in which equipment or work processes are arranged according to the progressive steps by which the product is made.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3954,7 +3954,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Moisture content, degree of discoloration, MOG, percentage of broken kernel are all variables used in',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3963,7 +3963,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_____ is defined as, "a tendency to distort or ignore information that is either personally threatening or culturally unacceptable"',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3972,7 +3972,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'One of the following is not the part of agricultural production subsystem',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3981,7 +3981,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '__________under this term the seller undertakes the delivery of goods to the place named in the country of import, most likely the buyer\'\'s warehouse, with all costs and duties paid.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3990,7 +3990,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______is and export document that contains particulars of the product and its destination, and is used to control exports and compile statistical information about exports.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -3999,7 +3999,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A Research Objective is a goal-oriented statement or question that specifies what information is needed to solve a problem. Identify which of the following is not true about setting research objective?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4008,7 +4008,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______ is the cheapest, safest, and most reliable form of transporting gas and liquids.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4017,7 +4017,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______ is a standardized agreements between a buyer and a seller to exchange a pre-agreed quantity of an asset of pre-specified quality at a specific price, and at a pre-specified future date',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4026,7 +4026,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which e-marketing strategy would you use to optimize visibility of a website via search engine results?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4035,7 +4035,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which marketing communication tool involves paid, non-personal presentation and promotion of ideas, goods, or services by an identified sponsor?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4044,7 +4044,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '_______ are traders who attempt to anticipate and profit from futures price movements.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4053,7 +4053,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What is the purpose of sales performance evaluation in sales management?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4062,7 +4062,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Improvement based on marketing analytics will lead to enhancing which aspect of SEO?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4071,7 +4071,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Analysis of the marketing services agencies include evaluating the capabilities of all of the following firms except',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4080,7 +4080,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which product management function involves determining the features, design, and packaging of a product?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4089,7 +4089,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which branding strategy involves creating separate brands for different product categories to avoid brand dilution?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4098,7 +4098,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What is the purpose of sales forecasting in sales management?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4107,7 +4107,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: The process by which people select, organize, and interpret information to form a meaningful picture of the world is called____.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4116,7 +4116,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4125,7 +4125,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is an example of a push promotional strategy?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4134,7 +4134,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is not true about treatment of unsatisfactory responses?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4143,7 +4143,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ is a separate company that is created and jointly owned by two or more independent entities to achieve a common business objects.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4152,7 +4152,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following would you use as a good communication objective in IMC?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4161,7 +4161,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: If a company improves the result of keyword search for its website through improvement in marketing analytics, then it undertook___?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4170,7 +4170,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What is the term used to describe the process of managing the product through its lifecycle in order satisfying customer needs and wants?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4179,7 +4179,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ is a criterion for effective segmentation that indicates the size and potential of the target market.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4188,7 +4188,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following can be used as an objective measure of conversion rate for an ecommerce website?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4197,7 +4197,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is NOT a factor considered when conducting a brand audit?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4206,7 +4206,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: If you introduce an innovative service at high initial price, then you are practicing ___?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4215,7 +4215,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is NOT true about the result of poor selection process in personal selling?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4224,7 +4224,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: The last stage in Developing The strategic Marketing Plan',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4233,7 +4233,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: One of the behavioral school which Views behavior as a function of the consumer\'\'s assessment of the degree to which purchase behavior leads to satisfaction which in turn leads to repeat repurchase.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4242,7 +4242,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: The futures market serves a variety of purpose Except',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4251,7 +4251,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Almaz would like to have hairdressing services only from one service provider all the time. Such kind of loyalty is known as',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4260,7 +4260,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: One of the following is a trade sales promotion tool',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4269,7 +4269,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ is a type Primary Scale of Measurement which uses temperature, attitudes, opinions, index numbers and where the zero point is Arbitrary.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4278,7 +4278,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What is the purpose of setting communication objectives in IMC planning?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4287,7 +4287,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Quantitative measures of performance related to INPUT does NOT include?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4296,7 +4296,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: All are true about major elements and potential benefits of the marketing audit Except:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4305,7 +4305,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is not true about the importance of The Importance of Strategic Marketing',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4314,7 +4314,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: All of the following are agricultural marketing activities except',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4323,7 +4323,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ refers to one of the several ways of independent auditing in which the marketing audit can be conducted.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4332,7 +4332,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Making the product available at or near the location where customer wants it is known as',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4341,7 +4341,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: While evaluating the suppliers capability, capabilities of suppliers related to production equipment and quality control tools are known as',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4350,7 +4350,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Given that sales of sugar level for the past three years are 11, 200, 10,700, and 11,150, determine the sales level for the next year using simple moving average technique of all three years data.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4359,7 +4359,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ require more extensive research and proof before adopting a new product, technology, or trend.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4368,7 +4368,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ is one of the data gathering methods where respondents take the survey in a group context and then each respondent works individually, but they meet as a group and this allows the researcher to economize.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4377,7 +4377,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following can you employ as a recruitment and selection tool during the employment of sales people',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4386,7 +4386,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What is the term used to describe the practice of targeting online advertisements to users based on their previous browsing behaviour?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4395,7 +4395,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ one of the decision making model where the consumer is a rational decision maker who makes "perfect" decision.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4404,7 +4404,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ may choose to adopt an aggressive stance and attack other firms, including the market leader, in an attempt to gain share and perhaps dominance.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4413,7 +4413,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Company X, which is a supplier of software products to company Y, is offering numerous additional services (such as training, consulting, and installation services) in addition to delivering high quality software products. The additional benefits offered to the buyer are part of the',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4422,7 +4422,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Suppose a toaster manufacturer had the following costs and expected sales. Suppose also that the manufacturer wants to earn a 20 percent markup on sales. Variable cost - Birr 10 Fixed costs - Birr 300,000 Expected unit sales - 50,000 What is the cost per toaster?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4431,7 +4431,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is not the source of channel conflict?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4440,7 +4440,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: One of the following is not part of the channel structure of a company',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4449,7 +4449,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: The tendency that marketers pay more attention to the specific products they offer than to the benefits and experiences produced by these products is known as',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4458,7 +4458,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ Under this term, the price includes delivery of goods alongside the vessel or other mode of transportation and the seller pays all charges up to that point',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4467,7 +4467,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ is a sophisticated form of supply and demand management that balances capacity utilization, pricing, market segmentation, and financial return.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4476,7 +4476,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Assuming that sales forecasted for 2023 for Coffee was 18,000 quintals per year and actual sales for coffee was 15,000 quintals and smoothing constant of 0.70, what will be sales forecasted for the year 2024? FDt + α(ADt - FDt)',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4485,7 +4485,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: According to Maslow\'\'s Hierarchy of Needs, the lowest order of needs are called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4494,7 +4494,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Channel auditing include all of the following functions except',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4503,7 +4503,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is NOT a characteristics of service?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4512,7 +4512,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following strategies would you recommend during the decline stage of the product lifecycle?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4521,7 +4521,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: All of the following are the characteristics of commission merchants except',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4530,7 +4530,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ Under these terms, the seller makes goods available to the buyer at a specific time and place, usually at the seller\'\'s place of business.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4539,7 +4539,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: For sales people who are labelled as goal oriented by Darmon, which type of compensation scheme would you recommend?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4548,7 +4548,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: What type of utility does the process of turning palm oil bunch to edible cooking oil creates?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4557,7 +4557,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Effective executives and sales people, regardless of what foreign country they are operating in, share certain personal characteristics, skills and orientations.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4566,7 +4566,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ a Political risks associated with a process whereby a company whose property is expropriated agrees to sell its operations not by choice But rather because of some explicit or implied coercion',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4575,7 +4575,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following is NOT true about Online Credit Card Payment Systems',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4584,7 +4584,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: Which of the following indicates the traditional response hierarchy?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4593,7 +4593,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Cognitive: They learn about the product (Think).',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4602,7 +4602,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Affective: They develop feelings/attitudes about it (Feel).',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4611,7 +4611,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Behavior: They make a purchase (Do). ________________________________________',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4620,7 +4620,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Extracted Text: ___ typically has the largest market share and, by virtue of its pricing, advertising intensity, distribution coverage, technological advance and rate of new product introductions, it determines the nature, pace and bases of competition.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4629,7 +4629,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Consider nav ul { list-style-type: none; margin: 0; padding: 0; } What problem does this solve when creating a navigation bar? A. a. Removes bullet points and default spacing, allowing custom layout B. b. Aligns the navbar to the right of the page C. c. Adds hover effects to list items D. d. Converts the list into a dropdown menu',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4638,7 +4638,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which AI approach most directly supports understanding biological intelligence behavior as a scientific goal? Question 2Answer A. a. Weak AI B. b. Applied AI C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4647,7 +4647,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In client-server database architecture, what is the primary role of the server? Question 3Answer A. a. Provide the GUI for end users B. b. Initiate all network connections and poll clients for updates C. c. Store and manage shared data, enforce ACID properties, and process client requests D. d. Cache all user sessions locally for offline access',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4656,7 +4656,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which automaton is powerful enough to recognize the language L = {aⁿbⁿcⁿ | n ≥ 1}? Question 4Answer A. a. DFA B. b. Linear Bounded Automaton (LBA) C. c. NFA D. d. Pushdown Automaton (PDA)',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4665,7 +4665,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In two-phase locking (2PL), during which phase may a transaction acquire locks but not release any? Question 5Answer A. a. Growing phase B. b. Commit phase C. c. Validation phase D. d. Shrinking phase',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4674,7 +4674,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'To extend the connectivity of processor bus we use: Question 6Answer A. a. SCSI B. b. PCI C. c. Controllers D. d. Multi bus',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4683,7 +4683,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Combinational circuit differ from sequential circuit primarily because Question 7Answer A. a. Combinational circuit cannot be built using logic circuit B. b. The output of combinational circuit depends only on the present input, not on past output. C. c. Sequential circuit have no feedback while combinational circuit do D. d. The combinational circuit requires clock signal, but sequential circuit do not',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4692,7 +4692,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Why is Greedy Best-First Search not guaranteed to be optimal or complete? A. a. It ignores path cost g( n) and relies only on h( n) B. b. It always chooses the shallowest node C. c. It expands nodes in FIFO order D. d. It requires full knowledge of the goal state in advance',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4701,7 +4701,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'From the following statement which is correct about this pointer in c++? A. a. This pointer passed as hidden argument in all non-static variables of the class. B. b. This pointer passed as hidden argument in all static variables of the class. C. c. This pointer passed as hidden argument in all static function of the class. D. d. This pointer passed as hidden argument in all function of the class.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4710,7 +4710,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In class diagram, if class Car has solid diamond points to class Engine, what does this indicates? Question 10Answer A. a. Car uses Engine temporarily B. b. Engine can exist independently of the Car C. c. Engine is the part of Car and cannot exist without it D. d. Car inherits from Engine',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4719,7 +4719,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The amount of time the algorithm takes on the smallest possible set of inputs is called_____ Question 11Answer A. a. Average time B. b. Small time C. c. Worst time D. d. Best time',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4728,7 +4728,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'For a weak entity set to be meaningful, it must be associated with another entity set, called the Question 12Answer A. a. Identifying set B. b. Strong entity set C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4737,7 +4737,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is not the application level service? Question 13Answer A. a. Proxies and agents B. b. Installing a new service C. c. E-mail configuration D. d. Quality of service',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4746,7 +4746,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A language that allows the DBA or user to describe and name the entities, attributes, and relationships required for the application is__________ Question 15Answer A. a. Transaction control language (TCL) B. b. Data control language (DCL) C. c. Data Manipulation Language (DML) D. d. Data Definition Language (DDL)',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4755,7 +4755,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is linear data structure? Question 16Answer A. a. Tree B. b. Array C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4764,7 +4764,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main purpose of syntax-directed translation in a compiler? A. a. To interleave semantic analysis with syntax analysis using attributes attached to grammar symbols B. b. To generate optimized machine code directly C. c. To tokenize the source code D. d. To replace the parser with a finite automaton',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4773,7 +4773,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What will be the output of the following program segment? public class Calculation { public static void main(String[] args) { int sum = 0; for(int j = 1; j',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4782,7 +4782,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'B. b.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4791,7 +4791,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4800,7 +4800,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'D. d.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4809,7 +4809,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which keyword is used in Java to create a subclass that inherits from a superclass? Question 19Answer A. a. Inherits B. b. Superclass C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4818,7 +4818,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the output of the following C++ code fragment? Int a=6, b=8; Int x=2, y=4; Int c(x>y? (a--; x): (b--; y)); Cout',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4827,7 +4827,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '___________is a collection of related fields that can be treated as a unit by some application program. Question 21Answer A. a. Rows B. b. Field C. c. Record D. d. Database',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4836,7 +4836,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Straight directed translation uses: Question 22Answer A. a. Purely lexical rules B. b. Backtracking algorithms C. c. Grammar without attributes D. d. Grammar with sematic rule',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4845,7 +4845,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is the first operation or step in CPU instruction cycle? Question 23Answer A. a. Executing the instruction B. b. Handling interrupt C. c. Decoding the instruction D. d. Fetching the instruction',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4854,7 +4854,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which search strategy tries to expand the node that is closest to the goal, on the grounds that this is likely to lead to a solution quickly; Thus, it evaluates nodes by using just the heuristic function: f ( n) = h ( n). A. a. Uniform-cost search B. b. Greedy best-first search C. c. Depth-first search D. d. A* search',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4863,7 +4863,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is a top-down parser without backtracking? Question 25Answer A. a. LR parser B. b. Brute force parser C. c. Operator precedence parser D. d. Predictive parser',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4872,7 +4872,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'D. d.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4881,7 +4881,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is a computer structural component that provides for communication among CPU, main memory and I/O? Question 27Answer A. a. System unit B. b. Computer network C. c. CPU D. d. System interconnection',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4890,7 +4890,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Assume that we are able to specify that Mr. Getahun can view the database record, but cannot change the value of the record. Which security management technique was used in this scenario? A. a. Access Control B. b. Availability C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4899,7 +4899,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Suppose, a developer proposes using deferred update with no checkpoints in a hightransaction OLTP system. What is the most serious drawback? Question 29Answer A. a. Log scans become prohibitively expensive after long uptime B. b. Increased disk I/O due to frequent page copying C. c. Shared locks cannot be used D. d. View serializability cannot be ensured',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4908,7 +4908,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following function of operating system is categorized under process management? Question 30Answer A. a. Allocates the device in the efficient way B. b. De-allocates the resources. C. c. Allocates the memory when the process requests it to do so. D. d. Allocates the processor (CPU) to a process',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4917,7 +4917,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following statements is TRUE? A. a. Every regular language is context-free. B. b. Every context-free language is regular. C. c. Every context-sensitive language is regular. D. d. Every recursively enumerable language is recursive',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4926,7 +4926,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '____________ is a data transfer method in computer organization and architecture that allows an I/O device to transfer data directly to or from memory without the involvement of the CPU. Question 32Answer A. a. Asynchronous data transfer B. b. Direct Memory Access (DMA) C. c. Interrupt-driven transfer D. d. Programmed I/O transfer',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4935,7 +4935,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following php method is used to retrieve the information from the form control through the parameters sent in the URL? Question 33Answer A. a. $_REQUEST[] B. b. $_POST[] C. c. $_GET[] D. d. isset()',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4944,7 +4944,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which statement is NOT true about digital signature? A. a. Digital signature is not encryption algorithm B. b. In digital signature Sender encrypts message with its private key C. c. In digital signature Sender encrypts message with its public key D. d. Digital signature provides authentication services',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4953,7 +4953,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following ip address class uses first two octets for network addresses and last two for host addressing? Question 35Answer A. a. Class C B. b. Class D C. c. Class A D. d. Class B',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4962,7 +4962,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following best defines a heuristic in the context of AI search? Question 36Answer A. a. A function that estimates how close a state is to the goal B. b. A guaranteed optimal path to the goal C. c. A method that always avoids revisiting states D. d. A brute-force enumeration of all possible states',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4971,7 +4971,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following party performs the technical evaluation work, using the evidence supplied by the developers, and additional testing of the product, to confirm that it satisfies the functional and assurance requirements specified in the security target? Question 37Answer A. a. Evaluator B. b. Certifier C. c. Sponsor D. d. Developer',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4980,7 +4980,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Assume that you have a huge company like university; bank industry, etc. have their own data center to store and control the different type of the data. Which type of RAID technology is the most preferable to use? Question 38Answer A. a. RAID level 3 B. b. RAID level1 C. c. RAID level 2 D. d. RAID level 0',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4989,7 +4989,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which analysis technique is INAPPROPRIATE for determining the lower bound of comparison-based sorting, and why? A. a. Decision tree model — because it assumes only array indexing is allowed B. b. Recurrence relations — because sorting isn’t naturally recursive C. c. Asymptotic analysis — because it ignores constants D. d. Decision tree model — because it gives an information-theoretic lower bound of Ω(𝑛log⁡𝑛)Ω(nlogn)',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -4998,7 +4998,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'From the flowing function which one is used to create the table Question 41Answer A. a. CREATE table_name (column_name, column type); B. b. CREATE table_name (column_type, column name); C. c. CREATE TABLE table_name (column_name, column type); D. d. CREATE TABLE table_name (column_type, column name);',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5007,7 +5007,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary function of an operating system? Question 42Answer A. a. To connect to the internet B. b. To create documents and spreadsheets C. c. To design computer hardware D. d. To act as an intermediary between users and computer hardware',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5016,7 +5016,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'How much time units or T( n) taken to compute the following piece of code? int total(int n) { ini int sum=0; for (int i=1;i',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5025,7 +5025,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'An object oriented principle that contains information in an object, exposing only selected information is____________. Question 44Answer A. a. Abstraction B. b. Inheritance C. c. Polymorphism D. d. Encapsulation',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5034,7 +5034,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Stack is follows ____policy: Question 45Answer A. a.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5043,7 +5043,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'From the following alternatives which one is FALSE about database system? A. a. It is very difficult to protect a file under the system B. b. In database system the user is not required to write the procedures C. c. In database system, DBMS provides a good protection mechanism. D. d. It contains a wide variety of sophisticated techniques to store and retrieve the data.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5052,7 +5052,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is categorized under Log based Recovery Techniques in database? Question 47Answer A. a. Recovery in Multi-database Systems B. b. ARIES Recovery Algorithm C. c. Shadow Paging Technique D. d. Deferred Database Modification',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5061,7 +5061,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the first step to convert context free grammar (CFG) into Greibach Normal Form (GNF)? Question 48Answer A. a. Convert the grammar into CNF B. b. If any production rule in the grammar is not in GNF form, convert it. C. c. Convert the grammar into GNF D. d. If the grammar exists left recursion, eliminate it.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5070,7 +5070,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A user installs a new printer. The OS automatically detects and configures it. This is an example of: Question 49Answer A. a. Plug-and-play functionality B. b. Manual driver installation C. c. Manual hardware management D. d. Resource allocation',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5079,7 +5079,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is NOT property of an algorithm? A. a. Finiteness B. b. Definiteness C. c. Correctness D. d. Platform dependence',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5088,7 +5088,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which Redundant Array of Independent Disks (RAID) is known by striping with parity and fault tolerance? Question 51Answer A. a. RAID 2 B. b. RAID 1 C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5097,7 +5097,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Assume that you are computer science expert and you need to develop large programs within short period of time. Finally, you have planned to provide portable program to the concerned body. Which type of programming language is preferable for the above scenario? Question 52Answer A. a. Low level B. b. Machine level C. c. High level D. d. Assembly',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5106,7 +5106,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of heuristic search strategy that evaluates nodes by combining g ( n), the cost to reach the node, and h ( n.), the cost to get from the node to the goal: f ( n) = g ( n) + h ( n) Since g( n) gives the path cost from the start node to node n, and h( n) is the estimated cost of the cheapest path from n to the goal, we have f ( n) = estimated cost of the cheapest solution through n ? A. a. A* search B. b. Greedy Best-First Search C. c. Uniform-cost search D. d. Depth-first search Ans . A* search',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5115,7 +5115,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Suppose Mr. Negesa might act as Mr. Dereje and send message to Registrar X, the registrar might be lead to believe that message indeed come from Mr. Dereje. What types of attack Mr. Negesa has committed? A. a. Denial of service B. b. Modification of message C. c. Masquerade D. d. Replay',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5124,7 +5124,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Consider a directed line(->) from the relationship set advisor to both entity sets instructor and student. This indicates _________ cardinality A. a. Many to one B. b. Many to many C. c. One to one D. d. One to many',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5133,7 +5133,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a system, resources cannot be forcibly taken from processes; they must be released voluntarily. Which deadlock condition does this represent? Question 58Answer A. a. No Preemption B. b. Hold and Wait C. c. Mutual Exclusion D. d. Circular Wait',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5142,7 +5142,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which statement is WRONGLY described about code generation? A. a. Code generation can be considered as the start phase of compilation B. b. The target program is the output of the code generator C. c. The code generation phase needs complete error-free intermediate code as an input requires D. d. It used to produce the target code for three-address statements.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5151,7 +5151,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '____________is a service that allows organizations and individuals to post a website or a web page onto the Internet. Question 60Answer A. a. Web hosting B. b. Internet service provider C. c. Web client D. d. Domain name registration',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5160,7 +5160,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In singly linked list, the node contains Question 61Answer A. a. Data and index B. b. Data and one pointer ( the next node) C. c. Only data D. d. Data and two pointers',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5169,7 +5169,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following statement is non-functional requirement? Question 62Answer A. a. The system allow user to generate PDF report. B. b. The system respond to user’s request within 2 second under normal load C. c. The system allow user to store data on relational database D. d. The system allow user to submit emergency report',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5178,7 +5178,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In object design, what does the contract typically includes? Question 63Answer A. a. The class diagram and sequence diagram B. b. Project budget and timeline C. c. Invariants, preconditions, post conditions D. d. The use case names and actors role',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5187,7 +5187,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following OSI layers is NOT correctly matched to its corresponding data Units (PDU)? A. a. Application layer ---> Data B. b. Transport layer ---> Segment C. c. Physical layer ---> Bit D. d. Network layer ---> Frame',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5196,7 +5196,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which data structure follows LIFO principle? Question 65Answer A. a.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5205,7 +5205,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Consider the following code snippet class Animal { void sound() { System.out.println("Animal sound"); } } class Dog extends Animal { void sound() { System.out.println("Bark!"); } } Which OOP concept is illustrated when Dog provides its own version of sound? A. a. Method overriding B. b. Method overloading C. c. Abstraction D. d. Encapsulation',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5214,7 +5214,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of grammar is used to generate all possible patterns of strings in a given formal language? Question 67Answer A. a. Context-free B. b. Context-sensitive C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5223,7 +5223,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which tool is used to troubleshoot the network connectivity? Question 68Answer A. a.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5232,7 +5232,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The time complexity for binary search is__________ A. a. O(n*log(n )2) B. b. O(n2) C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5241,7 +5241,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of access specifier is accessible within the same package or subclasses in a different package? Question 70Answer A. a. Public B. b. Default C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5250,7 +5250,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the basic goal of Normalization? Question 71Answer A. a. To decrease data integrity B. b. To reduce redundancy C. c. To maximize transitive dependency D. d. To increase dependency',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5259,7 +5259,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which protocol is mostly used for communication between client and server in a web application? Question 72Answer A. a. FTP B. b. SMTP C. c. HTTP',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5268,7 +5268,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following layers is responsible for encryption, translation and compression? Question 73Answer A. a. Presentation layer B. b. Data link layer C. c. Transport layer D. d. Network layer',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5277,7 +5277,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the extension of JavaScript file? Question 74Answer A. a. .javaS B. b. .JS C. c. .java D. d. CSS',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5286,7 +5286,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Why is perception still a challenge for AI—even though systems can recognize faces? Question 75Answer A. a. Because perception is unrelated to reasoning B. b. Because AI lacks actuators C. c. Because perception requires common-sense knowledge and robust natural language understanding in open ended worlds D. d. Because sensors are too expensive',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5295,7 +5295,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which service used to translate domain names to ip address? Question 76Answer A. a. HTTPS B. b. DHCP C. c. HTTP D. d. DNS',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5304,7 +5304,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of following monitors incoming and outgoing network traffic and decides whether to allow or block specific traffic based on a defined set of security rules? Question 77Answer A. a. Intrusion detection system (IDS) B. b. Proxy server C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5313,7 +5313,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Consider attributes ID, CITY and NAME. Which one of this can be considered as a super key? Question 78Answer A. a. NAME B. b. ID C. c. CITY D. d. CITY, ID',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5322,7 +5322,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'You want to ensure that a method calculateTax() in class Employee cannot be overridden by any subclass. What declaration achieves this? Question 79Answer A. a. Abstract double calculateTax(); B. b. Final double calculateTax(){…} C. c. Private double calculateTax(){…} D. d. Static double calculateTax(){…}',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5331,7 +5331,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following UML building block that defines the static part of the model and represents physical and conceptual elements? Question 81Answer A. a. Structural things B. b. Behavioral things C. c. An notational things D. d. Grouping things',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5340,7 +5340,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which scenario is best suited for UDP rather than TCP protocol? Question 82Answer A. a. Live video streaming B. b. Email transmission C. c. Downloading the files D. d. Database update',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5349,7 +5349,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of transparency in distributed database system distributes a relation into sub relations where each sub relation is defined by a subset of the columns of the original relation? A. a. Replication B. b. Location C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5358,7 +5358,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In which of the following Learning methods an agent receives feedback in the form of rewards or penalties to maximize cumulative reward? Question 84Answer A. a. Supervised learning B. b. Reinforcement learning C. c. Semi-supervised learning D. d. Unsupervised learning',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5367,7 +5367,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'After deploying a new software system, users reports that the system slows during peak hour. Which software quality attribute primarily affected? Question 85Answer A. a. Maintainability B. b. Performance C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5376,7 +5376,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is WRONGLY stated about an importance of security policy? A. a. To help minimize risk. B. b. To ensure the confidentiality, integrity and availability of data. C. c. To coordinate and enforce a security program across an organization. D. d. To use the system in a passive way',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5385,7 +5385,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is NOT a task of the lexical analyzer? A. a. Generating parse trees B. b. Correlating errors with line numbers C. c. Entering identifiers into the symbol table D. d. Stripping whitespace and comments',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5394,7 +5394,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which sorting algorithm compares each pair of adjacent elements from the beginning of an array and, if they are in reversed order, swaps them; if at least one swaps has been done, repeat step 1. Question 88Answer A. a. Insertion sort B. b. Bubble sort C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5403,7 +5403,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following computer security goal prevents the disclosure of sensitive information to unauthorized users or systems on computer networks? Question 89Answer A. a. Confidentiality B. b. Integrity C. c. Cyberspace D. d. Availability',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5412,7 +5412,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Assume that you have IPv4 addresses in binary notation 11000001 10000011 00011011 11111111 and you are requested to change into dotted decimal notation. What is the equivalent IP address in decimal dotted notation? Question 90Answer A. a.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5421,7 +5421,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '174.27.255 B. b.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5430,7 +5430,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '134.67.254 C. c.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5439,7 +5439,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '130.28.254 D. d.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5448,7 +5448,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '131.27.255',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5457,7 +5457,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'ou have given that Grammar G1 −({S, A, B}, {a, b}, S, {S → AB, A → a, B → b}). Which one is terminal symbol in the give?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5466,7 +5466,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Among the following one is NOT the application of queue in the real world. A. a. It is used in operating systems for handling interrupts. B. b. It is used to maintain the play list in media players in order C. c. It is used in Depth First search D. d. It is widely used as waiting lists for a single shared resource',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5475,7 +5475,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which one of the following is disadvantage of circuit switching? Question 93Answer A. a. Predictable performance B. b. Low latency C. c. Guaranteed bandwidth D. d. Limited scalability',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5484,7 +5484,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A developer stores user login status in both $_SESSION[\'user_id\'] on the server document.cookie = "logged_in=1" on the client An attacker tampers with cookies to set logged_in=1 without authenticating. Which statement is the most accurate? A. a. The system is vulnerable — cookie-only checks bypass server session validation B. b. The system is secure — session data cannot be forged without the server-side secret C. c. The system is vulnerable only if session_id is exposed D. d. The system is secure if HTTPS is used,',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5493,7 +5493,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The language L = {wwᴿ | w {a, b}*} (even-length palindromes) is: Question 95Answer A. a. Regular B. b. Non-deterministic CFL but not deterministic C. c. Deterministic CFL D. d. Context-sensitive but not context-free',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5502,7 +5502,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => '______________is one of the candidate keys chosen by the database designer to uniquely identify the entity set. Question 96Answer A. a. Super key B. b. Candidate key C. c. Social security key D. d. Primary key',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5511,7 +5511,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following statement about function overloading is TRUE? A. a. Overload function have same name but different parameters/type B. b. Overload function is not supported C. c. Overload function must have different return type D. d. Overload function must have the same number of parameters',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5520,7 +5520,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'How does an operating system improve efficiency in a multi-user environment? Question 98Answer A. a. By allowing only one user to access the system at a time B. b. By disabling all background services C. c. By using time-sharing and process scheduling to allocate CPU time fairly among users and processes D. d. By requiring manual intervention for each task',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
         ];
@@ -5533,7 +5533,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following describes the "Bus" topology?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5542,7 +5542,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which OSI layer is responsible for translating data into a format the application layer can understand (e.g., encryption/compression)?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5551,7 +5551,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which SQL command is used to remove all records from a table without deleting the table structure itself?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5560,7 +5560,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In an Operating System, what is "Virtual Memory"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5569,7 +5569,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary goal of the "Requirement Analysis" phase in SDLC?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5578,7 +5578,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Java/C++, a "Constructor" is a special method used to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5587,7 +5587,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which protocol is used by the "ping" command to test network connectivity?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5596,7 +5596,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main characteristic of a "Circular Linked List"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5605,7 +5605,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is "Multitasking" in the context of an Operating System?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5614,7 +5614,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a database, "Atomicity" (from ACID properties) ensures that:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5623,7 +5623,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is an example of a "Data Manipulation Language" (DML) command in SQL?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5632,7 +5632,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a relational database, a "Primary Key" must be:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5641,7 +5641,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which normal form is concerned with removing partial functional dependencies?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5650,7 +5650,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Software Engineering, the "Waterfall Model" is best described as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5659,7 +5659,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of finding and fixing errors in software code is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5668,7 +5668,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which data structure follows the "Last-In, First-Out" (LIFO) principle?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5677,7 +5677,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the time complexity of a binary search algorithm in the worst case?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5686,7 +5686,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which part of the Operating System is responsible for managing CPU scheduling and memory?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5695,7 +5695,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "Deadlock" occurs when:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5704,7 +5704,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Object-Oriented Programming, "Inheritance" allows a class to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5713,7 +5713,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a key characteristic of "Cloud Computing"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5722,7 +5722,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In web development, what does the "CSS" acronym stand for?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5731,7 +5731,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a common "Symmetric Encryption" algorithm?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5740,7 +5740,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In the context of networking, what does the "DHCP" protocol provide?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5749,7 +5749,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which search algorithm is most efficient for a sorted array?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5758,7 +5758,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a database management system, "Concurrency Control" is used to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5767,7 +5767,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which phase of the SDLC involves creating the system blueprint, including user interfaces and data models?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5776,7 +5776,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the purpose of "Interrupts" in an operating system?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5785,7 +5785,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of testing is performed by end-users in a real-world environment before the software is officially released?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5794,7 +5794,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of re-running functional and non-functional tests to ensure that previously developed software still performs after a change is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5803,7 +5803,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a database, what is the purpose of a "Database Index"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5812,7 +5812,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the default subnet mask for a Class B IP address?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5821,7 +5821,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a characteristic of "Peer-to-Peer" (P2P) networks?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5830,7 +5830,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is "Paging" in the context of Operating Systems?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5839,7 +5839,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which SDLC model is characterized by its "Iterative" and "Incremental" nature, focusing on rapid delivery?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5848,7 +5848,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which sorting algorithm has a worst-case time complexity of O(n^2) and is known for its simplicity?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5857,7 +5857,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "Trojan Horse" is a type of malware that:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5866,7 +5866,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Web Technology, what is the primary purpose of the "HTTP" protocol?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5875,7 +5875,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a "Physical Security" measure for protecting IT assets?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5884,7 +5884,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "DDoS" attack aims to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5893,7 +5893,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In IT ethics, "Intellectual Property Rights" (IPR) primarily protect:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5902,7 +5902,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The unauthorized copying and distribution of copyrighted software is known as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5911,7 +5911,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which document acts as a formal agreement between a service provider and a client regarding service quality?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5920,7 +5920,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which wireless security protocol is currently considered the most secure for Wi-Fi networks?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5929,7 +5929,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the purpose of a "Database Backup"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5938,7 +5938,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In project management, the "Critical Path" is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5947,7 +5947,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is an example of an "Open Source" Operating System?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5956,7 +5956,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following best describes "Professionalism" in an IT workplace?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5965,7 +5965,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a primary responsibility of a "System Administrator"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5974,7 +5974,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of determining which users can access specific resources is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5983,7 +5983,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In E-commerce, the "B2C" model stands for:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -5992,7 +5992,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a major security concern for online transactions?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6001,7 +6001,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In the context of the Internet, what is "Bandwidth"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6010,7 +6010,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main goal of "Machine Learning"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6019,7 +6019,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which testing level focuses on verifying that different modules or services work together correctly?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6028,7 +6028,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "Data Warehouse" is primarily used for:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6037,7 +6037,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the purpose of a "Digital Certificate"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6046,7 +6046,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is an example of "Computer Ethics" violation?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6055,7 +6055,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which protocol is responsible for translating domain names (like www.google.com) into IP addresses?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6064,7 +6064,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In an Operating System, the state of a process that is waiting to be assigned to a processor is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6073,7 +6073,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of maintenance is performed to fix errors discovered after the software is in use?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6082,7 +6082,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary advantage of a "Linked List" over an "Array"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6091,7 +6091,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What does "Two-Factor Authentication" (2FA) provide?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6100,7 +6100,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which OSI layer is responsible for routing packets across multiple networks?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6109,7 +6109,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In SQL, the "GROUP BY" clause is used to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6118,7 +6118,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which network topology connects all devices to a central hub or switch?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6127,7 +6127,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The "Internet of Things" (IoT) primarily refers to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6136,7 +6136,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which cloud service model provides a virtualized computing environment over the internet (e.g., AWS EC2)?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6145,7 +6145,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In cloud computing, "SaaS" stands for:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6154,7 +6154,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main purpose of "Configuration Management" in software development?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6163,7 +6163,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "Primary Key" must contain values that are:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6172,7 +6172,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6181,7 +6181,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6190,7 +6190,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6199,7 +6199,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6208,7 +6208,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6217,7 +6217,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6226,7 +6226,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6235,7 +6235,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6244,7 +6244,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6253,7 +6253,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6262,7 +6262,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6271,7 +6271,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6280,7 +6280,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6289,7 +6289,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6298,7 +6298,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6307,7 +6307,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6316,7 +6316,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6325,7 +6325,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6334,7 +6334,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6343,7 +6343,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6352,7 +6352,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6361,7 +6361,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6370,7 +6370,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6379,7 +6379,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6388,7 +6388,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6397,7 +6397,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6406,7 +6406,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6415,7 +6415,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6424,7 +6424,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6433,7 +6433,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a characteristic of a "Decision Support System" (DSS)?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6442,7 +6442,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A formal way of representing the data used and produced by a system is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6451,7 +6451,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The radical redesign of business processes to achieve dramatic improvements in critical measures of performance is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6460,7 +6460,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a relational database, what ensures that no two rows are identical and uniquely identifies a record?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6469,7 +6469,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of translating a task into a series of commands that a computer can use to perform that task is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6478,7 +6478,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which enterprise system integrates all departments and functions across a company into a single computer system?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6487,7 +6487,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which E-commerce model involves individuals selling products or services to other individuals?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6496,7 +6496,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'During which phase of the SDLC is the "Software Requirement Specification" (SRS) document created?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6505,7 +6505,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary purpose of a "Firewall" in an Information System?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6514,7 +6514,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The physical components of a computer system are referred to as:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6523,7 +6523,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In project management, a "Gantt Chart" is primarily used for:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6532,7 +6532,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which SDLC model is characterized by its iterative nature and risk-driven approach?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6541,7 +6541,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The strategy of using Information Systems to gain a competitive advantage by offering unique products is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6550,7 +6550,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary objective of "Supply Chain Management" (SCM) systems?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6559,7 +6559,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of system testing is performed by actual end-users in their own environment?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6568,7 +6568,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Information Security, "Integrity" refers to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6577,7 +6577,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In an ER Diagram, a relationship where one instance of entity A is associated with many instances of entity B is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6586,7 +6586,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which level of management typically uses "Executive Information Systems" (EIS)?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6595,7 +6595,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of moving from an old system to a new system is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6604,7 +6604,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What does "KPI" stand for in business performance monitoring?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6613,7 +6613,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which stage of Herbert Simon’s decision-making model involves identifying, developing, and analyzing possible courses of action?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6622,7 +6622,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A system implementation strategy where the old system is stopped and the new system is started immediately is called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6631,7 +6631,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a database, "Referential Integrity" is maintained through the use of:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6640,7 +6640,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is an advantage of "Prototyping"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6649,7 +6649,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the primary purpose of a "Foreign Key" in a relational database?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6658,7 +6658,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which cloud computing model offers the highest level of control over the underlying hardware and operating systems?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6667,7 +6667,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In decision-making, "Bounded Rationality" suggests that humans:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6676,7 +6676,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which software development methodology emphasizes short, iterative cycles called "Sprints"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6685,7 +6685,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is an example of an "Unstructured Data" source?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6694,7 +6694,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In project management, "Slack Time" (or Float) refers to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6703,7 +6703,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The term "GIGO" in Information Systems stands for:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6712,7 +6712,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main goal of "Software Refactoring"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6721,7 +6721,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which protocol is standard for sending electronic mail over the internet?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6730,7 +6730,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the role of a "Chief Information Officer" (CIO) in an organization?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6739,7 +6739,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which component of an Expert System contains the facts and rules about a specific domain?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6748,7 +6748,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of organizing data in a database to reduce redundancy and improve data integrity is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6757,7 +6757,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The three-schema architecture for database systems is used to support which of the following properties?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6766,7 +6766,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which ethical principle states that one should take the action that produces the least harm or the least potential cost?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6775,7 +6775,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A business model where a company sells products or services directly to individual consumers online is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6784,7 +6784,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of documentation is created specifically for the programmers and analysts who will maintain the system?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6793,7 +6793,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In computer networking, "Latency" refers to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6802,7 +6802,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The practice of using a network of remote servers hosted on the internet to store, manage, and process data is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6811,7 +6811,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which SQL command is used to remove all records from a table without deleting the table structure itself?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6820,7 +6820,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In the "Work Breakdown Structure" (WBS), the lowest level tasks are called:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6829,7 +6829,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which system development approach involves building a small-scale, functional version of the system for evaluation?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6838,7 +6838,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'What is the main function of the "Dynamic Host Configuration Protocol" (DHCP)?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6847,7 +6847,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which ethical issue in the digital age deals with the ownership and protection of creative works such as software and music?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6856,7 +6856,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In project management, the process of purchasing or acquiring products, services, or results needed from outside the project team is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6865,7 +6865,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which type of Information System is specifically designed to support the unstructured decision-making needs of upper-level management?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6874,7 +6874,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of converting readable data into an unreadable format to prevent unauthorized access is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6883,7 +6883,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A "Decision Support System" (DSS) typically uses which of the following to analyze data?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6892,7 +6892,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In the Waterfall model of software development, the "Testing" phase should ideally begin:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6901,7 +6901,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which level of testing focuses on verifying the interactions between integrated units or components?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6910,7 +6910,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which cloud service model provides a platform allowing customers to develop, run, and manage applications without the complexity of infrastructure maintenance?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6919,7 +6919,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In Human-Computer Interaction (HCI), "Affordance" refers to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6928,7 +6928,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which database recovery technique involves undoing the changes made by a transaction that has not been committed?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6937,7 +6937,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'A project manager uses a "Gantt Chart" primarily to:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6946,7 +6946,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The process of evaluating a system at the end of the development process to determine if it meets the user’s requirements is:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6955,7 +6955,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which of the following is a primary characteristic of Big Data often referred to as the "3 Vs"?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6964,7 +6964,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Which device is used to amplify or regenerate signals to extend the distance of a network cable?',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6973,7 +6973,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'The use of information systems to gain a competitive advantage is the primary focus of:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6982,7 +6982,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'In a relational database, a "Relationship" between two tables is established through:',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -6991,7 +6991,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7000,7 +7000,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7009,7 +7009,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7018,7 +7018,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7027,7 +7027,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7036,7 +7036,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7045,7 +7045,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7054,7 +7054,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7063,7 +7063,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7072,7 +7072,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7081,7 +7081,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7090,7 +7090,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7099,7 +7099,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7108,7 +7108,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7117,7 +7117,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7126,7 +7126,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7135,7 +7135,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7144,7 +7144,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7153,7 +7153,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7162,7 +7162,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7171,7 +7171,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7180,7 +7180,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7189,7 +7189,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7198,7 +7198,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7207,7 +7207,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7216,7 +7216,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7225,7 +7225,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7234,7 +7234,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7243,7 +7243,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7252,7 +7252,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7261,7 +7261,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7270,7 +7270,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7279,7 +7279,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7288,7 +7288,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7297,7 +7297,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7306,7 +7306,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7315,7 +7315,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
             array_merge(array (
@@ -7324,7 +7324,7 @@ class ExtraExamsSeeder extends Seeder
   'question_text' => 'Placeholder question to ensure 100 questions exist.',
   'question_type' => 'multiple_choice',
   'points' => 1,
-  'created_by' => 1,
+  'created_by' => $createdBy,
   'approved' => true,
 ), ['topic_id' => Topic::where('topic_name', 'General')->first()?->id]),
         ];
