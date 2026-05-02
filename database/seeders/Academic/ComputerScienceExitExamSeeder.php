@@ -21,6 +21,15 @@ class ComputerScienceExitExamSeeder extends Seeder
 
         $questions = [
             [
+                'question_text' => "Consider nav ul { list-style-type: none; margin: 0; padding: 0; } What problem does this solve when creating a navigation bar?", 'answer' => "Removes bullet points and default spacing, allowing custom layout.", 'explanation' => "a",
+                'options' => [
+                    ['label' => 'a', 'text' => "Removes bullet points and default spacing, allowing custom layout", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Aligns the navbar to the right of the page", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Adds hover effects to list items", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Converts the list into a dropdown menu", 'is_correct' => 0],
+                ]
+            ],
+            [
                 'question_text' => "Which AI approach most directly supports understanding biological intelligence behavior as a scientific goal?", 'answer' => "Cognitive AI", 'explanation' => "c",
                 'options' => [
                     ['label' => 'a', 'text' => "Weak AI", 'is_correct' => 0],
@@ -51,7 +60,6 @@ class ComputerScienceExitExamSeeder extends Seeder
                 'question_text' => "In two-phase locking (2PL), during which phase may a transaction acquire locks but not release any?", 'answer' => "Growing phase", 'explanation' => "a",
                 'options' => [
                     ['label' => 'a', 'text' => "Growing phase", 'is_correct' => 1],
-                    ['label' => 'b', 'text' => "Commit phase", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Validation phase", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Shrinking phase", 'is_correct' => 0],
                 ]
@@ -153,6 +161,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "To generate optimized machine code directly", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "To tokenize the source code", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "To replace the parser with a finite automaton", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "What will be the output of the following program segment? public class Calculation { public static void main(String[] args) { int sum = 0; for(int j = 1; j", 'answer' => "55", 'explanation' => "a",
+                'options' => [
                     ['label' => 'a', 'text' => "55", 'is_correct' => 1],
                     ['label' => 'b', 'text' => "44", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "33", 'is_correct' => 0],
@@ -166,6 +179,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Superclass", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Extends", 'is_correct' => 1],
                     ['label' => 'd', 'text' => "Implements", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "What is the output of the following C++ code fragment? Int a=6, b=8; Int x=2, y=4; Int c(x>y? (a Cout", 'answer' => "a=6 b=7 c=4", 'explanation' => "d",
+                'options' => [
                     ['label' => 'a', 'text' => "a=6 b=5 c=4", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "a=6 b=7 c=5", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "a=8 b=6 c=5", 'is_correct' => 0],
@@ -368,6 +386,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "To create documents and spreadsheets", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "To design computer hardware", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "To act as an intermediary between users and computer hardware", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "How much time units or T( n) taken to compute the following piece of code? int total(int n) { ini int sum=0; for (int i=1;i", 'answer' => "6n+2", 'explanation' => "c",
+                'options' => [
                     ['label' => 'a', 'text' => "5n+5", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "4n2+4", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "6n+2", 'is_correct' => 1],
@@ -456,11 +479,12 @@ class ComputerScienceExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "Which type of heuristic search strategy that evaluates nodes by combining g ( n), the cost to reach the node, and h ( n.), the cost to get from the node to the goal: f ( n) = g ( n) + h ( n) Since g( n) gives the path cost from the start node to node n, and h( n) is the estimated cost of the cheapest path from n to the goal, we have f ( n) = estimated cost of the cheapest solution through n ?", 'answer' => "a", 'explanation' => "",
+                'question_text' => "Which type of heuristic search strategy that evaluates nodes by combining g ( n), the cost to reach the node, and h ( n.), the cost to get from the node to the goal: f ( n) = g ( n) + h ( n) Since g( n) gives the path cost from the start node to node n, and h( n) is the estimated cost of the cheapest path from n to the goal, we have f ( n) = estimated cost of the cheapest solution through n ?", 'answer' => "", 'explanation' => "",
                 'options' => [
                     ['label' => 'a', 'text' => "A* search", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Greedy Best-First Search", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Uniform-cost search", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Depth-first search Ans . A* search", 'is_correct' => 0],
                 ]
             ],
             [
@@ -470,11 +494,6 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "mkleaf(num, value)", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "mkleaf(id, entry)", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "mknode(op, left, right)", 'is_correct' => 1],
-                ]
-            ],
-            [
-                'question_text' => "Suppose Mr. Negesa might act as Mr. Dereje and send message to Registrar X, the registrar might be lead to believe that message indeed come from Mr. Dereje. What types of attack Mr. Negesa has committed?", 'answer' => "Masquerade", 'explanation' => "c",
-                'options' => [
                     ['label' => 'a', 'text' => "Denial of service", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Modification of message", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Masquerade", 'is_correct' => 1],
@@ -559,7 +578,6 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'a', 'text' => "Application layer ---> Data", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Transport layer ---> Segment", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Physical layer ---> Bit", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Network layer ---> Frame", 'is_correct' => 1],
                 ]
             ],
             [
@@ -569,6 +587,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Queues", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Stacks", 'is_correct' => 1],
                     ['label' => 'd', 'text' => "Trees", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Consider the following code snippet class Animal { void sound() { System.out.println(\"Animal sound\"); } } class Dog extends Animal { void sound() { System.out.println(\"Bark!\"); } } Which OOP concept is illustrated when Dog provides its own version of sound?", 'answer' => "Method overriding", 'explanation' => "a",
+                'options' => [
                     ['label' => 'a', 'text' => "Method overriding", 'is_correct' => 1],
                     ['label' => 'b', 'text' => "Method overloading", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Abstraction", 'is_correct' => 0],
@@ -816,6 +839,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Low latency", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Guaranteed bandwidth", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Limited scalability", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "A developer stores user login status in both \$_SESSION[\'user_id\'] on the server document.cookie = \"logged_in=1\" on the client An attacker tampers with cookies to set logged_in=1 without authenticating. Which statement is the most accurate?", 'answer' => "The system is vulnerable — cookie-only checks bypass server session validation.", 'explanation' => "a",
+                'options' => [
                     ['label' => 'a', 'text' => "The system is vulnerable — cookie-only checks bypass server session validation", 'is_correct' => 1],
                     ['label' => 'b', 'text' => "The system is secure — session data cannot be forged without the server-side secret", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "The system is vulnerable only if session_id is exposed", 'is_correct' => 0],
@@ -865,6 +893,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Changing content or lively", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Contain the same prebuilt content each time the page is loaded", 'is_correct' => 1],
                     ['label' => 'd', 'text' => "Ability to connect to a database", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Why should form  elements include an associated  with the for attribute?", 'answer' => "It improves accessibility: screen readers announce the label when the input is focused. Question number 100 Answer: C", 'explanation' => "d",
+                'options' => [
                     ['label' => 'a', 'text' => "It enables offline form storage", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "It encrypts user data", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "It increases form submission speed", 'is_correct' => 0],

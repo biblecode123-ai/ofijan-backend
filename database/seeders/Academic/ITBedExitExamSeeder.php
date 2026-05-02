@@ -246,12 +246,53 @@ class ITBedExitExamSeeder extends Seeder
                 ]
             ],
             [
+                'question_text' => "What is the error of the following program segment? int[] b = new int[10]; for (int i = 0; i", 'answer' => "a", 'explanation' => "The loop uses \"",
+                'options' => [
+                    ['label' => 'a', 'text' => "Referencing an array element outside the bounds", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Array initialization is not correct", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Array assignment is not correct", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "No error", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which one of the following is true about Remark in VB Programming?", 'answer' => "c", 'explanation' => "Remarks (comments) are non-executable statements used to document code for humans and are ignored by the compiler.",
+                'options' => [
+                    ['label' => 'a', 'text' => "// used for single line remark", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Remark is useful for small program", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Remark statements are non-executable.", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "A Remark is only read by Machines", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following is not the property of relational database?", 'answer' => "b", 'explanation' => "In a formal relation, every tuple (row) must be unique to ensure data integrity.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Each column has a distinct name", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Each tuple in a relation should not be unique", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "The values of an attribute are all from the same domain", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Each cell of a relation contains exactly one single value", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which skill is not such important for a project manager to manage information technology projects?", 'answer' => "a", 'explanation' => "While helpful, advanced mathematical skill is generally less critical for a PM than leadership, technical understanding, and management skills.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Mathematical skill", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Leadership skill", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Technical skill", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Management skill", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which one is true about action research?", 'answer' => "a", 'explanation' => "Action research is characterized by being conducted by the practitioners (like teachers or developers) to solve their own professional problems.",
+                'options' => [
+                    ['label' => 'a', 'text' => "It is done by the actual practitioners of the problem", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "It is regress and highly procedural", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It is done in a group form but not at individual level", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "It is a two-step spiral process that includes planning and fact-finding.", 'is_correct' => 0],
+                ]
+            ],
+            [
                 'question_text' => "One end-point of a two-way communication link between two programs or process running on the network is called?", 'answer' => "b", 'explanation' => "A socket is an endpoint in a communication flow between two processes over a network.",
                 'options' => [
-                    ['label' => 'a', 'text' => "Port", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Socket", 'is_correct' => 1],
-                    ['label' => 'c', 'text' => "Client-server", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "TCP/IP", 'is_correct' => 0],
                     ['label' => 'a', 'text' => "Port", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Socket", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Client-server", 'is_correct' => 0],
@@ -265,19 +306,11 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Contents are printed/written on it", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Chalk is available around it.", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "its color is black", 'is_correct' => 0],
-                    ['label' => 'a', 'text' => "It is available in the classroom", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Contents are printed/written on it", 'is_correct' => 1],
-                    ['label' => 'c', 'text' => "Chalk is available around it.", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "its color is black", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one of the following network devices is used to transmit packets to their destinations by charting a path through the sea of interconnected networking devices using different network topologies?", 'answer' => "d", 'explanation' => "Routers operate at the Network Layer (Layer 3) and use routing tables to determine the best path for data packets.",
                 'options' => [
-                    ['label' => 'a', 'text' => "Switch", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Repeater", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "Bridge", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Router", 'is_correct' => 1],
                     ['label' => 'a', 'text' => "Switch", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Repeater", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Bridge", 'is_correct' => 0],
@@ -291,19 +324,11 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Curriculum design", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Curriculum evaluation", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Curriculum development", 'is_correct' => 0],
-                    ['label' => 'a', 'text' => "Curriculum type", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Curriculum design", 'is_correct' => 1],
-                    ['label' => 'c', 'text' => "Curriculum evaluation", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Curriculum development", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one is a curriculum type that the learner has no option but to study the prescribed course or subjects?", 'answer' => "d", 'explanation' => "Core curriculum consists of a set of courses that are considered essential for all students.",
                 'options' => [
-                    ['label' => 'a', 'text' => "Actual Curriculum", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Formal curriculum", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "Informal curriculum", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Core curriculum", 'is_correct' => 1],
                     ['label' => 'a', 'text' => "Actual Curriculum", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Formal curriculum", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Informal curriculum", 'is_correct' => 0],
@@ -317,19 +342,11 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "It is a technique that used to calculate the expected time for a particular task", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "It is a method to show project tasks and their interrelationships", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "It is an automated software estimation model to estimate project costs", 'is_correct' => 1],
-                    ['label' => 'a', 'text' => "It is a graphical technique used in planning and controlling projects", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "It is a technique that used to calculate the expected time for a particular task", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "It is a method to show project tasks and their interrelationships", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "It is an automated software estimation model to estimate project costs", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which one of the following command is use to show the OSPF operation on the interfaces?", 'answer' => "a", 'explanation' => "The \"show ip ospf interface\" command provides OSPF-specific information on a per-interface basis.",
                 'options' => [
-                    ['label' => 'a', 'text' => "router#show ip ospf interface", 'is_correct' => 1],
-                    ['label' => 'b', 'text' => "router#show ip ospf events", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "router#show ip ospf database", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "router#show ip ospf", 'is_correct' => 0],
                     ['label' => 'a', 'text' => "router#show ip ospf interface", 'is_correct' => 1],
                     ['label' => 'b', 'text' => "router#show ip ospf events", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "router#show ip ospf database", 'is_correct' => 0],
@@ -343,10 +360,6 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "The sender and receiver use both Private and Public keys", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "The sender and receiver use the shared or single key.", 'is_correct' => 1],
-                    ['label' => 'a', 'text' => "The Sender uses the private Key to encrypt whereas the receiver uses Public decrypt", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "The sender and receiver use both Private and Public keys", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "The sender and receiver use the shared or single key.", 'is_correct' => 1],
                 ]
             ],
             [
@@ -356,19 +369,11 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Managing Changes to the Baseline Project Plan", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Monitoring Project Progress against the Baseline Project Plan", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Describing Project Scope, Alternatives, and Feasibility", 'is_correct' => 1],
-                    ['label' => 'a', 'text' => "Communicating the Project Status", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Managing Changes to the Baseline Project Plan", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "Monitoring Project Progress against the Baseline Project Plan", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Describing Project Scope, Alternatives, and Feasibility", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which of the following tag used to embed JavaScript in HTML document?", 'answer' => "d", 'explanation' => "The  tag is the standard HTML element used to define or reference executable client-side scripts.",
                 'options' => [
-                    ['label' => 'a', 'text' => "", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "", 'is_correct' => 1],
                     ['label' => 'a', 'text' => "", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "", 'is_correct' => 0],
@@ -400,6 +405,69 @@ class ITBedExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "The nature of reality.", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "The meaning of life.", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "The nature and connecting with the earth.", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following statements does not go in favor of the individual aims of education?", 'answer' => "d", 'explanation' => "Individual aims focus on personal growth; the idea that \"Society is supreme\" aligns with social aims rather than individual ones.",
+                'options' => [
+                    ['label' => 'a', 'text' => "The individual is an asset to the society; his development and growth are necessary", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Every individual is unique; development of his potentialities is essential,", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "The society is strong if the individual is strong,", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Society is supreme and all individuals are only parts of it.", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "Application of principles of sociology to education is known as.", 'answer' => "c", 'explanation' => "Educational sociology is the study of how social institutions and individual experiences affect education and its outcomes.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Social Science of Education", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Social foundation of Education.", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Educational Sociology.", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Sociology of Education.", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "What is Primary Partition?", 'answer' => "a", 'explanation' => "A primary partition is a partition that can be used to boot an operating system.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Active Partition used to boot the system", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "formatted Partitions which cannot be for any file system", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "used to organize files and folders on the hard disk", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "unallocated space on the hard disk", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "If teacher Mohamed reports the assumptions/data as he observes without making certain analysis/interpretation, what levels of reflection that teacher Mohamed does?", 'answer' => "d", 'explanation' => "Technical reflection focuses on the routine reporting of events and behaviors without deeper analysis of the underlying causes.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Procedural reflection", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Critical reflection", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Reflection before the action", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Technical reflection", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following is not true about Power-On Self-Test (POST)", 'answer' => "a", 'explanation' => "POST is a built-in firmware (BIOS/UEFI) routine, not a Microsoft Diagnostics (MSD) program.",
+                'options' => [
+                    ['label' => 'a', 'text' => "It is a Microsoft Diagnostics (MSD) program to detect software errors", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "It cannot indicate whether there is a problem with the hard disk", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It detects and tests major hardware components", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "It is a software diagnostic tool to identify software problem", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Good mobile user interface cannot be characterized by?", 'answer' => "a", 'explanation' => "Complexity and difficulty to use are traits of poor UI design, not good UI design.",
+                'options' => [
+                    ['label' => 'a', 'text' => "how it is complex and hard to use", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "How easy it is to use a certain user interface", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "How fast information can be input through the user interface", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "How fast the user can process the information coming back from the system", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following MySQL command is used to view only Student with ID Number ET00123/13 from Table student?", 'answer' => "d", 'explanation' => "The SELECT statement combined with the WHERE clause is used to filter records based on specific criteria.",
+                'options' => [
+                    ['label' => 'a', 'text' => "View * FROM Student WHERE ID=\'ET00123/13\';", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "View * FROM Student;", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "SELECT * FROM Student;", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "SELECT * FROM Student WHERE ID=\'ET00123/13\';", 'is_correct' => 1],
                 ]
             ],
             [
@@ -529,51 +597,6 @@ class ITBedExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "Which of the following MySQL Query is used to insert data from VB GUI Form to the table STUDENT?", 'answer' => "c", 'explanation' => "Option C follows the correct INSERT INTO syntax with the VALUES keyword and proper VB string concatenation.",
-                'options' => [
-                    ['label' => 'a', 'text' => "Insert into STUDENT values(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Insert into STUDENT (fullame, ID, Dept)(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "Insert into STUDENT (fullame, ID, Dept) VALUES (\'\' & TextBox1.Text & ...)", 'is_correct' => 1],
-                    ['label' => 'd', 'text' => "Insert STUDENT values(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
-                ]
-            ],
-            [
-                'question_text' => "HTTPS is ___?", 'answer' => "c", 'explanation' => "HTTPS (Hypertext Transfer Protocol Secure) provides encrypted communication and is essential for financial and sensitive data.",
-                'options' => [
-                    ['label' => 'a', 'text' => "It is not important for the web programming", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "It use the port number 8080", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "It is the secured HTTP and useful financial industry", 'is_correct' => 1],
-                    ['label' => 'd', 'text' => "It is the same as HTTP.", 'is_correct' => 0],
-                ]
-            ],
-            [
-                'question_text' => "What is database schema?", 'answer' => "c", 'explanation' => "A schema is the formal description or structure of the entire database, defining how data is organized.",
-                'options' => [
-                    ['label' => 'a', 'text' => "It is a collection of logically related data", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "It is an interface that used to interact with the DBMS", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "It is the description of a database", 'is_correct' => 1],
-                    ['label' => 'd', 'text' => "It is a named, two-dimensional table of data", 'is_correct' => 0],
-                ]
-            ],
-            [
-                'question_text' => "Which of the following does not influence the process of education?", 'answer' => "c", 'explanation' => "While a Principal manages a school, the broader \"process of education\" is driven by social, political, and cultural structures.",
-                'options' => [
-                    ['label' => 'a', 'text' => "Political organization of the society", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "The culture of the society and its social institutions", 'is_correct' => 0],
-                    ['label' => 'c', 'text' => "The interest of the school Principal", 'is_correct' => 1],
-                    ['label' => 'd', 'text' => "Social class structures", 'is_correct' => 0],
-                ]
-            ],
-            [
-                'question_text' => "Which of the following command used to retrieve data form the stored database file?", 'answer' => "b", 'explanation' => "The SELECT statement is the primary DML command used to query or retrieve data from a database.",
-                'options' => [
-                    ['label' => 'a', 'text' => "CREATE", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "SELECT", 'is_correct' => 1],
-                    ['label' => 'c', 'text' => "GRANT", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "ALTER", 'is_correct' => 0],
-                ]
-            ],
-            [
                 'question_text' => "Which of the following Java keyword is used to declare an exception?", 'answer' => "b", 'explanation' => "The \"throws\" keyword is used in a method signature to declare that the method might throw specific exceptions.",
                 'options' => [
                     ['label' => 'a', 'text' => "catch", 'is_correct' => 0],
@@ -628,6 +651,42 @@ class ITBedExitExamSeeder extends Seeder
                 ]
             ],
             [
+                'question_text' => "Which of the following is not the advantage of object oriented programming?", 'answer' => "b", 'explanation' => "Lesser extensibility is a disadvantage; OOP is actually designed for high extensibility through inheritance and polymorphism.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Robust to eliminate error-prone situations", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Lesser extensibility", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Reuse to build more reliable and effective systems", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Portable and having no implementation dependent", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "The purpose of implementation or coding in project management is?", 'answer' => "c", 'explanation' => "The implementation phase is specifically where the software design is translated into executable source code.",
+                'options' => [
+                    ['label' => 'a', 'text' => "To convert logical design into conceptual design", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "To install and operate the developed information system", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "To translate the software design into source code", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "To transform the requirements specified in the SRS document into a structure", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "The name that programmers give to classes, methods, and variables is called?", 'answer' => "c", 'explanation' => "Identifiers are user-defined names for various programmable elements like variables and functions.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Key words", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Data types", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Identifiers", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Class", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "The key difference between structured and object oriented Paradigm is that?", 'answer' => "b", 'explanation' => "The core of OOP is viewing a system as a set of objects that interact with each other to perform tasks.",
+                'options' => [
+                    ['label' => 'a', 'text' => "In structured approach applications is developed in which data is separated from behavior", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "In object oriented approach, system is defined as a collection of interacting objects", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "In object oriented approach, systems is developed based on data or processes rather than objects", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "In structured approach, a system be separated into data and functions", 'is_correct' => 0],
+                ]
+            ],
+            [
                 'question_text' => "Identify from the following group of action verbs that are not used to write specific educational objectives.", 'answer' => "a", 'explanation' => "Action verbs must be observable and measurable. Verbs like \"understand\" or \"know\" are internal mental states and difficult to measure directly.",
                 'options' => [
                     ['label' => 'a', 'text' => "understand, appreciate, admire and know", 'is_correct' => 1],
@@ -659,36 +718,62 @@ class ITBedExitExamSeeder extends Seeder
                 'options' => [
                     ['label' => 'a', 'text' => "A schedule is serializable if it is equivalent to some serial schedule", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "A Serial schedule is serializable", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "r1(X); w1(X); r2(X); r1(Y); w2(X); w1(Y); a1; a2; this schedule is not recoverable schedule", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Concurrent execution of transactions improves throughput and system utilization", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Films, filmstrips, television, video, multimedia can be named as:", 'answer' => "a", 'explanation' => "These media types combine both sound (audio) and visual elements, classifying them as Audiovisual media.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Audiovisual media", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Print media", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Static /display media", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Locally prepared media", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one of the following cisco’s router command is used to assign name GC to the router?", 'answer' => "a", 'explanation' => "The correct syntax in Cisco IOS global configuration mode is \"hostname [name]\".",
                 'options' => [
+                    ['label' => 'a', 'text' => "Hostname GC", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Name GC", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Host GC", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Host name GC", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "___ is a network security device that monitors incoming and outgoing network traffic and permits or blocks data packets based on a set of security rules.", 'answer' => "c", 'explanation' => "A firewall acts as a barrier, filtering traffic based on predefined security rules.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Telnet", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "VPN", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Firewall", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "SSH", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which of the following PHP Programming is used to find the length of a string?", 'answer' => "b", 'explanation' => "The strlen() function in PHP is specifically designed to return the length of a given string.",
                 'options' => [
+                    ['label' => 'a', 'text' => "strpos example", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "strlen example", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "strrev example", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "No PHP code", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one of the following loop will always execute the block of code once, it will then check the condition, and repeat the loop while the specified condition is true in PHP programming", 'answer' => "d", 'explanation' => "A \"do...while\" loop is an exit-controlled loop, ensuring the code block runs at least once before the condition is evaluated.",
                 'options' => [
+                    ['label' => 'a', 'text' => "For", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "For each", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "While", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Do... while", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which one of the following routing protocol is used to connect two autonomous systems?", 'answer' => "b", 'explanation' => "BGP (Border Gateway Protocol) is the standard Exterior Gateway Protocol (EGP) used to exchange routing information between different autonomous systems.",
                 'options' => [
+                    ['label' => 'a', 'text' => "OSPF", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "BGP", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "RIP", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "EIGRP", 'is_correct' => 0],
                 ]
             ],
             [

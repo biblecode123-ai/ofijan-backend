@@ -195,7 +195,6 @@ class MarketingExitExamSeeder extends Seeder
                 'question_text' => "Extracted Text: The process by which people select, organize, and interpret information to form a meaningful picture of the world is called____.", 'answer' => "Perception is defined as the process by which individuals select, organize, and interpret sensory information to create a meaningful picture of the world. This is a fundamental concept in understanding consumer behavior. ________________________________________", 'explanation' => "c",
                 'options' => [
                     ['label' => 'a', 'text' => "Readiness b. Selectivity c. Perception d. Exposure", 'is_correct' => 0],
-                    ['label' => 'a', 'text' => "The moderator must be prepared, experienced, and armed with a detailed list of topics to be discussed. b. The moderator should not be empathetic or sensitive to the participants\' situations and comments. c. The focus group moderator has to eliminate any preconceptions on the topic from his or her mind. d. The moderator must strive for a very delicate balance between stimulating natural discussions among all of the group members while ensuring that the focus of the discussion does not stray too far from the topic.", 'is_correct' => 0],
                 ]
             ],
             [
@@ -280,11 +279,6 @@ class MarketingExitExamSeeder extends Seeder
                 'question_text' => "Extracted Text: The futures market serves a variety of purpose Except", 'answer' => "Futures markets actually FACILITATE (not hinder) the financing of stored commodities. The other options are all legitimate purposes of futures markets: price discovery (b), hedging/locking in prices (c), and providing a speculative medium (d). ________________________________________", 'explanation' => "a",
                 'options' => [
                     ['label' => 'a', 'text' => "Hinder the financing of stored commodities b. A price-discovery mechanism c. Lock in profitable prices d. A speculative medium", 'is_correct' => 1],
-                ]
-            ],
-            [
-                'question_text' => "Extracted Text: Almaz would like to have hairdressing services only from one service provider all the time. Such kind of loyalty is known as", 'answer' => "Hard-core loyalty (also called absolute loyalty) describes consumers who are committed to a single brand or service provider and purchase exclusively from them. Switchers have no loyalty, shifting loyalty moves between brands, and split loyalty involves dividing purchases among several brands. ________________________________________", 'explanation' => "b",
-                'options' => [
                     ['label' => 'a', 'text' => "Switcher b. Hard-core Loyalty c. Shifting Loyalty d. Split Loyalty", 'is_correct' => 0],
                 ]
             ],
@@ -531,7 +525,7 @@ class MarketingExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "Behavior: They make a purchase (Do). ________________________________________", 'answer' => "a", 'explanation' => "",
+                'question_text' => "Behavior: They make a purchase (Do). ________________________________________", 'answer' => "", 'explanation' => "",
                 'options' => [
                 ]
             ],
