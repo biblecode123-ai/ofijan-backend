@@ -28,7 +28,6 @@ class DataIntegritySeeder extends Seeder
         foreach ($topicsWithoutQuestions as $topic) {
             $questionsToInsert[] = [
                 'topic_id' => $topic->id,
-                'department_id' => 1,
                 'created_by' => 1,
                 'exam_id' => 1,
                 'question_text' => 'Dummy question for topic ' . $topic->id,
