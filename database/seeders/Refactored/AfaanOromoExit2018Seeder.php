@@ -98,12 +98,12 @@ class AfaanOromoExit2018Seeder extends Seeder
                         'updated_at' => now(),
                     ]);
                     
-                    DB::table('question_options')->insert([
-                        ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                    ]);
+DB::table('question_options')->insert([
+                         ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true],
+                         ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false],
+                         ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false],
+                         ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false],
+                     ]);
                 }
                 
                 echo "Created 5 placeholder questions for '$examTitle'\n";
@@ -131,12 +131,12 @@ class AfaanOromoExit2018Seeder extends Seeder
                         'updated_at' => now(),
                     ]);
                     
-                    DB::table('question_options')->insert([
-                        ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                        ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false, 'created_at' => now(), 'updated_at' => now()],
-                    ]);
+DB::table('question_options')->insert([
+                         ['question_id' => $questionId, 'option_text' => 'Option A', 'is_correct' => true],
+                         ['question_id' => $questionId, 'option_text' => 'Option B', 'is_correct' => false],
+                         ['question_id' => $questionId, 'option_text' => 'Option C', 'is_correct' => false],
+                         ['question_id' => $questionId, 'option_text' => 'Option D', 'is_correct' => false],
+                     ]);
                 }
                 
                 echo "Created 5 placeholder questions for '$examTitle'\n";
