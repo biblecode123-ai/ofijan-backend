@@ -2,7 +2,7 @@
 
 /**
  * Robust script to generate separate, clean Laravel seeders for 12 Exit Exams.
- * Uses advanced parsing to handle various SQL formats and TXT files.
+ * Uses a sequential parser to correctly link questions and options.
  */
 
 ini_set('memory_limit', '-1');
@@ -20,11 +20,18 @@ function cleanText($text) {
     return trim($text);
 }
 
+function stripComments($str) {
+    $str = preg_replace("/--.*?\n/", "\n", $str);
+    $str = preg_replace("/\/\*.*?\*\//s", "", $str);
+    return $str;
+}
+
 /**
  * Extract tuples like (1, 2, 'text', 'more text') from a string.
  * Handles nested parentheses and escaped quotes.
  */
 function extractTuples($str) {
+    $str = stripComments($str);
     $tuples = [];
     $len = strlen($str);
     $depth = 0;
@@ -106,127 +113,88 @@ function splitValues($str) {
 }
 
 /**
- * Parse SQL files that use variable-based IDs (@question_id or @q_id)
+ * Sequential SQL parser to handle both variable-based and ID-based SQL.
  */
-function parseVariableBasedSql($content) {
+function parseSequentialSql($content) {
     $questions = [];
-    $currentQuestion = null;
-    $lines = explode("\n", $content);
-
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if (empty($line) || strpos($line, '--') === 0) continue;
-
-        // Match question INSERT
-        // Matches: INSERT INTO questions (...) VALUES (@exam_id, (SELECT...), 'text', 'exp', 'ans', ...)
-        if (preg_match("/INSERT INTO questions\s*\(.*?\)\s*VALUES\s*\(/i", $line)) {
-            // Find the VALUES part - it might be multi-line but we assume the regex finds the start
-            // We'll extract the first tuple from this line and following lines if needed
-            // But usually these files have one INSERT per line
-            $block = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
-            $tuples = extractTuples($block);
-            if (!empty($tuples)) {
-                $vals = $tuples[0];
-                // Mapping depends on the columns. Standard: (exam_id, topic_id, question_text, answer, explanation, ...)
-                // We need to find question_text, answer, explanation.
-                // In Biology: (exam_id, topic_id, question_text, answer, explanation, question_type, approved, points, ...)
-                // Text is at index 2, answer at index 3, explanation at index 4
-                $qText = cleanText($vals[2] ?? '');
-                $ans = cleanText($vals[3] ?? '');
-                $exp = cleanText($vals[4] ?? '');
+    $idMap = [];
+    $lastQ = null;
+    
+    // Split into statements by semicolon, but carefully
+    // Using preg_split with a lookahead for common SQL start tokens
+    $parts = preg_split("/(?=INSERT INTO|SET @q_id|SET @question_id|START TRANSACTION|COMMIT|SET FOREIGN_KEY_CHECKS)/i", $content);
+    
+    foreach ($parts as $part) {
+        $part = trim($part);
+        if (empty($part)) continue;
+        
+        if (preg_match("/INSERT INTO questions/i", $part)) {
+            $vPos = stripos($part, 'VALUES');
+            if ($vPos === false) continue;
+            $valuesPart = substr($part, $vPos + 6);
+            $tuples = extractTuples($valuesPart);
+            foreach ($tuples as $t) {
+                if (count($t) < 3) continue;
                 
-                if ($qText) {
-                    if ($currentQuestion !== null) $questions[] = $currentQuestion;
-                    $currentQuestion = [
-                        'text' => $qText,
-                        'answer' => $ans ?: 'a',
-                        'explanation' => $exp,
+                if (strpos($t[0], '@') !== false) {
+                    // Variable-based: (exam_id, topic_id, question_text, answer, explanation, ...)
+                    $q = [
+                        'text' => cleanText($t[2] ?? ''),
+                        'answer' => cleanText($t[3] ?? ''),
+                        'explanation' => cleanText($t[4] ?? ''),
                         'options' => []
                     ];
+                    $questions[] = $q;
+                    $lastQ = &$questions[count($questions) - 1];
+                } else {
+                    // ID-based: (id, exam_id, topic_id, question_text, answer, explanation, ...)
+                    $id = trim($t[0], "' ");
+                    $q = [
+                        'text' => cleanText($t[3] ?? ''),
+                        'answer' => cleanText($t[4] ?? ''),
+                        'explanation' => cleanText($t[5] ?? ''),
+                        'options' => []
+                    ];
+                    $questions[] = $q;
+                    $idx = count($questions) - 1;
+                    $idMap[$id] = &$questions[$idx];
+                    $lastQ = &$questions[$idx];
                 }
             }
-        }
-
-        // Match option INSERT referencing @question_id or @q_id
-        if ($currentQuestion !== null && preg_match("/INSERT INTO question_options\s*\(.*?\)\s*VALUES\s*(.*)/i", $line, $m)) {
-            $tuples = extractTuples($m[1]);
-            foreach ($tuples as $vals) {
-                // Option tuple: (question_id, label, text, is_correct)
-                if (count($vals) >= 4) {
-                    $currentQuestion['options'][] = [
-                        'label' => cleanText($vals[1]),
-                        'text' => cleanText($vals[2]),
-                        'is_correct' => (int)trim($vals[3], "' ")
+        } elseif (preg_match("/INSERT INTO question_options/i", $part)) {
+            $vPos = stripos($part, 'VALUES');
+            if ($vPos === false) continue;
+            $valuesPart = substr($part, $vPos + 6);
+            $tuples = extractTuples($valuesPart);
+            foreach ($tuples as $t) {
+                if (count($t) < 4) continue;
+                $qRef = trim($t[0], "' ");
+                if ($qRef === '@q_id' || $qRef === '@question_id') {
+                    if ($lastQ !== null) {
+                        $lastQ['options'][] = [
+                            'label' => cleanText($t[1]),
+                            'text' => cleanText($t[2]),
+                            'is_correct' => (int)trim($t[3], "' ")
+                        ];
+                    }
+                } elseif (isset($idMap[$qRef])) {
+                    $idMap[$qRef]['options'][] = [
+                        'label' => cleanText($t[1]),
+                        'text' => cleanText($t[2]),
+                        'is_correct' => (int)trim($t[3], "' ")
                     ];
                 }
             }
         }
     }
-
-    if ($currentQuestion !== null) $questions[] = $currentQuestion;
+    
+    // Return copy to break references if needed, though not strictly necessary in PHP
     return $questions;
-}
-
-/**
- * Parse SQL files that use numeric IDs
- */
-function parseIdBasedSql($content) {
-    $questionsMap = [];
-    $questionsList = [];
-
-    // Extract questions
-    preg_match_all("/INSERT INTO questions\s*\(.*?\)\s*VALUES\s*(.*?);/si", $content, $qBlocks);
-    foreach ($qBlocks[1] as $block) {
-        $tuples = extractTuples($block);
-        foreach ($tuples as $vals) {
-            // (id, exam_id, topic_id, question_text, answer, explanation, ...)
-            if (count($vals) >= 6) {
-                $id = trim($vals[0], "' ");
-                $qObj = [
-                    'text' => cleanText($vals[3]),
-                    'answer' => cleanText($vals[4]),
-                    'explanation' => cleanText($vals[5]),
-                    'options' => []
-                ];
-                $questionsMap[$id] = count($questionsList);
-                $questionsList[] = $qObj;
-            }
-        }
-    }
-
-    // Extract options
-    preg_match_all("/INSERT INTO question_options\s*\(.*?\)\s*VALUES\s*(.*?);/si", $content, $oBlocks);
-    foreach ($oBlocks[1] as $block) {
-        $tuples = extractTuples($block);
-        foreach ($tuples as $vals) {
-            // (question_id, label, text, is_correct)
-            if (count($vals) >= 4) {
-                $qId = trim($vals[0], "' ");
-                if (isset($questionsMap[$qId])) {
-                    $idx = $questionsMap[$qId];
-                    $questionsList[$idx]['options'][] = [
-                        'label' => cleanText($vals[1]),
-                        'text' => cleanText($vals[2]),
-                        'is_correct' => (int)trim($vals[3], "' ")
-                    ];
-                }
-            }
-        }
-    }
-
-    return $questionsList;
-}
-
-function parseSqlFile($content) {
-    if (strpos($content, '@question_id') !== false || strpos($content, '@q_id') !== false) {
-        return parseVariableBasedSql($content);
-    }
-    return parseIdBasedSql($content);
 }
 
 function parseTxtFile($content) {
     if (strpos($content, 'INSERT INTO') !== false) {
-        return parseSqlFile($content);
+        return parseSequentialSql($content);
     }
     
     // Fallback for simple tuple format
@@ -269,11 +237,9 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
         }
         $content = file_get_contents($path);
         
-        if (strpos($content, 'INSERT INTO') !== false) {
-            $data = parseSqlFile($content);
-        } else {
-            $data = parseTxtFile($content);
-        }
+        $data = (strpos($content, 'INSERT INTO') !== false) 
+            ? parseSequentialSql($content) 
+            : parseTxtFile($content);
         
         echo "  Parsed $path: " . count($data) . " questions";
         $withOpts = count(array_filter($data, fn($q) => count($q['options']) > 0));
@@ -293,7 +259,7 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
             $finalQuestions[] = $q;
             $seenTexts[$key] = true;
         } else {
-            // If already seen, but this one has options and the previous didn't, replace it
+            // Keep the one with more options
             foreach ($finalQuestions as &$fq) {
                 if (md5(strtolower(trim($fq['text']))) === $key) {
                     if (count($q['options']) > count($fq['options'])) {

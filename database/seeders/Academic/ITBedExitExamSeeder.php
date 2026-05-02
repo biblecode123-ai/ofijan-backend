@@ -248,51 +248,131 @@ class ITBedExitExamSeeder extends Seeder
             [
                 'question_text' => "One end-point of a two-way communication link between two programs or process running on the network is called?", 'answer' => "b", 'explanation' => "A socket is an endpoint in a communication flow between two processes over a network.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Port", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Socket", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Client-server", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "TCP/IP", 'is_correct' => 0],
+                    ['label' => 'a', 'text' => "Port", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Socket", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Client-server", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "TCP/IP", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "I feel that a blackboard is an instructional technology if and only if:", 'answer' => "b", 'explanation' => "Technology becomes \"instructional\" when it is used to deliver or organize content for learning purposes.",
                 'options' => [
+                    ['label' => 'a', 'text' => "It is available in the classroom", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Contents are printed/written on it", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Chalk is available around it.", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "its color is black", 'is_correct' => 0],
+                    ['label' => 'a', 'text' => "It is available in the classroom", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Contents are printed/written on it", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Chalk is available around it.", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "its color is black", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one of the following network devices is used to transmit packets to their destinations by charting a path through the sea of interconnected networking devices using different network topologies?", 'answer' => "d", 'explanation' => "Routers operate at the Network Layer (Layer 3) and use routing tables to determine the best path for data packets.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Switch", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Repeater", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Bridge", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Router", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "Switch", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Repeater", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Bridge", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Router", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which one refers the identification of the major parts of the curriculum plan?", 'answer' => "b", 'explanation' => "Curriculum design refers to the deliberate organization of curriculum parts to facilitate learning.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Curriculum type", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Curriculum design", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Curriculum evaluation", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Curriculum development", 'is_correct' => 0],
+                    ['label' => 'a', 'text' => "Curriculum type", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Curriculum design", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Curriculum evaluation", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Curriculum development", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one is a curriculum type that the learner has no option but to study the prescribed course or subjects?", 'answer' => "d", 'explanation' => "Core curriculum consists of a set of courses that are considered essential for all students.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Actual Curriculum", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Formal curriculum", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Informal curriculum", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Core curriculum", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "Actual Curriculum", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Formal curriculum", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Informal curriculum", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Core curriculum", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "What is Constructive Cost Model (COCOMO) in project management?", 'answer' => "d", 'explanation' => "COCOMO is an algorithmic software cost estimation model that uses a regression formula based on historical data.",
                 'options' => [
+                    ['label' => 'a', 'text' => "It is a graphical technique used in planning and controlling projects", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "It is a technique that used to calculate the expected time for a particular task", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It is a method to show project tasks and their interrelationships", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "It is an automated software estimation model to estimate project costs", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "It is a graphical technique used in planning and controlling projects", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "It is a technique that used to calculate the expected time for a particular task", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It is a method to show project tasks and their interrelationships", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "It is an automated software estimation model to estimate project costs", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which one of the following command is use to show the OSPF operation on the interfaces?", 'answer' => "a", 'explanation' => "The \"show ip ospf interface\" command provides OSPF-specific information on a per-interface basis.",
                 'options' => [
+                    ['label' => 'a', 'text' => "router#show ip ospf interface", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "router#show ip ospf events", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "router#show ip ospf database", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "router#show ip ospf", 'is_correct' => 0],
+                    ['label' => 'a', 'text' => "router#show ip ospf interface", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "router#show ip ospf events", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "router#show ip ospf database", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "router#show ip ospf", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "Which one of the following is true about symmetric Key Algorithms?", 'answer' => "d", 'explanation' => "Symmetric encryption uses the same (shared) key for both encryption and decryption.",
                 'options' => [
+                    ['label' => 'a', 'text' => "The Sender uses the private Key to encrypt whereas the receiver uses Public decrypt", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "The sender and receiver use both Private and Public keys", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "The sender and receiver use the shared or single key.", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "The Sender uses the private Key to encrypt whereas the receiver uses Public decrypt", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "The sender and receiver use both Private and Public keys", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "The sender and receiver use the shared or single key.", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which of the following activity cannot be carried out during project execution?", 'answer' => "d", 'explanation' => "Describing scope and feasibility are part of the initiation and planning phases, which occur before execution begins.",
                 'options' => [
+                    ['label' => 'a', 'text' => "Communicating the Project Status", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Managing Changes to the Baseline Project Plan", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Monitoring Project Progress against the Baseline Project Plan", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Describing Project Scope, Alternatives, and Feasibility", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "Communicating the Project Status", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Managing Changes to the Baseline Project Plan", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Monitoring Project Progress against the Baseline Project Plan", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Describing Project Scope, Alternatives, and Feasibility", 'is_correct' => 1],
                 ]
             ],
             [
                 'question_text' => "Which of the following tag used to embed JavaScript in HTML document?", 'answer' => "d", 'explanation' => "The  tag is the standard HTML element used to define or reference executable client-side scripts.",
                 'options' => [
+                    ['label' => 'a', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "", 'is_correct' => 1],
+                    ['label' => 'a', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "", 'is_correct' => 1],
                 ]
             ],
             [

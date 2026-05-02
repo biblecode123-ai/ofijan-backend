@@ -213,7 +213,7 @@ class AfaanOromoBedExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "\'Dawwannaaafi yaaliin", 'answer' => "akkasumas afgaaffin (observations", 'explanation' => "experiments",
+                'question_text' => "\'Dawwannaaafi yaaliin", 'answer' => "akkasumas afgaaffin (observations, experiments, and interviews) madda ragaa ___________ jalatti ramadama.\\", 'explanation' => "\'d\\",
                 'options' => [
                     ['label' => '\'a\\', 'text' => "\'Tokkoffaafi lammaaffaa\\", 'is_correct' => 0],
                     ['label' => '\'b\\', 'text' => "\'Lammaffaa\\", 'is_correct' => 0],
@@ -249,7 +249,7 @@ class AfaanOromoBedExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "\'Akka qoqqooddiina gareewwan jechoota caasluga ammayyaatti garee jechootaa ijoo (content words) jalatti kan hinramadamne kami?\\", 'answer' => "\'a\\", 'explanation' => "\'Content words (Maqaa",
+                'question_text' => "\'Akka qoqqooddiina gareewwan jechoota caasluga ammayyaatti garee jechootaa ijoo (content words) jalatti kan hinramadamne kami?\\", 'answer' => "\'a\\", 'explanation' => "\'Content words (Maqaa, Xumura, Maqibsaa) hiika of dandaGÇÖee qabu. Durdeebeen (Preposition) immoo function word (jecha tajaajilaa) dha.\\",
                 'options' => [
                     ['label' => '\'a\\', 'text' => "\'Durdeebee\\", 'is_correct' => 1],
                     ['label' => '\'b\\', 'text' => "\'Maqaa\\", 'is_correct' => 0],

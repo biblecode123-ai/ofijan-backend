@@ -20,26 +20,6 @@ class EconomicsExitExamSeeder extends Seeder
         DB::table('questions')->where('exam_id', $examId)->delete();
 
         $questions = [
-            [
-                'question_text' => "d", 'answer' => "Only a change in the price of the good itself causes a movement along the curve. Changes in other factors (like income) shift the entire curve.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "b", 'answer' => "Demand is elastic when the percentage change in quantity demanded is greater than the percentage change in price (E > 1).", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "c", 'answer' => "Each additional unit of a good consumed provides less additional satisfaction (utility) than the previous unit.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "a", 'answer' => "There are so many buyers and sellers that no individual firm has the market power to influence the prevailing market price.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
         ];
 
         foreach ($questions as $q) {

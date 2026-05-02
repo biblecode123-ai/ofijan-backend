@@ -20,26 +20,6 @@ class ManagementExitExamSeeder extends Seeder
         DB::table('questions')->where('exam_id', $examId)->delete();
 
         $questions = [
-            [
-                'question_text' => "a", 'answer' => "This is the classic definition of management. Effectiveness refers to achieving goals, while efficiency refers to doing so with minimal waste.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "b", 'answer' => "SWOT analysis looks at internal factors (Strengths/Weaknesses) and external factors (Opportunities/Threats) arising from the market or environment.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "c", 'answer' => "Planning is the primary management function that defines the direction of the organization and the means to get there.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "d", 'answer' => "Henri Fayol developed 14 principles of management, including division of work, authority, and unity of command, which laid the foundation for modern management.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
         ];
 
         foreach ($questions as $q) {

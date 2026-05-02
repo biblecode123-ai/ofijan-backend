@@ -20,26 +20,6 @@ class GISExitExamSeeder extends Seeder
         DB::table('questions')->where('exam_id', $examId)->delete();
 
         $questions = [
-            [
-                'question_text' => "d", 'answer' => "While social media can provide data, the five core components of GIS are Hardware, Software, Data, People, and Methods.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "a", 'answer' => "The vector data model uses coordinates to define explicit boundaries and shapes, making it ideal for discrete features like roads or property lines.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "b", 'answer' => "A pixel (or cell) represents a specific area on the ground and holds a single value representing a characteristic of that location.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "c", 'answer' => "The Geographic Coordinate System (GCS) uses a three-dimensional spherical surface to define locations in degrees, minutes, and seconds.", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
         ];
 
         foreach ($questions as $q) {

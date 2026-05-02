@@ -20,26 +20,6 @@ class BiologyExitExamSeeder extends Seeder
         DB::table('questions')->where('exam_id', $examId)->delete();
 
         $questions = [
-            [
-                'question_text' => "d", 'answer' => "", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "c", 'answer' => "", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "b", 'answer' => "", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
-            [
-                'question_text' => "a", 'answer' => "", 'explanation' => "multiple_choice",
-                'options' => [
-                ]
-            ],
         ];
 
         foreach ($questions as $q) {

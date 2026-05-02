@@ -381,7 +381,7 @@ class AfaanOromoExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => "\'Qorannoo gaggeessuu keesstti odeeffennitoota hunda fudhachuu dhiisanii iddattoodhan daangeessuun maaliif barbaachise?\\", 'answer' => "\'d\\", 'explanation' => "\'Odeeffannoo hunda walitti qabuun \"Qabeenya (yeroo",
+                'question_text' => "\'Qorannoo gaggeessuu keesstti odeeffennitoota hunda fudhachuu dhiisanii iddattoodhan daangeessuun maaliif barbaachise?\\", 'answer' => "\'d\\", 'explanation' => "\'Odeeffannoo hunda walitti qabuun \"Qabeenya (yeroo, maallaqa) fixuu malee buΓÇÖaa addaa\" waan hin fenneefi.\\",
                 'options' => [
                     ['label' => '\'a\\', 'text' => "\'Yeroo gabaabatti xumuramuu waan hindandeenyeef\\", 'is_correct' => 0],
                     ['label' => '\'b\\', 'text' => "\'Odeefkennitoonni heyyamamoo yoo taΓÇÖuu dhiisan qorannichi waan guufatuuf\\", 'is_correct' => 0],
