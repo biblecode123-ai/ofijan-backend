@@ -9,7 +9,7 @@ class AdSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('ads')->truncate();
+        DB::table('ads')->delete();
         $this->seedPart1();
     }
 

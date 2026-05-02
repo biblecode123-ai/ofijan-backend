@@ -9,7 +9,7 @@ class PostSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('posts')->truncate();
+        DB::table('posts')->delete();
         $this->seedPart1();
     }
 

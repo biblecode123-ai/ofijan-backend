@@ -9,7 +9,7 @@ class BlogCategorySeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('blog_categories')->truncate();
+        DB::table('blog_categories')->delete();
         $this->seedPart1();
     }
 

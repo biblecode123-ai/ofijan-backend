@@ -9,7 +9,7 @@ class TagSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('tags')->truncate();
+        DB::table('tags')->delete();
         $this->seedPart1();
     }
 

@@ -9,7 +9,7 @@ class ScholarshipSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('scholarships')->truncate();
+        DB::table('scholarships')->delete();
         $this->seedPart1();
     }
 
