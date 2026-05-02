@@ -597,6 +597,60 @@ class ITBedExitExamSeeder extends Seeder
                 ]
             ],
             [
+                'question_text' => "Which of the following MySQL Query is used to insert data from VB GUI Form to the table STUDENT?", 'answer' => "c", 'explanation' => "Option C follows the correct INSERT INTO syntax with the VALUES keyword and proper VB string concatenation.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Insert into STUDENT values(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Insert into STUDENT (fullame, ID, Dept)(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Insert into STUDENT (fullame, ID, Dept) VALUES (\'\' & TextBox1.Text & ...)", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Insert STUDENT values(\'\' & TextBox1.Text & ...)", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "HTTPS is ___?", 'answer' => "c", 'explanation' => "HTTPS (Hypertext Transfer Protocol Secure) provides encrypted communication and is essential for financial and sensitive data.",
+                'options' => [
+                    ['label' => 'a', 'text' => "It is not important for the web programming", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "It use the port number 8080", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It is the secured HTTP and useful financial industry", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "It is the same as HTTP.", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "What is database schema?", 'answer' => "c", 'explanation' => "A schema is the formal description or structure of the entire database, defining how data is organized.",
+                'options' => [
+                    ['label' => 'a', 'text' => "It is a collection of logically related data", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "It is an interface that used to interact with the DBMS", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "It is the description of a database", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "It is a named, two-dimensional table of data", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following does not influence the process of education?", 'answer' => "c", 'explanation' => "While a Principal manages a school, the broader \"process of education\" is driven by social, political, and cultural structures.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Political organization of the society", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "The culture of the society and its social institutions", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "The interest of the school Principal", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Social class structures", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following command used to retrieve data form the stored database file?", 'answer' => "b", 'explanation' => "The SELECT statement is the primary DML command used to query or retrieve data from a database.",
+                'options' => [
+                    ['label' => 'a', 'text' => "CREATE", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "SELECT", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "GRANT", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "ALTER", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following is not the characteristics of student-centered approach", 'answer' => "b", 'explanation' => "Student-centered learning is active and noisy; a \"quiet classroom and passive role\" describes a teacher-centered approach.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Shifting leadership roles from the teacher to the students", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "A quiet classroom and passive role of students", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Maximum students\' participation in decision making", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "The presence of interactions among students", 'is_correct' => 0],
+                ]
+            ],
+            [
                 'question_text' => "Which of the following Java keyword is used to declare an exception?", 'answer' => "b", 'explanation' => "The \"throws\" keyword is used in a method signature to declare that the method might throw specific exceptions.",
                 'options' => [
                     ['label' => 'a', 'text' => "catch", 'is_correct' => 0],

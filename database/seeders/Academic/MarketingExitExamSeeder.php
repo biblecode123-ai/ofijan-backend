@@ -279,6 +279,11 @@ class MarketingExitExamSeeder extends Seeder
                 'question_text' => "Extracted Text: The futures market serves a variety of purpose Except", 'answer' => "Futures markets actually FACILITATE (not hinder) the financing of stored commodities. The other options are all legitimate purposes of futures markets: price discovery (b), hedging/locking in prices (c), and providing a speculative medium (d). ________________________________________", 'explanation' => "a",
                 'options' => [
                     ['label' => 'a', 'text' => "Hinder the financing of stored commodities b. A price-discovery mechanism c. Lock in profitable prices d. A speculative medium", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "Extracted Text: Almaz would like to have hairdressing services only from one service provider all the time. Such kind of loyalty is known as", 'answer' => "Hard-core loyalty (also called absolute loyalty) describes consumers who are committed to a single brand or service provider and purchase exclusively from them. Switchers have no loyalty, shifting loyalty moves between brands, and split loyalty involves dividing purchases among several brands. ________________________________________", 'explanation' => "b",
+                'options' => [
                     ['label' => 'a', 'text' => "Switcher b. Hard-core Loyalty c. Shifting Loyalty d. Split Loyalty", 'is_correct' => 0],
                 ]
             ],

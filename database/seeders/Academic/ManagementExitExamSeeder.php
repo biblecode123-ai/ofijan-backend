@@ -234,6 +234,11 @@ class ManagementExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Social norms", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Ethics", 'is_correct' => 1],
                     ['label' => 'd', 'text' => "Protocol", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "An organization’s obligation, beyond that required by law and economics, to pursue long-term goals that are good for society is:", 'answer' => "b", 'explanation' => "Corporate Social Responsibility (CSR) reflects a company’s commitment to social and environmental well-being alongside profit-seeking.",
+                'options' => [
                     ['label' => 'a', 'text' => "Social obligation", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Social responsibility", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Social screening", 'is_correct' => 0],
@@ -787,6 +792,11 @@ class ManagementExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Controlling", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Leading", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Organizing", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "When a company owns and operates its own production facilities in a foreign country, it is engaged in:", 'answer' => "a", 'explanation' => "Direct Investment (or Foreign Direct Investment) represents the highest level of commitment and risk in international business.",
+                'options' => [
                     ['label' => 'a', 'text' => "Direct investment", 'is_correct' => 1],
                     ['label' => 'b', 'text' => "Exporting", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Licensing", 'is_correct' => 0],

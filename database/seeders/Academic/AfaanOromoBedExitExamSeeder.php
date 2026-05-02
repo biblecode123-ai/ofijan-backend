@@ -830,6 +830,11 @@ class AfaanOromoBedExitExamSeeder extends Seeder
                     ['label' => '\'d\\', 'text' => "\'Tarsiimoo dhuunfaan dalagsiisuu\\", 'is_correct' => 1],
                 ]
             ],
+            [
+                'question_text' => "\$sql", 'answer' => "", 'explanation' => "",
+                'options' => [
+                ]
+            ],
         ];
 
         foreach ($questions as $q) {

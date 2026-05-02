@@ -60,6 +60,7 @@ class ComputerScienceExitExamSeeder extends Seeder
                 'question_text' => "In two-phase locking (2PL), during which phase may a transaction acquire locks but not release any?", 'answer' => "Growing phase", 'explanation' => "a",
                 'options' => [
                     ['label' => 'a', 'text' => "Growing phase", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Commit phase", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Validation phase", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "Shrinking phase", 'is_correct' => 0],
                 ]
@@ -494,6 +495,11 @@ class ComputerScienceExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "mkleaf(num, value)", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "mkleaf(id, entry)", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "mknode(op, left, right)", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "Suppose Mr. Negesa might act as Mr. Dereje and send message to Registrar X, the registrar might be lead to believe that message indeed come from Mr. Dereje. What types of attack Mr. Negesa has committed?", 'answer' => "Masquerade", 'explanation' => "c",
+                'options' => [
                     ['label' => 'a', 'text' => "Denial of service", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Modification of message", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "Masquerade", 'is_correct' => 1],

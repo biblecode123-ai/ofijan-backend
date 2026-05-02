@@ -657,6 +657,11 @@ class GISExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "1:50,000", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "1:500,000", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "1:5,000,000", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "The \"FGDC\" (Federal Geographic Data Committee) is primarily known for developing standards for:", 'answer' => "b", 'explanation' => "The FGDC is responsible for the Content Standard for Digital Geospatial Metadata (CSDGM), ensuring data documentation is consistent.",
+                'options' => [
                     ['label' => 'a', 'text' => "Coordinate systems", 'is_correct' => 0],
                     ['label' => 'b', 'text' => "Geospatial metadata", 'is_correct' => 1],
                     ['label' => 'c', 'text' => "Satellite orbits", 'is_correct' => 0],
@@ -913,15 +918,6 @@ class GISExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "Individual street blocks", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "A specific building site", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "A local park layout", 'is_correct' => 0],
-                ]
-            ],
-            [
-                'question_text' => "The ability to access GIS software and data over the internet without local installation is known as:", 'answer' => "b", 'explanation' => "Cloud GIS (or SaaS) allows users to perform spatial analysis and mapping through a web browser, utilizing remote server resources.",
-                'options' => [
-                    ['label' => 'a', 'text' => "Desktop GIS", 'is_correct' => 0],
-                    ['label' => 'b', 'text' => "Cloud GIS", 'is_correct' => 1],
-                    ['label' => 'c', 'text' => "Mainframe GIS", 'is_correct' => 0],
-                    ['label' => 'd', 'text' => "Mobile GIS", 'is_correct' => 0],
                 ]
             ],
         ];

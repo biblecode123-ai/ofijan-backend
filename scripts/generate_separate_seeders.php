@@ -30,55 +30,48 @@ function stripComments($str) {
  * Extract tuples like (1, 2, 'text', 'more text') from a string.
  * Handles nested parentheses and escaped quotes.
  */
-function extractTuples($str) {
-    $str = stripComments($str);
+function extractTuples($sql) {
+    $sql = stripComments($sql);
     $tuples = [];
-    $len = strlen($str);
+    $len = strlen($sql);
     $depth = 0;
-    $current = '';
-    $inQuote = false;
-    $escNext = false;
+    $start = -1;
+    $inString = false;
+    $quoteChar = '';
 
     for ($i = 0; $i < $len; $i++) {
-        $ch = $str[$i];
+        $char = $sql[$i];
         
-        if ($escNext) {
-            $current .= $ch;
-            $escNext = false;
-            continue;
-        }
-        
-        if ($ch === '\\') {
-            $current .= $ch;
-            $escNext = true;
-            continue;
-        }
-        
-        if ($ch === "'") {
-            $inQuote = !$inQuote;
-            $current .= $ch;
-            continue;
-        }
-        
-        if (!$inQuote) {
-            if ($ch === '(') {
-                $depth++;
-                if ($depth === 1) {
-                    $current = '';
-                    continue;
-                }
-            } elseif ($ch === ')') {
-                $depth--;
-                if ($depth === 0) {
-                    $tuples[] = splitValues($current);
-                    $current = '';
-                    continue;
+        // Handle strings to ignore parens inside them
+        if ($char === "'") {
+            if ($inString && isset($sql[$i+1]) && $sql[$i+1] === "'") {
+                // Double quote '', skip
+                $i++;
+                continue;
+            }
+            if ($i > 0 && $sql[$i-1] === '\\') {
+                // Escaped \', skip
+            } else {
+                if (!$inString) {
+                    $inString = true;
+                    $quoteChar = $char;
+                } else {
+                    $inString = false;
                 }
             }
         }
-        
-        if ($depth > 0) {
-            $current .= $ch;
+
+        if (!$inString) {
+            if ($char === '(') {
+                if ($depth === 0) $start = $i;
+                $depth++;
+            } elseif ($char === ')') {
+                $depth--;
+                if ($depth === 0 && $start !== -1) {
+                    $tuples[] = splitValues(substr($sql, $start + 1, $i - $start - 1));
+                    $start = -1;
+                }
+            }
         }
     }
     return $tuples;
@@ -88,14 +81,25 @@ function splitValues($str) {
     $values = [];
     $current = '';
     $inQuote = false;
-    $escNext = false;
     $depth = 0;
 
     for ($i = 0; $i < strlen($str); $i++) {
         $ch = $str[$i];
-        if ($escNext) { $current .= $ch; $escNext = false; continue; }
-        if ($ch === '\\') { $current .= $ch; $escNext = true; continue; }
-        if ($ch === "'") { $inQuote = !$inQuote; $current .= $ch; continue; }
+        
+        // Handle escaped quotes in SQL: '' or \'
+        if ($ch === "'") {
+            if ($inQuote && isset($str[$i+1]) && $str[$i+1] === "'") {
+                // It's a doubled quote '', keep as part of string
+                $current .= "''";
+                $i++;
+                continue;
+            }
+            if ($i > 0 && $str[$i-1] === '\\') {
+                // It's an escaped quote \', already handled by current .= $ch
+            } else {
+                $inQuote = !$inQuote;
+            }
+        }
         
         if (!$inQuote) {
             if ($ch === '(') $depth++;
@@ -122,7 +126,7 @@ function parseSequentialSql($content) {
     
     // Split into statements by semicolon, but carefully
     // Using preg_split with a lookahead for common SQL start tokens
-    $parts = preg_split("/(?=INSERT INTO|SET @q_id|SET @question_id|START TRANSACTION|COMMIT|SET FOREIGN_KEY_CHECKS)/i", $content);
+    $parts = preg_split("/(?:\r?\n|^)(?=INSERT INTO|SET @q_id|SET @question_id|START TRANSACTION|COMMIT|SET FOREIGN_KEY_CHECKS)/i", $content);
     
     foreach ($parts as $part) {
         $part = trim($part);

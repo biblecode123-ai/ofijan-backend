@@ -678,6 +678,69 @@ class ITExitExamSeeder extends Seeder
                 ]
             ],
             [
+                'question_text' => "Which of the following is a major security concern for online transactions?", 'answer' => "d", 'explanation' => "Topic: E-Commerce. Identity theft, where a criminal gains access to personal and financial information to commit fraud, is a critical risk in digital trade.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Fast delivery speed", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "High storage capacity", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "User interface design", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Identity theft and fraud", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "In the context of the Internet, what is \"Bandwidth\"?", 'answer' => "b", 'explanation' => "Topic: Web/Networking. Bandwidth is the maximum rate of data transfer across a given path in a network, usually measured in bits per second (bps).",
+                'options' => [
+                    ['label' => 'a', 'text' => "The physical length of a cable", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "The data transfer capacity of a network", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "The cost of an internet plan", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "The number of computers in a lab", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "What is the main goal of \"Machine Learning\"?", 'answer' => "a", 'explanation' => "Topic: Artificial Intelligence. Machine Learning focuses on developing algorithms that allow computers to learn from and make predictions or decisions based on data.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Enabling computers to learn from data", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Making computers run faster", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Reducing the power consumption of PCs", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Manually coding every possible rule", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which testing level focuses on verifying that different modules or services work together correctly?", 'answer' => "c", 'explanation' => "Topic: Software Engineering. Integration Testing is performed to expose defects in the interfaces and interaction between integrated components.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Unit Testing", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Acceptance Testing", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Integration Testing", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Alpha Testing", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "A \"Data Warehouse\" is primarily used for:", 'answer' => "d", 'explanation' => "Topic: Database Systems. Data Warehouses are specialized databases designed to support business intelligence (BI) activities, particularly analytical reporting and data mining.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Running day-to-day transactions", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Storing temporary internet files", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Hosting personal websites", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Data analysis and decision making", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "What is the purpose of a \"Digital Certificate\"?", 'answer' => "b", 'explanation' => "Topic: Computer Security. Digital certificates are electronic documents used to prove the ownership of a public key and identify the sender in encrypted communication.",
+                'options' => [
+                    ['label' => 'a', 'text' => "To store passwords", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "To verify the identity of a sender", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "To speed up the network", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "To act as a physical ID card", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following is an example of \"Computer Ethics\" violation?", 'answer' => "a", 'explanation' => "Topic: IT Ethics. Using a computer to harm other people or their work, such as spreading malware or unauthorized data access, is a clear ethical violation.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Using computers to spread false information", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Updating operating system software", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Learning a new programming language", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Purchasing a licensed copy of software", 'is_correct' => 0],
+                ]
+            ],
+            [
                 'question_text' => "Which protocol is responsible for translating domain names (like www.google.com) into IP addresses?", 'answer' => "c", 'explanation' => "Topic: Networking. DNS (Domain Name System) acts as the phonebook of the internet, mapping human-readable hostnames to numerical IP addresses.",
                 'options' => [
                     ['label' => 'a', 'text' => "HTTP", 'is_correct' => 0],

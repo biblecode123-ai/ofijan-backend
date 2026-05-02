@@ -276,11 +276,18 @@ class InformationSystemExitExamSeeder extends Seeder
                 'question_text' => "Which SQL command is used to add a new column to an existing table?", 'answer' => "c", 'explanation' => "Topic: Database Management. The ALTER TABLE statement combined with the ADD clause is used to modify the structure of an existing database table.",
                 'options' => [
                     ['label' => 'a', 'text' => "UPDATE TABLE", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "INSERT INTO", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "ALTER TABLE", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "CREATE COLUMN", 'is_correct' => 0],
                 ]
             ],
             [
                 'question_text' => "What is the purpose of \"Encryption\" in data communication?", 'answer' => "a", 'explanation' => "Topic: IT Security. Encryption transforms readable data (plaintext) into an unreadable format (ciphertext) to ensure confidentiality during transmission.",
                 'options' => [
+                    ['label' => 'a', 'text' => "To protect data confidentiality", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "To increase data transfer speed", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "To compress the file size", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "To fix hardware errors", 'is_correct' => 0],
                 ]
             ],
             [
@@ -668,6 +675,69 @@ class InformationSystemExitExamSeeder extends Seeder
                     ['label' => 'b', 'text' => "The cost of the software license", 'is_correct' => 0],
                     ['label' => 'c', 'text' => "The speed of the processor", 'is_correct' => 0],
                     ['label' => 'd', 'text' => "The number of users on a system", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which database recovery technique involves undoing the changes made by a transaction that has not been committed?", 'answer' => "d", 'explanation' => "Topic: Database Management. Rollback (Undo) reverts a database to its previous consistent state if a transaction fails before completion.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Checkpointing", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Shadow Paging", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Commit", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Rollback", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "A project manager uses a \"Gantt Chart\" primarily to:", 'answer' => "b", 'explanation' => "Topic: Project Management. Gantt charts are visual tools used to illustrate a project schedule, showing start dates, finish dates, and task dependencies.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Calculate the project budget", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Monitor project schedule and progress", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Identify security vulnerabilities", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Write the system code", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "The process of evaluating a system at the end of the development process to determine if it meets the user’s requirements is:", 'answer' => "c", 'explanation' => "Topic: SDLC. Validation (Acceptance Testing) answers the question: \"Did we build the right system for the user?",
+                'options' => [
+                    ['label' => 'a', 'text' => "Verification", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Unit Testing", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Validation", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Black-box testing", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which of the following is a primary characteristic of Big Data often referred to as the \"3 Vs\"?", 'answer' => "a", 'explanation' => "Topic: Data Science. The 3 Vs are Volume (scale), Velocity (speed of data generation), and Variety (different forms of data).",
+                'options' => [
+                    ['label' => 'a', 'text' => "Volume, Velocity, and Variety", 'is_correct' => 1],
+                    ['label' => 'b', 'text' => "Virtualization, Vision, and Value", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Vulnerability, Virus, and Validity", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Vector, Version, and View", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "Which device is used to amplify or regenerate signals to extend the distance of a network cable?", 'answer' => "d", 'explanation' => "Topic: IT Infrastructure. A Repeater receives a signal and retransmits it at a higher level or higher power so that the signal can cover longer distances.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Switch", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Bridge", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Gateway", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Repeater", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "The use of information systems to gain a competitive advantage is the primary focus of:", 'answer' => "b", 'explanation' => "Topic: Strategic IS. Strategic Information Systems (SIS) help organizations change their business goals or relationships with customers/suppliers to gain an edge.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Transaction Processing", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Strategic Information Systems", 'is_correct' => 1],
+                    ['label' => 'c', 'text' => "Office Automation", 'is_correct' => 0],
+                    ['label' => 'd', 'text' => "Data Entry", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "In a relational database, a \"Relationship\" between two tables is established through:", 'answer' => "c", 'explanation' => "Topic: Database Management. Common fields (typically a Primary Key in one table and a Foreign Key in another) are used to link data together.",
+                'options' => [
+                    ['label' => 'a', 'text' => "Color coding rows", 'is_correct' => 0],
+                    ['label' => 'b', 'text' => "Alphabetical sorting", 'is_correct' => 0],
+                    ['label' => 'c', 'text' => "Primary and Foreign Keys", 'is_correct' => 1],
+                    ['label' => 'd', 'text' => "Encryption algorithms", 'is_correct' => 0],
                 ]
             ],
         ];
