@@ -1021,7 +1021,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
         Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
         Route::get('/admin/revenue', [SubscriptionController::class, 'revenue']);
-        // premium-users route handled by AdminController to avoid conflicts
+        
+        // --- ADDED MISSING ADMIN ROUTES ---
+        Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
+        Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
+        Route::get('/admin/detailed-analytics', [AdminController::class, 'getDetailedAnalytics']);
+        Route::get('/users', [UserController::class, 'index']);
+        Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
+        
+        // Fix restrictive resources for index access
+        Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
     }
     );
 });
