@@ -1,6 +1,0 @@
-
-   INFO  Seeding database.  
-
-Created exam 'Afaan Oromo B.Ed Exit Exam 2018' with ID 299
-Using topic 'Afaan Oromo B.Ed 2018 General' (ID 522)
-Successfully seeded Database\Seeders\Refactored\AfaanOromoBedExit2018Seeder.
