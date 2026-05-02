@@ -67,11 +67,23 @@ class ITBedExitExamSeeder extends Seeder
             $this->command->info("Created exam '$examTitle' with ID $examId");
 
             // Create a single generic topic for all IT Bed questions
-            $topic = DB::table('topics')->firstOrCreate(
-                ['topic_name' => $topicName, 'category_id' => $categoryId],
-                ['is_active' => 1, 'created_at' => now(), 'updated_at' => now()]
-            );
-            $topicId = $topic->id;
+            $topic = DB::table('topics')
+                ->where('topic_name', $topicName)
+                ->where('category_id', $categoryId)
+                ->first();
+            if (!$topic) {
+                $topicId = DB::table('topics')->insertGetId([
+                    'topic_name' => $topicName,
+                    'category_id' => $categoryId,
+                    'is_active' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $this->command->info("Created topic '$topicName' (ID $topicId)");
+            } else {
+                $topicId = $topic->id;
+                $this->command->info("Using existing topic '$topicName' (ID $topicId)");
+            }
             $this->command->info("Using topic '$topicName' (ID $topicId)");
 
             // Load the SQL data file (questions and options)
