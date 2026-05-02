@@ -2,7 +2,7 @@
 
 /**
  * Robust script to generate separate, clean Laravel seeders for 12 Exit Exams.
- * Uses line-by-line parsing to correctly link questions and options via @question_id.
+ * Uses advanced parsing to handle various SQL formats and TXT files.
  */
 
 ini_set('memory_limit', '-1');
@@ -21,9 +21,92 @@ function cleanText($text) {
 }
 
 /**
- * Parse SQL files that use the @question_id pattern (cs_exam_seeder.sql, etc.)
- * Each question INSERT is followed by SET @question_id = LAST_INSERT_ID();
- * Then option INSERTs reference @question_id.
+ * Extract tuples like (1, 2, 'text', 'more text') from a string.
+ * Handles nested parentheses and escaped quotes.
+ */
+function extractTuples($str) {
+    $tuples = [];
+    $len = strlen($str);
+    $depth = 0;
+    $current = '';
+    $inQuote = false;
+    $escNext = false;
+
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $str[$i];
+        
+        if ($escNext) {
+            $current .= $ch;
+            $escNext = false;
+            continue;
+        }
+        
+        if ($ch === '\\') {
+            $current .= $ch;
+            $escNext = true;
+            continue;
+        }
+        
+        if ($ch === "'") {
+            $inQuote = !$inQuote;
+            $current .= $ch;
+            continue;
+        }
+        
+        if (!$inQuote) {
+            if ($ch === '(') {
+                $depth++;
+                if ($depth === 1) {
+                    $current = '';
+                    continue;
+                }
+            } elseif ($ch === ')') {
+                $depth--;
+                if ($depth === 0) {
+                    $tuples[] = splitValues($current);
+                    $current = '';
+                    continue;
+                }
+            }
+        }
+        
+        if ($depth > 0) {
+            $current .= $ch;
+        }
+    }
+    return $tuples;
+}
+
+function splitValues($str) {
+    $values = [];
+    $current = '';
+    $inQuote = false;
+    $escNext = false;
+    $depth = 0;
+
+    for ($i = 0; $i < strlen($str); $i++) {
+        $ch = $str[$i];
+        if ($escNext) { $current .= $ch; $escNext = false; continue; }
+        if ($ch === '\\') { $current .= $ch; $escNext = true; continue; }
+        if ($ch === "'") { $inQuote = !$inQuote; $current .= $ch; continue; }
+        
+        if (!$inQuote) {
+            if ($ch === '(') $depth++;
+            if ($ch === ')') $depth--;
+            if ($ch === ',' && $depth === 0) {
+                $values[] = trim($current);
+                $current = '';
+                continue;
+            }
+        }
+        $current .= $ch;
+    }
+    if (trim($current) !== '') $values[] = trim($current);
+    return $values;
+}
+
+/**
+ * Parse SQL files that use variable-based IDs (@question_id or @q_id)
  */
 function parseVariableBasedSql($content) {
     $questions = [];
@@ -35,166 +118,119 @@ function parseVariableBasedSql($content) {
         if (empty($line) || strpos($line, '--') === 0) continue;
 
         // Match question INSERT
+        // Matches: INSERT INTO questions (...) VALUES (@exam_id, (SELECT...), 'text', 'exp', 'ans', ...)
         if (preg_match("/INSERT INTO questions\s*\(.*?\)\s*VALUES\s*\(/i", $line)) {
-            // Extract question text and answer from the VALUES part
-            // The format is: ... VALUES (@exam_id, (SELECT...), 'question_text', 'explanation', 'answer', ...
-            // We need to extract question_text, explanation, and answer
-            if (preg_match("/VALUES\s*\(.*?,\s*\(SELECT.*?\),\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*'([^']*)'/s", $line, $m)) {
-                $qText = cleanText($m[1]);
-                $explanation = cleanText($m[2]);
-                $answer = cleanText($m[3]);
-
-                // Handle multi-line question text by checking if there are continuation lines
+            // Find the VALUES part - it might be multi-line but we assume the regex finds the start
+            // We'll extract the first tuple from this line and following lines if needed
+            // But usually these files have one INSERT per line
+            $block = substr($line, strpos(strtoupper($line), 'VALUES') + 6);
+            $tuples = extractTuples($block);
+            if (!empty($tuples)) {
+                $vals = $tuples[0];
+                // Mapping depends on the columns. Standard: (exam_id, topic_id, question_text, answer, explanation, ...)
+                // We need to find question_text, answer, explanation.
+                // In Biology: (exam_id, topic_id, question_text, answer, explanation, question_type, approved, points, ...)
+                // Text is at index 2, answer at index 3, explanation at index 4
+                $qText = cleanText($vals[2] ?? '');
+                $ans = cleanText($vals[3] ?? '');
+                $exp = cleanText($vals[4] ?? '');
+                
                 if ($qText) {
-                    if ($currentQuestion !== null) {
-                        $questions[] = $currentQuestion;
-                    }
+                    if ($currentQuestion !== null) $questions[] = $currentQuestion;
                     $currentQuestion = [
                         'text' => $qText,
-                        'answer' => $answer ?: 'a',
-                        'explanation' => $explanation,
+                        'answer' => $ans ?: 'a',
+                        'explanation' => $exp,
                         'options' => []
                     ];
                 }
             }
         }
 
-        // Match option INSERT referencing @question_id
-        if ($currentQuestion !== null && preg_match("/INSERT INTO question_options\s*\(.*?\)\s*VALUES\s*\(@question_id,\s*'([^']*)',\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*(\d+)\)/i", $line, $m)) {
-            $currentQuestion['options'][] = [
-                'label' => cleanText($m[1]),
-                'text' => cleanText($m[2]),
-                'is_correct' => (int)$m[3]
-            ];
+        // Match option INSERT referencing @question_id or @q_id
+        if ($currentQuestion !== null && preg_match("/INSERT INTO question_options\s*\(.*?\)\s*VALUES\s*(.*)/i", $line, $m)) {
+            $tuples = extractTuples($m[1]);
+            foreach ($tuples as $vals) {
+                // Option tuple: (question_id, label, text, is_correct)
+                if (count($vals) >= 4) {
+                    $currentQuestion['options'][] = [
+                        'label' => cleanText($vals[1]),
+                        'text' => cleanText($vals[2]),
+                        'is_correct' => (int)trim($vals[3], "' ")
+                    ];
+                }
+            }
         }
     }
 
-    // Don't forget the last question
-    if ($currentQuestion !== null) {
-        $questions[] = $currentQuestion;
-    }
-
+    if ($currentQuestion !== null) $questions[] = $currentQuestion;
     return $questions;
 }
 
 /**
- * Parse SQL files that use numeric IDs (AfaanOromoExit2018Data.sql, etc.)
- * Questions have explicit IDs and options reference those IDs.
+ * Parse SQL files that use numeric IDs
  */
 function parseIdBasedSql($content) {
     $questionsMap = [];
     $questionsList = [];
 
-    // Extract questions with numeric IDs
-    // Format: INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES (id, exam, topic, 'text', 'ans', 'exp', 'type', pts), ...;
+    // Extract questions
     preg_match_all("/INSERT INTO questions\s*\(.*?\)\s*VALUES\s*(.*?);/si", $content, $qBlocks);
-    
     foreach ($qBlocks[1] as $block) {
-        // Split into individual value tuples
-        $depth = 0; $current = ''; $inQuote = false; $escNext = false;
-        for ($i = 0; $i < strlen($block); $i++) {
-            $ch = $block[$i];
-            if ($escNext) { $current .= $ch; $escNext = false; continue; }
-            if ($ch === '\\') { $current .= $ch; $escNext = true; continue; }
-            if ($ch === "'" && !$escNext) { $inQuote = !$inQuote; $current .= $ch; continue; }
-            if (!$inQuote) {
-                if ($ch === '(') { $depth++; if ($depth === 1) { $current = ''; continue; } }
-                if ($ch === ')') {
-                    $depth--;
-                    if ($depth === 0) {
-                        // Parse the tuple
-                        $vals = splitValues($current);
-                        if (count($vals) >= 6) {
-                            $id = trim($vals[0], "' ");
-                            $qObj = [
-                                'text' => cleanText($vals[3]),
-                                'answer' => cleanText($vals[4]),
-                                'explanation' => cleanText($vals[5]),
-                                'options' => []
-                            ];
-                            $questionsMap[$id] = count($questionsList);
-                            $questionsList[] = $qObj;
-                        }
-                        $current = '';
-                        continue;
-                    }
-                }
+        $tuples = extractTuples($block);
+        foreach ($tuples as $vals) {
+            // (id, exam_id, topic_id, question_text, answer, explanation, ...)
+            if (count($vals) >= 6) {
+                $id = trim($vals[0], "' ");
+                $qObj = [
+                    'text' => cleanText($vals[3]),
+                    'answer' => cleanText($vals[4]),
+                    'explanation' => cleanText($vals[5]),
+                    'options' => []
+                ];
+                $questionsMap[$id] = count($questionsList);
+                $questionsList[] = $qObj;
             }
-            if ($depth > 0) $current .= $ch;
         }
     }
 
-    // Extract options with numeric question_id references
+    // Extract options
     preg_match_all("/INSERT INTO question_options\s*\(.*?\)\s*VALUES\s*(.*?);/si", $content, $oBlocks);
-    
     foreach ($oBlocks[1] as $block) {
-        $depth = 0; $current = ''; $inQuote = false; $escNext = false;
-        for ($i = 0; $i < strlen($block); $i++) {
-            $ch = $block[$i];
-            if ($escNext) { $current .= $ch; $escNext = false; continue; }
-            if ($ch === '\\') { $current .= $ch; $escNext = true; continue; }
-            if ($ch === "'" && !$escNext) { $inQuote = !$inQuote; $current .= $ch; continue; }
-            if (!$inQuote) {
-                if ($ch === '(') { $depth++; if ($depth === 1) { $current = ''; continue; } }
-                if ($ch === ')') {
-                    $depth--;
-                    if ($depth === 0) {
-                        $vals = splitValues($current);
-                        if (count($vals) >= 4) {
-                            $qId = trim($vals[0], "' ");
-                            if (isset($questionsMap[$qId])) {
-                                $idx = $questionsMap[$qId];
-                                $questionsList[$idx]['options'][] = [
-                                    'label' => cleanText($vals[1]),
-                                    'text' => cleanText($vals[2]),
-                                    'is_correct' => (int)trim($vals[3], "' ")
-                                ];
-                            }
-                        }
-                        $current = '';
-                        continue;
-                    }
+        $tuples = extractTuples($block);
+        foreach ($tuples as $vals) {
+            // (question_id, label, text, is_correct)
+            if (count($vals) >= 4) {
+                $qId = trim($vals[0], "' ");
+                if (isset($questionsMap[$qId])) {
+                    $idx = $questionsMap[$qId];
+                    $questionsList[$idx]['options'][] = [
+                        'label' => cleanText($vals[1]),
+                        'text' => cleanText($vals[2]),
+                        'is_correct' => (int)trim($vals[3], "' ")
+                    ];
                 }
             }
-            if ($depth > 0) $current .= $ch;
         }
     }
 
     return $questionsList;
 }
 
-function splitValues($str) {
-    $values = []; $current = ''; $inQuote = false; $escNext = false;
-    for ($i = 0; $i < strlen($str); $i++) {
-        $ch = $str[$i];
-        if ($escNext) { $current .= $ch; $escNext = false; continue; }
-        if ($ch === '\\') { $current .= $ch; $escNext = true; continue; }
-        if ($ch === "'") { $inQuote = !$inQuote; $current .= $ch; continue; }
-        if ($ch === ',' && !$inQuote) { $values[] = trim($current); $current = ''; continue; }
-        $current .= $ch;
+function parseSqlFile($content) {
+    if (strpos($content, '@question_id') !== false || strpos($content, '@q_id') !== false) {
+        return parseVariableBasedSql($content);
     }
-    if (trim($current) !== '') $values[] = trim($current);
-    return $values;
+    return parseIdBasedSql($content);
 }
 
-/**
- * Parse TXT files (IT-bed-exitexam, Agro-Economics, etc.)
- * Format: (id, exam_id, topic_id, 'question_text', 'answer', 'explanation', 'type', points) for questions
- *         (question_id, 'label', 'option_text', is_correct) for options
- */
 function parseTxtFile($content) {
-    $questionsMap = [];
-    
-    // Check if it contains INSERT INTO statements (SQL-like TXT)
-    if (strpos($content, 'INSERT INTO questions') !== false) {
-        // It's actually SQL format
-        if (strpos($content, '@question_id') !== false || strpos($content, '@exam_id') !== false) {
-            return parseVariableBasedSql($content);
-        }
-        return parseIdBasedSql($content);
+    if (strpos($content, 'INSERT INTO') !== false) {
+        return parseSqlFile($content);
     }
     
-    // Try tuple-based format: (id, exam_id, topic_id, 'text', 'answer', 'explanation', 'type', points)
+    // Fallback for simple tuple format
+    $questionsMap = [];
     $qPattern = "/\((\d+),\s*(\d+),\s*(\d+),\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*'((?:[^'\\\\]|\\\\.|'')*)',\s*'([^']*)',\s*(\d+)\)/s";
     preg_match_all($qPattern, $content, $qMatches, PREG_SET_ORDER);
     
@@ -221,16 +257,7 @@ function parseTxtFile($content) {
         }
         return array_values($questionsMap);
     }
-    
     return [];
-}
-
-function parseSqlFile($content) {
-    // Determine the SQL format
-    if (strpos($content, '@question_id') !== false || strpos($content, 'SET @question_id') !== false) {
-        return parseVariableBasedSql($content);
-    }
-    return parseIdBasedSql($content);
 }
 
 function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) {
@@ -242,7 +269,6 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
         }
         $content = file_get_contents($path);
         
-        // Determine parser based on content
         if (strpos($content, 'INSERT INTO') !== false) {
             $data = parseSqlFile($content);
         } else {
@@ -261,22 +287,29 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
     // Deduplicate by question text
     $finalQuestions = []; $seenTexts = [];
     foreach ($allQuestions as $q) {
+        if (empty($q['text'])) continue;
         $key = md5(strtolower(trim($q['text'])));
-        if (!isset($seenTexts[$key]) && !empty($q['text'])) {
-            // Prefer questions with options
+        if (!isset($seenTexts[$key])) {
             $finalQuestions[] = $q;
             $seenTexts[$key] = true;
+        } else {
+            // If already seen, but this one has options and the previous didn't, replace it
+            foreach ($finalQuestions as &$fq) {
+                if (md5(strtolower(trim($fq['text']))) === $key) {
+                    if (count($q['options']) > count($fq['options'])) {
+                        $fq = $q;
+                    }
+                    break;
+                }
+            }
         }
     }
     
     // Limit to 100
     $finalQuestions = array_slice($finalQuestions, 0, 100);
-    
-    // Count questions with options
     $withOptions = count(array_filter($finalQuestions, fn($q) => count($q['options']) > 0));
     
-    // Generate PHP seeder
-    $output = "<?php\n\nnamespace Database\\Seeders\\Academic;\n\nuse Illuminate\\Database\\Seeder;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass $className extends Seeder\n{\n    public function run(): void\n    {\n        \$examId = $examId;\n        \$categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');\n\n        DB::table('exams')->updateOrInsert(['id' => \$examId], [\n            'exam_title' => '$examTitle', 'category_id' => \$categoryId, 'department_id' => $deptId,\n            'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),\n        ]);\n\n        DB::table('questions')->where('exam_id', \$examId)->delete();\n\n        \$questions = [\n";
+    $output = "<?php\n\nnamespace Database\\Seeders\\Academic;\n\nuse Illuminate\\Database\\Seeder;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass $className extends Seeder\n{\n    public function run(): void\n    {\n        \$examId = $examId;\n        \$categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');\n\n        DB::table('exams')->updateOrInsert(['id' => \$examId], [\n            'exam_title' => '" . addslashes($examTitle) . "', 'category_id' => \$categoryId, 'department_id' => $deptId,\n            'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),\n        ]);\n\n        DB::table('questions')->where('exam_id', \$examId)->delete();\n\n        \$questions = [\n";
     
     foreach ($finalQuestions as $q) {
         $text = str_replace('$', '\\$', addslashes($q['text']));
@@ -296,11 +329,6 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
     file_put_contents("database/seeders/Academic/$className.php", $output);
     echo "Generated $className: " . count($finalQuestions) . " questions ($withOptions with options)\n\n";
 }
-
-// ============================================================
-// EXAM DEFINITIONS
-// [ClassName, ExamTitle, DeptId, ExamId, [sourceFiles]]
-// ============================================================
 
 $exams = [
     ['BiologyExitExamSeeder', 'Biology Exit Exam 2018', 20, 10001, [
@@ -341,17 +369,14 @@ $exams = [
     ['AfaanOromoBedExitExamSeeder', 'Afaan Oromo Bed Exit Exam 2018', 34, 10012, [
         'database/seeders/Refactored/AfaanOromoBedExit2018Data.sql'
     ]],
-    ['ITExitExamSeeder', 'IT Exit Exam 2018', 7, 10013, []],  // No source data
-    ['InformationSystemExitExamSeeder', 'Information System Exit Exam 2018', 9, 10014, []], // No source data
+    ['ITExitExamSeeder', 'IT Exit Exam 2018', 7, 10013, []],
+    ['InformationSystemExitExamSeeder', 'Information System Exit Exam 2018', 9, 10014, []],
 ];
 
 echo "=== Exit Exam Seeder Generator ===\n\n";
 
 foreach ($exams as $e) {
     echo "--- {$e[0]} ---\n";
-    if (empty($e[4])) {
-        echo "  No source files configured. Generating empty seeder.\n\n";
-    }
     generateSeeder($e[0], $e[1], $e[2], $e[4], $e[3]);
 }
 
