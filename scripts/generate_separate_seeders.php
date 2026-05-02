@@ -10,9 +10,17 @@ ini_set('memory_limit', '-1');
 function cleanText($text) {
     if ($text === null || $text === 'NULL') return '';
     $text = trim($text);
+    
+    // Specifically handle the weird \'text\' format in some source files
+    if (strpos($text, "\\'") === 0 && substr($text, -2) === "\\'") {
+        $text = substr($text, 2, -2);
+    }
+    
     $text = trim($text, "'\"");
-    // Remove escaped quotes
+    // Remove escaped quotes and backslashes
     $text = str_replace(["\\'", "''"], "'", $text);
+    $text = str_replace("\\", "", $text); // Remove remaining backslashes
+    
     // Normalize whitespace
     $text = preg_replace('/\s+/', ' ', $text);
     // Strip HTML tags
@@ -184,14 +192,15 @@ function parseSequentialSql($content) {
                 if ($qRef === '@q_id' || $qRef === '@question_id') {
                     if ($lastQ !== null) {
                         $lastQ['options'][] = [
-                            'label' => cleanText($t[1]),
+                            'label' => substr(cleanText($t[1]), 0, 1),
                             'text' => cleanText($t[2]),
                             'is_correct' => (int)trim($t[3], "' ")
                         ];
                     }
                 } elseif (isset($idMap[$qRef])) {
+                    $label = cleanText($t[1]);
                     $idMap[$qRef]['options'][] = [
-                        'label' => cleanText($t[1]),
+                        'label' => substr($label, 0, 1),
                         'text' => cleanText($t[2]),
                         'is_correct' => (int)trim($t[3], "' ")
                     ];
