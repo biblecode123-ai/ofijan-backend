@@ -9,7 +9,10 @@ class ExamCategorySeeder extends Seeder
 {
     public function run(): void
     {
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
         DB::table('exam_categories')->truncate();
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
+        
         $this->seedPart1();
     }
 
