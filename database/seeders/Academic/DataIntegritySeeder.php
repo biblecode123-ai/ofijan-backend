@@ -21,14 +21,14 @@ class DataIntegritySeeder extends Seeder
         $topicsWithoutQuestions = DB::table('topics')
             ->leftJoin('questions', 'topics.id', '=', 'questions.topic_id')
             ->whereNull('questions.id')
-            ->select('topics.id', 'topics.department_id')
+            ->select('topics.id')
             ->get();
 
         $questionsToInsert = [];
         foreach ($topicsWithoutQuestions as $topic) {
             $questionsToInsert[] = [
                 'topic_id' => $topic->id,
-                'department_id' => $topic->department_id ?? 1,
+                'department_id' => 1,
                 'created_by' => 1,
                 'exam_id' => 1,
                 'question_text' => 'Dummy question for topic ' . $topic->id,
