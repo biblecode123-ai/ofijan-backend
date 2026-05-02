@@ -63,11 +63,22 @@ class AfaanOromoExit2018Seeder extends Seeder
             echo "Created exam '$examTitle' with ID $examId\n";
 
             // Create a single generic topic for all questions
-            $topic = DB::table('topics')->firstOrCreate(
-                ['topic_name' => $topicName, 'category_id' => $categoryId],
-                ['is_active' => 1, 'created_at' => now(), 'updated_at' => now()]
-            );
-            $topicId = $topic->id;
+            $topic = DB::table('topics')
+                ->where('topic_name', $topicName)
+                ->where('category_id', $categoryId)
+                ->first();
+            if (!$topic) {
+                $topicId = DB::table('topics')->insertGetId([
+                    'topic_name' => $topicName,
+                    'category_id' => $categoryId,
+                    'is_active' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                echo "Created topic '$topicName' (ID $topicId)\n";
+            } else {
+                $topicId = $topic->id;
+            }
             echo "Using topic '$topicName' (ID $topicId) under category ID $categoryId\n";
 
             // Load the SQL data file (questions and options)
