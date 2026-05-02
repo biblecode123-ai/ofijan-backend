@@ -335,8 +335,12 @@ $exams = [
     ['AfaanOromoBedExitExamSeeder', 'Afaan Oromo Bed Exit Exam 2018', 34, 10012, [
         'database/seeders/Refactored/AfaanOromoBedExit2018Data.sql'
     ]],
-    ['ITExitExamSeeder', 'IT Exit Exam 2018', 7, 10013, []],
-    ['InformationSystemExitExamSeeder', 'Information System Exit Exam 2018', 9, 10014, []],
+    ['ITExitExamSeeder', 'IT Exit Exam 2018', 7, 10013, [
+        'rawdat/IT-EXIT EXAM-2018.txt'
+    ]],
+    ['InformationSystemExitExamSeeder', 'Information System Exit Exam 2018', 9, 10014, [
+        'rawdat/infromation system 2018.txt'
+    ]],
 ];
 
 echo "=== Exit Exam Seeder Generator ===\n\n";
