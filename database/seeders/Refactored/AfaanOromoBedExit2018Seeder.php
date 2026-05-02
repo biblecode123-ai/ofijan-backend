@@ -24,12 +24,26 @@ class AfaanOromoBedExit2018Seeder extends Seeder
             return;
         }
 
-        // Get category by slug
+        // Get or create category by slug
         $category = DB::table('exam_categories')->where('slug', $categorySlug)->first();
         if (!$category) {
-            throw new Exception("Category with slug '$categorySlug' not found. Run exam category seeder first.");
+            $categoryId = DB::table('exam_categories')->insertGetId([
+                'name' => 'Exit Exam',
+                'slug' => $categorySlug,
+                'description' => 'Exit Exam category',
+                'time_limit_minutes' => null,
+                'has_countdown' => 0,
+                'countdown_type' => null,
+                'is_real_exam' => 0,
+                'encrypted_name' => null,
+                'encrypted_description' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            echo "Created category 'Exit Exam' with ID $categoryId\n";
+        } else {
+            $categoryId = $category->id;
         }
-        $categoryId = $category->id;
 
         DB::beginTransaction();
         try {
