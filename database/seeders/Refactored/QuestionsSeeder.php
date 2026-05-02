@@ -10,24 +10,35 @@ class QuestionsSeeder extends Seeder
     public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::beginTransaction();
+        
         try {
-            echo "Truncating and seeding questions...\n";
+            echo "Truncating questions table...\n";
             DB::table('questions')->truncate();
             
-            for ($i = 1; $i <= 48; $i++) {
-                $method = "seedPart{$i}";
-                if (method_exists($this, $method)) {
-                    $this->$method();
+            DB::beginTransaction();
+            try {
+                echo "Seeding questions...\n";
+                
+                for ($i = 1; $i <= 48; $i++) {
+                    $method = "seedPart{$i}";
+                    if (method_exists($this, $method)) {
+                        $this->$method();
+                    }
                 }
+                
+                DB::commit();
+                echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
+            } catch (\Exception $e) {
+                if (DB::transactionLevel() > 0) {
+                    DB::rollBack();
+                }
+                throw $e;
             }
-            
-            DB::commit();
-            echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
         } catch (\Exception $e) {
-            DB::rollBack();
             echo "Error seeding questions: " . $e->getMessage() . "\n";
             throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
 

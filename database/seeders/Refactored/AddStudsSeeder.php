@@ -7,18 +7,29 @@ use Illuminate\Support\Facades\DB;
 
 class AddStudsSeeder extends Seeder
 {
-    public function run(): void
+            public function run(): void
     {
-        $this->seedPart1();
-        $this->seedPart2();
-        $this->seedPart3();
-        $this->seedPart4();
-        $this->seedPart5();
-        $this->seedPart6();
-        $this->seedPart7();
-        $this->seedPart8();
-        $this->seedPart9();
-        $this->seedPart10();
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        DB::beginTransaction();
+        try {
+            $this->seedPart1();
+            $this->seedPart2();
+            $this->seedPart3();
+            $this->seedPart4();
+            $this->seedPart5();
+            $this->seedPart6();
+            $this->seedPart7();
+            $this->seedPart8();
+            $this->seedPart9();
+            $this->seedPart10();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
     }
 
     private function seedPart1(): void

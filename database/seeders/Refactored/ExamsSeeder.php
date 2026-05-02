@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class ExamsSeeder extends Seeder
 {
-    public function run(): void
+            public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('exams')->truncate();
@@ -16,8 +16,8 @@ class ExamsSeeder extends Seeder
         $this->seedPart2();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // Fix missing category_id by assigning to a default category (ID 5: exit-exam)
-        DB::table('exams')->whereNull('category_id')->update(['category_id' => 5]);
+        // Fix missing category_id by assigning to a default category (ID 1)
+        DB::table('exams')->whereNull('category_id')->update(['category_id' => 1]);
     }
 
     private function seedPart1(): void
