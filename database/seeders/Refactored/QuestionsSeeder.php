@@ -4,6 +4,8 @@ namespace Database\Seeders\Refactored;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 
 class QuestionsSeeder extends Seeder
 {
@@ -29,39 +31,52 @@ class QuestionsSeeder extends Seeder
                 DB::commit();
                 echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
 
-                // Sync pivot table for any new questions - ONLY if table exists
+                // Sync pivot table — create it first if the migration hasn't run yet
                 echo "Syncing exam_questions pivot table...\n";
-                if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
-                    $unpivotedQuestions = DB::table('questions')
-                        ->whereNotNull('exam_id')
-                        ->whereNotExists(function ($query) {
-                            $query->select(DB::raw(1))
-                                ->from('exam_questions')
-                                ->whereRaw('exam_questions.question_id = questions.id')
-                                ->whereRaw('exam_questions.exam_id = questions.exam_id');
-                        })
-                        ->select('id as question_id', 'exam_id', 'order_number', 'points')
-                        ->get();
 
-                    if ($unpivotedQuestions->isNotEmpty()) {
-                        $pivotData = $unpivotedQuestions->map(function ($q) {
-                            return [
-                                'exam_id' => $q->exam_id,
-                                'question_id' => $q->question_id,
-                                'order_number' => $q->order_number ?? 0,
-                                'points' => $q->points ?? 1,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-                        })->toArray();
+                if (!Schema::hasTable('exam_questions')) {
+                    echo "Warning: 'exam_questions' table missing. Creating it now...\n";
+                    Schema::create('exam_questions', function (Blueprint $table) {
+                        $table->id();
+                        $table->unsignedBigInteger('exam_id');
+                        $table->unsignedBigInteger('question_id');
+                        $table->integer('order_number')->default(0);
+                        $table->integer('points')->default(1);
+                        $table->timestamps();
+                        $table->unique(['exam_id', 'question_id']);
+                    });
+                    echo "Created exam_questions table.\n";
+                }
 
-                        foreach (array_chunk($pivotData, 1000) as $chunk) {
-                            DB::table('exam_questions')->insertOrIgnore($chunk);
-                        }
-                        echo "Synced " . count($pivotData) . " questions to pivot table.\n";
+                $unpivotedQuestions = DB::table('questions')
+                    ->whereNotNull('exam_id')
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('exam_questions')
+                            ->whereRaw('exam_questions.question_id = questions.id')
+                            ->whereRaw('exam_questions.exam_id = questions.exam_id');
+                    })
+                    ->select('id as question_id', 'exam_id', 'order_number', 'points')
+                    ->get();
+
+                if ($unpivotedQuestions->isNotEmpty()) {
+                    $pivotData = $unpivotedQuestions->map(function ($q) {
+                        return [
+                            'exam_id'      => $q->exam_id,
+                            'question_id'  => $q->question_id,
+                            'order_number' => $q->order_number ?? 0,
+                            'points'       => $q->points ?? 1,
+                            'created_at'   => now(),
+                            'updated_at'   => now(),
+                        ];
+                    })->toArray();
+
+                    foreach (array_chunk($pivotData, 1000) as $chunk) {
+                        DB::table('exam_questions')->insertOrIgnore($chunk);
                     }
+                    echo "Synced " . count($pivotData) . " questions to exam_questions pivot table.\n";
                 } else {
-                    echo "Warning: 'exam_questions' table not found. Skipping pivot sync.\n";
+                    echo "All questions already synced to pivot table.\n";
                 }
             } catch (\Exception $e) {
                 if (DB::transactionLevel() > 0) {
