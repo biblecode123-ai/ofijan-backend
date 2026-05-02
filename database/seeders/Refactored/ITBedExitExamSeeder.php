@@ -19,7 +19,7 @@ class ITBedExitExamSeeder extends Seeder
         $topicName = 'IT Bed General';
         $categorySlug = 'exit-exam';
         $deptId = 7; // Information Systems (Fallback for IT)
-        $createdBy = 1; // admin
+        $createdBy = DB::table('users')->min('id') ?? 1; // Use first available user ID
 
         // Check if exam already exists
         $existing = DB::table('exams')->where('exam_title', $examTitle)->first();

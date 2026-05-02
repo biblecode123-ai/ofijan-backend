@@ -15,7 +15,7 @@ class AfaanOromoBedExit2018Seeder extends Seeder
         $topicName = 'Afaan Oromo B.Ed 2018 General';
         $categorySlug = 'exit-exam';
         $deptId = 34; // Afan Oromo & literature
-        $createdBy = 1; // admin
+        $createdBy = DB::table('users')->min('id') ?? 1; // Use first available user ID
 
         // Check if exam already exists
         $existing = DB::table('exams')->where('exam_title', $examTitle)->first();
