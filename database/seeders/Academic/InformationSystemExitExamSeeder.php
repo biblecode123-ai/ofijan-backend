@@ -14,7 +14,7 @@ class InformationSystemExitExamSeeder extends Seeder
 
         DB::table('exams')->updateOrInsert(['id' => $examId], [
             'exam_title' => 'Information System Exit Exam 2018', 'category_id' => $categoryId, 'department_id' => 9,
-            'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
+            'total_time' => 120, 'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
         DB::table('questions')->where('exam_id', $examId)->delete();
