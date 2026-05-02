@@ -78,10 +78,7 @@ class DatabaseSeeder extends Seeder
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table immediately
-            Refactored\ITBedExitExamSeeder::class,
-            Refactored\AfaanOromoExit2018Seeder::class,
-            Refactored\AfaanOromoBedExit2018Seeder::class,
-            Academic\ExtraExamsSeeder::class,
+            Academic\ExitExamsSeeder::class,
             // Refactored\BsquestionsSeeder::class, // Table dropped/merged
             // Refactored\EquestionsSeeder::class, // Table dropped/merged
             Academic\QuestionImageSeeder::class,
