@@ -287,22 +287,58 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
     $finalQuestions = array_slice($finalQuestions, 0, 100);
     $withOptions = count(array_filter($finalQuestions, fn($q) => count($q['options']) > 0));
     
-    $output = "<?php\n\nnamespace Database\\Seeders\\Academic;\n\nuse Illuminate\\Database\\Seeder;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass $className extends Seeder\n{\n    public function run(): void\n    {\n        \$examId = $examId;\n        \$categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');\n\n        DB::table('exams')->updateOrInsert(['id' => \$examId], [\n            'exam_title' => '" . addslashes($examTitle) . "', 'category_id' => \$categoryId, 'department_id' => $deptId,\n            'total_time' => 120, 'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),\n        ]);\n\n        DB::table('questions')->where('exam_id', \$examId)->delete();\n\n        \$questions = [\n";
+    $output = "<?php\n\nnamespace Database\\Seeders\\Academic;\n\nuse Illuminate\\Database\\Seeder;\n\nuse Illuminate\\Support\\Facades\\DB;\n\nclass $className extends Seeder\n{\n    public function run(): void\n    {\n        \$examId = $examId;\n        \$categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');\n\n        DB::table('exams')->updateOrInsert(['id' => \$examId], [\n            'exam_title' => '" . addslashes($examTitle) . "', 'category_id' => \$categoryId, 'department_id' => $deptId,\n            'total_time' => 120, 'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),\n        ]);\n\n        DB::table('questions')->where('exam_id', $examId)->delete();
+        DB::table('exam_questions')->where('exam_id', $examId)->delete();
+
+        \$questions = [
+";
     
     foreach ($finalQuestions as $q) {
         $text = str_replace('$', '\\$', addslashes($q['text']));
         $ans = str_replace('$', '\\$', addslashes($q['answer']));
         $exp = str_replace('$', '\\$', addslashes($q['explanation'] ?? ''));
-        $output .= "            [\n                'question_text' => \"$text\", 'answer' => \"$ans\", 'explanation' => \"$exp\",\n                'options' => [\n";
+        $output .= "            [
+                'question_text' => \"$text\", 'answer' => \"$ans\", 'explanation' => \"$exp\",
+                'options' => [
+";
         foreach ($q['options'] as $o) {
             $oLabel = addslashes($o['label']);
             $oText = str_replace('$', '\\$', addslashes($o['text']));
-            $output .= "                    ['label' => '$oLabel', 'text' => \"$oText\", 'is_correct' => {$o['is_correct']}],\n";
+            $output .= "                    ['label' => '$oLabel', 'text' => \"$oText\", 'is_correct' => {$o['is_correct']}],
+";
         }
-        $output .= "                ]\n            ],\n";
+        $output .= "                ]
+            ],
+";
     }
     
-    $output .= "        ];\n\n        foreach (\$questions as \$q) {\n            \$qId = DB::table('questions')->insertGetId([\n                'exam_id' => \$examId, 'topic_id' => 1, 'question_text' => \$q['question_text'], 'answer' => \$q['answer'], 'explanation' => \$q['explanation'],\n                'question_type' => 'multiple_choice', 'points' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),\n            ]);\n            foreach (\$q['options'] as \$o) {\n                DB::table('question_options')->insert([\n                    'question_id' => \$qId, 'option_label' => \$o['label'], 'option_text' => \$o['text'], 'is_correct' => \$o['is_correct'],\n                ]);\n            }\n        }\n    }\n}\n";
+    $output .= "        ];
+
+        \$order = 1;
+        foreach (\$questions as \$q) {
+            \$qId = DB::table('questions')->insertGetId([
+                'exam_id' => \$examId, 'topic_id' => 1, 'question_text' => \$q['question_text'], 'answer' => \$q['answer'], 'explanation' => \$q['explanation'],
+                'question_type' => 'multiple_choice', 'points' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            
+            DB::table('exam_questions')->insert([
+                'exam_id' => \$examId,
+                'question_id' => \$qId,
+                'order_number' => \$order++,
+                'points' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            foreach (\$q['options'] as \$o) {
+                DB::table('question_options')->insert([
+                    'question_id' => \$qId, 'option_label' => \$o['label'], 'option_text' => \$o['text'], 'is_correct' => \$o['is_correct'],
+                ]);
+            }
+        }
+    }
+}
+";
     
     file_put_contents("database/seeders/Academic/$className.php", $output);
     echo "Generated $className: " . count($finalQuestions) . " questions ($withOptions with options)\n\n";
