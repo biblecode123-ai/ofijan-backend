@@ -73,6 +73,7 @@ class DatabaseSeeder extends Seeder
             Refactored\DepartmentsSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
+            Academic\ExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
