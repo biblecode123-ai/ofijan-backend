@@ -7,169 +7,26 @@ use Illuminate\Support\Facades\DB;
 
 class UserActionsSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('user_actions')->truncate();
-        $this->seedPart1();
-        $this->seedPart2();
-        $this->seedPart3();
-        $this->seedPart4();
-        $this->seedPart5();
-        $this->seedPart6();
-        $this->seedPart7();
-        $this->seedPart8();
-        $this->seedPart9();
-        $this->seedPart10();
-        $this->seedPart11();
-        $this->seedPart12();
-        $this->seedPart13();
-        $this->seedPart14();
-        $this->seedPart15();
-        $this->seedPart16();
-        $this->seedPart17();
-        $this->seedPart18();
-        $this->seedPart19();
-        $this->seedPart20();
-        $this->seedPart21();
-        $this->seedPart22();
-        $this->seedPart23();
-        $this->seedPart24();
-        $this->seedPart25();
-        $this->seedPart26();
-        $this->seedPart27();
-        $this->seedPart28();
-        $this->seedPart29();
-        $this->seedPart30();
-        $this->seedPart31();
-        $this->seedPart32();
-        $this->seedPart33();
-        $this->seedPart34();
-        $this->seedPart35();
-        $this->seedPart36();
-        $this->seedPart37();
-        $this->seedPart38();
-        $this->seedPart39();
-        $this->seedPart40();
-        $this->seedPart41();
-        $this->seedPart42();
-        $this->seedPart43();
-        $this->seedPart44();
-        $this->seedPart45();
-        $this->seedPart46();
-        $this->seedPart47();
-        $this->seedPart48();
-        $this->seedPart49();
-        $this->seedPart50();
-        $this->seedPart51();
-        $this->seedPart52();
-        $this->seedPart53();
-        $this->seedPart54();
-        $this->seedPart55();
-        $this->seedPart56();
-        $this->seedPart57();
-        $this->seedPart58();
-        $this->seedPart59();
-        $this->seedPart60();
-        $this->seedPart61();
-        $this->seedPart62();
-        $this->seedPart63();
-        $this->seedPart64();
-        $this->seedPart65();
-        $this->seedPart66();
-        $this->seedPart67();
-        $this->seedPart68();
-        $this->seedPart69();
-        $this->seedPart70();
-        $this->seedPart71();
-        $this->seedPart72();
-        $this->seedPart73();
-        $this->seedPart74();
-        $this->seedPart75();
-        $this->seedPart76();
-        $this->seedPart77();
-        $this->seedPart78();
-        $this->seedPart79();
-        $this->seedPart80();
-        $this->seedPart81();
-        $this->seedPart82();
-        $this->seedPart83();
-        $this->seedPart84();
-        $this->seedPart85();
-        $this->seedPart86();
-        $this->seedPart87();
-        $this->seedPart88();
-        $this->seedPart89();
-        $this->seedPart90();
-        $this->seedPart91();
-        $this->seedPart92();
-        $this->seedPart93();
-        $this->seedPart94();
-        $this->seedPart95();
-        $this->seedPart96();
-        $this->seedPart97();
-        $this->seedPart98();
-        $this->seedPart99();
-        $this->seedPart100();
-        $this->seedPart101();
-        $this->seedPart102();
-        $this->seedPart103();
-        $this->seedPart104();
-        $this->seedPart105();
-        $this->seedPart106();
-        $this->seedPart107();
-        $this->seedPart108();
-        $this->seedPart109();
-        $this->seedPart110();
-        $this->seedPart111();
-        $this->seedPart112();
-        $this->seedPart113();
-        $this->seedPart114();
-        $this->seedPart115();
-        $this->seedPart116();
-        $this->seedPart117();
-        $this->seedPart118();
-        $this->seedPart119();
-        $this->seedPart120();
-        $this->seedPart121();
-        $this->seedPart122();
-        $this->seedPart123();
-        $this->seedPart124();
-        $this->seedPart125();
-        $this->seedPart126();
-        $this->seedPart127();
-        $this->seedPart128();
-        $this->seedPart129();
-        $this->seedPart130();
-        $this->seedPart131();
-        $this->seedPart132();
-        $this->seedPart133();
-        $this->seedPart134();
-        $this->seedPart135();
-        $this->seedPart136();
-        $this->seedPart137();
-        $this->seedPart138();
-        $this->seedPart139();
-        $this->seedPart140();
-        $this->seedPart141();
-        $this->seedPart142();
-        $this->seedPart143();
-        $this->seedPart144();
-        $this->seedPart145();
-        $this->seedPart146();
-        $this->seedPart147();
-        $this->seedPart148();
-        $this->seedPart149();
-        $this->seedPart150();
-        $this->seedPart151();
-        $this->seedPart152();
-        $this->seedPart153();
-        $this->seedPart154();
-        $this->seedPart155();
-        $this->seedPart156();
-        $this->seedPart157();
-        $this->seedPart158();
-        $this->seedPart159();
-        $this->seedPart160();
+
+        DB::beginTransaction();
+        try {
+            for ($i = 1; $i <= 160; $i++) {
+                $method = "seedPart{$i}";
+                if (method_exists($this, $method)) {
+                    $this->$method();
+                }
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
     }
 
     private function seedPart1(): void

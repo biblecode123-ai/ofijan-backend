@@ -7,24 +7,26 @@ use Illuminate\Support\Facades\DB;
 
 class UsersSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('users')->truncate();
-        
-        $this->seedPart1();
-        $this->seedPart2();
-        $this->seedPart3();
-        $this->seedPart4();
-        $this->seedPart5();
-        $this->seedPart6();
-        $this->seedPart7();
-        $this->seedPart8();
-        $this->seedPart9();
-        $this->seedPart10();
-        $this->seedPart11();
-        
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        DB::beginTransaction();
+        try {
+            for ($i = 1; $i <= 11; $i++) {
+                $method = "seedPart{$i}";
+                if (method_exists($this, $method)) {
+                    $this->$method();
+                }
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
     }
 
     private function seedPart1(): void

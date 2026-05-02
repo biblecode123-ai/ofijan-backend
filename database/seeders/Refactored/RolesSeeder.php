@@ -7,12 +7,21 @@ use Illuminate\Support\Facades\DB;
 
 class RolesSeeder extends Seeder
 {
-    public function run(): void
+            public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('roles')->truncate();
-        $this->seedPart1();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        DB::beginTransaction();
+        try {
+            $this->seedPart1();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
     }
 
     private function seedPart1(): void
