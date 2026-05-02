@@ -32,10 +32,8 @@ class UsersSeeder extends Seeder
     private function normalizeData(array $data): array
     {
         $defaults = [
-            'remember_token' => null,
             'is_premium' => 0,
             'premium_expires_at' => null,
-            'deleted_at' => null,
         ];
 
         return array_map(function ($row) use ($defaults) {
