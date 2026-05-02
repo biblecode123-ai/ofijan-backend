@@ -32,6 +32,7 @@ class UsersSeeder extends Seeder
     private function seedPart1(): void
     {
         $data = [
+            ['id' => 1, 'name' => 'System Admin', 'email' => 'admin@ofijan.com', 'password' => '$2y$10$7xLR3HhgfZ1RR4inOzxsj.eHSLXcrQoDNQG3v2lvV84b1Hq0huo6G', 'role_id' => 1, 'is_premium' => 1, 'premium_expires_at' => null, 'created_at' => '2023-01-01 00:00:00', 'updated_at' => '2023-01-01 00:00:00', ],
             ['id' => 17, 'name' => 'isayas', 'email' => 'ugr000812_17@ofijan.com',   'password' => '$2y$10$7xLR3HhgfZ1RR4inOzxsj.eHSLXcrQoDNQG3v2lvV84b1Hq0huo6G', 'role_id' =>  2,  'created_at' => '2023-04-20 13:55:46', 'updated_at' => '2023-04-23 06:03:40', ],
             ['id' => 16, 'name' => 'Salah', 'email' => 'ugr000912_16@ofijan.com',   'password' => '$2y$10$DNrgjweOmMTWambp9hc.ieSzmnl7EkSi9jKvOKwuMr67m6TZMxgna', 'role_id' =>  2,  'created_at' => '2023-04-20 13:55:46', 'updated_at' => '2023-04-23 08:35:42', ],
             ['id' => 15, 'name' => 'dame', 'email' => 'ugr001412_15@ofijan.com',   'password' => '$2y$10$Djy8b2BVAxtxl6Nt9ahu6OJb8.aY8oWTp6dWI9KdtEiMLyyfqRz3O', 'role_id' =>  2,  'created_at' => '2023-04-20 13:00:26', 'updated_at' => '2023-05-10 11:36:20', ],
