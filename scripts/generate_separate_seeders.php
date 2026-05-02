@@ -160,10 +160,9 @@ function parseSequentialSql($content) {
                     $lastQ = &$questions[count($questions) - 1];
                 } else {
                     // ID-based: (id, exam_id, topic_id, question_text, answer, explanation, ...)
-                    $id = trim($t[0], "' ");
                     $q = [
                         'text' => cleanText($t[3] ?? ''),
-                        'answer' => cleanText($t[4] ?? ''),
+                        'answer' => cleanText($t[4] ?? ''), // This is often a label like 'a'
                         'explanation' => cleanText($t[5] ?? ''),
                         'options' => []
                     ];
@@ -294,17 +293,27 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
 ";
     
     foreach ($finalQuestions as $q) {
-        $text = str_replace('$', '\\$', addslashes($q['text']));
-        $ans = str_replace('$', '\\$', addslashes($q['answer']));
-        $exp = str_replace('$', '\\$', addslashes($q['explanation'] ?? ''));
+        // Find the correct option text for the answer field if it's just a label
+        $correctText = $q['answer'];
+        foreach ($q['options'] as $o) {
+            if ($o['is_correct']) {
+                $correctText = $o['text'];
+                break;
+            }
+        }
+
+        $text = var_export($q['text'], true);
+        $ans = var_export($correctText, true);
+        $exp = var_export($q['explanation'] ?? '', true);
+        
         $output .= "            [
-                'question_text' => \"$text\", 'answer' => \"$ans\", 'explanation' => \"$exp\",
+                'question_text' => $text, 'answer' => $ans, 'explanation' => $exp,
                 'options' => [
 ";
         foreach ($q['options'] as $o) {
-            $oLabel = addslashes($o['label']);
-            $oText = str_replace('$', '\\$', addslashes($o['text']));
-            $output .= "                    ['label' => '$oLabel', 'text' => \"$oText\", 'is_correct' => {$o['is_correct']}],
+            $oLabel = var_export($o['label'], true);
+            $oText = var_export($o['text'], true);
+            $output .= "                    ['label' => $oLabel, 'text' => $oText, 'is_correct' => {$o['is_correct']}],
 ";
         }
         $output .= "                ]
