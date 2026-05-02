@@ -892,6 +892,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
         Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
 
+        // Exam Attempts
+        Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
+        Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
+        
         // View exam attempts (admin) / own attempts (student via secure route)
         Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);
         Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
@@ -1026,6 +1030,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
         Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
         Route::get('/admin/detailed-analytics', [AdminController::class, 'getDetailedAnalytics']);
+        Route::get('/admin/premium-users', [AdminController::class, 'getPremiumUsers']);
+        
+        // Analytics
+        Route::get('/admin/analytics/users', [AnalyticsController::class, 'getUserAnalytics']);
+        Route::get('/admin/analytics/exams', [AnalyticsController::class, 'getExamAnalytics']);
+        Route::get('/admin/analytics/topics', [AnalyticsController::class, 'getTopicAnalytics']);
+        Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
+        Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
+        Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
+        
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
         
