@@ -3,6 +3,7 @@
 namespace Database\Seeders\Academic;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -12,6 +13,26 @@ class ExtraExamsSeeder extends Seeder
 {
     public function run()
     {
+        // Get or create 'exit-exam' category
+        $category = DB::table('exam_categories')->where('slug', 'exit-exam')->first();
+        if (!$category) {
+            $categoryId = DB::table('exam_categories')->insertGetId([
+                'name' => 'Exit Exam',
+                'slug' => 'exit-exam',
+                'description' => 'Exit Exam category',
+                'time_limit_minutes' => null,
+                'has_countdown' => 0,
+                'countdown_type' => null,
+                'is_real_exam' => 0,
+                'encrypted_name' => null,
+                'encrypted_description' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } else {
+            $categoryId = $category->id;
+        }
+
         foreach (["Parasitology","Ecology","Genetics","Molecular Biology","Microbiology","Research Methods","Microeconomics","Macroeconomics","Development Economics","Game Theory","History of Economic Thought","Spatial Analysis","Remote Sensing","GIS Core Concepts","Data Models","Coordinate Systems & Projections","GIS Databases","Cartography","Business Ethics","Organizational Behavior","Entrepreneurship","Operations Management","Strategic Management","Principles of Management","Human Resource Management","Marketing Management","Financial Management","Decision Making","General","International Trade Documentation: Customs Declarations","The Hierarchy of Effects Model in Personal Selling","Digital Marketing / Search Engine Optimization (SEO)","Research Methodology (specifically, the formulation of Research Problems and Objectives).","Logistics and Supply Chain Management","Financial Derivatives / Futures Markets (Finance and Investment)","Digital Marketing / E-Marketing (specifically Search Engine Optimization)","Consumer Behavior / Hierarchy of Effects","Integrated Marketing Communications (IMC)"] as $t) { Topic::updateOrCreate(['topic_name' => $t], ['topic_name' => $t]); }
 
         $exams = array (
@@ -19,7 +40,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10001,
     'exam_title' => 'Biology Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 20,
     'is_active' => 1,
     'created_by' => 1,
@@ -28,7 +49,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10002,
     'exam_title' => 'Economics Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 30,
     'is_active' => 1,
     'created_by' => 1,
@@ -37,7 +58,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10003,
     'exam_title' => 'GIS Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 31,
     'is_active' => 1,
     'created_by' => 1,
@@ -46,7 +67,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10004,
     'exam_title' => 'Management Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 32,
     'is_active' => 1,
     'created_by' => 1,
@@ -55,7 +76,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10005,
     'exam_title' => 'Marketing Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 33,
     'is_active' => 1,
     'created_by' => 1,
@@ -64,7 +85,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10006,
     'exam_title' => 'Computer Science Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 10,
     'is_active' => 1,
     'created_by' => 1,
@@ -73,7 +94,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10007,
     'exam_title' => 'IT Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 11,
     'is_active' => 1,
     'created_by' => 1,
@@ -82,7 +103,7 @@ class ExtraExamsSeeder extends Seeder
   array (
     'id' => 10008,
     'exam_title' => 'Information System Exit Exam 2018',
-    'category_id' => 5,
+    'category_id' => $categoryId,
     'department_id' => 13,
     'is_active' => 1,
     'created_by' => 1,
