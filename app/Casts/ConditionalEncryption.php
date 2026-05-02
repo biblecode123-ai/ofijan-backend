@@ -90,7 +90,8 @@ class ConditionalEncryption implements CastsAttributes
                             self::$shouldEncryptCache['exam_' . $examId] = ($exam && $exam->category && $exam->category->slug === 'real-exam');
                         }
                         $shouldEncrypt = self::$shouldEncryptCache['exam_' . $examId];
-                        // Check many-to-many relationship using raw DB
+                    } else {
+                        // Check many-to-many relationship using raw DB only if exam_id column is missing
                         $isRealExam = \Illuminate\Support\Facades\DB::table('exam_questions')
                             ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                             ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
