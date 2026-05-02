@@ -915,7 +915,7 @@ class AgroEconomicsExitExamSeeder extends Seeder
 
         foreach ($questions as $q) {
             $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $examId, 'question_text' => $q['question_text'], 'answer' => $q['answer'], 'explanation' => $q['explanation'],
+                'exam_id' => $examId, 'topic_id' => 1, 'question_text' => $q['question_text'], 'answer' => $q['answer'], 'explanation' => $q['explanation'],
                 'question_type' => 'multiple_choice', 'points' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
             ]);
             foreach ($q['options'] as $o) {
