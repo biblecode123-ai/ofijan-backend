@@ -1080,3 +1080,5 @@ Route::get('/fix-topics-seeder', function () {
 
     return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
 });
+
+});
