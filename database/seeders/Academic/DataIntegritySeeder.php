@@ -79,7 +79,7 @@ class DataIntegritySeeder extends Seeder
                 for ($i = 0; $i < $missing; $i++) {
                     $optionsToInsert[] = [
                         'question_id' => $questionId,
-                        'option' => 'Dummy Option ' . ($i + 1),
+                        'option_text' => 'Dummy Option ' . ($i + 1),
                         'is_correct' => ($count == 0 && $i == 0) ? 1 : 0, // ensure at least one correct if none existed
                         'created_at' => now(),
                         'updated_at' => now(),
@@ -106,7 +106,14 @@ class DataIntegritySeeder extends Seeder
             $this->command->info('✅ All questions already have exactly 4 options.');
         }
 
-        // 4. Sync exam_questions pivot table
+        // 4. Ensure all questions have an exam_id (assign to default exam 1 if null)
+        $orphanedQuestionsCount = DB::table('questions')->whereNull('exam_id')->count();
+        if ($orphanedQuestionsCount > 0) {
+            DB::table('questions')->whereNull('exam_id')->update(['exam_id' => 1]);
+            $this->command->info("✅ Assigned $orphanedQuestionsCount orphaned questions to default exam ID 1.");
+        }
+
+        // 5. Sync exam_questions pivot table
         $this->command->info('Syncing exam_questions pivot table...');
         if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
             $unpivotedQuestions = DB::table('questions')
