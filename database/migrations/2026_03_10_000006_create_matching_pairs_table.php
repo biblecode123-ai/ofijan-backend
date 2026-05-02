@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('matching_pairs', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            $table->text('left_item');
-            $table->text('right_item');
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('matching_pairs')) {
+            Schema::create('matching_pairs', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
+                $table->text('left_item');
+                $table->text('right_item');
+                $table->timestamps();
+            });
+        }
     }
 
     /**
