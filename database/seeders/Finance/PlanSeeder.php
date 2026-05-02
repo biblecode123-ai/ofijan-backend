@@ -9,7 +9,9 @@ class PlanSeeder extends Seeder
 {
     public function run(): void
     {
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
         DB::table('plans')->truncate();
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
         $this->seedPart1();
     }
 
