@@ -402,9 +402,15 @@ class TopicController extends Controller
     public function withQuestionCount(): \Illuminate\Http\JsonResponse
     {
         $topics = Topic::withCount('questions')
-            ->having('questions_count', '>', 0)
             ->orderBy('questions_count', 'desc')
-            ->get(['id', 'topic_name', 'questions_count']);
+            ->get()
+            ->map(function($topic) {
+                return [
+                    'id' => $topic->id,
+                    'name' => $topic->topic_name,
+                    'questions_count' => $topic->questions_count
+                ];
+            });
 
         return response()->json([
             'success' => true,
@@ -634,60 +640,56 @@ class TopicController extends Controller
      *
      * @param  int  $id
      */
-    public function createExamFromTopic($id, Request $request): \Illuminate\Http\JsonResponse
+    public function createExamFromTopic(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'category_id' => 'required|exists:exam_categories,id',
-            'total_time' => 'required|integer|min:1',
-            'passing_score' => 'nullable|integer|min:0|max:100',
-            'is_active' => 'nullable|boolean',
-            'question_count' => 'nullable|integer|min:1',
-            'randomize_questions' => 'nullable|boolean',
+            'topic_id' => 'required|exists:topics,id',
+            'limit' => 'nullable|integer|min:1',
+            'category_id' => 'nullable|exists:exam_categories,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $topic = Topic::findOrFail($id);
-        $questions = $topic->questions()->where('approved', true)->get();
+        $topic = Topic::findOrFail($request->topic_id);
+        $questionsQuery = $topic->questions()->where('approved', true);
+
+        if ($request->has('limit')) {
+            $questionsQuery->inRandomOrder()->limit($request->limit);
+        }
+
+        $questions = $questionsQuery->get();
 
         if ($questions->isEmpty()) {
             return response()->json(['error' => 'No approved questions found for this topic'], 400);
         }
 
-        $questionCount = $request->input('question_count', $questions->count());
-        $randomize = $request->input('randomize_questions', false);
-
-        if ($questionCount < $questions->count()) {
-            $selectedQuestions = $randomize
-                ? $questions->random($questionCount)
-                : $questions->take($questionCount);
-        } else {
-            $selectedQuestions = $questions;
-        }
-
+        // Create a new exam: title = topic name (MANDATORY)
         $exam = \App\Models\Exam::create([
-            'exam_title' => $topic->topic_name.' Assessment',
-            'description' => $request->input('description', "Assessment based on {$topic->topic_name} topic"),
-            'total_time' => $request->total_time,
-            'passing_score' => $request->input('passing_score', 50),
-            'is_active' => $request->input('is_active', true),
-            'questions_count' => $selectedQuestions->count(),
+            'exam_title' => $topic->topic_name,
+            'description' => "Exam generated from topic: {$topic->topic_name}",
+            'category_id' => $request->category_id ?? 1, // Fallback to category 1 if not provided
+            'total_time' => 30, // Default 30 mins
+            'is_active' => true,
+            'created_by' => auth()->id() ?? 1,
         ]);
 
-        foreach ($selectedQuestions->pluck('id') as $index => $questionId) {
-            \App\Models\ExamQuestion::create([
-                'exam_id' => $exam->id,
-                'question_id' => $questionId,
-                'question_order' => $index + 1,
-            ]);
+        // Attach questions to exam using many-to-many relationship
+        $attachData = [];
+        foreach ($questions as $index => $question) {
+            $attachData[$question->id] = [
+                'order_number' => $index + 1,
+                'points' => 1
+            ];
         }
+
+        $exam->questions()->attach($attachData);
 
         return response()->json([
             'message' => 'Exam created successfully from topic',
-            'exam' => $exam->load('examQuestions'),
-            'questions_count' => $selectedQuestions->count(),
+            'exam' => $exam->load('questions'),
+            'questions_count' => $questions->count(),
         ], 201);
     }
 }
