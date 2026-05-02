@@ -160,6 +160,7 @@ function parseSequentialSql($content) {
                     $lastQ = &$questions[count($questions) - 1];
                 } else {
                     // ID-based: (id, exam_id, topic_id, question_text, answer, explanation, ...)
+                    $id = trim($t[0], "' ");
                     $q = [
                         'text' => cleanText($t[3] ?? ''),
                         'answer' => cleanText($t[4] ?? ''), // This is often a label like 'a'
