@@ -50,6 +50,7 @@ class AfaanOromoExit2018Seeder extends Seeder
             // Create exam record
             $examId = DB::table('exams')->insertGetId([
                 'exam_title' => $examTitle,
+                'category_id' => $categoryId,
                 'department_id' => $deptId,
                 'description' => '',
                 'total_time' => 120,
