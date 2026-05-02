@@ -20,6 +20,464 @@ class AfaanOromoBedExitExamSeeder extends Seeder
         DB::table('questions')->where('exam_id', $examId)->delete();
 
         $questions = [
+            [
+                'question_text' => "\'Barreeffama kana keessatti maalif maaltu waliin dorgomsiifame?\\", 'answer' => "\'a\\", 'explanation' => "\'Barreeffamichi qola kitaabaa bifa namaa waliin dorgomsiisuun jalqaba.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qola kitaabafi bifa namaa\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Qola kitaabafi mana kitaabaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Mana kitaabafi fedhii nama\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Mataduree kitaabafi mana kitaabaa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'GÇ£Achii kitaaba isaa bannee baala isaa tokko tokkoon garagalchinee dubbisna.GÇ¥ Akka barreeffama kanaatti GÇÿbaalaGÇÖ jechuun:\\", 'answer' => "\'c\\", 'explanation' => "\'Akkaataa hiika galumsaatti",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qola kitaabaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Qaama biqiltootaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Fuula kitaabaa\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Amala ilma namaa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Barreeffama armaan olii kana eenyutu barreesse? (Odeeffannoo barreeffamicharraa fayyadami)\\", 'answer' => "\'d\\", 'explanation' => "\'Madda barreeffamaa irratti Dhaabaa Wayyeessaa jedhamee caqasamee jira.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Gaaddisaa Birruu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Kumsaa Buraayyuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Isaayas Hordofaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Dhaabaa Wayyeessaa\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Yaadni barreessaa dubbisa armaan olii kun tooftaa barreessuu akkamitiin baballate? Tooftaa:\\", 'answer' => "\'b\\", 'explanation' => "\'Yaada isaa dorgomsiisuu (Comparison) fayyadamuun balGÇÖiseera.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Ibsuudhan\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Wal dorgomsissuudhaan\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Addeessudhaan\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Fakkeenya dhiyeessuudhaan\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'GÇ£Bifti isaa irra keessas taGÇÖee maqaan isaa eenyummaafii sansaka isaa dhugaa wajjin walfakkaachuus walfakkaachuu dhabuu nidandaGÇÖa.GÇ¥ Akka barreeffama kanaatti GÇÿsansakaGÇÖ jechuun:\\", 'answer' => "\'b\\", 'explanation' => "\'Sansaka jechuun amala ykn uumama keessoo eenyummaa namaa ibsu dha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Jiruufi jireenya kitaaba keessaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Amala waliigala eenymaa namaa ibsu\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Amala sobaa qola kitaabaan walfakaatu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Yaada kitaaba keessa jiru\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'GÇ£Achii kitaaba isaa bannee baala isaa tokko tokkoon garagalchinee dubbisna.GÇ¥ Akka barreeffama kanaatti bamaqaan GÇÿisaaGÇÖ kan jedhu maal bakka buGÇÖa:\\", 'answer' => "\'a\\", 'explanation' => "\'Bamaqaan \"isaa\" asitti kitaaba sana abboommii isaa jalatti galchuun agarsiisa.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Kitaaba\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Nama\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Biqiltu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Amala\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Asoosama dheeraa asoosama gabaafi GÇÿNoveletteGÇÖ irraa adda kan godhu:\\", 'answer' => "\'d\\", 'explanation' => "\'Asoosamni dheeraan balGÇÖinaan seenaa dhalootaa hanga duGÇÖaa dhiyeessuu dandaGÇÖa.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qooddattoota muraasatti dhimma bahuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Bifa seenessuutiin dhiyaachuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Hojii kalaqaan walqabachuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Seenaa dhalootaa GÇô duGÇÖaa dhiyeessuu\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Himoota asiin gadii yoo madaaltu kamtu sirna tuqaaleefi qube guddistuu sirriin barreeffame?\\", 'answer' => "\'d\\", 'explanation' => "\'Himi kun jalqaba irratti qube guddaa fayyadamee sirna tuqaalee (colon) sirriitti itti fayyadameera.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'namni abdii kutu hinmooyu: namni mooyu abdii hin kutu.\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Qabiyyeen wixinee (proposal) qorannoo armaan gadii kunnin tartiiba sirriin hindhiyaanne. Tartiiba sirrii kan agarsiisu kami?\\", 'answer' => "\'d\\", 'explanation' => "\'Tartiibni sirriin: Seenduubee (III)",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'III", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'I", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'II", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'III", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Yaadni guddina ogbarruu ammayyaa ilaalchise dhugaan kami?\\", 'answer' => "\'a\\", 'explanation' => "\'Guddinni ogbarruu ammayyaa sochii roomantizimii",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Sochii obarruu Roomantizimiii", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Jijjiirama ogbarruu sababa kufaattii impaayera Roomaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Fakkeenya walaloo Hommer\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Walaloo William Shakespeare\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Dareen mala walqunnamtii (communicative) keessatti gaGÇÖeen barsiisaa maali?\\", 'answer' => "\'b\\", 'explanation' => "\'Mala kana keessatti barsiisaan haala mijeessituu (facilitator) fi qajeelchituu dha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Seera cimaa baGÇÖe eeguhn amalaan akka baratan taasisuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Barachuuf haala mijeessuu fi qajeelchuu\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Dogongora sirreessuu irratti xiyyeeffachuu.\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Odibsa (leekichara) taasisuun odeeffannoo barattootaaf kennuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Gulantaalee dubbiisuun duraa keessaatti raawwiiwan raawwatamu hinqabne kami?\\", 'answer' => "\'b\\", 'explanation' => "\'Ilaalcha barreessaan mata duree sanaaf qabu hubachuun adeemsa dubbisa keessatti (while-reading) raawwatama.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Kaayyoo dubbifmuuf addaan baasuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Ilaalcha barreessaan mata duree sanaaf qabu hubachuun\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Hiika jechootaa ulfaata dursanii hiikkachuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Mata duree dubbisichaa waan kanaan dura beeknani walqabsiisuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Hiikkawwan dhamjecha (morpheme) ilaalchise kan armaan gadii keessa kamtu soba?\\", 'answer' => "\'a\\", 'explanation' => "\'Dhamjechi hundi kophaa dhaabbatee hiika hin kennu (fkn: dhamjechoota hidhaatti)",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qaamni dhamjechaa gadi taGÇÖee afaan keessatti hiika qabu jira.\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Qaama afaanii isa xiqqaa hiika qabuu kan odeeffannoo hiikaafi faayidaa qabaatudha.\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Qaamolee xixiqqoo hiika qaban birootti caccabuu kan hindandeenyedha.\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Dhamjechi qamaa caasaa jechaa keessa isa buGÇÖuura taGÇÖeedha.\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Kanneen armaan gadii keessaa qorannoo qulqulleeffataa (qualitative research) ilaalchise kamtu dhugaadha?\\", 'answer' => "\'b\\", 'explanation' => "\'Qorannoon qulqulleeffataan odeeffannoo irra caalaa jechootaan ibsuu irratti xiyyeeffata.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'odeeffannoo irra caalaa lakkoofsaan ibsamu buGÇÖuura taasifata.\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'odeeffannoo irra caalaa jechootan ibsamu buGÇÖuura taasifata.\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'gaaffiiwwan GÇ£hammami/hagamii?GÇ¥ jedhan deebisuuf carraaqata.\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'gosa barnootaa saayinsii uummamaa wajjiin deeman keessatti filatamaadha.\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Barsiisaan seerluga barsiisuuf jalqaba seera afaanichaa addaan baasee itti fufuun fakkeenya yoo kenne mala kam?\\", 'answer' => "\'b\\", 'explanation' => "\'Seera irraa gara fakkeenyaatti deemun mala Kallattii (Deductive method) jedhama.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Garee lama lamaan\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Kallattiin (deductive method)\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Miti kallattiitiin (inductive method)\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Fakkii agarsiisun\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Fakkeenya malleen uumamsa jechootaa keessaa suphaadhan (blending) jechi uumame kami?\\", 'answer' => "\'b\\", 'explanation' => "\'Xiindhamsaga = Xiin + Dhamsaga (jechoota lama mummuruun walitti suphuun uumame).\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'OBN\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Xiindhamsaga\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'haadha manaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'mana barumsa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Seeneffama asoosama tokkoo keessatti namfakkiin tokko duudhaa ykn safuu naannoo isaa yoo cabse", 'answer' => "gosa waldiddaa kami?\\", 'explanation' => "\'c\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Waldiddaa namfakkii fi mataaisa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Waldiddaa namaa fi uumamaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Waldiddaa namfakkii fi hawaasaa\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Waldiddaa namfakkii fi namfakkii\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Kanneen asiin gadii keessaa amaloota qorannoo gochaa (action research) kan hintaane kami?\\", 'answer' => "\'b\\", 'explanation' => "\'Qorannoo gochaa keessatti qorataan rakkoo mudateef furmaata ofuma isaatii kenna malee qaama biraatti hin dhiisu.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qorannoon gochaa geengoodha (cyclical).\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Akkuma beekkamu himni qaamolee guguddoo lama matihimaafi xumurarraa ijaarama. Iddoo matihimaa gaalee maqaan", 'answer' => "iddoo xumuraa immoo gaalee _________ bakka buGÇÖama.\\", 'explanation' => "\'d\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'maqaatiin\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'maqi ibsiitin\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'xumur ibsiitin\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'xumuraatin\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Amaloota asoosamaa keessaa dhageettii ykn miira asoosamichi ofkeessatti qabate kan ibsu:\\", 'answer' => "\'a\\", 'explanation' => "\'Miira (feeling) fi qilleensa asoosamaa kan ibsu \"Atmosphere\" (Afuura/Qilleensa) dha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Afuura/qilleensa (atmosphere)\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Dhugaa fakkaachuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Yeoofi iddoo\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'BalGÇÖina\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Ogbarruun afaan barsiisuu keessatti moodela Afaanii kan ibsu kami?\\", 'answer' => "\'c\\", 'explanation' => "\'Moodelli afaanii ogbarruu akka meeshaa ykn kakaastuutti (stimulus) fayyadamee dandeettii afaanii gabbisuu irratti xiyyeeffata.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qabiyyee ogbarruu barattoonni jireenya qabatamaa isaaniin walqabsiisan\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Barattoonni beekumsa ganamaafi muuxannoo akka argatan\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Ogbarruu akka kakaastuutti dhimma itti baha\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Adeemsi baruu barsiisuu barataa giddugaleessa godhate\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Jechoota armaan gadii keessaa birsaga jabaa (heavy syllable) kan qabu kami?\\", 'answer' => "\'b\\", 'explanation' => "\'Birsagga jabaan dubbachiiftuu dheeraa ykn dubbifamaa jabaa qaba. \"Loon\" dubbachiiftuu dheeraa (oo) waan qabuuf jabaadha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Ol\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Loon\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Shan\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Lama\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Dawwannaaafi yaaliin", 'answer' => "akkasumas afgaaffin (observations", 'explanation' => "experiments",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Tokkoffaafi lammaaffaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Lammaffaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Sadaffaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Tokkoffaa\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Kanneen asiin gadii keessaa af-hololoo (afseenaa) kan taGÇÖe kami?\\", 'answer' => "\'d\\", 'explanation' => "\'Af-hololoon (Oral Prose) og-afaanii bifa tiraasitiin (prose) dhiyaatudha. Oduu durii as keessatti ramadama.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Faaruu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Ciigoo\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'weedduu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Oduu durii\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Ogafaan guddina ogbarruutiif haala kamiin buGÇÖaa buusa?\\", 'answer' => "\'c\\", 'explanation' => "\'Ogafaan akka buGÇÖuuraa ykn miGÇÖeessituu (spice/enrichment) taGÇÖee ogbarruu ammayyaatiif galtee guddaa taGÇÖa.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Akeekkachiisuun\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Gorsaafi qeequun\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Akka miGÇÖeessituutti galuun\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Bashannansiisuun\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Saayinsiin dhamjechootaa ykn caasaa jechootaa keessaa qoGÇÖatuu ___________ jedhama.\\", 'answer' => "\'a\\", 'explanation' => "\'Xiinjechi (Morphology) saayinsii caasaa jechootaa fi dhamjechoota (morphemes) qoGÇÖatudha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'xiinjecha\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'jecha\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'dhamjecha\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'latii\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Akka qoqqooddiina gareewwan jechoota caasluga ammayyaatti garee jechootaa ijoo (content words) jalatti kan hinramadamne kami?\\", 'answer' => "\'a\\", 'explanation' => "\'Content words (Maqaa",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Durdeebee\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Maqaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Xumura\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Maqibsaa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Qoramaata afaanii tokko sirreessuu (marking) keessatti isa kamtu irra caalaa dhiibbaa sororsaa irraa bilsa?\\", 'answer' => "\'b\\", 'explanation' => "\'Gaaffilee filannoo (Multiple Choice) deebii murtaaGÇÖaa waan qabaniif",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Gaaffilee barruu guutuu (Essay)\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Gaaffilee Filannoo\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Deebii gabaabaa kennu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Iddoo duwwaa guutu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Jechoonni akka deeme", 'answer' => "nyaate", 'explanation' => "kaate jedhaman garee jechoota kam jalatti ramadamu?\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Xumura\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Xumuribsii\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Maqaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Maqibsii\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Amaloota ogwalaloo keessaa tokko wantoota mulGÇÖataan", 'answer' => "dhagahaman", 'explanation' => "tuqaman",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Qusatamummaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Muuziqummaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Qabatamummaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Arga yaadummaa\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Caasaa jaargochaa keessaa yoomessi", 'answer' => "namfakkii muummeefi yaadni buGÇÖuuraa isa kam keessatti hundeeffamu/ijaaramu?\\", 'explanation' => "\'b\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'OlkaGÇÖinsa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Saaxila\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Guutmiira\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Haala kakaastuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Afaan barsiisuun akka ogummaa tokkootti of dandaGÇÖee eegale kan jedhamu:\\", 'answer' => "\'b\\", 'explanation' => "\'Afaan barsiisuun saayinsawaa taGÇÖee akka ogummaa tokkootti kan guddate jaarraa 19ffaa keessatti.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Dh. K.D Bara 800\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Jaarraa 19ffaa keessaa\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Jalqaba jaarraa 20ffaa keessaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Jaarraa 19ffaa dura\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Amala buGÇÖuuraa sagalee dubbifamaan ibsamuun kan hintaane isa kami?\\", 'answer' => "\'c\\", 'explanation' => "\'Sagaleen dubbifamaan bakka uumamaa",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Haala uumamaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Bakka uumamaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Dheerachuu/gabaabbachuu\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Haala dibbee sagalee\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'GÇ£Ogbarruun dhimma ilma nama maraati.GÇ¥ yaada jedhu kan hinibsine isa kami?\\", 'answer' => "\'c\\", 'explanation' => "\'Ogbarruun jireenya namaa dhimma itti godhata. Jireenya namaafi ogbarruu walitti fiduun ulfaata jechuun yaada kana faallessa.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Namaaan qophaaGÇÖee namumaaf dhiyaata\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Maddi isaas", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Jireenya ilma namaafi ogbarruu walitti fiduun ni ulfaata\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Ittifayadamaan isaas nama\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Damee barnoota afaanii keessatti kaayyoon ijoo qorannoo afaanii hojjechuu maali?\\", 'answer' => "\'a\\", 'explanation' => "\'Barnoota afaanii keessatti qorannoon haala barumsaa xiinxaluufi rakkoolee addaan baasee furmaata uumuuf gaggeeffama.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Haala afaan baratamuunifi rakkoo barnoota afaanii addaan baasun hiikufi\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Dubbisaafi dubbattoota afaanii gammachisuufi onnachisuufi\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Namoota qorannoo beekaniifi gaggeessan hawaasa keessa mirkaneeffachuuf\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Fayyadama afaaniifi miidhagina barreeffamaa ogbarruu adda addaa beekufi\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Malaawwan keeyyata gabbifamuun keessa malli yaada hima ijootiin dhiyaate sana dhugoomeuf ragaawwan callaan himoota deeggarootiin dhiyaatan fakkeenya tokkoffaa lammaffaa jedhamanii dhiyaatu mala ___________ jedama.\\", 'answer' => "\'a\\", 'explanation' => "\'Malli ragaa dhiyeessuun yaada mirkaneessuuf fakkeenyota adda addaa gargaaramu mala Fakkeenyaati.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Fakkeenyaa\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Dorgomsiisuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Walbira qabuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Mormisiisuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Damee xiinqooqaa taGÇÖee waaGÇÖee sagaleelee dubbi ilma namaa kan qoGÇÖatu:\\", 'answer' => "\'d\\", 'explanation' => "\'Xiinsaga (Phonetics/Phonology) waaGÇÖee uumama",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Xiinhima\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Xiindhamsaga\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Xiinjecha\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Xiinsaga\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Seenaa ogbarruu Afrikaa weeraraan duraa ilaalchisee kamtu dhugaadha?\\", 'answer' => "\'b\\", 'explanation' => "\'Weerara (koloneeffataa) dura ogbarruun Afrikaa baayGÇÖinaan og-afaan (oral literature) irratti hirkata ture.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Asoosamoonni dhedheeroon barreeffamuu eegalani\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Yeroo sanatti ogbarruun Afrikaa ogaafaan ture\\", 'is_correct' => 1],
+                    ['label' => '\'c\\', 'text' => "\'Seeneffamoonni waaGÇÖee gabrummaa balaaleffatan mulGÇÖachuu eegalani\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Seeneffamoonni weerara balaaleffatan mulGÇÖachuu eegalani\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Jalqabbii asoosama duriitiin walqabatee bakka madda asoosamaa kan taGÇÖe kami?\\", 'answer' => "\'c\\", 'explanation' => "\'Asoosamni durii (Classic novels/epics) madda isaanii hedduu uummata naannoo galaana Mediteraaniyaanii irraa maddan.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Uummata Afrikaa\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Ameerikaa Kibbaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Uummata garba Mediteraniyaanii marsanii jiran\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Uummata Ameerikaa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Kaayyoo buGÇÖuura mala walqunnamtiitiin (Communicative Language Teaching) dandeettiiwan afaanii barsiisuu maali?\\", 'answer' => "\'a\\", 'explanation' => "\'CLT-n xiyyeeffannoo isaa guddaan barattoonni haala qabatamaa keessatti afaanitti fayyadamanii ergaa akka walii dabarsan gochuudha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Haala hiika qabeessaa keessatti afaanin ergaa waligalteef oolu uumuu dandaGÇÖu\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Caasaafi jechoota dandeettiiwan afaanii keessattii barsiisan ibsaa barsiisu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Dandeettii dubbisuufi barreessurrati xiyyeeffachuu afaan barsiisuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Afaan sirrii taGÇÖe /sirrumma (accuracy) barattoota irratti xiyyeeffachuun barsiisuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Himoota armaan gadii keessatti kenneen hammattuu keessatti gurraachaGÇÖuuni gaalee xumuraa/gochimaa siirrin agarsiisan kami?\\", 'answer' => "\'d\\", 'explanation' => "\'Gaaleen gochimaa (Verb Phrase) xumuraafi deeggartoota isaa of keessatti qabata. \"Marqaa nyaatte\" gaalee gochimaa guutuudha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'[Namichi uleen] nama rukute.\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'[Namichi uleen nama] rukute.\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Namichi [uleen nama] rukute.\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Caaltuun [marqaa nyaatte.]\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Afaan tokko barachuuf fedhii ykn kakaGÇÖumsa keessaa (intrinsic motivation) kan agarsiisu fakkeenyota armaan gadii keessaa isa kami?\\", 'answer' => "\'a\\", 'explanation' => "\'KakaGÇÖumsi keessaa (Intrinsic motivation) dhuunfatti aadaa fi afaan sana jaallachuu fi beekuu fedhuu irraa madda.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Aadaa hawaasa sanaa akka nama dhuunfaatti beekuufi barachuu\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Dhiibbaa hiriyootatiin afaanicha barachuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Biyya tokko deemuuf fedhii afaan barachuu horachuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Sadarkaa guddina hojiitiif afaan barachuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Malli dhagdubbiin (Audio-lingual method) afaan barsiisuu dandeettiiwwan afaanii keessaa kami irratti xiyyeeffata?\\", 'answer' => "\'d\\", 'explanation' => "\'Malli kun dhaggeeffachuu fi dubbachuu (listening and speaking) irratti xiyyeeffachuun irra deddeebiin leemmanuu irratti hirkata.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Barreessuufi dubbisuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Dhaggeeffachuufi barreessuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Dhaggeeffachuu fi dubbisuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Dubbachuu fi dhaggeeffachuu\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Gaalee mataansaa maqaa taGÇÖe gaalee ________ jedhama.\\", 'answer' => "\'d\\", 'explanation' => "\'Gaaleen mataansaa (head) isaa maqaa taGÇÖe Gaalee Maqaa (Noun Phrase) jedhama.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'xumur ibsii\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'xumuraa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'maqibsii\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'maqaa\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Dhamsagoonni yommuu waliin hiriiran amaloota maal maal waliin qoodachuu hindanddye kan ibsuu kannen armaan gadii keessa kami?\\", 'answer' => "\'a\\", 'explanation' => "\'FacaGÇÖiinsi dhamsagootaa (Distribution) seera dhamsagoonni itti waliin hiriiran kan murteessudha.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'FacaGÇÖiinsaan dhamjechoota\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Haala dibbee sagalee\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'haala uumamsaa\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'bakka uumamsaa\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Barattoonni bashannanaa barachuu kan qabaniifi", 'answer' => "dareen barnoota afaaniis hawwataa taGÇÖuu qaba kan jedhu mala isa kamiidha?\\", 'explanation' => "\'d\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Mala kallattii\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Mala callisaa\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Mala dhagdubbii\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Mala sajjestoopiidiyaa\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Xiyyeeffannoon buGÇÖuuraa mala caasaafi jijjiirraa (Structural-Transformational) maali?\\", 'answer' => "\'a\\", 'explanation' => "\'Malli kun caasaa afaanii hubachuun jijjiirraa isaa (transformation) irratti xiyyeeffata.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Caasaafi jechootaa karaa dubbisanii hubachuun jijjiruun keessa barsiisuu.\\", 'is_correct' => 1],
+                    ['label' => '\'b\\', 'text' => "\'Afaan baratamuu sanaan waliigaltee uummu dandaGÇÖuu.\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Meeshalee deeggarsa barnootaan dubbachuu jijjiiraa barsiisuuf fayyadamu.\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'Barattonni afaan baratan sanaan akka fayyadaman taasisuu.\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Abbaa xiinqooqa ammayyaa jedhamee hayyuun beekamuufi yaadxiina Caasaa Waliigalaa (theory of Universal Grammar) kan beekamu eenyu?\\", 'answer' => "\'c\\", 'explanation' => "\'Noam Chomsky \"Abbaa Xiinqooqa Ammayyaa\" jedhamuun beekama",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'B.F. Skinner\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Jean Piaget\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Noam Chomsky\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Lev Vygotsky\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Tarsimoolee dubbisuu kanneen armaan gadii keessaa gaaffii \"Akkamitti dubbisna?\" jedhuu kan hinilaallanne kami?\\", 'answer' => "\'c\\", 'explanation' => "\'Odeeffannoof dubbisuun (Reading for information) \"maaliif\" akka dubbisnu ibsa malee \"akkamitti\" (tooftaa) miti.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Ariitiin (saffisaan) dubbisuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'SakattaGÇÖaan dubbisuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Odeeffannoof dubbisuu\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'Gadifageenyan dubbisuu\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "\'Qormaata qopheessuu keessatti faayidaa ijoo gaaffii qormaata barruu guutuu (essay) kan taGÇÖe kami?\\", 'answer' => "\'d\\", 'explanation' => "\'Gaaffiin Essay dandeettii yaada walxaxaa ibsuu fi xiinxaluu (higher-order thinking) madaaluuf gargaara.\\",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'Rakkoo barachuu barattoota addan baasuu dandaGÇÖuu\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'Deebii sororsuun haal salphaadhaan taGÇÖuu dandaGÇÖuu\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'Barattoonni deebii sirrii tilmaamuu dandaGÇÖuu\\", 'is_correct' => 0],
+                    ['label' => '\'d\\', 'text' => "\'BuGÇÖaa barnoota walxaxaa gaaffi akaakuu birootii hinmadalamne madaaluu\\", 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => "\'Isa kamtu seera firsagaafi dhamsagaa eegee barreeffame?\\", 'answer' => "\'c\\", 'explanation' => "\'Dhamsagoonni (phonemes) \"//\" keessatti",
+                'options' => [
+                    ['label' => '\'a\\', 'text' => "\'/m/ -> /m/\\", 'is_correct' => 0],
+                    ['label' => '\'b\\', 'text' => "\'/+¦/ -> [n]\\", 'is_correct' => 0],
+                    ['label' => '\'c\\', 'text' => "\'/n/ -> [+ï]\\", 'is_correct' => 1],
+                    ['label' => '\'d\\', 'text' => "\'/m/ -> [n]\\", 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => "question_text", 'answer' => "answer", 'explanation' => "explanation",
+                'options' => [
+                ]
+            ],
         ];
 
         foreach ($questions as $q) {
