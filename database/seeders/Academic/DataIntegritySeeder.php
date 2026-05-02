@@ -79,9 +79,7 @@ class DataIntegritySeeder extends Seeder
                     $optionsToInsert[] = [
                         'question_id' => $questionId,
                         'option_text' => 'Dummy Option ' . ($i + 1),
-                        'is_correct' => ($count == 0 && $i == 0) ? 1 : 0, // ensure at least one correct if none existed
-                        'created_at' => now(),
-                        'updated_at' => now(),
+                        'is_correct' => ($count == 0 && $i == 0) ? 1 : 0,
                     ];
                 }
             }
