@@ -115,13 +115,17 @@ class QuestionController extends Controller
             // Create the question directly with exam_id and order_number
             $question = Question::create($questionData);
 
-            // Update active milestones for the encoder
-            Milestone::where('encoder_id', $question->created_by)
-                ->where('target_type', 'questions')
-                ->where('status', 'active')
-                ->whereDate('period_start', '<=', now())
-                ->whereDate('period_end', '>=', now())
-                ->increment('current_count');
+            // Update active milestones for the encoder (wrapped in try-catch to avoid 500 if table missing)
+            try {
+                Milestone::where('encoder_id', $question->created_by)
+                    ->where('target_type', 'questions')
+                    ->where('status', 'active')
+                    ->whereDate('period_start', '<=', now())
+                    ->whereDate('period_end', '>=', now())
+                    ->increment('current_count');
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning('Milestone increment failed: '.$e->getMessage());
+            }
 
             // Handle matching pairs
             if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
