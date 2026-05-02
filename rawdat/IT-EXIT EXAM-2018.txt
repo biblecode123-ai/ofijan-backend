@@ -1,0 +1,495 @@
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(601, 6, 30, 'Which of the following describes the "Bus" topology?', 'b', 'Topic: Network Topologies. In a bus topology, all nodes are connected to a single central cable (the backbone). If the main cable fails, the entire network goes down.', 'multiple_choice', 1),
+(602, 6, 30, 'Which OSI layer is responsible for translating data into a format the application layer can understand (e.g., encryption/compression)?', 'd', 'Topic: OSI Model. The Presentation Layer (Layer 6) handles data formatting, translation, encryption, and compression to ensure compatibility between systems.', 'multiple_choice', 1),
+(603, 6, 31, 'Which SQL command is used to remove all records from a table without deleting the table structure itself?', 'c', 'Topic: Database Management. TRUNCATE is a DDL command that removes all rows from a table, which is faster than DELETE because it does not log individual row deletions.', 'multiple_choice', 1),
+(604, 6, 34, 'In an Operating System, what is "Virtual Memory"?', 'a', 'Topic: Operating Systems. Virtual memory is a memory management technique that uses hardware and software to allow a computer to compensate for physical memory shortages by temporarily transferring data from RAM to disk storage.', 'multiple_choice', 1),
+(605, 6, 32, 'What is the primary goal of the "Requirement Analysis" phase in SDLC?', 'b', 'Topic: Software Engineering. This phase aims to capture and document exactly what the stakeholders need from the system to ensure the final product meets user expectations.', 'multiple_choice', 1),
+(606, 6, 35, 'In Java/C++, a "Constructor" is a special method used to:', 'c', 'Topic: Object-Oriented Programming. Constructors are called automatically when an object is created to initialize its state or allocate resources.', 'multiple_choice', 1),
+(607, 6, 30, 'Which protocol is used by the "ping" command to test network connectivity?', 'a', 'Topic: Networking Protocols. The Packet Internet Groper (ping) utility uses ICMP (Internet Control Message Protocol) Echo Request and Echo Reply messages.', 'multiple_choice', 1),
+(608, 6, 33, 'What is the main characteristic of a "Circular Linked List"?', 'd', 'Topic: Data Structures. In a circular linked list, the last node points back to the first node instead of pointing to NULL, creating a continuous loop.', 'multiple_choice', 1),
+(609, 6, 34, 'What is "Multitasking" in the context of an Operating System?', 'b', 'Topic: Operating Systems. Multitasking allows multiple processes to share the CPU by switching between them so rapidly that it appears they are running simultaneously.', 'multiple_choice', 1),
+(610, 6, 31, 'In a database, "Atomicity" (from ACID properties) ensures that:', 'a', 'Topic: Database Transactions. Atomicity guarantees that a transaction is "all or nothing"—if any part of the transaction fails, the entire transaction is rolled back.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q1 (ID 601)
+(601, 'a', 'Each node is connected to exactly two other nodes', 0), (601, 'b', 'All nodes share a single communication line', 1), (601, 'c', 'All nodes connect to a central hub', 0), (601, 'd', 'Nodes are connected in a hierarchy', 0),
+
+-- Q2 (ID 602)
+(602, 'a', 'Session Layer', 0), (602, 'b', 'Network Layer', 0), (602, 'c', 'Application Layer', 0), (602, 'd', 'Presentation Layer', 1),
+
+-- Q3 (ID 603)
+(603, 'a', 'DROP', 0), (603, 'b', 'REMOVE', 0), (603, 'c', 'TRUNCATE', 1), (603, 'd', 'ALTER', 0),
+
+-- Q4 (ID 604)
+(604, 'a', 'A technique to use disk space as RAM', 1), (604, 'b', 'Physical RAM installed on the motherboard', 0), (604, 'c', 'Cache memory used by the CPU', 0), (604, 'd', 'A type of Read-Only Memory', 0),
+
+-- Q5 (ID 605)
+(605, 'a', 'To write the code', 0), (605, 'b', 'To define system scope and user needs', 1), (605, 'c', 'To perform unit testing', 0), (605, 'd', 'To deploy the application', 0),
+
+-- Q6 (ID 606)
+(606, 'a', 'Destroy an object', 0), (606, 'b', 'Perform mathematical operations', 0), (606, 'c', 'Initialize an object', 1), (606, 'd', 'Call private methods', 0),
+
+-- Q7 (ID 607)
+(607, 'a', 'ICMP', 1), (607, 'b', 'SMTP', 0), (607, 'c', 'FTP', 0), (607, 'd', 'SSH', 0),
+
+-- Q8 (ID 608)
+(608, 'a', 'Each node has two pointers', 0), (608, 'b', 'It uses a stack structure', 0), (608, 'c', 'It can only be traversed forward', 0), (608, 'd', 'The last node points to the head', 1),
+
+-- Q9 (ID 609)
+(609, 'a', 'A user performing two tasks', 0), (609, 'b', 'The CPU executing multiple processes concurrently', 1), (609, 'c', 'Adding more RAM to a computer', 0), (609, 'd', 'Connecting two monitors to one PC', 0),
+
+-- Q10 (ID 610)
+(610, 'a', 'All parts of a transaction are completed or none at all', 1), (610, 'b', 'Data remains consistent after a crash', 0), (610, 'c', 'Transactions are isolated from each other', 0), (610, 'd', 'Changes are permanent after completion', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(611, 6, 31, 'Which of the following is an example of a "Data Manipulation Language" (DML) command in SQL?', 'b', 'Topic: Database Management Systems. DML commands (INSERT, UPDATE, DELETE) are used to manage data within objects. CREATE and DROP are DDL (Definition), while GRANT is DCL (Control).', 'multiple_choice', 1),
+(612, 6, 31, 'In a relational database, a "Primary Key" must be:', 'c', 'Topic: Database Management Systems. By definition, a primary key constraint ensures that the column contains unique values and does not contain any NULL entries to maintain entity integrity.', 'multiple_choice', 1),
+(613, 6, 31, 'Which normal form is concerned with removing partial functional dependencies?', 'a', 'Topic: Database Management Systems. Second Normal Form (2NF) targets tables where non-prime attributes are only dependent on a part of a composite primary key, moving them to separate tables.', 'multiple_choice', 1),
+(614, 6, 32, 'In Software Engineering, the "Waterfall Model" is best described as:', 'd', 'Topic: Software Engineering. The Waterfall model is a rigid, linear-sequential life cycle where progress flows downward through phases like requirements, design, and implementation.', 'multiple_choice', 1),
+(615, 6, 32, 'The process of finding and fixing errors in software code is called:', 'b', 'Topic: Software Engineering. While testing discovers the presence of defects, debugging is the specific engineering activity of locating the source of the error and correcting it.', 'multiple_choice', 1),
+(616, 6, 33, 'Which data structure follows the "Last-In, First-Out" (LIFO) principle?', 'a', 'Topic: Data Structures & Algorithms. A Stack is a linear data structure where the last element added (pushed) is the first one to be removed (popped), similar to a stack of plates.', 'multiple_choice', 1),
+(617, 6, 33, 'What is the time complexity of a binary search algorithm in the worst case?', 'c', 'Topic: Data Structures & Algorithms. Because binary search halves the searchable area with each step, the maximum number of comparisons required for "n" elements is log base 2 of n.', 'multiple_choice', 1),
+(618, 6, 34, 'Which part of the Operating System is responsible for managing CPU scheduling and memory?', 'b', 'Topic: Operating Systems. The Kernel is the core component of an OS that manages system resources and the communication between hardware and software components.', 'multiple_choice', 1),
+(619, 6, 34, 'A "Deadlock" occurs when:', 'd', 'Topic: Operating Systems. Deadlock is a specific state where two or more processes are unable to proceed because each is waiting for the other to release a resource.', 'multiple_choice', 1),
+(620, 6, 35, 'In Object-Oriented Programming, "Inheritance" allows a class to:', 'a', 'Topic: Programming Concepts. Inheritance facilitates code reusability by allowing a child class (subclass) to adopt the attributes and behaviors of a parent class (superclass).', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q11
+(611, 'a', 'CREATE', 0), (611, 'b', 'INSERT', 1), (611, 'c', 'DROP', 0), (611, 'd', 'GRANT', 0),
+-- Q12
+(612, 'a', 'Repeated in every row', 0), (612, 'b', 'Optional', 0), (612, 'c', 'Unique and non-null', 1), (612, 'd', 'A foreign key only', 0),
+-- Q13
+(613, 'a', '2NF', 1), (613, 'b', '1NF', 0), (613, 'c', '3NF', 0), (613, 'd', 'BCNF', 0),
+-- Q14
+(614, 'a', 'Iterative and Incremental', 0), (614, 'b', 'Evolutionary', 0), (614, 'c', 'Agile-based', 0), (614, 'd', 'Linear and Sequential', 1),
+-- Q15
+(615, 'a', 'Compiling', 0), (615, 'b', 'Debugging', 1), (615, 'c', 'Encoding', 0), (615, 'd', 'Structuring', 0),
+-- Q16
+(616, 'a', 'Stack', 1), (616, 'b', 'Queue', 0), (616, 'c', 'Linked List', 0), (616, 'd', 'Binary Tree', 0),
+-- Q17
+(617, 'a', 'O(n)', 0), (617, 'b', 'O(n^2)', 0), (617, 'c', 'O(log n)', 1), (617, 'd', 'O(1)', 0),
+-- Q18
+(618, 'a', 'Shell', 0), (618, 'b', 'Kernel', 1), (618, 'c', 'User Interface', 0), (618, 'd', 'Utility Program', 0),
+-- Q19
+(619, 'a', 'The computer reboots', 0), (619, 'b', 'RAM is exhausted', 0), (619, 'c', 'A process finishes early', 0), (619, 'd', 'Processes are waiting indefinitely for resources', 1),
+-- Q20
+(620, 'a', 'Acquire properties and methods from another class', 1), (620, 'b', 'Hide sensitive data', 0), (620, 'c', 'Prevent other classes from accessing it', 0), (620, 'd', 'Compile faster', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(621, 6, 36, 'Which of the following is a key characteristic of "Cloud Computing"?', 'c', 'Topic: Cloud Computing & Web Tech. On-demand self-service allows users to provision computing capabilities, such as server time and network storage, as needed automatically without requiring human interaction with each service provider.', 'multiple_choice', 1),
+(622, 6, 36, 'In web development, what does the "CSS" acronym stand for?', 'b', 'Topic: Web Technologies. Cascading Style Sheets (CSS) is a style sheet language used for describing the presentation of a document written in a markup language like HTML.', 'multiple_choice', 1),
+(623, 6, 37, 'Which of the following is a common "Symmetric Encryption" algorithm?', 'a', 'Topic: Computer Security. AES (Advanced Encryption Standard) is a symmetric-key algorithm, meaning the same key is used for both encryption and decryption.', 'multiple_choice', 1),
+(624, 6, 37, 'What is the purpose of a "Firewall" in a network?', 'd', 'Topic: Computer Security. A firewall monitors and filters incoming and outgoing network traffic based on an organization\'s previously established security policies to block unauthorized access.', 'multiple_choice', 1),
+(625, 6, 32, 'In the Scrum framework, who is responsible for maintaining the "Product Backlog"?', 'b', 'Topic: Software Engineering. The Product Owner is responsible for maximizing the value of the product and managing the Product Backlog, including clearly expressing backlog items.', 'multiple_choice', 1),
+(626, 6, 30, 'Which protocol is primarily used for secure remote login over a network?', 'c', 'Topic: Computer Networking. SSH (Secure Shell) provides a secure channel over an unsecured network in a client-server architecture, replacing the insecure Telnet.', 'multiple_choice', 1),
+(627, 6, 33, 'What is the "Average Case" time complexity of the Quicksort algorithm?', 'b', 'Topic: Data Structures & Algorithms. While the worst case is O(n^2), the average case for Quicksort is O(n log n), making it very efficient for large datasets.', 'multiple_choice', 1),
+(628, 6, 31, 'A "Foreign Key" in a database table is used to:', 'a', 'Topic: Database Management Systems. A foreign key is a column or group of columns used to establish and enforce a link between the data in two tables to maintain referential integrity.', 'multiple_choice', 1),
+(629, 6, 34, 'Which of the following is a technique used to handle "Thrashing" in an OS?', 'd', 'Topic: Operating Systems. Thrashing occurs when a system spends more time paging than executing; reducing the degree of multiprogramming helps free up memory for remaining processes.', 'multiple_choice', 1),
+(630, 6, 35, 'In Object-Oriented Programming, "Polymorphism" allows:', 'c', 'Topic: Programming Concepts. Polymorphism allows objects of different classes to be treated as objects of a common superclass, specifically through method overriding or overloading.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q21
+(621, 'a', 'Fixed physical location', 0), (621, 'b', 'Manual resource allocation only', 0), (621, 'c', 'On-demand self-service', 1), (621, 'd', 'Limited scalability', 0),
+-- Q22
+(622, 'a', 'Computer Style Sheets', 0), (622, 'b', 'Cascading Style Sheets', 1), (622, 'c', 'Creative Style Systems', 0), (622, 'd', 'Color Style Sheets', 0),
+-- Q23
+(623, 'a', 'AES', 1), (623, 'b', 'RSA', 0), (623, 'c', 'Diffie-Hellman', 0), (623, 'd', 'ECC', 0),
+-- Q24
+(624, 'a', 'To speed up the internet', 0), (624, 'b', 'To store backup data', 0), (624, 'c', 'To assign IP addresses', 0), (624, 'd', 'To prevent unauthorized network access', 1),
+-- Q25
+(625, 'a', 'Scrum Master', 0), (625, 'b', 'Product Owner', 1), (625, 'c', 'Development Team', 0), (625, 'd', 'Stakeholders', 0),
+-- Q26
+(626, 'a', 'HTTP', 0), (626, 'b', 'FTP', 0), (626, 'c', 'SSH', 1), (626, 'd', 'SNMP', 0),
+-- Q27
+(627, 'a', 'O(n)', 0), (627, 'b', 'O(n log n)', 1), (627, 'c', 'O(n^2)', 0), (627, 'd', 'O(log n)', 0),
+-- Q28
+(628, 'a', 'Create a relationship between two tables', 1), (628, 'b', 'Uniquely identify a row', 0), (628, 'c', 'Encrypted data storage', 0), (628, 'd', 'Speed up search queries', 0),
+-- Q29
+(629, 'a', 'Increasing CPU clock speed', 0), (629, 'b', 'Adding more hard drive space', 0), (629, 'c', 'Disabling the firewall', 0), (629, 'd', 'Reducing the degree of multiprogramming', 1),
+-- Q30
+(630, 'a', 'A class to have only one instance', 0), (630, 'b', 'Data to be hidden within a class', 0), (630, 'c', 'One interface to be used for a general class of actions', 1), (630, 'd', 'Variables to be constant', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(631, 6, 30, 'In the context of networking, what does the "DHCP" protocol provide?', 'b', 'Topic: Computer Networking. Dynamic Host Configuration Protocol (DHCP) automatically assigns IP addresses and other network configuration parameters to devices on a network.', 'multiple_choice', 1),
+(632, 6, 33, 'Which search algorithm is most efficient for a sorted array?', 'c', 'Topic: Data Structures & Algorithms. Binary Search is the most efficient for sorted arrays, with a time complexity of O(log n), compared to Linear Search which is O(n).', 'multiple_choice', 1),
+(633, 6, 31, 'In a database management system, "Concurrency Control" is used to:', 'a', 'Topic: Database Management Systems. It ensures that database transactions are performed concurrently without violating the data integrity of the respective databases.', 'multiple_choice', 1),
+(634, 6, 32, 'Which phase of the SDLC involves creating the system blueprint, including user interfaces and data models?', 'd', 'Topic: Software Engineering. The Design phase transforms the requirements into a technical representation of the software to be implemented.', 'multiple_choice', 1),
+(635, 6, 34, 'What is the purpose of "Interrupts" in an operating system?', 'b', 'Topic: Operating Systems. An interrupt is a signal to the processor emitted by hardware or software indicating an event that needs immediate attention, allowing for efficient multitasking.', 'multiple_choice', 1),
+(636, 6, 35, 'In Object-Oriented Programming, "Encapsulation" is primarily used to:', 'a', 'Topic: Programming Concepts. Encapsulation wraps data and methods into a single unit (class) and restricts direct access to some of the object\'s components to prevent accidental interference.', 'multiple_choice', 1),
+(637, 6, 37, 'What does the "CIA Triad" in information security stand for?', 'c', 'Topic: Computer Security. The CIA Triad stands for Confidentiality, Integrity, and Availability—the three core pillars of information security.', 'multiple_choice', 1),
+(638, 6, 30, 'Which device is used to connect two different networks together?', 'b', 'Topic: Computer Networking. A Router is a Layer 3 device that forwards data packets between computer networks, connecting a local network to the internet or other networks.', 'multiple_choice', 1),
+(639, 6, 33, 'Which of the following is a "Non-linear" data structure?', 'd', 'Topic: Data Structures & Algorithms. Trees and Graphs are non-linear because elements are not arranged in a sequential or linear order, unlike Arrays, Stacks, or Queues.', 'multiple_choice', 1),
+(640, 6, 36, 'In web development, what is the role of "JavaScript"?', 'a', 'Topic: Web Technologies. JavaScript is a scripting language used to create dynamic and interactive content on websites, handling client-side logic.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q31
+(631, 'a', 'Email encryption', 0), (631, 'b', 'Automatic IP address assignment', 1), (631, 'c', 'Web page hosting', 0), (631, 'd', 'File compression', 0),
+-- Q32
+(632, 'a', 'Linear Search', 0), (632, 'b', 'Bubble Search', 0), (632, 'c', 'Binary Search', 1), (632, 'd', 'Random Search', 0),
+-- Q33
+(633, 'a', 'Manage simultaneous access to data', 1), (633, 'b', 'Back up data to the cloud', 0), (633, 'c', 'Encrypt stored passwords', 0), (633, 'd', 'Generate visual reports', 0),
+-- Q34
+(634, 'a', 'Testing', 0), (634, 'b', 'Maintenance', 0), (634, 'c', 'Implementation', 0), (634, 'd', 'Design', 1),
+-- Q35
+(635, 'a', 'Shut down the computer', 0), (635, 'b', 'Alert the CPU to urgent events', 1), (635, 'c', 'Increase RAM capacity', 0), (635, 'd', 'Connect to a printer', 0),
+-- Q36
+(636, 'a', 'Restrict access to data members', 1), (636, 'b', 'Create multiple instances of a class', 0), (636, 'c', 'Improve compilation speed', 0), (636, 'd', 'Sort data automatically', 0),
+-- Q37
+(637, 'a', 'Control, Identity, Access', 0), (637, 'b', 'Central Information Agency', 0), (637, 'c', 'Confidentiality, Integrity, Availability', 1), (637, 'd', 'Coding, Integration, Automation', 0),
+-- Q38
+(638, 'a', 'Hub', 0), (638, 'b', 'Router', 1), (638, 'c', 'Switch', 0), (638, 'd', 'Repeater', 0),
+-- Q39
+(639, 'a', 'Array', 0), (639, 'b', 'Stack', 0), (639, 'c', 'Queue', 0), (639, 'd', 'Tree', 1),
+-- Q40
+(640, 'a', 'Adding interactivity to web pages', 1), (640, 'b', 'Structuring the document content', 0), (640, 'c', 'Defining the visual style', 0), (640, 'd', 'Managing the physical server hardware', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(641, 6, 32, 'Which type of testing is performed by end-users in a real-world environment before the software is officially released?', 'c', 'Topic: Software Engineering. Beta Testing is the second phase of software testing in which a sampling of the intended audience tries the product out.', 'multiple_choice', 1),
+(642, 6, 32, 'The process of re-running functional and non-functional tests to ensure that previously developed software still performs after a change is called:', 'b', 'Topic: Software Engineering. Regression testing ensures that new code changes have not adversely affected existing features.', 'multiple_choice', 1),
+(643, 6, 31, 'In a database, what is the purpose of a "Database Index"?', 'a', 'Topic: Database Management. An index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space.', 'multiple_choice', 1),
+(644, 6, 30, 'What is the default subnet mask for a Class B IP address?', 'd', 'Topic: Networking. Class B addresses use the first two octets for the network portion, resulting in a default mask of 255.255.0.0.', 'multiple_choice', 1),
+(645, 6, 30, 'Which of the following is a characteristic of "Peer-to-Peer" (P2P) networks?', 'b', 'Topic: Networking. In P2P networks, every computer has the same status and can act as both a client and a server, sharing resources without a central controller.', 'multiple_choice', 1),
+(646, 6, 34, 'What is "Paging" in the context of Operating Systems?', 'c', 'Topic: Operating Systems. Paging is a memory management scheme that eliminates the need for contiguous allocation of physical memory by dividing memory into fixed-size blocks called pages.', 'multiple_choice', 1),
+(647, 6, 32, 'Which SDLC model is characterized by its "Iterative" and "Incremental" nature, focusing on rapid delivery?', 'a', 'Topic: Software Engineering. Agile methodology emphasizes continuous iteration of development and testing throughout the software development lifecycle.', 'multiple_choice', 1),
+(648, 6, 33, 'Which sorting algorithm has a worst-case time complexity of O(n^2) and is known for its simplicity?', 'd', 'Topic: Data Structures & Algorithms. Bubble Sort repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.', 'multiple_choice', 1),
+(649, 6, 37, 'A "Trojan Horse" is a type of malware that:', 'b', 'Topic: Computer Security. A Trojan Horse misleads users of its true intent by appearing as a legitimate program but performing malicious actions when executed.', 'multiple_choice', 1),
+(650, 6, 36, 'In Web Technology, what is the primary purpose of the "HTTP" protocol?', 'c', 'Topic: Web Technologies. Hypertext Transfer Protocol (HTTP) is the foundation of data communication for the World Wide Web, used to transfer data between a client and a server.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q41
+(641, 'a', 'Unit Testing', 0), (641, 'b', 'Integration Testing', 0), (641, 'c', 'Beta Testing', 1), (641, 'd', 'Alpha Testing', 0),
+-- Q42
+(642, 'a', 'Unit Testing', 0), (642, 'b', 'Regression Testing', 1), (642, 'c', 'Black-box Testing', 0), (642, 'd', 'System Testing', 0),
+-- Q43
+(643, 'a', 'To speed up data retrieval', 1), (643, 'b', 'To encrypt data', 0), (643, 'c', 'To delete duplicate rows', 0), (643, 'd', 'To reduce the size of the database', 0),
+-- Q44
+(644, 'a', '255.0.0.0', 0), (644, 'b', '255.255.255.0', 0), (644, 'c', '255.255.255.255', 0), (644, 'd', '255.255.0.0', 1),
+-- Q45
+(645, 'a', 'Requires a central server', 0), (645, 'b', 'Each node can act as both client and server', 1), (645, 'c', 'High security due to central control', 0), (645, 'd', 'Difficult to scale', 0),
+-- Q46
+(646, 'a', 'A way to format the hard drive', 0), (646, 'b', 'Deleting temporary files', 0), (646, 'c', 'A memory management scheme', 1), (646, 'd', 'Increasing CPU speed', 0),
+-- Q47
+(647, 'a', 'Agile Model', 1), (647, 'b', 'Waterfall Model', 0), (647, 'c', 'V-Model', 0), (647, 'd', 'Big Bang Model', 0),
+-- Q48
+(648, 'a', 'Merge Sort', 0), (648, 'b', 'Quick Sort', 0), (648, 'c', 'Heap Sort', 0), (648, 'd', 'Bubble Sort', 1),
+-- Q49
+(649, 'a', 'Replicates itself across a network', 0), (649, 'b', 'Disguises itself as legitimate software', 1), (649, 'c', 'Encrypts files for ransom', 0), (649, 'd', 'Tracks keystrokes', 0),
+-- Q50
+(650, 'a', 'To design web pages', 0), (650, 'b', 'To host database files', 0), (650, 'c', 'To transfer data between client and server', 1), (650, 'd', 'To create animations', 0);
+
+COMMIT;
+
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(651, 6, 37, 'Which of the following is a "Physical Security" measure for protecting IT assets?', 'd', 'Topic: Computer Security. Biometric access control (fingerprints, retinal scans) physically restricts entry to server rooms or secure facilities.', 'multiple_choice', 1),
+(652, 6, 37, 'A "DDoS" attack aims to:', 'a', 'Topic: Computer Security. Distributed Denial of Service (DDoS) attacks overwhelm a server or network with traffic from multiple sources to make it unavailable to legitimate users.', 'multiple_choice', 1),
+(653, 6, 38, 'In IT ethics, "Intellectual Property Rights" (IPR) primarily protect:', 'c', 'Topic: Ethics & Professionalism. IPR protects the creations of the mind, such as software code, inventions, and literary works, through copyrights and patents.', 'multiple_choice', 1),
+(654, 6, 38, 'The unauthorized copying and distribution of copyrighted software is known as:', 'b', 'Topic: Ethics & Professionalism. Software piracy is the illegal act of duplicating or distributing software without the permission of the copyright holder.', 'multiple_choice', 1),
+(655, 6, 32, 'Which document acts as a formal agreement between a service provider and a client regarding service quality?', 'a', 'Topic: Software Engineering/Management. A Service Level Agreement (SLA) defines the expected level of service, responsibilities, and remedies for non-performance.', 'multiple_choice', 1),
+(656, 6, 30, 'Which wireless security protocol is currently considered the most secure for Wi-Fi networks?', 'd', 'Topic: Computer Networking. WPA3 (Wi-Fi Protected Access 3) provides the latest security enhancements, including better protection against brute-force attacks compared to WPA2.', 'multiple_choice', 1),
+(657, 6, 31, 'What is the purpose of a "Database Backup"?', 'b', 'Topic: Database Management. Backups ensure data availability and recovery in the event of hardware failure, human error, or a cyberattack.', 'multiple_choice', 1),
+(658, 6, 32, 'In project management, the "Critical Path" is:', 'c', 'Topic: Software Engineering/Management. The critical path is the longest sequence of tasks that must be completed on time for the project to finish by its deadline.', 'multiple_choice', 1),
+(659, 6, 34, 'Which of the following is an example of an "Open Source" Operating System?', 'a', 'Topic: Operating Systems. Linux is the most prominent open-source OS, allowing users to view, modify, and distribute its source code freely.', 'multiple_choice', 1),
+(660, 6, 38, 'Which of the following best describes "Professionalism" in an IT workplace?', 'd', 'Topic: Ethics & Professionalism. Professionalism involves a combination of technical competence, ethical behavior, and effective communication with colleagues and clients.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q51
+(651, 'a', 'Anti-virus software', 0), (651, 'b', 'Firewalls', 0), (651, 'c', 'Data encryption', 0), (651, 'd', 'Biometric access control', 1),
+-- Q52
+(652, 'a', 'Make a service unavailable by overwhelming it', 1), (652, 'b', 'Steal user passwords', 0), (652, 'c', 'Decrypt sensitive files', 0), (652, 'd', 'Spread viruses via email', 0),
+-- Q53
+(653, 'a', 'Physical hardware', 0), (653, 'b', 'Public domain facts', 0), (653, 'c', 'Original creations of the mind', 1), (653, 'd', 'Generic algorithms', 0),
+-- Q54
+(654, 'a', 'Open-source sharing', 0), (654, 'b', 'Software piracy', 1), (654, 'c', 'Beta testing', 0), (654, 'd', 'Code refactoring', 0),
+-- Q55
+(655, 'a', 'SLA (Service Level Agreement)', 1), (655, 'b', 'SRS (Software Requirements Specification)', 0), (655, 'c', 'User Manual', 0), (655, 'd', 'Code Review Document', 0),
+-- Q56
+(656, 'a', 'WEP', 0), (656, 'b', 'WPA', 0), (656, 'c', 'WPA2', 0), (656, 'd', 'WPA3', 1),
+-- Q57
+(657, 'a', 'To increase disk space', 0), (657, 'b', 'To protect against data loss', 1), (657, 'c', 'To speed up SQL queries', 0), (657, 'd', 'To remove old records', 0),
+-- Q58
+(658, 'a', 'The easiest task in a project', 0), (658, 'b', 'The sequence of tasks with the most buffer time', 0), (658, 'c', 'The longest path of planned activities to the end of the project', 1), (658, 'd', 'A list of all team members', 0),
+-- Q59
+(659, 'a', 'Linux', 1), (659, 'b', 'Windows 11', 0), (659, 'c', 'macOS', 0), (659, 'd', 'iOS', 0),
+-- Q60
+(660, 'a', 'Working alone without help', 0), (660, 'b', 'Focusing only on technical skills', 0), (660, 'c', 'Avoiding client interaction', 0), (660, 'd', 'A mix of technical skill and ethical conduct', 1);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(661, 6, 39, 'In Artificial Intelligence, a "Turing Test" is used to determine:', 'c', 'Topic: Artificial Intelligence. The Turing Test, developed by Alan Turing, tests a machine\'s ability to exhibit intelligent behavior equivalent to, or indistinguishable from, that of a human.', 'multiple_choice', 1),
+(662, 6, 39, 'Which AI search algorithm always finds the shortest path to a goal if a solution exists?', 'b', 'Topic: Artificial Intelligence. A* (A-Star) search is both complete and optimal, meaning it will find the least-cost path using heuristics and path cost.', 'multiple_choice', 1),
+(663, 6, 40, 'In Human-Computer Interaction (HCI), "Usability" refers to:', 'a', 'Topic: HCI. Usability is a measure of how easy and efficient a system is for users to achieve their goals, focusing on learnability and satisfaction.', 'multiple_choice', 1),
+(664, 6, 40, 'The concept of "Affordance" in design means:', 'd', 'Topic: HCI. Affordance refers to the qualities of an object that suggest how it can be used (e.g., a button "affords" clicking).', 'multiple_choice', 1),
+(665, 6, 41, 'In Digital Logic, which gate produces a HIGH output only when all its inputs are HIGH?', 'b', 'Topic: Digital Logic. The AND gate logic states that the output is 1 (True) only if Input A AND Input B are both 1.', 'multiple_choice', 1),
+(666, 6, 41, 'How many bits are in a single "Byte"?', 'c', 'Topic: Digital Logic / Fundamentals. A byte is a unit of digital information that most commonly consists of 8 bits.', 'multiple_choice', 1),
+(667, 6, 30, 'What is the primary function of the "Address Resolution Protocol" (ARP)?', 'a', 'Topic: Networking. ARP is used to map a known IP address to a physical MAC address on a local area network.', 'multiple_choice', 1),
+(668, 6, 36, 'In XML, what does the "X" stand for?', 'b', 'Topic: Web Technologies. XML stands for Extensible Markup Language, designed to store and transport data while being both human- and machine-readable.', 'multiple_choice', 1),
+(669, 6, 33, 'Which data structure is best for implementing a "First-In, First-Out" (FIFO) logic?', 'd', 'Topic: Data Structures. A Queue adds elements at the back and removes them from the front, ensuring the first element added is the first one processed.', 'multiple_choice', 1),
+(670, 6, 37, 'What is "Phishing" in the context of cybersecurity?', 'c', 'Topic: Computer Security. Phishing is a fraudulent attempt to obtain sensitive information by disguising as a trustworthy entity in an electronic communication.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q61
+(661, 'a', 'Processing speed', 0), (661, 'b', 'Storage capacity', 0), (661, 'c', 'Machine intelligence/human-like behavior', 1), (661, 'd', 'Network security', 0),
+-- Q62
+(662, 'a', 'Depth-First Search', 0), (662, 'b', 'A* Search', 1), (662, 'c', 'Greedy Search', 0), (662, 'd', 'Random Walk', 0),
+-- Q63
+(663, 'a', 'Ease of use and efficiency', 1), (663, 'b', 'The cost of the hardware', 0), (663, 'c', 'The speed of the internet', 0), (663, 'd', 'The number of lines of code', 0),
+-- Q64
+(664, 'a', 'The price of the product', 0), (664, 'b', 'The color scheme', 0), (664, 'c', 'The weight of a device', 0), (664, 'd', 'The perceived action possibilities of an object', 1),
+-- Q65
+(665, 'a', 'OR gate', 0), (665, 'b', 'AND gate', 1), (665, 'c', 'NOT gate', 0), (665, 'd', 'XOR gate', 0),
+-- Q66
+(666, 'a', '4 bits', 0), (666, 'b', '16 bits', 0), (666, 'c', '8 bits', 1), (666, 'd', '32 bits', 0),
+-- Q67
+(667, 'a', 'Map IP addresses to MAC addresses', 1), (667, 'b', 'Assign dynamic IP addresses', 0), (667, 'c', 'Route packets between networks', 0), (667, 'd', 'Resolve domain names to IPs', 0),
+-- Q68
+(668, 'a', 'Extra', 0), (668, 'b', 'Extensible', 1), (668, 'c', 'Excellent', 0), (668, 'd', 'External', 0),
+-- Q69
+(669, 'a', 'Stack', 0), (669, 'b', 'Binary Tree', 0), (670, 'c', 'Array', 0), (669, 'd', 'Queue', 1),
+-- Q70
+(670, 'a', 'A type of computer virus', 0), (670, 'b', 'A hardware failure', 0), (670, 'c', 'Fraudulent communication to steal data', 1), (670, 'd', 'A way to speed up the CPU', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(671, 6, 42, 'Which of the following is a primary responsibility of a "System Administrator"?', 'b', 'Topic: System Administration. System admins are responsible for the configuration, uptime, and reliable operation of computer systems, especially multi-user computers like servers.', 'multiple_choice', 1),
+(672, 6, 42, 'The process of determining which users can access specific resources is called:', 'a', 'Topic: System Administration. Authorization is the security process that gives a user permission to access a specific resource or function after they have been authenticated.', 'multiple_choice', 1),
+(673, 6, 43, 'In E-commerce, the "B2C" model stands for:', 'c', 'Topic: E-Commerce. Business-to-Consumer (B2C) refers to the process of businesses selling products and services directly to individual consumers.', 'multiple_choice', 1),
+(674, 6, 43, 'Which of the following is a major security concern for online transactions?', 'd', 'Topic: E-Commerce. Identity theft, where a criminal gains access to personal and financial information to commit fraud, is a critical risk in digital trade.', 'multiple_choice', 1),
+(675, 6, 36, 'In the context of the Internet, what is "Bandwidth"?', 'b', 'Topic: Web/Networking. Bandwidth is the maximum rate of data transfer across a given path in a network, usually measured in bits per second (bps).', 'multiple_choice', 1),
+(676, 6, 39, 'What is the main goal of "Machine Learning"?', 'a', 'Topic: Artificial Intelligence. Machine Learning focuses on developing algorithms that allow computers to learn from and make predictions or decisions based on data.', 'multiple_choice', 1),
+(677, 6, 32, 'Which testing level focuses on verifying that different modules or services work together correctly?', 'c', 'Topic: Software Engineering. Integration Testing is performed to expose defects in the interfaces and interaction between integrated components.', 'multiple_choice', 1),
+(678, 6, 31, 'A "Data Warehouse" is primarily used for:', 'd', 'Topic: Database Systems. Data Warehouses are specialized databases designed to support business intelligence (BI) activities, particularly analytical reporting and data mining.', 'multiple_choice', 1),
+(679, 6, 37, 'What is the purpose of a "Digital Certificate"?', 'b', 'Topic: Computer Security. Digital certificates are electronic documents used to prove the ownership of a public key and identify the sender in encrypted communication.', 'multiple_choice', 1),
+(680, 6, 38, 'Which of the following is an example of "Computer Ethics" violation?', 'a', 'Topic: IT Ethics. Using a computer to harm other people or their work, such as spreading malware or unauthorized data access, is a clear ethical violation.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q71
+(671, 'a', 'Writing marketing content', 0), (671, 'b', 'Managing and maintaining servers', 1), (671, 'c', 'Developing hardware components', 0), (671, 'd', 'Designing office furniture', 0),
+-- Q72
+(672, 'a', 'Authorization', 1), (672, 'b', 'Authentication', 0), (672, 'c', 'Auditing', 0), (672, 'd', 'Accounting', 0),
+-- Q73
+(673, 'a', 'Business-to-Company', 0), (673, 'b', 'Buyer-to-Consumer', 0), (673, 'c', 'Business-to-Consumer', 1), (673, 'd', 'Banking-to-Client', 0),
+-- Q74
+(674, 'a', 'Fast delivery speed', 0), (674, 'b', 'High storage capacity', 0), (674, 'c', 'User interface design', 0), (674, 'd', 'Identity theft and fraud', 1),
+-- Q75
+(675, 'a', 'The physical length of a cable', 0), (675, 'b', 'The data transfer capacity of a network', 1), (675, 'c', 'The cost of an internet plan', 0), (675, 'd', 'The number of computers in a lab', 0),
+-- Q76
+(676, 'a', 'Enabling computers to learn from data', 1), (676, 'b', 'Making computers run faster', 0), (676, 'c', 'Reducing the power consumption of PCs', 0), (676, 'd', 'Manually coding every possible rule', 0),
+-- Q77
+(677, 'a', 'Unit Testing', 0), (677, 'b', 'Acceptance Testing', 0), (677, 'c', 'Integration Testing', 1), (677, 'd', 'Alpha Testing', 0),
+-- Q78
+(678, 'a', 'Running day-to-day transactions', 0), (678, 'b', 'Storing temporary internet files', 0), (678, 'c', 'Hosting personal websites', 0), (678, 'd', 'Data analysis and decision making', 1),
+-- Q79
+(679, 'a', 'To store passwords', 0), (679, 'b', 'To verify the identity of a sender', 1), (679, 'c', 'To speed up the network', 0), (679, 'd', 'To act as a physical ID card', 0),
+-- Q80
+(680, 'a', 'Using computers to spread false information', 1), (680, 'b', 'Updating operating system software', 0), (680, 'c', 'Learning a new programming language', 0), (680, 'd', 'Purchasing a licensed copy of software', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(681, 6, 30, 'Which protocol is responsible for translating domain names (like www.google.com) into IP addresses?', 'c', 'Topic: Networking. DNS (Domain Name System) acts as the phonebook of the internet, mapping human-readable hostnames to numerical IP addresses.', 'multiple_choice', 1),
+(682, 6, 34, 'In an Operating System, the state of a process that is waiting to be assigned to a processor is called:', 'a', 'Topic: Operating Systems. The "Ready" state indicates a process is loaded into main memory and is prepared to run as soon as the CPU scheduler selects it.', 'multiple_choice', 1),
+(683, 6, 32, 'Which type of maintenance is performed to fix errors discovered after the software is in use?', 'b', 'Topic: Software Engineering. Corrective maintenance specifically addresses bugs or defects found in the operational environment.', 'multiple_choice', 1),
+(684, 6, 33, 'What is the primary advantage of a "Linked List" over an "Array"?', 'd', 'Topic: Data Structures. Linked lists allow for dynamic memory allocation and efficient insertions/deletions without shifting elements, unlike fixed-size arrays.', 'multiple_choice', 1),
+(685, 6, 37, 'What does "Two-Factor Authentication" (2FA) provide?', 'c', 'Topic: Computer Security. 2FA adds an extra layer of security by requiring two different forms of identification (e.g., a password and a mobile code) to grant access.', 'multiple_choice', 1),
+(686, 6, 30, 'Which OSI layer is responsible for routing packets across multiple networks?', 'b', 'Topic: Networking. The Network Layer (Layer 3) handles logical addressing and determines the best physical path for data to travel.', 'multiple_choice', 1),
+(687, 6, 31, 'In SQL, the "GROUP BY" clause is used to:', 'a', 'Topic: Database Management. GROUP BY collapses multiple rows with the same values into summary rows, typically used with aggregate functions like COUNT, MAX, or SUM.', 'multiple_choice', 1),
+(688, 6, 36, 'Which of the following is a "Client-Side" web technology?', 'd', 'Topic: Web Technologies. JavaScript runs in the user\'s browser (client) to provide interactivity, whereas PHP, Ruby, and Python usually run on the server.', 'multiple_choice', 1),
+(689, 6, 34, 'Virtual Memory allows an Operating System to:', 'b', 'Topic: Operating Systems. Virtual memory compensates for physical RAM shortages by temporarily transferring data from random access memory to disk storage.', 'multiple_choice', 1),
+(690, 6, 32, 'The "V-Model" in software testing emphasizes a relationship between:', 'c', 'Topic: Software Engineering. The V-Model demonstrates that for every development phase (Design, Coding), there is a corresponding testing phase (Unit, Integration, System).', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q81
+(681, 'a', 'HTTP', 0), (681, 'b', 'FTP', 0), (681, 'c', 'DNS', 1), (681, 'd', 'SMTP', 0),
+-- Q82
+(682, 'a', 'Ready', 1), (682, 'b', 'Running', 0), (682, 'c', 'Blocked', 0), (682, 'd', 'Terminated', 0),
+-- Q83
+(683, 'a', 'Perfective Maintenance', 0), (683, 'b', 'Corrective Maintenance', 1), (683, 'c', 'Adaptive Maintenance', 0), (683, 'd', 'Preventive Maintenance', 0),
+-- Q84
+(684, 'a', 'Faster access to elements', 0), (684, 'b', 'Less memory usage', 0), (684, 'c', 'Easier to implement', 0), (684, 'd', 'Efficient insertion and deletion', 1),
+-- Q85
+(685, 'a', 'Faster login times', 0), (685, 'b', 'Encryption of all hard drives', 0), (685, 'c', 'Enhanced security through multiple identity checks', 1), (685, 'd', 'Automatic password generation', 0),
+-- Q86
+(686, 'a', 'Data Link Layer', 0), (686, 'b', 'Network Layer', 1), (686, 'c', 'Transport Layer', 0), (686, 'd', 'Physical Layer', 0),
+-- Q87
+(687, 'a', 'Arrange identical data into groups', 1), (687, 'b', 'Sort the result set alphabetically', 0), (687, 'c', 'Filter rows based on a condition', 0), (687, 'd', 'Delete specific columns', 0),
+-- Q88
+(688, 'a', 'PHP', 0), (688, 'b', 'Ruby on Rails', 0), (688, 'c', 'Python', 0), (688, 'd', 'JavaScript', 1),
+-- Q89
+(689, 'a', 'Run programs without a CPU', 0), (689, 'b', 'Execute programs larger than physical memory', 1), (689, 'c', 'Increase the physical size of RAM', 0), (689, 'd', 'Eliminate the need for a hard drive', 0),
+-- Q90
+(690, 'a', 'Speed and cost', 0), (690, 'b', 'Hardware and software', 0), (690, 'c', 'Development phases and testing phases', 1), (690, 'd', 'The user and the database', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: IT Exit Exam 2018 (exam_id: 6)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(691, 6, 30, 'Which network topology connects all devices to a central hub or switch?', 'b', 'Topic: Networking. In a Star topology, all nodes are individually connected to a central connection point, making it easy to manage but dependent on the central hub.', 'multiple_choice', 1),
+(692, 6, 44, 'The "Internet of Things" (IoT) primarily refers to:', 'c', 'Topic: Emerging Tech. IoT is the network of physical objects embedded with sensors, software, and other technologies for the purpose of connecting and exchanging data with other devices over the internet.', 'multiple_choice', 1),
+(693, 6, 36, 'Which cloud service model provides a virtualized computing environment over the internet (e.g., AWS EC2)?', 'a', 'Topic: Cloud Computing. IaaS (Infrastructure as a Service) offers fundamental computing resources like virtual machines, storage, and networks on demand.', 'multiple_choice', 1),
+(694, 6, 36, 'In cloud computing, "SaaS" stands for:', 'd', 'Topic: Cloud Computing. Software as a Service (SaaS) allows users to connect to and use cloud-based apps over the Internet, such as Microsoft 365 or Gmail.', 'multiple_choice', 1),
+(695, 6, 32, 'What is the main purpose of "Configuration Management" in software development?', 'b', 'Topic: Software Engineering. It involves tracking and controlling changes in the software, ensuring that the current state of the system is known and reproducible.', 'multiple_choice', 1),
+(696, 6, 31, 'A "Primary Key" must contain values that are:', 'a', 'Topic: Database Management. A primary key must be unique for every record and cannot contain NULL values, ensuring each row can be identified precisely.', 'multiple_choice', 1),
+(697, 6, 37, 'What is "Spyware"?', 'c', 'Topic: Computer Security. Spyware is malicious software that gathers information about a person or organization and sends it to another entity without the user\'s knowledge.', 'multiple_choice', 1),
+(698, 6, 30, 'Which protocol is used to transfer files between a client and a server on a computer network?', 'b', 'Topic: Networking. FTP (File Transfer Protocol) is a standard network protocol used for the transfer of computer files between a client and server on a network.', 'multiple_choice', 1),
+(699, 6, 38, 'What is "Plagiarism" in the context of IT and academia?', 'd', 'Topic: IT Ethics. Plagiarism is the practice of taking someone else\'s work or ideas (including code) and passing them off as one\'s own without proper attribution.', 'multiple_choice', 1),
+(700, 6, 41, 'Which number system is the fundamental language used by computer hardware?', 'a', 'Topic: Digital Logic/Fundamentals. Binary (Base-2) is used because computer circuits are made of transistors that have only two states: On (1) or Off (0).', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q91
+(691, 'a', 'Bus Topology', 0), (691, 'b', 'Star Topology', 1), (691, 'c', 'Ring Topology', 0), (691, 'd', 'Mesh Topology', 0),
+-- Q92
+(692, 'a', 'A faster way to browse the web', 0), (692, 'b', 'Using the internet only for social media', 0), (692, 'c', 'Connecting everyday physical objects to the internet', 1), (692, 'd', 'A type of web browser', 0),
+-- Q93
+(693, 'a', 'IaaS', 1), (693, 'b', 'PaaS', 0), (693, 'c', 'SaaS', 0), (693, 'd', 'DaaS', 0),
+-- Q94
+(694, 'a', 'System as a Service', 0), (694, 'b', 'Security as a Service', 0), (694, 'c', 'Storage as a Service', 0), (694, 'd', 'Software as a Service', 1),
+-- Q95
+(695, 'a', 'Designing the user interface', 0), (695, 'b', 'Tracking and controlling changes to the code', 1), (695, 'c', 'Hiring new developers', 0), (695, 'd', 'Writing user manuals', 0),
+-- Q96
+(696, 'a', 'Unique and not null', 1), (696, 'b', 'Duplicate and numeric', 0), (696, 'c', 'Encrypted and hidden', 0), (696, 'd', 'Long and descriptive', 0),
+-- Q97
+(697, 'a', 'Software that speeds up the computer', 0), (697, 'b', 'A hardware diagnostic tool', 0), (697, 'c', 'Malware that monitors user activity', 1), (697, 'd', 'A type of internet browser', 0),
+-- Q98
+(698, 'a', 'HTTP', 0), (698, 'b', 'FTP', 1), (698, 'c', 'SMTP', 0), (698, 'd', 'SSH', 0),
+-- Q99
+(699, 'a', 'Sharing open-source code', 0), (699, 'b', 'Backing up your own data', 0), (699, 'c', 'Buying a software license', 0), (699, 'd', 'Presenting others\' work as your own', 1),
+-- Q100
+(700, 'a', 'Binary', 1), (700, 'b', 'Decimal', 0), (700, 'c', 'Hexadecimal', 0), (700, 'd', 'Octal', 0);
+
+COMMIT;
+
+
+
+
+
+
+
+
+
+
