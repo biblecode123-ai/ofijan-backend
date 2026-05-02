@@ -1,79 +1,139 @@
 <?php
 
 /**
- * Advanced script to generate separate, clean Laravel seeders for 12 Exit Exams.
- * It parses the various SQL formats in rawdat/ and produces hardcoded PHP seeders.
+ * Robust script to generate separate, clean Laravel seeders for 12 Exit Exams.
  */
 
 require __DIR__ . '/../vendor/autoload.php';
 
 function cleanText($text) {
-    if ($text === null) return null;
+    if ($text === null) return '';
+    $text = trim($text);
     $text = trim($text, "'");
     $text = str_replace(["\\'", "''"], "'", $text);
-    // Remove extra whitespace
+    // Remove extra whitespace and newlines for "clean" look
     $text = preg_replace('/\s+/', ' ', $text);
     return trim($text);
+}
+
+/**
+ * Splits a SQL VALUES (...) string into individual values, handling quotes and subqueries.
+ */
+function splitSqlValues($valuesString) {
+    $values = [];
+    $current = '';
+    $inQuote = false;
+    $quoteChar = '';
+    $parenLevel = 0;
+    
+    for ($i = 0; $i < strlen($valuesString); $i++) {
+        $char = $valuesString[$i];
+        
+        if ($inQuote) {
+            if ($char === $quoteChar && ($i === 0 || $valuesString[$i-1] !== '\\')) {
+                // Check for doubled quotes (SQL escape)
+                if ($i + 1 < strlen($valuesString) && $valuesString[$i+1] === $quoteChar) {
+                    $current .= $char;
+                    $i++; // Skip next quote
+                } else {
+                    $inQuote = false;
+                }
+            }
+            $current .= $char;
+        } else {
+            if ($char === "'" || $char === '"') {
+                $inQuote = true;
+                $quoteChar = $char;
+                $current .= $char;
+            } elseif ($char === '(') {
+                $parenLevel++;
+                $current .= $char;
+            } elseif ($char === ')') {
+                $parenLevel--;
+                $current .= $char;
+            } elseif ($char === ',' && $parenLevel === 0) {
+                $values[] = trim($current);
+                $current = '';
+            } else {
+                $current .= $char;
+            }
+        }
+    }
+    $values[] = trim($current);
+    return $values;
 }
 
 function parseSqlFile($content) {
     $questions = [];
     $options = [];
     
-    // Pattern 1: INSERT INTO questions (...) VALUES (...)
-    // We look for the VALUES part specifically.
-    // This is tricky because of possible commas inside quotes.
-    $qPattern = "/INSERT INTO questions\s*\((.*?)\)\s*VALUES\s*\((.*?)\);/si";
-    preg_match_all($qPattern, $content, $qMatches, PREG_SET_ORDER);
-
+    // Find all INSERT INTO questions
+    preg_match_all("/INSERT INTO questions\s*\((.*?)\)\s*VALUES\s*\((.*?)\);/si", $content, $qMatches, PREG_SET_ORDER);
     foreach ($qMatches as $m) {
         $cols = array_map('trim', explode(',', $m[1]));
-        $valsRaw = $m[2];
+        $vals = splitSqlValues($m[2]);
         
-        // Simple CSV parser for SQL values (handles single quotes)
-        $vals = str_getcsv($valsRaw, ',', "'");
+        if (count($cols) !== count($vals)) {
+            // Fallback for some weird formats
+            continue;
+        }
         
         $qData = array_combine($cols, $vals);
         $questions[] = [
             'text' => cleanText($qData['question_text'] ?? ''),
             'answer' => cleanText($qData['answer'] ?? ''),
             'explanation' => cleanText($qData['explanation'] ?? null),
-            'topic' => $qData['topic_id'] ?? 'General', // We'll handle mapping later
-            'raw_topic' => $qData['topic_id'] ?? null
+            'topic' => 'General'
         ];
     }
 
-    // Pattern 2: INSERT INTO question_options (...) VALUES (...)
-    $oPattern = "/INSERT INTO question_options\s*\((.*?)\)\s*VALUES\s*(.*?);/si";
-    preg_match_all($oPattern, $content, $oMatches, PREG_SET_ORDER);
-
+    // Find all INSERT INTO question_options
+    // They can be single or multiple values
+    preg_match_all("/INSERT INTO question_options\s*\((.*?)\)\s*VALUES\s*(.*?);/si", $content, $oMatches, PREG_SET_ORDER);
     foreach ($oMatches as $m) {
         $cols = array_map('trim', explode(',', $m[1]));
         $valsBlock = $m[2];
         
-        // Options often come in batches: (...), (...), (...)
-        preg_match_all("/\((.*?)\)/s", $valsBlock, $vMatches);
-        foreach ($vMatches[1] as $vRow) {
-            $vals = str_getcsv($vRow, ',', "'");
-            $oData = array_combine($cols, $vals);
-            $options[] = [
-                'label' => cleanText($oData['option_label'] ?? ''),
-                'text' => cleanText($oData['option_text'] ?? ''),
-                'is_correct' => trim($oData['is_correct'] ?? '0')
-            ];
+        // Extract each (...) block
+        $parenLevel = 0;
+        $currentBlock = '';
+        $inQuote = false;
+        for ($i = 0; $i < strlen($valsBlock); $i++) {
+            $char = $valsBlock[$i];
+            if ($char === "'" && ($i === 0 || $valsBlock[$i-1] !== '\\')) $inQuote = !$inQuote;
+            
+            if (!$inQuote) {
+                if ($char === '(') $parenLevel++;
+                if ($parenLevel > 0) $currentBlock .= $char;
+                if ($char === ')') {
+                    $parenLevel--;
+                    if ($parenLevel === 0) {
+                        $vRow = trim($currentBlock, '()');
+                        $vals = splitSqlValues($vRow);
+                        if (count($cols) === count($vals)) {
+                            $oData = array_combine($cols, $vals);
+                            $options[] = [
+                                'label' => cleanText($oData['option_label'] ?? ''),
+                                'text' => cleanText($oData['option_text'] ?? ''),
+                                'is_correct' => trim($oData['is_correct'] ?? '0', "' ")
+                            ];
+                        }
+                        $currentBlock = '';
+                    }
+                }
+            } else {
+                $currentBlock .= $char;
+            }
         }
     }
 
     return ['questions' => $questions, 'options' => $options];
 }
 
-// Special parser for TXT/Alternative SQL formats
 function parseTxtFile($content) {
-    // Format: (id, exam_id, topic_id, question_text, answer, explanation, question_type, points)
     $qPattern = "/\((\d+),\s*(\d+),\s*(\d+),\s*'(.*?)',\s*'(.*?)',\s*'(.*?)',\s*'(.*?)',\s*(\d+)\)/s";
     preg_match_all($qPattern, $content, $qMatches, PREG_SET_ORDER);
     
-    // Format: (question_id, option_label, option_text, is_correct)
     $oPattern = "/\((\d+),\s*'(.*?)',\s*'(.*?)',\s*(\d+)\)/s";
     preg_match_all($oPattern, $content, $oMatches, PREG_SET_ORDER);
     
@@ -104,7 +164,6 @@ function parseTxtFile($content) {
 
 function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) {
     $allQuestions = [];
-    $allTopics = ['General'];
 
     foreach ($sourceFiles as $file) {
         $path = "rawdat/$file";
@@ -114,12 +173,25 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
         
         if (strpos($content, 'INSERT INTO') !== false) {
             $data = parseSqlFile($content);
+            
+            $qCount = count($data['questions']);
+            $oCount = count($data['options']);
+            
+            // Heuristic: If we have 4 options per question, match them
+            // Otherwise, we might need a more complex way to link them
+            for ($i = 0; $i < $qCount; $i++) {
+                $q = $data['questions'][$i];
+                $q['options'] = [];
+                for ($j = 0; $j < 4; $j++) {
+                    $idx = $i * 4 + $j;
+                    if (isset($data['options'][$idx])) {
+                        $q['options'][] = $data['options'][$idx];
+                    }
+                }
+                $allQuestions[] = $q;
+            }
         } else {
             $data = parseTxtFile($content);
-        }
-        
-        if (isset($data['is_indexed'])) {
-            // Group options by question ID for TXT files
             $qMap = [];
             foreach ($data['questions'] as $q) {
                 $q['options'] = [];
@@ -135,26 +207,6 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
                 }
             }
             foreach ($qMap as $q) $allQuestions[] = $q;
-        } else {
-            // SQL files usually have questions followed by options
-            // Since we parse them separately, we assume they are in order (4 options per question)
-            // or we use some other heuristic. 
-            // In biology/econ/etc, they are often 1 question -> 4 options.
-            $qCount = count($data['questions']);
-            $oCount = count($data['options']);
-            
-            for ($i = 0; $i < $qCount; $i++) {
-                $q = $data['questions'][$i];
-                $q['options'] = [];
-                // Take 4 options for this question
-                for ($j = 0; $j < 4; $j++) {
-                    $idx = $i * 4 + $j;
-                    if (isset($data['options'][$idx])) {
-                        $q['options'][] = $data['options'][$idx];
-                    }
-                }
-                $allQuestions[] = $q;
-            }
         }
     }
 
@@ -185,7 +237,6 @@ function generateSeeder($className, $examTitle, $deptId, $sourceFiles, $examId) 
         $text = addslashes($q['text']);
         $ans = addslashes($q['answer']);
         $exp = addslashes($q['explanation'] ?? '');
-        $topic = $q['topic'] ?? 'General';
         
         $output .= "            [\n";
         $output .= "                'question_text' => \"$text\",\n";
