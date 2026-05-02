@@ -62,6 +62,64 @@ class AdminController extends Controller
     }
 
     /**
+     * Get number of exams per department for dashboard charts.
+     * 
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function examsByDepartment()
+    {
+        try {
+            $stats = DB::table('exams')
+                ->join('departments', 'exams.department_id', '=', 'departments.id')
+                ->select('departments.name as name', DB::raw('count(exams.id) as exam_count'))
+                ->whereNull('exams.deleted_at')
+                ->groupBy('departments.id', 'departments.name')
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $stats
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Dashboard: Exams by department failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'data' => [],
+                'message' => 'Failed to fetch department distribution'
+            ]);
+        }
+    }
+
+    /**
+     * Get number of exams per category for dashboard charts.
+     * 
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function examsByCategory()
+    {
+        try {
+            $stats = DB::table('exams')
+                ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                ->select('exam_categories.name as name', DB::raw('count(exams.id) as exam_count'))
+                ->whereNull('exams.deleted_at')
+                ->groupBy('exam_categories.id', 'exam_categories.name')
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $stats
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Dashboard: Exams by category failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'data' => [],
+                'message' => 'Failed to fetch category distribution'
+            ]);
+        }
+    }
+
+    /**
      * Admin dashboard endpoint with comprehensive safety.
      * PRODUCTION SAFETY: Always returns 200 OK with safe fallback data.
      *
