@@ -60,6 +60,23 @@ class Question extends Model
 {
     use HasFactory;
 
+    protected static function booted()
+    {
+        static::saved(function ($question) {
+            if ($question->exam_id && \Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
+                try {
+                    // Automatically link to exam in pivot table if not already linked for backward compatibility
+                    $question->exams()->syncWithoutDetaching([$question->exam_id => [
+                        'points' => $question->points ?? 1,
+                        'order_number' => $question->order_number ?? 0
+                    ]]);
+                } catch (\Throwable $e) {
+                    // Silently fail to ensure the main save operation completes
+                }
+            }
+        });
+    }
+
     protected $fillable = [
         'question_text',
         'instruction',
@@ -130,7 +147,15 @@ class Question extends Model
      */
     public function exam()
     {
-        return $this->exams()->first();
+        try {
+            return $this->exams()->first();
+        } catch (\Throwable $e) {
+            // Fallback to exam_id column if pivot table doesn't exist or query fails
+            if (isset($this->exam_id)) {
+                return Exam::find($this->exam_id);
+            }
+            return null;
+        }
     }
 
     public function studentAnswers()

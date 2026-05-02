@@ -9,6 +9,13 @@ use Illuminate\Contracts\Encryption\DecryptException;
 class ConditionalEncryption implements CastsAttributes
 {
     /**
+     * Cache for exam encryption status to avoid redundant queries during bulk operations.
+     * 
+     * @var array
+     */
+    protected static $shouldEncryptCache = [];
+
+    /**
      * Cast the given value.
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
@@ -33,15 +40,6 @@ class ConditionalEncryption implements CastsAttributes
         }
     }
 
-    /**
-     * Prepare the given value for storage.
-     *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
-     * @param  string  $key
-     * @param  mixed  $value
-     * @param  array  $attributes
-     * @return mixed
-     */
     public function set($model, $key, $value, $attributes)
     {
         if ($value === null || $value === '') {
@@ -51,20 +49,55 @@ class ConditionalEncryption implements CastsAttributes
         // Check if encryption is required (Only for 'real-exam' category)
         $shouldEncrypt = false;
         
-        // Handle Question model
-        if ($model instanceof \App\Models\Question && isset($attributes['exam_id'])) {
-            $exam = \App\Models\Exam::find($attributes['exam_id']);
-            if ($exam && $exam->category && $exam->category->slug === 'real-exam') {
-                $shouldEncrypt = true;
+        try {
+            // Handle Question model
+            if ($model instanceof \App\Models\Question) {
+                // Check if exam_id is provided in attributes (newly set or existing)
+                $examId = $attributes['exam_id'] ?? $model->exam_id ?? null;
+                if ($examId) {
+                    if (!isset(self::$shouldEncryptCache['exam_' . $examId])) {
+                        $exam = \App\Models\Exam::find($examId);
+                        self::$shouldEncryptCache['exam_' . $examId] = ($exam && $exam->category && $exam->category->slug === 'real-exam');
+                    }
+                    $shouldEncrypt = self::$shouldEncryptCache['exam_' . $examId];
+                } else {
+                    // Check if many-to-many relationship indicates encryption
+                    // We check if the table exists to avoid crashes during migration/seeding
+                    if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
+                        $shouldEncrypt = $model->exams()->whereHas('category', function($q) {
+                            $q->where('slug', 'real-exam');
+                        })->exists();
+                    }
+                }
+            } 
+            // Handle QuestionOption model
+            elseif ($model instanceof \App\Models\QuestionOption) {
+                // Use DB directly or first() carefully to avoid relationship loading issues
+                $question = $model->question; // Try to use already loaded relationship
+                if (!$question) {
+                    $question = \App\Models\Question::find($attributes['question_id'] ?? $model->question_id);
+                }
+
+                if ($question) {
+                    // Check exam_id column first (backward compatibility)
+                    $examId = $question->exam_id;
+                    if ($examId) {
+                        if (!isset(self::$shouldEncryptCache['exam_' . $examId])) {
+                            $exam = \App\Models\Exam::find($examId);
+                            self::$shouldEncryptCache['exam_' . $examId] = ($exam && $exam->category && $exam->category->slug === 'real-exam');
+                        }
+                        $shouldEncrypt = self::$shouldEncryptCache['exam_' . $examId];
+                    } elseif (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
+                        // Check many-to-many relationship
+                        $shouldEncrypt = $question->exams()->whereHas('category', function($q) {
+                            $q->where('slug', 'real-exam');
+                        })->exists();
+                    }
+                }
             }
-        } 
-        // Handle QuestionOption model
-        elseif ($model instanceof \App\Models\QuestionOption) {
-            $question = $model->question()->first(); // Use first() to avoid relationship loading issues during set
-            if ($question && $question->exam && $question->exam->category && 
-                $question->exam->category->slug === 'real-exam') {
-                $shouldEncrypt = true;
-            }
+        } catch (\Throwable $e) {
+            // Fail safe: don't encrypt if we can't determine the category (e.g. table missing)
+            $shouldEncrypt = false;
         }
 
         if ($shouldEncrypt) {
