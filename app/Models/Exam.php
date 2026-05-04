@@ -65,7 +65,6 @@ class Exam extends Model
         'exam_title',
         'academic_year',
         'description',
-        'instruction',
         'category_id',
         'department_id',
         'password',
