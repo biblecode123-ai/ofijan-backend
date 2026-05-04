@@ -21,14 +21,11 @@ class ExamAttemptSeeder extends Seeder
         DB::table('exam_attempts')->insert([
             [
                 'id' => 1,
-                // Replace with real foreign keys if they exist
+                'student_id' => 1,
                 'exam_id' => 1,
-                'user_id' => 1,
-                'started_at' => now(),
-                'completed_at' => null,
-                // Add any additional nullable columns your table has, e.g.
-                // 'score' => null,
-                // 'duration_seconds' => null,
+                'mode' => 'test',
+                'start_time' => now(),
+                'end_time' => null,
             ],
         ]);
     }
