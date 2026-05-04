@@ -58,7 +58,8 @@ class ExamController extends Controller
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|integer|exists:topics,id',
             'category_id' => 'required|integer|exists:exam_categories,id',
-            'department_id' => 'nullable|integer|exists:departments,id',
+            'department_id' => 'required|integer|exists:departments,id',
+            'password' => 'nullable|string|min:4',
             'limit' => 'nullable|integer|min:1',
             'shuffle' => 'nullable|boolean',
         ]);
@@ -97,11 +98,22 @@ class ExamController extends Controller
             $questions = $questions->take($limit);
         }
 
-        // Create exam: exam_title = topic_name (IMPORTANT)
+        $category = \App\Models\ExamCategory::findOrFail($request->input('category_id'));
+
+        // Real exam password logic
+        if ($category->is_real_exam && empty($request->input('password'))) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Real exam categories require a password.',
+            ], 400);
+        }
+
+        // Create exam: exam_title = topic_name (EXACTLY AS USER REQUESTED)
         $exam = Exam::create([
-            'exam_title' => $topic->topic_name . ' Exam',
+            'exam_title' => $topic->topic_name,
             'category_id' => $request->input('category_id'),
             'department_id' => $request->input('department_id'),
+            'password' => $request->input('password'),
             'total_time' => 60, // Default time
             'is_active' => true,
             'created_by' => auth()->id() ?? 1,
@@ -164,7 +176,7 @@ class ExamController extends Controller
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'points_per_question' => 'nullable|integer|min:0',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'nullable|exists:departments,id',
+            'department_id' => 'required|exists:departments,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
         ]);
@@ -175,6 +187,11 @@ class ExamController extends Controller
 
         try {
             $data = $validator->validated();
+
+            $category = \App\Models\ExamCategory::findOrFail($data['category_id']);
+            if ($category->is_real_exam && empty($data['password'])) {
+                return response()->json(['message' => 'Real exam categories require a password.'], 422);
+            }
 
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
@@ -219,7 +236,8 @@ class ExamController extends Controller
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'nullable|exists:departments,id',
+            'department_id' => 'required|exists:departments,id',
+            'password' => 'nullable|string|min:4',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
         ]);
@@ -235,12 +253,17 @@ class ExamController extends Controller
             // Get the first question to determine the topic
             $firstQuestion = Question::with('topic')->find($questionIds[0]);
 
+            $category = \App\Models\ExamCategory::findOrFail($categoryId);
+            if ($category->is_real_exam && empty($request->password)) {
+                return response()->json(['message' => 'Real exam categories require a password.'], 422);
+            }
+
             $topicName = $firstQuestion && $firstQuestion->topic
                 ? $firstQuestion->topic->topic_name
                 : 'General';
 
-            // Create exam title from topic name
-            $examTitle = $request->exam_title ?? $topicName.' Exam';
+            // Create exam title from topic name (MANDATORY)
+            $examTitle = $request->exam_title ?? $topicName;
 
             // Create the exam
             $exam = Exam::create([
