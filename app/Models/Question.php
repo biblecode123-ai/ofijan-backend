@@ -179,28 +179,11 @@ class Question extends Model
     }
 
     /**
-     * Get the first exam this question belongs to (for backward compatibility).
+     * Get the exam that this question belongs to.
      */
     public function exam()
     {
-        try {
-            // Try raw query first for better safety during migrations
-            $pivot = \Illuminate\Support\Facades\DB::table('exam_questions')
-                ->where('question_id', $this->id)
-                ->first();
-            
-            if ($pivot) {
-                return Exam::find($pivot->exam_id);
-            }
-        } catch (\Throwable $e) {
-            // Fallback to exam_id column if pivot table doesn't exist or query fails
-        }
-
-        if (isset($this->exam_id)) {
-            return Exam::find($this->exam_id);
-        }
-
-        return null;
+        return $this->belongsTo(Exam::class, 'exam_id');
     }
 
     public function studentAnswers()
