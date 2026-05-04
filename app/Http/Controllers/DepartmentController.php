@@ -34,10 +34,7 @@ class DepartmentController extends Controller
     {
         try {
             $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate(10);
-            return response()->json([
-                'success' => true,
-                'data' => $departments
-            ]);
+            return response()->json($departments);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -51,10 +48,7 @@ class DepartmentController extends Controller
     {
         try {
             $departments = Department::with('college')->withCount('exams')->paginate(10);
-            return response()->json([
-                'success' => true,
-                'data' => $departments
-            ]);
+            return response()->json($departments);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

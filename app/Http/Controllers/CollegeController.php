@@ -17,10 +17,7 @@ class CollegeController extends Controller
     {
         try {
             $colleges = College::orderBy('name', 'asc')->get();
-            return response()->json([
-                'success' => true,
-                'data' => $colleges
-            ]);
+            return response()->json($colleges);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
