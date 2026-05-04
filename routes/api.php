@@ -681,7 +681,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
 
                 // View exam attempts (admin) / own attempts (student via secure route)
-                Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);
+                Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
                 Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
             }
         );
@@ -702,6 +702,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exam-categories/{id}/statistics', [ExamCategoryController::class, 'getPerformanceStatistics']);
 
                 // Topics (read)
+                Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
                 Route::get('/topics', [TopicController::class, 'index']);
                 Route::get('/topics/{id}', [TopicController::class, 'show']);
 

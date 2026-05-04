@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\Validator;
 class TopicController extends Controller
 {
     /**
+     * Get topics grouped (e.g., by difficulty or category).
+     */
+    public function getGrouped()
+    {
+        $topics = Topic::all()->groupBy('difficulty_level');
+        return response()->json([
+            'success' => true,
+            'data' => $topics
+        ]);
+    }
+
+    /**
      * Get topics with many questions.
      */
     public function getTopicsWithManyQuestions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
