@@ -141,6 +141,7 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
             'token_type' => 'Bearer',
+            'must_change_password' => (bool)$user->must_change_password,
         ]);
     }
 

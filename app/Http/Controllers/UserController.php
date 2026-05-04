@@ -9,8 +9,14 @@ use App\Models\Exam;
 use App\Models\DailyQuiz;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\QueryException;
+use App\Services\GeminiService;
 
 class UserController extends Controller
 {
@@ -235,7 +241,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,encoder,student',
+            'role' => 'required|in:admin,encoder,student,teacher',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -245,13 +251,24 @@ class UserController extends Controller
         }
 
         try {
+            // Auto-generate password for administrative roles if requested or by default
+            $password = $request->password;
+            $mustChange = false;
+
+            if (in_array($request->role, ['admin', 'encoder', 'teacher'])) {
+                // Always auto-generate for these roles when created by admin to ensure security
+                $password = \Illuminate\Support\Str::random(12);
+                $mustChange = true;
+            }
+
             // Prepare user data with proper sanitization
             $userData = [
                 'name' => trim($request->name),
                 'email' => strtolower(trim($request->email)),
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($password),
                 'role' => $request->role,
                 'is_active' => true,
+                'must_change_password' => $mustChange,
             ];
 
             // Add optional fields
@@ -362,7 +379,7 @@ class UserController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
             'password' => 'sometimes|required|string|min:8',
-            'role' => 'sometimes|required|in:admin,encoder,student',
+            'role' => 'sometimes|required|in:admin,encoder,student,teacher',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);

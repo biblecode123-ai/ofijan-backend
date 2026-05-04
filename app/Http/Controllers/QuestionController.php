@@ -61,6 +61,7 @@ class QuestionController extends Controller
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'required|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'passage_id' => 'nullable|exists:passages,id',
             'topic' => 'nullable|string',
             'answer' => 'nullable|string',
             'explanation' => 'nullable|string',
@@ -320,7 +321,7 @@ class QuestionController extends Controller
     public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['question_type' => $type], [
-            'question_type' => 'required|in:multiple_choice,true_false,essay',
+            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
         ]);
 
         if ($validator->fails()) {
@@ -504,7 +505,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'count' => 'nullable|integer|min:1|max:50',
             'topic_id' => 'nullable|exists:topics,id',
-            'question_type' => 'nullable|in:multiple_choice,true_false,essay',
+            'question_type' => 'nullable|in:multiple_choice,true_false,matching,essay,blank',
             'approved_only' => 'nullable|boolean',
         ]);
 
@@ -947,7 +948,7 @@ class QuestionController extends Controller
             'questions.*.question_text' => 'required|string',
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
-            'questions.*.question_type' => 'required|in:multiple_choice,true_false,essay,blank',
+            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'required|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
             'questions.*.points' => 'nullable|integer|min:1',

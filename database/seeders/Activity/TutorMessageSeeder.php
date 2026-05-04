@@ -17,7 +17,11 @@ class TutorMessageSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
+<<<<<<< HEAD
+            DB::table('tutor_messages')->insert($chunk);
+=======
             DB::table('tutor_messages')->insertOrIgnore($chunk);
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         }
         $this->command->info("Seeded " . count($data) . " records into 'tutor_messages'.");
     }

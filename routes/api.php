@@ -22,6 +22,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostMediaController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\PassageController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\QuizAnalyticsController;
@@ -103,7 +104,7 @@ Route::get('/health', function () {
 
         return response()->json($response, $statusCode);
     } catch (\Exception $e) {
-        \Log::error('Health check failed: '.$e->getMessage());
+        \Log::error('Health check failed: ' . $e->getMessage());
 
         return response()->json([
             'status' => 'error',
@@ -326,97 +327,99 @@ Route::middleware('auth:sanctum')->group(function () {
     // 3. STUDENT-ONLY ROUTES
     // ==============================================================
 
-    Route::middleware('role:student')->group(function () {
-        // Student dashboard
-        Route::get('/student/dashboard', [UserController::class, 'studentDashboard']);
+    Route::middleware('role:student')->group(
+        function () {
+            // Student dashboard
+            Route::get('/student/dashboard', [UserController::class, 'studentDashboard']);
 
-        // Secure exam access (TODO: Create SecureExamController)
-        // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
-        // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
-        // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
+            // Secure exam access (TODO: Create SecureExamController)
+            // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
+            // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
+            // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
+    
+            // Student exam attempts (SECURED - prevents IDOR)
+            Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
 
-        // Student exam attempts (SECURED - prevents IDOR)
-        Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
+            // Student answers (SECURED - prevents IDOR)
+            Route::get('/student/answers', [StudentAnswerController::class, 'getMyAnswers']);
+            Route::get('/student/answers/performance', [StudentAnswerController::class, 'getMyPerformance']);
+            Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer']);
 
-        // Student answers (SECURED - prevents IDOR)
-        Route::get('/student/answers', [StudentAnswerController::class, 'getMyAnswers']);
-        Route::get('/student/answers/performance', [StudentAnswerController::class, 'getMyPerformance']);
-        Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer']);
+            // Student activity logs (SECURED)
+            Route::get('/student/activities', [UserActivityLogController::class, 'getMyLogs']);
+            Route::get('/student/activities/summary', [UserActivityLogController::class, 'getMySummary']);
 
-        // Student activity logs (SECURED)
-        Route::get('/student/activities', [UserActivityLogController::class, 'getMyLogs']);
-        Route::get('/student/activities/summary', [UserActivityLogController::class, 'getMySummary']);
+            // Student exam preferences (SECURED)
+            Route::get('/student/exam-preferences', [StudentExamPreferenceController::class, 'getMyPreferences']);
+            Route::get('/student/exam-preferences/summary', [StudentExamPreferenceController::class, 'getMySummary']);
 
-        // Student exam preferences (SECURED)
-        Route::get('/student/exam-preferences', [StudentExamPreferenceController::class, 'getMyPreferences']);
-        Route::get('/student/exam-preferences/summary', [StudentExamPreferenceController::class, 'getMySummary']);
+            // Student scholarship preferences (SECURED)
+            Route::get('/student/scholarship-preferences', [StudentScholarshipPreferenceController::class, 'getMyPreferences']);
+            Route::get('/student/scholarship-preferences/summary', [StudentScholarshipPreferenceController::class, 'getMySummary']);
 
-        // Student scholarship preferences (SECURED)
-        Route::get('/student/scholarship-preferences', [StudentScholarshipPreferenceController::class, 'getMyPreferences']);
-        Route::get('/student/scholarship-preferences/summary', [StudentScholarshipPreferenceController::class, 'getMySummary']);
-
-        // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
-        // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
-
-        // Tutor marketplace - Student features
-        Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
-        Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
-        Route::get('/messages', [TutorController::class, 'getMyMessages']);
-        Route::post('/messages/send', [TutorController::class, 'sendMessage']);
-        Route::put('/messages/{id}/read', [TutorController::class, 'markMessageAsRead']);
-    }
+            // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
+            // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
+    
+            // Tutor marketplace - Student features
+            Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
+            Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
+            Route::get('/messages', [TutorController::class, 'getMyMessages']);
+            Route::post('/messages/send', [TutorController::class, 'sendMessage']);
+            Route::put('/messages/{id}/read', [TutorController::class, 'markMessageAsRead']);
+        }
     );
 
     // ==============================================================
     // 3b. TEACHER-ONLY ROUTES
     // ==============================================================
 
-    Route::middleware(['auth:sanctum', 'role:teacher'])->group(function () {
-        // Teacher dashboard
-        Route::get('/teacher/dashboard', [TeacherResultsController::class, 'dashboard']);
+    Route::middleware(['auth:sanctum', 'role:teacher'])->group(
+        function () {
+            // Teacher dashboard
+            Route::get('/teacher/dashboard', [TeacherResultsController::class, 'dashboard']);
 
-        // ----- EXAM MANAGEMENT -----
-        Route::get('/teacher/exams', [TeacherExamController::class, 'index']);
-        Route::post('/teacher/exams', [TeacherExamController::class, 'store']);
-        Route::get('/teacher/exams/{id}', [TeacherExamController::class, 'show']);
-        Route::put('/teacher/exams/{id}', [TeacherExamController::class, 'update']);
-        Route::delete('/teacher/exams/{id}', [TeacherExamController::class, 'destroy']);
-        Route::post('/teacher/exams/{examId}/questions', [TeacherExamController::class, 'addQuestions']);
-        Route::delete('/teacher/exams/{examId}/questions/{questionId}', [TeacherExamController::class, 'removeQuestion']);
-        Route::put('/teacher/exams/{examId}/time', [TeacherExamController::class, 'updateTime']);
-        Route::get('/teacher/topics', [TeacherExamController::class, 'getTopics']);
-        Route::get('/teacher/categories', [TeacherExamController::class, 'getCategories']);
+            // ----- EXAM MANAGEMENT -----
+            Route::get('/teacher/exams', [TeacherExamController::class, 'index']);
+            Route::post('/teacher/exams', [TeacherExamController::class, 'store']);
+            Route::get('/teacher/exams/{id}', [TeacherExamController::class, 'show']);
+            Route::put('/teacher/exams/{id}', [TeacherExamController::class, 'update']);
+            Route::delete('/teacher/exams/{id}', [TeacherExamController::class, 'destroy']);
+            Route::post('/teacher/exams/{examId}/questions', [TeacherExamController::class, 'addQuestions']);
+            Route::delete('/teacher/exams/{examId}/questions/{questionId}', [TeacherExamController::class, 'removeQuestion']);
+            Route::put('/teacher/exams/{examId}/time', [TeacherExamController::class, 'updateTime']);
+            Route::get('/teacher/topics', [TeacherExamController::class, 'getTopics']);
+            Route::get('/teacher/categories', [TeacherExamController::class, 'getCategories']);
 
-        // ----- STUDENT MANAGEMENT -----
-        Route::get('/teacher/students', [TeacherStudentController::class, 'index']);
-        Route::post('/teacher/students', [TeacherStudentController::class, 'store']);
-        Route::post('/teacher/students/import', [TeacherStudentController::class, 'import']);
-        Route::delete('/teacher/students/{studentId}', [TeacherStudentController::class, 'destroy']);
-        Route::get('/teacher/students/search', [TeacherStudentController::class, 'search']);
+            // ----- STUDENT MANAGEMENT -----
+            Route::get('/teacher/students', [TeacherStudentController::class, 'index']);
+            Route::post('/teacher/students', [TeacherStudentController::class, 'store']);
+            Route::post('/teacher/students/import', [TeacherStudentController::class, 'import']);
+            Route::delete('/teacher/students/{studentId}', [TeacherStudentController::class, 'destroy']);
+            Route::get('/teacher/students/search', [TeacherStudentController::class, 'search']);
 
-        // ----- EXAM-STUDENT ASSIGNMENT -----
-        Route::post('/teacher/exams/{examId}/assign-students', [TeacherExamAssignmentController::class, 'assignStudents']);
-        Route::post('/teacher/exams/{examId}/assign-all', [TeacherExamAssignmentController::class, 'assignAllStudents']);
-        Route::get('/teacher/exams/{examId}/assigned-students', [TeacherExamAssignmentController::class, 'getAssignedStudents']);
-        Route::delete('/teacher/exams/{examId}/students/{studentId}', [TeacherExamAssignmentController::class, 'unassignStudent']);
-        Route::get('/teacher/students/{studentId}/exams', [TeacherExamAssignmentController::class, 'getStudentExams']);
+            // ----- EXAM-STUDENT ASSIGNMENT -----
+            Route::post('/teacher/exams/{examId}/assign-students', [TeacherExamAssignmentController::class, 'assignStudents']);
+            Route::post('/teacher/exams/{examId}/assign-all', [TeacherExamAssignmentController::class, 'assignAllStudents']);
+            Route::get('/teacher/exams/{examId}/assigned-students', [TeacherExamAssignmentController::class, 'getAssignedStudents']);
+            Route::delete('/teacher/exams/{examId}/students/{studentId}', [TeacherExamAssignmentController::class, 'unassignStudent']);
+            Route::get('/teacher/students/{studentId}/exams', [TeacherExamAssignmentController::class, 'getStudentExams']);
 
-        // ----- QUESTION STATISTICS -----
-        Route::get('/teacher/questions/{questionId}/statistics', [QuestionStatisticsController::class, 'getQuestionStats']);
-        Route::get('/teacher/exams/{examId}/question-statistics', [QuestionStatisticsController::class, 'getExamQuestionStats']);
-        Route::get('/teacher/statistics/difficulty-overview', [QuestionStatisticsController::class, 'getDifficultyOverview']);
-        Route::get('/teacher/exams/{examId}/questions/{questionId}/student-answers', [QuestionStatisticsController::class, 'getQuestionStudentAnswers']);
+            // ----- QUESTION STATISTICS -----
+            Route::get('/teacher/questions/{questionId}/statistics', [QuestionStatisticsController::class, 'getQuestionStats']);
+            Route::get('/teacher/exams/{examId}/question-statistics', [QuestionStatisticsController::class, 'getExamQuestionStats']);
+            Route::get('/teacher/statistics/difficulty-overview', [QuestionStatisticsController::class, 'getDifficultyOverview']);
+            Route::get('/teacher/exams/{examId}/questions/{questionId}/student-answers', [QuestionStatisticsController::class, 'getQuestionStudentAnswers']);
 
-        // ----- EXAM RESULTS -----
-        Route::get('/teacher/exams/{examId}/results', [TeacherResultsController::class, 'getExamResults']);
-        Route::get('/teacher/exams/{examId}/students/{studentId}/result', [TeacherResultsController::class, 'getStudentResult']);
-        Route::get('/teacher/students/{studentId}/results', [TeacherResultsController::class, 'getStudentAllResults']);
-        Route::get('/teacher/exams/{examId}/pending-students', [TeacherResultsController::class, 'getPendingStudents']);
+            // ----- EXAM RESULTS -----
+            Route::get('/teacher/exams/{examId}/results', [TeacherResultsController::class, 'getExamResults']);
+            Route::get('/teacher/exams/{examId}/students/{studentId}/result', [TeacherResultsController::class, 'getStudentResult']);
+            Route::get('/teacher/students/{studentId}/results', [TeacherResultsController::class, 'getStudentAllResults']);
+            Route::get('/teacher/exams/{examId}/pending-students', [TeacherResultsController::class, 'getPendingStudents']);
 
-        // ----- SECURE EXAM MANAGEMENT (TODO: Create SecureExamController) -----
-        // Route::post('/teacher/exams/secure', [SecureExamController::class, 'store']);
-        // Route::get('/teacher/exams/secure/{id}', [SecureExamController::class, 'show']);
-    }
+            // ----- SECURE EXAM MANAGEMENT (TODO: Create SecureExamController) -----
+            // Route::post('/teacher/exams/secure', [SecureExamController::class, 'store']);
+            // Route::get('/teacher/exams/secure/{id}', [SecureExamController::class, 'show']);
+        }
     );
 
     // ==============================================================
@@ -454,6 +457,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
         Route::put('/questions/{id}/reject', [QuestionController::class, 'reject']);
 
+        // Passages management (CRUD)
+        Route::get('/passages', [PassageController::class, 'index']);
+        Route::post('/passages', [PassageController::class, 'store']);
+        Route::get('/passages/{id}', [PassageController::class, 'show']);
+        Route::put('/passages/{id}', [PassageController::class, 'update']);
+        Route::delete('/passages/{id}', [PassageController::class, 'destroy']);
+        Route::get('/passages/{id}/questions', [PassageController::class, 'getQuestions']);
+
         // Question options management
         Route::post('/question-options', [QuestionOptionController::class, 'store']);
         Route::put('/question-options/{id}', [QuestionOptionController::class, 'update']);
@@ -482,360 +493,368 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/user-activity-logs/{id}', [UserActivityLogController::class, 'show']);
         Route::put('/user-activity-logs/{id}', [UserActivityLogController::class, 'update']);
         Route::delete('/user-activity-logs/{id}', [UserActivityLogController::class, 'destroy']);
-
-    // ==============================================================
-    // 6. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
-    // ==============================================================
-
-    Route::middleware('roles:admin,encoder,teacher')->group(function () {
-        // Content viewing
-        Route::get('/content/questions', [QuestionController::class, 'index']);
-        Route::get('/content/question-options', [QuestionOptionController::class, 'index']);
-        Route::get('/content/exams', [ExamController::class, 'index']);
-        Route::get('/content/exam-categories', [ExamCategoryController::class, 'index']);
-        Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-        // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
-        // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
-
-        // Scholarship types - additional endpoints
-        Route::get('/scholarship-types/active', [ScholarshipTypeController::class, 'getActive']);
-        Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
-        Route::get('/scholarship-types/search', [ScholarshipTypeController::class, 'search']);
-        Route::get('/scholarship-types/statistics', [ScholarshipTypeController::class, 'getStatistics']);
-        Route::get('/scholarship-types/dashboard', [ScholarshipTypeController::class, 'getDashboardOverview']);
-        Route::get('/scholarship-types/status/{status}', [ScholarshipTypeController::class, 'getByStatus']);
-
-        // Questions - additional endpoints
-        Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
-        Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-        Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
-        Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
-        Route::get('/questions/pending', [QuestionController::class, 'getPending']);
-        Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
-        Route::get('/questions/search', [QuestionController::class, 'search']);
-        Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
-        Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
-        Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
-        Route::get('/questions/random', [QuestionController::class, 'getRandom']);
-        Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
-        Route::post('/questions/bulk-approve', [QuestionController::class, 'bulkApprove']);
-        Route::post('/questions/bulk-reject', [QuestionController::class, 'bulkReject']);
-
-        // Question options - additional endpoints
-        Route::get('/question-options/question/{questionId}', [QuestionOptionController::class, 'getByQuestion']);
-        Route::get('/question-options/correct/{questionId}', [QuestionOptionController::class, 'getCorrectOptions']);
-        Route::get('/question-options/incorrect/{questionId}', [QuestionOptionController::class, 'getIncorrectOptions']);
-        Route::get('/question-options/exam/{questionId}', [QuestionOptionController::class, 'getForExam']);
-        Route::get('/question-options/search', [QuestionOptionController::class, 'search']);
-        Route::get('/question-options/statistics', [QuestionOptionController::class, 'getStatistics']);
-        Route::get('/question-options/validate/{questionId}', [QuestionOptionController::class, 'validateQuestionOptions']);
-
-        // Topics - additional endpoints
-        Route::get('/topics/with-many-questions', [TopicController::class, 'getTopicsWithManyQuestions']);
-        Route::get('/topics/{id}/questions', [TopicController::class, 'getTopicWithQuestions']);
-        Route::get('/topics/search', [TopicController::class, 'search']);
-        Route::get('/topics/active', [TopicController::class, 'getActive']);
-        Route::get('/topics/difficulty/{difficulty}', [TopicController::class, 'getByDifficulty']);
-        Route::get('/topics/has-questions', [TopicController::class, 'getTopicsWithQuestions']);
-        Route::get('/topics/dashboard', [TopicController::class, 'getDashboardOverview']);
-
-        // Exams - additional endpoints
-        Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
-        Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
-        Route::get('/exams/search', [ExamController::class, 'search']);
-        Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
-        Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
-        Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
-        Route::get('/exams/questions/by-title/{title}', [ExamController::class, 'getQuestionsByExamTitle']);
-        Route::get('/exams/{examId}/questions/by-topic', [ExamController::class, 'getQuestionsByTopicForExam']);
-        Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class, 'getTopTopicsByCategory']);
-        Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams']);
-        Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
-        Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
-        Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
-        Route::get('/exams/dashboard', [ExamController::class, 'getDashboardOverview']);
-        Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
-        Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
-        Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-        Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
-        Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
-        Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
-
-        // Topics - additional endpoints
-        Route::get('/topics/category/{categoryId}', [TopicController::class, 'getByCategory']);
-        Route::get('/topics/difficulty/{difficulty}', [TopicController::class, 'getByDifficulty']);
-        Route::get('/topics/active', [TopicController::class, 'getActive']);
-        Route::get('/topics/search', [TopicController::class, 'search']);
-        Route::get('/topics/statistics', [TopicController::class, 'getStatistics']);
-        Route::get('/topics/dashboard', [TopicController::class, 'getDashboardOverview']);
-
-        // View individual resources
-        Route::apiResource('questions', QuestionController::class)->only(['show']);
-        Route::apiResource('question-options', QuestionOptionController::class)->only(['show']);
-        Route::apiResource('exams', ExamController::class)->only(['show']);
-        // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
-        // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
-
-        // Blog management (create/edit)
-        Route::post('/posts', [PostController::class, 'store']);
-        Route::put('/posts/{id}', [PostController::class, 'update']);
-        Route::delete('/posts/{id}', [PostController::class, 'destroy']);
-        // Admin: Get all posts without pagination (for select boxes etc.)
-        Route::get('/posts/all', [PostController::class, 'all']);
-        // Admin: Get paginated posts for admin panel
-        Route::get('/admin/posts', [PostController::class, 'adminIndex']);
-        // Admin: Get a single post for editing
-        Route::get('/admin/posts/{id}', [PostController::class, 'adminShow']);
-        Route::post('/posts/upload-image', [PostController::class, 'uploadImage']);
-
-        // Post Image Management
-        Route::post('/posts/{postId}/images', [PostController::class, 'addImages']);
-        Route::put('/posts/{postId}/images/{imageId}', [PostController::class, 'updateImage']);
-        Route::delete('/posts/{postId}/images/{imageId}', [PostController::class, 'deleteImage']);
-        Route::post('/posts/{postId}/images/reorder', [PostController::class, 'reorderImages']);
-        Route::get('/posts/{postId}/images', [PostController::class, 'getImages']);
-
-        Route::post('/categories', [CategoryController::class, 'store']);
-        Route::put('/categories/{id}', [CategoryController::class, 'update']);
-        Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
-        Route::post('/tags', [TagController::class, 'store']);
-        Route::put('/tags/{id}', [TagController::class, 'update']);
-        Route::delete('/tags/{id}', [TagController::class, 'destroy']);
-        Route::post('/posts/{postId}/media', [PostMediaController::class, 'store']);
-        Route::put('/post-media/{id}', [PostMediaController::class, 'update']);
-        Route::delete('/post-media/{id}', [PostMediaController::class, 'destroy']);
-    }
-    );
-
-    // ==============================================================
-    // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
-    // ==============================================================
-
-    Route::middleware('roles:admin,student,teacher')->group(function () {
-        // Reports and analytics
-        Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
-
-        // Student Performance & Challenge
-        Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
-        Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
-        Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
-        Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
-        Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
-
-        // Exam Attempts
-        Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
-        Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
-        
-        // View exam attempts (admin) / own attempts (student via secure route)
-        Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);
-        Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
-    }
-    );
-
-    // ==============================================================
-    // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
-    // ==============================================================
-
-    Route::middleware('roles:admin,encoder,student,teacher')->group(function () {
-        // Exam categories (additional read endpoints for authenticated users)
-        Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
-        Route::get('/exam-categories/name/{name}', [ExamCategoryController::class, 'getByName']);
-        Route::get('/exam-categories/topics-questions', [ExamCategoryController::class, 'getWithTopicsAndQuestions']);
-        Route::get('/exam-categories/exams-questions', [ExamCategoryController::class, 'getWithExamsAndQuestions']);
-        Route::get('/exam-categories/available-exams', [ExamCategoryController::class, 'getWithAvailableExams']);
-        Route::get('/exam-categories/dashboard', [ExamCategoryController::class, 'getDashboardOverview']);
-        Route::get('/exam-categories/{id}/statistics', [ExamCategoryController::class, 'getPerformanceStatistics']);
-
-        // Topics (read)
-        Route::get('/topics', [TopicController::class, 'index']);
-        Route::get('/topics/{id}', [TopicController::class, 'show']);
-
-        // Scholarship types (read)
-        Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
-        Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class, 'show']);
-
-        // Daily quiz answers (read - TODO: Create DailyQuizAnswerController)
-        // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
-        // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
-        // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
-
-        // Feedback (create/read - TODO: Create FeedbackController)
-        // Route::post('/feedback', [FeedbackController::class , 'store']);
-        // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
-        // Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
-        // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
-
-        // Activity logs (create/read)
-        Route::post('/activities/log', [UserActivityLogController::class, 'store']);
-        Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
-        // Alias for backward compatibility with frontend
-        Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
-        Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
-        Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
-
-        // Notifications
-        Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
-        Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
-        Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
-        Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
-        Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy']);
-
-        // Leaderboards (read)
-        Route::get('/leaderboard', [LeaderboardController::class, 'index']);
-        Route::get('/leaderboard/daily', [LeaderboardController::class, 'getDailyLeaderboard']);
-        Route::get('/leaderboard/weekly', [LeaderboardController::class, 'getWeeklyLeaderboard']);
-        Route::get('/leaderboard/monthly', [LeaderboardController::class, 'getMonthlyLeaderboard']);
-        Route::get('/leaderboard/yearly', [LeaderboardController::class, 'getYearlyLeaderboard']);
-        Route::get('/leaderboard/all-time', [LeaderboardController::class, 'getAllTimeLeaderboard']);
-        Route::get('/leaderboard/lifetime', [LeaderboardController::class, 'getAllTimeLeaderboard']);
-        Route::get('/leaderboard/exam/{examId}', [LeaderboardController::class, 'getExamLeaderboard']);
-        Route::get('/leaderboard/user/{userId}', [LeaderboardController::class, 'getUserPositions']);
-        Route::get('/leaderboard/top', [LeaderboardController::class, 'getTopPerformers']);
-        Route::get('/leaderboard/{id}', [LeaderboardController::class, 'show']);
-
-        // Quiz category leaderboards (NEW)
-        Route::get('/leaderboard/quiz/category/{categoryId}', [LeaderboardController::class, 'getQuizCategoryLeaderboard']);
-        Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
-        Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
-
-        // Blog interactions (like/comment)
-        Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
-        Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
-        Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
-        Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
-        Route::put('/comments/{id}', [CommentController::class, 'update']);
-        Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
-
-        // Payments (initialize/view own)
-        Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
-        Route::get('/user/payments', [PaymentController::class, 'userPayments']);
-
         // ==============================================================
-        // 9. SUBSCRIPTION & PREMIUM ROUTES
+        // 6. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
         // ==============================================================
 
-        // User payment flow
-        Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
-        Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
-        Route::get('/payments/my', [PaymentController::class, 'myPayments']);
+        Route::middleware('roles:admin,encoder,teacher')->group(
+            function () {
+                // Content viewing
+                Route::get('/content/questions', [QuestionController::class, 'index']);
+                Route::get('/content/question-options', [QuestionOptionController::class, 'index']);
+                Route::get('/content/exams', [ExamController::class, 'index']);
+                Route::get('/content/exam-categories', [ExamCategoryController::class, 'index']);
+                Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+                // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
+                // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
+    
+                // Scholarship types - additional endpoints
+                Route::get('/scholarship-types/active', [ScholarshipTypeController::class, 'getActive']);
+                Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
+                Route::get('/scholarship-types/search', [ScholarshipTypeController::class, 'search']);
+                Route::get('/scholarship-types/statistics', [ScholarshipTypeController::class, 'getStatistics']);
+                Route::get('/scholarship-types/dashboard', [ScholarshipTypeController::class, 'getDashboardOverview']);
+                Route::get('/scholarship-types/status/{status}', [ScholarshipTypeController::class, 'getByStatus']);
 
-        // User subscription
-        Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+                // Questions - additional endpoints
+                Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
+                Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+                Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
+                Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
+                Route::get('/questions/pending', [QuestionController::class, 'getPending']);
+                Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
+                Route::get('/questions/search', [QuestionController::class, 'search']);
+                Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
+                Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
+                Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
+                Route::get('/questions/random', [QuestionController::class, 'getRandom']);
+                Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
+                Route::post('/questions/bulk-approve', [QuestionController::class, 'bulkApprove']);
+                Route::post('/questions/bulk-reject', [QuestionController::class, 'bulkReject']);
 
-        // Public plans
-        Route::get('/plans', [PlanController::class, 'index']);
-    }
-    );
+                // Question options - additional endpoints
+                Route::get('/question-options/question/{questionId}', [QuestionOptionController::class, 'getByQuestion']);
+                Route::get('/question-options/correct/{questionId}', [QuestionOptionController::class, 'getCorrectOptions']);
+                Route::get('/question-options/incorrect/{questionId}', [QuestionOptionController::class, 'getIncorrectOptions']);
+                Route::get('/question-options/exam/{questionId}', [QuestionOptionController::class, 'getForExam']);
+                Route::get('/question-options/search', [QuestionOptionController::class, 'search']);
+                Route::get('/question-options/statistics', [QuestionOptionController::class, 'getStatistics']);
+                Route::get('/question-options/validate/{questionId}', [QuestionOptionController::class, 'validateQuestionOptions']);
 
-    // ==============================================================
-    // ADMIN SUBSCRIPTION MANAGEMENT ROUTES
-    // ==============================================================
+                // Topics - additional endpoints
+                Route::get('/topics/with-many-questions', [TopicController::class, 'getTopicsWithManyQuestions']);
+                Route::get('/topics/{id}/questions', [TopicController::class, 'getTopicWithQuestions']);
+                Route::get('/topics/search', [TopicController::class, 'search']);
+                Route::get('/topics/active', [TopicController::class, 'getActive']);
+                Route::get('/topics/difficulty/{difficulty}', [TopicController::class, 'getByDifficulty']);
+                Route::get('/topics/has-questions', [TopicController::class, 'getTopicsWithQuestions']);
+                Route::get('/topics/dashboard', [TopicController::class, 'getDashboardOverview']);
 
-    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-        // System Settings
-        Route::get('/admin/settings', [AdminController::class, 'getSettings']);
-        Route::put('/admin/settings', [AdminController::class, 'updateSettings']);
+                // Exams - additional endpoints
+                Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
+                Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
+                Route::get('/exams/search', [ExamController::class, 'search']);
+                Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
+                Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
+                Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
+                Route::get('/exams/questions/by-title/{title}', [ExamController::class, 'getQuestionsByExamTitle']);
+                Route::get('/exams/{examId}/questions/by-topic', [ExamController::class, 'getQuestionsByTopicForExam']);
+                Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class, 'getTopTopicsByCategory']);
+                Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams']);
+                Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
+                Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
+                Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
+                Route::get('/exams/dashboard', [ExamController::class, 'getDashboardOverview']);
+                Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
+                Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
+                Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+                Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
+                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
+                Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 
-        // Subscription Plan management
-        Route::get('/admin/subscription-plans', [PlanController::class, 'adminIndex']);
-        Route::post('/admin/subscription-plans', [PlanController::class, 'store']);
-        Route::put('/admin/subscription-plans/{id}', [PlanController::class, 'update']);
-        Route::delete('/admin/subscription-plans/{id}', [PlanController::class, 'destroy']);
+                // Topics - additional endpoints
+                Route::get('/topics/category/{categoryId}', [TopicController::class, 'getByCategory']);
+                Route::get('/topics/difficulty/{difficulty}', [TopicController::class, 'getByDifficulty']);
+                Route::get('/topics/active', [TopicController::class, 'getActive']);
+                Route::get('/topics/search', [TopicController::class, 'search']);
+                Route::get('/topics/statistics', [TopicController::class, 'getStatistics']);
+                Route::get('/topics/dashboard', [TopicController::class, 'getDashboardOverview']);
 
-        // Payment management
-        Route::get('/admin/payments', [PaymentController::class, 'index']);
-        Route::get('/admin/payments/pending', [PaymentController::class, 'pending']);
-        Route::post('/admin/payments/{id}/approve', [PaymentController::class, 'approve']);
-        Route::post('/admin/payments/{id}/reject', [PaymentController::class, 'reject']);
+                // View individual resources
+                Route::apiResource('questions', QuestionController::class)->only(['show']);
+                Route::apiResource('question-options', QuestionOptionController::class)->only(['show']);
+                Route::apiResource('exams', ExamController::class)->only(['show']);
+                // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
+                // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
+    
+                // Blog management (create/edit)
+                Route::post('/posts', [PostController::class, 'store']);
+                Route::put('/posts/{id}', [PostController::class, 'update']);
+                Route::delete('/posts/{id}', [PostController::class, 'destroy']);
+                // Admin: Get all posts without pagination (for select boxes etc.)
+                Route::get('/posts/all', [PostController::class, 'all']);
+                // Admin: Get paginated posts for admin panel
+                Route::get('/admin/posts', [PostController::class, 'adminIndex']);
+                // Admin: Get a single post for editing
+                Route::get('/admin/posts/{id}', [PostController::class, 'adminShow']);
+                Route::post('/posts/upload-image', [PostController::class, 'uploadImage']);
 
-        // User premium control
-        Route::post('/admin/users/{id}/make-premium', [SubscriptionController::class, 'makePremium']);
-        Route::post('/admin/users/{id}/remove-premium', [SubscriptionController::class, 'removePremium']);
-        Route::post('/admin/users/{id}/giveaway', [SubscriptionController::class, 'giveaway']);
+                // Post Image Management
+                Route::post('/posts/{postId}/images', [PostController::class, 'addImages']);
+                Route::put('/posts/{postId}/images/{imageId}', [PostController::class, 'updateImage']);
+                Route::delete('/posts/{postId}/images/{imageId}', [PostController::class, 'deleteImage']);
+                Route::post('/posts/{postId}/images/reorder', [PostController::class, 'reorderImages']);
+                Route::get('/posts/{postId}/images', [PostController::class, 'getImages']);
 
-        // Subscription management
-        Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
-        Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
-        Route::get('/admin/revenue', [SubscriptionController::class, 'revenue']);
-        
-        // --- ADDED MISSING ADMIN ROUTES ---
-        Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
-        Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
-        Route::get('/admin/detailed-analytics', [AdminController::class, 'getDetailedAnalytics']);
-        Route::get('/admin/premium-users', [AdminController::class, 'getPremiumUsers']);
-        
-        // Analytics
-        Route::get('/admin/analytics/users', [AnalyticsController::class, 'getUserAnalytics']);
-        Route::get('/admin/analytics/exams', [AnalyticsController::class, 'getExamAnalytics']);
-        Route::get('/admin/analytics/topics', [AnalyticsController::class, 'getTopicAnalytics']);
-        Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
-        Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
-        Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
-        
-        Route::get('/users', [UserController::class, 'index']);
-        Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
-        // Admin topics endpoint
-        Route::get('/admin/topics', [TopicController::class, 'index']);
-        
-        // Fix restrictive resources for index access
-        Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
-    }
-    );
-});
-
-Route::get('/fix-topics-seeder', function () {
-    // Scaffold Categories
-    $catMaths = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
-    $catScience = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
-    $catLanguage = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Languages'], ['description' => 'Language Studies', 'is_active' => true]);
-
-    $topics = \App\Models\Topic::all();
-
-    foreach ($topics as $index => $topic) {
-        $category = $index % 3 == 0 ? $catMaths : ($index % 3 == 1 ? $catScience : $catLanguage);
-
-        $exam = \App\Models\Exam::firstOrCreate(
-            ['exam_title' => $topic->topic_name.' Final Assessment'],
-            [
-                'category_id' => $category->id,
-                'description' => 'Assessment for '.$topic->topic_name,
-                'total_time' => 30,
-                'exam_type' => 'real',
-                'is_active' => true,
-            ]
+                Route::post('/categories', [CategoryController::class, 'store']);
+                Route::put('/categories/{id}', [CategoryController::class, 'update']);
+                Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+                Route::post('/tags', [TagController::class, 'store']);
+                Route::put('/tags/{id}', [TagController::class, 'update']);
+                Route::delete('/tags/{id}', [TagController::class, 'destroy']);
+                Route::post('/posts/{postId}/media', [PostMediaController::class, 'store']);
+                Route::put('/post-media/{id}', [PostMediaController::class, 'update']);
+                Route::delete('/post-media/{id}', [PostMediaController::class, 'destroy']);
+            }
         );
 
-        $questions = $topic->questions;
-        if ($questions->isEmpty()) {
-            for ($i = 1; $i <= 5; $i++) {
-                $q = \App\Models\Question::create([
-                    'topic_id' => $topic->id,
-                    'question_text' => 'Demo diff question '.$i.' for '.$topic->topic_name,
-                    'question_type' => 'multiple_choice',
-                    'approved' => true,
-                    'points' => 1,
-                ]);
-                \App\Models\ExamQuestion::create([
-                    'exam_id' => $exam->id,
-                    'question_id' => $q->id,
-                    'points' => 1,
-                    'order' => $i,
-                ]);
+        // ==============================================================
+        // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
+        // ==============================================================
+
+        Route::middleware('roles:admin,student,teacher')->group(
+            function () {
+                // Reports and analytics
+                Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
+
+                // Student Performance & Challenge
+                Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
+                Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
+                Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
+                Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
+                Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
+
+                // Exam Attempts
+                Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
+                Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
+
+                // View exam attempts (admin) / own attempts (student via secure route)
+                Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['show']);
+                Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
             }
-        } else {
-            foreach ($questions as $idx => $q) {
-                \App\Models\ExamQuestion::firstOrCreate([
-                    'exam_id' => $exam->id,
-                    'question_id' => $q->id,
-                ], [
-                    'points' => 1,
-                    'order' => $idx + 1,
-                ]);
+        );
+
+        // ==============================================================
+        // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
+        // ==============================================================
+
+        Route::middleware('roles:admin,encoder,student,teacher')->group(
+            function () {
+                // Exam categories (additional read endpoints for authenticated users)
+                Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
+                Route::get('/exam-categories/name/{name}', [ExamCategoryController::class, 'getByName']);
+                Route::get('/exam-categories/topics-questions', [ExamCategoryController::class, 'getWithTopicsAndQuestions']);
+                Route::get('/exam-categories/exams-questions', [ExamCategoryController::class, 'getWithExamsAndQuestions']);
+                Route::get('/exam-categories/available-exams', [ExamCategoryController::class, 'getWithAvailableExams']);
+                Route::get('/exam-categories/dashboard', [ExamCategoryController::class, 'getDashboardOverview']);
+                Route::get('/exam-categories/{id}/statistics', [ExamCategoryController::class, 'getPerformanceStatistics']);
+
+                // Topics (read)
+                Route::get('/topics', [TopicController::class, 'index']);
+                Route::get('/topics/{id}', [TopicController::class, 'show']);
+
+                // Scholarship types (read)
+                Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
+                Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class, 'show']);
+
+                // Daily quiz answers (read - TODO: Create DailyQuizAnswerController)
+                // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
+                // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
+                // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
+    
+                // Feedback (create/read - TODO: Create FeedbackController)
+                // Route::post('/feedback', [FeedbackController::class , 'store']);
+                // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
+                // Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
+                // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
+    
+                // Activity logs (create/read)
+                Route::post('/activities/log', [UserActivityLogController::class, 'store']);
+                Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
+                // Alias for backward compatibility with frontend
+                Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
+                Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
+                Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
+
+                // Notifications
+                Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+                Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
+                Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+                Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
+                Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy']);
+
+                // Leaderboards (read)
+                Route::get('/leaderboard', [LeaderboardController::class, 'index']);
+                Route::get('/leaderboard/daily', [LeaderboardController::class, 'getDailyLeaderboard']);
+                Route::get('/leaderboard/weekly', [LeaderboardController::class, 'getWeeklyLeaderboard']);
+                Route::get('/leaderboard/monthly', [LeaderboardController::class, 'getMonthlyLeaderboard']);
+                Route::get('/leaderboard/yearly', [LeaderboardController::class, 'getYearlyLeaderboard']);
+                Route::get('/leaderboard/all-time', [LeaderboardController::class, 'getAllTimeLeaderboard']);
+                Route::get('/leaderboard/lifetime', [LeaderboardController::class, 'getAllTimeLeaderboard']);
+                Route::get('/leaderboard/exam/{examId}', [LeaderboardController::class, 'getExamLeaderboard']);
+                Route::get('/leaderboard/user/{userId}', [LeaderboardController::class, 'getUserPositions']);
+                Route::get('/leaderboard/top', [LeaderboardController::class, 'getTopPerformers']);
+                Route::get('/leaderboard/{id}', [LeaderboardController::class, 'show']);
+
+                // Quiz category leaderboards (NEW)
+                Route::get('/leaderboard/quiz/category/{categoryId}', [LeaderboardController::class, 'getQuizCategoryLeaderboard']);
+                Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
+                Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
+
+                // Blog interactions (like/comment)
+                Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
+                Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
+                Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
+                Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
+                Route::put('/comments/{id}', [CommentController::class, 'update']);
+                Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+
+                // Payments (initialize/view own)
+                Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
+                Route::get('/user/payments', [PaymentController::class, 'userPayments']);
+
+                // ==============================================================
+                // 9. SUBSCRIPTION & PREMIUM ROUTES
+                // ==============================================================
+    
+                // User payment flow
+                Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
+                Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
+                Route::get('/payments/my', [PaymentController::class, 'myPayments']);
+
+                // User subscription
+                Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+
+                // Public plans
+                Route::get('/plans', [PlanController::class, 'index']);
+            }
+        );
+
+        // ==============================================================
+        // ADMIN SUBSCRIPTION MANAGEMENT ROUTES
+        // ==============================================================
+
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(
+            function () {
+                // System Settings
+                Route::get('/admin/settings', [AdminController::class, 'getSettings']);
+                Route::put('/admin/settings', [AdminController::class, 'updateSettings']);
+
+                // Subscription Plan management
+                Route::get('/admin/subscription-plans', [PlanController::class, 'adminIndex']);
+                Route::post('/admin/subscription-plans', [PlanController::class, 'store']);
+                Route::put('/admin/subscription-plans/{id}', [PlanController::class, 'update']);
+                Route::delete('/admin/subscription-plans/{id}', [PlanController::class, 'destroy']);
+
+                // Payment management
+                Route::get('/admin/payments', [PaymentController::class, 'index']);
+                Route::get('/admin/payments/pending', [PaymentController::class, 'pending']);
+                Route::post('/admin/payments/{id}/approve', [PaymentController::class, 'approve']);
+                Route::post('/admin/payments/{id}/reject', [PaymentController::class, 'reject']);
+
+                // User premium control
+                Route::post('/admin/users/{id}/make-premium', [SubscriptionController::class, 'makePremium']);
+                Route::post('/admin/users/{id}/remove-premium', [SubscriptionController::class, 'removePremium']);
+                Route::post('/admin/users/{id}/giveaway', [SubscriptionController::class, 'giveaway']);
+
+                // Subscription management
+                Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
+                Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
+                Route::get('/admin/revenue', [SubscriptionController::class, 'revenue']);
+
+                // --- ADDED MISSING ADMIN ROUTES ---
+                Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
+                Route::get('/admin/stats', [AdminController::class, 'getDashboardStats']);
+                Route::get('/admin/detailed-analytics', [AdminController::class, 'getDetailedAnalytics']);
+                Route::get('/admin/premium-users', [AdminController::class, 'getPremiumUsers']);
+
+                // Analytics
+                Route::get('/admin/analytics/users', [AnalyticsController::class, 'getUserAnalytics']);
+                Route::get('/admin/analytics/exams', [AnalyticsController::class, 'getExamAnalytics']);
+                Route::get('/admin/analytics/topics', [AnalyticsController::class, 'getTopicAnalytics']);
+                Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
+                Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
+                Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
+
+                // User management
+                Route::get('/users', [UserController::class, 'index']);
+                Route::post('/users', [UserController::class, 'store']);
+                Route::get('/users/{id}', [UserController::class, 'show']);
+                Route::put('/users/{id}', [UserController::class, 'update']);
+                Route::delete('/users/{id}', [UserController::class, 'destroy']);
+                Route::post('/users/{id}/activate', [UserController::class, 'activate']);
+                Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate']);
+                Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
+
+                // Fix restrictive resources for index access
+                Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
+            }
+        );
+    });
+
+    Route::get('/fix-topics-seeder', function () {
+        // Scaffold Categories
+        $catMaths = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
+        $catScience = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
+        $catLanguage = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Languages'], ['description' => 'Language Studies', 'is_active' => true]);
+
+        $topics = \App\Models\Topic::all();
+
+        foreach ($topics as $index => $topic) {
+            $category = $index % 3 == 0 ? $catMaths : ($index % 3 == 1 ? $catScience : $catLanguage);
+
+            $exam = \App\Models\Exam::firstOrCreate(
+                ['exam_title' => $topic->topic_name . ' Final Assessment'],
+                [
+                    'category_id' => $category->id,
+                    'description' => 'Assessment for ' . $topic->topic_name,
+                    'total_time' => 30,
+                    'exam_type' => 'real',
+                    'is_active' => true,
+                ]
+            );
+
+            $questions = $topic->questions;
+            if ($questions->isEmpty()) {
+                for ($i = 1; $i <= 5; $i++) {
+                    $q = \App\Models\Question::create([
+                        'topic_id' => $topic->id,
+                        'question_text' => 'Demo diff question ' . $i . ' for ' . $topic->topic_name,
+                        'question_type' => 'multiple_choice',
+                        'approved' => true,
+                        'points' => 1,
+                    ]);
+                    \App\Models\ExamQuestion::create([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'points' => 1,
+                        'order' => $i,
+                    ]);
+                }
+            } else {
+                foreach ($questions as $idx => $q) {
+                    \App\Models\ExamQuestion::firstOrCreate([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                    ], [
+                        'points' => 1,
+                        'order' => $idx + 1,
+                    ]);
+                }
             }
         }
-    }
 
-    return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
-});
+        return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
+    });
 
 });

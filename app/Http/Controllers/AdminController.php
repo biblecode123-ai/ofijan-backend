@@ -158,8 +158,12 @@ class AdminController extends Controller
             
             // Get counts with individual safety wrappers
             try {
-                // Strictly Students + Admins
-                $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
+                // Expanded counts for all administrative roles
+                $totalUsers = User::whereIn('role', ['student', 'admin', 'encoder', 'teacher'])->count();
+                $totalStudents = User::where('role', 'student')->count();
+                $totalAdmins = User::where('role', 'admin')->count();
+                $totalEncoders = User::where('role', 'encoder')->count();
+                $totalTeachers = User::where('role', 'teacher')->count();
             } catch (\Exception $e) {
                 Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
             }
@@ -259,6 +263,10 @@ class AdminController extends Controller
                 'success' => true,
                 'data' => [
                     'total_users' => $totalUsers,
+                    'total_students' => $totalStudents ?? 0,
+                    'total_admins' => $totalAdmins ?? 0,
+                    'total_encoders' => $totalEncoders ?? 0,
+                    'total_teachers' => $totalTeachers ?? 0,
                     'total_questions' => $totalQuestions,
                     'total_exams' => $totalExams,
                     'active_exams' => $activeExams,
@@ -304,9 +312,9 @@ class AdminController extends Controller
             $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
             $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-            // Total Users - strictly Students + Admins
-            $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
-            $usersLastMonth = User::whereIn('role', ['student', 'admin'])
+            // Total Users - include all roles
+            $totalUsers = User::whereIn('role', ['student', 'admin', 'encoder', 'teacher'])->count();
+            $usersLastMonth = User::whereIn('role', ['student', 'admin', 'encoder', 'teacher'])
                 ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
                 ->count();
             $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
@@ -331,7 +339,7 @@ class AdminController extends Controller
             $userGrowth = [];
             for ($i = 5; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
-                $count = User::whereIn('role', ['student', 'admin'])
+                $count = User::whereIn('role', ['student', 'admin', 'encoder', 'teacher'])
                     ->whereYear('created_at', $date->year)
                     ->whereMonth('created_at', $date->month)
                     ->count();

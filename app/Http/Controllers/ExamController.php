@@ -501,6 +501,7 @@ class ExamController extends Controller
                 'questions.options',
                 'questions.topic',
                 'questions.images',
+                'questions.passage',
             ])->find($id);
 
             if (! $exam) {

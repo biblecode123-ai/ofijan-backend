@@ -121,6 +121,7 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
+        'must_change_password',
     ];
 
     /**
@@ -141,6 +142,7 @@ class User extends Authenticatable
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'telegram_link_expires_at' => 'datetime',
+        'must_change_password' => 'boolean',
     ];
 
     /**

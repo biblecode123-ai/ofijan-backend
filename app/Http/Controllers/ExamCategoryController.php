@@ -104,7 +104,7 @@ class ExamCategoryController extends Controller
     public function store(Request $request): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:exam_categories,name',
             'description' => 'nullable|string',
         ]);
 
@@ -150,7 +150,7 @@ class ExamCategoryController extends Controller
     public function update(Request $request, $id): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|required|string|max:255',
+            'name' => 'sometimes|required|string|max:255|unique:exam_categories,name,' . $id,
             'description' => 'nullable|string',
         ]);
 

@@ -254,6 +254,10 @@ class UserActivityLogController extends Controller
 
         $activityLogs = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
+<<<<<<< HEAD
+            ->limit($limit)
+=======
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
             ->paginate($limit);
 
         return UserActivityLogResource::collection($activityLogs);

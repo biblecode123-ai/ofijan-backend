@@ -4,7 +4,11 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+<<<<<<< HEAD
+use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
+=======
 
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
 
 class DatabaseSeeder extends Seeder
 {
@@ -29,7 +33,10 @@ class DatabaseSeeder extends Seeder
             $this->seedFinance();
             $this->seedSystem();
             $this->seedActivity();
+<<<<<<< HEAD
+=======
             $this->seedDataIntegrity();
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
             
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
@@ -54,11 +61,18 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 1] Seeding Auth & Users...');
         $this->call([
+<<<<<<< HEAD
+            Auth\RoleSeeder::class,
+            Auth\PermissionSeeder::class,
+            Auth\UserSeeder::class,
+            Auth\UserRoleSeeder::class,
+=======
             Refactored\RolesSeeder::class,
             Auth\PermissionSeeder::class,
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         ]);
     }
 
@@ -69,6 +83,18 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
+<<<<<<< HEAD
+            Academic\CollegeSeeder::class,
+            Academic\DepartmentSeeder::class,
+            Academic\ExamCategorySeeder::class,
+            Academic\ExamModeSeeder::class,
+            Academic\QuizTimeLimitSeeder::class,
+            Academic\TopicSeeder::class,
+            Academic\ExamSeeder::class,
+            Academic\QuestionSeeder::class,
+            // Academic\QuestionOptionSeeder::class, // REMOVED: duplicates options from SQL dump
+            Legacy\SqlQuestionsOptionsSeeder::class,
+=======
             Refactored\CollegesSeeder::class,
             Refactored\DepartmentsSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
@@ -93,6 +119,7 @@ class DatabaseSeeder extends Seeder
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
             // Refactored\BsquestionsSeeder::class, // Table dropped/merged
             // Refactored\EquestionsSeeder::class, // Table dropped/merged
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,
@@ -110,10 +137,13 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 3] Seeding Content & Social...');
         $this->call([
+<<<<<<< HEAD
+=======
             // Refactored\BlogsSeeder::class, // Table dropped/merged
             // Refactored\CommentsSeeder::class, // Table dropped/merged
             // Refactored\PdfsSeeder::class, // Table dropped/merged
             // Refactored\TagsSeeder::class, // Table dropped/merged
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
             Content\TagSeeder::class,
             Content\BlogCategorySeeder::class,
             Content\PostSeeder::class,
@@ -126,6 +156,10 @@ class DatabaseSeeder extends Seeder
             Content\AdSeeder::class,
             Content\SocialHubSeeder::class,
             Content\TelegramScholarshipNotificationSeeder::class,
+<<<<<<< HEAD
+            Content\ShowcasedStudentSeeder::class,
+=======
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         ]);
     }
 
@@ -136,11 +170,19 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 4] Seeding Finance...');
         $this->call([
+<<<<<<< HEAD
+            Finance\PaymentSettingSeeder::class,
+            Finance\PlanSeeder::class,
+            Finance\SubscriptionSeeder::class,
+            Finance\SubscriptionPaymentSeeder::class,
+            Finance\PaymentSeeder::class,
+=======
             // Refactored\PurchasesSeeder::class, // Legacy
             // Refactored\SellerEdusSeeder::class, // Legacy
             Finance\PlanSeeder::class,
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         ]);
     }
 
@@ -151,11 +193,20 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 5] Seeding System Config...');
         $this->call([
+<<<<<<< HEAD
+            System\SystemSettingSeeder::class,
+            System\FeatureSettingSeeder::class,
+            System\QuizSystemSeeder::class,
+            System\TemplateCategorySeeder::class,
+            System\TemplateSeeder::class,
+            System\TelegramCampaignSeeder::class,
+=======
             // Refactored\MigrationsSeeder::class, // Legacy
             System\SystemSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TemplateCategorySeeder::class,
             System\TemplateSeeder::class,
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         ]);
     }
 
@@ -166,12 +217,15 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 6] Seeding Activity & Tutor...');
         $this->call([
+<<<<<<< HEAD
+=======
             // Refactored\ExamStatsSeeder::class, // Legacy
             // Refactored\EnrolledStudentsSeeder::class, // Legacy
             // Refactored\ResultsSeeder::class, // Legacy
             // Refactored\SelectedAnswersSeeder::class, // Legacy
             // Refactored\UserActionsSeeder::class, // Legacy
             // Refactored\ViewsSeeder::class, // Legacy
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
             Activity\ExamAttemptSeeder::class,
             Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,
@@ -185,6 +239,8 @@ class DatabaseSeeder extends Seeder
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
             Activity\ResumeSeeder::class,
+<<<<<<< HEAD
+=======
         ]);
     }
 
@@ -196,6 +252,7 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 7] Enforcing Data Integrity...');
         $this->call([
             Academic\DataIntegritySeeder::class,
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         ]);
     }
 }

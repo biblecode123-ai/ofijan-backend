@@ -28,6 +28,7 @@ class QuestionResource extends JsonResource
             'exam_id' => $this->exam_id,
             'explanation' => $this->explanation,
             'instruction' => $this->instruction,
+            'passage_id' => $this->passage_id,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 
@@ -36,6 +37,15 @@ class QuestionResource extends JsonResource
                 return [
                     'id' => $this->topic->id,
                     'topic_name' => $this->topic->topic_name,
+                ];
+            }),
+            
+            'passage' => $this->whenLoaded('passage', function () {
+                return [
+                    'id' => $this->passage->id,
+                    'title' => $this->passage->title,
+                    // content is included only when loaded
+                    'content' => $this->passage->content,
                 ];
             }),
 

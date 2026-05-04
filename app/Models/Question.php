@@ -104,6 +104,7 @@ class Question extends Model
         'related_questions',
         'exam_id',
         'order_number',
+        'passage_id',
     ];
 
     protected $casts = [
@@ -121,6 +122,14 @@ class Question extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Get the passage that this question belongs to.
+     */
+    public function passage()
+    {
+        return $this->belongsTo(Passage::class, 'passage_id');
     }
 
     /**
