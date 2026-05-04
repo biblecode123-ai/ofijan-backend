@@ -58,11 +58,7 @@ class PostLikeSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-<<<<<<< HEAD
-            DB::table('post_likes')->insert($chunk);
-=======
             DB::table('post_likes')->insertOrIgnore($chunk);
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         }
         $this->command->info("Seeded " . count($data) . " records into 'post_likes'.");
     }

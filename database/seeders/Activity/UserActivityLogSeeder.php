@@ -56725,11 +56725,7 @@ Shanka accessed learning resources', 'user_agent' => null, 'ip_address' => null,
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-<<<<<<< HEAD
-            DB::table('user_activity_logs')->insert($chunk);
-=======
             DB::table('user_activity_logs')->insertOrIgnore($chunk);
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         }
         $this->command->info("Seeded " . count($data) . " records into 'user_activity_logs'.");
     }

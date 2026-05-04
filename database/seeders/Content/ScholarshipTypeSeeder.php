@@ -18,11 +18,7 @@ class ScholarshipTypeSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-<<<<<<< HEAD
-            DB::table('scholarship_types')->insert($chunk);
-=======
             DB::table('scholarship_types')->insertOrIgnore($chunk);
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         }
         $this->command->info("Seeded " . count($data) . " records into 'scholarship_types'.");
     }
