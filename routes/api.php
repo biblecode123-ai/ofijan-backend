@@ -507,6 +507,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/passages/{id}', [PassageController::class, 'destroy']);
         Route::get('/passages/{id}/questions', [PassageController::class, 'getQuestions']);
 
+        // Colleges & Departments - List All for dropdowns
+        Route::get('/colleges/list-all', [CollegeController::class, 'listAll']);
+        Route::get('/departments/list-all', [DepartmentController::class, 'listAll']);
+        Route::get('/colleges/{collegeId}/departments', [DepartmentController::class, 'indexByCollege']);
+
         // Question options management
         Route::post('/question-options', [QuestionOptionController::class, 'store']);
         Route::put('/question-options/{id}', [QuestionOptionController::class, 'update']);
@@ -835,6 +840,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 // User management
                 Route::get('/users', [UserController::class, 'index']);
                 Route::get('/admin/users', [AdminController::class, 'getAllUsers']);
+                Route::get('/admin/users/stats', [AdminController::class, 'userStatistics']);
                 Route::post('/users', [UserController::class, 'store']);
                 Route::get('/users/{id}', [UserController::class, 'show']);
                 Route::put('/users/{id}', [UserController::class, 'update']);

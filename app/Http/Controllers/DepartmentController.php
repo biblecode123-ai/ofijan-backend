@@ -10,6 +10,26 @@ use Illuminate\Http\JsonResponse;
 
 class DepartmentController extends Controller
 {
+    /**
+     * Get all departments for dropdowns (unpaginated).
+     */
+    public function listAll(): JsonResponse
+    {
+        try {
+            $departments = Department::orderBy('name', 'asc')->get();
+            return response()->json([
+                'success' => true,
+                'data' => $departments
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load departments list',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function indexByCollege($collegeId): JsonResponse
     {
         try {

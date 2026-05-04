@@ -26,6 +26,44 @@ use App\Models\SubscriptionPayment;
 class AdminController extends Controller
 {
     use ApiResponseTrait;
+
+    /**
+     * Get user statistics by role and status.
+     * 
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function userStatistics()
+    {
+        try {
+            $total = User::count();
+            $students = User::where('role', 'student')->count();
+            $teachers = User::where('role', 'teacher')->count();
+            $admins = User::where('role', 'admin')->count();
+            $encoders = User::where('role', 'encoder')->count();
+            $premium = User::where('is_premium', true)->count();
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total' => $total,
+                    'byRole' => [
+                        'student' => $students,
+                        'teacher' => $teachers,
+                        'admin' => $admins,
+                        'encoder' => $encoders,
+                    ],
+                    'premium' => $premium
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::userStatistics error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch user statistics'
+            ], 500);
+        }
+    }
+
     /**
      * Get platform settings.
      *
