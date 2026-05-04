@@ -21,7 +21,7 @@ class ExamAttemptSeeder extends Seeder
         DB::table('exam_attempts')->insert([
             [
                 'id' => 1,
-                'student_id' => 1,
+                'user_id' => 1,
                 'exam_id' => 1,
                 'mode' => 'test',
                 'start_time' => now(),
