@@ -540,6 +540,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/user-activity-logs/{id}', [UserActivityLogController::class, 'show']);
         Route::put('/user-activity-logs/{id}', [UserActivityLogController::class, 'update']);
         Route::delete('/user-activity-logs/{id}', [UserActivityLogController::class, 'destroy']);
+
+        // Hierarchical Instruction System
+        Route::apiResource('instructions', \App\Http\Controllers\InstructionController::class);
+        Route::apiResource('question-groups', \App\Http\Controllers\QuestionGroupController::class);
         // ==============================================================
         // 6. MULTI-ROLE ROUTES (Admin + Encoder + Teacher)
         // ==============================================================
