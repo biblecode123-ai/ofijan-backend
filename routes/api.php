@@ -457,6 +457,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
         Route::put('/questions/{id}/reject', [QuestionController::class, 'reject']);
 
+        // Exam Category management (CRUD)
+        Route::post('/exam-categories', [ExamCategoryController::class, 'store']);
+        Route::put('/exam-categories/{id}', [ExamCategoryController::class, 'update']);
+        Route::delete('/exam-categories/{id}', [ExamCategoryController::class, 'destroy']);
+        Route::put('/exam-categories/{id}/activate', [ExamCategoryController::class, 'activate']);
+        Route::put('/exam-categories/{id}/deactivate', [ExamCategoryController::class, 'deactivate']);
+
         // Passages management (CRUD)
         Route::get('/passages', [PassageController::class, 'index']);
         Route::post('/passages', [PassageController::class, 'store']);
@@ -786,12 +793,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
                 Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
 
-                // Exam Category management (CRUD)
-                Route::post('/exam-categories', [ExamCategoryController::class, 'store']);
-                Route::put('/exam-categories/{id}', [ExamCategoryController::class, 'update']);
-                Route::delete('/exam-categories/{id}', [ExamCategoryController::class, 'destroy']);
-                Route::put('/exam-categories/{id}/activate', [ExamCategoryController::class, 'activate']);
-                Route::put('/exam-categories/{id}/deactivate', [ExamCategoryController::class, 'deactivate']);
 
                 // Topic management (CRUD)
 
@@ -813,9 +814,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/fix-topics-seeder', function () {
         // Scaffold Categories
-        $catMaths = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
-        $catScience = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
-        $catLanguage = \App\Models\ExamCategory::firstOrCreate(['category_name' => 'Languages'], ['description' => 'Language Studies', 'is_active' => true]);
+        $catMaths = \App\Models\ExamCategory::firstOrCreate(['name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
+        $catScience = \App\Models\ExamCategory::firstOrCreate(['name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
+        $catLanguage = \App\Models\ExamCategory::firstOrCreate(['name' => 'Languages'], ['description' => 'Language Studies', 'is_active' => true]);
 
         $topics = \App\Models\Topic::all();
 
