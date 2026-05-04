@@ -280,11 +280,6 @@ class PublicExamController extends Controller
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'passage' => $question->passage ? [
-                                        'id' => $question->passage->id,
-                                        'title' => $question->passage->title,
-                                        'content' => $question->passage->content,
-                                    ] : null,
                                     'options' => $question->options->map(function ($option) {
                                         return [
                                             'id' => $option->id,

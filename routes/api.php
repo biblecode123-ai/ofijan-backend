@@ -786,6 +786,15 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
                 Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
 
+                // Exam Category management (CRUD)
+                Route::post('/exam-categories', [ExamCategoryController::class, 'store']);
+                Route::put('/exam-categories/{id}', [ExamCategoryController::class, 'update']);
+                Route::delete('/exam-categories/{id}', [ExamCategoryController::class, 'destroy']);
+                Route::put('/exam-categories/{id}/activate', [ExamCategoryController::class, 'activate']);
+                Route::put('/exam-categories/{id}/deactivate', [ExamCategoryController::class, 'deactivate']);
+
+                // Topic management (CRUD)
+
                 // User management
                 Route::get('/users', [UserController::class, 'index']);
                 Route::post('/users', [UserController::class, 'store']);

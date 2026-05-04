@@ -61,7 +61,18 @@ class QuestionController extends Controller
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'required|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
-            'passage_id' => 'nullable|exists:passages,id',
+            'passage_id' => [
+                'nullable',
+                'integer',
+                // Only validate existence if the passages table exists (safe before migration)
+                function ($attribute, $value, $fail) {
+                    if ($value && \Illuminate\Support\Facades\Schema::hasTable('passages')) {
+                        if (!\App\Models\Passage::find($value)) {
+                            $fail('The selected passage does not exist.');
+                        }
+                    }
+                },
+            ],
             'topic' => 'nullable|string',
             'answer' => 'nullable|string',
             'explanation' => 'nullable|string',
