@@ -303,7 +303,7 @@ class ExamSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('exams')->insert($chunk);
+            DB::table('exams')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'exams'.");
         $category = ExamCategory::firstOrCreate(['slug' => 'model-exams'], ['name' => 'Model Exams']);
