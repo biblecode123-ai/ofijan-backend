@@ -253,13 +253,11 @@ class UserController extends Controller
         }
 
         try {
-            // Auto-generate password for administrative roles if requested or by default
+            // Use the provided password, but require staff to change it on first login
             $password = $request->password;
             $mustChange = false;
 
             if (in_array($request->role, ['admin', 'encoder', 'teacher'])) {
-                // Always auto-generate for these roles when created by admin to ensure security
-                $password = \Illuminate\Support\Str::random(12);
                 $mustChange = true;
             }
 
