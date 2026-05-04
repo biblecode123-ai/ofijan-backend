@@ -2,23 +2,13 @@
 
 namespace Database\Seeders\Academic;
 
-<<<<<<< HEAD
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-=======
-use App\Models\Exam;
-use App\Models\ExamCategory;
-use App\Models\Question;
-use App\Models\QuestionOption;
-use App\Models\Topic;
-use Illuminate\Database\Seeder;
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
 
 class ExamSeeder extends Seeder
 {
     public function run(): void
     {
-<<<<<<< HEAD
         $data = [
             ['id' => '1', 'exam_title' => 'Mats', 'description' => '0', 'password' => '123456', 'category_id' => '5', 'department_id' => null, 'is_active' => '1', 'is_premium' => '1', 'total_time' => '2', 'created_by' => '1', 'created_at' => null, 'updated_at' => '2023-06-29 13:28:50', 'deleted_at' => null, 'is_public' => '1', 'is_featured' => '0', 'allow_student_access_without_login' => '0'],
             ['id' => '4', 'exam_title' => 'Networking Model exam', 'description' => 'this is the most deadly exam', 'password' => '', 'category_id' => '5', 'department_id' => '1', 'is_active' => '0', 'is_premium' => '1', 'total_time' => '60', 'created_by' => '1', 'created_at' => null, 'updated_at' => '2026-04-24 22:46:23', 'deleted_at' => null, 'is_public' => '1', 'is_featured' => '0', 'allow_student_access_without_login' => '0'],
@@ -316,7 +306,6 @@ class ExamSeeder extends Seeder
             DB::table('exams')->insert($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'exams'.");
-=======
         $category = ExamCategory::firstOrCreate(['slug' => 'model-exams'], ['name' => 'Model Exams']);
         $exams = [
             ['id' => 1, 'exam_title' => 'Mats', 'description' => '0', 'total_time' => 3600, 'department_id' => 1, 'created_by' => 1, 'category_id' => $category->id, 'is_active' => true],
@@ -603,7 +592,9 @@ class ExamSeeder extends Seeder
             ['id' => 289, 'exam_title' => 'Bank of Abyssinia Job Entrance Test', 'description' => 'Bank of Abyssinia Job Entrance Test', 'total_time' => 3600, 'department_id' => 1, 'created_by' => 1, 'category_id' => $category->id, 'is_active' => true],
             ['id' => 290, 'exam_title' => 'marketing mock exam', 'description' => 'marketing mock exam', 'total_time' => 3600, 'department_id' => 1, 'created_by' => 1, 'category_id' => $category->id, 'is_active' => true],
         ];
-        foreach ($exams as $data) { Exam::updateOrCreate(['id' => $data['id']], $data); }
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
+        foreach ($exams as $data) {
+            Exam::updateOrCreate(['id' => $data['id']], $data);
+        }
+
     }
 }

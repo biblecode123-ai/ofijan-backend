@@ -78,11 +78,7 @@ class UserRoleSeeder extends Seeder
         foreach ($testUsers as $user) {
             $existing = User::where('email', $user['email'])->first();
             if (!$existing) {
-<<<<<<< HEAD
-                DB::table('users')->insert(array_merge($user, [
-=======
                 DB::table('users')->insertOrIgnore(array_merge($user, [
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
                     'password' => Hash::make('Password@123'),
                     'is_active' => 1,
                     'email_verified' => 1,
