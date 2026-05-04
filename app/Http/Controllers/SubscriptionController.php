@@ -225,6 +225,9 @@ class SubscriptionController extends Controller
 
             // Count ALL active premium subscribers (Paid + Giveaway)
             $totalPremiumCount = User::where('is_premium', true)
+                ->whereHas('role', function($q) {
+                    $q->where('slug', 'student');
+                })
                 ->where(function($q) use ($now) {
                     $q->where('premium_expires_at', '>', $now)
                       ->orWhereNull('premium_expires_at');
