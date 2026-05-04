@@ -200,6 +200,36 @@ class ExamCategoryController extends Controller
     }
 
     /**
+     * Activate an exam category.
+     */
+    public function activate($id): JsonResponse
+    {
+        $category = ExamCategory::findOrFail($id);
+        $category->update(['is_active' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam category activated successfully',
+            'data' => new ExamCategoryResource($category),
+        ]);
+    }
+
+    /**
+     * Deactivate an exam category.
+     */
+    public function deactivate($id): JsonResponse
+    {
+        $category = ExamCategory::findOrFail($id);
+        $category->update(['is_active' => false]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam category deactivated successfully',
+            'data' => new ExamCategoryResource($category),
+        ]);
+    }
+
+    /**
      * Get categories with statistics.
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
