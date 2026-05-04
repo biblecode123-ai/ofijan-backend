@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\Exam;
 use App\Models\DailyQuiz;
 use App\Models\Post;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -158,7 +159,10 @@ class UserController extends Controller
 
             // Filter by role if requested
             if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->where('role', $request->input('role'));
+                $roleSlug = $request->input('role');
+                $query->whereHas('role', function ($q) use ($roleSlug) {
+                    $q->where('slug', $roleSlug);
+                });
             }
 
             // Filter by premium status if requested
@@ -260,11 +264,16 @@ class UserController extends Controller
             }
 
             // Prepare user data with proper sanitization
+            $role = Role::where('slug', $request->role)->first();
+            if (!$role) {
+                return response()->json(['error' => 'Invalid role specified.'], 422);
+            }
+
             $userData = [
                 'name' => trim($request->name),
                 'email' => strtolower(trim($request->email)),
                 'password' => Hash::make($password),
-                'role' => $request->role,
+                'role_id' => $role->id,
                 'is_active' => true,
                 'must_change_password' => $mustChange,
             ];
@@ -386,7 +395,16 @@ class UserController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user->update($request->only(['name', 'email', 'role', 'telegram_username', 'telegram_chat_id']));
+        $data = $request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']);
+        
+        if ($request->has('role')) {
+            $role = Role::where('slug', $request->role)->first();
+            if ($role) {
+                $data['role_id'] = $role->id;
+            }
+        }
+
+        $user->update($data);
 
         if ($request->has('password')) {
             $user->update(['password' => Hash::make($request->password)]);

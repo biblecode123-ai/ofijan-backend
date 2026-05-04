@@ -13,6 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
+        Schema::dropIfExists('instructions');
         Schema::create('instructions', function (Blueprint $table) {
             $table->id();
             $table->longText('content');
