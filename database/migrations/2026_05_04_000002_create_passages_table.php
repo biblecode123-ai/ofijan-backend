@@ -13,16 +13,20 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('passages', function (Blueprint $table) {
-            $table->id();
-            $table->string('title')->nullable();
-            $table->longText('content');
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('passages')) {
+            Schema::create('passages', function (Blueprint $table) {
+                $table->id();
+                $table->string('title')->nullable();
+                $table->longText('content');
+                $table->timestamps();
+            });
+        }
 
         Schema::table('questions', function (Blueprint $table) {
-            $table->unsignedBigInteger('passage_id')->nullable()->after('id');
-            $table->foreign('passage_id')->references('id')->on('passages')->onDelete('set null');
+            if (!Schema::hasColumn('questions', 'passage_id')) {
+                $table->unsignedBigInteger('passage_id')->nullable()->after('id');
+                $table->foreign('passage_id')->references('id')->on('passages')->onDelete('set null');
+            }
         });
     }
 
