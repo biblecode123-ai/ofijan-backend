@@ -27,6 +27,18 @@ class PassageController extends Controller
     }
 
     /**
+     * Get all passages (simple list for dropdowns).
+     */
+    public function listAll()
+    {
+        $passages = Passage::select('id', 'title')->orderBy('title', 'asc')->get();
+        return response()->json([
+            'success' => true,
+            'data' => $passages
+        ]);
+    }
+
+    /**
      * Store a newly created passage.
      */
     public function store(Request $request)

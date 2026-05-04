@@ -1139,6 +1139,15 @@ class AdminController extends Controller
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
+            // Calculate counts for tabs
+            $counts = [
+                'all' => User::count(),
+                'student' => User::where('role', 'student')->count(),
+                'admin' => User::where('role', 'admin')->count(),
+                'encoder' => User::where('role', 'encoder')->count(),
+                'teacher' => User::where('role', 'teacher')->count(),
+            ];
+
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
                 return [
@@ -1156,6 +1165,7 @@ class AdminController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $formattedUsers,
+                'counts' => $counts,
                 'pagination' => [
                     'current_page' => $paginator->currentPage(),
                     'per_page' => $paginator->perPage(),

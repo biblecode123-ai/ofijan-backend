@@ -59,4 +59,69 @@ class DepartmentController extends Controller
             ], 404);
         }
     }
+
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'college_id' => 'required|exists:colleges,id',
+            'name' => 'required|string|max:255',
+        ]);
+
+        try {
+            $department = Department::create($request->all());
+            return response()->json([
+                'success' => true,
+                'message' => 'Department created successfully',
+                'data' => $department
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create department',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function update(Request $request, $id): JsonResponse
+    {
+        $request->validate([
+            'college_id' => 'sometimes|required|exists:colleges,id',
+            'name' => 'sometimes|required|string|max:255',
+        ]);
+
+        try {
+            $department = Department::findOrFail($id);
+            $department->update($request->all());
+            return response()->json([
+                'success' => true,
+                'message' => 'Department updated successfully',
+                'data' => $department
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update department',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function destroy($id): JsonResponse
+    {
+        try {
+            $department = Department::findOrFail($id);
+            $department->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'Department deleted successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete department',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

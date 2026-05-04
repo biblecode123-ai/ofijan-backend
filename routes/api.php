@@ -465,6 +465,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/exam-categories/{id}/deactivate', [ExamCategoryController::class, 'deactivate']);
 
         // Passages management (CRUD)
+        Route::get('/passages/list-all', [PassageController::class, 'listAll']);
         Route::get('/passages', [PassageController::class, 'index']);
         Route::post('/passages', [PassageController::class, 'store']);
         Route::get('/passages/{id}', [PassageController::class, 'show']);
@@ -798,6 +799,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 // User management
                 Route::get('/users', [UserController::class, 'index']);
+                Route::get('/admin/users', [AdminController::class, 'getAllUsers']);
                 Route::post('/users', [UserController::class, 'store']);
                 Route::get('/users/{id}', [UserController::class, 'show']);
                 Route::put('/users/{id}', [UserController::class, 'update']);
@@ -805,6 +807,20 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::post('/users/{id}/activate', [UserController::class, 'activate']);
                 Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate']);
                 Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
+
+                // Colleges & Departments management
+                Route::get('/colleges', [CollegeController::class, 'index']);
+                Route::post('/colleges', [CollegeController::class, 'store']);
+                Route::get('/colleges/{id}', [CollegeController::class, 'show']);
+                Route::put('/colleges/{id}', [CollegeController::class, 'update']);
+                Route::delete('/colleges/{id}', [CollegeController::class, 'destroy']);
+
+                Route::get('/departments', [DepartmentController::class, 'index']);
+                Route::get('/colleges/{collegeId}/departments', [DepartmentController::class, 'indexByCollege']);
+                Route::post('/departments', [DepartmentController::class, 'store']);
+                Route::get('/departments/{id}', [DepartmentController::class, 'show']);
+                Route::put('/departments/{id}', [DepartmentController::class, 'update']);
+                Route::delete('/departments/{id}', [DepartmentController::class, 'destroy']);
 
                 // Fix restrictive resources for index access
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
