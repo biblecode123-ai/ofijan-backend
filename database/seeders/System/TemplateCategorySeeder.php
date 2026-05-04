@@ -19,11 +19,7 @@ class TemplateCategorySeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-<<<<<<< HEAD
-            DB::table('template_categories')->insert($chunk);
-=======
             DB::table('template_categories')->insertOrIgnore($chunk);
->>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01
         }
         $this->command->info("Seeded " . count($data) . " records into 'template_categories'.");
     }
