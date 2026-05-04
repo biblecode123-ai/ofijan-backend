@@ -612,6 +612,8 @@ class AdminController extends Controller
         }
     }
 
+
+
     /**
      * Check if required database tables exist.
      *
