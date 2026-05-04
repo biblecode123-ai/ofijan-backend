@@ -89,9 +89,17 @@ class AnalyticsService
                     ->distinct('user_id')
                     ->count('user_id');
 
+                $completedAttempts = ExamAttempt::where('exam_id', $exam->id)
+                    ->where('status', 'completed')
+                    ->count();
+
                 $avgScore = ExamAttempt::where('exam_id', $exam->id)
                     ->whereNotNull('score')
                     ->avg('score');
+
+                $lastAttempt = ExamAttempt::where('exam_id', $exam->id)
+                    ->latest()
+                    ->first();
 
                 return [
                     'id' => $exam->id,
@@ -99,14 +107,42 @@ class AnalyticsService
                     'category' => $exam->category->name ?? 'Unknown',
                     'category_slug' => $exam->category->slug ?? 'unknown',
                     'total_attempts' => $exam->exam_attempts_count ?? 0,
+                    'completed_attempts' => $completedAttempts,
                     'distinct_students' => $distinctStudents,
                     'average_score' => $avgScore ? round($avgScore, 1) : null,
+                    'last_attempt_at' => $lastAttempt?->created_at?->toISOString(),
                     'is_active' => $exam->is_active,
                 ];
             })
             ->sortByDesc('total_attempts')
             ->values()
             ->toArray();
+    }
+
+    /**
+     * Get score distribution for histograms.
+     */
+    public function getScoreDistribution(): array
+    {
+        $ranges = [
+            '0-20' => [0, 20],
+            '21-40' => [21, 40],
+            '41-60' => [41, 60],
+            '61-80' => [61, 80],
+            '81-100' => [81, 100],
+        ];
+
+        $distribution = [];
+
+        foreach ($ranges as $label => $range) {
+            $count = ExamAttempt::whereBetween('score', $range)->count();
+            $distribution[] = [
+                'range' => $label,
+                'count' => $count,
+            ];
+        }
+
+        return $distribution;
     }
 
     private function getDailyAttemptStats(int $days = 30): array

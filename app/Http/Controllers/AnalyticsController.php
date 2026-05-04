@@ -77,6 +77,7 @@ class AnalyticsController extends Controller
 
         try {
             $data = $this->analyticsService->getExamAnalytics();
+            $data['score_distribution'] = $this->analyticsService->getScoreDistribution();
 
             return response()->json([
                 'success' => true,
