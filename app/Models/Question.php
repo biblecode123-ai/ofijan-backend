@@ -104,6 +104,7 @@ class Question extends Model
         'exam_id',
         'order_number',
         'passage_id',
+        'group_id',
     ];
 
     protected $casts = [
@@ -129,6 +130,22 @@ class Question extends Model
     public function passage()
     {
         return $this->belongsTo(Passage::class, 'passage_id');
+    }
+
+    /**
+     * Get the group that this question belongs to.
+     */
+    public function group()
+    {
+        return $this->belongsTo(QuestionGroup::class, 'group_id');
+    }
+
+    /**
+     * Get all of the question's instructions.
+     */
+    public function instructions()
+    {
+        return $this->morphMany(Instruction::class, 'context');
     }
 
     /**

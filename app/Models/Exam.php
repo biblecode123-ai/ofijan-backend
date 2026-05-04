@@ -206,6 +206,22 @@ class Exam extends Model
         return $this->hasMany(ExamAttempt::class, 'exam_id');
     }
 
+    /**
+     * Get all of the exam's instructions.
+     */
+    public function instructions()
+    {
+        return $this->morphMany(Instruction::class, 'context');
+    }
+
+    /**
+     * Get the question groups for this exam.
+     */
+    public function questionGroups()
+    {
+        return $this->hasMany(QuestionGroup::class);
+    }
+
     public function userExams()
     {
         return $this->hasMany(UserExam::class, 'exam_id');

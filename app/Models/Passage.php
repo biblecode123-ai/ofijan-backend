@@ -21,4 +21,12 @@ class Passage extends Model
     {
         return $this->hasMany(Question::class, 'passage_id');
     }
+
+    /**
+     * Get all of the passage's instructions.
+     */
+    public function instructions()
+    {
+        return $this->morphMany(Instruction::class, 'context');
+    }
 }

@@ -28,8 +28,12 @@ class QuestionResource extends JsonResource
             'exam_id' => $this->exam_id,
             'explanation' => $this->explanation,
             'passage_id' => $this->passage_id,
+            'group_id' => $this->group_id,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+
+            // Hierarchical Instructions (Unified System)
+            'merged_instructions' => app(\App\Services\InstructionService::class)->getMergedInstructions($this->resource, $this->exam_id ? \App\Models\Exam::find($this->exam_id) : null),
 
             // Include relationships when loaded
             'topic' => $this->whenLoaded('topic', function () {
@@ -45,6 +49,14 @@ class QuestionResource extends JsonResource
                     'title' => $this->passage->title,
                     // content is included only when loaded
                     'content' => $this->passage->content,
+                ];
+            }),
+
+            'group' => $this->whenLoaded('group', function () {
+                return [
+                    'id' => $this->group->id,
+                    'title' => $this->group->title,
+                    'description' => $this->group->description,
                 ];
             }),
 
