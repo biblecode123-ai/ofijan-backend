@@ -90,6 +90,7 @@ class DatabaseSeeder extends Seeder
             Academic\AfaanOromoBedExitExamSeeder::class,
             Academic\ITExitExamSeeder::class,
             Academic\InformationSystemExitExamSeeder::class,
+            Academic\MathEuee2017Seeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
