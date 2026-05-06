@@ -191,17 +191,12 @@ class ExamAttemptController extends Controller
         return ExamAttemptResource::collection($attempts);
     }
 
-    /**
-     * Start a new exam attempt.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return ExamAttemptResource|\Illuminate\Http\JsonResponse
-     */
     public function startExam(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'user_id' => 'required|exists:users,id',
             'exam_id' => 'required|exists:exams,id',
+            'mode' => 'required|string|in:study,test,gaming,real_exam',
         ]);
 
         if ($validator->fails()) {
@@ -209,6 +204,28 @@ class ExamAttemptController extends Controller
         }
 
         $exam = Exam::with('category')->findOrFail($request->exam_id);
+        $category = $exam->category;
+
+        // SaaS Rule: Validate mode
+        $allowedModes = $category->getAllowedModes();
+        if (!in_array($request->mode, $allowedModes)) {
+            return response()->json([
+                'success' => false,
+                'message' => "Mode '{$request->mode}' is not allowed for category '{$category->name}'. Allowed modes: " . implode(', ', $allowedModes),
+            ], 422);
+        }
+
+        // SaaS Rule: Game Mode requires Premium
+        if ($request->mode === 'gaming') {
+            $user = User::findOrFail($request->user_id);
+            if (!$user->isPremium()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Game Mode requires a premium subscription.',
+                    'premium_required' => true,
+                ], 403);
+            }
+        }
 
         // Check if exam is a time-limited quiz and if time has expired
         if ($exam->isTimeExpired()) {
@@ -259,8 +276,11 @@ class ExamAttemptController extends Controller
         $attempt = ExamAttempt::create([
             'user_id' => $request->user_id,
             'exam_id' => $request->exam_id,
+            'mode' => $request->mode,
+            'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'status' => 'started',
+            'attempt_status' => 'active',
             'total_questions' => $questionCount,
             'time_taken' => 0,
         ]);

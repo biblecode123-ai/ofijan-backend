@@ -928,4 +928,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
     });
 
+    // SaaS Routes
+    Route::get('/categories/current', [ExamCategoryController::class, 'current']);
+    Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
 });

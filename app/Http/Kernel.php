@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
 
         'api' => [
             \Illuminate\Http\Middleware\HandleCors::class, // Must be first
+            \App\Http\Middleware\CaptureXSource::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ApiRequestLogging::class,
