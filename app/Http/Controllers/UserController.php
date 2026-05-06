@@ -38,7 +38,19 @@ class UserController extends Controller
      */
     public function generalInfo(): \Illuminate\Http\JsonResponse
     {
-        return response()->json(['message' => 'General information accessible']);
+        $stats = [
+            'total_exams' => \App\Models\Exam::count(),
+            'total_questions' => \App\Models\Question::count(),
+            'total_categories' => \App\Models\ExamCategory::count(),
+            'total_students' => \App\Models\User::whereHas('role', function($q) {
+                $q->where('slug', 'student');
+            })->count(),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $stats
+        ]);
     }
 
     /**
