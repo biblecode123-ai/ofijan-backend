@@ -95,6 +95,7 @@ class DatabaseSeeder extends Seeder
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,
             Academic\MatchingPairSeeder::class,
+            Academic\AwashBankEssaySeeder::class,
             Academic\QuestionRelatedSeeder::class,
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
