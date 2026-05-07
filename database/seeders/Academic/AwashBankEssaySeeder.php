@@ -43,7 +43,6 @@ class AwashBankEssaySeeder extends Seeder
             ['id' => 5002],
             [
                 'exam_title' => 'Awash Bank Job Entrance Test - Essay Questions',
-                'exam_type' => 'normal',
                 'total_time' => 90,
                 'points_per_question' => 5,
                 'category_id' => $category->id,
@@ -54,16 +53,12 @@ class AwashBankEssaySeeder extends Seeder
         );
 
         // Create topic
-        $topic = Topic::firstOrCreate(
-            ['topic_name' => 'Banking & Finance'],
-            [
-                'description' => 'Banking operations, finance, and management concepts',
-                'created_by' => 1,
-                'updated_by' => 1,
-                'is_premium' => false,
-                'is_active' => true,
-            ]
-        );
+        $topic = Topic::where('topic_name', 'Banking & Finance')->first();
+        if (!$topic) {
+            $topic = Topic::create([
+                'topic_name' => 'Banking & Finance'
+            ]);
+        }
 
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
