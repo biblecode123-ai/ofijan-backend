@@ -97,6 +97,8 @@ class DatabaseSeeder extends Seeder
             Academic\Geography2017ExamSeeder::class,
             Academic\Geography2016ECSeeder::class,
             Academic\Biology2014Seeder::class,
+            Academic\Biology2016ECSeeder::class,
+            Academic\Biology2017ECSeeder::class,
             Academic\Grade12SocialStudiesSeeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
             Academic\QuestionImageSeeder::class,
