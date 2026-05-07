@@ -121,6 +121,7 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
+        'must_change_password',
     ];
 
     /**
@@ -141,6 +142,7 @@ class User extends Authenticatable
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'telegram_link_expires_at' => 'datetime',
+        'must_change_password' => 'boolean',
     ];
 
     /**
@@ -226,18 +228,12 @@ class User extends Authenticatable
 
     public function hasRole(string $roleSlug): bool
     {
-        if (is_string($this->role)) {
-            return $this->role === $roleSlug;
-        }
-        return $this->role && isset($this->role->slug) && $this->role->slug === $roleSlug;
+        return $this->role && $this->role->slug === $roleSlug;
     }
 
     public function hasAnyRole(array $roleSlugs): bool
     {
-        if (is_string($this->role)) {
-            return in_array($this->role, $roleSlugs);
-        }
-        return $this->role && isset($this->role->slug) && in_array($this->role->slug, $roleSlugs);
+        return $this->role && in_array($this->role->slug, $roleSlugs);
     }
 
     public function hasPermission(string $permissionSlug): bool
@@ -353,7 +349,7 @@ class User extends Authenticatable
      */
     public function canCreateQuestions(): bool
     {
-        return in_array($this->role, ['admin', 'encoder', 'teacher']);
+        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     /**

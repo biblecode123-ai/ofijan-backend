@@ -81,6 +81,10 @@ class ExamAttempt extends Model
         'wrong_answers',
         'skipped_answers',
         'time_taken',
+        'source',
+        'points',
+        'current_question_index',
+        'attempt_status',
     ];
 
     protected $casts = [
@@ -90,6 +94,8 @@ class ExamAttempt extends Model
         'extra_time_used' => 'integer',
         'time_expired' => 'boolean',
         'deleted_at' => 'datetime',
+        'points' => 'integer',
+        'current_question_index' => 'integer',
     ];
 
     /**

@@ -90,7 +90,6 @@ class Question extends Model
 
     protected $fillable = [
         'question_text',
-        'instruction',
         'question_image',
         'question_type',
         'topic_id',
@@ -104,6 +103,8 @@ class Question extends Model
         'related_questions',
         'exam_id',
         'order_number',
+        'passage_id',
+        'group_id',
     ];
 
     protected $casts = [
@@ -121,6 +122,30 @@ class Question extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Get the passage that this question belongs to.
+     */
+    public function passage()
+    {
+        return $this->belongsTo(Passage::class, 'passage_id');
+    }
+
+    /**
+     * Get the group that this question belongs to.
+     */
+    public function group()
+    {
+        return $this->belongsTo(QuestionGroup::class, 'group_id');
+    }
+
+    /**
+     * Get all of the question's instructions.
+     */
+    public function instructions()
+    {
+        return $this->morphMany(Instruction::class, 'context');
     }
 
     /**
@@ -154,28 +179,11 @@ class Question extends Model
     }
 
     /**
-     * Get the first exam this question belongs to (for backward compatibility).
+     * Get the exam that this question belongs to.
      */
     public function exam()
     {
-        try {
-            // Try raw query first for better safety during migrations
-            $pivot = \Illuminate\Support\Facades\DB::table('exam_questions')
-                ->where('question_id', $this->id)
-                ->first();
-            
-            if ($pivot) {
-                return Exam::find($pivot->exam_id);
-            }
-        } catch (\Throwable $e) {
-            // Fallback to exam_id column if pivot table doesn't exist or query fails
-        }
-
-        if (isset($this->exam_id)) {
-            return Exam::find($this->exam_id);
-        }
-
-        return null;
+        return $this->belongsTo(Exam::class, 'exam_id');
     }
 
     public function studentAnswers()

@@ -47,7 +47,10 @@ class SubscriptionPayment extends Model
         'user_id',
         'plan_id',
         'amount',
+        'transaction_id',
+        'payment_method',
         'screenshot',
+        'notes',
         'status',
         'admin_id',
     ];

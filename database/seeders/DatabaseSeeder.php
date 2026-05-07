@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
+use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -90,13 +90,13 @@ class DatabaseSeeder extends Seeder
             Academic\AfaanOromoBedExitExamSeeder::class,
             Academic\ITExitExamSeeder::class,
             Academic\InformationSystemExitExamSeeder::class,
+            Academic\MathEuee2017Seeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
-            // Refactored\BsquestionsSeeder::class, // Table dropped/merged
-            // Refactored\EquestionsSeeder::class, // Table dropped/merged
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,
             Academic\MatchingPairSeeder::class,
+            Academic\AwashBankEssaySeeder::class,
             Academic\QuestionRelatedSeeder::class,
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
@@ -110,10 +110,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 3] Seeding Content & Social...');
         $this->call([
-            // Refactored\BlogsSeeder::class, // Table dropped/merged
-            // Refactored\CommentsSeeder::class, // Table dropped/merged
-            // Refactored\PdfsSeeder::class, // Table dropped/merged
-            // Refactored\TagsSeeder::class, // Table dropped/merged
             Content\TagSeeder::class,
             Content\BlogCategorySeeder::class,
             Content\PostSeeder::class,
@@ -126,6 +122,7 @@ class DatabaseSeeder extends Seeder
             Content\AdSeeder::class,
             Content\SocialHubSeeder::class,
             Content\TelegramScholarshipNotificationSeeder::class,
+            Content\ShowcasedStudentSeeder::class,
         ]);
     }
 
@@ -136,11 +133,11 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 4] Seeding Finance...');
         $this->call([
-            // Refactored\PurchasesSeeder::class, // Legacy
-            // Refactored\SellerEdusSeeder::class, // Legacy
+            Finance\PaymentSettingSeeder::class,
             Finance\PlanSeeder::class,
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
+            Finance\PaymentSeeder::class,
         ]);
     }
 
@@ -151,11 +148,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 5] Seeding System Config...');
         $this->call([
-            // Refactored\MigrationsSeeder::class, // Legacy
             System\SystemSettingSeeder::class,
+            System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TemplateCategorySeeder::class,
             System\TemplateSeeder::class,
+            System\TelegramCampaignSeeder::class,
         ]);
     }
 
@@ -166,12 +164,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 6] Seeding Activity & Tutor...');
         $this->call([
-            // Refactored\ExamStatsSeeder::class, // Legacy
-            // Refactored\EnrolledStudentsSeeder::class, // Legacy
-            // Refactored\ResultsSeeder::class, // Legacy
-            // Refactored\SelectedAnswersSeeder::class, // Legacy
-            // Refactored\UserActionsSeeder::class, // Legacy
-            // Refactored\ViewsSeeder::class, // Legacy
             Activity\ExamAttemptSeeder::class,
             Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,

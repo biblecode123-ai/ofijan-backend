@@ -56,11 +56,22 @@ class QuestionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
-            'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'required|exists:topics,id',
-            'exam_id' => 'required|exists:exams,id',
+            'exam_id' => 'nullable|exists:exams,id',
+            'passage_id' => [
+                'nullable',
+                'integer',
+                // Only validate existence if the passages table exists (safe before migration)
+                function ($attribute, $value, $fail) {
+                    if ($value && \Illuminate\Support\Facades\Schema::hasTable('passages')) {
+                        if (!\App\Models\Passage::find($value)) {
+                            $fail('The selected passage does not exist.');
+                        }
+                    }
+                },
+            ],
             'topic' => 'nullable|string',
             'answer' => 'nullable|string',
             'explanation' => 'nullable|string',
@@ -83,92 +94,102 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
-            $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
+        try {
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
 
-            // Handle base64 question_image
-            if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
+                // Handle base64 question_image
+                if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
+                    try {
+                        $image_parts = explode(';base64,', $questionData['question_image']);
+                        $image_type_aux = explode('image/', $image_parts[0]);
+                        $image_type = $image_type_aux[1];
+                        $image_base64 = base64_decode($image_parts[1]);
+                        $fileName = 'questions/'.uniqid().'.'.$image_type;
+                        \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
+                        $questionData['question_image'] = $fileName;
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on store: '.$e->getMessage());
+                        unset($questionData['question_image']);
+                    }
+                }
+
+                // Auto-set created_by from the authenticated user if not provided
+                if (empty($questionData['created_by']) && $request->user()) {
+                    $questionData['created_by'] = $request->user()->id;
+                }
+
+                // Set order_number if not provided
+                if (! isset($questionData['order_number']) && isset($questionData['exam_id'])) {
+                    $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
+                }
+
+                // Create the question directly with exam_id and order_number
+                $question = Question::create($questionData);
+
+                // Update active milestones for the encoder (wrapped in try-catch to avoid 500 if table missing)
                 try {
-                    $image_parts = explode(';base64,', $questionData['question_image']);
-                    $image_type_aux = explode('image/', $image_parts[0]);
-                    $image_type = $image_type_aux[1];
-                    $image_base64 = base64_decode($image_parts[1]);
-                    $fileName = 'questions/'.uniqid().'.'.$image_type;
-                    \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
-                    $questionData['question_image'] = $fileName;
+                    Milestone::where('encoder_id', $question->created_by)
+                        ->where('target_type', 'questions')
+                        ->where('status', 'active')
+                        ->whereDate('period_start', '<=', now())
+                        ->whereDate('period_end', '>=', now())
+                        ->increment('current_count');
                 } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on store: '.$e->getMessage());
-                    unset($questionData['question_image']);
+                    \Illuminate\Support\Facades\Log::warning('Milestone increment failed: '.$e->getMessage());
                 }
-            }
 
-            // Auto-set created_by from the authenticated user if not provided
-            if (empty($questionData['created_by']) && $request->user()) {
-                $questionData['created_by'] = $request->user()->id;
-            }
-
-            // Set order_number if not provided
-            if (! isset($questionData['order_number']) && isset($questionData['exam_id'])) {
-                $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
-            }
-
-            // Create the question directly with exam_id and order_number
-            $question = Question::create($questionData);
-
-            // Update active milestones for the encoder (wrapped in try-catch to avoid 500 if table missing)
-            try {
-                Milestone::where('encoder_id', $question->created_by)
-                    ->where('target_type', 'questions')
-                    ->where('status', 'active')
-                    ->whereDate('period_start', '<=', now())
-                    ->whereDate('period_end', '>=', now())
-                    ->increment('current_count');
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::warning('Milestone increment failed: '.$e->getMessage());
-            }
-
-            // Handle matching pairs
-            if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
-                foreach ($request->matching_pairs as $pair) {
-                    MatchingPair::create([
-                        'question_id' => $question->id,
-                        'left_item' => $pair['left_item'],
-                        'right_item' => $pair['right_item'],
-                    ]);
-                }
-            }
-
-            // Handle standard options (MCQ, True/False)
-            if ($request->has('options')) {
-                foreach ($request->options as $option) {
-                    QuestionOption::create([
-                        'question_id' => $question->id,
-                        'option_text' => $option['option_text'],
-                        'is_correct' => $option['is_correct'],
-                    ]);
-                }
-            }
-
-            // Handle multiple images
-            if ($request->hasFile('images')) {
-                $images = $request->file('images');
-                foreach ($images as $index => $image) {
-                    if ($image instanceof \Illuminate\Http\UploadedFile) {
-                        $path = $this->imageService->uploadQuestionImage($image, $question->id);
-                        QuestionImage::create([
+                // Handle matching pairs
+                if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
+                    foreach ($request->matching_pairs as $pair) {
+                        MatchingPair::create([
                             'question_id' => $question->id,
-                            'image_url' => $path,
-                            'sort_order' => $index,
+                            'left_item' => $pair['left_item'],
+                            'right_item' => $pair['right_item'],
                         ]);
                     }
                 }
-            }
 
-            // Load relationships for response
-            $question->load(['topic', 'options', 'createdBy', 'images', 'exam']);
+                // Handle standard options (MCQ, True/False)
+                if ($request->has('options')) {
+                    foreach ($request->options as $option) {
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => $option['option_text'],
+                            'is_correct' => $option['is_correct'],
+                        ]);
+                    }
+                }
 
-            return new QuestionResource($question);
-        });
+                // Handle multiple images
+                if ($request->hasFile('images')) {
+                    $images = $request->file('images');
+                    foreach ($images as $index => $image) {
+                        if ($image instanceof \Illuminate\Http\UploadedFile) {
+                            $path = $this->imageService->uploadQuestionImage($image, $question->id);
+                            QuestionImage::create([
+                                'question_id' => $question->id,
+                                'image_url' => $path,
+                                'sort_order' => $index,
+                            ]);
+                        }
+                    }
+                }
+
+                // Load relationships for response
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage']);
+
+                return new QuestionResource($question);
+            });
+        } catch (\Exception $e) {
+            \Log::error('QuestionController::store error: '.$e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create question',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        }
     }
 
     /**
@@ -192,11 +213,11 @@ class QuestionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
-            'instruction' => 'nullable|string',
             'question_image' => 'nullable|string',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'sometimes|required|exists:topics,id',
-            'exam_id' => 'sometimes|required|exists:exams,id',
+            'exam_id' => 'nullable|exists:exams,id',
+            'passage_id' => 'nullable|integer',
             'approved' => 'nullable|boolean',
             'points' => 'nullable|integer|min:1',
             'matching_pairs' => 'nullable|array',
@@ -213,67 +234,77 @@ class QuestionController extends Controller
 
         $question = Question::findOrFail($id);
 
-        return DB::transaction(function () use ($request, $question) {
-            $questionData = $request->except(['matching_pairs', 'options']);
+        try {
+            return DB::transaction(function () use ($request, $question) {
+                $questionData = $request->except(['matching_pairs', 'options']);
 
-            // Handle base64 question_image
-            if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
-                try {
-                    // Extract base64 encoded image
-                    $image_parts = explode(';base64,', $questionData['question_image']);
-                    $image_type_aux = explode('image/', $image_parts[0]);
-                    $image_type = $image_type_aux[1];
-                    $image_base64 = base64_decode($image_parts[1]);
+                // Handle base64 question_image
+                if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
+                    try {
+                        // Extract base64 encoded image
+                        $image_parts = explode(';base64,', $questionData['question_image']);
+                        $image_type_aux = explode('image/', $image_parts[0]);
+                        $image_type = $image_type_aux[1];
+                        $image_base64 = base64_decode($image_parts[1]);
 
-                    // Generate a unique file name
-                    $fileName = 'questions/'.uniqid().'.'.$image_type;
+                        // Generate a unique file name
+                        $fileName = 'questions/'.uniqid().'.'.$image_type;
 
-                    // Save the image
-                    \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
+                        // Save the image
+                        \Illuminate\Support\Facades\Storage::disk('public')->put($fileName, $image_base64);
 
-                    // Store the path in database
-                    $questionData['question_image'] = $fileName;
+                        // Store the path in database
+                        $questionData['question_image'] = $fileName;
 
-                    // Optionally delete old image if it exists and is not an external URL
-                    if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($question->question_image);
+                        // Optionally delete old image if it exists and is not an external URL
+                        if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
+                            \Illuminate\Support\Facades\Storage::disk('public')->delete($question->question_image);
+                        }
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: '.$e->getMessage());
+                        unset($questionData['question_image']);
                     }
-                } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: '.$e->getMessage());
-                    unset($questionData['question_image']);
                 }
-            }
 
-            $question->update($questionData);
+                $question->update($questionData);
 
-            // Sync matching pairs
-            if ($request->has('matching_pairs')) {
-                $question->matchingPairs()->delete();
-                foreach ($request->matching_pairs as $pair) {
-                    MatchingPair::create([
-                        'question_id' => $question->id,
-                        'left_item' => $pair['left_item'],
-                        'right_item' => $pair['right_item'],
-                    ]);
+                // Sync matching pairs
+                if ($request->has('matching_pairs')) {
+                    $question->matchingPairs()->delete();
+                    foreach ($request->matching_pairs as $pair) {
+                        MatchingPair::create([
+                            'question_id' => $question->id,
+                            'left_item' => $pair['left_item'],
+                            'right_item' => $pair['right_item'],
+                        ]);
+                    }
                 }
-            }
 
-            // Sync options
-            if ($request->has('options')) {
-                $question->options()->delete();
-                foreach ($request->options as $option) {
-                    QuestionOption::create([
-                        'question_id' => $question->id,
-                        'option_text' => $option['option_text'],
-                        'is_correct' => $option['is_correct'],
-                    ]);
+                // Sync options
+                if ($request->has('options')) {
+                    $question->options()->delete();
+                    foreach ($request->options as $option) {
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => $option['option_text'],
+                            'is_correct' => $option['is_correct'],
+                        ]);
+                    }
                 }
-            }
 
-            $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs']);
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage']);
 
-            return new QuestionResource($question);
-        });
+                return new QuestionResource($question);
+            });
+        } catch (\Exception $e) {
+            \Log::error('QuestionController::update error: '.$e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update question',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        }
     }
 
     /**
@@ -320,7 +351,7 @@ class QuestionController extends Controller
     public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['question_type' => $type], [
-            'question_type' => 'required|in:multiple_choice,true_false,essay',
+            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
         ]);
 
         if ($validator->fails()) {
@@ -504,7 +535,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'count' => 'nullable|integer|min:1|max:50',
             'topic_id' => 'nullable|exists:topics,id',
-            'question_type' => 'nullable|in:multiple_choice,true_false,essay',
+            'question_type' => 'nullable|in:multiple_choice,true_false,matching,essay,blank',
             'approved_only' => 'nullable|boolean',
         ]);
 
@@ -947,9 +978,10 @@ class QuestionController extends Controller
             'questions.*.question_text' => 'required|string',
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
-            'questions.*.question_type' => 'required|in:multiple_choice,true_false,essay,blank',
+            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'required|exists:topics,id',
-            'questions.*.exam_id' => 'required|exists:exams,id',
+            'questions.*.exam_id' => 'nullable|exists:exams,id',
+            'questions.*.passage_id' => 'nullable|integer',
             'questions.*.points' => 'nullable|integer|min:1',
             'questions.*.explanation' => 'nullable|string',
             'questions.*.approved' => 'nullable|boolean',
@@ -981,11 +1013,13 @@ class QuestionController extends Controller
                     'question_image' => $questionInput['question_image'] ?? null,
                     'question_type' => $questionInput['question_type'],
                     'topic_id' => $questionInput['topic_id'],
-                    'exam_id' => $questionInput['exam_id'],
+                    'exam_id' => $questionInput['exam_id'] ?? null,
+                    'passage_id' => $questionInput['passage_id'] ?? null,
                     'points' => $questionInput['points'] ?? 1,
                     'explanation' => $questionInput['explanation'] ?? null,
                     'approved' => $questionInput['approved'] ?? true,
-                    'order_number' => $index + 1,
+                    'order_number' => $questionInput['exam_id'] ? $index + 1 : 0,
+                    'created_by' => $questionData['created_by'] ?? $questionInput['created_by'] ?? null,
                 ]);
 
                 // Update active milestones for encoder

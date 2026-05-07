@@ -247,7 +247,7 @@ class PublicExamController extends Controller
 
             $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
                 ->where('exam_questions.exam_id', $id)
-                ->with(['options', 'topic'])
+                ->with(['options', 'topic', 'passage'])
                 ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
                 ->orderBy('exam_questions.order_number', 'asc');
 
@@ -274,6 +274,11 @@ class PublicExamController extends Controller
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
+                                    ] : null,
+                                    'passage' => $question->passage ? [
+                                        'id' => $question->passage->id,
+                                        'title' => $question->passage->title,
+                                        'content' => $question->passage->content,
                                     ] : null,
                                     'options' => $question->options->map(function ($option) {
                                         return [

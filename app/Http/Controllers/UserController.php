@@ -8,9 +8,16 @@ use App\Models\Question;
 use App\Models\Exam;
 use App\Models\DailyQuiz;
 use App\Models\Post;
+use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\QueryException;
+use App\Services\GeminiService;
 
 class UserController extends Controller
 {
@@ -31,7 +38,19 @@ class UserController extends Controller
      */
     public function generalInfo(): \Illuminate\Http\JsonResponse
     {
-        return response()->json(['message' => 'General information accessible']);
+        $stats = [
+            'total_exams' => \App\Models\Exam::count(),
+            'total_questions' => \App\Models\Question::count(),
+            'total_categories' => \App\Models\ExamCategory::count(),
+            'total_students' => \App\Models\User::whereHas('role', function($q) {
+                $q->where('slug', 'student');
+            })->count(),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $stats
+        ]);
     }
 
     /**
@@ -152,8 +171,9 @@ class UserController extends Controller
 
             // Filter by role if requested
             if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->whereHas('role', function ($q) use ($request) {
-                    $q->where('slug', $request->input('role'));
+                $roleSlug = $request->input('role');
+                $query->whereHas('role', function ($q) use ($roleSlug) {
+                    $q->where('slug', $roleSlug);
                 });
             }
 
@@ -235,7 +255,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,encoder,student',
+            'role' => 'required|in:admin,encoder,student,teacher',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -245,13 +265,27 @@ class UserController extends Controller
         }
 
         try {
+            // Use the provided password, but require staff to change it on first login
+            $password = $request->password;
+            $mustChange = false;
+
+            if (in_array($request->role, ['admin', 'encoder', 'teacher'])) {
+                $mustChange = true;
+            }
+
             // Prepare user data with proper sanitization
+            $role = Role::where('slug', $request->role)->first();
+            if (!$role) {
+                return response()->json(['error' => 'Invalid role specified.'], 422);
+            }
+
             $userData = [
                 'name' => trim($request->name),
                 'email' => strtolower(trim($request->email)),
-                'password' => Hash::make($request->password),
-                'role' => $request->role,
+                'password' => Hash::make($password),
+                'role_id' => $role->id,
                 'is_active' => true,
+                'must_change_password' => $mustChange,
             ];
 
             // Add optional fields
@@ -362,7 +396,7 @@ class UserController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
             'password' => 'sometimes|required|string|min:8',
-            'role' => 'sometimes|required|in:admin,encoder,student',
+            'role' => 'sometimes|required|in:admin,encoder,student,teacher',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -371,7 +405,16 @@ class UserController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user->update($request->only(['name', 'email', 'role', 'telegram_username', 'telegram_chat_id']));
+        $data = $request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']);
+        
+        if ($request->has('role')) {
+            $role = Role::where('slug', $request->role)->first();
+            if ($role) {
+                $data['role_id'] = $role->id;
+            }
+        }
+
+        $user->update($data);
 
         if ($request->has('password')) {
             $user->update(['password' => Hash::make($request->password)]);

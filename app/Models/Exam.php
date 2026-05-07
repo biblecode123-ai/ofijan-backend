@@ -65,7 +65,6 @@ class Exam extends Model
         'exam_title',
         'academic_year',
         'description',
-        'instruction',
         'category_id',
         'department_id',
         'password',
@@ -205,6 +204,22 @@ class Exam extends Model
     public function examAttempts()
     {
         return $this->hasMany(ExamAttempt::class, 'exam_id');
+    }
+
+    /**
+     * Get all of the exam's instructions.
+     */
+    public function instructions()
+    {
+        return $this->morphMany(Instruction::class, 'context');
+    }
+
+    /**
+     * Get the question groups for this exam.
+     */
+    public function questionGroups()
+    {
+        return $this->hasMany(QuestionGroup::class);
     }
 
     public function userExams()

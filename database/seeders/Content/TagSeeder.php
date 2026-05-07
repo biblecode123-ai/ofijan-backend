@@ -35,5 +35,4 @@ class TagSeeder extends Seeder
 
         DB::table('tags')->insertOrIgnore($data);
     }
-
 }

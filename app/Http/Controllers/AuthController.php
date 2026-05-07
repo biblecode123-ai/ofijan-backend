@@ -25,24 +25,17 @@ class AuthController extends Controller
     {
         // Validation is handled by RegisterRequest
         $validated = $request->validated();
-
+        $studentRole = \App\Models\Role::where('slug', 'student')->first();
+        
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'student',
+            'role_id' => $studentRole?->id,
             'is_active' => true,
             'telegram_username' => $validated['telegram_username'] ?? null,
             'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
         ]);
-
-        // Assign student role via new roles relationship (if tables exist)
-        if (class_exists(\App\Models\Role::class)) {
-            $studentRole = \App\Models\Role::where('slug', 'student')->first();
-            if ($studentRole) {
-                $user->roles()->sync([$studentRole->id]);
-            }
-        }
 
         // Create token for the user
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -55,7 +48,7 @@ class AuthController extends Controller
         ]);
 
         // Notify admins via Telegram
-        $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: {$user->role}");
+        $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
 
         // Log to Activity Log
         UserActivityLog::create([
@@ -141,6 +134,7 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
             'token_type' => 'Bearer',
+            'must_change_password' => (bool)$user->must_change_password,
         ]);
     }
 

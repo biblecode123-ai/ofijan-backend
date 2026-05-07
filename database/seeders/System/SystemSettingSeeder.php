@@ -37,5 +37,4 @@ class SystemSettingSeeder extends Seeder
 
         DB::table('system_settings')->insertOrIgnore($data);
     }
-
 }

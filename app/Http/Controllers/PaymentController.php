@@ -56,46 +56,59 @@ class PaymentController extends Controller
     }
 
     /**
-     * Upload payment proof/screenshot.
-     * POST /api/payments/upload-proof
+     * Submit payment proof with additional details.
+     * POST /api/payments/submit-proof
      */
-    public function uploadProof(Request $request, TelegramService $telegramService)
+    public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
         $validator = Validator::make($request->all(), [
-            'payment_id' => 'required|exists:subscription_payments,id',
-            'screenshot' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            'plan_id' => 'required|exists:plans,id',
+            'amount' => 'required|numeric|min:0',
+            'transaction_id' => 'required|string|unique:subscription_payments,transaction_id',
+            'payment_method' => 'required|string',
+            'screenshot' => 'required|image|mimes:jpg,jpeg,png|max:4096',
+            'notes' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $payment = SubscriptionPayment::where('id', $request->payment_id)
-            ->where('user_id', $request->user()->id)
-            ->first();
-
-        if (! $payment) {
-            return response()->json(['error' => 'Payment not found'], 404);
-        }
-
-        if ($payment->status !== 'pending') {
-            return response()->json(['error' => 'Payment already processed'], 400);
-        }
-
+        $user = $request->user();
+        
         // Store the screenshot
-        $path = $request->file('screenshot')->store('payments', 'public');
+        $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
-        $payment->update([
+        $payment = SubscriptionPayment::create([
+            'user_id' => $user->id,
+            'plan_id' => $request->plan_id,
+            'amount' => $request->amount,
+            'transaction_id' => $request->transaction_id,
+            'payment_method' => $request->payment_method,
             'screenshot' => $path,
+            'notes' => $request->notes,
+            'status' => 'pending',
         ]);
+
+        // Notify admins via Telegram
+        try {
+            $telegramService->notifyAdmins(
+                "💰 <b>New Manual Payment Proof</b>\n\n" .
+                "User: {$user->name}\n" .
+                "Amount: {$request->amount} ETB\n" .
+                "Method: {$request->payment_method}\n" .
+                "TX ID: {$request->transaction_id}\n\n" .
+                "Please review in Admin Panel."
+            );
+        } catch (\Exception $e) {
+            \Log::error("Telegram notification failed: " . $e->getMessage());
+        }
 
         return response()->json([
-            'message' => 'Payment proof uploaded successfully',
-            'payment' => $payment,
-        ]);
-
-        // Notify admins
-        $telegramService->notifyAdmins("💰 <b>New Payment Proof Uploaded!</b>\n\nUser: {$payment->user->name}\nAmount: {$payment->amount} ETB\nPlan: " . ($payment->plan->name ?? 'N/A') . "\n\nPlease review it in the Admin Panel.");
+            'success' => true,
+            'message' => 'Payment proof submitted successfully and is pending review.',
+            'payment' => $payment
+        ], 201);
     }
 
     /**

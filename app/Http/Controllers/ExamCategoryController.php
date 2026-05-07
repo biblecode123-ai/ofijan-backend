@@ -24,11 +24,21 @@ class ExamCategoryController extends Controller
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $categories = ExamCategory::paginate(10);
+            $query = ExamCategory::query();
+
+            // UX Rule: Do not show Quiz and Real Exam categories on main landing page
+            // We assume source 'home' or no source means landing page
+            $source = $request->get('source_context');
+            if (!$source || $source === 'home' || $source === 'www') {
+                $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
+            }
+
+            $categories = $query->paginate(10);
             
+            // ... (rest of the counts logic)
             // 1. Fetch total exam counts per category
             $examCounts = DB::table('exams')
                 ->select('category_id', DB::raw('count(*) as total'))
@@ -52,10 +62,8 @@ class ExamCategoryController extends Controller
             }
 
             // 3. Fetch total question counts per category
-            // We check both one-to-many (exam_id on questions) and many-to-many (exam_questions table)
             $questionCounts = collect();
             try {
-                // Try many-to-many (via exam_questions)
                 $questionCounts = DB::table('exam_questions')
                     ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                     ->whereNull('exams.deleted_at')
@@ -63,7 +71,6 @@ class ExamCategoryController extends Controller
                     ->groupBy('exams.category_id')
                     ->pluck('total', 'exams.category_id');
                 
-                // If many-to-many returned nothing, try one-to-many
                 if ($questionCounts->isEmpty()) {
                     $questionCounts = DB::table('questions')
                         ->join('exams', 'questions.exam_id', '=', 'exams.id')
@@ -96,6 +103,32 @@ class ExamCategoryController extends Controller
     }
 
     /**
+     * Resolve the current category based on the X-Source context.
+     */
+    public function current(Request $request): JsonResponse|ExamCategoryResource
+    {
+        $source = $request->get('source_context');
+        
+        if (!$source) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No source context found'
+            ], 400);
+        }
+
+        $category = ExamCategory::where('slug', $source)->first();
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => "Category not found for source: {$source}"
+            ], 404);
+        }
+
+        return new ExamCategoryResource($category);
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -104,7 +137,7 @@ class ExamCategoryController extends Controller
     public function store(Request $request): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:exam_categories,name',
             'description' => 'nullable|string',
         ]);
 
@@ -150,7 +183,7 @@ class ExamCategoryController extends Controller
     public function update(Request $request, $id): ExamCategoryResource|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|required|string|max:255',
+            'name' => 'sometimes|required|string|max:255|unique:exam_categories,name,' . $id,
             'description' => 'nullable|string',
         ]);
 
@@ -197,6 +230,36 @@ class ExamCategoryController extends Controller
         $category->delete();
 
         return response()->json(['message' => 'Exam category deleted successfully']);
+    }
+
+    /**
+     * Activate an exam category.
+     */
+    public function activate($id): JsonResponse
+    {
+        $category = ExamCategory::findOrFail($id);
+        $category->update(['is_active' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam category activated successfully',
+            'data' => new ExamCategoryResource($category),
+        ]);
+    }
+
+    /**
+     * Deactivate an exam category.
+     */
+    public function deactivate($id): JsonResponse
+    {
+        $category = ExamCategory::findOrFail($id);
+        $category->update(['is_active' => false]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam category deactivated successfully',
+            'data' => new ExamCategoryResource($category),
+        ]);
     }
 
     /**

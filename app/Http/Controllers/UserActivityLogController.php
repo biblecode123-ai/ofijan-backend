@@ -62,7 +62,7 @@ class UserActivityLogController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
-            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit,registration',
             'activity_description' => 'nullable|string|max:500',
             'description' => 'nullable|string|max:500',
             'reference_id' => 'nullable|integer',
@@ -104,7 +104,7 @@ class UserActivityLogController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
-            'activity_type' => 'sometimes|required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_type' => 'sometimes|required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit,registration',
             'activity_description' => 'nullable|string|max:500',
             'description' => 'nullable|string|max:500',
             'reference_id' => 'nullable|integer',
@@ -191,7 +191,7 @@ class UserActivityLogController extends Controller
     public function getByType($activityType): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $validator = Validator::make(['activity_type' => $activityType], [
-            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit',
+            'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit,registration',
         ]);
 
         if ($validator->fails()) {
@@ -254,7 +254,6 @@ class UserActivityLogController extends Controller
 
         $activityLogs = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')
-            ->limit($limit)
             ->paginate($limit);
 
         return UserActivityLogResource::collection($activityLogs);
@@ -563,7 +562,7 @@ class UserActivityLogController extends Controller
     public static function logActivity($studentId, $activityType, $description, $referenceId = null, $metadata = null)
     {
         return UserActivityLog::create([
-            'user_id' => $studentId,
+            'student_id' => $studentId,
             'activity_type' => $activityType,
             'description' => $description,
             'reference_id' => $referenceId,

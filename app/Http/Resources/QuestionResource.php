@@ -27,15 +27,36 @@ class QuestionResource extends JsonResource
             'order_number' => $this->order_number,
             'exam_id' => $this->exam_id,
             'explanation' => $this->explanation,
-            'instruction' => $this->instruction,
+            'passage_id' => $this->passage_id,
+            'group_id' => $this->group_id,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+
+            // Hierarchical Instructions (Unified System)
+            'merged_instructions' => $this->getInstructions(),
 
             // Include relationships when loaded
             'topic' => $this->whenLoaded('topic', function () {
                 return [
                     'id' => $this->topic->id,
                     'topic_name' => $this->topic->topic_name,
+                ];
+            }),
+            
+            'passage' => $this->whenLoaded('passage', function () {
+                return [
+                    'id' => $this->passage->id,
+                    'title' => $this->passage->title,
+                    // content is included only when loaded
+                    'content' => $this->passage->content,
+                ];
+            }),
+
+            'group' => $this->whenLoaded('group', function () {
+                return [
+                    'id' => $this->group->id,
+                    'title' => $this->group->title,
+                    'description' => $this->group->description,
                 ];
             }),
 
@@ -239,5 +260,27 @@ class QuestionResource extends JsonResource
             'badge_color' => $this->approved ? 'green' : 'yellow',
             'can_be_used_in_exams' => $this->approved,
         ];
+    }
+    /**
+     * Get merged instructions safely.
+     */
+    private function getInstructions()
+    {
+        try {
+            $service = app(\App\Services\InstructionService::class);
+            if (!$service) return [];
+            
+            $exam = null;
+            if ($this->exam_id) {
+                $exam = \App\Models\Exam::find($this->exam_id);
+            } elseif ($this->relationLoaded('exam')) {
+                $exam = $this->exam;
+            }
+            
+            return $service->getMergedInstructions($this->resource, $exam);
+        } catch (\Throwable $e) {
+            \Log::warning('QuestionResource instructions error: ' . $e->getMessage());
+            return [];
+        }
     }
 }

@@ -26,6 +26,44 @@ use App\Models\SubscriptionPayment;
 class AdminController extends Controller
 {
     use ApiResponseTrait;
+
+    /**
+     * Get user statistics by role and status.
+     * 
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function userStatistics()
+    {
+        try {
+            $total = User::count();
+            $students = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+            $teachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
+            $admins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
+            $encoders = User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count();
+            $premium = User::where('is_premium', true)->count();
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total' => $total,
+                    'byRole' => [
+                        'student' => $students,
+                        'teacher' => $teachers,
+                        'admin' => $admins,
+                        'encoder' => $encoders,
+                    ],
+                    'premium' => $premium
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::userStatistics error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch user statistics'
+            ], 500);
+        }
+    }
+
     /**
      * Get platform settings.
      *
@@ -158,8 +196,14 @@ class AdminController extends Controller
             
             // Get counts with individual safety wrappers
             try {
-                // Strictly Students + Admins
-                $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
+                // Expanded counts for all administrative roles
+                $totalUsers = User::whereHas('role', function ($q) {
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                })->count();
+                $totalStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+                $totalAdmins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
+                $totalEncoders = User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count();
+                $totalTeachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
             } catch (\Exception $e) {
                 Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
             }
@@ -190,7 +234,11 @@ class AdminController extends Controller
             }
             
             try {
-                $activeStudents = User::where('role', 'student')->where('is_active', true)->count();
+                $activeStudents = User::whereHas('role', function ($q) {
+                        $q->where('slug', 'student');
+                    })
+                    ->where('is_active', true)
+                    ->count();
             } catch (\Exception $e) {
                 Log::warning('AdminController::dashboard - Active students count failed: ' . $e->getMessage());
             }
@@ -259,6 +307,10 @@ class AdminController extends Controller
                 'success' => true,
                 'data' => [
                     'total_users' => $totalUsers,
+                    'total_students' => $totalStudents ?? 0,
+                    'total_admins' => $totalAdmins ?? 0,
+                    'total_encoders' => $totalEncoders ?? 0,
+                    'total_teachers' => $totalTeachers ?? 0,
                     'total_questions' => $totalQuestions,
                     'total_exams' => $totalExams,
                     'active_exams' => $activeExams,
@@ -304,9 +356,13 @@ class AdminController extends Controller
             $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
             $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-            // Total Users - strictly Students + Admins
-            $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
-            $usersLastMonth = User::whereIn('role', ['student', 'admin'])
+            // Total Users - include all roles
+            $totalUsers = User::whereHas('role', function ($q) {
+                $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+            })->count();
+            $usersLastMonth = User::whereHas('role', function ($q) {
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                })
                 ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
                 ->count();
             $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
@@ -331,7 +387,9 @@ class AdminController extends Controller
             $userGrowth = [];
             for ($i = 5; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
-                $count = User::whereIn('role', ['student', 'admin'])
+                $count = User::whereHas('role', function ($q) {
+                        $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                    })
                     ->whereYear('created_at', $date->year)
                     ->whereMonth('created_at', $date->month)
                     ->count();
@@ -352,8 +410,8 @@ class AdminController extends Controller
                 ->avg('score') ?? 0;
 
             // Premium conversion rate
-            $totalStudents = User::where('role', 'student')->count();
-            $premiumStudents = User::where('role', 'student')
+            $totalStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+            $premiumStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })
                 ->where('is_premium', true)
                 ->count();
             $premiumConversionRate = $totalStudents > 0 ? round(($premiumStudents / $totalStudents) * 100, 2) : 0;
@@ -553,6 +611,8 @@ class AdminController extends Controller
             ], 200);
         }
     }
+
+
 
     /**
      * Check if required database tables exist.
@@ -1131,6 +1191,15 @@ class AdminController extends Controller
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
+            // Calculate counts for tabs
+            $counts = [
+                'all' => User::count(),
+                'student' => User::where('role', 'student')->count(),
+                'admin' => User::where('role', 'admin')->count(),
+                'encoder' => User::where('role', 'encoder')->count(),
+                'teacher' => User::where('role', 'teacher')->count(),
+            ];
+
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
                 return [
@@ -1148,6 +1217,7 @@ class AdminController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $formattedUsers,
+                'counts' => $counts,
                 'pagination' => [
                     'current_page' => $paginator->currentPage(),
                     'per_page' => $paginator->perPage(),

@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\Validator;
 class TopicController extends Controller
 {
     /**
+     * Get topics grouped (e.g., by difficulty or category).
+     */
+    public function getGrouped()
+    {
+        $topics = Topic::all()->groupBy('difficulty_level');
+        return response()->json([
+            'success' => true,
+            'data' => $topics
+        ]);
+    }
+
+    /**
      * Get topics with many questions.
      */
     public function getTopicsWithManyQuestions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
@@ -45,9 +57,16 @@ class TopicController extends Controller
 
             $query = Topic::query();
             
+            // Search support
+            $search = $request->query('search', $request->query('query', ''));
+            if ($search) {
+                $query->where('topic_name', 'like', '%' . $search . '%')
+                      ->orWhere('description', 'like', '%' . $search . '%');
+            }
+
             // Always include question count for the dashboard
             $query->withCount('questions');
-
+            
             // Only filter by questions if explicitly requested
             if ($hasQuestions) {
                 $query->has('questions');
@@ -58,7 +77,7 @@ class TopicController extends Controller
             }
 
             // Increase pagination for dashboard visibility
-            $perPage = $request->get('per_page', 10);
+            $perPage = $request->get('per_page', 15);
             $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
 
             return TopicResource::collection($topics);
@@ -645,7 +664,9 @@ class TopicController extends Controller
         $validator = Validator::make($request->all(), [
             'topic_id' => 'required|exists:topics,id',
             'limit' => 'nullable|integer|min:1',
-            'category_id' => 'nullable|exists:exam_categories,id',
+            'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'required|exists:departments,id',
+            'password' => 'nullable|string|min:4',
         ]);
 
         if ($validator->fails()) {
@@ -653,6 +674,16 @@ class TopicController extends Controller
         }
 
         $topic = Topic::findOrFail($request->topic_id);
+        $category = \App\Models\ExamCategory::findOrFail($request->category_id);
+
+        // Logic: only real exam category must have a password
+        if ($category->is_real_exam && empty($request->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Real exam categories require a password.'
+            ], 422);
+        }
+
         $questionsQuery = $topic->questions()->where('approved', true);
 
         if ($request->has('limit')) {
@@ -669,7 +700,9 @@ class TopicController extends Controller
         $exam = \App\Models\Exam::create([
             'exam_title' => $topic->topic_name,
             'description' => "Exam generated from topic: {$topic->topic_name}",
-            'category_id' => $request->category_id ?? 1, // Fallback to category 1 if not provided
+            'category_id' => $request->category_id,
+            'department_id' => $request->department_id,
+            'password' => $request->password,
             'total_time' => 30, // Default 30 mins
             'is_active' => true,
             'created_by' => auth()->id() ?? 1,

@@ -49,6 +49,7 @@ class TeacherExamController extends Controller
             'questions.*.options.*.option_text' => 'required_with:questions.*.options|string',
             'questions.*.options.*.is_correct' => 'required_with:questions.*.options|boolean',
             'questions.*.answer' => 'required_if:questions.*.question_type,blank|string',
+            'questions.*.passage_id' => 'nullable|exists:passages,id',
         ]);
 
         $teacher = $request->user();
@@ -75,6 +76,7 @@ class TeacherExamController extends Controller
                         'points' => $questionData['points'] ?? 1,
                         'created_by' => $teacher->id,
                         'approved' => true,
+                        'passage_id' => $questionData['passage_id'] ?? null,
                     ]);
 
                     // Link question to exam via pivot table
@@ -184,6 +186,7 @@ class TeacherExamController extends Controller
             'questions.*.options.*.option_text' => 'required_with:questions.*.options|string',
             'questions.*.options.*.is_correct' => 'required_with:questions.*.options|boolean',
             'questions.*.answer' => 'nullable|string',
+            'questions.*.passage_id' => 'nullable|exists:passages,id',
         ]);
 
         $created = DB::transaction(function () use ($validated, $teacher, $exam) {
@@ -200,6 +203,7 @@ class TeacherExamController extends Controller
                     'points' => $questionData['points'] ?? 1,
                     'created_by' => $teacher->id,
                     'approved' => true,
+                    'passage_id' => $questionData['passage_id'] ?? null,
                 ]);
 
                 // Link to exam via pivot table
@@ -207,6 +211,17 @@ class TeacherExamController extends Controller
                     'order_number' => $lastOrder + $index + 1,
                     'points' => $questionData['points'] ?? 1,
                 ]);
+
+                // NEW: Handle options saving (was missing before)
+                if (isset($questionData['options']) && !empty($questionData['options'])) {
+                    foreach ($questionData['options'] as $optionData) {
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => $optionData['option_text'],
+                            'is_correct' => $optionData['is_correct'] ?? false,
+                        ]);
+                    }
+                }
 
                 $questions[] = $question->fresh('options');
             }

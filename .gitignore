@@ -21,4 +21,6 @@ database/sql_splits/
 ofijancom_meeas.sql
 ofijan (2)_cleaned.sql
 database/seeders/Refactored/SelectedAnswersSeeder.php
+database/seeders/Activity/StudentAnswerSeeder.php
 /rawdata
+.codebuddy

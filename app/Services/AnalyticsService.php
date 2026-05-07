@@ -10,6 +10,7 @@ use App\Models\Topic;
 use App\Models\StudentAnswer;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
+use App\Models\Payment;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,9 @@ class AnalyticsService
         $totalExams = Exam::count();
         $totalQuestions = Question::count();
         $totalAttempts = ExamAttempt::count();
-        $totalUsers = User::whereIn('role', ['student', 'admin'])->count();
+        $totalUsers = User::whereHas('role', function ($q) {
+            $q->whereIn('slug', ['student', 'admin']);
+        })->count();
         $totalCategories = ExamCategory::count();
 
         $activeExams = Exam::where('is_active', true)->count();
@@ -89,9 +92,17 @@ class AnalyticsService
                     ->distinct('user_id')
                     ->count('user_id');
 
+                $completedAttempts = ExamAttempt::where('exam_id', $exam->id)
+                    ->where('status', 'completed')
+                    ->count();
+
                 $avgScore = ExamAttempt::where('exam_id', $exam->id)
                     ->whereNotNull('score')
                     ->avg('score');
+
+                $lastAttempt = ExamAttempt::where('exam_id', $exam->id)
+                    ->latest()
+                    ->first();
 
                 return [
                     'id' => $exam->id,
@@ -99,14 +110,42 @@ class AnalyticsService
                     'category' => $exam->category->name ?? 'Unknown',
                     'category_slug' => $exam->category->slug ?? 'unknown',
                     'total_attempts' => $exam->exam_attempts_count ?? 0,
+                    'completed_attempts' => $completedAttempts,
                     'distinct_students' => $distinctStudents,
                     'average_score' => $avgScore ? round($avgScore, 1) : null,
+                    'last_attempt_at' => $lastAttempt?->created_at?->toISOString(),
                     'is_active' => $exam->is_active,
                 ];
             })
             ->sortByDesc('total_attempts')
             ->values()
             ->toArray();
+    }
+
+    /**
+     * Get score distribution for histograms.
+     */
+    public function getScoreDistribution(): array
+    {
+        $ranges = [
+            '0-20' => [0, 20],
+            '21-40' => [21, 40],
+            '41-60' => [41, 60],
+            '61-80' => [61, 80],
+            '81-100' => [81, 100],
+        ];
+
+        $distribution = [];
+
+        foreach ($ranges as $label => $range) {
+            $count = ExamAttempt::whereBetween('score', $range)->count();
+            $distribution[] = [
+                'range' => $label,
+                'count' => $count,
+            ];
+        }
+
+        return $distribution;
     }
 
     private function getDailyAttemptStats(int $days = 30): array
@@ -416,22 +455,30 @@ class AnalyticsService
 
     public function getUserAnalytics(): array
     {
-        $totalStudents = User::whereIn('role', ['student', 'admin'])->count();
+        $totalStudents = User::whereHas('role', function ($q) {
+            $q->whereIn('slug', ['student', 'admin']);
+        })->count();
         $activeSubscribersIds = Subscription::where('status', 'active')
             ->where('end_date', '>=', Carbon::now())
             ->distinct('user_id')
             ->pluck('user_id');
 
-        $premiumUsers = User::where('role', 'student')
+        $premiumUsers = User::whereHas('role', function ($q) {
+                $q->where('slug', 'student');
+            })
             ->where(function($query) use ($activeSubscribersIds) {
                 $query->where('is_premium', true)
                       ->orWhereIn('id', $activeSubscribersIds);
             })
             ->count();
             
-        $freeUsers = User::where('role', 'student')->count() - $premiumUsers;
+        $freeUsers = User::whereHas('role', function ($q) {
+                $q->where('slug', 'student');
+            })->count() - $premiumUsers;
         
-        $activeUsers = User::where('role', 'student')
+        $activeUsers = User::whereHas('role', function ($q) {
+                $q->where('slug', 'student');
+            })
             ->where('is_active', true)
             ->count();
 
@@ -449,11 +496,16 @@ class AnalyticsService
 
     public function getRevenueAnalytics(): array
     {
-        $totalRevenue = SubscriptionPayment::where('status', 'approved')
+        $manualRevenue = SubscriptionPayment::where('status', 'approved')
+            ->sum('amount');
+            
+        $autoRevenue = Payment::where('payment_status', 'completed')
             ->sum('amount');
 
+        $totalRevenue = $manualRevenue + $autoRevenue;
+
         $pendingPayments = SubscriptionPayment::where('status', 'pending')
-            ->sum('amount');
+            ->sum('amount') + Payment::where('payment_status', 'pending')->sum('amount');
 
         $revenuePerDay = SubscriptionPayment::where('status', 'approved')
             ->select(
@@ -524,9 +576,9 @@ class AnalyticsService
 
     private function getUserStats(): array
     {
-        $students = User::where('role', 'student')->count();
-        $teachers = User::where('role', 'teacher')->count();
-        $admins = User::where('role', 'admin')->count();
+        $students = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+        $teachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
+        $admins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
         
         return [
             'students' => $students,

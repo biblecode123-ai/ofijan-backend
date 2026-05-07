@@ -190,4 +190,22 @@ class ExamCategory extends Model
 
         return sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
     }
+    /**
+     * Get allowed exam modes for this category.
+     */
+    public function getAllowedModes(): array
+    {
+        $slug = strtolower($this->slug);
+        
+        if ($slug === 'quiz') {
+            return ['gaming'];
+        }
+        
+        if ($slug === 'realexam' || $slug === 'real-exam' || $this->is_real_exam) {
+            return ['real_exam'];
+        }
+        
+        // Public academic categories
+        return ['test', 'study'];
+    }
 }
