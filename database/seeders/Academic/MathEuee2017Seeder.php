@@ -19,26 +19,23 @@ class MathEuee2017Seeder extends Seeder
             $this->command->info('Seeding EUEE Mathematics 2017 questions...');
             
             // Find or create the Mathematics topic
-            $mathTopic = Topic::where('name', 'Mathematics')->first();
+            $mathTopic = Topic::where('topic_name', 'Mathematics')->first();
             if (!$mathTopic) {
                 $mathTopic = Topic::create([
-                    'name' => 'Mathematics',
-                    'description' => 'Mathematics questions for EUEE exams',
+                    'topic_name' => 'Mathematics',
                     'created_by' => 1,
                 ]);
             }
             
-            // Find or create the EUEE 2017 Mathematics exam
-            $exam = Exam::where('title', 'EUEE Mathematics 2017')->first();
+            // Find or create EUEE 2017 Mathematics exam
+            $exam = Exam::where('exam_title', 'EUEE Mathematics 2017')->first();
             if (!$exam) {
                 $exam = Exam::create([
-                    'title' => 'EUEE Mathematics 2017',
-                    'description' => 'Ethiopian University Entrance Examination Mathematics 2017',
-                    'exam_category_id' => 1, // Assuming this exists
+                    'exam_title' => 'EUEE Mathematics 2017',
+                    'category_id' => 1, // Assuming this exists
+                    'total_time' => 120,
+                    'points_per_question' => 1,
                     'created_by' => 1,
-                    'total_questions' => 60,
-                    'duration_minutes' => 120,
-                    'total_marks' => 60,
                 ]);
             }
             
@@ -54,8 +51,6 @@ class MathEuee2017Seeder extends Seeder
                         'question_text' => $questionData['question'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $mathTopic->id,
-                        'answer' => $questionData['answer'],
-                        'explanation' => $questionData['explanation'],
                         'points' => 1,
                         'approved' => true,
                         'created_at' => now(),
