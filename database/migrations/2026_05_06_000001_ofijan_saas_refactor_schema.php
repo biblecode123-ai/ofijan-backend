@@ -30,8 +30,9 @@ return new class extends Migration {
         }
 
         // Make slug non-nullable after population
+        // Note: unique() is NOT called here because it was already added when the column was created
         Schema::table('exam_categories', function (Blueprint $table) {
-            $table->string('slug')->unique()->nullable(false)->change();
+            $table->string('slug')->nullable(false)->change();
         });
 
         // 2. Update exam_attempts table
