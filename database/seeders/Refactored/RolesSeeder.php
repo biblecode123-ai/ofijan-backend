@@ -4,11 +4,18 @@ namespace Database\Seeders\Refactored;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class RolesSeeder extends Seeder
 {
             public function run(): void
     {
+        // Check if roles table exists
+        if (!Schema::hasTable('roles')) {
+            $this->command->warn('Table "roles" does not exist. Skipping RolesSeeder.');
+            return;
+        }
+
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('roles')->truncate();
 
