@@ -17,7 +17,7 @@ if (!file_exists($inputFile)) {
 }
 
 $size = number_format(filesize($inputFile) / 1024 / 1024, 2);
-echo "Processing: $inputFile (${size}MB)\n";
+echo "Processing: $inputFile ({$size}MB)\n";
 echo "Output to:   $outputFile\n";
 
 $inInsert    = false;
@@ -93,7 +93,7 @@ fclose($handleOut);
 $outSize = number_format(filesize($outputFile) / 1024 / 1024, 2);
 echo "Done.\n";
 echo "Written: " . number_format($written / 1024 / 1024, 2) . " MB of processed data.\n";
-echo "Output file: ${outputFile} (${outSize}MB)\n";
+echo "Output file: {$outputFile} ({$outSize}MB)\n";
 
 /**
  * Process a VALUES buffer for the `questions` table.

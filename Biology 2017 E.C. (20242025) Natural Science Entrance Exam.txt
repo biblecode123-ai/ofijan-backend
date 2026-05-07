@@ -1,0 +1,1061 @@
+Question 1Which one of the following Ethiopian biological research institutes is known for housing a major gene bank in Africa?A. Addis Ababa University Biology DepartmentB. Institute of Biodiversity ConservationC. Aklilu Lemma Institute of PathobiologyD. Armauer Hansen Research InstituteAnswer: B   Topic: Biological Research in EthiopiaExplanation: The Institute of Biodiversity Conservation (IBC) is the primary body in Ethiopia tasked with the conservation of the country's diverse genetic resources. It houses a national gene bank that is recognized as one of the most significant in Africa.  Question 2A grade 12 student marked two dots close to each other using a pen on a piece of paper and observed them under a microscope. The two dots appeared well separated under the microscope. This was due to:A. resolutionB. magnificationC. stainingD. mountingAnswer: A   Topic: MicroscopyExplanation: Resolution is the ability of a microscope to distinguish between two points that are very close together. While magnification increases the size of the image, resolution provides the clarity to see two objects as separate entities.  Question 3From the following alternatives select the common features that are found both in animal and plant cells.A. Cell membrane, nucleus, cytoplasm, lysosome and Golgi apparatusB. Cell membrane, nucleus, cytoplasm, mitochondria and endoplasmic reticulumC. Cell membrane, nucleus, cytoplasm, chloroplast and Golgi apparatusD. Cell membrane, nucleus, cytoplasm, large vacuole and Golgi apparatusAnswer: B   Topic: Cell BiologyExplanation: Both plant and animal cells are eukaryotic and share fundamental organelles including the cell membrane, nucleus, cytoplasm, mitochondria for energy production, and the endoplasmic reticulum for protein and lipid synthesis. Chloroplasts and large central vacuoles are unique to plant cells.  Question 4A biology teacher grouped his students into two groups and ordered group I to place a slice of potato in hypertonic solution and group II in hypotonic solution. What will happen to the potato slice in group I and group II?A. turgid while for group II it will be flaccid.B. haemolyzed while for group II it will be flaccid.C. flaccid while for group II it will be turgid.D. turgid while for group II there will be no change.Answer: C   Topic: Osmosis and Cell TransportExplanation: In a hypertonic solution (Group I), water leaves the potato cells via osmosis, causing them to shrink and become flaccid. In a hypotonic solution (Group II), water enters the cells, causing them to swell and become turgid.  Question 5A man eats only vegetables, beans, banana and orange for one week continuously in his lunch and dinner. For this man, what nutrients are most likely missed in his meal to be a balanced diet?A. CarbohydratesB. LipidsC. ProteinsD. MineralsAnswer: B   Topic: Human NutritionExplanation: This diet provides carbohydrates (fruits/vegetables), proteins (beans), and minerals (fruits/vegetables). However, it lacks a significant source of lipids (fats), which are essential for long-term energy storage and the absorption of fat-soluble vitamins.  Question 6Which of the following is correct about the process of digestion or absorption of food in the small intestine?A. Proteins are converted into amino acids by the action of hydrochloric acid and amylase.B. Bile emulsifies fats to increase the surface area to make it easier for lipase.C. Water is reabsorbed into the small intestine and metabolic wastes are excreted.D. Glucose and non-hydrolyzed starch molecules are absorbed through the lacteal.Answer: B   Topic: Human Digestive SystemExplanation: Bile is produced in the liver and acts in the small intestine to emulsify large fat globules into smaller droplets. This physical change increases the surface area for the enzyme lipase to chemically digest the fats.  Question 7In an experiment, students wanted to prove that enzymatic digestion begins in the mouth using certain chewed food coated with their own saliva. In order to get a positive result for their experiment, what type of food sample and testing solution should the students use?A. Potato and iodine solutionB. Meat and Benedict's solutionC. Fish and sodium hydroxide solutionD. Bread and copper sulphate solutionAnswer: A   Topic: Digestive EnzymesExplanation: Saliva contains salivary amylase, which breaks down starch (found in potatoes). The iodine test is used to detect the presence or absence of starch; as the starch is digested into sugar by the saliva, the iodine will stop turning blue-black.  Question 8Compared to the inhaled air, what are the percentage of nitrogen, oxygen and carbon dioxide gases in exhaled air, respectively?A. 80%, 16% and 4%B. 80%, 4% and 16%C. 16%, 4% and 80%D. 4%, 16% and 80%Answer: A   Topic: Gas Exchange / RespirationExplanation: Nitrogen remains largely unchanged as it is not used by the body (~80%). Oxygen is absorbed into the blood, decreasing from ~21% to ~16%, while Carbon Dioxide is produced as waste, increasing from ~0.04% to ~4%.  Question 9Three students carried out different experiments in exhaled air as indicated below:Student I uses cold glass and blue cobalt chloride paperStudent II uses ice cubesStudent III uses tube containing lime solution and strawBased on their setup, which student plans to demonstrate the presence of water vapour and carbon dioxide, respectively?A. II and IIIB. I and IIC. II and ID. I and IIIAnswer: D   Topic: Components of Exhaled AirExplanation: Blue cobalt chloride paper turns pink in the presence of water (Student I). Lime water (calcium hydroxide) turns milky/cloudy in the presence of carbon dioxide (Student III).  Question 10If your body cannot make enough red blood cells, which one of the following mineral-rich foods can correct this problem?A. Iron-rich foodB. Calcium-rich foodC. lodine-rich foodD. Sodium-rich foodAnswer: A   Topic: Human Health and NutritionExplanation: Iron is the essential mineral required to synthesize hemoglobin, the oxygen-carrying protein in red blood cells.  Question 11A biology teacher provided common names of three organisms: human being, dog and housefly, to his students to write the correct scientific names of each organism. In which of the following ways should the students write the correct scientific names, respectively?A. Homo Sapiens, Canis Familiaris and Musca DomesticaB. Homo sapiens, Canis familiaris and Musca domesticaC. homo sapiens, Canis familiaris and Musca domesticaD. Homo sapiens, Canis familiaris and musca domesticaAnswer: B   Topic: Taxonomy and Binomial NomenclatureExplanation: Under the rules of binomial nomenclature, the Genus name must be capitalized and the species name must be in lowercase.  Question 12Identify the typical examples for division Gymnospermae and Angiospermae, respectively?A. Mosses and fernsB. Liverworts and palm treesC. Grasses and legumesD. Juniper and rosesAnswer: D   Topic: Plant DiversityExplanation: Gymnosperms (like Junipers) are "naked seed" plants that do not produce flowers. Angiosperms (like roses) are flowering plants that produce seeds enclosed within fruit.  Question 13A student made a collection of plants having flowers and seeds... single seed leaf embryo, long and thin leaves with parallel veins, and stems with scattered vascular bundles. Which option contains plants that can be categorized under his collection?A. Grasses, orchids, teff and rosesB. Grasses, orchids, teff and beansC. Grasses, sunflowers, teff and maizeD. Grasses, orchids, teff and maizeAnswer: D   Topic: Monocots vs. DicotsExplanation: These characteristics (one cotyledon, parallel leaf veins, scattered vascular bundles) specifically define monocot plants. Grasses, orchids, teff, and maize are all monocots.  Question 14Food chain: Leaves → Grasshoppers → Rodents → Leopards. What will happen if the number of rodents significantly decreases?A. an increase in the number of leopards.B. fewer grasshoppers in the chain.C. no change in the number of leopard.D. an increase in the number of grasshoppers.Answer: D   Topic: Ecology / Food ChainsExplanation: Rodents are the natural predators of grasshoppers in this chain. If the rodent population drops, there are fewer predators to eat the grasshoppers, leading to an increase in the grasshopper population.  Question 15Which of the following is NOT a key process involved in the carbon cycle?A. EvaporationB. Cellular respirationC. PhotosynthesisD. DecompositionAnswer: A   Topic: Biogeochemical CyclesExplanation: Evaporation is a major part of the Water Cycle. Photosynthesis, respiration, and decomposition are the primary drivers of carbon movement through the environment.  Question 16Which of the following is correct about mitosis? It is a division of:A. somatic cells to make daughter cells with half chromosome.B. sex cells to make identical daughter cells with doubled chromosome.C. somatic cells to make identical daughter cells.D. sex cells to make different daughter cells.Answer: C   Topic: Cell DivisionExplanation: Mitosis occurs in somatic (body) cells to produce two daughter cells that are genetically identical to the parent cell.  Question 17Which one of the following features is common for mitosis and meiosis? They both involve:A. replication of DNA and the formation of daughter cells.B. production of daughter cells identical to the parent cell.C. formation of cells with the same chromosome number as parent cell.D. spermatogenesis and oogenesis processes in males and females.Answer: A   Topic: Cell DivisionExplanation: Before any cell division occurs, the DNA must be replicated during interphase to ensure that the resulting daughter cells receive the necessary genetic instructions.  Question 18Which tissues of plant leaves are involved in waterproofing, major photosynthetic, and major gas exchange activities, respectively?A. Guard cells, palisade mesophyll and epidermisB. Guard cells, palisade mesophyll and spongy mesophyllC. Waxy cuticle, palisade mesophyll and spongy mesophyllD. Waxy cuticle, palisade mesophyll and epidermisAnswer: C   Topic: Plant AnatomyExplanation: The waxy cuticle provides waterproofing; the palisade mesophyll contains high concentrations of chloroplasts for photosynthesis; and the spongy mesophyll has air spaces to facilitate gas exchange.  Question 19Which of the following is correct about the movement of water in plants? It moves:A. against a water potential gradient.B. across the phloem tissue by diffusion.C. across the tissues of a plant by osmosis.D. by using energy until it reaches to the xylem.Answer: C   Topic: Transport in PlantsExplanation: Water moves from the soil through the root tissues and into the xylem primarily by osmosis, moving from an area of high water potential to an area of lower water potential.  Question 20What will happen to the growth of the plant when you remove indole-acetic acid (IAA) from the main shoot part of the plant?A. The plant will bush out.B. It stimulates dropping of leaves.C. The main shoot of the plant elongates.D. The growth of side shoots will slow down.Answer: A   Topic: Plant HormonesExplanation: IAA (an auxin) produced at the shoot tip maintains apical dominance, which inhibits the growth of lateral buds. Removing the tip removes this source of IAA, allowing lateral buds to grow and causing the plant to become bushy.  
+Question 21
+Which of the following is correct about animals? They are:
+
+A. Respire, excrete, autotrophic and reproduce
+
+B. Unicellular, excrete, heterotrophic and motility
+
+C. Heterotrophic, excrete, motility and grow
+
+D. Respire, multicellular, autotrophic and reproduce
+
+Answer: C
+
+Topic: Characteristics of Animals
+
+Explanation: Animals are multicellular organisms that cannot produce their own food (heterotrophic). Key characteristics include the ability to move (motility), grow, and remove metabolic waste (excretion).
+
+Question 22
+A grade 11 student observed and identified some animal groups having closed circulatory system, centralized nervous system with brain and sensory organs. Based on their identification, select one of the following animals that can belong to this group?
+
+A. Snails
+
+B. Earthworm
+
+C. Squid
+
+D. Snake
+
+Answer: C
+
+Topic: Animal Diversity (Invertebrates)
+
+Explanation: While snakes are vertebrates with these features, among the invertebrates listed, cephalopods (like Squids) are highly advanced. They possess a closed circulatory system and a sophisticated centralized brain, unlike snails (open system) or earthworms (simpler nervous system).
+
+Question 23
+What does it mean if an animal is poikilothermic? It:
+
+A. changes its body temperature with environmental condition.
+
+B. increases its metabolic rate during cold and hot conditions.
+
+C. keeps its body temperature constant regardless of external changes.
+
+D. produces heat when temperature falls by activating the hypothalamus.
+
+Answer: A
+
+Topic: Homeostasis / Thermoregulation
+
+Explanation: Poikilotherms (ectotherms) lack internal physiological mechanisms to maintain a constant body temperature. Their internal temperature fluctuates according to the temperature of their surroundings.
+
+Question 24
+Which one of the following statements is correct about the catalytic activities of enzymes? They:
+
+A. change the overall nature of the products.
+
+B. allow reactions in cells to take place quickly.
+
+C. alter themselves at the end of biochemical reactions.
+
+D. increase the energy required to start a reaction.
+
+Answer: B
+
+Topic: Enzymes
+
+Explanation: Enzymes are biological catalysts. They speed up chemical reactions by lowering the activation energy (the energy needed to start the reaction) without being consumed or changed in the process.
+
+
+Getty Images
+Question 25
+Four students draw different protein structure posters:
+I: Polypeptide folded into α-helix and β-sheet
+II: Amino acid sequences and peptide bonds
+III: Multiple folded protein subunits in a multi-subunit complex
+IV: Side chain interaction and overall 3-D shape
+Which student drew secondary and quaternary structures, respectively?
+
+A. I and IV
+
+B. II and III
+
+C. I and III
+
+D. II and IV
+
+Answer: C
+
+Topic: Protein Structure
+
+Explanation: Secondary structure (I) refers to local folding patterns like α-helices. Quaternary structure (III) involves the arrangement and interaction of multiple polypeptide chains (subunits) working together.
+
+
+Shutterstock
+Question 26
+How does the induced-fit model explain enzyme specificity? They:
+
+A. change the shape of active site slightly to fit substrates precisely.
+
+B. have a rigid active site that can just bind to single substrate.
+
+C. have multiple active sites that can fit to different substrates.
+
+D. bind to whatever the shape of substrate that fits to allosteric site.
+
+Answer: A
+
+Topic: Enzyme Mechanism
+
+Explanation: Unlike the "Lock and Key" model, the Induced Fit model suggests the enzyme's active site is flexible and molds its shape slightly around the substrate to ensure a tighter, more functional fit.
+
+Question 27
+What happens to the substrate molecule when a competitive inhibitor binds with an enzyme? It:
+
+A. undergoes conformational change.
+
+B. cannot bind with the active site.
+
+C. binds to the allosteric site temporarily.
+
+D. easily binds with the active site.
+
+Answer: B
+
+Topic: Enzyme Inhibition
+
+Explanation: Competitive inhibitors mimic the shape of the substrate and compete for the same active site. When the inhibitor occupies the site, the actual substrate is physically blocked from binding.
+
+Question 28
+What will happen to the reaction if you add a certain inhibitor or activator to the substrate having allosteric enzyme set up?
+
+A. Inhibitor binds to active site to speed up the reaction.
+
+B. Inhibitor binds to regulatory site to increase rate of reaction.
+
+C. Activator binds to active site to initiate the reaction.
+
+D. Activator binds to regulatory site to activate the reaction.
+
+Answer: D
+
+Topic: Allosteric Regulation
+
+Explanation: Allosteric enzymes have a "regulatory site" (or allosteric site) separate from the active site. Activators bind here to change the enzyme's shape to favor substrate binding, while inhibitors do the opposite.
+
+
+Shutterstock
+Explore
+Question 29
+Which one of the following classes of enzyme and type of reactions they catalyze is correctly matched?
+
+A. Oxidoreductases - transfer functional groups
+
+B. Transferases - transfer of electrons
+
+C. Ligases - join two molecules using energy (ATP)
+
+D. Lyases - catalyze the hydrolysis of bonds
+
+Answer: C (Note: Based on standard classifications; Option C is the functional definition of Ligases).
+
+Topic: Enzyme Classification
+
+Explanation: Ligases catalyze the joining (ligation) of two large molecules. Oxidoreductases handle electron transfer, and Transferases move functional groups.
+
+Question 30
+If an enzyme works only between 20–45°C and pH 4–9, which works best during optimization?
+
+A. Temperature below 20°C makes it more active.
+
+B. pH above 9 increases collisions.
+
+C. Temperature between 20°C and 45°C results in little denaturation and increased collisions.
+
+D. Optimum pH is below 4.
+
+Answer: C
+
+Topic: Enzyme Optimization
+
+Explanation: Within the functional range, increasing temperature (up to the optimum) increases molecular collisions without yet causing the protein to denature (unfold).
+
+Question 31
+All of the following features define a chromosome EXCEPT:
+
+A. contains hundreds to thousands of genes.
+
+B. exists in pairs in diploid organisms.
+
+C. made up of DNA and protein.
+
+D. functional unit of inheritance.
+
+Answer: D
+
+Topic: Genetics
+
+Explanation: The gene is the functional unit of inheritance, not the whole chromosome. Chromosomes are the structures that carry these units.
+
+Question 32
+Which structural and functional difference is observed between DNA and RNA?
+
+A. Same bases but different sugars.
+
+B. RNA produces DNA through transcription.
+
+C. RNA stores genetic material while DNA involves in protein synthesis.
+
+D. DNA is very stable molecule while RNA is degraded quickly.
+
+Answer: D
+
+Topic: Nucleic Acids
+
+Explanation: DNA is double-stranded and chemically stable for long-term storage. RNA is usually single-stranded and much more transient, often being broken down quickly after its message is translated.
+
+
+Shutterstock
+Explore
+Question 33
+All of the following events occur during telophase I of meiosis I EXCEPT:
+
+A. crossing over takes place.
+
+B. each of the spindle fibers disappears.
+
+C. set of chromosomes come together.
+
+D. nuclear envelope reforms.
+
+Answer: A
+
+Topic: Meiosis
+
+Explanation: Crossing over occurs during Prophase I, not Telophase I. Telophase is the final stage where the cell prepares to split into two.
+
+Question 34
+In a cross (AA x aa), F1 is Aa. What is the count of heterozygous dominant (Aa) if 1000 offspring are produced by self-crossing F1 (Aa x Aa)?
+
+A. 200
+
+B. 750
+
+C. 500
+
+D. 250
+
+Answer: C
+
+Topic: Mendelian Genetics
+
+Explanation: A monohybrid cross (Aa x Aa) yields a genotypic ratio of 1 AA : 2 Aa : 1 aa. Thus, 50% (500 out of 1000) will be heterozygous (Aa).
+
+
+Shutterstock
+Explore
+Question 35
+If a test cross of a green pod plant results in 100% green pod offspring, the parent genotype was:
+
+A. homozygous dominant.
+
+B. homozygous recessive.
+
+C. heterozygous dominant.
+
+D. incomplete dominant.
+
+Answer: A
+
+Topic: Genetic Crosses
+
+Explanation: A test cross involves breeding an individual with a homozygous recessive (aa). If all offspring show the dominant trait, the parent must have been homozygous dominant (AA) because it provided a dominant allele to every offspring.
+
+Question 36
+Which of the following are examples of non-Mendelian inheritance?
+
+Inflated pod dominant over pinched.
+
+Red cow + white bull = roan calf (codominance).
+
+AB blood type (codominance).
+
+Red + white roses = pink rose (incomplete dominance).
+
+A. 1, 2, 3
+
+B. 1, 3, 4
+
+C. 1, 2, 4
+
+D. 2, 3, 4
+
+Answer: D
+
+Topic: Patterns of Inheritance
+
+Explanation: Option 1 follows standard Mendelian dominance. Options 2, 3, and 4 involve codominance and incomplete dominance, which are "non-Mendelian" because the traits blend or show both alleles simultaneously.
+
+Question 37
+Farmers want to maintain sheep with long tails through breeding sheep from their own locality. This is:
+
+A. Inbreeding
+
+B. Crossbreeding
+
+C. Genetic engineering
+
+D. Cloning
+
+Answer: A
+
+Topic: Applied Genetics
+
+Explanation: Inbreeding involves breeding closely related individuals or those within the same local population to preserve specific desired traits.
+
+Question 38
+If progesterone remains high after ovulation, what will be the most likely outcome?
+
+A. FSH will be produced rapidly.
+
+B. Oestrogen will decrease, closing the lining.
+
+C. Uterus lining will be maintained and prepared for pregnancy.
+
+D. Corpus luteum will be regenerated.
+
+Answer: C
+
+Topic: Human Reproduction
+
+Explanation: Progesterone is the "pregnancy hormone." Its primary role is to maintain the thick, vascularized lining of the uterus (endometrium) to support a potential embryo.
+
+Question 39
+The most reliable contraceptive method requiring surgery that prevents ovum travel is:
+
+A. contraceptive injection.
+
+B. spermicide.
+
+C. intrauterine device.
+
+D. sterilization.
+
+Answer: D
+
+Topic: Reproductive Health
+
+Explanation: Sterilization (tubal ligation for women) is a surgical procedure that permanently blocks or cuts the fallopian tubes, preventing the egg from meeting the sperm.
+
+Question 40
+Which of the following increases the risk of being infected by STIs?
+
+A. No history of infections
+
+B. Misuse of drugs that inhibit judgment
+
+C. Protective sexual contact
+
+D. Consistent use of condoms
+
+Answer: B
+
+Topic: Reproductive Health
+
+Explanation: Substance abuse (drugs/alcohol) can impair decision-making and lead to high-risk behaviors, such as unprotected sex, which directly increases the risk of STI transmission.
+Question 41Two women used different contraceptives. Woman I had a device fitted in her uterus that blocked sperm. Woman II used a method that prevented ovulation via hormones. Which methods did they use?A. Sterilization and Injectable contraceptivesB. Post pill and copper-coated intrauterine deviceC. Contraceptive injection and contraceptive implantD. Copper-coated intrauterine device and contraceptive injectionAnswer: DTopic: Reproductive HealthExplanation: An Intrauterine Device (IUD) is placed inside the uterus to prevent fertilization. Contraceptive injections or implants use hormones to stop the ovaries from releasing eggs (ovulation).Question 42The study in village 1 showed harmful practices like forcing underage girls to get married based on norms. This practice is:A. Gender equalityB. Early marriageC. Family planningD. Sexual consentAnswer: BTopic: Reproductive Health / Social IssuesExplanation: Forcing underage girls into marriage is defined as early marriage, which is a harmful traditional practice that negatively impacts the reproductive and psychological health of young girls.Question 43(Text inference based on curriculum) Which of the following is a benefit of family planning?A. Increasing the rate of population growthB. Improving the health of the mother and childC. Reducing the availability of resourcesD. Encouraging early pregnancyAnswer: BTopic: Reproductive HealthExplanation: Family planning allows for proper spacing between births, which significantly reduces maternal and infant mortality rates and ensures better care for children.Question 44Which part of the male reproductive system is responsible for the production of sperm and testosterone?A. Vas deferensB. Prostate glandC. TestesD. ScrotumAnswer: CTopic: Human Reproductive SystemExplanation: The testes are the primary male reproductive organs. They contain seminiferous tubules for sperm production and Leydig cells for secreting testosterone.ShutterstockQuestion 45Which of the following activities CANNOT be used for the conservation of wildlife?I. Establishing national parksII. Wild sanctuariesIII. Preparing wildlife reservesIV. Practicing overgrazingA. IIB. IC. IIID. IVAnswer: DTopic: Conservation BiologyExplanation: Overgrazing destroys habitats, leads to soil erosion, and reduces the food supply for wild animals, thus working against conservation efforts.Question 46Identify the air pollutants that cause acid rain and its effects, respectively.A. Carbon dioxide and methane - melting of ice capsB. Sulphur dioxides and nitrogen dioxides - damaging plants and waterC. Perfluorocarbons - causing skin cancerD. Chlorofluorocarbons - increasing UV raysAnswer: BTopic: Environmental Biology / PollutionExplanation: Sulphur dioxide ($SO_2$) and nitrogen oxides ($NO_x$) react with water vapor in the atmosphere to form sulfuric and nitric acids, which fall as acid rain, lowering the pH of water bodies and damaging vegetation.Question 47Which of the following is a cause and effect of global warming, respectively?A. Greenhouse gases and dropping of sea levelsB. Greenhouse gases and loss of biodiversityC. Burning of fossil fuels and dropping of sea levelD. Reforestation and increase in temperatureAnswer: BTopic: Environmental Biology / Climate ChangeExplanation: Greenhouse gases (like $CO_2$) trap heat in the atmosphere. The resulting rise in temperature (global warming) leads to habitat loss, which causes a significant decline in biodiversity.Question 48What is the primary purpose of creating transgenic organisms?A. generate pathogenic organismsB. produce organisms that mimic human beingsC. promote expression of desired genes that improve nutritional qualityD. produce novel organisms that affect reproductionAnswer: CTopic: BiotechnologyExplanation: Transgenic organisms (GMOs) are created by inserting specific genes into an organism to give it a beneficial trait, such as pest resistance, drought tolerance, or enhanced vitamin content (e.g., Golden Rice).Question 49What is the role of biology in the investigation of a criminal case?A. detect flavor compounds in foodB. examine potential sources of evidence using blood, saliva, and hairC. sense pathogens using immunochemical systemsD. determine the production of complex organic compoundsAnswer: BTopic: Forensic BiologyExplanation: Forensic biology uses biological evidence such as DNA from blood, hair follicles, or saliva to identify individuals present at a crime scene.Question 50How does biological washing powder save energy?A. use lipase enzyme without other combinationB. effective in cleaning clothes at lower temperaturesC. requires boiling water to activate enzymesD. increases the time needed for washingAnswer: BTopic: Enzymes in IndustryExplanation: Biological detergents contain enzymes (proteases, lipases) that break down stains effectively at cool or warm temperatures ($30-40^\circ C$), eliminating the need for high-heat washes.Question 51Which of the following is a characteristic of all microorganisms?A. They are all pathogenic to humans.B. They are too small to be seen with the naked eye.C. They all possess a true nucleus.D. They are all multicellular.Answer: BTopic: MicrobiologyExplanation: By definition, microorganisms (microbes) are organisms that require a microscope to be seen clearly due to their microscopic size.Question 52Which of the following features are shared by all bacteria?A. Presence of a nuclear membraneB. Cell wall and lack of membrane-bound organellesC. Mitochondria and special chlorophyllD. Golgi bodies and complex genetic materialsAnswer: BTopic: Microbiology / ProkaryotesExplanation: Bacteria are prokaryotes. They have a cell wall (mostly peptidoglycan) and lack membrane-bound organelles like mitochondria or a nucleus.ShutterstockQuestion 53Which group of archaea are found in volcanic vents and hot vapors?A. HyperthermophilesB. AcidophilesC. HalophilesD. PsychrophilesAnswer: ATopic: ArchaebacteriaExplanation: "Thermophile" means heat-loving. Hyperthermophiles are adapted to survive in extreme heat, such as hydrothermal vents, often exceeding $80^\circ C$.Question 54From the fungal diseases given below, which one is transmitted sexually?A. CandidiasisB. AspergillosisC. TineasD. DermatophytosisAnswer: ATopic: Fungal DiseasesExplanation: While Candida is part of the normal flora, it can be passed between partners during sexual contact, leading to yeast infections (Candidiasis).Question 55Which methods do protozoans use to get their nutrition?I. Using nutrients dissolved in the surrounding mediumII. Manufacturing own nutrients by photosynthesisIII. Depending on other plants or animals for foodA. I onlyB. I and II onlyC. II and III onlyD. I, II and IIIAnswer: DTopic: ProtozoaExplanation: Protozoans are diverse; some are saprozoic (I), some are autotrophic like Euglena (II), and many are heterotrophic/predatory (III).Question 56Which disease is correctly matched with its symptoms and transmission?A. Chickenpox - runny nose - respiratory dropletsB. Measles - paralysis - bite from animalsC. Polio - commonly no symptoms - fecal-oral routeD. Rabies - swollen parotid glands - infected salivaAnswer: CTopic: Viral DiseasesExplanation: Polio is primarily transmitted via the fecal-oral route. Interestingly, about 72% of people infected with polio show no symptoms, though it can lead to paralysis in rare cases.Question 57What was Koch's first postulate?A. The same microorganisms are present in every case of the disease.B. The isolated microorganisms cause the same disease in a healthy animal.C. The same pathogens are re-isolated from the experimental animal.D. The microorganisms must be grown in a pure culture.Answer: ATopic: Microbiology / Koch's PostulatesExplanation: Koch’s first postulate states that the suspected pathogen must be found in abundance in all organisms suffering from the disease, but should not be found in healthy organisms.Question 58Which of the following is a viral disease?A. TuberculosisB. MalariaC. InfluenzaD. CholeraAnswer: CTopic: Infectious DiseasesExplanation: Influenza (the flu) is caused by the influenza virus. Tuberculosis and Cholera are bacterial, while Malaria is caused by a protozoan.Question 59Gram-staining is used to distinguish bacteria based on their:A. ShapeB. SizeC. Cell wall compositionD. Method of reproductionAnswer: CTopic: MicrobiologyExplanation: Gram-staining differentiates bacteria into Gram-positive (thick peptidoglycan) and Gram-negative (thin peptidoglycan with an outer membrane) based on how their cell walls retain crystal violet dye.Question 60Which method is most appropriate for destroying all forms of microbial life, including spores, on medical equipment?A. IncinerationB. TyndallizationC. SanitizationD. Sterilization (Autoclaving)Answer: D (Note: Autoclaving is the standard application for equipment)Topic: Microbial ControlExplanation: Sterilization is the process that eliminates or kills all forms of life and other biological agents, specifically reaching the high temperatures and pressures needed to kill resistant bacterial spores.
+Question 61
+As a clinical microbiologist, suppose you want to collect microbes from a food sample and isolate them via serial dilution. How do you determine the isolated colonies that grow on artificial media?
+
+A. counting the number of strains on the plate
+
+B. cross checking with other preserved specimens
+
+C. observing their morphological features
+
+D. inoculating them into other infected animals
+
+Answer: C
+
+Topic: Microbiology Techniques
+
+Explanation: After isolation, the first step in identification is observing "colony morphology," which includes the size, shape, color, and texture of the growth on the agar plate.
+
+Question 62
+What is the main difference between anabolism and catabolism in cellular metabolic pathways?
+
+A. Anabolism absorbs energy while catabolism releases energy.
+
+B. Anabolism is destructive while catabolism is constructive process.
+
+C. Anabolism occurs during respiration while catabolism occurs in photosynthesis.
+
+D. Anabolism breaks down macromolecules while catabolism buildups them.
+
+Answer: A
+
+Topic: Metabolism
+
+Explanation: Anabolism involves "building up" molecules and requires energy (endergonic). Catabolism involves "breaking down" molecules to release energy (exergonic).
+
+
+Shutterstock
+Explore
+Question 63
+Which of the following molecules serves as the primary energy currency of the cell?
+
+A. DNA
+
+B. Glucose
+
+C. ATP
+
+D. Protein
+
+Answer: C
+
+Topic: Cell Biology / Energy
+
+Explanation: Adenosine Triphosphate (ATP) is the universal energy carrier that powers almost all cellular activities.
+
+Question 64
+In photosynthesis, what is the functional difference between the thylakoid and the stroma? The thylakoid is the site for:
+
+A. cyclic pathway while stroma is a site for non-cyclic pathway.
+
+B. photolysis of water while stroma is a site for carbon fixation.
+
+C. generation of sugar while stroma is a site for photolysis of water.
+
+D. production of NADPH while stroma is a site for chemiosmosis.
+
+Answer: B
+
+Topic: Photosynthesis
+
+Explanation: The light-dependent reactions (including the splitting of water or photolysis) occur in the thylakoid membranes. The light-independent reactions (Calvin Cycle/carbon fixation) occur in the fluid stroma.
+
+Question 65
+Which one of the following comparisons between cyclic and non-cyclic photophosphorylation is correct?
+
+A. Non-cyclic produces ATP, NADPH and O 
+2
+​
+ , but cyclic produces ATP only.
+
+B. Non-cyclic uses oxygen as the final electron acceptor.
+
+C. Non-cyclic uses photosystem I only.
+
+D. Non-cyclic involves only photosystem II.
+
+Answer: A
+
+Topic: Photosynthesis
+
+Explanation: Non-cyclic flow involves both PS I and PS II and produces ATP, NADPH, and oxygen. Cyclic flow involves only PS I and produces only ATP.
+
+Question 66
+All of the following events happen in the reduction stages of the Calvin cycle EXCEPT:
+
+A. combining of CO 
+2
+​
+  with RuBP.
+
+B. utilization of ATP and NADPH molecules.
+
+C. conversion of 3-PGA into a sugar molecule.
+
+D. donating of electrons to a 3C-intermediates to form G3P.
+
+Answer: A
+
+Topic: The Calvin Cycle
+
+Explanation: Combining CO 
+2
+​
+  with RuBP is part of the Carbon Fixation stage, not the Reduction stage.
+
+
+Shutterstock
+Question 67
+What is the net gain of ATP molecules produced from one molecule of glucose during glycolysis?
+
+A. 4 ATP
+
+B. 2 ATP
+
+C. 36 ATP
+
+D. 38 ATP
+
+Answer: B
+
+Topic: Cellular Respiration
+
+Explanation: Although 4 ATP are produced, 2 ATP are consumed during the initial "investment phase," resulting in a net gain of 2 ATP.
+
+Question 68
+Photosynthesis helps in reducing global warming by:
+
+A. releasing oxygen into the atmosphere
+
+B. absorbing carbon dioxide from the atmosphere
+
+C. constantly removing oxygen from the atmosphere
+
+D. adding natural gas to the atmosphere
+
+Answer: B
+
+Topic: Environmental Biology / Photosynthesis
+
+Explanation: Plants act as "carbon sinks" by taking in CO 
+2
+​
+ , a major greenhouse gas, for use in the Calvin Cycle.
+
+Question 69
+What is the difference between substrate-level phosphorylation and oxidative phosphorylation?
+
+A. Substrate-level occurs in the mitochondria only.
+
+B. Substrate-level occurs during glycolysis and Kreb's cycle while oxidative occurs during the electron transport chain.
+
+C. They have the same source of energy.
+
+D. Oxidative occurs in anaerobic respiration.
+
+Answer: B
+
+Topic: Cellular Respiration
+
+Explanation: Substrate-level phosphorylation is the direct transfer of a phosphate group to ADP. Oxidative phosphorylation uses the energy from the electron transport chain and chemiosmosis to produce ATP.
+
+Question 70
+Which one of the following is correct about the energy liberation phase of glycolysis? It:
+
+A. hydrolyses two ATP molecules.
+
+B. breaks six carbon molecules into two G3P.
+
+C. produces four ATP, two NADH and two molecules of pyruvate.
+
+D. converts pyruvate into lactic acid.
+
+Answer: C
+
+Topic: Glycolysis
+
+Explanation: In the second half of glycolysis (energy payoff), the cell produces 4 ATP and 2 NADH, ending with 2 molecules of pyruvate.
+
+Question 71
+Where does the Krebs Cycle (Citric Acid Cycle) take place in eukaryotic cells?
+
+A. Cytoplasm
+
+B. Mitochondrial matrix
+
+C. Inner mitochondrial membrane
+
+D. Ribosome
+
+Answer: B
+
+Topic: Cellular Respiration
+
+Explanation: While glycolysis occurs in the cytoplasm, the Krebs cycle occurs within the central matrix of the mitochondria.
+
+Question 72
+In the absence of oxygen, yeast cells undergo fermentation to produce:
+
+A. Lactic acid and ATP
+
+B. Ethanol, CO 
+2
+​
+ , and ATP
+
+C. Glucose and oxygen
+
+D. Pyruvate and water
+
+Answer: B
+
+Topic: Anaerobic Respiration
+
+Explanation: Alcoholic fermentation in yeast converts pyruvate into ethanol and carbon dioxide while regenerating NAD 
++
+  to allow glycolysis to continue.
+
+Question 73
+What is the difference between aerobic and anaerobic respirations?
+
+A. Aerobic ends with different products while the same product results in anaerobic.
+
+B. Proteins are the main respiratory substrate for both.
+
+C. Aerobic respiration produces much more energy than anaerobic respiration.
+
+D. Glycolysis is the first pathway for aerobic while Kreb's cycle is for anaerobic.
+
+Answer: C
+
+Topic: Cellular Respiration
+
+Explanation: Aerobic respiration produces up to 36–38 ATP per glucose, whereas anaerobic respiration (fermentation) produces only a net gain of 2 ATP.
+
+Question 74
+Which one of the following statements disproves spontaneous generation theory based on stepwise experimental work?
+
+A. Life is an inherent property of the universe.
+
+B. Life was created by a supreme being.
+
+C. Both macro and micro-organisms arise from pre-existing organisms.
+
+D. Life reached Earth via spores on meteorites.
+
+Answer: C
+
+Topic: The Origin of Life / Biogenesis
+
+Explanation: This is the principle of Biogenesis, famously proven by Pasteur and Redi, which states that life only comes from other living things.
+
+
+Shutterstock
+Question 75
+Based on comparative anatomy, chimpanzees are the closest relatives to humans because of similarities in their:
+
+A. DNA sequences
+
+B. Skeletal structure and vestigial organs
+
+C. Diet and habitat
+
+D. Skin color
+
+Answer: B (Note: A is true for molecular biology, but the question specifies 'comparative anatomy')
+
+Topic: Evolution
+
+Explanation: Comparative anatomy looks at homologous structures and skeletal similarities that suggest a common ancestor.
+
+Question 76
+What is the term for the formation of a new species due to a population being divided by a physical barrier like a mountain?
+
+A. Sympatric speciation
+
+B. Allopatric speciation
+
+C. Polyploidy
+
+D. Genetic drift
+
+Answer: B
+
+Topic: Evolution / Speciation
+
+Explanation: Allopatric speciation occurs when geographic isolation prevents gene flow between two populations, leading them to evolve into separate species.
+
+
+Shutterstock
+Explore
+Question 77
+Which of the following is the correct order of the human evolutionary time line?
+
+Use of fire/tools | 2. Increase in brain size | 3. Homo sapiens | 4. Bipedal walking
+
+A. 2, 1, 3, 4
+
+B. 1, 3, 4, 2
+
+C. 3, 2, 4, 1
+
+D. 4, 2, 1, 3
+
+Answer: D
+
+Topic: Human Evolution
+
+Explanation: Evolutionary history generally shows bipedalism (4) came first, followed by brain expansion (2), tool/fire use (1), and finally the emergence of modern Homo sapiens (3).
+
+Question 78
+Which of the following is NOT a common cause of genetic mutation?
+
+A. Exposure to UV radiation
+
+B. Errors in DNA replication
+
+C. Extensive physical exercise
+
+D. Chemical substances
+
+Answer: C
+
+Topic: Genetics / Mutations
+
+Explanation: Mutations are changes in the DNA sequence caused by mutagens (radiation/chemicals) or replication errors. Physical exercise does not alter the DNA sequence.
+
+Question 79
+Which genetic phenomenon is common for both bottleneck and founder effects?
+
+A. High mutation rate
+
+B. Genetic drift that reduces diversity
+
+C. Gene flow that increases resistance
+
+D. Natural selection
+
+Answer: B
+
+Topic: Evolutionary Genetics
+
+Explanation: Both are types of genetic drift where a small population size leads to a random loss of alleles and decreased genetic variation.
+
+
+Shutterstock
+Question 80
+If a population of male black lions joins a white lion population on an island (Gene Flow), it will:
+
+A. Increase genetic variation in the island population.
+
+B. Decrease mutation rates.
+
+C. Lead to immediate extinction.
+
+D. Change allele frequencies in the terrestrial population.
+
+Answer: A
+
+Topic: Population Genetics
+
+Explanation: Gene flow (migration) introduces new alleles into a population's gene pool, thereby increasing its genetic diversity.
+
+Question 81
+Which of the following is an example of an anthropogenic (human-caused) driving factor that contributes to species extinction?
+
+A. Earthquake
+
+B. Volcanic eruption
+
+C. Expansion of agriculture
+
+D. Outbreak of wildfire (natural)
+
+Answer: C
+
+Topic: Conservation Biology
+
+Explanation: Anthropogenic factors are those resulting from human activity. The expansion of agriculture leads to massive habitat destruction, which is the primary driver of species extinction globally.
+
+Question 82
+Which one of the following statements is correct about the nervous system?
+
+A. Takes air into and out of the body to supply oxygen.
+
+B. Uses blood vessels to transport blood around the body.
+
+C. Consists of cells that produce chemicals into the blood via ducts.
+
+D. Receives and processes sensory information from internal and external parts of the body.
+
+Answer: D
+
+Topic: Human Biology / Nervous System
+
+Explanation: The primary function of the nervous system is to detect stimuli (sensory input), process that information in the brain or spinal cord, and coordinate a response.
+
+Question 83
+What is the best justification for the role of voltage-gated ion channels in nerve impulse transmission?
+
+A. Actively respond to membrane potential changes, leading to depolarization.
+
+B. Block the ions movement across the membrane to sustain neuron.
+
+C. Allow potassium ions to diffuse to the inside of the cell.
+
+D. Maintain a constant negative charge regardless of stimulus.
+
+Answer: A
+
+Topic: Nervous System / Action Potential
+
+Explanation: Voltage-gated channels open or close in response to changes in the membrane potential. When a stimulus reaches a threshold, sodium channels open, allowing Na 
++
+  to rush in, causing depolarization and the propagation of the nerve impulse.
+
+Question 84
+(Contextual inference) Which neurotransmitter is primarily involved in transmitting signals across the neuromuscular junction?
+
+A. Dopamine
+
+B. Acetylcholine
+
+C. Serotonin
+
+D. Adrenaline
+
+Answer: B
+
+Topic: Nervous System
+
+Explanation: Acetylcholine (ACh) is the specific neurotransmitter used by motor neurons to signal muscle fibers to contract.
+
+Question 85
+Identify the correct sequence of a reflex arc, such as the sudden touching of a hot plate.
+
+A. Interneuron → receptor → motor neuron → effector
+
+B. Sensory neuron → motor neuron → spinal cord → effector
+
+C. Sensory neuron → spinal cord → motor neuron → effector
+
+D. Interneuron → spinal cord → motor neuron → effector
+
+Answer: C
+
+Topic: Nervous System / Reflex Arc
+
+Explanation: A reflex arc follows a specific path: Stimulus → Receptor → Sensory Neuron → Spinal Cord (Interneuron) → Motor Neuron → Effector (Muscle).
+
+
+Shutterstock
+Question 86
+Select the option that contains the correct match of human ear structure and its function.
+
+A. Eustachian tube - balancing air pressure of the middle ear and throat
+
+B. Semicircular canals - concerned with production of nerve impulse for hearing
+
+C. Ear ossicles - concerned with the detection of motion
+
+D. Cochlea - transmits sound from the incus to the auditory nerve
+
+Answer: A
+
+Topic: Sensory Organs / The Ear
+
+Explanation: The Eustachian tube connects the middle ear to the pharynx to equalize pressure. The semicircular canals are for balance (not hearing), and the cochlea is the actual organ of hearing.
+
+
+Shutterstock
+Explore
+Question 87
+Which of the following describes the correct order of events during hearing?
+
+A. IV → I → II → III
+
+B. I → IV → II → III
+
+C. IV → II → I → III
+
+D. II → I → IV → III
+
+Answer: A (Based on the list: IV. Pinna directs sound → I. Amplification by ossicles → II. Hair cell movement → III. Brain response)
+
+Topic: Sensory Organs / Hearing
+
+Explanation: Sound travels from the outer ear (pinna/eardrum) to the middle ear (ossicles) and then to the inner ear (cochlea) before being sent to the brain.
+
+Question 88
+Which of the following conditions is caused by a deficiency of thyroxine in adults?
+
+A. Extreme hypothyroidism (Myxedema)
+
+B. Malfunction of adrenal cortex
+
+C. Over production of parathyroid hormone
+
+D. Lack of adrenalin production
+
+Answer: A
+
+Topic: Endocrine System
+
+Explanation: Thyroxine regulates metabolism. Low levels in adults lead to hypothyroidism, characterized by fatigue, weight gain, and slow heart rate.
+
+Question 89
+If a woman is admitted to hospital for giving birth, which hormone is helping her in the delivery of her baby and releasing of milk?
+
+A. Vasopressin
+
+B. Aldosterone
+
+C. Oxytocin
+
+D. Progesterone
+
+Answer: C
+
+Topic: Endocrine System / Reproduction
+
+Explanation: Oxytocin stimulates uterine contractions during labor and the "let-down" reflex for milk ejection during breastfeeding.
+
+Question 90
+How does ultrafiltration take place in the human kidney?
+
+A. Increasing concentration in the muscular sac.
+
+B. Building pressure in the knot of blood vessels (glomerulus) in the Bowman's capsule.
+
+C. Diffusing glucose into the microvilli.
+
+D. Reabsorbing water in the second coiled tubule.
+
+Answer: B
+
+Topic: Excretory System / Kidney Function
+
+Explanation: High blood pressure in the glomerulus forces water and small solutes out of the blood and into the Bowman's capsule, forming the filtrate.
+
+
+Shutterstock
+Question 91
+How does insulin regulate the blood glucose level if it is high? It stimulates:
+
+A. glycolysis, which converts glucose into pyruvate.
+
+B. glycogenesis, which converts glucose into glycogen in the liver.
+
+C. gluconeogenesis, which makes glucose from fats.
+
+D. the release of glucagon from the pancreas.
+
+Answer: B
+
+Topic: Endocrine System / Homeostasis
+
+Explanation: Insulin lowers blood sugar by signaling the liver and muscles to take up glucose and store it as glycogen (glycogenesis).
+
+Question 92
+When the body is dehydrated, the brain signals the:
+
+A. thyroid to increase metabolism.
+
+B. hypothalamus to release aldosterone.
+
+C. pituitary gland to release ADH to reabsorb water back into the blood.
+
+D. kidneys to excrete more salt.
+
+Answer: C
+
+Topic: Homeostasis / Osmoregulation
+
+Explanation: Anti-Diuretic Hormone (ADH) increases the permeability of the collecting ducts in the kidney, allowing more water to be reabsorbed into the blood.
+
+Question 93
+What is the most likely responsible greenhouse gas for global warming and its major source?
+
+A. Methane - aluminum smelting
+
+B. Carbon dioxide - fossil fuel combustion and deforestation
+
+C. Sulphur hexafluoride - rice paddies
+
+D. Perfluorocarbons - cattle digestive tracts
+
+Answer: B
+
+Topic: Environmental Biology
+
+Explanation: While methane is potent, CO2
+​
+is the most abundant human-contributed greenhouse gas, primarily from burning coal, oil, and gas.
+
+Question 94
+The effect of increased climate change on agricultural productivity is associated with:
+
+A. expansion of monoculture.
+
+B. shifts in rainfall patterns and increased frequency of extreme weather.
+
+C. improved soil fertility.
+
+D. decrease in pest populations.
+
+Answer: B
+
+Topic: Environmental Biology
+
+Explanation: Climate change disrupts traditional growing seasons through droughts, floods, and unpredictable rain, reducing crop yields.
+
+Question 95
+(Contextual inference) Which of the following is a primary consumer in an ecosystem?
+
+A. Grass
+
+B. Lion
+
+C. Zebra
+
+D. Fungi
+
+Answer: C
+
+Topic: Ecology
+
+Explanation: Primary consumers are herbivores that eat producers (plants). A Zebra eats grass, making it a primary consumer.
+
+Question 96
+(Contextual inference) What is the ecological role of fungi and bacteria in a food web?
+
+A. Producers
+
+B. Decomposers
+
+C. Tertiary consumers
+
+D. Scavengers
+
+Answer: B
+
+Topic: Ecology
+
+Explanation: Decomposers break down dead organic matter, recycling nutrients back into the soil for producers to use.
+
+
+
+Question 97
+Consider a pyramid of biomass. Which statement is correct?
+
+A. All organisms at the first level are eaten by those above.
+
+B. Most of the producer's materials are turned into secondary consumers.
+
+C. Much of the biomass from stage II is used by stage III to release energy for living.
+
+D. Biomass increases at each higher trophic level.
+
+Answer: C
+
+Topic: Ecology / Energy Flow
+
+Explanation: Only about 10% of biomass/energy is passed to the next level; the rest is lost as heat or used for metabolic processes like respiration.
+
+Question 98
+In a diagram of the human heart, which part is used for forcing oxygenated blood out of the heart and around the body?
+
+A. Right Atrium
+
+B. Right Ventricle
+
+C. Left Atrium
+
+D. Left Ventricle
+
+Answer: D
+
+Topic: Human Biology / Circulatory System
+
+Explanation: The Left Ventricle has the thickest muscular wall because it must pump oxygenated blood through the aorta to the entire body.
+
+
+
+
+

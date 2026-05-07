@@ -1,0 +1,345 @@
+Question 1: Bacterial cell wall is unique due to its   A. chemical composition.   B. freely permeability.   C. selective permeability.   D. mechanical support.   Answer: AExplanation: The bacterial cell wall is unique because it contains peptidoglycan (murein), a polymer consisting of sugars and amino acids that is not found in the cell walls of archaea or eukaryotes.Topic: Microbiology (Bacteria Structure)Question 2: Which genus of bacteria oxidize hydrogen sulphide to sulphate and make sulphate ions available to be taken by plant roots from the soil?   A. Klebsiella   B. Desulfovibrio   C. Azotobacter   D. Thiobacillus   Answer: DExplanation: Thiobacillus is a genus of sulfur-oxidizing bacteria that plays a key role in the sulfur cycle by converting hydrogen sulfide ($H_2S$) into sulfates ($SO_4^{2-}$), which plants can then absorb.Topic: Microbiology (Biogeochemical Cycles)Question 3: Which one of the following diseases is caused by food poisoning bacteria?   A. Candidiasis   B. Salmonellosis   C. Tuberculosis   D. Pneumonia   Answer: BExplanation: Salmonellosis is caused by Salmonella bacteria, which are typically contracted through contaminated food or water, leading to gastrointestinal distress. Candidiasis is fungal, while Tuberculosis and Pneumonia are primarily respiratory infections.Topic: Microbiology (Bacterial Diseases)Question 4: Which one of the following is correct concerning the reproductive cycles of viruses?   A. Both lytic and lysogenic life cycles release new viruses without the genetic alteration of the host cell.   B. In lysogenic life cycle the DNA of the virus integrates with the host cell's DNA.   C. Both lytic and lysogenic life cycles undergo the same life cycle but ending with different results.   D. In lytic life cycle, viruses are released without killing the host cell.   Answer: BExplanation: In the lysogenic cycle, the viral genome (prophage) integrates into the host's chromosome and replicates along with it without destroying the cell immediately. In the lytic cycle, the host cell is usually ruptured (lysed) to release new virions.Topic: Virology (Viral Replication)Question 5: Unlike free living cells, viruses are completely   A. pathogenic to a living cell.   B. mutual to a living cell.   C. parasitic to a living cell.   D. harmful to a living cell.   Answer: CExplanation: Viruses are "obligate intracellular parasites," meaning they cannot reproduce or carry out metabolic processes outside of a host cell. While many are pathogenic (harmful), the term "parasitic" best describes their biological nature.Topic: Virology (Characteristics of Viruses)Question 6: Why are vaccines important? Because they help to   A. trigger the immune system.   B. kill pathogens.   C. prevent functional diseases.   D. heal wounds.   Answer: AExplanation: Vaccines contain weakened or inactive parts of a particular organism (antigen) that trigger an immune response within the body, allowing the immune system to "remember" the pathogen for future encounters.  Topic: Immunology/Microbiology (Prevention of Disease)
+Question 7: Assume you wanted to demonstrate compatibility of blood groups. You took four test tubes labeled O, A, B, and AB based on the blood group that each test tube contains. Then you added unknown blood sample into each test tube and no agglutination was observed in each test tube. From this, you can conclude that the unknown blood sample was   A. blood group B.   B. blood group O.   C. blood group A.   D. blood group AB.   Answer: BExplanation: Blood group O is the universal donor because it lacks A and B antigens on the red blood cell surface. Therefore, when added to tubes containing antibodies of other groups (A, B, or AB), no agglutination (clumping) will occur.Topic: Human Biology (Circulatory System - Blood Groups)Question 11: During gas exchange between the alveoli and blood capillaries, oxygen is absorbed by the blood while carbon dioxide is removed. This opposite direction of gas exchange occurs due to   A. difference in the concentration gradient of oxygen and carbon dioxide.   B. difference in the molecular size of oxygen and carbon dioxide.   C. thicker layer of the capillaries.   D. the small surface area of the alveoli.   Answer: AExplanation: Gas exchange in the lungs happens via passive diffusion. Oxygen moves from the alveoli (high concentration) to the blood (low concentration), while $CO_2$ moves from the blood (high concentration) to the alveoli (low concentration) following the partial pressure gradient.Topic: Human Biology (Respiratory System)Question 13: Which one of the following is a correct order of blood components responsible for: 1. Transport of oxygen, 2. Fight against diseases, 3. Cause blood clotting?   A. White blood cells, platelets, red blood cells   B. Platelets, white blood cells, red blood cells   C. Red blood cells, white blood cells, platelets   D. Red blood cells, platelets, white blood cells   Answer: CExplanation: 1. Red blood cells (Erythrocytes) transport oxygen via hemoglobin. 2. White blood cells (Leukocytes) are the primary defense against pathogens. 3. Platelets (Thrombocytes) are essential for the clotting process (hemostasis).Topic: Human Biology (Circulatory System - Blood Components)Question 14: What is the cause of the back flow of blood into the atria from the ventricles? It could be damage of the   A. aorta.   B. pulmonary artery.   C. valves.   D. pulmonary vein.   Answer: CExplanation: Heart valves (specifically the atrioventricular valves like the mitral and tricuspid) are designed to ensure one-way blood flow. If they are damaged or "leaky," blood can flow backward (regurgitation) into the atria during ventricular contraction.Topic: Human Biology (Anatomy - Heart Structure)Question 15: The capillaries are blood vessels that have thin wall and large surface area since their function is   A. transport of oxygenated blood.   B. exchange of substances.   C. to return blood to the heart.   D. transport of deoxygenated blood.   Answer: BExplanation: Capillaries are only one cell thick (the endothelium). This minimal distance, combined with a massive total surface area, allows for the efficient exchange of gases, nutrients, and wastes between the blood and tissues.Topic: Human Biology (Circulatory System - Blood Vessels)
+Question 16: During image formation, light is refracted twice before it is focused on the retina. This phenomenon happens at theA. aqueous humour and lens.B. iris and lens.C. lens and vitreous humour.D. cornea and lens.Answer: DExplanation: While several parts of the eye contribute to light bending, the cornea performs the majority of the refraction (initial bending), and the lens provides the fine-tuning necessary to focus the image sharply on the retina.Topic: Human Biology (Sensory Organs - The Eye)Question 18: Short-sightedness is corrected by a concave lens because the problem arises due to aA. weak eye lens that converges light slightly.B. powerful eye lens that diverges light.C. weak eye lens that diverges light.D. strong eye lens that converges light too soon.Answer: DExplanation: In short-sightedness (myopia), the eyeball is often too long or the lens is too powerful, causing light to focus in front of the retina rather than on it. A concave lens diverges light before it enters the eye, pushing the focal point back onto the retina.Topic: Human Biology (Sensory Organs - Eye Defects)Shutterstock Explore Question 20: Secretions of endocrine glands require receptors on cell membrane to be picked by their targets while exocrine secretions do not. This is becauseA. exocrine glands secrete hormone directly to the blood stream.B. endocrine glands are controlled by the nervous system.C. endocrine glands are ductless.D. endocrine glands produce protein-based hormones.Answer: CExplanation: Endocrine glands are ductless and release hormones directly into the bloodstream. Because hormones travel throughout the entire body via blood, they need specific receptors on target cells to ensure only the intended cells respond. Exocrine glands use ducts to deliver secretions directly to a specific site (like sweat to the skin).Topic: Human Biology (Endocrine System)Question 61: Nerve impulses transmit via neurotransmitters at theA. axon.B. cell body.C. synapse.D. myelin sheath.Answer: CExplanation: The synapse is the microscopic gap between two neurons. Since electrical impulses cannot jump this gap, the signal is converted into a chemical signal called a neurotransmitter to cross to the next neuron.Topic: Human Biology (Nervous System - Synaptic Transmission)Getty ImagesBatch 4: Ecology and Environmental BiologyQuestion 22: Currently, natural resources are being depleted at increasing rate and waste materials are accumulated and discharged freely into water bodies. What is the best strategy to overcome these problems?A. DecompositionB. SuccessionC. FossilizationD. RecyclingAnswer: DExplanation: Recycling addresses both resource depletion (by reusing materials) and waste accumulation (by keeping materials out of the waste stream/water bodies), making it a key strategy for sustainability.Topic: Ecology (Environmental Conservation)Question 23: Which stage of the nitrogen cycle needs the role of Rhizobium?A. DecompositionB. DenitrificationC. Nitrogen fixationD. NitrificationAnswer: CExplanation: Rhizobium is a genus of bacteria that lives in the root nodules of leguminous plants. They perform nitrogen fixation, converting atmospheric nitrogen ($N_2$) into ammonia ($NH_3$), which plants can use.Topic: Ecology (Biogeochemical Cycles - Nitrogen Cycle)Question 24: A key aspect in the process of recovery of an ecosystem through succession is thatA. pioneer species always make the environment better.B. higher organisms colonize the environment first.C. a climax community of lichens and mosses is established at the end.D. pioneer species always tend to be lower animals.Answer: AExplanation: Pioneer species (like lichens) are the first to colonize bare rock or disturbed ground. As they live and die, they create soil and change the environmental conditions, making the area more suitable for more complex species that follow.Topic: Ecology (Ecological Succession)Question 33: If you are asked to draw a pyramid of biomass of an aquatic habitat that contains zooplankton, herrings, sea lions and phytoplankton, which organisms should be placed at the top of the pyramid?A. PhytoplanktonB. ZooplanktonC. HerringsD. Sea lionsAnswer: DExplanation: In an ecological pyramid, the top represents the apex predator or the highest trophic level. In this food chain (Phytoplankton $\rightarrow$ Zooplankton $\rightarrow$ Herring $\rightarrow$ Sea Lion), the sea lion is the top consumer.Topic: Ecology (Energy Flow and Pyramids)
+Question 25: What are the common plants of the boreal forest?
+
+A. Deciduous trees
+
+B. Conifers
+
+C. Mosses
+
+D. Epiphytes
+
+Answer: B
+
+Explanation: The boreal forest (also known as Taiga) is dominated by cone-bearing needle-leaved evergreen trees called conifers, such as pines, spruces, and firs, which are adapted to cold climates and short growing seasons.
+
+Topic: Ecology (Biomes)
+
+Question 28: Actions such as protection of individual species, reduction of pollution, and biodiversity conservation can collectively be taken as methods of:
+
+A. agricultural expansion.
+
+B. biodiversity conservation.
+
+C. fighting global warming.
+
+D. fighting soil erosion.
+
+Answer: B
+
+Explanation: These actions are all components of conservation biology, which aims to protect species, their habitats, and ecosystems from excessive rates of extinction and the erosion of biotic interactions.
+
+Topic: Environmental Biology (Conservation)
+
+Question 29: Which one of the following plants is NOT endemic to Ethiopia?
+
+A. Mango
+
+B. Zigba
+
+C. Noug
+
+D. Enset
+
+Answer: A
+
+Explanation: Mango is a tropical fruit tree native to South Asia. In contrast, Enset (Ensete ventricosum), Noug (Guizotia abyssinica), and Zigba (Afrocarpus falcatus) are native/endemic to the Ethiopian region.
+
+Topic: Biology of Ethiopia (Endemic Species)
+
+Question 34: Which one of the following is an adaptation to reduce water loss in plants?
+
+A. a single layered epidermis in leaves
+
+B. thin broad leaves
+
+C. large and wide stomata
+
+D. leaves covered with waxy cuticle
+
+Answer: D
+
+Explanation: The waxy cuticle is a lipid-based outer layer that acts as a waterproof barrier, significantly reducing the amount of water lost through evaporation from the leaf surface.
+
+Topic: Plant Biology (Adaptation)
+Question 50: Which one of the following is the neo-Darwinian idea of evolution?
+
+A. inheritance of acquired characteristics.
+
+B. natural selection through genetics and behavior.
+
+C. use and disuse of anatomical structures.
+
+D. competitions between living organisms.
+
+Answer: B
+
+Explanation: Neo-Darwinism (the Modern Synthesis) combines Darwin’s theory of natural selection with modern genetics. It explains how variations arise through mutations and gene recombination and how these are selected in a population.
+
+Topic: Evolution (Modern Synthesis)
+
+Question 51: What is the significance of Australopithecus afarensis?
+
+A. evolution of bipedalism before large brains
+
+B. divergent evolution from Homo habilis
+
+C. true common ancestor of chimpanzees and humans
+
+D. convergent evolution of Homo neanderthalensis and Homo erectus
+
+Answer: A
+
+Explanation: Fossil evidence of A. afarensis (like "Lucy") proved that early hominids walked on two legs (bipedalism) long before they developed the significantly larger brains characteristic of the genus Homo.
+
+Topic: Evolution (Human Evolution)
+
+Question 71: A colour blind daughter can be born when:
+
+A. mother is normal and father is colour blind.
+
+B. father is colour blind and mother is normal.
+
+C. mother is carrier and father is colour blind.
+
+D. father is normal and mother is carrier.
+
+Answer: C
+
+Explanation: Color blindness is an X-linked recessive trait. For a daughter to be color blind, she must inherit the recessive gene from both parents. This happens if the father is color blind (XcY) and the mother is at least a carrier (XBXc).
+
+Topic: Genetics (Sex-linked Inheritance)
+Question 52: Instinctive behavior:A. is common to all members of a species.B. varies from individual to individual.C. may be modified by new experiences.D. develops through trial and error.Answer: AExplanation: Instinctive (innate) behavior is genetically programmed and developmentally fixed. Because it is encoded in the DNA, it is performed in a nearly identical way by all "biologically normal" members of a species, regardless of the environment.Topic: Behavioral Biology (Innate Behavior)Question 53: Which is an example of latent learning?A. The random movement of woodlice in response to light.B. Knowledge of a mice about its environment to escape a predator.C. Foraging bees dancing to recruit others.D. Female baboon signaling readiness to mate.Answer: BExplanation: Latent learning occurs without any obvious reinforcement or immediate reward. An animal explores its surroundings and "saves" that information for later use—such as a mouse knowing the layout of its tunnels to escape an owl later that night.Topic: Behavioral Biology (Learned Behavior)Question 80: Water movement to the top of tall trees is carried out by:A. transpiration loss and replacement by osmosis.B. active transport in roots and osmosis in leaves.C. low cohesive and adhesive forces.D. active transport in both.Answer: AExplanation: The "Cohesion-Tension Theory" explains this. As water evaporates from leaves (transpiration), it creates negative pressure (tension). This pulls a column of water upward, supported by the cohesion of water molecules and the osmotic movement of water from the soil into the roots.Topic: Plant Biology (Transport in Xylem)Question 79: What happens if blood water content is too high?A. Second coiled tubule becomes more permeable.B. Antidiuretic hormone (ADH) secretion decreases.C. Osmoreceptors stimulate pituitary to release ADH.D. Kidney reabsorbs more water.Answer: BExplanation: When blood is too dilute (high water content), the hypothalamus detects this and signals the pituitary gland to reduce ADH secretion. Less ADH makes the kidney tubules less permeable to water, meaning less water is reabsorbed and more is excreted as dilute urine.Topic: Human Biology (Homeostasis - Osmoregulation)Question 96: In the tropical regions, where there is higher temperature, which one of the following is most likely to take place in C3 plants? Rubisco binds with:A. CO2 to produce glucose and water.B. O2 to produce GP and phosphoglycolate.C. GP to produce lipid.D. H2O to produce TP.Answer: BExplanation: At high temperatures, the enzyme Rubisco loses its selectivity for $CO_2$ and begins to bind with Oxygen ($O_2$). This process is called photorespiration, which is wasteful because it produces phosphoglycolate instead of the sugars needed for growth.Topic: Plant Biology (Photosynthesis - Photorespiration)Question 97: During the light-independent reactions of photosynthesis:A. glucose is directly produced from GP.B. RuBP reacts with CO2 to directly form TP.C. some of the GP is used to regenerate RuBP.D. GP is reduced to TP by reduced NADP.Answer: DExplanation: In the Calvin Cycle, Glycerate-3-phosphate (GP) is converted into Triose Phosphate (TP). This step requires energy from ATP and a reducing agent (reduced NADP or NADPH) provided by the light-dependent reactions.Topic: Plant Biology (Photosynthesis - Calvin Cycle)
+Question 67: Which chromosome mutation causes leukemia?
+
+A. Duplication
+
+B. Insertion
+
+C. Inversion
+
+D. Deletion
+
+Answer: D
+
+Explanation: While several types of mutations can lead to cancer, specific deletions (loss of a segment of a chromosome) can remove tumor-suppressor genes. A famous example related to leukemia is the "Philadelphia chromosome," which involves a translocation, but chronic lymphocytic leukemia is often associated with the deletion of part of chromosome 13.
+
+Topic: Genetics (Chromosomal Mutations)
+
+Question 72: Results of a plant cutting experiment using rooting powder are:
+
+A. phenotypically and genotypically different
+
+B. genetically and phenotypically identical
+
+C. genotypically identical but phenotypically different
+
+D. phenotypically identical but genotypically different
+
+Answer: C
+
+Explanation: Taking a cutting is a form of asexual reproduction, so the offspring are clones (genotypically identical). However, because they grow in different spots or pots, environmental factors like light and nutrients can cause them to look slightly different (phenotypically different).
+
+Topic: Genetics (Reproduction and Variation)
+
+Question 81: Correct order for writing a scientific report:
+
+A. Title → Prediction → Hypothesis → Procedure → Evaluation → Acknowledgement
+
+B. Title → Hypothesis → Prediction → Procedure → Results → Conclusion → Evaluation → Acknowledgement
+
+Answer: B
+
+Explanation: The scientific method follows a logical flow: you start with a Title, state your Hypothesis (educated guess), make a Prediction based on that hypothesis, describe the Procedure (method), record Results, draw a Conclusion, Evaluate the experiment's validity, and finally give Acknowledgements.
+
+Topic: Biology as a Science (Scientific Method)
+
+Question 87: Identify the correct statement about plasma membrane components:
+
+A. Integral proteins are in the lipid bilayer.
+
+B. Peripheral proteins are outside the bilayer.
+
+C. Channel proteins cover the outer layer.
+
+D. Glycoproteins are on the cytoplasmic side.
+
+Answer: A
+
+Explanation: According to the Fluid Mosaic Model, integral proteins are embedded within the hydrophobic interior of the lipid bilayer (often spanning across it). Peripheral proteins are loosely bound to the surface, and glycoproteins (carbohydrate chains) face the extracellular side, not the cytoplasmic side.
+
+Topic: Cell Biology (Membrane Structure)
+
+
+Shutterstock
+Explore
+Batch 8: Diversity of Life and Evolution Theories
+Question 31: In kingdom animalia, which phylum poisons its prey by tentacles that contain stinging cells?
+
+A. Nematoda
+
+B. Coelenterata (Cnidaria)
+
+C. Annelida
+
+D. Porifera
+
+Answer: B
+
+Explanation: Phylum Coelenterata (also called Cnidaria, including jellyfish and corals) is characterized by cnidocytes—specialized stinging cells located on their tentacles used for prey capture and defense.
+
+Topic: Diversity of Organisms (Kingdom Animalia)
+
+Question 32: Mosses are grouped under division Bryophyta because they:
+
+A. lack true roots system and vascular tissue.
+
+B. have true leaves, stems and roots.
+
+C. have flat and broad leaves.
+
+D. are evergreen and photosynthesize all year round.
+
+Answer: A
+
+Explanation: Bryophytes (mosses, liverworts) are non-vascular plants. They do not have xylem or phloem to transport water and nutrients, and they have "rhizoids" instead of true roots.
+
+Topic: Diversity of Organisms (Plant Kingdom)
+
+Question 68: Which theory states life has no beginning or ending?
+
+A. Cosmozoan theory
+
+B. Special creationism
+
+C. Eternity theory (Steady State Theory)
+
+D. Biochemical theory
+
+Answer: C
+
+Explanation: The Eternity of Life theory suggests that life has always existed in the universe and will always exist, meaning it has no specific point of origin or conclusion.
+
+Topic: Evolution (Theories of the Origin of Life)
+
+Question 92: At which stage of the population growth curve is the rate of natality (birth rate) and the rate of mortality (death rate) expected to be equal?
+
+A. Lag phase
+
+B. Decline phase
+
+C. Log phase
+
+D. Stationary phase
+
+Answer: D
+
+Explanation: In the stationary phase, the population size levels off because the carrying capacity of the environment has been reached. At this point, the number of new individuals being born equals the number of individuals dying.
+
+Topic: Ecology (Population Growth)
+
+Question 93: Identify the correct statement about intra-specific competition?
+
+A. It is competition between individuals of the same species.
+
+B. It is competition between individuals of different species.
+
+C. It leads to the extinction of one species.
+
+D. It is less intense than inter-specific competition.
+
+Answer: A
+
+Explanation: Intra-specific competition occurs between members of the same species (e.g., two male lions fighting for a mate or territory). Because these individuals have identical niches and requirements, this type of competition is often more intense than inter-specific competition (competition between different species).
+
+Topic: Ecology (Biotic Interactions)
+
+Question 98: The suitability of the structural arrangement of a chloroplast in relation to its function can be indicated by the fact that:
+
+A. all pigments of the stroma are floating around the solution.
+
+B. all pigments in the photosystem are linked to the electron transport chain.
+
+C. carotenoids are used as a reaction center.
+
+D. the outer membrane is the site of light-dependent reactions.
+
+Answer: B
+
+Explanation: The efficiency of photosynthesis depends on the organized arrangement of pigments (chlorophyll and carotenoids) within the thylakoid membranes. These pigments are organized into photosystems that are physically linked to the electron transport chain, allowing for the immediate transfer of captured light energy into chemical energy.
+
+Topic: Plant Biology (Chloroplast Structure)
+
+Question 100: Which of the following is an example of active transport?
+
+A. Movement of water through aquaporins.
+
+B. Oxygen diffusing into a red blood cell.
+
+C. The sodium-potassium pump moving ions against their gradient.
+
+D. Glucose moving through a carrier protein down a concentration gradient.
+
+Answer: C
+
+Explanation: Active transport requires energy (ATP) to move substances against their concentration gradient (from low to high concentration). The sodium-potassium pump is the classic example, as it uses ATP to pump sodium out and potassium into the cell.
+
+Topic: Cell Biology (Membrane Transport)
+
+
+Shutterstock
+Batch 10: Human Biology (Excretion and Digestion Review)
+Question 38: One of the following problems can occur if the liver does NOT properly carry out its digestive functions:
+
+A. Increased alkalinity of the intestine
+
+B. Incomplete digestion of polysaccharides
+
+C. Partial absorption of digested foods
+
+D. Partial digestion of fats
+
+Answer: D
+
+Explanation: The liver produces bile, which is stored in the gallbladder and released into the small intestine. Bile is essential for the emulsification of fats (breaking large fat globules into tiny droplets). Without enough bile, lipase enzymes cannot efficiently break down fats, leading to poor fat digestion.
+
+Topic: Human Biology (Digestive System)
+
+Question 39: Which of the following is the correct order of food substance, enzyme, and breakdown product of the digestive process in the stomach respectively?
+
+A. Starch, lipase, glucose
+
+B. Fat, trypsin, glycerol
+
+C. Protein, pepsin, amino acids (peptides)
+
+D. Lipid, amylase, fatty acid
+
+Answer: C
+
+Explanation: The stomach primarily digests proteins. The gastric glands secrete pepsinogen, which is converted to the active enzyme pepsin. Pepsin breaks down long protein chains into smaller peptides (which are eventually broken down into amino acids in the small intestine).
+
+Topic: Human Biology (Digestive System)
+
+Question 40: In an artificial lung demonstration (bell jar model), pulling down the rubber sheet represents which breathing step?
+
+A. Exhalation and contraction of the diaphragm
+
+B. Inhalation and relaxation of the diaphragm
+
+C. Inhalation and contraction of the diaphragm
+
+D. Exhalation and relaxation of the diaphragm
+
+Answer: C
+
+Explanation: In the bell jar model, the rubber sheet represents the diaphragm. Pulling it down increases the volume inside the jar and decreases the pressure, mimicking inhalation. In the body, this happens when the diaphragm contracts and flattens.
+
+Topic: Human Biology (Respiratory System - Mechanics of Breathing)
+
+
+
+
+  
