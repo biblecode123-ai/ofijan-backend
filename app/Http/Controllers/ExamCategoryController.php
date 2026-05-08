@@ -269,10 +269,7 @@ class ExamCategoryController extends Controller
      */
     public function getWithStatistics(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $categories = ExamCategory::withCount(['topics', 'exams'])
-            ->with(['topics' => function ($query) {
-                $query->withCount('questions');
-            }])
+        $categories = ExamCategory::withCount(['exams'])
             ->with(['exams' => function ($query) {
                 $query->withCount('questions');
             }])

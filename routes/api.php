@@ -315,6 +315,11 @@ Route::get('/tags/{slug}', [TagController::class, 'show']);
 Route::get('/scholarships', [ScholarshipController::class, 'index']);
 Route::get('/scholarships/{id}', [ScholarshipController::class, 'show']);
 
+// ---------- TESTIMONIALS (Public - Read Only) ----------
+Route::get('/testimonials/published', [StudentTestimonialController::class, 'index']);
+Route::get('/testimonials', [StudentTestimonialController::class, 'index']);
+Route::get('/testimonials/featured', [StudentTestimonialController::class, 'featured']);
+
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
 
 // ==============================================================
