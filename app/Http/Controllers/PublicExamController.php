@@ -606,8 +606,13 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'question_count' => $exam->exam_questions_count,
+                    'question_count' => $exam->questions_count,
                     'created_at' => $exam->created_at,
+                    'category' => $exam->category ? [
+                        'id' => $exam->category->id,
+                        'name' => $exam->category->name,
+                        'slug' => $exam->category->slug,
+                    ] : null,
                 ];
             }),
             'pagination' => [

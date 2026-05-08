@@ -25,6 +25,7 @@ class ExamResource extends JsonResource
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'questions_count' => $this->questions_count,
 
             // Time limit and countdown information
             'is_time_limited_quiz' => $this->isTimeLimitedQuiz(),
