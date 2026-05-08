@@ -27,69 +27,30 @@ class ExamCategoryController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = ExamCategory::query();
-
-            // UX Rule: Do not show Quiz and Real Exam categories on main landing page
-            // We assume source 'home' or no source means landing page
             $source = $request->get('source_context');
-            if (!$source || $source === 'home' || $source === 'www') {
-                $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
-            }
-
-            $categories = $query->paginate(10);
             
-            // ... (rest of the counts logic)
-            // 1. Fetch total exam counts per category
-            $examCounts = DB::table('exams')
-                ->select('category_id', DB::raw('count(*) as total'))
-                ->whereNull('deleted_at')
-                ->groupBy('category_id')
-                ->pluck('total', 'category_id');
-                
-            // 2. Fetch active exam counts per category (handle missing column)
-            $activeExamCounts = collect();
-            try {
-                $activeExamCounts = DB::table('exams')
-                    ->where('is_active', true)
-                    ->whereNull('deleted_at')
-                    ->select('category_id', DB::raw('count(*) as total'))
-                    ->groupBy('category_id')
-                    ->pluck('total', 'category_id');
-            } catch (\Exception $e) {
-                Log::warning('Active exam count column missing: ' . $e->getMessage());
-                // Fallback: assume all exams are active if column missing
-                $activeExamCounts = $examCounts;
-            }
+            $categories = ExamCategory::query()
+                ->when(!$source || $source === 'home' || $source === 'www', function ($query) {
+                    $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
+                })
+                ->withCount(['exams', 'exams as active_exams' => function ($query) {
+                    $query->where('is_active', true);
+                }])
+                ->get();
 
-            // 3. Fetch total question counts per category
-            $questionCounts = collect();
-            try {
-                $questionCounts = DB::table('exam_questions')
-                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                    ->whereNull('exams.deleted_at')
-                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
-                    ->groupBy('exams.category_id')
-                    ->pluck('total', 'exams.category_id');
-                
-                if ($questionCounts->isEmpty()) {
-                    $questionCounts = DB::table('questions')
-                        ->join('exams', 'questions.exam_id', '=', 'exams.id')
-                        ->whereNull('exams.deleted_at')
-                        ->select('exams.category_id', DB::raw('count(questions.id) as total'))
-                        ->groupBy('exams.category_id')
-                        ->pluck('total', 'exams.category_id');
-                }
-            } catch (\Exception $e) {
-                Log::warning('Question count aggregation failed: ' . $e->getMessage());
-            }
+            // Question count aggregation using bridge table
+            $questionCounts = DB::table('exam_questions')
+                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                ->whereNull('exams.deleted_at')
+                ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
+                ->groupBy('exams.category_id')
+                ->pluck('total', 'exams.category_id');
 
-            // Map counts to categories
-            $categories->each(function ($category) use ($examCounts, $activeExamCounts, $questionCounts) {
-                $category->exam_count = $examCounts[$category->id] ?? 0;
-                $category->active_exams = $activeExamCounts[$category->id] ?? 0;
+            $categories->each(function ($category) use ($questionCounts) {
+                $category->exam_count = $category->exams_count;
                 $category->question_count = $questionCounts[$category->id] ?? 0;
             });
-            
+
             return ExamCategoryResource::collection($categories);
         } catch (\Exception $e) {
             Log::error('ExamCategoryController::index critical error: ' . $e->getMessage());
