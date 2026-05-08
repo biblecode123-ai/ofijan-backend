@@ -169,7 +169,10 @@ class ExamCategoryController extends Controller
      */
     public function show($id): ExamCategoryResource
     {
-        $category = ExamCategory::with(['topics', 'exams'])->findOrFail($id);
+        $category = is_numeric($id)
+            ? ExamCategory::with(['topics', 'exams'])->findOrFail($id)
+            : ExamCategory::with(['topics', 'exams'])->where('slug', $id)->firstOrFail();
+            
         return new ExamCategoryResource($category);
     }
 
@@ -570,19 +573,19 @@ class ExamCategoryController extends Controller
     public function getExams($id): JsonResponse
     {
         try {
-            $validator = Validator::make(['id' => $id], [
-                'id' => 'required|integer|min:1|exists:exam_categories,id',
-            ]);
+            // Find category by ID or slug
+            $category = is_numeric($id) 
+                ? ExamCategory::find($id) 
+                : ExamCategory::where('slug', $id)->first();
 
-            if ($validator->fails()) {
+            if (!$category) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Invalid category ID',
-                    'errors' => $validator->errors(),
-                ], 422);
+                    'message' => 'Category not found',
+                ], 404);
             }
 
-            $category = ExamCategory::findOrFail($id);
+            $id = $category->id;
 
             $exams = Exam::where('category_id', $id)
                 ->with(['category', 'createdBy'])

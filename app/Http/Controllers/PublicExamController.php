@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -584,6 +585,15 @@ class PublicExamController extends Controller
      */
     public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
     {
+        // Resolve category if slug is provided
+        if (!is_numeric($categoryId)) {
+            $category = ExamCategory::where('slug', $categoryId)->first();
+            if (!$category) {
+                return response()->json(['exams' => [], 'message' => 'Category not found'], 404);
+            }
+            $categoryId = $category->id;
+        }
+
         $exams = Exam::where('category_id', $categoryId)
             ->with(['category', 'createdBy'])
             ->withCount('questions')
