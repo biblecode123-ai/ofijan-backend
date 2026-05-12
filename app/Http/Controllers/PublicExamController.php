@@ -594,11 +594,18 @@ class PublicExamController extends Controller
             $categoryId = $category->id;
         }
 
+        // Optimized query - only load necessary data
         $exams = Exam::where('category_id', $categoryId)
-            ->with(['category', 'createdBy'])
-            ->withCount('questions')
+            ->select(['id', 'exam_title', 'total_time', 'category_id', 'created_at'])
+            ->with(['category' => function($query) {
+                $query->select(['id', 'name', 'slug']);
+            }])
+            ->withCount(['questions' => function($query) {
+                $query->select('exam_questions.exam_id', \DB::raw('COUNT(*)'))
+                      ->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id');
+            }])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate(12);
 
         return response()->json([
             'exams' => collect($exams->items())->map(function ($exam) {
@@ -606,7 +613,7 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'question_count' => $exam->questions_count,
+                    'question_count' => $exam->questions_count ?? 0,
                     'created_at' => $exam->created_at,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
