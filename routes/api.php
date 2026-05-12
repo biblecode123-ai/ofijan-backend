@@ -48,6 +48,7 @@ use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 
 // TEMPORARY: Emergency sanitization route to fix 500 errors
 Route::get('/debug/sanitize-db', function () {
@@ -850,6 +851,11 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/admin/analytics/questions', [AnalyticsController::class, 'getQuestionAnalytics']);
                 Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
                 Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
+
+                // New Analytics API Endpoints
+                Route::get('/admin/exam-categories/analytics', [AdminAnalyticsController::class, 'getCategoryAnalytics']);
+                Route::get('/admin/exams/analytics', [AdminAnalyticsController::class, 'getExamAnalytics']);
+                Route::get('/admin/dashboard/stats', [AdminAnalyticsController::class, 'getDashboardStats']);
 
 
                 // Topic management (CRUD)
