@@ -320,6 +320,9 @@ Route::get('/testimonials/published', [StudentTestimonialController::class, 'ind
 Route::get('/testimonials', [StudentTestimonialController::class, 'index']);
 Route::get('/testimonials/featured', [StudentTestimonialController::class, 'featured']);
 
+// ---------- ADS (Public) ----------
+Route::get('/ads/active/{placement}', [AdController::class, 'getActiveAds']);
+
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
 
 // ==============================================================
@@ -871,6 +874,11 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
                 Route::put('/departments/{id}', [DepartmentController::class, 'update']);
                 Route::delete('/departments/{id}', [DepartmentController::class, 'destroy']);
+
+                // Ads Management
+                Route::apiResource('ads', AdController::class);
+                Route::post('/ads/{id}/toggle-active', [AdController::class, 'toggleActive']);
+                Route::get('/ads/statistics', [AdController::class, 'statistics']);
 
                 // Fix restrictive resources for index access
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
