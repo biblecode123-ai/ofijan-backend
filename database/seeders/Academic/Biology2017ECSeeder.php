@@ -20,7 +20,7 @@ class Biology2017ECSeeder extends Seeder
             $this->command->info('Seeding 2017 E.C. Biology Natural Science Entrance Exam questions...');
             
             // Find or create grade 12 natural exam category
-            $category = ExamCategory::where('name', 'grade 12 natural')->first();
+            $category = ExamCategory::where('name', 'Grade 12-natural')->first();
             if (!$category) {
                 $category = ExamCategory::create([
                     'name' => 'grade 12 natural',

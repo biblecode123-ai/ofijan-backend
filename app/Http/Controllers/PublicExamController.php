@@ -137,7 +137,7 @@ class PublicExamController extends Controller
                         'category_name' => $exam->category->name,
                     ] : null,
                     // REMOVED: createdBy data to prevent information disclosure
-                    'question_count' => $exam->exam_questions_count,
+                    'question_count' => $exam->questions_count,
                     'created_at' => $exam->created_at,
                 ];
             }),
@@ -183,7 +183,7 @@ class PublicExamController extends Controller
                 'category_name' => $exam->category->name,
             ] : null,
             // REMOVED: createdBy data to prevent information disclosure
-            'question_count' => $exam->exam_questions_count,
+            'question_count' => $exam->questions_count,
             'created_at' => $exam->created_at,
         ]);
     }
@@ -600,10 +600,7 @@ class PublicExamController extends Controller
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
-            ->withCount(['questions' => function($query) {
-                $query->select('exam_questions.exam_id', \DB::raw('COUNT(*)'))
-                      ->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id');
-            }])
+            ->withCount('questions')
             ->orderBy('created_at', 'desc')
             ->paginate(12);
 
@@ -613,7 +610,7 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'question_count' => $exam->questions_count ?? 0,
+                    'question_count' => $exam->questions_count,
                     'created_at' => $exam->created_at,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
