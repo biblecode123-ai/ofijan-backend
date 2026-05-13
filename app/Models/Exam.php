@@ -186,6 +186,28 @@ class Exam extends Model
     }
 
     /**
+     * Legacy relationship for questions linked via exam_id column in questions table.
+     * This ensures we don't lose data from seeders that haven't been migrated to the pivot table yet.
+     */
+    public function questionsLegacy()
+    {
+        return $this->hasMany(Question::class, 'exam_id');
+    }
+
+    /**
+     * Get the total question count from both the pivot table and legacy column.
+     * This provides a resilient count for the frontend.
+     */
+    public function getTotalQuestionsCountAttribute(): int
+    {
+        // Use loaded counts if available (performance optimization)
+        $pivotCount = $this->questions_count ?? $this->questions()->count();
+        $legacyCount = $this->questions_legacy_count ?? $this->questionsLegacy()->count();
+        
+        return max($pivotCount, $legacyCount);
+    }
+
+    /**
      * Get the shuffle settings for this exam.
      */
     public function shuffleSettings()

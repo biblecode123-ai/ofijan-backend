@@ -115,7 +115,7 @@ class PublicExamController extends Controller
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount('questions')
+            ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
 
         // Filter by category if slug provided
@@ -145,7 +145,7 @@ class PublicExamController extends Controller
                         'category_name' => $exam->category->name,
                         'slug' => $exam->category->slug,
                     ] : null,
-                    'questions_count' => $exam->questions_count,
+                    'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
                 ];
             }),
@@ -180,7 +180,7 @@ class PublicExamController extends Controller
         }
 
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount('questions')
+            ->withCount(['questions', 'questionsLegacy'])
             ->findOrFail($id);
 
         return response()->json([
@@ -192,7 +192,7 @@ class PublicExamController extends Controller
                 'category_name' => $exam->category->name,
                 'slug' => $exam->category->slug,
             ] : null,
-            'questions_count' => $exam->questions_count,
+            'questions_count' => $exam->total_questions_count,
             'created_at' => $exam->created_at,
         ]);
     }
@@ -253,13 +253,27 @@ class PublicExamController extends Controller
             }
 
             $questionLimit = $this->getQuestionLimit($user);
-            $totalQuestions = \DB::table('exam_questions')->where('exam_id', $id)->count();
+            
+            // Resilience: Check both pivot and legacy column
+            $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
+            $legacyCount = \DB::table('questions')->where('exam_id', $id)->count();
+            $totalQuestions = max($pivotCount, $legacyCount);
 
-            $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
-                ->where('exam_questions.exam_id', $id)
-                ->with(['options', 'topic', 'passage'])
-                ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
-                ->orderBy('exam_questions.order_number', 'asc');
+            $query = \App\Models\Question::with(['options', 'topic', 'passage']);
+
+            if ($pivotCount >= $legacyCount && $pivotCount > 0) {
+                // Use pivot table for ordering and links
+                $query->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+                    ->where('exam_questions.exam_id', $id)
+                    ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
+                    ->orderBy('exam_questions.order_number', 'asc');
+            } else {
+                // Fallback to legacy exam_id column
+                $query->where('questions.exam_id', $id)
+                    ->select('questions.*')
+                    ->addSelect(\DB::raw('ROW_NUMBER() OVER(ORDER BY id ASC) as order_number'))
+                    ->addSelect(\DB::raw('1 as points'));
+            }
 
             if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
                 $limitedQuestions = $query->limit($questionLimit)->get();
@@ -610,7 +624,7 @@ class PublicExamController extends Controller
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
-            ->withCount('questions')
+            ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc')
             ->paginate(12);
 
@@ -620,7 +634,7 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'questions_count' => $exam->questions_count,
+                    'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
