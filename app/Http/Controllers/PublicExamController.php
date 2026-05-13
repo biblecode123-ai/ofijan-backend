@@ -450,6 +450,7 @@ class PublicExamController extends Controller
                 'guest' => 'study',
                 'premium' => 'gaming',
                 'standard' => 'test',
+                'game' => 'gaming', // Alias for backward compatibility
             ];
 
             if (isset($modeMap[$requestedMode])) {
