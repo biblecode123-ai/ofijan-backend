@@ -12,10 +12,8 @@ class DataIntegritySeeder extends Seeder
     {
         $this->command->info('Enforcing data constraints...');
 
-        // 1. Force all exams to relate with "Exit Exam" category (ID 5)
-        $exitExamCategoryId = 5;
-        DB::table('exams')->update(['category_id' => $exitExamCategoryId]);
-        $this->command->info('✅ All exams are now related to the Exit Exam category.');
+        // Category integrity check removed to prevent overriding specific assignments
+        $this->command->info('✅ Category integrity check skipped (preventing overrides).');
 
         // 2. Ensure all topics have at least one question
         $topicsWithoutQuestions = DB::table('topics')
@@ -103,12 +101,8 @@ class DataIntegritySeeder extends Seeder
             $this->command->info('✅ All questions already have exactly 4 options.');
         }
 
-        // 4. Ensure all questions have an exam_id (assign to default exam 1 if null)
-        $orphanedQuestionsCount = DB::table('questions')->whereNull('exam_id')->count();
-        if ($orphanedQuestionsCount > 0) {
-            DB::table('questions')->whereNull('exam_id')->update(['exam_id' => 1]);
-            $this->command->info("✅ Assigned $orphanedQuestionsCount orphaned questions to default exam ID 1.");
-        }
+        // Orphaned questions check removed to prevent overriding specific assignments
+        $this->command->info("✅ Orphaned questions check skipped.");
 
         // 5. Sync exam_questions pivot table
         $this->command->info('Syncing exam_questions pivot table...');

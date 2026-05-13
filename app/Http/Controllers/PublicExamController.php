@@ -112,10 +112,18 @@ class PublicExamController extends Controller
     {
         $user = $request->user();
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
             ->withCount('questions')
             ->orderBy('created_at', 'desc');
+
+        // Filter by category if slug provided
+        if ($categorySlug) {
+            $query->whereHas('category', function ($q) use ($categorySlug) {
+                $q->where('slug', $categorySlug);
+            });
+        }
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
         if (! $isPremium) {
@@ -124,10 +132,10 @@ class PublicExamController extends Controller
             });
         }
 
-        $exams = $query->paginate(10);
+        $exams = $query->paginate(12);
 
         return response()->json([
-            'exams' => collect($exams->items())->map(function ($exam) {
+            'data' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
@@ -135,12 +143,13 @@ class PublicExamController extends Controller
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
+                        'slug' => $exam->category->slug,
                     ] : null,
-                    // REMOVED: createdBy data to prevent information disclosure
-                    'question_count' => $exam->questions_count,
+                    'questions_count' => $exam->questions_count,
                     'created_at' => $exam->created_at,
                 ];
             }),
+            'exams' => $exams->items(), // Backward compatibility
             'pagination' => [
                 'current_page' => $exams->currentPage(),
                 'last_page' => $exams->lastPage(),
@@ -170,7 +179,7 @@ class PublicExamController extends Controller
             ], 400);
         }
 
-        $exam = Exam::with(['category', 'createdBy', 'questions'])
+        $exam = Exam::with(['category', 'createdBy'])
             ->withCount('questions')
             ->findOrFail($id);
 
@@ -181,9 +190,9 @@ class PublicExamController extends Controller
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
+                'slug' => $exam->category->slug,
             ] : null,
-            // REMOVED: createdBy data to prevent information disclosure
-            'question_count' => $exam->questions_count,
+            'questions_count' => $exam->questions_count,
             'created_at' => $exam->created_at,
         ]);
     }
@@ -605,12 +614,12 @@ class PublicExamController extends Controller
             ->paginate(12);
 
         return response()->json([
-            'exams' => collect($exams->items())->map(function ($exam) {
+            'data' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'question_count' => $exam->questions_count,
+                    'questions_count' => $exam->questions_count,
                     'created_at' => $exam->created_at,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
@@ -619,6 +628,8 @@ class PublicExamController extends Controller
                     ] : null,
                 ];
             }),
+            'exams' => $exams->items(), // Backward compatibility
+            'questions_count' => $exams->sum('questions_count'),
             'pagination' => [
                 'current_page' => $exams->currentPage(),
                 'last_page' => $exams->lastPage(),
