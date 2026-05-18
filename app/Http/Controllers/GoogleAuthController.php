@@ -13,6 +13,137 @@ use Laravel\Socialite\Facades\Socialite;
 class GoogleAuthController extends Controller
 {
     /**
+     * Authenticate or register a user via Google from a mobile app.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function handleGoogleMobile(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'google_id' => 'required|string',
+            'email' => 'required|email',
+            'name' => 'required|string',
+            'avatar' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Check if user already exists with this Google ID
+        $user = User::where('google_id', $request->google_id)->first();
+
+        if ($user) {
+            // User exists, log them in
+            Auth::login($user);
+            $token = $user->createToken('auth-token')->plainTextToken;
+
+            // Log activity
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'login',
+                'description' => 'Logged in with Google (Mobile)',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return response()->json([
+                'message' => 'Successfully logged in with Google',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_premium' => $user->isPremium(),
+                    'avatar' => $user->avatar,
+                ],
+                'token' => $token,
+            ]);
+        }
+
+        // Check if user exists with the same email
+        $existingUser = User::where('email', $request->email)->first();
+
+        if ($existingUser) {
+            // Link Google account to existing user
+            $existingUser->update([
+                'google_id' => $request->google_id,
+                'avatar' => $request->avatar ?? $existingUser->avatar,
+                'email_verified' => true,
+            ]);
+
+            Auth::login($existingUser);
+            $token = $existingUser->createToken('auth-token')->plainTextToken;
+
+            // Log activity
+            UserActivityLog::create([
+                'user_id' => $existingUser->id,
+                'activity_type' => 'login',
+                'description' => 'Linked and logged in with Google (Mobile)',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return response()->json([
+                'message' => 'Successfully linked Google account',
+                'user' => [
+                    'id' => $existingUser->id,
+                    'name' => $existingUser->name,
+                    'email' => $existingUser->email,
+                    'role' => $existingUser->role,
+                    'is_premium' => $existingUser->isPremium(),
+                    'avatar' => $existingUser->avatar,
+                ],
+                'token' => $token,
+            ]);
+        }
+
+        // Create new user
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'google_id' => $request->google_id,
+            'avatar' => $request->avatar,
+            'email_verified' => true,
+            'password' => Hash::make(\Illuminate\Support\Str::random(24)),
+            'role' => 'student',
+        ]);
+
+        // Assign student role via new roles relationship
+        if (class_exists(\App\Models\Role::class)) {
+            $studentRole = \App\Models\Role::where('slug', 'student')->first();
+            if ($studentRole) {
+                $user->roles()->sync([$studentRole->id]);
+            }
+        }
+
+        Auth::login($user);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        // Log activity
+        UserActivityLog::create([
+            'user_id' => $user->id,
+            'activity_type' => 'registration',
+            'description' => 'Registered with Google (Mobile)',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        return response()->json([
+            'message' => 'Successfully registered with Google',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'is_premium' => $user->isPremium(),
+                'avatar' => $user->avatar,
+            ],
+            'token' => $token,
+        ], 201);
+    }
+    /**
      * Redirect the user to Google for authentication.
      *
      * @return \Illuminate\Http\Response

@@ -200,6 +200,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middle
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
 
 // ---------- PUBLIC EXAMS (Public) ----------
 // Public exam browsing
