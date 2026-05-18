@@ -73,6 +73,13 @@ class PostController extends Controller
         $perPage = $request->per_page ?? 10;
         $posts = $query->paginate($perPage);
 
+        // Add is_liked for authenticated user
+        if ($request->user()) {
+            $posts->getCollection()->each(function ($post) use ($request) {
+                $post->is_liked = $post->isLikedBy($request->user());
+            });
+        }
+
         return response()->json([
             'success' => true,
             'data' => $posts,
