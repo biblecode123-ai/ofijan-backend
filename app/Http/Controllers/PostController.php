@@ -34,7 +34,7 @@ class PostController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Post::with(['author', 'categories', 'tags', 'media']);
+        $query = Post::with(['author', 'categories', 'tags', 'media'])->withCount(['likes', 'comments']);
 
         // Filter by status
         if ($request->has('status')) {
