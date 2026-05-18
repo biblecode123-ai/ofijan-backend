@@ -495,7 +495,10 @@ class PublicExamController extends Controller
         }
 
         $examMode = \App\Models\ExamMode::where('name', $mode)->first();
-        $examModeId = $examMode ? $examMode->id : 1; // Default to study mode if not found
+        if (!$examMode) {
+            $examMode = \App\Models\ExamMode::first(); // Fallback to first available mode
+        }
+        $examModeId = $examMode ? $examMode->id : 1; // Default to 1 if table is empty
 
         $attemptData = [
             'exam_id' => $id,

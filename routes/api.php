@@ -384,6 +384,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/generate-application-letter', [UserController::class, 'generateApplicationLetter']);
     Route::get('/user/telegram-link-code', [UserController::class, 'getTelegramLinkCode']);
 
+    // ---------- BLOG INTERACTIONS (All Authenticated Users) ----------
+    Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
+    Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
+    Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
+    Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
+    Route::put('/comments/{id}', [CommentController::class, 'update']);
+    Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
     Route::get('/auth/google/link/callback', [GoogleAuthController::class, 'handleLinkCallback']);
@@ -778,13 +786,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
                 Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
 
-                // Blog interactions (like/comment)
-                Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
-                Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
-                Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
-                Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
-                Route::put('/comments/{id}', [CommentController::class, 'update']);
-                Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+                // Blog interactions moved to general auth group below line 386
 
                 // Payments (initialize/view own)
                 Route::post('/payments/initialize', [PaymentController::class, 'initialize']);

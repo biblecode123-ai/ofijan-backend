@@ -169,19 +169,23 @@ class QuestionResource extends JsonResource
                 ];
             }),
 
-            'exam_ready' => $this->when($request->routeIs('questions.exam-prep') || $request->routeIs('questions.random'), function () {
+            'exam_ready' => $this->when($request->routeIs('questions.exam-prep') || $request->routeIs('questions.random'), function () use ($request) {
                 return [
                     'id' => $this->id,
                     'question_text' => $this->question_text,
                     'question_image' => $this->question_image,
                     'type' => $this->question_type,
-                    'options' => $this->whenLoaded('options', function () {
-                        return $this->options->map(function ($option) {
-                            return [
+                    'options' => $this->whenLoaded('options', function () use ($request) {
+                        return $this->options->map(function ($option) use ($request) {
+                            $data = [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
-                                // Don't include is_correct for exam questions
                             ];
+                            // Include is_correct in study mode
+                            if ($request->get('mode') === 'study') {
+                                $data['is_correct'] = $option->is_correct;
+                            }
+                            return $data;
                         });
                     }),
                 ];
