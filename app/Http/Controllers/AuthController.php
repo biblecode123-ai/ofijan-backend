@@ -34,8 +34,8 @@ class AuthController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
-                'telegram_username' => $validated['telegram_username'] ?? null,
-                'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
+                'telegram_username' => $request->telegram_username ?? null,
+                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
