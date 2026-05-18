@@ -286,7 +286,7 @@ class PublicExamController extends Controller
                             'exam_title' => $exam->exam_title,
                             'total_time' => $exam->total_time,
                         ],
-                        'questions' => $limitedQuestions->map(function ($question) {
+                        'questions' => $limitedQuestions->map(function ($question) use ($request) {
                             return [
                                 'id' => $question->id,
                                 'order_number' => $question->order_number,
@@ -304,11 +304,15 @@ class PublicExamController extends Controller
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'options' => $question->options->map(function ($option) {
-                                        return [
+                                    'options' => $question->options->map(function ($option) use ($request) {
+                                        $data = [
                                             'id' => $option->id,
                                             'option_text' => $option->option_text,
                                         ];
+                                        if ($request->get('mode') === 'study') {
+                                            $data['is_correct'] = $option->is_correct;
+                                        }
+                                        return $data;
                                     }),
                                 ],
                             ];
@@ -336,7 +340,7 @@ class PublicExamController extends Controller
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) {
+                    'questions' => $allQuestions->map(function ($question) use ($request) {
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -349,11 +353,15 @@ class PublicExamController extends Controller
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) {
-                                    return [
+                                'options' => $question->options->map(function ($option) use ($request) {
+                                    $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
+                                    if ($request->get('mode') === 'study') {
+                                        $data['is_correct'] = $option->is_correct;
+                                    }
+                                    return $data;
                                 }),
                             ],
                         ];
