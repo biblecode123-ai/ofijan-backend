@@ -23,6 +23,7 @@ use App\Http\Controllers\PostMediaController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PassageController;
+use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\QuizAnalyticsController;
@@ -327,7 +328,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/fix-grammar', [PostController::class, 'fixGrammar']);
     Route::post('/ai/validate-content', [PostController::class, 'validateContent']);
     Route::post('/ai/enhance-content', [PostController::class, 'enhanceContent']);
-    Route::post('/ai/explain-question', [PostController::class, 'explainQuestion']);
+    Route::post('/ai/explain-question', [AIExplanationController::class, 'explainQuestion']);
 });
 
 // ---------- CATEGORIES & TAGS (Public) ----------
