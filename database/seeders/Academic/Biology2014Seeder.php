@@ -15,10 +15,10 @@ class Biology2014Seeder extends Seeder
     public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
+
         try {
             $this->command->info('Seeding 2014 Biology Exam questions...');
-            
+
             // Find or create grade 12 natural exam category
             $category = ExamCategory::where('name', 'Grade 12-natural')->first();
             if (!$category) {
@@ -37,7 +37,7 @@ class Biology2014Seeder extends Seeder
                     'deleted_at' => null,
                 ]);
             }
-            
+
             // Find or create Biology topic
             $biologyTopic = Topic::where('topic_name', 'Biology')->first();
             if (!$biologyTopic) {
@@ -45,7 +45,7 @@ class Biology2014Seeder extends Seeder
                     'topic_name' => 'Biology',
                 ]);
             }
-            
+
             // Find or create 2014 Biology exam
             $exam = Exam::where('exam_title', '2014 Biology Examination')->first();
             if (!$exam) {
@@ -59,10 +59,10 @@ class Biology2014Seeder extends Seeder
                     'updated_at' => now(),
                 ]);
             }
-            
+
             // Seed questions
             $questions = $this->getQuestions();
-            
+
             DB::beginTransaction();
             try {
                 foreach ($questions as $index => $questionData) {
@@ -72,13 +72,15 @@ class Biology2014Seeder extends Seeder
                         'question_text' => $questionData['question'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $biologyTopic->id,
+                        'answer' => $questionData['answer'] ?? null,
+                        'explanation' => $questionData['explanation'] ?? null,
                         'points' => 1,
                         'approved' => true,
                         'order_number' => $index + 1,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    
+
                     // Create options
                     foreach ($questionData['options'] as $optionIndex => $optionText) {
                         QuestionOption::create([
@@ -88,22 +90,22 @@ class Biology2014Seeder extends Seeder
                         ]);
                     }
                 }
-                
+
                 DB::commit();
                 $this->command->info("Successfully seeded " . count($questions) . " 2014 Biology Exam questions.");
-                
+
             } catch (\Exception $e) {
                 DB::rollBack();
                 throw $e;
             }
-            
+
         } catch (\Exception $e) {
             $this->command->error('Error seeding 2014 Biology Exam: ' . $e->getMessage());
         } finally {
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
-    
+
     private function getQuestions(): array
     {
         return [
@@ -115,7 +117,9 @@ class Biology2014Seeder extends Seeder
                     'selective permeability.',
                     'mechanical support.'
                 ],
-                'correct_answer' => 0
+                'correct_answer' => 0,
+                'answer' => 'A',
+                'explanation' => 'The bacterial cell wall is unique because it contains peptidoglycan (murein), a polymer consisting of sugars and amino acids that is not found in the cell walls of archaea or eukaryotes.'
             ],
             [
                 'question' => 'Which genus of bacteria oxidize hydrogen sulphide to sulphate and make sulphate ions available to be taken by plant roots from soil?',
@@ -125,7 +129,9 @@ class Biology2014Seeder extends Seeder
                     'Azotobacter',
                     'Thiobacillus'
                 ],
-                'correct_answer' => 3
+                'correct_answer' => 3,
+                'answer' => 'D',
+                'explanation' => 'Thiobacillus is a genus of sulfur-oxidizing bacteria that plays a key role in the sulfur cycle by converting hydrogen sulfide ($H_2S$) into sulfates ($SO_4^{2-}$), which plants can then absorb.'
             ],
             [
                 'question' => 'Which one of the following diseases is caused by food poisoning bacteria?',
@@ -135,7 +141,9 @@ class Biology2014Seeder extends Seeder
                     'Tuberculosis',
                     'Pneumonia'
                 ],
-                'correct_answer' => 1
+                'correct_answer' => 1,
+                'answer' => 'B',
+                'explanation' => 'Salmonellosis is caused by Salmonella bacteria, which are typically contracted through contaminated food or water, leading to gastrointestinal distress.'
             ],
             [
                 'question' => 'Which one of the following is correct concerning the reproductive cycles of viruses?',
@@ -145,7 +153,9 @@ class Biology2014Seeder extends Seeder
                     'Both lytic and lysogenic life cycles undergo the same life cycle but ending with different results.',
                     'In lytic life cycle, viruses are released without killing the host cell.'
                 ],
-                'correct_answer' => 1
+                'correct_answer' => 1,
+                'answer' => 'B',
+                'explanation' => 'In the lysogenic cycle, the viral genome (prophage) integrates into the host\'s chromosome and replicates along with it without destroying the cell immediately.'
             ],
             [
                 'question' => 'Unlike free living cells, viruses are completely',
@@ -155,7 +165,9 @@ class Biology2014Seeder extends Seeder
                     'parasitic to a living cell.',
                     'harmful to a living cell.'
                 ],
-                'correct_answer' => 2
+                'correct_answer' => 2,
+                'answer' => 'C',
+                'explanation' => 'Viruses are "obligate intracellular parasites," meaning they cannot reproduce or carry out metabolic processes outside of a host cell.'
             ],
             [
                 'question' => 'Why are vaccines important? Because they help to',
@@ -165,7 +177,9 @@ class Biology2014Seeder extends Seeder
                     'prevent functional diseases.',
                     'heal wounds.'
                 ],
-                'correct_answer' => 0
+                'correct_answer' => 0,
+                'answer' => 'A',
+                'explanation' => 'Vaccines contain weakened or inactive parts of a particular organism (antigen) that trigger an immune response within the body, allowing the immune system to "remember" the pathogen for future encounters.'
             ],
             [
                 'question' => 'Assume you wanted to demonstrate compatibility of blood groups. You took four test tubes labeled O, A, B, and AB based on the blood group that each test tube contains. Then you added unknown blood sample into each test tube and no agglutination was observed in each test tube. From this, you can conclude that the unknown blood sample was',
@@ -175,7 +189,9 @@ class Biology2014Seeder extends Seeder
                     'blood group A.',
                     'blood group AB.'
                 ],
-                'correct_answer' => 1
+                'correct_answer' => 1,
+                'answer' => 'B',
+                'explanation' => 'Blood group O is the universal donor because it lacks A and B antigens on the red blood cell surface. Therefore, when added to tubes containing antibodies of other groups (A, B, or AB), no agglutination (clumping) will occur.'
             ],
             [
                 'question' => 'During gas exchange between the alveoli and blood capillaries, oxygen is absorbed by the blood while carbon dioxide is removed. This opposite direction of gas exchange occurs due to',
@@ -185,7 +201,9 @@ class Biology2014Seeder extends Seeder
                     'thicker layer of the capillaries.',
                     'small surface area of the alveoli.'
                 ],
-                'correct_answer' => 0
+                'correct_answer' => 0,
+                'answer' => 'A',
+                'explanation' => 'Gas exchange in the lungs happens via passive diffusion following the partial pressure gradient.'
             ],
             [
                 'question' => 'Which one of the following is a correct order of blood components responsible for: 1. Transport of oxygen, 2. Fight against diseases, 3. Cause blood clotting?',

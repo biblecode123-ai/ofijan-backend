@@ -68,7 +68,7 @@ class PublicExamController extends Controller
         $todayAttempts = ExamAttempt::whereDate('start_time', today());
 
         if ($user !== null) {
-            $todayAttempts->where('student_id', $user->id);
+            $todayAttempts->where('user_id', $user->id);
         } else {
             // For guests, use proper session token instead of IP address
             $sessionId = session()->getId() ?? Str::random(40);
@@ -95,7 +95,7 @@ class PublicExamController extends Controller
         $todayAttempts = ExamAttempt::whereDate('start_time', today());
 
         if ($user !== null) {
-            $todayAttempts->where('student_id', $user->id);
+            $todayAttempts->where('user_id', $user->id);
         } else {
             // For guests, use proper session token instead of IP address
             $sessionId = session()->getId() ?? Str::random(40);
@@ -117,6 +117,12 @@ class PublicExamController extends Controller
         $query = Exam::with(['category', 'createdBy'])
             ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
+
+        // Search by title
+        if ($request->has('query')) {
+            $search = $request->query('query');
+            $query->where('exam_title', 'like', "%{$search}%");
+        }
 
         // Filter by category if slug provided
         if ($categorySlug) {
@@ -253,7 +259,7 @@ class PublicExamController extends Controller
             }
 
             $questionLimit = $this->getQuestionLimit($user);
-            
+
             // Resilience: Check both pivot and legacy column
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
             $legacyCount = \DB::table('questions')->where('exam_id', $id)->count();
@@ -295,6 +301,8 @@ class PublicExamController extends Controller
                                     'id' => $question->id,
                                     'question_text' => $question->question_text,
                                     'question_type' => $question->question_type,
+                                    'explanation' => $question->explanation,
+                                    'answer' => $question->answer, // Add answer field for evaluation fallback
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
@@ -310,7 +318,7 @@ class PublicExamController extends Controller
                                             'option_text' => $option->option_text,
                                         ];
                                         if ($request->get('mode') === 'study') {
-                                            $data['is_correct'] = $option->is_correct;
+                                            $data['is_correct'] = (bool)$option->is_correct;
                                         }
                                         return $data;
                                     }),
@@ -349,6 +357,8 @@ class PublicExamController extends Controller
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
+                                'explanation' => $question->explanation,
+                                'answer' => $question->answer, // Add answer field for evaluation fallback
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
@@ -359,7 +369,7 @@ class PublicExamController extends Controller
                                         'option_text' => $option->option_text,
                                     ];
                                     if ($request->get('mode') === 'study') {
-                                        $data['is_correct'] = $option->is_correct;
+                                        $data['is_correct'] = (bool)$option->is_correct;
                                     }
                                     return $data;
                                 }),
@@ -512,10 +522,11 @@ class PublicExamController extends Controller
             'exam_id' => $id,
             'start_time' => now(),
             'status' => 'started',
+            'attempt_status' => 'active',
             'total_questions' => $questionsToAttempt,
             'exam_mode_id' => $examModeId,
             'session_id' => $user === null ? $request->ip() : null,
-            'student_id' => $user ? $user->id : null,
+            'user_id' => $user ? $user->id : null,
         ];
 
         $attempt = ExamAttempt::create($attemptData);
@@ -598,9 +609,16 @@ class PublicExamController extends Controller
     /**
      * Get exam categories (public endpoint).
      */
-    public function getCategories(): \Illuminate\Http\JsonResponse
+    public function getCategories(Request $request): \Illuminate\Http\JsonResponse
     {
-        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate(10);
+        $perPage = $request->input('per_page', 10);
+        if ($perPage === 'all' || $request->input('all') == 1) {
+            $perPage = 1000; // Allow fetching all categories (up to 1000)
+        } else {
+            $perPage = is_numeric($perPage) ? (int)$perPage : 10;
+        }
+
+        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate($perPage);
 
         return response()->json([
             'categories' => $categories->items(),
@@ -613,12 +631,7 @@ class PublicExamController extends Controller
         ]);
     }
 
-    /**
-     * Get exams by category (public endpoint).
-     *
-     * @param  int  $categoryId
-     */
-    public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
+    public function getByCategory(Request $request, $categoryId): \Illuminate\Http\JsonResponse
     {
         // Resolve category if slug is provided
         if (!is_numeric($categoryId)) {
@@ -629,15 +642,24 @@ class PublicExamController extends Controller
             $categoryId = $category->id;
         }
 
+        $perPage = $request->input('per_page', $request->input('limit', 12));
+        $perPage = is_numeric($perPage) ? (int)$perPage : 12;
+
         // Optimized query - only load necessary data
-        $exams = Exam::where('category_id', $categoryId)
+        $query = Exam::where('category_id', $categoryId)
             ->select(['id', 'exam_title', 'total_time', 'category_id', 'created_at'])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
             ->withCount(['questions', 'questionsLegacy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(12);
+            ->orderBy('created_at', 'desc');
+
+        if ($request->has('query')) {
+            $search = $request->query('query');
+            $query->where('exam_title', 'like', "%{$search}%");
+        }
+
+        $exams = $query->paginate($perPage);
 
         return response()->json([
             'data' => collect($exams->items())->map(function ($exam) {

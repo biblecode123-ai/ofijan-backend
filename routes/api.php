@@ -348,6 +348,8 @@ Route::get('/testimonials/featured', [StudentTestimonialController::class, 'feat
 // ---------- ADS (Public) ----------
 Route::get('/ads/active/{placement}', [AdController::class, 'getActiveAds']);
 
+Route::get('/plans', [PlanController::class, 'index']);
+
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
 
 // ==============================================================
@@ -411,7 +413,7 @@ Route::middleware('auth:sanctum')->group(function () {
             // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
             // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
             // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
-    
+
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
 
@@ -434,7 +436,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
             // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
-    
+
             // Tutor marketplace - Student features
             Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
             Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
@@ -598,7 +600,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
                 // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
                 // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
-    
+
                 // Scholarship types - additional endpoints
                 Route::get('/scholarship-types/active', [ScholarshipTypeController::class, 'getActive']);
                 Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
@@ -660,7 +662,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('exams', ExamController::class)->only(['show']);
                 // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
                 // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
-    
+
                 // Blog management (create/edit)
                 Route::post('/posts', [PostController::class, 'store']);
                 Route::put('/posts/{id}', [PostController::class, 'update']);
@@ -746,13 +748,13 @@ Route::middleware('auth:sanctum')->group(function () {
                 // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
                 // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
                 // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
-    
+
                 // Feedback (create/read - TODO: Create FeedbackController)
                 // Route::post('/feedback', [FeedbackController::class , 'store']);
                 // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
                 // Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
                 // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
-    
+
                 // Activity logs (create/read)
                 Route::post('/activities/log', [UserActivityLogController::class, 'store']);
                 Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
@@ -795,7 +797,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 // ==============================================================
                 // 9. SUBSCRIPTION & PREMIUM ROUTES
                 // ==============================================================
-    
+
                 // User payment flow
                 Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
                 Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
@@ -803,9 +805,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 // User subscription
                 Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
-
-                // Public plans
-                Route::get('/plans', [PlanController::class, 'index']);
             }
         );
 
