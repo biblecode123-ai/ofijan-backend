@@ -60,6 +60,11 @@ class RegisterRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+            'phone_number' => [
+                'nullable',
+                'string',
+                'max:20',
+            ],
         ];
     }
 

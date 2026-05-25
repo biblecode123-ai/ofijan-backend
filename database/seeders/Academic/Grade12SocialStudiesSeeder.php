@@ -27,8 +27,13 @@ class Grade12SocialStudiesSeeder extends Seeder
                 ]);
             }
             
-            // Use existing Grade 12-natural exam category
-            $category = ExamCategory::where('name', 'Grade 12-natural')->first();
+            // Use correct Grade 12-social exam category
+            $category = ExamCategory::where('name', 'Grade 12-social')->first();
+            
+            if (!$category) {
+                // Fallback to Grade 12-natural if social is not yet seeded (safety)
+                $category = ExamCategory::where('name', 'Grade 12-natural')->first();
+            }
             
             // Find or create Grade 12 Social Studies exam
             $exam = Exam::where('exam_title', 'Grade 12 Social Studies Examination')->first();

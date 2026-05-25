@@ -122,6 +122,7 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'must_change_password',
+        'phone_number',
     ];
 
     /**

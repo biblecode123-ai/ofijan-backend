@@ -27,41 +27,67 @@ class AuthController extends Controller
         $validated = $request->validated();
         $studentRole = \App\Models\Role::where('slug', 'student')->first();
         
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role_id' => $studentRole?->id,
-            'is_active' => true,
-            'telegram_username' => $validated['telegram_username'] ?? null,
-            'telegram_chat_id' => $validated['telegram_chat_id'] ?? null,
-        ]);
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => $studentRole?->id,
+                'is_active' => true,
+                'telegram_username' => $request->telegram_username ?? null,
+                'telegram_chat_id' => $request->telegram_chat_id ?? null,
+                'phone_number' => $request->phone_number ?? null,
+            ]);
 
-        // Create token for the user
-        $token = $user->createToken('auth_token')->plainTextToken;
+            // Create token for the user
+            $token = $user->createToken('auth_token')->plainTextToken;
 
-        // Log the registration (security monitoring)
-        \Log::info('User registered successfully', [
-            'user_id' => $user->id,
-            'email' => $user->email,
-            'ip' => $request->ip(),
-        ]);
+            // Log the registration (security monitoring)
+            \Log::info('User registered successfully', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => $request->ip(),
+            ]);
 
-        // Notify admins via Telegram
-        $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+            // Notify admins via Telegram
+            try {
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+            } catch (\Exception $e) {
+                \Log::warning('Telegram notification failed: ' . $e->getMessage());
+            }
 
-        // Log to Activity Log
-        UserActivityLog::create([
-            'user_id' => $user->id,
-            'activity_type' => 'registration',
-            'description' => 'User registered a new account',
-        ]);
+            // Log to Activity Log
+            try {
+                UserActivityLog::create([
+                    'user_id' => $user->id,
+                    'activity_type' => 'registration',
+                    'description' => 'User registered a new account',
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+            }
 
-        return response()->json([
-            'user' => new UserResource($user),
-            'token' => $token,
-            'token_type' => 'Bearer',
-        ], 201);
+            return response()->json([
+                'user' => new UserResource($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ], 201);
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Registration Database Error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error' => 'Database Error',
+                'message' => 'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+            ], 500);
+        } catch (\Exception $e) {
+            \Log::error('Registration Error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error' => 'Server Error',
+                'message' => 'An unexpected error occurred. Please try again later.'
+            ], 500);
+        }
     }
 
     /**

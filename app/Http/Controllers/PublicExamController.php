@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -67,7 +68,7 @@ class PublicExamController extends Controller
         $todayAttempts = ExamAttempt::whereDate('start_time', today());
 
         if ($user !== null) {
-            $todayAttempts->where('student_id', $user->id);
+            $todayAttempts->where('user_id', $user->id);
         } else {
             // For guests, use proper session token instead of IP address
             $sessionId = session()->getId() ?? Str::random(40);
@@ -94,7 +95,7 @@ class PublicExamController extends Controller
         $todayAttempts = ExamAttempt::whereDate('start_time', today());
 
         if ($user !== null) {
-            $todayAttempts->where('student_id', $user->id);
+            $todayAttempts->where('user_id', $user->id);
         } else {
             // For guests, use proper session token instead of IP address
             $sessionId = session()->getId() ?? Str::random(40);
@@ -111,10 +112,24 @@ class PublicExamController extends Controller
     {
         $user = $request->user();
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount('questions')
+            ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
+
+        // Search by title
+        if ($request->has('query')) {
+            $search = $request->query('query');
+            $query->where('exam_title', 'like', "%{$search}%");
+        }
+
+        // Filter by category if slug provided
+        if ($categorySlug) {
+            $query->whereHas('category', function ($q) use ($categorySlug) {
+                $q->where('slug', $categorySlug);
+            });
+        }
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
         if (! $isPremium) {
@@ -123,10 +138,10 @@ class PublicExamController extends Controller
             });
         }
 
-        $exams = $query->paginate(10);
+        $exams = $query->paginate(12);
 
         return response()->json([
-            'exams' => collect($exams->items())->map(function ($exam) {
+            'data' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
@@ -134,12 +149,13 @@ class PublicExamController extends Controller
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
+                        'slug' => $exam->category->slug,
                     ] : null,
-                    // REMOVED: createdBy data to prevent information disclosure
-                    'question_count' => $exam->exam_questions_count,
+                    'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
                 ];
             }),
+            'exams' => $exams->items(), // Backward compatibility
             'pagination' => [
                 'current_page' => $exams->currentPage(),
                 'last_page' => $exams->lastPage(),
@@ -169,8 +185,8 @@ class PublicExamController extends Controller
             ], 400);
         }
 
-        $exam = Exam::with(['category', 'createdBy', 'questions'])
-            ->withCount('questions')
+        $exam = Exam::with(['category', 'createdBy'])
+            ->withCount(['questions', 'questionsLegacy'])
             ->findOrFail($id);
 
         return response()->json([
@@ -180,9 +196,9 @@ class PublicExamController extends Controller
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
+                'slug' => $exam->category->slug,
             ] : null,
-            // REMOVED: createdBy data to prevent information disclosure
-            'question_count' => $exam->exam_questions_count,
+            'questions_count' => $exam->total_questions_count,
             'created_at' => $exam->created_at,
         ]);
     }
@@ -243,13 +259,27 @@ class PublicExamController extends Controller
             }
 
             $questionLimit = $this->getQuestionLimit($user);
-            $totalQuestions = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
-            $query = \App\Models\Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
-                ->where('exam_questions.exam_id', $id)
-                ->with(['options', 'topic', 'passage'])
-                ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
-                ->orderBy('exam_questions.order_number', 'asc');
+            // Resilience: Check both pivot and legacy column
+            $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
+            $legacyCount = \DB::table('questions')->where('exam_id', $id)->count();
+            $totalQuestions = max($pivotCount, $legacyCount);
+
+            $query = \App\Models\Question::with(['options', 'topic', 'passage']);
+
+            if ($pivotCount >= $legacyCount && $pivotCount > 0) {
+                // Use pivot table for ordering and links
+                $query->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+                    ->where('exam_questions.exam_id', $id)
+                    ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
+                    ->orderBy('exam_questions.order_number', 'asc');
+            } else {
+                // Fallback to legacy exam_id column
+                $query->where('questions.exam_id', $id)
+                    ->select('questions.*')
+                    ->addSelect(\DB::raw('ROW_NUMBER() OVER(ORDER BY id ASC) as order_number'))
+                    ->addSelect(\DB::raw('1 as points'));
+            }
 
             if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
                 $limitedQuestions = $query->limit($questionLimit)->get();
@@ -262,7 +292,7 @@ class PublicExamController extends Controller
                             'exam_title' => $exam->exam_title,
                             'total_time' => $exam->total_time,
                         ],
-                        'questions' => $limitedQuestions->map(function ($question) {
+                        'questions' => $limitedQuestions->map(function ($question) use ($request) {
                             return [
                                 'id' => $question->id,
                                 'order_number' => $question->order_number,
@@ -271,6 +301,8 @@ class PublicExamController extends Controller
                                     'id' => $question->id,
                                     'question_text' => $question->question_text,
                                     'question_type' => $question->question_type,
+                                    'explanation' => $question->explanation,
+                                    'answer' => $question->answer, // Add answer field for evaluation fallback
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
@@ -280,11 +312,15 @@ class PublicExamController extends Controller
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'options' => $question->options->map(function ($option) {
-                                        return [
+                                    'options' => $question->options->map(function ($option) use ($request) {
+                                        $data = [
                                             'id' => $option->id,
                                             'option_text' => $option->option_text,
                                         ];
+                                        if ($request->get('mode') === 'study') {
+                                            $data['is_correct'] = (bool)$option->is_correct;
+                                        }
+                                        return $data;
                                     }),
                                 ],
                             ];
@@ -312,7 +348,7 @@ class PublicExamController extends Controller
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) {
+                    'questions' => $allQuestions->map(function ($question) use ($request) {
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -321,15 +357,21 @@ class PublicExamController extends Controller
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
+                                'explanation' => $question->explanation,
+                                'answer' => $question->answer, // Add answer field for evaluation fallback
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) {
-                                    return [
+                                'options' => $question->options->map(function ($option) use ($request) {
+                                    $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
+                                    if ($request->get('mode') === 'study') {
+                                        $data['is_correct'] = (bool)$option->is_correct;
+                                    }
+                                    return $data;
                                 }),
                             ],
                         ];
@@ -440,6 +482,7 @@ class PublicExamController extends Controller
                 'guest' => 'study',
                 'premium' => 'gaming',
                 'standard' => 'test',
+                'game' => 'gaming', // Alias for backward compatibility
             ];
 
             if (isset($modeMap[$requestedMode])) {
@@ -470,16 +513,20 @@ class PublicExamController extends Controller
         }
 
         $examMode = \App\Models\ExamMode::where('name', $mode)->first();
-        $examModeId = $examMode ? $examMode->id : 1; // Default to study mode if not found
+        if (!$examMode) {
+            $examMode = \App\Models\ExamMode::first(); // Fallback to first available mode
+        }
+        $examModeId = $examMode ? $examMode->id : 1; // Default to 1 if table is empty
 
         $attemptData = [
             'exam_id' => $id,
             'start_time' => now(),
             'status' => 'started',
+            'attempt_status' => 'active',
             'total_questions' => $questionsToAttempt,
             'exam_mode_id' => $examModeId,
             'session_id' => $user === null ? $request->ip() : null,
-            'student_id' => $user ? $user->id : null,
+            'user_id' => $user ? $user->id : null,
         ];
 
         $attempt = ExamAttempt::create($attemptData);
@@ -562,9 +609,16 @@ class PublicExamController extends Controller
     /**
      * Get exam categories (public endpoint).
      */
-    public function getCategories(): \Illuminate\Http\JsonResponse
+    public function getCategories(Request $request): \Illuminate\Http\JsonResponse
     {
-        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate(10);
+        $perPage = $request->input('per_page', 10);
+        if ($perPage === 'all' || $request->input('all') == 1) {
+            $perPage = 1000; // Allow fetching all categories (up to 1000)
+        } else {
+            $perPage = is_numeric($perPage) ? (int)$perPage : 10;
+        }
+
+        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate($perPage);
 
         return response()->json([
             'categories' => $categories->items(),
@@ -577,29 +631,53 @@ class PublicExamController extends Controller
         ]);
     }
 
-    /**
-     * Get exams by category (public endpoint).
-     *
-     * @param  int  $categoryId
-     */
-    public function getByCategory($categoryId): \Illuminate\Http\JsonResponse
+    public function getByCategory(Request $request, $categoryId): \Illuminate\Http\JsonResponse
     {
-        $exams = Exam::where('category_id', $categoryId)
-            ->with(['category', 'createdBy'])
-            ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+        // Resolve category if slug is provided
+        if (!is_numeric($categoryId)) {
+            $category = ExamCategory::where('slug', $categoryId)->first();
+            if (!$category) {
+                return response()->json(['exams' => [], 'message' => 'Category not found'], 404);
+            }
+            $categoryId = $category->id;
+        }
+
+        $perPage = $request->input('per_page', $request->input('limit', 12));
+        $perPage = is_numeric($perPage) ? (int)$perPage : 12;
+
+        // Optimized query - only load necessary data
+        $query = Exam::where('category_id', $categoryId)
+            ->select(['id', 'exam_title', 'total_time', 'category_id', 'created_at'])
+            ->with(['category' => function($query) {
+                $query->select(['id', 'name', 'slug']);
+            }])
+            ->withCount(['questions', 'questionsLegacy'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->has('query')) {
+            $search = $request->query('query');
+            $query->where('exam_title', 'like', "%{$search}%");
+        }
+
+        $exams = $query->paginate($perPage);
 
         return response()->json([
-            'exams' => collect($exams->items())->map(function ($exam) {
+            'data' => collect($exams->items())->map(function ($exam) {
                 return [
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
-                    'question_count' => $exam->exam_questions_count,
+                    'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
+                    'category' => $exam->category ? [
+                        'id' => $exam->category->id,
+                        'name' => $exam->category->name,
+                        'slug' => $exam->category->slug,
+                    ] : null,
                 ];
             }),
+            'exams' => $exams->items(), // Backward compatibility
+            'questions_count' => $exams->sum('questions_count'),
             'pagination' => [
                 'current_page' => $exams->currentPage(),
                 'last_page' => $exams->lastPage(),

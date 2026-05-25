@@ -20,7 +20,7 @@ class HistoryEuee2015Seeder extends Seeder
             $this->command->info('Seeding 2015 History EUEE questions...');
             
             // Find or create grade 12 social exam category
-            $category = ExamCategory::where('name', 'grade 12 social')->first();
+            $category = ExamCategory::where('name', 'Grade 12-social')->first();
             if (!$category) {
                 $category = ExamCategory::create([
                     'name' => 'grade 12 social',

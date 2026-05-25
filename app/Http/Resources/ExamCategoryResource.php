@@ -23,9 +23,9 @@ class ExamCategoryResource extends JsonResource
             'updated_at'  => $this->updated_at,
             
             // Include optional stats if available
-            'question_count' => $this->when(isset($this->question_count), $this->question_count),
-            'exam_count' => $this->when(isset($this->exam_count), $this->exam_count),
-            'active_exams' => $this->when(isset($this->active_exams), $this->active_exams),
+            'question_count' => $this->question_count ?? 0,
+            'exam_count' => $this->exam_count ?? $this->exams_count ?? 0,
+            'active_exams' => $this->active_exams ?? $this->active_exams_count ?? 0,
             
             // Include relationships when loaded
             'topics' => $this->whenLoaded('topics', function () {

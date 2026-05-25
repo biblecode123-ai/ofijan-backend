@@ -18,8 +18,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            // role is a direct attribute, not a relation
-            'role' => $this->role,
+            'role' => $this->role_id ? ($this->role?->slug ?? 'student') : 'student',
             'is_active' => (bool) $this->is_active,
             'is_premium' => (bool) $this->is_premium,
             'premium_expires_at' => $this->premium_expires_at,

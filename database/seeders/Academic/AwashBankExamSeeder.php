@@ -14,11 +14,11 @@ class AwashBankExamSeeder extends Seeder
         $examTitle = 'Awash Bank Exam';
         
         // 1. Get or Create Category
-        $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
+        $categoryId = DB::table('exam_categories')->where('slug', 'job-exam')->value('id');
         if (! $categoryId) {
             $categoryId = DB::table('exam_categories')->insertGetId([
-                'category_name' => 'Exit Exam',
-                'slug' => 'exit-exam',
+                'name' => 'Job Exam',
+                'slug' => 'job-exam',
                 'created_at' => $now,
                 'updated_at' => $now
             ]);

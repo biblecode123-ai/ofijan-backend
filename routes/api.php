@@ -23,6 +23,7 @@ use App\Http\Controllers\PostMediaController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PassageController;
+use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\QuizAnalyticsController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 
 // TEMPORARY: Emergency sanitization route to fix 500 errors
 Route::get('/debug/sanitize-db', function () {
@@ -199,6 +201,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middle
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
 
 // ---------- PUBLIC EXAMS (Public) ----------
 // Public exam browsing
@@ -210,9 +213,33 @@ Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::get('/exams/{id}', [ExamController::class, 'show'])->middleware('exam.category.auth');
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])->middleware('exam.category.auth');
+Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/questions/{id}/related', [QuestionController::class, 'getWithRelated']);
+
+// Additional Public Question Routes
+Route::get('/questions', [QuestionController::class, 'index']);
+Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
+Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
+Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
+Route::get('/questions/search', [QuestionController::class, 'search']);
+Route::get('/questions/random', [QuestionController::class, 'getRandom']);
+
+Route::get('/questions/pending', [QuestionController::class, 'getPending']);
+Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
+Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
+Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
+Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
+Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
+Route::get('/questions/topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
+Route::get('/questions/topic/{topicId}/all', [QuestionController::class, 'getTopicQuestions']);
+
+// Additional Public Exam Routes
+Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
+Route::get('/exams/dashboard', [ExamController::class, 'getDashboardOverview']);
+Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
+Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PUBLIC EXAM CATEGORIES (Public) ----------
 // IMPORTANT: Specific routes MUST come BEFORE parameterized routes
@@ -225,7 +252,6 @@ Route::get('/exam-categories/{id}/exams', [ExamCategoryController::class, 'getEx
 
 // ---------- PROTECTED EXAM ENDPOINTS (Authentication Required) ----------
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
@@ -302,7 +328,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/fix-grammar', [PostController::class, 'fixGrammar']);
     Route::post('/ai/validate-content', [PostController::class, 'validateContent']);
     Route::post('/ai/enhance-content', [PostController::class, 'enhanceContent']);
-    Route::post('/ai/explain-question', [PostController::class, 'explainQuestion']);
+    Route::post('/ai/explain-question', [AIExplanationController::class, 'explainQuestion']);
 });
 
 // ---------- CATEGORIES & TAGS (Public) ----------
@@ -314,6 +340,16 @@ Route::get('/tags/{slug}', [TagController::class, 'show']);
 // ---------- SCHOLARSHIPS (Public - Read Only) ----------
 Route::get('/scholarships', [ScholarshipController::class, 'index']);
 Route::get('/scholarships/{id}', [ScholarshipController::class, 'show']);
+
+// ---------- TESTIMONIALS (Public - Read Only) ----------
+Route::get('/testimonials/published', [StudentTestimonialController::class, 'index']);
+Route::get('/testimonials', [StudentTestimonialController::class, 'index']);
+Route::get('/testimonials/featured', [StudentTestimonialController::class, 'featured']);
+
+// ---------- ADS (Public) ----------
+Route::get('/ads/active/{placement}', [AdController::class, 'getActiveAds']);
+
+Route::get('/plans', [PlanController::class, 'index']);
 
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
 
@@ -351,6 +387,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/generate-application-letter', [UserController::class, 'generateApplicationLetter']);
     Route::get('/user/telegram-link-code', [UserController::class, 'getTelegramLinkCode']);
 
+    // ---------- BLOG INTERACTIONS (All Authenticated Users) ----------
+    Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
+    Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
+    Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
+    Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
+    Route::put('/comments/{id}', [CommentController::class, 'update']);
+    Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+
     // ---------- GOOGLE ACCOUNT LINKING (All Authenticated Users) ----------
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);
     Route::get('/auth/google/link/callback', [GoogleAuthController::class, 'handleLinkCallback']);
@@ -370,7 +414,7 @@ Route::middleware('auth:sanctum')->group(function () {
             // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
             // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
             // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
-    
+
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
 
@@ -393,7 +437,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
             // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
-    
+
             // Tutor marketplace - Student features
             Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
             Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
@@ -483,7 +527,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/study-materials/{studyMaterial}', [\App\Http\Controllers\Api\StudyMaterialController::class, 'destroy']);
 
         // Questions management (CRUD)
-        Route::get('/questions', [QuestionController::class, 'index']);
         Route::post('/questions', [QuestionController::class, 'store']);
         Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
         Route::put('/questions/{id}', [QuestionController::class, 'update']);
@@ -558,7 +601,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
                 // Route::get('/content/daily-quizzes', [DailyQuizController::class , 'index']); // TODO: Create DailyQuizController
                 // Route::get('/content/daily-quiz-questions', [DailyQuizQuestionController::class , 'index']); // TODO: Create DailyQuizQuestionController
-    
+
                 // Scholarship types - additional endpoints
                 Route::get('/scholarship-types/active', [ScholarshipTypeController::class, 'getActive']);
                 Route::get('/scholarship-types/with-scholarships', [ScholarshipTypeController::class, 'getWithScholarships']);
@@ -567,19 +610,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/scholarship-types/dashboard', [ScholarshipTypeController::class, 'getDashboardOverview']);
                 Route::get('/scholarship-types/status/{status}', [ScholarshipTypeController::class, 'getByStatus']);
 
-                // Questions - additional endpoints
-                Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
-                Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-                Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
-                Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
-                Route::get('/questions/pending', [QuestionController::class, 'getPending']);
-                Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
-                Route::get('/questions/search', [QuestionController::class, 'search']);
-                Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
-                Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
-                Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
-                Route::get('/questions/random', [QuestionController::class, 'getRandom']);
-                Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
                 Route::post('/questions/bulk-approve', [QuestionController::class, 'bulkApprove']);
                 Route::post('/questions/bulk-reject', [QuestionController::class, 'bulkReject']);
 
@@ -603,7 +633,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 // Exams - additional endpoints
                 Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
-                Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
+                Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
                 Route::get('/exams/search', [ExamController::class, 'search']);
                 Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
                 Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
@@ -613,10 +643,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class, 'getTopTopicsByCategory']);
                 Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams']);
                 Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
-                Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
-                Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
-                Route::get('/exams/dashboard', [ExamController::class, 'getDashboardOverview']);
-                Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
                 Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
                 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
                 Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
@@ -637,7 +663,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('exams', ExamController::class)->only(['show']);
                 // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
                 // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
-    
+
                 // Blog management (create/edit)
                 Route::post('/posts', [PostController::class, 'store']);
                 Route::put('/posts/{id}', [PostController::class, 'update']);
@@ -723,13 +749,13 @@ Route::middleware('auth:sanctum')->group(function () {
                 // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
                 // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
                 // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
-    
+
                 // Feedback (create/read - TODO: Create FeedbackController)
                 // Route::post('/feedback', [FeedbackController::class , 'store']);
                 // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
                 // Route::get('/feedback/exam/{examId}', [FeedbackController::class , 'getExamFeedback']);
                 // Route::get('/feedback/question/{questionId}', [FeedbackController::class , 'getQuestionFeedback']);
-    
+
                 // Activity logs (create/read)
                 Route::post('/activities/log', [UserActivityLogController::class, 'store']);
                 Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
@@ -763,13 +789,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
                 Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
 
-                // Blog interactions (like/comment)
-                Route::post('/posts/{postId}/like', [LikeController::class, 'toggle']);
-                Route::get('/posts/{postId}/like/check', [LikeController::class, 'check']);
-                Route::get('/posts/{postId}/likes', [LikeController::class, 'index']);
-                Route::post('/posts/{postId}/comments', [CommentController::class, 'store']);
-                Route::put('/comments/{id}', [CommentController::class, 'update']);
-                Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
+                // Blog interactions moved to general auth group below line 386
 
                 // Payments (initialize/view own)
                 Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
@@ -778,7 +798,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 // ==============================================================
                 // 9. SUBSCRIPTION & PREMIUM ROUTES
                 // ==============================================================
-    
+
                 // User payment flow
                 Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
                 Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
@@ -786,9 +806,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 // User subscription
                 Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
-
-                // Public plans
-                Route::get('/plans', [PlanController::class, 'index']);
             }
         );
 
@@ -838,6 +855,11 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
                 Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
 
+                // New Analytics API Endpoints
+                Route::get('/admin/exam-categories/analytics', [AdminAnalyticsController::class, 'getCategoryAnalytics']);
+                Route::get('/admin/exams/analytics', [AdminAnalyticsController::class, 'getExamAnalytics']);
+                Route::get('/admin/dashboard/stats', [AdminAnalyticsController::class, 'getDashboardStats']);
+
 
                 // Topic management (CRUD)
 
@@ -866,6 +888,11 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
                 Route::put('/departments/{id}', [DepartmentController::class, 'update']);
                 Route::delete('/departments/{id}', [DepartmentController::class, 'destroy']);
+
+                // Ads Management
+                Route::apiResource('ads', AdController::class);
+                Route::post('/ads/{id}/toggle-active', [AdController::class, 'toggleActive']);
+                Route::get('/ads/statistics', [AdController::class, 'statistics']);
 
                 // Fix restrictive resources for index access
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);

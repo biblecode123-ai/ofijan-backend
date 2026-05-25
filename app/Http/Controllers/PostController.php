@@ -34,7 +34,7 @@ class PostController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Post::with(['author', 'categories', 'tags', 'media']);
+        $query = Post::with(['author', 'categories', 'tags', 'media'])->withCount(['likes', 'comments']);
 
         // Filter by status
         if ($request->has('status')) {
@@ -72,6 +72,13 @@ class PostController extends Controller
         // Pagination
         $perPage = $request->per_page ?? 10;
         $posts = $query->paginate($perPage);
+
+        // Add is_liked for authenticated user
+        if ($request->user()) {
+            $posts->getCollection()->each(function ($post) use ($request) {
+                $post->is_liked = $post->isLikedBy($request->user());
+            });
+        }
 
         return response()->json([
             'success' => true,

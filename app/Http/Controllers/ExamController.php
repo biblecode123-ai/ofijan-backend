@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
 use App\Models\Milestone;
 use App\Models\Question;
@@ -416,12 +417,21 @@ class ExamController extends Controller
      */
     public function getByCategory($categoryId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make(['category_id' => $categoryId], [
-            'category_id' => 'required|exists:exam_categories,id',
-        ]);
+        // Resolve category if slug is provided
+        if (!is_numeric($categoryId)) {
+            $category = ExamCategory::where('slug', $categoryId)->first();
+            if (!$category) {
+                return response()->json(['success' => false, 'message' => 'Category not found'], 404);
+            }
+            $categoryId = $category->id;
+        } else {
+            $validator = Validator::make(['category_id' => $categoryId], [
+                'category_id' => 'required|exists:exam_categories,id',
+            ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
         }
 
         $includes = $request->query('include', '');
