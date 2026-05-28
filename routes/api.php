@@ -161,7 +161,9 @@ Route::get('/departments/{id}', [DepartmentController::class, 'show']);
 Route::get('/colleges', [CollegeController::class, 'index']);
 Route::get('/colleges/{id}', [CollegeController::class, 'show']);
 Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
-
+Route::get('/topics', [TopicController::class, 'index']);
+Route::get('/topics/{id}', [TopicController::class, 'show']);
+Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
@@ -744,10 +746,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exam-categories/dashboard', [ExamCategoryController::class, 'getDashboardOverview']);
                 Route::get('/exam-categories/{id}/statistics', [ExamCategoryController::class, 'getPerformanceStatistics']);
 
-                // Topics (read)
-                Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
-                Route::get('/topics', [TopicController::class, 'index']);
-                Route::get('/topics/{id}', [TopicController::class, 'show']);
+                // Topics (read — now public, see PUBLIC section above)
 
                 // Scholarship types (read)
                 Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
