@@ -157,9 +157,35 @@ Route::get('/dept-list', function () {
     return response()->json(\App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get());
 });
 Route::get('/departments/public', function () {
-    return response()->json([
-        'data' => \App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get()
-    ]);
+    try {
+        // Try without college relationship first to avoid foreign key issues
+        $departments = \App\Models\Department::orderBy('name')
+            ->withCount('exams')
+            ->get();
+        
+        // Then try to load college for each department individually
+        foreach ($departments as $dept) {
+            try {
+                $dept->load('college');
+            } catch (\Exception $e) {
+                \Log::warning('Failed to load college for department ' . $dept->id);
+            }
+        }
+        
+        \Log::info('Departments fetched', ['count' => $departments->count()]);
+        
+        return response()->json([
+            'success' => true,
+            'data' => $departments
+        ]);
+    } catch (\Exception $e) {
+        \Log::error('Failed to fetch departments: ' . $e->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to load departments',
+            'error' => $e->getMessage()
+        ], 500);
+    }
 });
 Route::get('/departments', [DepartmentController::class, 'index']);
 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
