@@ -156,6 +156,11 @@ Route::get('/general/info', [UserController::class, 'generalInfo']);
 Route::get('/dept-list', function () {
     return response()->json(\App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get());
 });
+Route::get('/departments/public', function () {
+    return response()->json([
+        'data' => \App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get()
+    ]);
+});
 Route::get('/departments', [DepartmentController::class, 'index']);
 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
 Route::get('/colleges', [CollegeController::class, 'index']);
