@@ -447,10 +447,11 @@ Route::middleware('auth:sanctum')->group(function () {
             // Student dashboard
             Route::get('/student/dashboard', [UserController::class, 'studentDashboard']);
 
-            // Secure exam access (TODO: Create SecureExamController)
-            // Route::post('/student/exams/{examId}/start', [SecureExamController::class, 'startExam']);
-            // Route::post('/student/exams/attempts/{attemptId}/answer', [SecureExamController::class, 'submitAnswer']);
-            // Route::post('/student/exams/attempts/{attemptId}/complete', [SecureExamController::class, 'completeExam']);
+            // Student exam access
+            Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
+            Route::post('/student/exams/attempts/{attemptId}/answer', [StudentAnswerController::class, 'submitAnswer']);
+            Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
+            Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
 
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
