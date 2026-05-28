@@ -155,7 +155,7 @@ class UserActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLogs = UserActivityLog::where('student_id', $studentId)
+        $activityLogs = UserActivityLog::where('user_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
@@ -174,7 +174,7 @@ class UserActivityLogController extends Controller
     {
         $user = $request->user();
         
-        $activityLogs = UserActivityLog::where('student_id', $user->id)
+        $activityLogs = UserActivityLog::where('user_id', $user->id)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
@@ -350,25 +350,25 @@ class UserActivityLogController extends Controller
 
         $student = User::findOrFail($studentId);
         
-        $totalActivities = UserActivityLog::where('student_id', $studentId)->count();
+        $totalActivities = UserActivityLog::where('user_id', $studentId)->count();
         
-        $activitiesByType = UserActivityLog::where('student_id', $studentId)
+        $activitiesByType = UserActivityLog::where('user_id', $studentId)
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->paginate(10);
+            ->get();
 
-        $recentActivities = UserActivityLog::where('student_id', $studentId)
+        $recentActivities = UserActivityLog::where('user_id', $studentId)
             ->with(['student'])
             ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->paginate(10);
+            ->take(10)
+            ->get();
 
-        $averageDuration = UserActivityLog::where('student_id', $studentId)
+        $averageDuration = UserActivityLog::where('user_id', $studentId)
             ->whereNotNull('duration_seconds')
             ->avg('duration_seconds');
 
-        $totalDuration = UserActivityLog::where('student_id', $studentId)
+        $totalDuration = UserActivityLog::where('user_id', $studentId)
             ->whereNotNull('duration_seconds')
             ->sum('duration_seconds');
 
@@ -397,47 +397,59 @@ class UserActivityLogController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function getMySummary(Request $request): \Illuminate\Http\Response
+    public function getMySummary(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
         
-        $totalActivities = UserActivityLog::where('student_id', $user->id)->count();
-        
-        $activitiesByType = UserActivityLog::where('student_id', $user->id)
-            ->select('activity_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('activity_type')
-            ->paginate(10);
+        try {
+            $totalActivities = UserActivityLog::where('user_id', $user->id)->count();
 
-        $recentActivities = UserActivityLog::where('student_id', $user->id)
-            ->with(['student'])
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->paginate(10);
+            $activitiesByType = UserActivityLog::where('user_id', $user->id)
+                ->select('activity_type')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('activity_type')
+                ->get();
 
-        $averageDuration = UserActivityLog::where('student_id', $user->id)
-            ->whereNotNull('duration_seconds')
-            ->avg('duration_seconds');
+            $recentActivities = UserActivityLog::where('user_id', $user->id)
+                ->with(['student'])
+                ->orderBy('created_at', 'desc')
+                ->take(10)
+                ->get();
 
-        $totalDuration = UserActivityLog::where('student_id', $user->id)
-            ->whereNotNull('duration_seconds')
-            ->sum('duration_seconds');
+            $averageDuration = UserActivityLog::where('user_id', $user->id)
+                ->whereNotNull('duration_seconds')
+                ->avg('duration_seconds');
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'summary' => [
-                    'total_activities' => $totalActivities,
-                    'activities_by_type' => $activitiesByType,
-                    'average_duration_seconds' => round($averageDuration, 2),
-                    'total_duration_seconds' => $totalDuration,
-                    'average_duration_formatted' => $this->formatDuration($averageDuration),
-                    'total_duration_formatted' => $this->formatDuration($totalDuration),
+            $totalDuration = UserActivityLog::where('user_id', $user->id)
+                ->whereNotNull('duration_seconds')
+                ->sum('duration_seconds');
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'summary' => [
+                        'total_activities' => $totalActivities,
+                        'activities_by_type' => $activitiesByType,
+                        'average_duration_seconds' => round($averageDuration ?? 0, 2),
+                        'total_duration_seconds' => $totalDuration ?? 0,
+                        'average_duration_formatted' => $this->formatDuration($averageDuration),
+                        'total_duration_formatted' => $this->formatDuration($totalDuration),
+                    ],
+                    'recent_activities' => UserActivityLogResource::collection($recentActivities),
                 ],
-                'recent_activities' => UserActivityLogResource::collection($recentActivities),
-            ],
-            'message' => 'Your activity summary retrieved successfully'
-        ]);
+                'message' => 'Your activity summary retrieved successfully'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch activity summary: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'exception' => $e,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch activity summary',
+            ], 500);
+        }
     }
 
     /**

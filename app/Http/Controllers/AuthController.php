@@ -169,9 +169,42 @@ class AuthController extends Controller
      */
     public function profile(Request $request): \Illuminate\Http\JsonResponse
     {
-        return response()->json([
-            'user' => new UserResource($request->user()->load(['studentScholarshipPreferences', 'studentExamPreferences', 'UserActivityLogs'])),
-        ]);
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated',
+                ], 401);
+            }
+
+            // Load relationships with error handling
+            try {
+                $user->load([
+                    'studentScholarshipPreferences',
+                    'studentExamPreferences',
+                    'userActivityLogs' // Fixed: lowercase 'u' to match standard Laravel naming
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to load user relationships: ' . $e->getMessage());
+                // Continue without relationships if they fail
+            }
+
+            return response()->json([
+                'user' => new UserResource($user),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Profile fetch failed: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'exception' => $e,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load profile',
+            ], 500);
+        }
     }
 
     /**

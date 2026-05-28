@@ -16,7 +16,6 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
-        \App\Http\Middleware\CORS::class,
         \Illuminate\Http\Middleware\HandleCors::class,
         // \App\Http\Middleware\PreventRequestsDuringMaintenance::class, // DISABLED - causes 503 on LiteSpeed
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
@@ -40,7 +39,6 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
-            \Illuminate\Http\Middleware\HandleCors::class, // Must be first
             \App\Http\Middleware\CaptureXSource::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SecurityHeaders::class,

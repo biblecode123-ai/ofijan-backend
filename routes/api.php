@@ -377,6 +377,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ---------- USER PROFILE (All Authenticated Users) ----------
     Route::get('/profile', [AuthController::class, 'profile']);
+    Route::get('/auth/me', [AuthController::class, 'profile']); // Alias for frontend compatibility
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -437,6 +438,11 @@ Route::middleware('auth:sanctum')->group(function () {
             // Student scholarship preferences (SECURED)
             Route::get('/student/scholarship-preferences', [StudentScholarshipPreferenceController::class, 'getMyPreferences']);
             Route::get('/student/scholarship-preferences/summary', [StudentScholarshipPreferenceController::class, 'getMySummary']);
+
+            // Student performance (SECURED - aliases for frontend compatibility)
+            Route::get('/student/performance', [StudentPerformanceController::class, 'getMyPerformance']);
+            Route::get('/student/topic-performance', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
+            Route::get('/student/question-type-analysis', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
 
             // Student daily quiz answers (SECURED - TODO: Create DailyQuizAnswerController)
             // Route::get('/student/daily-quiz-answers', [DailyQuizAnswerController::class , 'getMyAnswers']);
@@ -650,7 +656,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
                 Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
                 Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
-                Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 
                 // Topics - additional endpoints
                 Route::get('/topics/category/{categoryId}', [TopicController::class, 'getByCategory']);
