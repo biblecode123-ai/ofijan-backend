@@ -153,11 +153,14 @@ Route::get('/health', function () {
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
 // ---------- ACADEMIC DATA (Public) ----------
-Route::get('/departments', [DepartmentController::class, 'index'])->withoutMiddleware('auth:sanctum');
-Route::get('/departments/{id}', [DepartmentController::class, 'show'])->withoutMiddleware('auth:sanctum');
-Route::get('/colleges', [CollegeController::class, 'index'])->withoutMiddleware('auth:sanctum');
-Route::get('/colleges/{id}', [CollegeController::class, 'show'])->withoutMiddleware('auth:sanctum');
-Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege'])->withoutMiddleware('auth:sanctum');
+Route::get('/dept-list', function () {
+    return response()->json(\App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get());
+});
+Route::get('/departments', [DepartmentController::class, 'index']);
+Route::get('/departments/{id}', [DepartmentController::class, 'show']);
+Route::get('/colleges', [CollegeController::class, 'index']);
+Route::get('/colleges/{id}', [CollegeController::class, 'show']);
+Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
