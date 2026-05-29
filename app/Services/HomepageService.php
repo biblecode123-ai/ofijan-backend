@@ -20,10 +20,15 @@ use Illuminate\Support\Facades\DB;
  */
 class HomepageService
 {
+    public function __construct(
+        private readonly PlatformStatsService $platformStats
+    ) {}
+
     public function getBundle(): array
     {
         return Cache::remember('api_homepage_bundle', 60, function () {
             return [
+                'stats' => $this->platformStats->getStats(),
                 'categories' => $this->getCategories(),
                 'exams' => $this->getPublicExams(),
                 'posts' => $this->getFeaturedPosts(),
