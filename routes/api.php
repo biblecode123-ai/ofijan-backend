@@ -86,6 +86,7 @@ Route::get('/debug/sanitize-db', function () {
 });
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\CollegeController;
+use App\Http\Controllers\HomepageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -152,6 +153,10 @@ Route::get('/health', function () {
 });
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
+
+// Aggregated homepage bundle (single request for Next.js landing page)
+Route::get('/homepage', [HomepageController::class, 'index']);
+
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     return response()->json(\App\Models\Department::orderBy('name')->with(['college', 'exams.category'])->get());
@@ -280,6 +285,7 @@ Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 // ---------- PUBLIC EXAM CATEGORIES (Public) ----------
 // IMPORTANT: Specific routes MUST come BEFORE parameterized routes
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
+Route::get('/exam-categories/popular', [ExamCategoryController::class, 'getPopular']);
 Route::get('/exam-categories/test', [ExamCategoryController::class, 'testEndpoint']);
 Route::get('/exam-categories/statistics', [ExamCategoryController::class, 'getWithStatistics']);
 Route::get('/exam-categories/distribution', [ExamCategoryController::class, 'getCategoryDistribution']);

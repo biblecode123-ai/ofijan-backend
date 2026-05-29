@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Models\ExamAttempt;
+use Illuminate\Support\Facades\Cache;
 
 class ExamCategoryController extends Controller
 {
@@ -28,30 +29,37 @@ class ExamCategoryController extends Controller
     {
         try {
             $source = $request->get('source_context');
-            
-            $categories = ExamCategory::query()
-                ->when(!$source || $source === 'home' || $source === 'www', function ($query) {
-                    $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
-                })
-                ->withCount(['exams', 'exams as active_exams' => function ($query) {
-                    $query->where('is_active', true);
-                }])
-                ->get();
+            $cacheKey = 'exam_categories_index_' . ($source ?: 'default');
 
-            // Question count aggregation using bridge table
-            $questionCounts = DB::table('exam_questions')
-                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                ->whereNull('exams.deleted_at')
-                ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
-                ->groupBy('exams.category_id')
-                ->pluck('total', 'exams.category_id');
+            $categories = Cache::remember($cacheKey, 300, function () use ($source) {
+                return ExamCategory::query()
+                    ->when(!$source || $source === 'home' || $source === 'www', function ($query) {
+                        $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
+                    })
+                    ->withCount(['exams', 'exams as active_exams' => function ($query) {
+                        $query->where('is_active', true);
+                    }])
+                    ->get();
+            });
+
+            // Question count aggregation (cached separately)
+            $questionCounts = Cache::remember('category_question_counts', 300, function () {
+                return DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->whereNull('exams.deleted_at')
+                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('total', 'exams.category_id');
+            });
 
             $categories->each(function ($category) use ($questionCounts) {
                 $category->exam_count = $category->exams_count;
                 $category->question_count = $questionCounts[$category->id] ?? 0;
             });
 
-            return ExamCategoryResource::collection($categories);
+            return ExamCategoryResource::collection($categories)
+                ->response()
+                ->setCache(['public' => true, 'max_age' => 300, 's_maxage' => 300]);
         } catch (\Exception $e) {
             Log::error('ExamCategoryController::index critical error: ' . $e->getMessage());
             
@@ -356,6 +364,62 @@ class ExamCategoryController extends Controller
             ->paginate(10);
 
         return ExamCategoryResource::collection($categories);
+    }
+
+    /**
+     * Get the top 3 most attempted exam categories.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getPopular(): JsonResponse
+    {
+        try {
+            $popular = Cache::remember('popular_categories', 300, function () {
+                return ExamCategory::select([
+                        'exam_categories.id',
+                        'exam_categories.name',
+                        'exam_categories.slug',
+                        'exam_categories.description',
+                        DB::raw('COUNT(DISTINCT exam_attempts.id) as attempt_count'),
+                        DB::raw('COUNT(DISTINCT exams.id) as exam_count'),
+                    ])
+                    ->join('exams', 'exams.category_id', '=', 'exam_categories.id')
+                    ->join('exam_attempts', 'exam_attempts.exam_id', '=', 'exams.id')
+                    ->whereNull('exams.deleted_at')
+                    ->whereNull('exam_attempts.deleted_at')
+                    ->groupBy('exam_categories.id', 'exam_categories.name', 'exam_categories.slug', 'exam_categories.description')
+                    ->orderBy('attempt_count', 'desc')
+                    ->limit(3)
+                    ->get();
+            });
+
+            // Attach total question count per category (cached separately)
+            $questionCounts = Cache::remember('category_question_counts', 300, function () {
+                return DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->whereNull('exams.deleted_at')
+                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total_questions'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('total_questions', 'exams.category_id');
+            });
+
+            $popular->each(function ($cat) use ($questionCounts) {
+                $cat->total_questions = $questionCounts[$cat->id] ?? 0;
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $popular,
+            ])->setCache(['public' => true, 'max_age' => 300, 's_maxage' => 300]);
+        } catch (\Exception $e) {
+            Log::error('ExamCategoryController::getPopular error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load popular categories',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+                'data' => [],
+            ], 500);
+        }
     }
 
     /**

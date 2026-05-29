@@ -14,6 +14,7 @@ use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
@@ -563,20 +564,23 @@ class ExamController extends Controller
      */
     public function getAvailableExams(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
+        $page = $request->query('page', 1);
+        $cacheKey = 'public_exams_page_' . $page;
 
-        // Backward compatibility: map examQuestions to questions
-        if (str_contains($includes, 'examQuestions')) {
-            $relations[] = 'questions';
-        }
+        $exams = Cache::remember($cacheKey, 300, function () use ($request) {
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
 
-        // Only return active exams for students
-        $exams = Exam::active()
-            ->with($relations)
-            ->withCount(['questions'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            if (str_contains($includes, 'examQuestions')) {
+                $relations[] = 'questions';
+            }
+
+            return Exam::active()
+                ->with($relations)
+                ->withCount(['questions'])
+                ->orderBy('created_at', 'desc')
+                ->paginate(10);
+        });
 
         return ExamResource::collection($exams);
     }
