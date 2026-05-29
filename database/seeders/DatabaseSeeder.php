@@ -133,6 +133,7 @@ class DatabaseSeeder extends Seeder
             Content\SocialHubSeeder::class,
             Content\TelegramScholarshipNotificationSeeder::class,
             Content\ShowcasedStudentSeeder::class,
+            StudentTestimonialSeeder::class,
         ]);
     }
 
