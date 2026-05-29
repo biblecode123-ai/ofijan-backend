@@ -193,8 +193,10 @@ class ExamAttemptController extends Controller
 
     public function startExam(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
+        // Get user_id from authenticated user
+        $userId = $request->user()->id;
+
         $validator = Validator::make($request->all(), [
-            'user_id' => 'required|exists:users,id',
             'exam_id' => 'required|exists:exams,id',
             'mode' => 'required|string|in:study,test,gaming,real_exam',
         ]);
@@ -217,7 +219,7 @@ class ExamAttemptController extends Controller
 
         // SaaS Rule: Game Mode requires Premium
         if ($request->mode === 'gaming') {
-            $user = User::findOrFail($request->user_id);
+            $user = User::findOrFail($userId);
             if (!$user->isPremium()) {
                 return response()->json([
                     'success' => false,
@@ -243,7 +245,7 @@ class ExamAttemptController extends Controller
 
         // For time-limited quizzes, check if user already has an attempt
         if ($exam->isTimeLimitedQuiz()) {
-            $existingAttempt = ExamAttempt::where('user_id', $request->user_id)
+            $existingAttempt = ExamAttempt::where('user_id', $userId)
                 ->where('exam_id', $request->exam_id)
                 ->whereIn('status', ['started', 'in_progress', 'completed'])
                 ->first();
@@ -256,7 +258,7 @@ class ExamAttemptController extends Controller
             }
         }
 
-        $ongoingAttempt = ExamAttempt::where('user_id', $request->user_id)
+        $ongoingAttempt = ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $request->exam_id)
             ->whereIn('status', ['started', 'in_progress'])
             ->first();
@@ -274,7 +276,7 @@ class ExamAttemptController extends Controller
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
         $attempt = ExamAttempt::create([
-            'user_id' => $request->user_id,
+            'user_id' => $userId,
             'exam_id' => $request->exam_id,
             'mode' => $request->mode,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
@@ -286,7 +288,7 @@ class ExamAttemptController extends Controller
         ]);
 
         UserActivityLog::create([
-            'user_id' => $request->user_id,
+            'user_id' => $userId,
             'activity_type' => 'exam_started',
             'description' => 'Started exam: '.$exam->exam_title,
             'reference_id' => $attempt->id,

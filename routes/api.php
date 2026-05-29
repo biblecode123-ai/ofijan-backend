@@ -154,7 +154,7 @@ Route::get('/health', function () {
 Route::get('/general/info', [UserController::class, 'generalInfo']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
-    return response()->json(\App\Models\Department::orderBy('name')->with('college')->withCount('exams')->get());
+    return response()->json(\App\Models\Department::orderBy('name')->with(['college', 'exams.category'])->get());
 });
 Route::get('/departments/public', function () {
     try {
