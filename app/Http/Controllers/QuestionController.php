@@ -11,6 +11,7 @@ use App\Models\QuestionImage;
 use App\Models\QuestionOption;
 use App\Models\Topic;
 use App\Services\AIAutoFillService;
+use App\Services\QuestionImprovementService;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,11 +24,13 @@ class QuestionController extends Controller
 {
     protected $imageService;
     protected AIAutoFillService $aiAutoFillService;
+    protected QuestionImprovementService $questionImprovementService;
 
-    public function __construct(ImageService $imageService, AIAutoFillService $aiAutoFillService)
+    public function __construct(ImageService $imageService, AIAutoFillService $aiAutoFillService, QuestionImprovementService $questionImprovementService)
     {
         $this->imageService = $imageService;
         $this->aiAutoFillService = $aiAutoFillService;
+        $this->questionImprovementService = $questionImprovementService;
     }
 
     /**
@@ -1093,6 +1096,32 @@ class QuestionController extends Controller
                 'correctAnswer' => null,
                 'explanation' => 'Explanation is currently unavailable. Please try again later.',
                 'source' => 'error',
+            ], 500);
+        }
+    }
+
+    /**
+     * Improve a question's options and explanation using AI.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function improve($id): JsonResponse
+    {
+        try {
+            $result = $this->questionImprovementService->improveQuestion((int) $id);
+
+            if (!$result['success']) {
+                return response()->json($result, 422);
+            }
+
+            return response()->json($result);
+        } catch (\Exception $e) {
+            Log::error('QuestionController::improve error: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to improve question.',
             ], 500);
         }
     }

@@ -591,6 +591,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
         Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
         Route::put('/questions/{id}/reject', [QuestionController::class, 'reject']);
+        Route::post('/questions/{id}/improve', [QuestionController::class, 'improve']);
 
         // Exam Category management (CRUD)
         Route::post('/exam-categories', [ExamCategoryController::class, 'store']);
