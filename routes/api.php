@@ -23,6 +23,7 @@ use App\Http\Controllers\PostMediaController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PassageController;
+use App\Http\Controllers\QuestionFeedbackController;
 use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
@@ -268,6 +269,7 @@ Route::get('/questions/search', [QuestionController::class, 'search']);
 Route::get('/questions/random', [QuestionController::class, 'getRandom']);
 
 Route::get('/questions/pending', [QuestionController::class, 'getPending']);
+Route::post('/questions/{id}/submit-answer', [QuestionController::class, 'submitAnswer']);
 Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
 Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
 Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
@@ -461,6 +463,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Student exam attempts (SECURED - prevents IDOR)
             Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
+
+            // Student feedback on questions (SECURED)
+            Route::post('/student/questions/feedback', [QuestionFeedbackController::class, 'store']);
+            Route::get('/student/questions/feedback', [QuestionFeedbackController::class, 'myFeedback']);
+
+            // Student testimony (SECURED)
+            Route::post('/student/testimonials', [StudentTestimonialController::class, 'store']);
 
             // Student answers (SECURED - prevents IDOR)
             Route::get('/student/answers', [StudentAnswerController::class, 'getMyAnswers']);

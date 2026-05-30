@@ -10,6 +10,7 @@ use App\Models\Question;
 use App\Models\QuestionImage;
 use App\Models\QuestionOption;
 use App\Models\Topic;
+use App\Services\AIAutoFillService;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,10 +22,12 @@ use Illuminate\Support\Facades\Validator;
 class QuestionController extends Controller
 {
     protected $imageService;
+    protected AIAutoFillService $aiAutoFillService;
 
-    public function __construct(ImageService $imageService)
+    public function __construct(ImageService $imageService, AIAutoFillService $aiAutoFillService)
     {
         $this->imageService = $imageService;
+        $this->aiAutoFillService = $aiAutoFillService;
     }
 
     /**
@@ -1055,5 +1058,42 @@ class QuestionController extends Controller
                 ],
             ]);
         });
+    }
+
+    /**
+     * Auto-fill explanation for a question.
+     * If explanation exists, returns it. If not, generates via AI, saves, then returns.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function submitAnswer(Request $request, $id): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'selectedAnswer' => 'required|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $question = Question::with('options')->findOrFail($id);
+            $selectedAnswer = $request->selectedAnswer;
+
+            $result = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
+
+            return response()->json($result);
+        } catch (\Exception $e) {
+            Log::error('QuestionController::submitAnswer error: ' . $e->getMessage());
+
+            return response()->json([
+                'questionId' => (int) $id,
+                'correctAnswer' => null,
+                'explanation' => 'Explanation is currently unavailable. Please try again later.',
+                'source' => 'error',
+            ], 500);
+        }
     }
 }
