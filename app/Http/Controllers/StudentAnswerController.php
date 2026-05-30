@@ -8,12 +8,20 @@ use App\Models\UserActivityLog;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\ExamAttempt;
+use App\Services\AIAutoFillService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
 
 class StudentAnswerController extends Controller
 {
+    protected AIAutoFillService $aiAutoFillService;
+
+    public function __construct(AIAutoFillService $aiAutoFillService)
+    {
+        $this->aiAutoFillService = $aiAutoFillService;
+    }
+
     /**
      * Submit an answer for an exam question.
      * 
@@ -137,13 +145,17 @@ class StudentAnswerController extends Controller
 
         // Return response based on exam mode
         if ($attempt->mode === 'study') {
-            // Study mode: return immediate feedback
+            // Study mode: return immediate feedback with auto-filled explanation
+            $selectedAnswer = $request->selected_option ?? $request->answer_text ?? '';
+            $autoFill = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
+
             return response()->json([
                 'message' => 'Answer submitted successfully',
                 'feedback' => [
                     'is_correct' => $isCorrect,
                     'correct_answer' => $correctAnswer,
-                    'explanation' => $question->explanation,
+                    'explanation' => $autoFill['explanation'],
+                    'explanation_source' => $autoFill['source'],
                     'points_earned' => $pointsEarned,
                     'total_points' => $questionPoints,
                 ],
