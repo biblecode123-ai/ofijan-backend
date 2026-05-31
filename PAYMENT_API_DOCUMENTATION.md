@@ -140,8 +140,8 @@ This document provides a comprehensive guide for frontend developers to integrat
 ```
 plan_id: integer (required)
 amount: number (required, min: 0)
-transaction_id: string (required, unique)
-payment_method: string (required)
+transaction_id: string (optional, auto-generated if not provided)
+payment_method: string (optional, defaults to "Manual" if not provided)
 screenshot: file (required, image: jpg/jpeg/png, max: 4MB)
 notes: string (optional)
 ```
@@ -194,6 +194,8 @@ const response = await fetch('/api/payments/submit-proof', {
   }
 }
 ```
+
+**Note:** If `transaction_id` is not provided, the backend will auto-generate one in the format `MANUAL-{user_id}-{timestamp}`. If `payment_method` is not provided, it defaults to "Manual". These fields are optional and only needed if you want to track specific transaction IDs or payment methods.
 
 ---
 

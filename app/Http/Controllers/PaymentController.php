@@ -64,8 +64,8 @@ class PaymentController extends Controller
         $validator = Validator::make($request->all(), [
             'plan_id' => 'required|exists:plans,id',
             'amount' => 'required|numeric|min:0',
-            'transaction_id' => 'required|string|unique:subscription_payments,transaction_id',
-            'payment_method' => 'required|string',
+            'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id',
+            'payment_method' => 'nullable|string',
             'screenshot' => 'required|image|mimes:jpg,jpeg,png|max:4096',
             'notes' => 'nullable|string',
         ]);
@@ -75,29 +75,34 @@ class PaymentController extends Controller
         }
 
         $user = $request->user();
-        
-        // Store the screenshot
+
+        // Auto-generate transaction_id if not provided
+        $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
+
+        // Default payment method to "Manual" if not provided
+        $paymentMethod = $request->payment_method ?? 'Manual';
+
         $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
         $payment = SubscriptionPayment::create([
             'user_id' => $user->id,
             'plan_id' => $request->plan_id,
             'amount' => $request->amount,
-            'transaction_id' => $request->transaction_id,
-            'payment_method' => $request->payment_method,
+            'transaction_id' => $transactionId,
+            'payment_method' => $paymentMethod,
             'screenshot' => $path,
             'notes' => $request->notes,
             'status' => 'pending',
         ]);
 
-        // Notify admins via Telegram
         try {
             $telegramService->notifyAdmins(
                 "💰 <b>New Manual Payment Proof</b>\n\n" .
                 "User: {$user->name}\n" .
+                "Email: {$user->email}\n" .
                 "Amount: {$request->amount} ETB\n" .
-                "Method: {$request->payment_method}\n" .
-                "TX ID: {$request->transaction_id}\n\n" .
+                "Method: {$paymentMethod}\n" .
+                "TX ID: {$transactionId}\n\n" .
                 "Please review in Admin Panel."
             );
         } catch (\Exception $e) {
