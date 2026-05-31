@@ -16,6 +16,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MilestoneController;
+use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PostController;
@@ -394,6 +395,10 @@ Route::get('/testimonials/featured', [StudentTestimonialController::class, 'feat
 Route::get('/ads/active/{placement}', [AdController::class, 'getActiveAds']);
 
 Route::get('/plans', [PlanController::class, 'index']);
+
+// ---------- PAYMENT ACCOUNTS (Public - Read Only) ----------
+Route::get('/payment-accounts', [PaymentAccountController::class, 'index']);
+Route::get('/payment-accounts/{id}', [PaymentAccountController::class, 'show']);
 
 // ---------- PAYMENTS (Public - Verification & Webhook) ----------
 
@@ -885,6 +890,12 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/admin/payments/pending', [PaymentController::class, 'pending']);
                 Route::post('/admin/payments/{id}/approve', [PaymentController::class, 'approve']);
                 Route::post('/admin/payments/{id}/reject', [PaymentController::class, 'reject']);
+
+                // Payment Account management
+                Route::get('/admin/payment-accounts', [PaymentAccountController::class, 'adminIndex']);
+                Route::post('/admin/payment-accounts', [PaymentAccountController::class, 'store']);
+                Route::put('/admin/payment-accounts/{id}', [PaymentAccountController::class, 'update']);
+                Route::delete('/admin/payment-accounts/{id}', [PaymentAccountController::class, 'destroy']);
 
                 // User premium control
                 Route::post('/admin/users/{id}/make-premium', [SubscriptionController::class, 'makePremium']);
