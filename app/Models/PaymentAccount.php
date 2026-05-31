@@ -46,6 +46,7 @@ class PaymentAccount extends Model
     protected $fillable = [
         'name',
         'account_number',
+        'account_holder_name',
         'bank_name',
         'account_type',
         'qr_code',

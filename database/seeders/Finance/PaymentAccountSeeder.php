@@ -16,6 +16,7 @@ class PaymentAccountSeeder extends Seeder
             [
                 'name' => 'CBE',
                 'account_number' => '1000180359064',
+                'account_holder_name' => 'Kebede Guta',
                 'bank_name' => 'Commercial Bank of Ethiopia',
                 'account_type' => 'bank',
                 'qr_code' => null,
@@ -26,6 +27,7 @@ class PaymentAccountSeeder extends Seeder
             [
                 'name' => 'Telebirr',
                 'account_number' => '0905180028',
+                'account_holder_name' => 'Millon Isme',
                 'bank_name' => 'Ethio Telecom',
                 'account_type' => 'telebirr',
                 'qr_code' => null,

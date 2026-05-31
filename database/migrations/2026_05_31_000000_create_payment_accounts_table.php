@@ -16,6 +16,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('name');
                 $table->string('account_number');
+                $table->string('account_holder_name')->nullable();
                 $table->string('bank_name');
                 $table->string('account_type'); // bank, telebirr, cbe_birr, etc.
                 $table->string('qr_code')->nullable();
