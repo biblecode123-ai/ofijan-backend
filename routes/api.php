@@ -18,6 +18,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PlatformStatsController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostMediaController;
@@ -158,6 +159,9 @@ Route::get('/general/info', [UserController::class, 'generalInfo']);
 
 // Aggregated homepage bundle (single request for Next.js landing page)
 Route::get('/homepage', [HomepageController::class, 'index']);
+
+// ---------- PLATFORM STATS (Public) ----------
+Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
