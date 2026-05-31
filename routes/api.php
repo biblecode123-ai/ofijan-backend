@@ -866,6 +866,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 // User payment flow
                 Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
                 Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
+                Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
                 Route::get('/payments/my', [PaymentController::class, 'myPayments']);
 
                 // User subscription

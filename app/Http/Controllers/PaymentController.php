@@ -61,6 +61,16 @@ class PaymentController extends Controller
      */
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
+        \Log::info('Payment proof submission attempt', [
+            'request_data' => $request->all(),
+            'has_file' => $request->hasFile('screenshot'),
+            'file_info' => $request->hasFile('screenshot') ? [
+                'name' => $request->file('screenshot')->getClientOriginalName(),
+                'size' => $request->file('screenshot')->getSize(),
+                'mime' => $request->file('screenshot')->getMimeType(),
+            ] : null
+        ]);
+
         $validator = Validator::make($request->all(), [
             'plan_id' => 'required|exists:plans,id',
             'amount' => 'required|numeric|min:0',
@@ -71,6 +81,10 @@ class PaymentController extends Controller
         ]);
 
         if ($validator->fails()) {
+            \Log::error('Payment proof validation failed', [
+                'errors' => $validator->errors()->toArray(),
+                'request_data' => $request->all()
+            ]);
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
