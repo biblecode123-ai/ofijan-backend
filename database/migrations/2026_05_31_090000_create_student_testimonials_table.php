@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('student_testimonials', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('student_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
             $table->text('testimonial');
             $table->integer('rating')->default(5);
             $table->boolean('is_approved')->default(false);
