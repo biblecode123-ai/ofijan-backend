@@ -21,7 +21,11 @@ class StudentTestimonialSeeder extends Seeder
         $courses = ['Exit Exam', 'Grade 8', 'GAT', 'COC', 'Job Exam'];
 
         foreach ($names as $i => $name) {
-            $user = User::factory()->create(['name' => $name]);
+            $user = User::create([
+                'name' => $name,
+                'email' => 'testimonial_' . $i . '_' . uniqid() . '@ofijan.com',
+                'password' => bcrypt('password'),
+            ]);
             StudentTestimonial::updateOrCreate(
                 ['student_name' => $name, 'course_or_exam' => $courses[$i]],
                 [
