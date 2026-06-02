@@ -38,7 +38,14 @@ return new class extends Migration {
         // 2. Update exam_attempts table
         // Note: Changing ENUMs in Laravel/MySQL can be tricky. We'll use a raw statement for the enum update.
         // We add 'real_exam' to the mode.
-        DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN mode ENUM('study', 'test', 'gaming', 'real_exam') DEFAULT 'test'");
+        if (Schema::hasColumn('exam_attempts', 'mode')) {
+            DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN mode ENUM('study', 'test', 'gaming', 'real_exam') DEFAULT 'test'");
+        } else {
+            // Add the mode column if it doesn't exist
+            Schema::table('exam_attempts', function (Blueprint $table) {
+                $table->enum('mode', ['study', 'test', 'gaming', 'real_exam'])->default('test')->after('user_id');
+            });
+        }
 
         Schema::table('exam_attempts', function (Blueprint $table) {
             if (!Schema::hasColumn('exam_attempts', 'source')) {

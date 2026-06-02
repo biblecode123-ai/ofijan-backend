@@ -229,7 +229,7 @@ Authorization: Bearer {token}
       "created_at": "2026-06-02T00:00:00.000000Z"
     },
     {
-      "id": 14,
+      "id": 7,
       "name": "GAT",
       "description": "Graduate Admission Test",
       "created_at": "2026-06-02T00:00:00.000000Z"
@@ -249,13 +249,13 @@ Authorization: Bearer {token}
 **Authentication:** Not required
 
 **Parameters:**
-- `id` (path parameter) - Category ID (GAT category ID is 14)
+- `id` (path parameter) - Category ID (GAT category ID is 7)
 
 **Response (200):**
 ```json
 {
   "category": {
-    "id": 14,
+    "id": 7,
     "name": "GAT",
     "description": "Graduate Admission Test",
     "created_at": "2026-06-02T00:00:00.000000Z"
@@ -274,7 +274,7 @@ Authorization: Bearer {token}
 **Authentication:** Not required
 
 **Parameters:**
-- `id` (path parameter) - Category ID (use 14 for GAT)
+- `id` (path parameter) - Category ID (use 7 for GAT)
 
 **Response (200):**
 ```json
@@ -284,7 +284,7 @@ Authorization: Bearer {token}
       "id": 1,
       "title": "GAT Practice Test 1",
       "description": "Practice test for GAT preparation",
-      "category_id": 14,
+      "category_id": 7,
       "duration_minutes": 60,
       "total_questions": 50,
       "passing_score": 30,
@@ -295,7 +295,7 @@ Authorization: Bearer {token}
       "id": 2,
       "title": "GAT Practice Test 2",
       "description": "Advanced GAT practice test",
-      "category_id": 14,
+      "category_id": 7,
       "duration_minutes": 90,
       "total_questions": 100,
       "passing_score": 60,
@@ -330,7 +330,7 @@ Authorization: Bearer {token}
       "id": 1,
       "title": "GAT Practice Test 1",
       "description": "Practice test for GAT preparation",
-      "category_id": 14,
+      "category_id": 7,
       "duration_minutes": 60,
       "total_questions": 50,
       "passing_score": 30,
@@ -361,7 +361,7 @@ Authorization: Bearer {token}
     "id": 1,
     "title": "GAT Practice Test 1",
     "description": "Practice test for GAT preparation",
-    "category_id": 14,
+    "category_id": 7,
     "duration_minutes": 60,
     "total_questions": 50,
     "passing_score": 30,
@@ -369,7 +369,7 @@ Authorization: Bearer {token}
     "instructions": "Read each question carefully and select the best answer.",
     "created_at": "2026-06-02T00:00:00.000000Z",
     "category": {
-      "id": 14,
+      "id": 7,
       "name": "GAT"
     }
   }
@@ -862,7 +862,7 @@ async function login(email, password) {
 
 ```javascript
 async function getGATExams() {
-  const response = await fetch('/api/exam-categories/14/exams');
+  const response = await fetch('/api/exam-categories/7/exams');
   const data = await response.json();
   return data.exams;
 }

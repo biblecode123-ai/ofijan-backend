@@ -71,15 +71,16 @@ class DataIntegritySeeder extends Seeder
                     ->toArray();
                 $optionsToDelete = array_merge($optionsToDelete, $extras);
             } elseif ($count < 4) {
-                // We need to add missing
-                $missing = 4 - $count;
-                for ($i = 0; $i < $missing; $i++) {
-                    $optionsToInsert[] = [
-                        'question_id' => $questionId,
-                        'option_text' => 'Dummy Option ' . ($i + 1),
-                        'is_correct' => ($count == 0 && $i == 0) ? 1 : 0,
-                    ];
-                }
+                // We need to add missing - DISABLED to prevent dummy options
+                // Use FixDummyOptionsSeeder and ImportRealOptionsSeeder instead
+                // $missing = 4 - $count;
+                // for ($i = 0; $i < $missing; $i++) {
+                //     $optionsToInsert[] = [
+                //         'question_id' => $questionId,
+                //         'option_text' => 'Dummy Option ' . ($i + 1),
+                //         'is_correct' => ($count == 0 && $i == 0) ? 1 : 0,
+                //     ];
+                // }
             }
         }
 
