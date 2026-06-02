@@ -25,56 +25,26 @@ class GenerateExplanationsWithAISeeder extends Seeder
         // Setup error logging
         $logFile = storage_path('logs/explanation_seeder_' . date('Y-m-d_H-i-s') . '.log');
 
-        $csvFile = database_path('seeders/questions_needing_fix.csv');
-        
-        if (!file_exists($csvFile)) {
-            $this->command->error('❌ CSV file not found: ' . $csvFile);
-            $this->command->error('❌ Please run FixDummyOptionsSeeder first to generate the CSV file.');
-            return;
-        }
+        // Get all questions that need explanations directly from database
+        $questionsNeedingExplanations = DB::table('questions')
+            ->whereNull('explanation')
+            ->orWhere('explanation', '')
+            ->select('id', 'question_text')
+            ->get();
 
-        $this->command->info('Reading questions from CSV file...');
-
-        $file = fopen($csvFile, 'r');
-        $header = fgetcsv($file); // Skip header
-
-        $rows = [];
-        while (($row = fgetcsv($file)) !== false) {
-            $rows[] = $row;
-        }
-        fclose($file);
-
-        // Filter questions that need explanations (empty or null)
-        $questionsNeedingExplanations = array_filter($rows, function($row) {
-            $explanation = trim($row[5] ?? '');
-            return empty($explanation);
-        });
-
-        $this->command->info('Found ' . count($questionsNeedingExplanations) . ' questions needing explanations.');
+        $this->command->info('Found ' . $questionsNeedingExplanations->count() . ' questions needing explanations.');
         $this->command->info('Starting AI explanation generation...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
-        $totalQuestions = count($rows);
+        $totalQuestions = $questionsNeedingExplanations->count();
         $currentQuestion = 0;
 
-        // Open CSV for writing
-        $outputFile = fopen($csvFile, 'w');
-        fputcsv($outputFile, $header);
-
-        foreach ($rows as $row) {
+        foreach ($questionsNeedingExplanations as $question) {
             $currentQuestion++;
-            $questionId = $row[0];
-            $questionText = $row[1];
-            $explanation = trim($row[5] ?? '');
-
-            // Skip if explanation already exists
-            if (!empty($explanation)) {
-                $skippedCount++;
-                fputcsv($outputFile, $row);
-                continue;
-            }
+            $questionId = $question->id;
+            $questionText = $question->question_text;
 
             $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
@@ -109,8 +79,11 @@ class GenerateExplanationsWithAISeeder extends Seeder
                     $explanation = trim(str_replace(['"', "'"], '', $content));
                     
                     if (!empty($explanation)) {
-                        // Update the row with generated explanation
-                        $row[5] = $explanation;
+                        // Update the question directly in database
+                        DB::table('questions')
+                            ->where('id', $questionId)
+                            ->update(['explanation' => $explanation]);
+                        
                         $processedCount++;
                         $this->command->info("✅ Generated explanation for Question ID {$questionId}");
                     } else {
@@ -135,11 +108,7 @@ class GenerateExplanationsWithAISeeder extends Seeder
                 // Log error to file
                 file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
-
-            fputcsv($outputFile, $row);
         }
-
-        fclose($outputFile);
 
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('  AI Explanation Generation Complete');
@@ -149,7 +118,5 @@ class GenerateExplanationsWithAISeeder extends Seeder
         $this->command->info('❌ Errors: ' . $errorCount);
         $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('⚠️  Please review the generated explanations in the CSV file.');
-        $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');
     }
 }

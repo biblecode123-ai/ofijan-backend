@@ -29,47 +29,25 @@ class AssignTopicsWithAISeeder extends Seeder
         $existingTopics = DB::table('topics')->select('id', 'topic_name')->get();
         $existingTopicNames = $existingTopics->pluck('topic_name')->toArray();
 
-        $csvFile = database_path('seeders/questions_needing_fix.csv');
-        
-        if (!file_exists($csvFile)) {
-            $this->command->error('❌ CSV file not found: ' . $csvFile);
-            $this->command->error('❌ Please run FixDummyOptionsSeeder first to generate the CSV file.');
-            return;
-        }
+        // Get all questions from database
+        $allQuestions = DB::table('questions')
+            ->select('id', 'question_text', 'topic_id')
+            ->get();
 
-        $this->command->info('Reading questions from CSV file...');
-        $this->command->info('AI will generate specific topics for each question.');
-
-        $file = fopen($csvFile, 'r');
-        $header = fgetcsv($file); // Skip header
-
-        $rows = [];
-        while (($row = fgetcsv($file)) !== false) {
-            $rows[] = $row;
-        }
-        fclose($file);
-
-        // Process ALL questions to re-assign topics based on AI analysis
-        $this->command->info('Found ' . count($rows) . ' questions to re-assign topics.');
+        $this->command->info('Found ' . $allQuestions->count() . ' questions to process.');
         $this->command->info('Starting AI topic assignment...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
-        $totalQuestions = count($rows);
+        $totalQuestions = $allQuestions->count();
         $currentQuestion = 0;
 
-        // Open CSV for writing
-        $outputFile = fopen($csvFile, 'w');
-        fputcsv($outputFile, $header);
-
-        foreach ($rows as $row) {
+        foreach ($allQuestions as $question) {
             $currentQuestion++;
-            $questionId = $row[0];
-            $questionText = $row[1];
-            $topicId = trim($row[3] ?? '');
+            $questionId = $question->id;
+            $questionText = $question->question_text;
 
-            // Process ALL questions to re-assign topics based on AI
             $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
             try {
@@ -113,10 +91,11 @@ class AssignTopicsWithAISeeder extends Seeder
 
                     if ($existingTopicId) {
                         // Use existing topic
-                        $row[3] = $existingTopicId;
-                        $row[4] = $existingTopics->where('id', $existingTopicId)->first()->topic_name;
+                        DB::table('questions')
+                            ->where('id', $questionId)
+                            ->update(['topic_id' => $existingTopicId]);
                         $processedCount++;
-                        $this->command->info("✅ Assigned existing topic '{$row[4]}' to Question ID {$questionId}");
+                        $this->command->info("✅ Assigned existing topic ID {$existingTopicId} to Question ID {$questionId}");
                     } else {
                         // Create new topic
                         $newTopicName = $generatedTopic;
@@ -128,9 +107,14 @@ class AssignTopicsWithAISeeder extends Seeder
                             'updated_at' => now(),
                         ]);
                         
-                        // Update the row with new topic
-                        $row[3] = $newTopicId;
-                        $row[4] = $newTopicName;
+                        // Add to existing topics for future checks
+                        $existingTopics->push((object)['id' => $newTopicId, 'topic_name' => $newTopicName]);
+                        
+                        // Update question with new topic
+                        DB::table('questions')
+                            ->where('id', $questionId)
+                            ->update(['topic_id' => $newTopicId]);
+                        
                         $processedCount++;
                         $this->command->info("✅ Created and assigned new topic '{$newTopicName}' (ID: {$newTopicId}) to Question ID {$questionId}");
                     }
@@ -150,11 +134,7 @@ class AssignTopicsWithAISeeder extends Seeder
                 // Log error to file
                 file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
-
-            fputcsv($outputFile, $row);
         }
-
-        fclose($outputFile);
 
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('  AI Topic Assignment Complete');
@@ -164,7 +144,5 @@ class AssignTopicsWithAISeeder extends Seeder
         $this->command->info('❌ Errors: ' . $errorCount);
         $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('⚠️  Please review the assigned topics in the CSV file.');
-        $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');
     }
 }

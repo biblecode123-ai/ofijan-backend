@@ -25,60 +25,29 @@ class GenerateOptionsWithAISeeder extends Seeder
         // Setup error logging
         $logFile = storage_path('logs/options_seeder_' . date('Y-m-d_H-i-s') . '.log');
 
-        $csvFile = database_path('seeders/questions_needing_fix.csv');
+        // Get all questions with dummy options directly from database
+        $questionsNeedingOptions = DB::table('questions')
+            ->leftJoin('question_options', 'questions.id', '=', 'question_options.question_id')
+            ->where('question_options.option_text', 'like', 'Dummy Option%')
+            ->orWhereNull('question_options.option_text')
+            ->select('questions.id', 'questions.question_text', 'questions.question_type')
+            ->distinct()
+            ->get();
 
-        if (!file_exists($csvFile)) {
-            $this->command->error('❌ CSV file not found: ' . $csvFile);
-            $this->command->error('❌ Please run FixDummyOptionsSeeder first to generate the CSV file.');
-            return;
-        }
-
-        $this->command->info('Reading questions from CSV file...');
-
-        $file = fopen($csvFile, 'r');
-        $header = fgetcsv($file); // Skip header
-
-        $rows = [];
-        while (($row = fgetcsv($file)) !== false) {
-            $rows[] = $row;
-        }
-        fclose($file);
-
-        $this->command->info('Found ' . count($rows) . ' questions to process.');
+        $this->command->info('Found ' . $questionsNeedingOptions->count() . ' questions needing options.');
         $this->command->info('Starting AI option generation...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
-        $totalQuestions = count($rows);
+        $totalQuestions = $questionsNeedingOptions->count();
         $currentQuestion = 0;
 
-        // Open CSV for writing
-        $outputFile = fopen($csvFile, 'w');
-        fputcsv($outputFile, $header);
-
-        foreach ($rows as $row) {
+        foreach ($questionsNeedingOptions as $question) {
             $currentQuestion++;
-            $questionId = $row[0];
-            $questionText = $row[1];
-            $questionType = $row[2];
-            $topicId = $row[3];
-            $topicName = $row[4];
-            $explanation = $row[5];
-            $option1 = trim($row[6] ?? '');
-            $option2 = trim($row[7] ?? '');
-            $option3 = trim($row[8] ?? '');
-            $option4 = trim($row[9] ?? '');
-            $correctOptionIndex = trim($row[10] ?? '');
-
-            // Skip if options are already filled (not dummy)
-            if (!empty($option1) && !empty($option2) && !empty($option3) && !empty($option4)) {
-                if (!str_contains($option1, 'Dummy Option') && !str_contains($option2, 'Dummy Option')) {
-                    $skippedCount++;
-                    fputcsv($outputFile, $row);
-                    continue;
-                }
-            }
+            $questionId = $question->id;
+            $questionText = $question->question_text;
+            $questionType = $question->question_type;
 
             $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
@@ -111,34 +80,33 @@ class GenerateOptionsWithAISeeder extends Seeder
                     $options = $this->parseAIResponse($content);
 
                     if ($options && count($options) === 4) {
-                        // Update the row with generated options
-                        $row[6] = $options[0]['option'];
-                        $row[7] = $options[1]['option'];
-                        $row[8] = $options[2]['option'];
-                        $row[9] = $options[3]['option'];
+                        // Delete existing dummy options for this question
+                        DB::table('question_options')
+                            ->where('question_id', $questionId)
+                            ->delete();
 
-                        // Find correct option index
+                        // Insert new options
                         foreach ($options as $index => $opt) {
-                            if ($opt['is_correct']) {
-                                $row[10] = $index;
-                                break;
-                            }
+                            DB::table('question_options')->insert([
+                                'question_id' => $questionId,
+                                'option_text' => $opt['option'],
+                                'is_correct' => $opt['is_correct'] ? 1 : 0,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
                         }
 
                         $processedCount++;
                         $this->command->info("✅ Generated options for Question ID {$questionId}");
-                        fputcsv($outputFile, $row);
                     } else {
                         $this->command->warn("⚠️  Failed to parse AI response for Question ID {$questionId}");
                         $errorCount++;
-                        fputcsv($outputFile, $row); // Keep original
                         // Log error to file
                         file_put_contents($logFile, date('Y-m-d H:i:s') . " - Failed to parse AI response for Question ID {$questionId}\n", FILE_APPEND);
                     }
                 } else {
                     $this->command->error("❌ API error for Question ID {$questionId}: " . $response->body());
                     $errorCount++;
-                    fputcsv($outputFile, $row); // Keep original
                     // Log error to file
                     file_put_contents($logFile, date('Y-m-d H:i:s') . " - API error for Question ID {$questionId}: " . $response->body() . "\n", FILE_APPEND);
                 }
@@ -149,13 +117,10 @@ class GenerateOptionsWithAISeeder extends Seeder
             } catch (\Exception $e) {
                 $this->command->error("❌ Error processing Question ID {$questionId}: " . $e->getMessage());
                 $errorCount++;
-                fputcsv($outputFile, $row); // Keep original
                 // Log error to file
                 file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
         }
-
-        fclose($outputFile);
 
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('  AI Option Generation Complete');
@@ -165,8 +130,6 @@ class GenerateOptionsWithAISeeder extends Seeder
         $this->command->info('❌ Errors: ' . $errorCount);
         $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('⚠️  Please review the generated options in the CSV file.');
-        $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');
     }
 
     /**
