@@ -65,7 +65,7 @@ class DepartmentSeeder extends Seeder
             ['id' => '54', 'name' => 'DBMS COC', 'college_id' => '1', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '55', 'name' => 'Horticulture', 'college_id' => '4', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '56', 'name' => 'Life Long Learning And Community Development', 'college_id' => '2', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => '57', 'name' => '_GAT Graduate Admission Test', 'college_id' => '1', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
+            ['id' => '57', 'name' => '_GAT Graduate Admission Test', 'college_id' => '14', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '58', 'name' => 'Developmental Economics', 'college_id' => '1', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '59', 'name' => 'Chemical Engineering', 'college_id' => '999', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '60', 'name' => 'G12_Mathematics', 'college_id' => '999', 'created_at' => '2025-03-03 03:04:24', 'updated_at' => '2026-04-24 21:52:59', 'deleted_at' => null],
@@ -80,6 +80,26 @@ class DepartmentSeeder extends Seeder
             ['id' => '69', 'name' => 'G12_Apptitude', 'college_id' => '999', 'created_at' => '2025-03-03 03:04:24', 'updated_at' => '2026-04-24 21:53:00', 'deleted_at' => null],
             ['id' => '70', 'name' => '.', 'college_id' => '1', 'created_at' => '2026-04-23 12:26:25', 'updated_at' => '2026-04-23 12:26:25', 'deleted_at' => '2025-12-18 00:27:20'],
             ['id' => '71', 'name' => 'GIS (Geographic Information Systems)', 'college_id' => '0', 'created_at' => '2026-04-24 10:19:34', 'updated_at' => '2026-04-24 10:19:34', 'deleted_at' => null],
+            // Grade 12 Social departments under college_id 17
+            ['id' => '72', 'name' => 'Economics', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '73', 'name' => 'English', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '74', 'name' => 'Math', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '75', 'name' => 'History', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '76', 'name' => 'Geography', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '77', 'name' => 'Aptitude', 'college_id' => '17', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            // Grade 12 Natural departments under college_id 18
+            ['id' => '78', 'name' => 'English', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '79', 'name' => 'Math', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '80', 'name' => 'Physics', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '81', 'name' => 'Biology', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '82', 'name' => 'Chemistry', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '83', 'name' => 'Aptitude', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            // COC departments under college_id 6
+            ['id' => '84', 'name' => 'HNS', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '85', 'name' => 'Accounting', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '86', 'name' => 'Nurse', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '87', 'name' => 'Pharmacy', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '88', 'name' => 'Database', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
