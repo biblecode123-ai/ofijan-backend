@@ -103,7 +103,7 @@ class DepartmentSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('departments')->insert($chunk);
+            DB::table('departments')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'departments'.");
     }

@@ -32,7 +32,7 @@ class CollegeSeeder extends Seeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('colleges')->insert($chunk);
+            DB::table('colleges')->insertOrIgnore($chunk);
         }
         $this->command->info("Seeded " . count($data) . " records into 'colleges'.");
     }
