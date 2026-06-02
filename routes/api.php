@@ -712,7 +712,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams']);
                 Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
                 Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
-                Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
                 Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
                 Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
 
