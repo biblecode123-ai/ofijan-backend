@@ -13,17 +13,17 @@ class GenerateOptionsWithAISeeder extends Seeder
      */
     public function run(): void
     {
-        // Try to get API key from command line argument first, then from .env
-        $apiKey = $this->command->ask('Enter your OpenAI API key (or press Enter to use .env file)');
-        if (empty($apiKey)) {
-            $apiKey = env('OPENAI_API_KEY');
-        }
+        // Get API key from .env file (production mode - no interactive prompts)
+        $apiKey = env('OPENAI_API_KEY');
 
         if (empty($apiKey)) {
-            $this->command->error('❌ No OpenAI API key provided.');
-            $this->command->error('❌ Please provide the key or add OPENAI_API_KEY to .env file.');
+            $this->command->error('❌ No OpenAI API key found in .env file.');
+            $this->command->error('❌ Please add OPENAI_API_KEY to .env file.');
             return;
         }
+
+        // Setup error logging
+        $logFile = storage_path('logs/options_seeder_' . date('Y-m-d_H-i-s') . '.log');
 
         $csvFile = database_path('seeders/questions_needing_fix.csv');
 
@@ -45,20 +45,20 @@ class GenerateOptionsWithAISeeder extends Seeder
         fclose($file);
 
         $this->command->info('Found ' . count($rows) . ' questions to process.');
-        $this->command->info('⚠️  This will use OpenAI API and may incur costs.');
-        $this->command->warn('⚠️  Press Ctrl+C to cancel if you want to review first.');
-        $this->command->warn('⚠️  Waiting 5 seconds before starting...');
-        sleep(5);
+        $this->command->info('Starting AI option generation...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
+        $totalQuestions = count($rows);
+        $currentQuestion = 0;
 
         // Open CSV for writing
         $outputFile = fopen($csvFile, 'w');
         fputcsv($outputFile, $header);
 
         foreach ($rows as $row) {
+            $currentQuestion++;
             $questionId = $row[0];
             $questionText = $row[1];
             $questionType = $row[2];
@@ -80,7 +80,7 @@ class GenerateOptionsWithAISeeder extends Seeder
                 }
             }
 
-            $this->command->info("Processing Question ID {$questionId}...");
+            $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
             try {
                 // Call OpenAI API to generate options
@@ -127,13 +127,20 @@ class GenerateOptionsWithAISeeder extends Seeder
 
                         $processedCount++;
                         $this->command->info("✅ Generated options for Question ID {$questionId}");
+                        fputcsv($outputFile, $row);
                     } else {
                         $this->command->warn("⚠️  Failed to parse AI response for Question ID {$questionId}");
                         $errorCount++;
+                        fputcsv($outputFile, $row); // Keep original
+                        // Log error to file
+                        file_put_contents($logFile, date('Y-m-d H:i:s') . " - Failed to parse AI response for Question ID {$questionId}\n", FILE_APPEND);
                     }
                 } else {
                     $this->command->error("❌ API error for Question ID {$questionId}: " . $response->body());
                     $errorCount++;
+                    fputcsv($outputFile, $row); // Keep original
+                    // Log error to file
+                    file_put_contents($logFile, date('Y-m-d H:i:s') . " - API error for Question ID {$questionId}: " . $response->body() . "\n", FILE_APPEND);
                 }
 
                 // Rate limiting - wait between requests
@@ -142,9 +149,10 @@ class GenerateOptionsWithAISeeder extends Seeder
             } catch (\Exception $e) {
                 $this->command->error("❌ Error processing Question ID {$questionId}: " . $e->getMessage());
                 $errorCount++;
+                fputcsv($outputFile, $row); // Keep original
+                // Log error to file
+                file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
-
-            fputcsv($outputFile, $row);
         }
 
         fclose($outputFile);
@@ -155,6 +163,7 @@ class GenerateOptionsWithAISeeder extends Seeder
         $this->command->info('✅ Processed: ' . $processedCount);
         $this->command->info('⚠️  Skipped: ' . $skippedCount);
         $this->command->info('❌ Errors: ' . $errorCount);
+        $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('⚠️  Please review the generated options in the CSV file.');
         $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');

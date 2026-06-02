@@ -13,19 +13,21 @@ class AssignTopicsWithAISeeder extends Seeder
      */
     public function run(): void
     {
-        // Try to get API key from command line argument first, then from .env
-        $apiKey = $this->command->ask('Enter your OpenRouter API key (or press Enter to use .env file)', env('OPENROUTER_API_KEY'));
+        // Get API key from .env file (production mode - no interactive prompts)
+        $apiKey = env('OPENROUTER_API_KEY');
         
         if (empty($apiKey)) {
-            $this->command->error('❌ No OpenRouter API key provided.');
-            $this->command->error('❌ Please provide the key or add OPENROUTER_API_KEY to .env file.');
+            $this->command->error('❌ No OpenRouter API key found in .env file.');
+            $this->command->error('❌ Please add OPENROUTER_API_KEY to .env file.');
             return;
         }
+
+        // Setup error logging
+        $logFile = storage_path('logs/topic_seeder_' . date('Y-m-d_H-i-s') . '.log');
 
         // Get all existing topics from database to avoid duplicates
         $existingTopics = DB::table('topics')->select('id', 'topic_name')->get();
         $existingTopicNames = $existingTopics->pluck('topic_name')->toArray();
-        $nextTopicId = $existingTopics->max('id') + 1;
 
         $csvFile = database_path('seeders/questions_needing_fix.csv');
         
@@ -49,34 +51,33 @@ class AssignTopicsWithAISeeder extends Seeder
 
         // Process ALL questions to re-assign topics based on AI analysis
         $this->command->info('Found ' . count($rows) . ' questions to re-assign topics.');
-        $this->command->info('⚠️  This will use OpenRouter API to analyze each question and assign appropriate topics.');
-        $this->command->warn('⚠️  This will replace ALL existing topic assignments.');
-        $this->command->warn('⚠️  Press Ctrl+C to cancel if you want to review first.');
-        $this->command->warn('⚠️  Waiting 5 seconds before starting...');
-        sleep(5);
+        $this->command->info('Starting AI topic assignment...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
+        $totalQuestions = count($rows);
+        $currentQuestion = 0;
 
         // Open CSV for writing
         $outputFile = fopen($csvFile, 'w');
         fputcsv($outputFile, $header);
 
         foreach ($rows as $row) {
+            $currentQuestion++;
             $questionId = $row[0];
             $questionText = $row[1];
             $topicId = trim($row[3] ?? '');
 
             // Process ALL questions to re-assign topics based on AI
-            $this->command->info("Processing Question ID {$questionId}...");
+            $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
             try {
                 // Call OpenRouter API to generate topic
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $apiKey,
                     'Content-Type' => 'application/json',
-                    'HTTP-Referer' => 'http://localhost:3000',
+                    'HTTP-Referer' => request()->getSchemeAndHttpHost(),
                     'X-Title' => 'Ofijan Exam System',
                 ])->post('https://openrouter.ai/api/v1/chat/completions', [
                     'model' => 'openai/gpt-3.5-turbo',
@@ -136,6 +137,8 @@ class AssignTopicsWithAISeeder extends Seeder
                 } else {
                     $this->command->error("❌ API error for Question ID {$questionId}: " . $response->body());
                     $errorCount++;
+                    // Log error to file
+                    file_put_contents($logFile, date('Y-m-d H:i:s') . " - API error for Question ID {$questionId}: " . $response->body() . "\n", FILE_APPEND);
                 }
 
                 // Rate limiting - wait between requests
@@ -144,6 +147,8 @@ class AssignTopicsWithAISeeder extends Seeder
             } catch (\Exception $e) {
                 $this->command->error("❌ Error processing Question ID {$questionId}: " . $e->getMessage());
                 $errorCount++;
+                // Log error to file
+                file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
 
             fputcsv($outputFile, $row);
@@ -157,6 +162,7 @@ class AssignTopicsWithAISeeder extends Seeder
         $this->command->info('✅ Processed: ' . $processedCount);
         $this->command->info('⚠️  Skipped: ' . $skippedCount);
         $this->command->info('❌ Errors: ' . $errorCount);
+        $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('⚠️  Please review the assigned topics in the CSV file.');
         $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');
