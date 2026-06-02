@@ -199,8 +199,10 @@ Route::get('/departments/public', function () {
     }
 });
 Route::get('/departments', [DepartmentController::class, 'index']);
+Route::get('/departments/list-all', [DepartmentController::class, 'listAll']);
 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
 Route::get('/colleges', [CollegeController::class, 'index']);
+Route::get('/colleges/list-all', [CollegeController::class, 'listAll']);
 Route::get('/colleges/{id}', [CollegeController::class, 'show']);
 Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 Route::get('/topics', [TopicController::class, 'index']);
@@ -618,9 +620,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/passages/{id}', [PassageController::class, 'destroy']);
         Route::get('/passages/{id}/questions', [PassageController::class, 'getQuestions']);
 
-        // Colleges & Departments - List All for dropdowns
-        Route::get('/colleges/list-all', [CollegeController::class, 'listAll']);
-        Route::get('/departments/list-all', [DepartmentController::class, 'listAll']);
+        // Colleges & Departments
         Route::get('/colleges/{collegeId}/departments', [DepartmentController::class, 'indexByCollege']);
 
         // Question options management
