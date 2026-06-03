@@ -307,7 +307,7 @@ Route::get('/questions', [QuestionController::class, 'index']);
         // ==============================================================
 
 
-        Route::middleware('roles:admin,student,teacher')->group(
+        Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
                 // Reports and analytics
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
@@ -333,7 +333,7 @@ Route::get('/questions', [QuestionController::class, 'index']);
         // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
         // ==============================================================
 
-        Route::middleware('roles:admin,encoder,student,teacher')->group(
+        Route::middleware(['auth:sanctum', 'roles:admin,encoder,student,teacher'])->group(
             function () {
                 // Exam categories (additional read endpoints for authenticated users)
                 Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
@@ -368,6 +368,9 @@ Route::get('/questions', [QuestionController::class, 'index']);
                 Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
                 Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
                 Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
+
+                // User profile (current authenticated user)
+                Route::get('/user', [AuthController::class, 'profile']);
 
                 // Notifications
                 Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
