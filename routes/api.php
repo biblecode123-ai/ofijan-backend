@@ -260,6 +260,7 @@ Route::get('/exams/public/categories', [PublicExamController::class, 'getCategor
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
         Route::get('/exams/{id}', [ExamController::class, 'show']);
@@ -297,12 +298,11 @@ Route::get('/exams', [ExamController::class, 'index']);
                 Route::post('/posts/{postId}/media', [PostMediaController::class, 'store']);
                 Route::put('/post-media/{id}', [PostMediaController::class, 'update']);
                 Route::delete('/post-media/{id}', [PostMediaController::class, 'destroy']);
-            }
-        );
-
+        
         // ==============================================================
         // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
         // ==============================================================
+
 
         Route::middleware('roles:admin,student,teacher')->group(
             function () {
@@ -507,8 +507,7 @@ Route::get('/exams', [ExamController::class, 'index']);
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
             }
         );
-    });
-
+    
     Route::get('/fix-topics-seeder', function () {
         // Scaffold Categories
         $catMaths = \App\Models\ExamCategory::firstOrCreate(['name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
@@ -567,4 +566,3 @@ Route::get('/exams', [ExamController::class, 'index']);
     // SaaS Routes
     Route::get('/categories/current', [ExamCategoryController::class, 'current']);
     Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
-});
