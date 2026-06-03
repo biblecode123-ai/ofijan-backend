@@ -163,6 +163,14 @@ class ScholarshipController extends Controller
      */
     public function update(Request $request, $id): ScholarshipResource|\Illuminate\Http\JsonResponse
     {
+        $scholarship = Scholarship::findOrFail($id);
+
+        // Authorization: Only admin or the creator can update
+        $user = $request->user();
+        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $scholarship->created_by !== $user->id)) {
+            return response()->json(['message' => 'Unauthorized to update this scholarship'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'title' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|required|string',
@@ -188,7 +196,6 @@ class ScholarshipController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $scholarship = Scholarship::findOrFail($id);
         $scholarship->update($request->all());
 
         return new ScholarshipResource($scholarship);
@@ -200,9 +207,16 @@ class ScholarshipController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy($id): \Illuminate\Http\JsonResponse
+    public function destroy(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         $scholarship = Scholarship::findOrFail($id);
+
+        // Authorization: Only admin or the creator can delete
+        $user = $request->user();
+        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $scholarship->created_by !== $user->id)) {
+            return response()->json(['message' => 'Unauthorized to delete this scholarship'], 403);
+        }
+
         $scholarship->delete();
 
         return response()->json(['message' => 'Scholarship deleted successfully']);

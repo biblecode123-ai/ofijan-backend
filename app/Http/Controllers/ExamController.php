@@ -344,6 +344,14 @@ class ExamController extends Controller
      */
     public function update(Request $request, $id): ExamResource|\Illuminate\Http\JsonResponse
     {
+        $exam = Exam::findOrFail($id);
+
+        // Authorization: Only admin, encoder or the creator can update
+        $user = $request->user();
+        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $exam->created_by !== $user->id)) {
+            return response()->json(['message' => 'Unauthorized to update this exam'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
             'academic_year' => 'sometimes|nullable|string|max:255',
@@ -361,9 +369,7 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $exam = Exam::findOrFail($id);
         $data = $request->all();
-
         $exam->update($data);
 
         return new ExamResource($exam);
@@ -405,9 +411,16 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function destroy($id): \Illuminate\Http\JsonResponse
+    public function destroy(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+
+        // Authorization: Only admin, encoder or the creator can delete
+        $user = $request->user();
+        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $exam->created_by !== $user->id)) {
+            return response()->json(['message' => 'Unauthorized to delete this exam'], 403);
+        }
+
         $exam->delete();
 
         return response()->json(['message' => 'Exam deleted successfully']);
