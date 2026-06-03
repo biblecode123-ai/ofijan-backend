@@ -263,7 +263,10 @@ Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQue
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
-        Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
+Route::get('/scholarships', [ScholarshipController::class, 'index']);
+Route::get('/questions', [QuestionController::class, 'index']);
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
