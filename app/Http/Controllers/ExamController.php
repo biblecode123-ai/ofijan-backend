@@ -140,29 +140,39 @@ class ExamController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index(Request $request)
     {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator', 'department.college'];
-        $perPage = $request->query('per_page', 10);
+        try {
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
+            $perPage = $request->query('per_page', 10);
 
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
+            // Backward compatibility: allow clients to include questions
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $query = Exam::with($relations);
+
+            // Only return active exams for students, unless an admin or specific 'all' flag is provided
+            $user = $request->user();
+            $isAdmin = $user && in_array($user->role, ['admin', 'encoder', 'teacher']);
+
+            if (! $isAdmin && ! $request->query('include_inactive')) {
+                $query->active();
+            }
+
+            $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::index error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exams',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
-
-        $query = Exam::with($relations);
-
-        // Only return active exams for students, unless an admin or specific 'all' flag is provided
-        $isAdmin = $request->user() && in_array($request->user()->role, ['admin', 'encoder', 'teacher', 'admin']);
-
-        if (! $isAdmin && ! $request->query('include_inactive')) {
-            $query->active();
-        }
-
-        $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
-
-        return ExamResource::collection($exams);
     }
 
     /**
@@ -322,19 +332,31 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function show($id, Request $request): ExamResource
+    public function show($id, Request $request)
     {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
+        try {
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
 
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
+            // Backward compatibility: allow clients to include questions
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $exam = Exam::with($relations)->findOrFail($id);
+
+            return new ExamResource($exam);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::show error: ' . $e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exam',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
-
-        $exam = Exam::with($relations)->findOrFail($id);
-
-        return new ExamResource($exam);
     }
 
     /**
@@ -466,33 +488,6 @@ class ExamController extends Controller
 
         return ExamResource::collection($exams);
     }
-            $categoryId = $category->id;
-        } else {
-            $validator = Validator::make(['category_id' => $categoryId], [
-                'category_id' => 'required|exists:exam_categories,id',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-        }
-
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
-        $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::where('category_id', $categoryId)
-            ->with($relations)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
-
-        return ExamResource::collection($exams);
-    }
 
     public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
@@ -510,56 +505,6 @@ class ExamController extends Controller
             ->with($relations)
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
-
-        return ExamResource::collection($exams);
-    }
-            $categoryId = $category->id;
-        } else {
-            $validator = Validator::make(['category_id' => $categoryId], [
-                'category_id' => 'required|exists:exam_categories,id',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-        }
-
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
-        $exams = Exam::where('category_id', $categoryId)
-            ->with($relations)
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return ExamResource::collection($exams);
-    }
-
-    /**
-     * Get exams by type.
-     *
-     * @param  string  $type
-     */
-    public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
-        $exams = Exam::whereHas('category', function ($q) use ($type) {
-            $q->where('slug', $type);
-        })
-            ->with($relations)
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
 
         return ExamResource::collection($exams);
     }
@@ -671,32 +616,6 @@ class ExamController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
             ], 500);
         }
-    }
-
-    /**
-     * Get available exams for students.
-     */
-    public function getAvailableExams(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        $page = $request->query('page', 1);
-        $cacheKey = 'public_exams_page_' . $page;
-
-        $exams = Cache::remember($cacheKey, 300, function () use ($request) {
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
-
-            if (str_contains($includes, 'examQuestions')) {
-                $relations[] = 'questions';
-            }
-
-            return Exam::active()
-                ->with($relations)
-                ->withCount(['questions'])
-                ->orderBy('created_at', 'desc')
-                ->paginate(10);
-        });
-
-        return ExamResource::collection($exams);
     }
 
     /**
@@ -818,83 +737,110 @@ class ExamController extends Controller
      */
     public function getByCreator($userId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make(['created_by' => $userId], [
-            'created_by' => 'required|exists:users,id',
-        ]);
+        try {
+            $validator = Validator::make(['created_by' => $userId], [
+                'created_by' => 'required|exists:users,id',
+            ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
+
+            // Backward compatibility: allow clients to include questions
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+            $exams = Exam::where('created_by', $userId)
+                ->with($relations)
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage);
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getByCreator error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exams by creator',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
-
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
-        $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::where('created_by', $userId)
-            ->with($relations)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
-
-        return ExamResource::collection($exams);
     }
 
     public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
+        try {
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
 
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+            $exams = Exam::dailyQuiz()
+                ->with($relations)
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage);
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getDailyQuizzes error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve daily quizzes',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
-
-        $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::dailyQuiz()
-            ->with($relations)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
-
-        return ExamResource::collection($exams);
     }
 
     public function getByQuestionCount(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Http\JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'min_questions' => 'nullable|integer|min:0',
-            'max_questions' => 'nullable|integer|min:0',
-        ]);
+        try {
+            $validator = Validator::make($request->all(), [
+                'min_questions' => 'nullable|integer|min:0',
+                'max_questions' => 'nullable|integer|min:0',
+            ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            $includes = $request->query('include', '');
+            $relations = ['category', 'creator'];
+
+            // Backward compatibility: allow clients to include questions
+            if (str_contains($includes, 'questions')) {
+                $relations[] = 'questions';
+            }
+
+            $query = Exam::with($relations)
+                ->withCount('questions');
+
+            if ($request->has('min_questions')) {
+                $query->having('questions_count', '>=', $request->min_questions);
+            }
+
+            if ($request->has('max_questions')) {
+                $query->having('questions_count', '<=', $request->max_questions);
+            }
+
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+            $exams = $query->orderBy('questions_count', 'desc')->paginate($perPage);
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getByQuestionCount error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exams by question count',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
         }
-
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
-        $query = Exam::with($relations)
-            ->withCount('questions');
-
-        if ($request->has('min_questions')) {
-            $query->having('questions_count', '>=', $request->min_questions);
-        }
-
-        if ($request->has('max_questions')) {
-            $query->having('questions_count', '<=', $request->max_questions);
-        }
-
-        $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = $query->orderBy('questions_count', 'desc')->paginate($perPage);
-
-        return ExamResource::collection($exams);
     }
 
     /**

@@ -27,15 +27,14 @@ class ExamResource extends JsonResource
             'updated_at' => $this->updated_at,
             'questions_count' => $this->questions_count,
 
-            // Time limit and countdown information
             'is_time_limited_quiz' => $this->isTimeLimitedQuiz(),
             'effective_time_limit' => $this->getEffectiveTimeLimit(),
             'has_countdown' => $this->hasCountdownEnabled(),
             'remaining_time_seconds' => $this->getRemainingTimeSeconds(),
             'is_time_expired' => $this->isTimeExpired(),
 
-            // Include relationships when loaded
             'category' => $this->whenLoaded('category', function () {
+                if (!$this->category) return null;
                 return [
                     'id' => $this->category->id,
                     'name' => $this->category->name,
@@ -46,6 +45,7 @@ class ExamResource extends JsonResource
             }),
 
             'department' => $this->whenLoaded('department', function () {
+                if (!$this->department) return null;
                 return [
                     'id' => $this->department->id,
                     'name' => $this->department->name,
@@ -59,6 +59,7 @@ class ExamResource extends JsonResource
             }),
 
             'creator' => $this->whenLoaded('creator', function () {
+                if (!$this->creator) return null;
                 return [
                     'id' => $this->creator->id,
                     'name' => $this->creator->name,
@@ -70,11 +71,10 @@ class ExamResource extends JsonResource
                 return QuestionResource::collection($this->questions);
             }),
 
-            // Backward compatibility: maintain the structure of 'exam_questions' but pull from 'questions'
             'exam_questions' => $this->whenLoaded('questions', function () {
                 return $this->questions->map(function ($question) {
                     return [
-                        'id' => $question->id, // Question ID as proxy for bridge record ID
+                        'id' => $question->id,
                         'question_id' => $question->id,
                         'order_number' => $question->order_number,
                         'points' => $question->points ?? 1,
