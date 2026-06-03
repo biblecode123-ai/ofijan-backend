@@ -326,6 +326,8 @@ Route::get('/questions', [QuestionController::class, 'index']);
                 // View exam attempts (admin) / own attempts (student via secure route)
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
                 Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
+
+                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
             }
         );
 
