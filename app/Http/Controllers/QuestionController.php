@@ -36,12 +36,13 @@ class QuestionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         try {
+            $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
             $questions = Question::with(['topic', 'options', 'createdBy'])
                 ->orderBy('created_at', 'desc')
-                ->paginate(10);
+                ->paginate($perPage);
 
             return QuestionResource::collection($questions);
         } catch (\Exception $e) {
@@ -331,7 +332,7 @@ class QuestionController extends Controller
      *
      * @param  int  $topicId
      */
-    public function getByTopic($topicId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    public function getByTopic($topicId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
             'topic_id' => 'required|exists:topics,id',
@@ -341,10 +342,11 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('topic_id', $topicId)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -354,7 +356,7 @@ class QuestionController extends Controller
      *
      * @param  string  $type
      */
-    public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['question_type' => $type], [
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
@@ -364,10 +366,11 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('question_type', $type)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -375,14 +378,45 @@ class QuestionController extends Controller
     /**
      * Get approved questions.
      */
-    public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getApproved(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         // Get questions that are approved and belong to an exam
         $questions = Question::where('approved', true)
             ->whereNotNull('exam_id')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
+
+    public function getPending(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $questions = Question::where('approved', false)
+            ->with(['topic', 'options', 'createdBy'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
+
+    public function getByCreator($creatorId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    {
+        $validator = Validator::make(['created_by' => $creatorId], [
+            'created_by' => 'required|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $questions = Question::where('created_by', $creatorId)
+            ->with(['topic', 'options', 'createdBy'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -435,6 +469,37 @@ class QuestionController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
+            ->with(['topic', 'options', 'createdBy'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
+
+    public function getWithOptions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $questions = Question::with(['topic', 'options', 'createdBy'])
+            ->whereHas('options')
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
+
+    public function getWithoutOptions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $questions = Question::with(['topic', 'createdBy'])
+            ->whereDoesntHave('options')
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
 
         $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
             ->with(['topic', 'options', 'createdBy'])

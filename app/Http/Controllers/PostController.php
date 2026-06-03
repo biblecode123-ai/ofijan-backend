@@ -70,7 +70,7 @@ class PostController extends Controller
         $query->orderBy($sortBy, $sortOrder);
 
         // Pagination
-        $perPage = $request->per_page ?? 10;
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $posts = $query->paginate($perPage);
 
         // Add is_liked for authenticated user
@@ -604,6 +604,60 @@ class PostController extends Controller
         if ($request->has('status')) {
             $query->where('status', $request->status);
         }
+
+        // Sorting
+        $sortBy = $request->sort ?? 'created_at';
+        $sortOrder = $request->order ?? 'desc';
+        $query->orderBy($sortBy, $sortOrder);
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $posts = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
+
+    public function adminIndex(Request $request)
+    {
+        $query = Post::with(['author', 'categories', 'tags', 'media']);
+
+        // Filter by status if provided
+        if ($request->has('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        // Search
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                  ->orWhere('content', 'LIKE', "%{$search}%")
+                  ->orWhere('slug', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Filter by category if provided
+        if ($request->has('category_id') && $request->category_id !== 'all') {
+            $query->whereHas('categories', function($q) use ($request) {
+                $q->where('blog_categories.id', $request->category_id);
+            });
+        }
+
+        // Sorting
+        $sortBy = $request->sort ?? 'created_at';
+        $sortOrder = $request->order ?? 'desc';
+        $query->orderBy($sortBy, $sortOrder);
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $posts = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $posts,
+        ]);
+    }
 
         // Sorting
         $sortBy = $request->sort ?? 'created_at';
