@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class StudyPlanTargetResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'target_type' => $this->target_type,
+            'course_id' => $this->course_id,
+            'chapter_id' => $this->chapter_id,
+            'topic_id' => $this->topic_id,
+            'sub_topic_id' => $this->sub_topic_id,
+            // Include related models if loaded
+            'course' => $this->whenLoaded('course'),
+            'chapter' => $this->whenLoaded('chapter'),
+            'topic' => $this->whenLoaded('topic'),
+        ];
+    }
+}

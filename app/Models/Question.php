@@ -94,6 +94,10 @@ class Question extends Model
         'question_type',
         'topic_id',
         'topic',
+        'course_id',
+        'chapter_id',
+        'difficulty_level',
+        'year_relevance',
         'answer',
         'explanation',
         'points',
@@ -117,6 +121,30 @@ class Question extends Model
     public function topic()
     {
         return $this->belongsTo(Topic::class, 'topic_id');
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
+    public function blueprintAreas()
+    {
+        return $this->belongsToMany(BlueprintArea::class, 'blueprint_question')
+            ->withPivot(['competency_id', 'weight'])
+            ->withTimestamps();
+    }
+
+    public function blueprintCompetencies()
+    {
+        return $this->belongsToMany(BlueprintCompetency::class, 'blueprint_question', 'question_id', 'competency_id')
+            ->withPivot(['blueprint_area_id', 'weight'])
+            ->withTimestamps();
     }
 
     public function createdBy()

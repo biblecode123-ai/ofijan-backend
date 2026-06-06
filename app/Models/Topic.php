@@ -38,6 +38,10 @@ class Topic extends Model
 
     protected $fillable = [
         'topic_name',
+        'chapter_id',
+        'course_id',
+        'description',
+        'learning_objectives',
         'is_active',
     ];
 
@@ -52,6 +56,21 @@ class Topic extends Model
     public function questions()
     {
         return $this->hasMany(Question::class, 'topic_id');
+    }
+
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function studyMaterials()
+    {
+        return $this->hasMany(StudyMaterial::class);
     }
 
         /**

@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreStudyPlanRequest;
+use App\Http\Requests\UpdateStudyPlanRequest;
+use App\Http\Resources\StudyPlanResource;
+use App\Http\Resources\StudyPlanTaskResource;
+use App\Models\Course;
+use App\Models\StudyPlan;
+use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
+use App\Services\Curriculum\StudyPlanTaskGeneratorService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class StudyPlanController extends Controller
+{
+    public function __construct(
+        private StudyPlanTaskGeneratorService $taskGenerator,
+        private BlueprintStudyPlanGeneratorService $blueprintGenerator
+    ) {}
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $query = StudyPlan::with(['department', 'targets', 'availabilities'])
+            ->where('student_id', auth()->id() ?? 1);
+
+        if ($request->has('purpose')) {
+            $query->where('purpose', $request->purpose);
+        }
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $studyPlans = $query->latest()->paginate(15);
+
+        return StudyPlanResource::collection($studyPlans);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     * Automatically generates study tasks after the plan is created.
+     */
+    public function store(StoreStudyPlanRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $studyPlan = StudyPlan::create([
+            'student_id'    => auth()->id() ?? 1,
+            'department_id' => $validated['department_id'],
+            'purpose'       => $validated['purpose'],
+            'stream'        => $validated['stream'] ?? null,
+            'exam_date'     => $validated['exam_date'] ?? null,
+            'status'        => 'active',
+        ]);
+
+        // Process Availabilities
+        if (!empty($validated['availabilities'])) {
+            $studyPlan->availabilities()->createMany($validated['availabilities']);
+        }
+
+        // Process Targets and generate tasks based on purpose
+        if ($validated['purpose'] === 'exit_exam') {
+            // Blueprint-driven: targets + tasks created by the service
+            $this->blueprintGenerator->generateForExitExam($studyPlan);
+        } elseif ($validated['purpose'] === 'entrance_exam') {
+            // Stream-driven: targets + tasks created by the service
+            $this->blueprintGenerator->generateForEntranceExam($studyPlan);
+        } elseif (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
+            if (!empty($validated['targets'])) {
+                $studyPlan->targets()->createMany($validated['targets']);
+            }
+        }
+
+        $studyPlan->refresh()->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+
+        // Auto-generate tasks for non-blueprint plans (final/mid/other)
+        if (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
+            $this->taskGenerator->generate($studyPlan);
+        }
+
+        $studyPlan->load('tasks');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan created successfully',
+            'data'    => new StudyPlanResource($studyPlan),
+        ], 201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $studyPlan->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+
+        return response()->json([
+            'success' => true,
+            'data'    => new StudyPlanResource($studyPlan),
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateStudyPlanRequest $request, StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $validated = $request->validated();
+
+        $studyPlan->update($validated);
+
+        if (isset($validated['availabilities'])) {
+            $studyPlan->availabilities()->delete();
+            $studyPlan->availabilities()->createMany($validated['availabilities']);
+        }
+
+        if (isset($validated['targets']) && in_array($studyPlan->purpose, ['final_exam', 'mid_exam', 'other'])) {
+            $studyPlan->targets()->delete();
+            $studyPlan->targets()->createMany($validated['targets']);
+        }
+
+        $studyPlan->load(['department', 'targets', 'availabilities']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan updated successfully',
+            'data'    => new StudyPlanResource($studyPlan),
+        ]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $studyPlan->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan deleted successfully',
+        ]);
+    }
+
+    /**
+     * List all generated tasks for a study plan.
+     */
+    public function tasks(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $tasks = $studyPlan->tasks()
+            ->with('target')
+            ->orderBy('scheduled_date')
+            ->orderBy('start_time')
+            ->orderBy('order')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data'    => StudyPlanTaskResource::collection($tasks),
+        ]);
+    }
+
+    /**
+     * Regenerate tasks for a study plan (deletes pending tasks and recreates them).
+     */
+    public function regenerateTasks(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $studyPlan->load(['targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+
+        $tasks = $this->taskGenerator->regenerate($studyPlan);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan tasks regenerated successfully',
+            'data'    => StudyPlanTaskResource::collection($tasks),
+        ]);
+    }
+}

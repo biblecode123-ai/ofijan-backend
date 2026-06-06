@@ -313,6 +313,8 @@ Route::get('/questions', [QuestionController::class, 'index']);
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
 
                 // Student Performance & Challenge
+                Route::get('/student/performance', [StudentPerformanceController::class, 'getPerformanceOverview']);
+                Route::get('/student/performance/topics', [StudentPerformanceController::class, 'getPerformanceTopics']);
                 Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
                 Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
                 Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
@@ -328,6 +330,55 @@ Route::get('/questions', [QuestionController::class, 'index']);
                 Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
 
                 Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
+
+                // ==============================================================
+                // CURRICULUM SYSTEM (read — admin, student, teacher)
+                // ==============================================================
+                Route::prefix('curriculum')->group(function () {
+                    Route::get('/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'tree']);
+                    Route::get('/curricula/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'curricula']);
+                    Route::get('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCurriculum'])->whereNumber('id');
+                    Route::get('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCourse'])->whereNumber('id');
+                    Route::get('/courses/curriculum/{curriculumId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'courses']);
+                    Route::get('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showChapter'])->whereNumber('id');
+                    Route::get('/chapters/course/{courseId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapters']);
+                    Route::get('/topics/chapter/{chapterId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapterTopics']);
+                    Route::get('/department/{departmentId}/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'departmentCourses']);
+                    Route::get('/course/{courseId}/analytics', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'courseAnalytics']);
+                });
+
+                // ==============================================================
+                // BLUEPRINT SYSTEM (read)
+                // ==============================================================
+                Route::prefix('blueprints')->group(function () {
+                    Route::get('/department/{departmentId}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'index']);
+                    Route::get('/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'tree']);
+                    Route::get('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'show']);
+                    Route::get('/{id}/coverage', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'coverage']);
+                    Route::get('/{id}/available-questions', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'availableQuestions']);
+                });
+
+                // ==============================================================
+                // WEAKNESS DETECTION & STUDY PRESCRIPTIONS
+                // ==============================================================
+                Route::prefix('weaknesses')->group(function () {
+                    Route::get('/', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'weaknesses']);
+                    Route::post('/refresh', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'refreshWeaknesses']);
+                });
+
+                Route::prefix('prescriptions')->group(function () {
+                    Route::post('/generate', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'generatePrescription']);
+                    Route::get('/latest', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'latestPrescription']);
+                    Route::get('/history', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'prescriptionHistory']);
+                    Route::get('/{id}', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'showPrescription']);
+                    Route::post('/{id}/complete', [\App\Http\Controllers\Api\Curriculum\PrescriptionController::class, 'markCompleted']);
+                });
+
+                // ==============================================================
+                // TEST GENERATOR
+                // ==============================================================
+                Route::post('/test-generator/from-blueprint', [\App\Http\Controllers\Api\Curriculum\TestGeneratorController::class, 'fromBlueprint']);
+                Route::post('/test-generator/from-weakness', [\App\Http\Controllers\Api\Curriculum\TestGeneratorController::class, 'fromWeakness']);
             }
         );
 
@@ -337,6 +388,32 @@ Route::get('/questions', [QuestionController::class, 'index']);
 
         Route::middleware(['auth:sanctum', 'roles:admin,encoder,student,teacher'])->group(
             function () {
+                // Study Plans
+                Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
+                
+                // Study Plan Targets
+                Route::get('study-plans/{study_plan}/targets', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'index']);
+                Route::post('study-plans/{study_plan}/targets', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'store']);
+                Route::delete('study-plan-targets/{id}', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'destroy']);
+
+                // Study Plan Availability
+                Route::get('study-plans/{study_plan}/availability', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'index']);
+                Route::post('study-plans/{study_plan}/availability', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'store']);
+                Route::put('availability/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'update']);
+                Route::delete('availability/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'destroy']);
+
+                // Study Plan Tasks
+                Route::get('study-plans/{study_plan}/tasks', [\App\Http\Controllers\Api\StudyPlanController::class, 'tasks']);
+                Route::post('study-plans/{study_plan}/tasks/regenerate', [\App\Http\Controllers\Api\StudyPlanController::class, 'regenerateTasks']);
+                Route::post('study-plan-tasks/{id}/start', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'start']);
+                Route::post('study-plan-tasks/{id}/complete', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'complete']);
+                Route::get('study-plan-tasks/{id}/materials', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'materials']);
+                
+                // Study Quizzes
+                Route::post('study-plan-tasks/{id}/generate-quiz', [\App\Http\Controllers\Api\StudyQuizController::class, 'generateQuiz']);
+                Route::post('study-quizzes/{id}/submit', [\App\Http\Controllers\Api\StudyQuizController::class, 'submitQuiz']);
+                Route::get('study-quizzes/{id}/result', [\App\Http\Controllers\Api\StudyQuizController::class, 'getQuizResult']);
+
                 // Exam categories (additional read endpoints for authenticated users)
                 Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
                 Route::get('/exam-categories/name/{name}', [ExamCategoryController::class, 'getByName']);
@@ -513,6 +590,38 @@ Route::get('/questions', [QuestionController::class, 'index']);
 
                 // Fix restrictive resources for index access
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
+
+                // ==============================================================
+                // CURRICULUM SYSTEM — Admin CRUD
+                // ==============================================================
+                Route::prefix('curriculum')->group(function () {
+                    Route::post('/curricula', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCurriculum']);
+                    Route::put('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCurriculum']);
+                    Route::delete('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCurriculum']);
+                    Route::post('/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCourse']);
+                    Route::put('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCourse']);
+                    Route::delete('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCourse']);
+                    Route::post('/chapters', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeChapter']);
+                    Route::put('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateChapter']);
+                    Route::delete('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyChapter']);
+                });
+
+                // ==============================================================
+                // BLUEPRINT SYSTEM — Admin CRUD
+                // ==============================================================
+                Route::prefix('blueprints')->group(function () {
+                    Route::post('/', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'store']);
+                    Route::put('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'update']);
+                    Route::delete('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroy']);
+                    Route::post('/areas', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeArea']);
+                    Route::put('/areas/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateArea']);
+                    Route::delete('/areas/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyArea']);
+                    Route::post('/competencies', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeCompetency']);
+                    Route::put('/competencies/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateCompetency']);
+                    Route::delete('/competencies/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyCompetency']);
+                    Route::post('/link-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'linkQuestion']);
+                    Route::post('/unlink-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'unlinkQuestion']);
+                });
             }
         );
     

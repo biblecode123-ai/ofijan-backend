@@ -1183,21 +1183,24 @@ class AdminController extends Controller
                 });
             }
 
-            // Filter by role
+            // Filter by role (using relationship since 'role' column was removed)
             if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->where('role', $role);
+                $query->whereHas('role', function ($q) use ($role) {
+                    $q->where('slug', $role);
+                });
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
-            // Calculate counts for tabs
+            // Calculate counts for tabs (using relationship)
+            $roleIds = \App\Models\Role::whereIn('slug', ['student', 'admin', 'encoder', 'teacher'])->pluck('id', 'slug');
             $counts = [
                 'all' => User::count(),
-                'student' => User::where('role', 'student')->count(),
-                'admin' => User::where('role', 'admin')->count(),
-                'encoder' => User::where('role', 'encoder')->count(),
-                'teacher' => User::where('role', 'teacher')->count(),
+                'student' => User::where('role_id', $roleIds['student'] ?? 0)->count(),
+                'admin' => User::where('role_id', $roleIds['admin'] ?? 0)->count(),
+                'encoder' => User::where('role_id', $roleIds['encoder'] ?? 0)->count(),
+                'teacher' => User::where('role_id', $roleIds['teacher'] ?? 0)->count(),
             ];
 
             // Format for admin dashboard
@@ -1206,7 +1209,7 @@ class AdminController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role,
+                    'role' => $user->role?->slug ?? $user->role,
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),

@@ -329,6 +329,16 @@ class User extends Authenticatable
         return $this->hasMany(PostLike::class);
     }
 
+    public function leaderboards()
+    {
+        return $this->hasMany(Leaderboard::class);
+    }
+
+    public function studyPlanNotifications()
+    {
+        return $this->hasMany(StudyPlanNotification::class);
+    }
+
     /**
      * Get post comments by this user.
      */
@@ -478,5 +488,13 @@ class User extends Authenticatable
         ]);
 
         return $code;
+    }
+
+    /**
+     * Get study plans for this student.
+     */
+    public function studyPlans()
+    {
+        return $this->hasMany(StudyPlan::class, 'student_id');
     }
 }
