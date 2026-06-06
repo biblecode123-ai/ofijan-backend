@@ -8,6 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('study_prescriptions');
+        Schema::dropIfExists('student_weakness_snapshots');
+
         Schema::create('student_weakness_snapshots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -22,7 +25,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['user_id', 'analyzed_type']);
-            $table->index(['user_id', 'analyzed_type', 'classification']);
+            $table->index(['user_id', 'analyzed_type', 'classification'], 'idx_weakness_user_type_class');
         });
 
         Schema::create('study_prescriptions', function (Blueprint $table) {
