@@ -271,6 +271,11 @@ class QuestionResource extends JsonResource
     private function getInstructions()
     {
         try {
+            // Check if InstructionService exists before trying to use it
+            if (!class_exists(\App\Services\InstructionService::class)) {
+                return [];
+            }
+            
             $service = app(\App\Services\InstructionService::class);
             if (!$service) return [];
             
