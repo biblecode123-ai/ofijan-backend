@@ -20,6 +20,7 @@ class ExamResource extends JsonResource
             'exam_title' => $this->exam_title,
             'has_password' => $this->password ? true : false,
             'is_active' => $this->is_active ?? true,
+            'is_premium' => $this->is_premium ?? false,
             'total_time' => $this->total_time,
             'category_id' => $this->category_id,
             'created_by' => $this->created_by,

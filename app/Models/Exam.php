@@ -74,14 +74,15 @@ class Exam extends Model
         'created_by',
         'is_active',
         'is_daily_quiz',
+        'is_premium',
         'quiz_date',
-        'is_premium',  // All quizzes are premium-only
     ];
 
     protected $casts = [
         'total_time' => 'integer',
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_premium' => 'boolean',
         'is_daily_quiz' => 'boolean',
         'quiz_date' => 'date',
     ];
