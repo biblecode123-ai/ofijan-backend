@@ -26,7 +26,24 @@ class ExamResource extends JsonResource
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'questions_count' => $this->questions_count,
+            'questions_count' => (function() {
+                if ($this->questions_count !== null && $this->questions_count > 0) {
+                    return $this->questions_count;
+                }
+                if ($this->relationLoaded('questions') && !$this->questions->isEmpty()) {
+                    return $this->questions->count();
+                }
+                if ($this->relationLoaded('questionsLegacy') && !$this->questionsLegacy->isEmpty()) {
+                    return $this->questionsLegacy->count();
+                }
+                try {
+                    $legacyCount = $this->questionsLegacy()->count();
+                    if ($legacyCount > 0) {
+                        return $legacyCount;
+                    }
+                } catch (\Exception $e) {}
+                return $this->questions_count ?? 0;
+            })(),
 
             'is_time_limited_quiz' => $this->when($this->category, function () {
                 try {
@@ -98,25 +115,50 @@ class ExamResource extends JsonResource
                 ];
             }),
 
-            'questions' => $this->whenLoaded('questions', function () {
-                return QuestionResource::collection($this->questions);
-            }),
+            'questions' => $this->when(
+                $this->relationLoaded('questions') || $this->relationLoaded('questionsLegacy'),
+                function () {
+                    if ($this->relationLoaded('questions') && !$this->questions->isEmpty()) {
+                        return QuestionResource::collection($this->questions);
+                    }
+                    if ($this->relationLoaded('questionsLegacy') && !$this->questionsLegacy->isEmpty()) {
+                        return QuestionResource::collection($this->questionsLegacy);
+                    }
+                    if ($this->relationLoaded('questions')) {
+                        return QuestionResource::collection($this->questions);
+                    }
+                    return QuestionResource::collection($this->questionsLegacy);
+                }
+            ),
 
-            'exam_questions' => $this->whenLoaded('questions', function () {
-                try {
-                    return $this->questions->map(function ($question) {
-                        return [
-                            'id' => $question->pivot->id ?? $question->id,
-                            'question_id' => $question->id,
-                            'order_number' => $question->pivot->order_number ?? 0,
-                            'points' => $question->pivot->points ?? 1,
-                            'question' => new QuestionResource($question),
-                        ];
-                    });
-                } catch (\Exception $e) {
+            'exam_questions' => $this->when(
+                $this->relationLoaded('questions') || $this->relationLoaded('questionsLegacy'),
+                function () {
+                    if ($this->relationLoaded('questions') && !$this->questions->isEmpty()) {
+                        return $this->questions->map(function ($question) {
+                            return [
+                                'id' => $question->pivot->id ?? $question->id,
+                                'question_id' => $question->id,
+                                'order_number' => $question->pivot->order_number ?? 0,
+                                'points' => $question->pivot->points ?? 1,
+                                'question' => new QuestionResource($question),
+                            ];
+                        });
+                    }
+                    if ($this->relationLoaded('questionsLegacy') && !$this->questionsLegacy->isEmpty()) {
+                        return $this->questionsLegacy->map(function ($question, $index) {
+                            return [
+                                'id' => $question->id,
+                                'question_id' => $question->id,
+                                'order_number' => $index + 1,
+                                'points' => 1,
+                                'question' => new QuestionResource($question),
+                            ];
+                        });
+                    }
                     return [];
                 }
-            }),
+            ),
         ];
     }
 }

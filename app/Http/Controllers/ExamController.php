@@ -600,6 +600,14 @@ class ExamController extends Controller
                 ], 404);
             }
 
+            // If the modern questions relation is empty, try loading the legacy questions relationship
+            if ($exam->questions->isEmpty()) {
+                $exam->load([
+                    'questionsLegacy.options',
+                    'questionsLegacy.topic'
+                ]);
+            }
+
             return response()->json([
                 'data' => new ExamResource($exam),
             ], 200);
