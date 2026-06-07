@@ -106,10 +106,10 @@ class ExamResource extends JsonResource
                 try {
                     return $this->questions->map(function ($question) {
                         return [
-                            'id' => $question->id,
+                            'id' => $question->pivot->id ?? $question->id,
                             'question_id' => $question->id,
-                            'order_number' => $question->order_number,
-                            'points' => $question->points ?? 1,
+                            'order_number' => $question->pivot->order_number ?? 0,
+                            'points' => $question->pivot->points ?? 1,
                             'question' => new QuestionResource($question),
                         ];
                     });
