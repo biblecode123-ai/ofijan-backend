@@ -102,15 +102,19 @@ class ExamResource extends JsonResource
             }),
 
             'exam_questions' => $this->whenLoaded('questions', function () {
-                return $this->questions->map(function ($question) {
-                    return [
-                        'id' => $question->id,
-                        'question_id' => $question->id,
-                        'order_number' => $question->order_number,
-                        'points' => $question->points ?? 1,
-                        'question' => new QuestionResource($question),
-                    ];
-                });
+                try {
+                    return $this->questions->map(function ($question) {
+                        return [
+                            'id' => $question->id,
+                            'question_id' => $question->id,
+                            'order_number' => $question->order_number,
+                            'points' => $question->points ?? 1,
+                            'question' => new QuestionResource($question),
+                        ];
+                    });
+                } catch (\Exception $e) {
+                    return [];
+                }
             }),
         ];
     }
