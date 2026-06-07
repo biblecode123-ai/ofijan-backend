@@ -458,6 +458,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
                 // Alias for backward compatibility with frontend
                 Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
+                Route::get('/user-activity-logs', [UserActivityLogController::class, 'index']);
+                Route::get('/activities', [UserActivityLogController::class, 'index']);
                 Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
                 Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
 
