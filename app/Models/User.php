@@ -111,6 +111,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'role_id',
         'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
@@ -219,7 +220,12 @@ class User extends Authenticatable
 
     public function role()
     {
-        return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
+        // Check if 'role' column exists, otherwise use 'role_id'
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+            return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
+        } else {
+            return $this->belongsTo(\App\Models\Role::class, 'role_id');
+        }
     }
 
     /**
