@@ -27,11 +27,41 @@ class ExamResource extends JsonResource
             'updated_at' => $this->updated_at,
             'questions_count' => $this->questions_count,
 
-            'is_time_limited_quiz' => $this->isTimeLimitedQuiz(),
-            'effective_time_limit' => $this->getEffectiveTimeLimit(),
-            'has_countdown' => $this->hasCountdownEnabled(),
-            'remaining_time_seconds' => $this->getRemainingTimeSeconds(),
-            'is_time_expired' => $this->isTimeExpired(),
+            'is_time_limited_quiz' => $this->when($this->category, function () {
+                try {
+                    return $this->isTimeLimitedQuiz();
+                } catch (\Exception $e) {
+                    return false;
+                }
+            }, false),
+            'effective_time_limit' => $this->when($this->category, function () {
+                try {
+                    return $this->getEffectiveTimeLimit();
+                } catch (\Exception $e) {
+                    return null;
+                }
+            }, null),
+            'has_countdown' => $this->when($this->category, function () {
+                try {
+                    return $this->hasCountdownEnabled();
+                } catch (\Exception $e) {
+                    return false;
+                }
+            }, false),
+            'remaining_time_seconds' => $this->when($this->category, function () {
+                try {
+                    return $this->getRemainingTimeSeconds();
+                } catch (\Exception $e) {
+                    return null;
+                }
+            }, null),
+            'is_time_expired' => $this->when($this->category, function () {
+                try {
+                    return $this->isTimeExpired();
+                } catch (\Exception $e) {
+                    return false;
+                }
+            }, false),
 
             'category' => $this->whenLoaded('category', function () {
                 if (!$this->category) return null;
