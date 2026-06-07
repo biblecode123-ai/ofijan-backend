@@ -12,7 +12,7 @@ class ManageExamPremiumStatus extends Command
      *
      * @var string
      */
-    protected $signature = 'exams:premium {action : Action to perform (randomize, set-premium, set-free, status)} {--percentage=30 : Percentage of exams to make premium (for randomize)} {--exam-id= : Specific exam ID to set premium/free}';
+    protected $signature = 'manage:exam-premium {action : Action to perform (randomize, set-premium, set-free, status)} {--percentage=30 : Percentage of exams to make premium (for randomize)} {--exam-id= : Specific exam ID to set premium/free}';
 
     /**
      * The console command description.
