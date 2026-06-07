@@ -422,42 +422,6 @@ class QuestionController extends Controller
     }
 
     /**
-     * Get pending questions.
-     */
-    public function getPending(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        $questions = Question::where('approved', false)
-            ->with(['topic', 'options', 'createdBy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return QuestionResource::collection($questions);
-    }
-
-    /**
-     * Get questions by creator.
-     *
-     * @param  int  $creatorId
-     */
-    public function getByCreator($creatorId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
-    {
-        $validator = Validator::make(['created_by' => $creatorId], [
-            'created_by' => 'required|exists:users,id',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $questions = Question::where('created_by', $creatorId)
-            ->with(['topic', 'options', 'createdBy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return QuestionResource::collection($questions);
-    }
-
-    /**
      * Search questions by text.
      */
     public function search(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
@@ -497,40 +461,6 @@ class QuestionController extends Controller
             ->whereDoesntHave('options')
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
-
-        return QuestionResource::collection($questions);
-    }
-
-        $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
-            ->with(['topic', 'options', 'createdBy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return QuestionResource::collection($questions);
-    }
-
-    /**
-     * Get questions with options.
-     */
-    public function getWithOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        $questions = Question::with(['topic', 'options', 'createdBy'])
-            ->whereHas('options')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return QuestionResource::collection($questions);
-    }
-
-    /**
-     * Get questions without options.
-     */
-    public function getWithoutOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        $questions = Question::with(['topic', 'createdBy'])
-            ->whereDoesntHave('options')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
 
         return QuestionResource::collection($questions);
     }

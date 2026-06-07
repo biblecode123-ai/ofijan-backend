@@ -267,6 +267,9 @@ Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::get('/scholarships', [ScholarshipController::class, 'index']);
 Route::get('/questions', [QuestionController::class, 'index']);
+Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
+Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
@@ -309,6 +312,9 @@ Route::get('/questions', [QuestionController::class, 'index']);
 
         Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
+                // Teacher-specific endpoints
+                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions']);
+
                 // Reports and analytics
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
 
@@ -388,6 +394,13 @@ Route::get('/questions', [QuestionController::class, 'index']);
 
         Route::middleware(['auth:sanctum', 'roles:admin,encoder,student,teacher'])->group(
             function () {
+                // Exam Questions Management
+                Route::post('/exam-questions/batch', [\App\Http\Controllers\ExamQuestionController::class, 'batchAdd']);
+
+                // Exam Shuffle Management
+                Route::get('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'getQuestionRules']);
+                Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
+
                 // Study Plans
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
                 

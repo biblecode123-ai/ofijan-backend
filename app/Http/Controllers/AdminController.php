@@ -1193,14 +1193,13 @@ class AdminController extends Controller
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
-            // Calculate counts for tabs (using relationship)
-            $roleIds = \App\Models\Role::whereIn('slug', ['student', 'admin', 'encoder', 'teacher'])->pluck('id', 'slug');
+            // Calculate counts for tabs (using relationship since 'role_id' column was removed)
             $counts = [
                 'all' => User::count(),
-                'student' => User::where('role_id', $roleIds['student'] ?? 0)->count(),
-                'admin' => User::where('role_id', $roleIds['admin'] ?? 0)->count(),
-                'encoder' => User::where('role_id', $roleIds['encoder'] ?? 0)->count(),
-                'teacher' => User::where('role_id', $roleIds['teacher'] ?? 0)->count(),
+                'student' => User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count(),
+                'admin' => User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count(),
+                'encoder' => User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count(),
+                'teacher' => User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count(),
             ];
 
             // Format for admin dashboard

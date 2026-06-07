@@ -7,9 +7,12 @@ use Illuminate\Http\JsonResponse;
 
 class HomepageController extends Controller
 {
-    public function __construct(
-        private readonly HomepageService $homepageService
-    ) {}
+    private readonly HomepageService $homepageService;
+
+    public function __construct(HomepageService $homepageService)
+    {
+        $this->homepageService = $homepageService;
+    }
 
     /**
      * Aggregated homepage data (categories, exams, posts, scholarships, testimonials, departments).

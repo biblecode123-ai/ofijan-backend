@@ -659,63 +659,6 @@ class PostController extends Controller
         ]);
     }
 
-        // Sorting
-        $sortBy = $request->sort ?? 'created_at';
-        $sortOrder = $request->order ?? 'desc';
-        $query->orderBy($sortBy, $sortOrder);
-
-        $perPage = $request->per_page ?? 10;
-        $posts = $query->paginate($perPage);
-
-        return response()->json([
-            'success' => true,
-            'data' => $posts,
-        ]);
-    }
-
-    /**
-     * Get paginated posts for admin panel (all statuses)
-     */
-    public function adminIndex(Request $request)
-    {
-        $query = Post::with(['author', 'categories', 'tags', 'media']);
-
-        // Filter by status if provided
-        if ($request->has('status') && $request->status !== 'all') {
-            $query->where('status', $request->status);
-        }
-
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('content', 'LIKE', "%{$search}%")
-                  ->orWhere('slug', 'LIKE', "%{$search}%");
-            });
-        }
-
-        // Filter by category if provided
-        if ($request->has('category_id') && $request->category_id !== 'all') {
-            $query->whereHas('categories', function($q) use ($request) {
-                $q->where('blog_categories.id', $request->category_id);
-            });
-        }
-
-        // Sorting
-        $sortBy = $request->sort ?? 'created_at';
-        $sortOrder = $request->order ?? 'desc';
-        $query->orderBy($sortBy, $sortOrder);
-
-        $perPage = $request->per_page ?? 10;
-        $posts = $query->paginate($perPage);
-
-        return response()->json([
-            'success' => true,
-            'data' => $posts,
-        ]);
-    }
-    
     /**
      * Get a single post for admin (regardless of status)
      */

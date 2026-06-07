@@ -20,9 +20,12 @@ use Illuminate\Support\Facades\DB;
  */
 class HomepageService
 {
-    public function __construct(
-        private readonly PlatformStatsService $platformStats
-    ) {}
+    private PlatformStatsService $platformStats;
+
+    public function __construct(PlatformStatsService $platformStats)
+    {
+        $this->platformStats = $platformStats;
+    }
 
     public function getBundle(): array
     {

@@ -110,7 +110,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role_id',
+        'role',
         'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
@@ -123,6 +123,9 @@ class User extends Authenticatable
         'avatar',
         'must_change_password',
         'phone_number',
+        'university',
+        'gender',
+        'department',
     ];
 
     /**
@@ -216,7 +219,7 @@ class User extends Authenticatable
 
     public function role()
     {
-        return $this->belongsTo(\App\Models\Role::class);
+        return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
     }
 
     /**
