@@ -340,7 +340,11 @@ class ExamController extends Controller
 
             // Backward compatibility: allow clients to include questions
             if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions';
+                $relations[] = 'questions.options';
+                $relations[] = 'questions.topic';
+                $relations[] = 'questions.exam';
+                $relations[] = 'questions.passage';
+                $relations[] = 'questions.group';
             }
 
             $exam = Exam::with($relations)->findOrFail($id);

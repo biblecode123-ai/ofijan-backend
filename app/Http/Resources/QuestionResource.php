@@ -281,8 +281,6 @@ class QuestionResource extends JsonResource
             
             $exam = null;
             if ($this->exam_id) {
-                $exam = \App\Models\Exam::find($this->exam_id);
-            } elseif ($this->relationLoaded('exam')) {
                 $exam = $this->exam;
             }
             
