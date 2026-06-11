@@ -429,6 +429,21 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::post('study-quizzes/{id}/submit', [\App\Http\Controllers\Api\StudyQuizController::class, 'submitQuiz']);
                 Route::get('study-quizzes/{id}/result', [\App\Http\Controllers\Api\StudyQuizController::class, 'getQuizResult']);
 
+                // Admin Study Companion endpoints
+                Route::prefix('admin/study')->group(function () {
+                    Route::get('plans', [\App\Http\Controllers\Api\StudyAdminController::class, 'plans']);
+                    Route::get('plans/{id}', [\App\Http\Controllers\Api\StudyAdminController::class, 'planDetail']);
+                    Route::delete('plans/{id}', [\App\Http\Controllers\Api\StudyPlanController::class, 'destroy']);
+                    Route::get('tasks', [\App\Http\Controllers\Api\StudyAdminController::class, 'tasks']);
+                    Route::get('tasks/{id}', [\App\Http\Controllers\Api\StudyAdminController::class, 'taskDetail']);
+                    Route::get('sessions', [\App\Http\Controllers\Api\StudyAdminController::class, 'sessions']);
+                    Route::get('quizzes', [\App\Http\Controllers\Api\StudyAdminController::class, 'quizzes']);
+                    Route::get('quizzes/{id}', [\App\Http\Controllers\Api\StudyAdminController::class, 'quizDetail']);
+                    Route::get('notifications', [\App\Http\Controllers\Api\StudyAdminController::class, 'notifications']);
+                    Route::get('analytics', [\App\Http\Controllers\Api\StudyAdminController::class, 'analytics']);
+                    Route::get('students/{id}/insights', [\App\Http\Controllers\Api\StudyAdminController::class, 'studentInsights']);
+                });
+
                 // Exam categories (additional read endpoints for authenticated users)
                 Route::get('/exam-categories/search', [ExamCategoryController::class, 'search']);
                 Route::get('/exam-categories/name/{name}', [ExamCategoryController::class, 'getByName']);

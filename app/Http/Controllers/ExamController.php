@@ -658,60 +658,31 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $exam = Exam::with([
-                'category',
-                'creator',
-                'questions.options',
-                'questions.topic',
-            ])->find($id);
+            $exam = Exam::find($id);
 
             if (!$exam) {
-                return response()->json(['message' => 'Exam not found'], 404);
+                return response()->json([
+                    'message' => 'Exam not found'
+                ], 404);
             }
 
-            if ($exam->questions->isEmpty()) {
-                $exam->load([
-                    'questionsLegacy.options',
-                    'questionsLegacy.topic'
-                ]);
-            }
+            $questions = Question::where('exam_id', $id)->get();
 
             return response()->json([
-                'exam' => new ExamResource($exam),
-                'questions' => $exam->questions->map(function ($question) {
-                    return [
-                        'id' => $question->id,
-                        'question_text' => $question->question_text,
-                        'question_type' => $question->question_type,
-                        'topic_id' => $question->topic_id,
-                        'answer' => $question->answer,
-                        'points' => $question->points ?? 1,
-                        'order_number' => $question->order_number,
-                        'exam_id' => $question->exam_id,
-                        'explanation' => $question->explanation,
-                        'options' => $question->options ? $question->options->map(function ($option) {
-                            return [
-                                'id' => $option->id,
-                                'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
-                            ];
-                        }) : [],
-                        'topic' => $question->topic ? [
-                            'id' => $question->topic->id,
-                            'topic_name' => $question->topic->topic_name,
-                        ] : null,
-                    ];
-                }),
+                'exam' => $exam,
+                'questions' => $questions
             ]);
+
         } catch (\Exception $e) {
-            Log::error('Error fetching full exam: '.$e->getMessage(), [
+
+            \Log::error('EXAM FULL ENDPOINT ERROR', [
                 'exam_id' => $id,
-                'trace' => $e->getTraceAsString(),
+                'error' => $e->getMessage()
             ]);
 
             return response()->json([
-                'message' => 'Failed to fetch exam details',
-                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+                'message' => 'Backend server error',
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
