@@ -34,6 +34,63 @@ class QuestionController extends Controller
     }
 
     /**
+     * Get questions by exam ID.
+     */
+    public function indexByExam($id): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $exam = Exam::find($id);
+
+            if (!$exam) {
+                return response()->json(['message' => 'Exam not found'], 404);
+            }
+
+            $questions = $exam->questions()->with(['options', 'topic'])->get();
+
+            if ($questions->isEmpty()) {
+                $questions = $exam->questionsLegacy()->with(['options', 'topic'])->get();
+            }
+
+            return response()->json(
+                $questions->map(function ($question) {
+                    return [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'answer' => $question->answer,
+                        'points' => $question->points ?? 1,
+                        'order_number' => $question->order_number,
+                        'exam_id' => $question->exam_id,
+                        'explanation' => $question->explanation,
+                        'options' => $question->options ? $question->options->map(function ($option) {
+                            return [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                                'is_correct' => $option->is_correct,
+                            ];
+                        }) : [],
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                    ];
+                })
+            );
+        } catch (\Exception $e) {
+            Log::error('Error fetching questions by exam: ' . $e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to fetch questions',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection

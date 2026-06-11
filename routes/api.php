@@ -261,6 +261,8 @@ Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::get('/exams/{id}/full', [ExamController::class, 'full']);
+Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
 Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);

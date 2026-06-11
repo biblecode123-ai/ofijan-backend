@@ -143,16 +143,8 @@ class ExamController extends Controller
     public function index(Request $request)
     {
         try {
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
             $perPage = $request->query('per_page', 10);
-
-            // Backward compatibility: allow clients to include questions
-            if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions';
-            }
-
-            $query = Exam::with($relations);
+            $query = Exam::with(['category', 'creator']);
 
             // Only return active exams for students, unless an admin or specific 'all' flag is provided
             $user = $request->user();
@@ -332,22 +324,14 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function show($id, Request $request)
+    public function show($id)
     {
         try {
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
+            $exam = Exam::with(['category', 'creator'])->find($id);
 
-            // Backward compatibility: allow clients to include questions
-            if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions.options';
-                $relations[] = 'questions.topic';
-                $relations[] = 'questions.exam';
-                $relations[] = 'questions.passage';
-                $relations[] = 'questions.group';
+            if (!$exam) {
+                return response()->json(['message' => 'Exam not found'], 404);
             }
-
-            $exam = Exam::with($relations)->findOrFail($id);
 
             return new ExamResource($exam);
         } catch (\Exception $e) {
@@ -476,17 +460,9 @@ class ExamController extends Controller
             }
         }
 
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $exams = Exam::where('category_id', $categoryId)
-            ->with($relations)
+            ->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
@@ -495,18 +471,11 @@ class ExamController extends Controller
 
     public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $exams = Exam::whereHas('category', function ($q) use ($type) {
             $q->where('slug', $type);
         })
-            ->with($relations)
+            ->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
@@ -540,17 +509,9 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $includes = $request->query('include', '');
-        $relations = ['category', 'creator'];
-
-        // Backward compatibility: allow clients to include questions
-        if (str_contains($includes, 'questions')) {
-            $relations[] = 'questions';
-        }
-
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $exams = Exam::where('exam_title', 'like', '%'.$request->query.'%')
-            ->with($relations)
+            ->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
@@ -564,15 +525,8 @@ class ExamController extends Controller
         $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage;
 
         $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage) {
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
-
-            if (str_contains($includes, 'examQuestions')) {
-                $relations[] = 'questions';
-            }
-
             return Exam::active()
-                ->with($relations)
+                ->with(['category', 'creator'])
                 ->withCount(['questions'])
                 ->orderBy('created_at', 'desc')
                 ->paginate($perPage);
@@ -598,13 +552,9 @@ class ExamController extends Controller
             ])->find($id);
 
             if (! $exam) {
-                return response()->json([
-                    'message' => 'Exam not found',
-                    'error' => 'The exam with ID '.$id.' does not exist',
-                ], 404);
+                return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            // If the modern questions relation is empty, try loading the legacy questions relationship
             if ($exam->questions->isEmpty()) {
                 $exam->load([
                     'questionsLegacy.options',
@@ -613,8 +563,42 @@ class ExamController extends Controller
             }
 
             return response()->json([
-                'data' => new ExamResource($exam),
-            ], 200);
+                'id' => $exam->id,
+                'exam_title' => $exam->exam_title,
+                'category_id' => $exam->category_id,
+                'created_by' => $exam->created_by,
+                'created_at' => $exam->created_at,
+                'category' => $exam->category,
+                'creator' => $exam->creator,
+                'has_password' => $exam->password ? true : false,
+                'is_active' => $exam->is_active ?? true,
+                'is_premium' => $exam->is_premium ?? false,
+                'total_time' => $exam->total_time,
+                'questions' => $exam->questions->map(function ($question) {
+                    return [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'answer' => $question->answer,
+                        'points' => $question->points ?? 1,
+                        'order_number' => $question->order_number,
+                        'exam_id' => $question->exam_id,
+                        'explanation' => $question->explanation,
+                        'options' => $question->options ? $question->options->map(function ($option) {
+                            return [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                                'is_correct' => $option->is_correct,
+                            ];
+                        }) : [],
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                    ];
+                }),
+            ]);
         } catch (\Exception $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
                 'exam_id' => $id,
@@ -664,6 +648,72 @@ class ExamController extends Controller
             'recent_exams' => ExamResource::collection($recentExams),
             'popular_exams' => ExamResource::collection($popularExams),
         ]);
+    }
+
+    /**
+     * Get exam with questions combined (full view).
+     *
+     * @param  int  $id
+     */
+    public function full($id): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $exam = Exam::with([
+                'category',
+                'creator',
+                'questions.options',
+                'questions.topic',
+            ])->find($id);
+
+            if (!$exam) {
+                return response()->json(['message' => 'Exam not found'], 404);
+            }
+
+            if ($exam->questions->isEmpty()) {
+                $exam->load([
+                    'questionsLegacy.options',
+                    'questionsLegacy.topic'
+                ]);
+            }
+
+            return response()->json([
+                'exam' => new ExamResource($exam),
+                'questions' => $exam->questions->map(function ($question) {
+                    return [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'answer' => $question->answer,
+                        'points' => $question->points ?? 1,
+                        'order_number' => $question->order_number,
+                        'exam_id' => $question->exam_id,
+                        'explanation' => $question->explanation,
+                        'options' => $question->options ? $question->options->map(function ($option) {
+                            return [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                                'is_correct' => $option->is_correct,
+                            ];
+                        }) : [],
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                    ];
+                }),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error fetching full exam: '.$e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to fetch exam details',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 
     /**
@@ -756,17 +806,9 @@ class ExamController extends Controller
                 return response()->json(['errors' => $validator->errors()], 422);
             }
 
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
-
-            // Backward compatibility: allow clients to include questions
-            if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions';
-            }
-
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $exams = Exam::where('created_by', $userId)
-                ->with($relations)
+                ->with(['category', 'creator'])
                 ->orderBy('created_at', 'desc')
                 ->paginate($perPage);
 
@@ -784,16 +826,9 @@ class ExamController extends Controller
     public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         try {
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
-
-            if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions';
-            }
-
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $exams = Exam::dailyQuiz()
-                ->with($relations)
+                ->with(['category', 'creator'])
                 ->orderBy('created_at', 'desc')
                 ->paginate($perPage);
 
@@ -820,15 +855,7 @@ class ExamController extends Controller
                 return response()->json(['errors' => $validator->errors()], 422);
             }
 
-            $includes = $request->query('include', '');
-            $relations = ['category', 'creator'];
-
-            // Backward compatibility: allow clients to include questions
-            if (str_contains($includes, 'questions')) {
-                $relations[] = 'questions';
-            }
-
-            $query = Exam::with($relations)
+            $query = Exam::with(['category', 'creator'])
                 ->withCount('questions');
 
             if ($request->has('min_questions')) {
