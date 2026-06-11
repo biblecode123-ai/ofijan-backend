@@ -658,31 +658,87 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $exam = Exam::find($id);
+            // Find exam with basic relationships
+            $exam = Exam::with(['category', 'creator'])->find($id);
 
             if (!$exam) {
+                \Log::warning('Exam not found in full endpoint', ['exam_id' => $id]);
                 return response()->json([
                     'message' => 'Exam not found'
                 ], 404);
             }
 
-            $questions = Question::where('exam_id', $id)->get();
+            // Try to get questions from pivot table first (new relationship)
+            $questions = $exam->questions()
+                ->with(['options', 'topic'])
+                ->orderByPivot('order_number')
+                ->get();
+
+            // If no questions from pivot table, try legacy exam_id column
+            if ($questions->isEmpty()) {
+                $questions = $exam->questionsLegacy()
+                    ->with(['options', 'topic'])
+                    ->orderBy('order_number')
+                    ->get();
+            }
+
+            // Ensure questions is always an array
+            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) {
+                return [
+                    'id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'topic_id' => $question->topic_id,
+                    'answer' => $question->answer,
+                    'points' => $question->points ?? 1,
+                    'order_number' => $question->order_number,
+                    'exam_id' => $question->exam_id,
+                    'explanation' => $question->explanation,
+                    'options' => $question->options ? $question->options->map(function ($option) {
+                        return [
+                            'id' => $option->id,
+                            'option_text' => $option->option_text,
+                            'is_correct' => $option->is_correct,
+                        ];
+                    }) : [],
+                    'topic' => $question->topic ? [
+                        'id' => $question->topic->id,
+                        'topic_name' => $question->topic->topic_name,
+                    ] : null,
+                ];
+            })->toArray();
 
             return response()->json([
-                'exam' => $exam,
-                'questions' => $questions
+                'exam' => [
+                    'id' => $exam->id,
+                    'exam_title' => $exam->exam_title,
+                    'category_id' => $exam->category_id,
+                    'department_id' => $exam->department_id,
+                    'created_by' => $exam->created_by,
+                    'created_at' => $exam->created_at,
+                    'updated_at' => $exam->updated_at,
+                    'total_time' => $exam->total_time,
+                    'is_active' => $exam->is_active,
+                    'is_premium' => $exam->is_premium,
+                    'password' => $exam->password ? true : false,
+                    'category' => $exam->category,
+                    'creator' => $exam->creator,
+                ],
+                'questions' => $questionsArray
             ]);
 
         } catch (\Exception $e) {
-
             \Log::error('EXAM FULL ENDPOINT ERROR', [
                 'exam_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
             ]);
 
             return response()->json([
-                'message' => 'Backend server error',
-                'error' => config('app.debug') ? $e->getMessage() : null
+                'message' => 'Failed to fetch exam details',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
             ], 500);
         }
     }
