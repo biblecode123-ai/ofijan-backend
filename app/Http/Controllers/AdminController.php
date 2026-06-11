@@ -1183,15 +1183,11 @@ class AdminController extends Controller
                 });
             }
 
-            // Filter by role (using relationship since 'role' column was removed)
+            // Filter by role — use column if it exists, otherwise join via role_id
             if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                // Check if 'role' column exists, otherwise use 'role_id'
                 if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
-                    $query->whereHas('role', function ($q) use ($role) {
-                        $q->where('slug', $role);
-                    });
+                    $query->where('role', $role);
                 } else {
-                    // Fallback to role_id for compatibility
                     $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
                     $query->where('role_id', $roleIds[$role] ?? 0);
                 }
@@ -1200,18 +1196,16 @@ class AdminController extends Controller
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
-            // Calculate counts for tabs (using relationship since 'role_id' column was removed)
-            // Check if 'role' column exists, otherwise use 'role_id' for compatibility
+            // Calculate counts for tabs — use column if it exists, otherwise join via role_id
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
                 $counts = [
                     'all' => User::count(),
-                    'student' => User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count(),
-                    'admin' => User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count(),
-                    'encoder' => User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count(),
-                    'teacher' => User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count(),
+                    'student' => User::where('role', 'student')->count(),
+                    'admin' => User::where('role', 'admin')->count(),
+                    'encoder' => User::where('role', 'encoder')->count(),
+                    'teacher' => User::where('role', 'teacher')->count(),
                 ];
             } else {
-                // Fallback to role_id for compatibility
                 $roleIds = \App\Models\Role::whereIn('slug', ['student', 'admin', 'encoder', 'teacher'])->pluck('id', 'slug');
                 $counts = [
                     'all' => User::count(),
@@ -1224,11 +1218,12 @@ class AdminController extends Controller
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
+                $roleValue = $user->getRawOriginal('role') ?? $user->role?->slug;
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role?->slug ?? $user->role,
+                    'role' => $roleValue,
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
