@@ -209,6 +209,11 @@ Route::get('/topics', [TopicController::class, 'index']);
 Route::get('/topics/{id}', [TopicController::class, 'show']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 
+Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
+Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
+Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
+Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions']);
+
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handleWebhook']);
@@ -387,6 +392,50 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // ==============================================================
                 Route::post('/test-generator/from-blueprint', [\App\Http\Controllers\Api\Curriculum\TestGeneratorController::class, 'fromBlueprint']);
                 Route::post('/test-generator/from-weakness', [\App\Http\Controllers\Api\Curriculum\TestGeneratorController::class, 'fromWeakness']);
+
+                // ==============================================================
+                // TEACHER ROUTES
+                // ==============================================================
+                Route::prefix('teacher')->group(function () {
+                    // Dashboard
+                    Route::get('/dashboard', [\App\Http\Controllers\TeacherResultsController::class, 'dashboard']);
+
+                    // Exams CRUD
+                    Route::get('/exams', [\App\Http\Controllers\TeacherExamController::class, 'index']);
+                    Route::post('/exams', [\App\Http\Controllers\TeacherExamController::class, 'store']);
+                    Route::get('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'show']);
+                    Route::put('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'update']);
+                    Route::delete('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'destroy']);
+                    Route::put('/exams/{examId}/time', [\App\Http\Controllers\TeacherExamController::class, 'updateTime']);
+
+                    // Exam questions
+                    Route::post('/exams/{examId}/questions', [\App\Http\Controllers\TeacherExamController::class, 'addQuestions']);
+                    Route::delete('/exams/{examId}/questions/{questionId}', [\App\Http\Controllers\TeacherExamController::class, 'removeQuestion']);
+
+                    // Topics & categories
+                    Route::get('/topics', [\App\Http\Controllers\TeacherExamController::class, 'getTopics']);
+                    Route::get('/categories', [\App\Http\Controllers\TeacherExamController::class, 'getCategories']);
+
+                    // Students CRUD
+                    Route::get('/students', [\App\Http\Controllers\TeacherStudentController::class, 'index']);
+                    Route::post('/students', [\App\Http\Controllers\TeacherStudentController::class, 'store']);
+                    Route::post('/students/import', [\App\Http\Controllers\TeacherStudentController::class, 'import']);
+                    Route::delete('/students/{studentId}', [\App\Http\Controllers\TeacherStudentController::class, 'destroy']);
+                    Route::get('/students/search', [\App\Http\Controllers\TeacherStudentController::class, 'search']);
+
+                    // Exam assignments
+                    Route::post('/exams/{examId}/assign-students', [\App\Http\Controllers\TeacherExamAssignmentController::class, 'assignStudents']);
+                    Route::post('/exams/{examId}/assign-all', [\App\Http\Controllers\TeacherExamAssignmentController::class, 'assignAllStudents']);
+                    Route::get('/exams/{examId}/assigned-students', [\App\Http\Controllers\TeacherExamAssignmentController::class, 'getAssignedStudents']);
+                    Route::delete('/exams/{examId}/students/{studentId}', [\App\Http\Controllers\TeacherExamAssignmentController::class, 'unassignStudent']);
+                    Route::get('/students/{studentId}/exams', [\App\Http\Controllers\TeacherExamAssignmentController::class, 'getStudentExams']);
+
+                    // Results
+                    Route::get('/exams/{examId}/results', [\App\Http\Controllers\TeacherResultsController::class, 'getExamResults']);
+                    Route::get('/exams/{examId}/students/{studentId}/result', [\App\Http\Controllers\TeacherResultsController::class, 'getStudentResult']);
+                    Route::get('/exams/{examId}/pending-students', [\App\Http\Controllers\TeacherResultsController::class, 'getPendingStudents']);
+                    Route::get('/students/{studentId}/results', [\App\Http\Controllers\TeacherResultsController::class, 'getStudentAllResults']);
+                });
             }
         );
 
@@ -526,6 +575,18 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // User subscription
                 Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+
+                // ==============================================================
+                // CONTENT ROUTES (encoder/admin content management)
+                // ==============================================================
+                Route::prefix('content')->group(function () {
+                    Route::get('/questions', [\App\Http\Controllers\QuestionController::class, 'index']);
+                    Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
+                    Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
+                    Route::delete('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'destroy']);
+                    Route::get('/exams', [\App\Http\Controllers\ExamController::class, 'index']);
+                    Route::get('/daily-quizzes', [\App\Http\Controllers\ExamController::class, 'getDailyQuizzes']);
+                });
             }
         );
 
@@ -654,6 +715,31 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::post('/link-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'linkQuestion']);
                     Route::post('/unlink-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'unlinkQuestion']);
                 });
+
+                // ==============================================================
+                // QUESTIONS CRUD
+                // ==============================================================
+                Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
+                Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
+                Route::post('/questions/multiple', [\App\Http\Controllers\QuestionController::class, 'storeMultiple']);
+                Route::put('/questions/{id}/approve', [\App\Http\Controllers\QuestionController::class, 'approve']);
+                Route::put('/questions/{id}/reject', [\App\Http\Controllers\QuestionController::class, 'reject']);
+                Route::post('/questions/bulk-approve', [\App\Http\Controllers\QuestionController::class, 'bulkApprove']);
+                Route::post('/questions/bulk-reject', [\App\Http\Controllers\QuestionController::class, 'bulkReject']);
+
+                // ==============================================================
+                // TOPICS CRUD
+                // ==============================================================
+                Route::post('/topics', [\App\Http\Controllers\TopicController::class, 'store']);
+                Route::put('/admin/topics/{id}', [\App\Http\Controllers\TopicController::class, 'update']);
+                Route::delete('/admin/topics/{id}', [\App\Http\Controllers\TopicController::class, 'destroy']);
+
+                // ==============================================================
+                // PASSAGES CRUD
+                // ==============================================================
+                Route::post('/passages', [\App\Http\Controllers\PassageController::class, 'store']);
+                Route::put('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'update']);
+                Route::delete('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'destroy']);
             }
         );
     
