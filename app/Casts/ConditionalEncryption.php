@@ -34,8 +34,8 @@ class ConditionalEncryption implements CastsAttributes
         // This is safer because it handles existing data correctly
         try {
             return Crypt::decryptString($value);
-        } catch (DecryptException $e) {
-            // If decryption fails, it's probably plain text
+        } catch (\Throwable $e) {
+            // If decryption fails (no key, wrong key, or plain text), return as-is
             return $value;
         }
     }

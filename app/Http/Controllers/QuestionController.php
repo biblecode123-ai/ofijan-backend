@@ -77,7 +77,7 @@ class QuestionController extends Controller
                     ];
                 })
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Error fetching questions by exam: ' . $e->getMessage(), [
                 'exam_id' => $id,
                 'trace' => $e->getTraceAsString(),
@@ -102,7 +102,7 @@ class QuestionController extends Controller
                 ->paginate($perPage);
 
             return QuestionResource::collection($questions);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error('QuestionController::index error: '.$e->getMessage());
 
             return response()->json([

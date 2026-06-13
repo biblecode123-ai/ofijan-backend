@@ -743,40 +743,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
             }
         );
     
-    Route::get('/debug/question-test', function () {
-    $results = [];
-    try {
-        $q = \App\Models\Question::first();
-        $results['question_found'] = $q ? true : false;
-        if ($q) {
-            $results['question_id'] = $q->id;
-            $results['has_topic'] = $q->topic ? true : false;
-            $results['has_options'] = $q->options ? true : false;
-            $results['topic_loaded'] = $q->relationLoaded('topic');
-            $results['options_loaded'] = $q->relationLoaded('options');
-            $results['question_text'] = substr((string)$q->question_text, 0, 100);
-        }
-    } catch (\Throwable $e) {
-        $results['error'] = $e->getMessage();
-        $results['file'] = $e->getFile() . ':' . $e->getLine();
-    }
-
-    try {
-        $ex = \App\Models\Exam::with(['category', 'creator', 'questionsLegacy.options', 'questionsLegacy.topic'])->find(10017);
-        $results['exam_found'] = $ex ? true : false;
-        if ($ex) {
-            $results['exam_questions_count'] = $ex->questionsLegacy ? $ex->questionsLegacy->count() : 0;
-            $results['questions_loaded'] = $ex->relationLoaded('questionsLegacy');
-        }
-    } catch (\Throwable $e) {
-        $results['exam_error'] = $e->getMessage();
-        $results['exam_error_file'] = $e->getFile() . ':' . $e->getLine();
-    }
-
-    return response()->json($results);
-});
-
-Route::get('/fix-topics-seeder', function () {
+    Route::get('/fix-topics-seeder', function () {
         // Scaffold Categories
         $catMaths = \App\Models\ExamCategory::firstOrCreate(['name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
         $catScience = \App\Models\ExamCategory::firstOrCreate(['name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
