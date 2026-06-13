@@ -8,51 +8,43 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Blueprints table – one official blueprint per department
         Schema::create('blueprints', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('department_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('department_id')
+                ->constrained('departments')
+                ->cascadeOnDelete();
             $table->string('name');
-            $table->text('description')->nullable();
-            $table->boolean('is_active')->default(true);
+            $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
         });
 
-        Schema::create('blueprint_areas', function (Blueprint $table) {
+        // Blueprint items – each entry links a course, chapter and question details
+        Schema::create('blueprint_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('blueprint_id')->constrained()->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->decimal('weight_percentage', 5, 2)->default(0);
-            $table->integer('order_index')->default(0);
-            $table->timestamps();
-        });
-
-        Schema::create('blueprint_competencies', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('blueprint_area_id')->constrained()->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->integer('order_index')->default(0);
-            $table->timestamps();
-        });
-
-        Schema::create('blueprint_question', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('question_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('blueprint_area_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('competency_id')->nullable()->constrained('blueprint_competencies')->nullOnDelete();
-            $table->decimal('weight', 5, 2)->default(1.00);
+            $table->foreignId('blueprint_id')
+                ->constrained('blueprints')
+                ->cascadeOnDelete();
+            $table->foreignId('course_id')
+                ->constrained('courses')
+                ->cascadeOnDelete();
+            $table->foreignId('chapter_id')
+                ->constrained('chapters')
+                ->cascadeOnDelete();
+            $table->integer('question_count');
+            $table->enum('learning_domain', ['cognitive', 'affective', 'psychomotor']);
+            $table->decimal('weight_percentage', 5, 2)->nullable();
+            $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['question_id', 'blueprint_area_id']);
+            // Indexes for fast look‑ups
+            $table->index(['blueprint_id', 'course_id', 'chapter_id']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('blueprint_question');
-        Schema::dropIfExists('blueprint_competencies');
-        Schema::dropIfExists('blueprint_areas');
+        Schema::dropIfExists('blueprint_items');
         Schema::dropIfExists('blueprints');
     }
 };

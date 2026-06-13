@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Topic
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Topic extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'topic_name',
@@ -71,6 +72,11 @@ class Topic extends Model
     public function studyMaterials()
     {
         return $this->hasMany(StudyMaterial::class);
+    }
+
+    public function subTopics()
+    {
+        return $this->hasMany(SubTopic::class);
     }
 
         /**
