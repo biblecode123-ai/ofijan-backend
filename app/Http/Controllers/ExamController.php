@@ -557,6 +557,43 @@ class ExamController extends Controller
 
             $questions = $exam->questionsLegacy ?? collect([]);
 
+            $mapped = [];
+            foreach ($questions as $q) {
+                try {
+                    $options = [];
+                    if ($q->options) {
+                        foreach ($q->options as $opt) {
+                            $options[] = [
+                                'id' => $opt->id,
+                                'option_text' => $opt->option_text,
+                                'is_correct' => (bool)$opt->is_correct,
+                            ];
+                        }
+                    }
+                    $mapped[] = [
+                        'id' => (int)$q->id,
+                        'question_text' => $q->question_text,
+                        'question_type' => $q->question_type,
+                        'topic_id' => $q->topic_id ? (int)$q->topic_id : null,
+                        'answer' => $q->answer,
+                        'points' => $q->points ?? 1,
+                        'order_number' => $q->order_number,
+                        'exam_id' => $q->exam_id ? (int)$q->exam_id : null,
+                        'explanation' => $q->explanation,
+                        'options' => $options,
+                        'topic' => $q->topic ? [
+                            'id' => (int)$q->topic->id,
+                            'topic_name' => $q->topic->topic_name,
+                        ] : null,
+                    ];
+                } catch (\Throwable $qe) {
+                    $mapped[] = [
+                        'id' => (int)$q->id,
+                        'error' => 'Failed to process question: ' . $qe->getMessage(),
+                    ];
+                }
+            }
+
             return response()->json([
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
@@ -569,32 +606,9 @@ class ExamController extends Controller
                 'is_active' => $exam->is_active ?? true,
                 'is_premium' => $exam->is_premium ?? false,
                 'total_time' => $exam->total_time,
-                'questions' => $questions->map(function ($question) {
-                    return [
-                        'id' => $question->id,
-                        'question_text' => $question->question_text,
-                        'question_type' => $question->question_type,
-                        'topic_id' => $question->topic_id,
-                        'answer' => $question->answer,
-                        'points' => $question->points ?? 1,
-                        'order_number' => $question->order_number,
-                        'exam_id' => $question->exam_id,
-                        'explanation' => $question->explanation,
-                        'options' => $question->options ? $question->options->map(function ($option) {
-                            return [
-                                'id' => $option->id,
-                                'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
-                            ];
-                        }) : [],
-                        'topic' => $question->topic ? [
-                            'id' => $question->topic->id,
-                            'topic_name' => $question->topic->topic_name,
-                        ] : null,
-                    ];
-                }),
+                'questions' => $mapped,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
                 'exam_id' => $id,
                 'trace' => $e->getTraceAsString(),
@@ -602,7 +616,9 @@ class ExamController extends Controller
 
             return response()->json([
                 'message' => 'Failed to fetch exam questions',
-                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
             ], 500);
         }
     }
