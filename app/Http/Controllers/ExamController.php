@@ -547,20 +547,15 @@ class ExamController extends Controller
             $exam = Exam::with([
                 'category',
                 'creator',
-                'questions.options',
-                'questions.topic',
+                'questionsLegacy.options',
+                'questionsLegacy.topic',
             ])->find($id);
 
             if (! $exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            if ($exam->questions->isEmpty()) {
-                $exam->load([
-                    'questionsLegacy.options',
-                    'questionsLegacy.topic'
-                ]);
-            }
+            $questions = $exam->questionsLegacy ?? collect([]);
 
             return response()->json([
                 'id' => $exam->id,
@@ -574,7 +569,7 @@ class ExamController extends Controller
                 'is_active' => $exam->is_active ?? true,
                 'is_premium' => $exam->is_premium ?? false,
                 'total_time' => $exam->total_time,
-                'questions' => $exam->questions->map(function ($question) {
+                'questions' => $questions->map(function ($question) {
                     return [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
@@ -658,7 +653,6 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            // Find exam with basic relationships
             $exam = Exam::with(['category', 'creator'])->find($id);
 
             if (!$exam) {
@@ -668,21 +662,11 @@ class ExamController extends Controller
                 ], 404);
             }
 
-            // Try to get questions from pivot table first (new relationship)
-            $questions = $exam->questions()
+            $questions = $exam->questionsLegacy()
                 ->with(['options', 'topic'])
-                ->orderByPivot('order_number')
+                ->orderBy('order_number')
                 ->get();
 
-            // If no questions from pivot table, try legacy exam_id column
-            if ($questions->isEmpty()) {
-                $questions = $exam->questionsLegacy()
-                    ->with(['options', 'topic'])
-                    ->orderBy('order_number')
-                    ->get();
-            }
-
-            // Ensure questions is always an array
             $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) {
                 return [
                     'id' => $question->id,
