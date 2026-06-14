@@ -93,15 +93,86 @@ class QuestionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         try {
-            $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
-            $questions = Question::with(['topic', 'options', 'createdBy'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
-
-            return QuestionResource::collection($questions);
+            $query = Question::query();
+            
+            // NEW: Support curriculum hierarchy filters with resolution logic
+            if ($request->has('course_id')) {
+                $courseId = $request->input('course_id');
+                // Resolve to chapters → topics → sub_topics
+                $chapterIds = \App\Models\Chapter::where('course_id', $courseId)->pluck('id');
+                $topicIds = \App\Models\Topic::whereIn('chapter_id', $chapterIds)->pluck('id');
+                $subTopicIds = \App\Models\SubTopic::whereIn('topic_id', $topicIds)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('chapter_id')) {
+                $chapterId = $request->input('chapter_id');
+                // Resolve to topics → sub_topics
+                $topicIds = \App\Models\Topic::where('chapter_id', $chapterId)->pluck('id');
+                $subTopicIds = \App\Models\SubTopic::whereIn('topic_id', $topicIds)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('topic_id')) {
+                $topicId = $request->input('topic_id');
+                // Resolve to sub_topics
+                $subTopicIds = \App\Models\SubTopic::where('topic_id', $topicId)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('sub_topic_id')) {
+                $query->where('sub_topic_id', $request->input('sub_topic_id'));
+            }
+            
+            // NEW: Support new filters
+            if ($request->has('domain')) {
+                $query->where('domain', $request->input('domain'));
+            }
+            
+            if ($request->has('difficulty')) {
+                $query->where('difficulty', $request->input('difficulty'));
+            }
+            
+            if ($request->has('question_type')) {
+                $query->where('question_type', $request->input('question_type'));
+            }
+            
+            // Search filter
+            if ($request->has('search')) {
+                $searchTerm = $request->input('search');
+                $query->where('question_text', 'like', "%{$searchTerm}%");
+            }
+            
+            // NEW: Eager loading to prevent N+1 queries
+            $query->with([
+                'subTopic.topic.chapter.course', // Full curriculum hierarchy
+                'exam',
+                'topic',
+                'course',
+                'chapter',
+                'options',
+                'matchingPairs',
+                'createdBy',
+            ]);
+            
+            // Server-side pagination
+            $perPage = $request->input('limit', 20);
+            $page = $request->input('page', 1);
+            
+            $questions = $query->orderBy('created_at', 'desc')->paginate($perPage, ['*'], 'page', $page);
+            
+            return response()->json([
+                'data' => $questions->items(),
+                'meta' => [
+                    'current_page' => $questions->currentPage(),
+                    'per_page' => $questions->perPage(),
+                    'total' => $questions->total(),
+                    'last_page' => $questions->lastPage(),
+                ],
+            ]);
         } catch (\Throwable $e) {
             \Log::error('QuestionController::index error: '.$e->getMessage());
 

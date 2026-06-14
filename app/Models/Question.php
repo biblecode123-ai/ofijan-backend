@@ -92,11 +92,14 @@ class Question extends Model
         'question_text',
         'question_image',
         'question_type',
+        'exam_id',
         'topic_id',
-        'topic',
-        'course_id',
-        'chapter_id',
-        'difficulty_level',
+        'sub_topic_id', // NEW: Primary curriculum anchor
+        'course_id', // Legacy (kept for backward compatibility)
+        'chapter_id', // Legacy (kept for backward compatibility)
+        'difficulty', // NEW: Admin-controlled
+        'domain', // NEW
+        'difficulty_level', // Legacy (kept for analytics)
         'year_relevance',
         'answer',
         'explanation',
@@ -105,7 +108,6 @@ class Question extends Model
         'approved',
         'images',
         'related_questions',
-        'exam_id',
         'order_number',
         'passage_id',
         'group_id',
@@ -118,6 +120,13 @@ class Question extends Model
         'explanation' => \App\Casts\ConditionalEncryption::class,
     ];
 
+    // NEW: SubTopic relationship (primary curriculum anchor)
+    public function subTopic()
+    {
+        return $this->belongsTo(SubTopic::class, 'sub_topic_id');
+    }
+
+    // Keep legacy relationships for backward compatibility
     public function topic()
     {
         return $this->belongsTo(Topic::class, 'topic_id');
