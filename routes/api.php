@@ -53,6 +53,10 @@ use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
+use App\Http\Controllers\GamificationController;
+use App\Http\Controllers\RewardController;
+use App\Http\Controllers\PointsLeaderboardController;
+use App\Http\Controllers\Admin\GamificationSettingsController;
 
 // TEMPORARY: Emergency sanitization route to fix 500 errors
 Route::get('/debug/sanitize-db', function () {
@@ -256,6 +260,9 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middle
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
+
+// ---------- GAMIFICATION - PUBLIC REFERRAL ----------
+Route::post('/referral/register', [GamificationController::class, 'registerWithReferral']);
 
 // ---------- PUBLIC EXAMS (Public) ----------
 // Public exam browsing
@@ -642,6 +649,20 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/admin/analytics/dashboard', [AnalyticsController::class, 'getDashboard']);
                 Route::get('/admin/analytics/revenue', [AnalyticsController::class, 'getRevenueAnalytics']);
 
+                // ============================================================== 
+                // GAMIFICATION - ADMIN SETTINGS
+                // ==============================================================
+                Route::get('/admin/points-settings', [GamificationSettingsController::class, 'index']);
+                Route::get('/admin/points-settings/group', [GamificationSettingsController::class, 'getByGroup']);
+                Route::post('/admin/points-settings', [GamificationSettingsController::class, 'store']);
+                Route::put('/admin/points-settings', [GamificationSettingsController::class, 'update']);
+                Route::delete('/admin/points-settings', [GamificationSettingsController::class, 'destroy']);
+                Route::post('/admin/points-settings/adjust-points', [GamificationSettingsController::class, 'adjustUserPoints']);
+                Route::post('/admin/points-settings/award-premium', [GamificationSettingsController::class, 'awardPremium']);
+                Route::post('/admin/points-settings/revoke-premium', [GamificationSettingsController::class, 'revokePremium']);
+                Route::get('/admin/fraud-logs', [GamificationSettingsController::class, 'getFraudLogs']);
+                Route::post('/admin/fraud-logs/resolve', [GamificationSettingsController::class, 'resolveFraudLog']);
+
                 // New Analytics API Endpoints
                 Route::get('/admin/exam-categories/analytics', [AdminAnalyticsController::class, 'getCategoryAnalytics']);
                 Route::get('/admin/exams/analytics', [AdminAnalyticsController::class, 'getExamAnalytics']);
@@ -801,3 +822,40 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
     // SaaS Routes
     Route::get('/categories/current', [ExamCategoryController::class, 'current']);
     Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
+
+    // ============================================================== 
+    // GAMIFICATION - AUTHENTICATED ROUTES
+    // ==============================================================
+    Route::middleware(['auth:sanctum'])->group(function () {
+        // Referral
+        Route::get('/user/referral', [GamificationController::class, 'getReferralInfo']);
+        
+        // Points
+        Route::get('/user/points', [GamificationController::class, 'getPointsBalance']);
+        Route::get('/user/points/history', [GamificationController::class, 'getPointsHistory']);
+        
+        // Activity Tracking
+        Route::post('/activity/session/start', [GamificationController::class, 'startActivitySession']);
+        Route::post('/activity/session/end', [GamificationController::class, 'endActivitySession']);
+        Route::get('/activity/stats', [GamificationController::class, 'getActivityStats']);
+        
+        // Social Actions
+        Route::post('/social/action', [GamificationController::class, 'trackSocialAction']);
+        
+        // Fraud Detection
+        Route::get('/user/fraud-score', [GamificationController::class, 'getFraudScore']);
+        
+        // Rewards
+        Route::get('/rewards/available', [RewardController::class, 'getAvailableRewards']);
+        Route::get('/rewards', [RewardController::class, 'getUserRewards']);
+        Route::post('/rewards/redeem', [RewardController::class, 'redeemReward']);
+        Route::post('/rewards/use', [RewardController::class, 'useReward']);
+        Route::get('/premium/options', [RewardController::class, 'getPremiumOptions']);
+        Route::get('/premium/check-eligibility', [RewardController::class, 'checkPremiumEligibility']);
+        
+        // Leaderboard
+        Route::get('/leaderboard', [PointsLeaderboardController::class, 'getLeaderboard']);
+        Route::get('/leaderboard/user-rank', [PointsLeaderboardController::class, 'getUserRank']);
+        Route::get('/leaderboard/around-user', [PointsLeaderboardController::class, 'getLeaderboardAroundUser']);
+        Route::get('/leaderboard/top-referrers', [PointsLeaderboardController::class, 'getTopReferrers']);
+    });

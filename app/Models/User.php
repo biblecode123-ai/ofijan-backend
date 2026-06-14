@@ -127,6 +127,8 @@ class User extends Authenticatable
         'university',
         'gender',
         'department',
+        'referral_code',
+        'referred_by',
     ];
 
     /**
@@ -505,5 +507,111 @@ class User extends Authenticatable
     public function studyPlans()
     {
         return $this->hasMany(StudyPlan::class, 'student_id');
+    }
+
+    /**
+     * Get points ledger entries for this user.
+     */
+    public function pointsLedger()
+    {
+        return $this->hasMany(PointsLedger::class);
+    }
+
+    /**
+     * Get activity sessions for this user.
+     */
+    public function activitySessions()
+    {
+        return $this->hasMany(UserActivitySession::class);
+    }
+
+    /**
+     * Get fraud logs for this user.
+     */
+    public function fraudLogs()
+    {
+        return $this->hasMany(FraudLog::class);
+    }
+
+    /**
+     * Get rewards for this user.
+     */
+    public function rewards()
+    {
+        return $this->hasMany(UserReward::class);
+    }
+
+    /**
+     * Get leaderboard snapshots for this user.
+     */
+    public function leaderboardSnapshots()
+    {
+        return $this->hasMany(LeaderboardSnapshot::class);
+    }
+
+    /**
+     * Get the user who referred this user.
+     */
+    public function referrer()
+    {
+        return $this->belongsTo(User::class, 'referred_by');
+    }
+
+    /**
+     * Get users referred by this user.
+     */
+    public function referrals()
+    {
+        return $this->hasMany(User::class, 'referred_by');
+    }
+
+    /**
+     * Get total points for this user.
+     */
+    public function getTotalPointsAttribute(): int
+    {
+        return $this->pointsLedger()->sum('points');
+    }
+
+    /**
+     * Generate a unique referral code for this user.
+     */
+    public function generateReferralCode(): string
+    {
+        if ($this->referral_code) {
+            return $this->referral_code;
+        }
+
+        do {
+            $code = strtoupper(substr(md5(uniqid(rand(), true)), 0, 8));
+        } while (User::where('referral_code', $code)->exists());
+
+        $this->update(['referral_code' => $code]);
+        return $code;
+    }
+
+    /**
+     * Get referral link for this user.
+     */
+    public function getReferralLinkAttribute(): string
+    {
+        $code = $this->referral_code ?? $this->generateReferralCode();
+        return url('/referral/register?code=' . $code);
+    }
+
+    /**
+     * Get active rewards for this user.
+     */
+    public function getActiveRewards()
+    {
+        return $this->rewards()->active()->get();
+    }
+
+    /**
+     * Check if user has any active premium rewards.
+     */
+    public function hasActivePremiumReward(): bool
+    {
+        return $this->rewards()->active()->where('reward_type', 'like', 'premium_%')->exists();
     }
 }
