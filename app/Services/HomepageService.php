@@ -3,13 +3,10 @@
 namespace App\Services;
 
 use App\Http\Resources\ExamCategoryResource;
-use App\Http\Resources\ScholarshipResource;
 use App\Http\Resources\StudentTestimonialResource;
 use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamCategory;
-use App\Models\Post;
-use App\Models\Scholarship;
 use App\Models\StudentTestimonial;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -122,25 +119,7 @@ class HomepageService
      */
     private function getFeaturedPosts(): array
     {
-        $posts = Post::query()
-            ->with(['author:id,name,avatar'])
-            ->published()
-            ->featured()
-            ->orderByDesc('published_at')
-            ->limit(6)
-            ->get();
-
-        return $posts->map(function (Post $post) {
-            return [
-                'id' => $post->id,
-                'title' => $post->title,
-                'slug' => $post->slug,
-                'excerpt' => $post->excerpt ?? \Illuminate\Support\Str::limit(strip_tags((string) $post->body), 160),
-                'featured_image' => $post->featured_image,
-                'published_at' => $post->published_at,
-                'author' => $post->author?->name,
-            ];
-        })->values()->all();
+        return [];
     }
 
     /**
@@ -148,14 +127,7 @@ class HomepageService
      */
     private function getActiveScholarships(): array
     {
-        $scholarships = Scholarship::query()
-            ->with(['scholarshipType'])
-            ->where('is_active', true)
-            ->orderByDesc('created_at')
-            ->limit(6)
-            ->get();
-
-        return ScholarshipResource::collection($scholarships)->resolve();
+        return [];
     }
 
     /**

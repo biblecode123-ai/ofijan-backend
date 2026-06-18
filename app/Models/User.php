@@ -38,12 +38,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $exams_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Notification> $notifications
  * @property-read int|null $notifications_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostComment> $postComments
- * @property-read int|null $post_comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostLike> $postLikes
- * @property-read int|null $post_likes_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Post> $posts
- * @property-read int|null $posts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedTutorMessages
@@ -55,8 +49,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $student_activity_logs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
  * @property-read int|null $student_exam_preferences_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentScholarshipPreference> $studentScholarshipPreferences
- * @property-read int|null $student_scholarship_preferences_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeacherStudent> $studentTeachers
  * @property-read int|null $student_teachers_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SubscriptionPayment> $subscriptionPayments
@@ -269,11 +261,6 @@ class User extends Authenticatable
         return $this->hasMany(ExamAttempt::class, 'user_id');
     }
 
-    public function studentScholarshipPreferences()
-    {
-        return $this->hasMany(StudentScholarshipPreference::class, 'student_id');
-    }
-
     public function studentExamPreferences()
     {
         return $this->hasMany(StudentExamPreference::class, 'student_id');
@@ -324,22 +311,6 @@ class User extends Authenticatable
         return $this->hasMany(TutorMessage::class, 'receiver_id');
     }
 
-    /**
-     * Get posts authored by this user.
-     */
-    public function posts()
-    {
-        return $this->hasMany(Post::class, 'author_id');
-    }
-
-    /**
-     * Get post likes by this user.
-     */
-    public function postLikes()
-    {
-        return $this->hasMany(PostLike::class);
-    }
-
     public function leaderboards()
     {
         return $this->hasMany(Leaderboard::class);
@@ -351,35 +322,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Get post comments by this user.
-     */
-    public function postComments()
-    {
-        return $this->hasMany(PostComment::class);
-    }
-
-    /**
-     * Check if user can publish posts (Admin, Encoder, or Teacher).
-     */
-    public function canPublishPosts(): bool
-    {
-        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
-    }
-
-    /**
      * Check if user can create questions (Admin, Encoder, or Teacher).
      */
     public function canCreateQuestions(): bool
     {
         return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
-    }
-
-    /**
-     * Check if user can create scholarships (Admin or Encoder).
-     */
-    public function canCreateScholarships(): bool
-    {
-        return $this->hasAnyRole(['admin', 'encoder']);
     }
 
     /**

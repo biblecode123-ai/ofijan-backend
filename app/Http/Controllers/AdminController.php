@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Traits\ApiResponseTrait;
 use App\Models\Exam;
 use App\Models\Question;
-use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
@@ -377,11 +376,10 @@ class AdminController extends Controller
             $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
             $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
 
-            // Active Scholarships
-            $activeScholarships = Scholarship::where('is_active', true)->count();
-            $scholarshipsLastMonth = Scholarship::where('is_active', true)
-                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-            $scholarshipsPercentage = $this->calculatePercentageChange($scholarshipsLastMonth, $activeScholarships - $scholarshipsLastMonth);
+            // Active Scholarships (Removed)
+            $activeScholarships = 0;
+            $scholarshipsLastMonth = 0;
+            $scholarshipsPercentage = 0;
 
             // Additional stats
             $userGrowth = [];

@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\Post;
-use App\Models\Scholarship;
 use App\Models\SystemSetting;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
@@ -128,117 +126,7 @@ class TelegramService
         }
     }
 
-    /**
-     * Send a formatted scholarship alert to a specific chat (student).
-     */
-    public function sendScholarshipAlert($chatId, $scholarship)
-    {
-        $deadline = $scholarship->deadline ? $scholarship->deadline->format('M d, Y') : 'Not specified';
-        
-        $text = "🎓 <b>New Scholarship Match!</b>\n\n";
-        $text .= "<b>Title:</b> {$scholarship->title}\n";
-        $text .= "<b>Type:</b> " . ($scholarship->scholarshipType->type_name ?? 'Scholarship') . "\n";
-        $text .= "<b>Deadline:</b> {$deadline}\n\n";
-        $text .= "Check it out here:\n<a href='{$scholarship->application_link}'>Apply Now</a>";
 
-        return $this->sendMessage($chatId, $text);
-    }
-
-    /**
-     * Broadcast a blog post to its category channels.
-     */
-    public function sendBlogPostToChannels(Post $post)
-    {
-        $categories = $post->categories;
-        $sentCount = 0;
-        
-        // Get default channel from settings (ID or Username)
-        $defaultChannelId = SystemSetting::get('telegram_default_channel_id');
-        $defaultChannelUser = SystemSetting::get('telegram_default_channel_username');
-        
-        $defaultChannel = $defaultChannelId ?: ($defaultChannelUser ? '@' . ltrim($defaultChannelUser, '@') : null);
-
-        if ($categories->isEmpty() && $defaultChannel) {
-            $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
-            if ($post->excerpt) {
-                $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
-            }
-            $url = config('app.frontend_url') . "/blog/{$post->slug}";
-            $text .= "🔗 <a href='{$url}'>Read full article</a>";
-            
-            if ($this->sendMessage($defaultChannel, $text)) {
-                $sentCount++;
-            }
-        } else {
-            foreach ($categories as $category) {
-                // Priority: Category ID > Category Username > Default ID > Default Username
-                $channelId = $category->telegram_channel_id 
-                    ?: ($category->telegram_channel_username ? '@' . ltrim($category->telegram_channel_username, '@') : $defaultChannel);
-                
-                if ($channelId) {
-                    $text = "📝 <b>New Blog Post: {$post->title}</b>\n\n";
-                    if ($post->excerpt) {
-                        $text .= "<i>" . strip_tags($post->excerpt) . "</i>\n\n";
-                    }
-                    
-                    $url = config('app.frontend_url') . "/blog/{$post->slug}";
-                    $text .= "🔗 <a href='{$url}'>Read full article</a>\n\n";
-                    $text .= "#" . str_replace(' ', '', $category->name);
-
-                    if ($this->sendMessage($channelId, $text)) {
-                        $sentCount++;
-                    }
-                }
-            }
-        }
-
-        return $sentCount > 0;
-    }
-
-    /**
-     * Broadcast a scholarship to its type channel.
-     */
-    public function sendScholarshipToChannel(Scholarship $scholarship)
-    {
-        $type = $scholarship->scholarshipType;
-        
-        // Get default channel from settings
-        $defaultChannelId = SystemSetting::get('telegram_default_channel_id');
-        $defaultChannelUser = SystemSetting::get('telegram_default_channel_username');
-        $defaultChannel = $defaultChannelId ?: ($defaultChannelUser ? '@' . ltrim($defaultChannelUser, '@') : null);
-        
-        // Priority: Type ID > Type Username > Default ID > Default Username
-        $channelId = ($type && $type->telegram_channel_id) 
-            ? $type->telegram_channel_id 
-            : (($type && $type->telegram_channel_username) ? '@' . ltrim($type->telegram_channel_username, '@') : $defaultChannel);
-        
-        if ($channelId) {
-            $deadline = 'Not specified';
-            if ($scholarship->deadline && method_exists($scholarship->deadline, 'format')) {
-                $deadline = $scholarship->deadline->format('M d, Y');
-            } elseif ($scholarship->deadline) {
-                // If it's a string or other format, use it as is or try to parse
-                $deadline = (string)$scholarship->deadline;
-            }
-            
-            $text = "🎓 <b>New Scholarship Opportunity!</b>\n\n";
-            $text .= "<b>Title:</b> {$scholarship->title}\n";
-            if ($scholarship->amount) {
-                $text .= "<b>Amount:</b> {$scholarship->currency} " . number_format((float)$scholarship->amount) . "\n";
-            }
-            $text .= "<b>Deadline:</b> {$deadline}\n\n";
-            
-            $url = config('app.frontend_url') . "/scholarships/{$scholarship->id}";
-            $text .= "🔗 <a href='{$url}'>View Details & Apply</a>\n\n";
-            if ($type) {
-                $text .= "#" . str_replace(' ', '', $type->type_name);
-            }
-
-            return $this->sendMessage($channelId, $text);
-        }
-
-        return false;
-    }
 
     /**
      * Notify all administrators via Telegram.

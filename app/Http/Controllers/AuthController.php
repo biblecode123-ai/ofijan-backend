@@ -182,7 +182,6 @@ class AuthController extends Controller
             // Load relationships with error handling
             try {
                 $user->load([
-                    'studentScholarshipPreferences',
                     'studentExamPreferences',
                     'userActivityLogs' // Fixed: lowercase 'u' to match standard Laravel naming
                 ]);

@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\Question;
 use App\Models\Exam;
 use App\Models\DailyQuiz;
-use App\Models\Post;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -102,7 +101,7 @@ class UserController extends Controller
         $examsCount = Exam::where('created_by', $user->id)->count();
         $quizzesCount = DailyQuiz::where('created_by', $user->id)->count();
         $pendingQuestions = Question::where('created_by', $user->id)->where('status', 'pending')->count();
-        $postsCount = Post::where('author_id', $user->id)->count();
+        $postsCount = 0;
 
         // Get recent content
         $recentQuestions = Question::where('created_by', $user->id)
@@ -129,19 +128,7 @@ class UserController extends Controller
         'createdAt' => $e->created_at->toISOString(),
         ]);
 
-        $recentPosts = Post::where('author_id', $user->id)
-            ->latest()
-            ->limit(2)
-            ->get()
-            ->map(fn($p) => [
-        'id' => $p->id,
-        'title' => $p->title,
-        'type' => 'post',
-        'status' => $p->status,
-        'createdAt' => $p->created_at->toISOString(),
-        ]);
-
-        $recentContent = $recentQuestions->concat($recentExams)->concat($recentPosts)
+        $recentContent = $recentQuestions->concat($recentExams)
             ->sortByDesc('createdAt')
             ->values();
 
