@@ -168,6 +168,12 @@ class DatabaseSeeder extends Seeder
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
             Academic\QuizTimeLimitSeeder::class,
+            Academic\AnthropologyMidtermSeeder::class,
+            Academic\PhysicsMidtermSeeder::class,
+            Academic\EmergingTechMidtermSeeder::class,
+            Academic\GeographyMidtermSeeder::class,
+            Academic\PsychologyMidtermSeeder::class,
+            Academic\EnglishPassageSeeder::class,
         ]);
     }
 

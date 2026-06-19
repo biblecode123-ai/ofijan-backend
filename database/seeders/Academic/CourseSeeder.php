@@ -33,6 +33,7 @@ class CourseSeeder extends Seeder
             ['id' => 22, 'curriculum_id' => null, 'code' => 'Ente1012', 'name' => 'Entrepreneurship', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['id' => 23, 'curriculum_id' => null, 'code' => 'Hist1012', 'name' => 'History of Ethiopia and the Horn', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['id' => 24, 'curriculum_id' => null, 'code' => 'FLEn1011', 'name' => "Communicative English Language Skills I", 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 25, 'curriculum_id' => null, 'code' => 'EMTE1011', 'name' => 'Introduction to Emerging Technology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
         ];
 
         // Insert course 1 separately with a fixed timestamp to keep ordering clean
@@ -56,7 +57,8 @@ class CourseSeeder extends Seeder
             // Freshman - Social
             9 => [90], 11 => [90], 13 => [90], 15 => [90], 16 => [90],
             17 => [90], 19 => [90], 20 => [90], 21 => [90], 22 => [90],
-            23 => [90], 24 => [90],
+             23 => [90], 24 => [90],
+             25 => [89, 90],
         ];
 
         $now = now();
