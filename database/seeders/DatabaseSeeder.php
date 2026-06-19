@@ -70,7 +70,9 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
             Refactored\CollegesSeeder::class,
+            Academic\CollegeSeeder::class,
             Refactored\DepartmentsSeeder::class,
+            Academic\DepartmentSeeder::class,
             Academic\CourseSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
@@ -87,6 +89,39 @@ class DatabaseSeeder extends Seeder
             Academic\PsyChapterSeeder::class,
             Academic\PsyTopicSeeder::class,
             Academic\PsySubTopicSeeder::class,
+            Academic\ChemChapterSeeder::class,
+            Academic\ChemTopicSeeder::class,
+            Academic\ChemSubTopicSeeder::class,
+            Academic\GlafChapterSeeder::class,
+            Academic\GlafTopicSeeder::class,
+            Academic\GlafSubTopicSeeder::class,
+            Academic\SnieChapterSeeder::class,
+            Academic\SnieTopicSeeder::class,
+            Academic\SnieSubTopicSeeder::class,
+            Academic\EconChapterSeeder::class,
+            Academic\EconTopicSeeder::class,
+            Academic\EconSubTopicSeeder::class,
+            Academic\MathChapterSeeder::class,
+            Academic\MathTopicSeeder::class,
+            Academic\MathSubTopicSeeder::class,
+            Academic\Math2ChapterSeeder::class,
+            Academic\Math2TopicSeeder::class,
+            Academic\Math2SubTopicSeeder::class,
+            Academic\McedChapterSeeder::class,
+            Academic\McedTopicSeeder::class,
+            Academic\McedSubTopicSeeder::class,
+            Academic\SpScChapterSeeder::class,
+            Academic\SpScTopicSeeder::class,
+            Academic\SpScSubTopicSeeder::class,
+            Academic\EnteChapterSeeder::class,
+            Academic\EnteTopicSeeder::class,
+            Academic\EnteSubTopicSeeder::class,
+            Academic\HistChapterSeeder::class,
+            Academic\HistTopicSeeder::class,
+            Academic\HistSubTopicSeeder::class,
+            Academic\FlenChapterSeeder::class,
+            Academic\FlenTopicSeeder::class,
+            Academic\FlenSubTopicSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
@@ -169,7 +204,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Phase 5: System & Templates
+     * Phase 5: System Config
      */
     private function seedSystem()
     {
@@ -178,8 +213,6 @@ class DatabaseSeeder extends Seeder
             System\SystemSettingSeeder::class,
             System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
-            System\TemplateCategorySeeder::class,
-            System\TemplateSeeder::class,
             System\TelegramCampaignSeeder::class,
         ]);
     }

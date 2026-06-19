@@ -167,11 +167,9 @@ class MasterSeeder extends Seeder
         // Phase 13 — System Configuration
         // (no FK deps — idempotent, safe last)
         // ────────────────────────────────────────────
-        $this->command->info('[Phase 13] System settings & Templates');
+        $this->command->info('[Phase 13] System settings');
         $this->call([
             SystemSettingSeeder::class,
-            TemplateCategorySeeder::class,
-            TemplateSeeder::class,
         ]);
 
         $this->command->info('═══════════════════════════════════════');

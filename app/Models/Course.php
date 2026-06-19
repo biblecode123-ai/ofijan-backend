@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
@@ -13,7 +14,6 @@ class Course extends Model
 
     protected $fillable = [
         'curriculum_id',
-        'department_id',
         'code',
         'name',
         'credit_hours',
@@ -40,9 +40,10 @@ class Course extends Model
         return $this->belongsTo(Curriculum::class);
     }
 
-    public function department(): BelongsTo
+    public function departments(): BelongsToMany
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsToMany(Department::class, 'course_department')
+            ->withTimestamps();
     }
 
     public function chapters(): HasMany

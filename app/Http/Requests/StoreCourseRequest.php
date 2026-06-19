@@ -15,7 +15,8 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             'curriculum_id' => 'required|integer|exists:curricula,id',
-            'department_id' => 'nullable|integer|exists:departments,id',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'integer|exists:departments,id',
             'code' => 'nullable|string|max:20',
             'name' => 'required|string|max:255',
             'credit_hours' => 'nullable|integer|min:1|max:20',

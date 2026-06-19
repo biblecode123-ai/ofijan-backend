@@ -77,6 +77,7 @@ class CurriculumController extends Controller
     public function courses(int $curriculumId): JsonResponse
     {
         $courses = Course::where('curriculum_id', $curriculumId)
+            ->with('departments')
             ->withCount(['chapters', 'topics', 'questions'])
             ->get();
 
@@ -87,7 +88,7 @@ class CurriculumController extends Controller
     {
         $course = Course::with(['chapters' => function ($q) {
             $q->withCount(['topics', 'questions']);
-        }, 'curriculum'])->findOrFail($id);
+        }, 'curriculum', 'departments'])->findOrFail($id);
 
         return response()->json(['data' => $course]);
     }
@@ -96,7 +97,8 @@ class CurriculumController extends Controller
     {
         $validated = $request->validate([
             'curriculum_id' => 'required|exists:curricula,id',
-            'department_id' => 'nullable|exists:departments,id',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'integer|exists:departments,id',
             'code' => 'nullable|string|max:20',
             'name' => 'required|string|max:255',
             'credit_hours' => 'nullable|integer|min:1|max:20',
@@ -116,6 +118,8 @@ class CurriculumController extends Controller
         $validated = $request->validate([
             'code' => 'nullable|string|max:20',
             'name' => 'sometimes|string|max:255',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'integer|exists:departments,id',
             'credit_hours' => 'nullable|integer|min:1|max:20',
             'year_level' => 'nullable|integer',
             'semester' => 'nullable|integer',
@@ -207,8 +211,8 @@ class CurriculumController extends Controller
 
     public function departmentCourses(int $departmentId): JsonResponse
     {
-        $courses = Course::where('department_id', $departmentId)
-            ->with(['curriculum', 'chapters'])
+        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
+            ->with(['curriculum', 'chapters', 'departments'])
             ->get();
 
         return response()->json(['data' => $courses]);

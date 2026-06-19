@@ -17,8 +17,8 @@ return new class extends Migration
             $table->id();
             // Each question MUST belong to an exam (enforced by NOT NULL foreign key)
             $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
-            // Each question MUST belong to a topic (enforced by NOT NULL foreign key)
-            $table->foreignId('sub_topic_id')->constrained('sub_topics')->cascadeOnDelete();
+            // topic_id added here - was missing causing migrate:fresh to fail on later FK/index migrations
+            $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
             $table->text('question_text');
             $table->string('question_image')->nullable();
             $table->enum('question_type', ['multiple_choice','true_false','matching','essay','blank']);

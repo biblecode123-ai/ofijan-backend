@@ -386,14 +386,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get template downloads for this user.
-     */
-    public function templateDownloads()
-    {
-        return $this->hasMany(TemplateDownload::class, 'user_id');
-    }
-
-    /**
      * Get the job preferences for the user.
      */
     public function jobPreferences()

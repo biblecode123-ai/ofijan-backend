@@ -12,7 +12,6 @@ class CourseResource extends JsonResource
         return [
             'id' => $this->id,
             'curriculum_id' => $this->curriculum_id,
-            'department_id' => $this->department_id,
             'code' => $this->code,
             'name' => $this->name,
             'credit_hours' => $this->credit_hours,
@@ -34,12 +33,12 @@ class CourseResource extends JsonResource
                     'is_active' => $this->curriculum->is_active,
                 ];
             }),
-            'department' => $this->whenLoaded('department', function() {
-                return [
-                    'id' => $this->department->id,
-                    'name' => $this->department->name,
-                    'code' => $this->department->code,
-                ];
+            'departments' => $this->whenLoaded('departments', function() {
+                return $this->departments->map(fn($d) => [
+                    'id' => $d->id,
+                    'name' => $d->name,
+                    'code' => $d->code,
+                ]);
             }),
             'chapters' => ChapterResource::collection($this->whenLoaded('chapters')),
 

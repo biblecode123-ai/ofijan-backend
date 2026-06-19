@@ -42,13 +42,30 @@ class CurriculumService
 
     public function createCourse(array $data): Course
     {
-        return Course::create($data);
+        $departmentIds = $data['department_ids'] ?? [];
+        unset($data['department_ids']);
+
+        $course = Course::create($data);
+
+        if (!empty($departmentIds)) {
+            $course->departments()->attach($departmentIds);
+        }
+
+        return $course;
     }
 
     public function updateCourse(int $id, array $data): Course
     {
+        $departmentIds = $data['department_ids'] ?? null;
+        unset($data['department_ids']);
+
         $course = Course::findOrFail($id);
         $course->update($data);
+
+        if ($departmentIds !== null) {
+            $course->departments()->sync($departmentIds);
+        }
+
         return $course;
     }
 
@@ -76,7 +93,7 @@ class CurriculumService
 
     public function getCoursesByDepartment(int $departmentId): Collection
     {
-        return Course::where('department_id', $departmentId)
+        return Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
             ->with('chapters')
             ->get();
     }

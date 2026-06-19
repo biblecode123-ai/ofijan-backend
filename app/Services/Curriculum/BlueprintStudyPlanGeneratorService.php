@@ -100,7 +100,7 @@ class BlueprintStudyPlanGeneratorService
             ->first();
 
         // Load all courses for the department
-        $courses = Course::where('department_id', $studyPlan->department_id)
+        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $studyPlan->department_id))
             ->where('is_active', true)
             ->get();
 

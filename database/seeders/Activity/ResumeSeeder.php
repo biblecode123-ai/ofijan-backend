@@ -58,8 +58,6 @@ class ResumeSeeder extends Seeder
 
             // Phase 13 — System settings
             SystemSettingSeeder::class,
-            TemplateCategorySeeder::class,
-            TemplateSeeder::class,
         ]);
 
         $this->command->info('✅ ResumeSeeder finished successfully!');

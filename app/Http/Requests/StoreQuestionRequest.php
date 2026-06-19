@@ -22,7 +22,7 @@ class StoreQuestionRequest extends FormRequest
         return [
             'topic_id' => 'required|integer|exists:topics,id',
             'question_text' => 'required|string',
-            'question_type' => 'required|string|in:mcq,essay,blank,matching,true_false',
+            'question_type' => 'required|string|in:mcq,multiple_choice,essay,blank,matching,true_false',
             'explanation' => 'nullable|string',
             'images' => 'nullable|array',
             'images.*' => 'string',
@@ -43,7 +43,7 @@ class StoreQuestionRequest extends FormRequest
             'topic_id.exists' => 'Selected topic does not exist',
             'question_text.required' => 'Question text is required',
             'question_type.required' => 'Question type is required',
-            'question_type.in' => 'Question type must be one of: mcq, essay, blank, matching, true_false',
+            'question_type.in' => 'Question type must be one of: mcq, multiple_choice, essay, blank, matching, true_false',
         ];
     }
 }

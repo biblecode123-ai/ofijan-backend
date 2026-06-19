@@ -47,8 +47,6 @@ use App\Http\Controllers\TeacherExamController;
 use App\Http\Controllers\TeacherResultsController;
 use App\Http\Controllers\TeacherStudentController;
 use App\Http\Controllers\TelegramScholarshipNotificationController;
-use App\Http\Controllers\TemplateCategoryController;
-use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
