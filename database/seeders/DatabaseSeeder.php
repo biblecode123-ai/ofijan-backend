@@ -71,6 +71,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             Refactored\CollegesSeeder::class,
             Refactored\DepartmentsSeeder::class,
+            Academic\CourseSeeder::class,
+            Academic\ChapterSeeder::class, // Course structure (freshman modules)
+            Academic\AnthTopicSeeder::class,
+            Academic\AnthSubTopicSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,

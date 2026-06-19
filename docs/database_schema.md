@@ -140,14 +140,10 @@ Core university courses.
   - `department_id` (bigint, Nullable, FK to `departments.id` ON DELETE SET NULL)
   - `code` (string, 20, Nullable)
   - `name` (string)
-  - `credit_hours` (integer) - Defaults to `3`
-  - `year_level` (integer, Nullable) - E.g. Year 1, 2
-  - `semester` (integer, Nullable) - Semester 1, 2
-  - `description` (text, Nullable)
-  - `learning_objectives` (json, Nullable)
   - `is_active` (boolean) - Defaults to `true`
   - `created_at` (timestamp)
   - `updated_at` (timestamp)
+- **Note:** Fields `credit_hours`, `year_level`, `semester`, `description`, and `learning_objectives` are defined in the `Course` model but are **not present in the base migration** for the `courses` table.
 
 ---
 
@@ -272,13 +268,21 @@ Many-to-many link table mapping questions to exams.
 System questions for tests and quizzes.
 - **Columns**:
   - `id` (bigint, PK, Auto-increment)
+  - `exam_id` (bigint, FK to `exams.id`)
+  - `sub_topic_id` (bigint, Nullable, FK to `sub_topics.id`) - **Primary curriculum anchor**
+  - `course_id` (bigint, Nullable, FK to `courses.id`) - **Legacy** (kept for backward compatibility)
+  - `chapter_id` (bigint, Nullable, FK to `chapters.id`) - **Legacy** (kept for backward compatibility)
   - `question_text` (text)
-  - `question_type` (enum: `'mcq'`, `'blank'`, `'essay'`, `'matching'`)
-  - `difficulty` (enum: `'easy'`, `'medium'`, `'hard'`)
+  - `question_type` (enum: `'mcq'`, `'true_false'`, `'short_answer'`, `'essay'`)
+  - `domain` (enum: `'cognitive'`, `'affective'`, `'psychomotor'`, Nullable)
+  - `difficulty` (enum: `'easy'`, `'medium'`, `'hard'`, Nullable) - **Admin-controlled**
+  - `difficulty_level` (enum: `'easy'`, `'medium'`, `'hard'`, `'very_hard'`, Nullable) - **Legacy**
+  - `year_relevance` (string, 20, Nullable)
   - `points` (integer, Nullable) - Defaults to `1`
   - `explanation` (text, Nullable)
   - `approved` (boolean) - Defaults to `false`
   - `created_by` (bigint, FK to `users.id` ON DELETE CASCADE)
+  - `order_number` (integer) - Defaults to `0`
   - `created_at` (timestamp)
   - `updated_at` (timestamp)
   - `deleted_at` (timestamp, Nullable) - Soft deletes

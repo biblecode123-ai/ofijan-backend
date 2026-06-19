@@ -100,6 +100,9 @@ class DepartmentSeeder extends Seeder
             ['id' => '86', 'name' => 'Nurse', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '87', 'name' => 'Pharmacy', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '88', 'name' => 'Database', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            // Freshman departments under college_id 19
+            ['id' => '89', 'name' => 'Freshman - Natural', 'college_id' => '19', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => '90', 'name' => 'Freshman - Social', 'college_id' => '19', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {

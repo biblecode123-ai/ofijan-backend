@@ -24,7 +24,7 @@ The question bank supports multiple formats, shared contexts, and rich analytics
 
 | Table Name | Purpose |
 | :--- | :--- |
-| **`questions`** | The central repository for all questions. Links to `course_id`, `chapter_id`, `topic_id` and has fields like `difficulty_level`, `question_type`, and `year_relevance`. |
+| **`questions`** | The central repository for all questions. Anchored primarily to `sub_topic_id` (FK to `sub_topics`). Also has legacy links `course_id`, `chapter_id`, `topic_id`. Question types: `mcq`, `true_false`, `short_answer`, `essay`. Includes `difficulty` (admin-controlled), `domain` (cognitive/affective/psychomotor), `difficulty_level` (legacy), and `year_relevance`. |
 | **`question_groups`** | Allows grouping multiple questions together under a single cohesive unit or theme. |
 | **`passages`** | Stores long-form text (e.g., reading comprehension passages) that multiple questions can reference. |
 | **`instructions`** | Reusable instructional text (e.g., "Choose the best answer from the options below") linked to questions. |

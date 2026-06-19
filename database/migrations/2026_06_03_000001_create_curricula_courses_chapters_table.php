@@ -25,11 +25,6 @@ return new class extends Migration
             $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
             $table->string('code', 20)->nullable();
             $table->string('name');
-            $table->integer('credit_hours')->default(3);
-            $table->integer('year_level')->nullable();
-            $table->integer('semester')->nullable();
-            $table->text('description')->nullable();
-            $table->json('learning_objectives')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
