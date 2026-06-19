@@ -395,11 +395,13 @@ return new class extends Migration
         // ============================================
 
         // Composite index for published posts sorted by date
-        Schema::table('posts', function (Blueprint $table) {
-            if (!$this->indexExists('posts', 'posts_status_published_index')) {
-                $table->index(['status', 'published_at'], 'posts_status_published_index');
-            }
-        });
+        if ($this->tableExists('posts')) {
+            Schema::table('posts', function (Blueprint $table) {
+                if (!$this->indexExists('posts', 'posts_status_published_index')) {
+                    $table->index(['status', 'published_at'], 'posts_status_published_index');
+                }
+            });
+        }
 
         // ============================================
         // PAYMENTS TABLE INDEXES
@@ -505,9 +507,11 @@ return new class extends Migration
         });
 
         // Posts table - only drop composite index (single-column indexes already exist from table creation)
-        Schema::table('posts', function (Blueprint $table) {
-            $table->dropIndex('posts_status_published_index');
-        });
+        if ($this->tableExists('posts')) {
+            Schema::table('posts', function (Blueprint $table) {
+                $table->dropIndex('posts_status_published_index');
+            });
+        }
 
         // Payments table - only drop composite index (single-column indexes already exist from table creation)
         Schema::table('payments', function (Blueprint $table) {

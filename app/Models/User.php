@@ -489,6 +489,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get university reviews by this user.
+     */
+    public function universityReviews()
+    {
+        return $this->hasMany(UniversityReview::class);
+    }
+
+    /**
      * Get the user who referred this user.
      */
     public function referrer()

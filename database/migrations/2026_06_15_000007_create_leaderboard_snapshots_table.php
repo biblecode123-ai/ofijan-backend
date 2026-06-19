@@ -19,8 +19,8 @@ return new class extends Migration
             $table->integer('rank')->default(0);
             $table->integer('referral_count')->default(0);
             $table->integer('activity_score')->default(0);
-            $table->timestamp('period_start');
-            $table->timestamp('period_end');
+            $table->timestamp('period_start')->useCurrent();
+            $table->timestamp('period_end')->useCurrent();
             $table->timestamps();
             
             $table->index('period');

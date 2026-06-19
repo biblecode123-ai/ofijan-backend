@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             $this->seedActivity();
             $this->seedDataIntegrity();
             
+            $this->seedUniversities();
+
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
             // To import the whole cleaned dump (INSERTs only):
@@ -248,6 +250,18 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 7] Enforcing Data Integrity...');
         $this->call([
             Academic\DataIntegritySeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 8: University Data (Public + Private)
+     */
+    private function seedUniversities()
+    {
+        $this->command->info('[Phase 8] Seeding Universities...');
+        $this->call([
+            UniversitySeeder::class,       // 45 public universities (truncates + inserts)
+            PrivateUniversitySeeder::class, // 30 private universities (inserts only)
         ]);
     }
 }

@@ -211,6 +211,16 @@ Route::get('/topics', [TopicController::class, 'index']);
 Route::get('/topics/{id}', [TopicController::class, 'show']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 
+// ---------- UNIVERSITY SYSTEM (Public) ----------
+Route::get('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'index']);
+Route::get('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'show']);
+Route::get('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'index']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'store']);
+    Route::delete('/universities/reviews/{reviewId}', [\App\Http\Controllers\Api\UniversityReviewController::class, 'destroy']);
+});
+
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
 Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
