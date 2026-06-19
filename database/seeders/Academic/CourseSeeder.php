@@ -23,6 +23,7 @@ class CourseSeeder extends Seeder
             ['id' => 10, 'curriculum_id' => null, 'department_id' => 89, 'code' => 'Biol1012', 'name' => 'General Biology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['id' => 11, 'curriculum_id' => null, 'department_id' => 90, 'code' => 'FLEU1012', 'name' => 'Communicative English Language Skills II', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['id' => 12, 'curriculum_id' => null, 'department_id' => 89, 'code' => 'PHYS1011', 'name' => 'General Physics', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 13, 'curriculum_id' => null, 'department_id' => 90, 'code' => 'PSYC1011', 'name' => 'General Psychology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
         ];
 
         foreach (array_chunk($data, 100) as $chunk) {

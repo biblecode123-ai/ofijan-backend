@@ -84,6 +84,9 @@ class DatabaseSeeder extends Seeder
             Academic\PhyChapterSeeder::class,
             Academic\PhyTopicSeeder::class,
             Academic\PhySubTopicSeeder::class,
+            Academic\PsyChapterSeeder::class,
+            Academic\PsyTopicSeeder::class,
+            Academic\PsySubTopicSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
