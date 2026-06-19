@@ -58,6 +58,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             Refactored\RolesSeeder::class,
             Auth\PermissionSeeder::class,
+            Auth\PermissionRoleSeeder::class,
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,
@@ -146,9 +147,12 @@ class DatabaseSeeder extends Seeder
             Academic\MathEuee2017Seeder::class,
             Academic\EnglishEuee2013Seeder::class,
             Academic\HistoryEuee2015Seeder::class,
+            Academic\HistoryEuee2016Seeder::class,
+            Academic\HistoryEuee2017Seeder::class,
             Academic\EconomicsQuestionsSeeder::class,
             Academic\Geography2017ExamSeeder::class,
             Academic\Geography2016ECSeeder::class,
+            Academic\Geography2015EueeSeeder::class,
             Academic\Biology2014Seeder::class,
             Academic\Biology2016ECSeeder::class,
             Academic\Biology2017ECSeeder::class,
@@ -163,6 +167,7 @@ class DatabaseSeeder extends Seeder
             Academic\QuestionRelatedSeeder::class,
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
+            Academic\QuizTimeLimitSeeder::class,
         ]);
     }
 
@@ -202,6 +207,7 @@ class DatabaseSeeder extends Seeder
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
             Finance\PaymentSeeder::class,
+            Finance\PaymentAccountSeeder::class,
         ]);
     }
 
@@ -216,6 +222,7 @@ class DatabaseSeeder extends Seeder
             System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
             System\TelegramCampaignSeeder::class,
+            PointsSettingsSeeder::class,
         ]);
     }
 
