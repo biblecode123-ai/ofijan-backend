@@ -75,6 +75,15 @@ class DatabaseSeeder extends Seeder
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
             Academic\AnthSubTopicSeeder::class,
+            Academic\BioChapterSeeder::class,
+            Academic\BioTopicSeeder::class,
+            Academic\BioSubTopicSeeder::class,
+            Academic\EngChapterSeeder::class,
+            Academic\EngTopicSeeder::class,
+            Academic\EngSubTopicSeeder::class,
+            Academic\PhyChapterSeeder::class,
+            Academic\PhyTopicSeeder::class,
+            Academic\PhySubTopicSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,

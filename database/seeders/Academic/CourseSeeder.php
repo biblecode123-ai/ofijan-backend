@@ -19,7 +19,10 @@ class CourseSeeder extends Seeder
             ['id' => 7, 'curriculum_id' => 1, 'department_id' => 3, 'code' => 'MATH-201', 'name' => 'Linear Algebra', 'is_active' => 1, 'created_at' => '2026-06-03 00:00:00', 'updated_at' => '2026-06-03 00:00:00'],
             ['id' => 8, 'curriculum_id' => 1, 'department_id' => 3, 'code' => 'MATH-301', 'name' => 'Probability and Statistics', 'is_active' => 1, 'created_at' => '2026-06-03 00:00:00', 'updated_at' => '2026-06-03 00:00:00'],
             // Freshman courses under department_id 89 (Freshman - Natural)
-            ['id' => 9, 'curriculum_id' => null, 'department_id' => 89, 'code' => 'Anth101', 'name' => 'Anthropology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 9, 'curriculum_id' => null, 'department_id' => 90, 'code' => 'Anth101', 'name' => 'Anthropology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 10, 'curriculum_id' => null, 'department_id' => 89, 'code' => 'Biol1012', 'name' => 'General Biology', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 11, 'curriculum_id' => null, 'department_id' => 90, 'code' => 'FLEU1012', 'name' => 'Communicative English Language Skills II', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 12, 'curriculum_id' => null, 'department_id' => 89, 'code' => 'PHYS1011', 'name' => 'General Physics', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
         ];
 
         foreach (array_chunk($data, 100) as $chunk) {
