@@ -10,14 +10,16 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('sub_topics', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('sub_topics')) {
+            Schema::create('sub_topics', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
+                $table->string('name');
+                $table->text('description')->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+        }
     }
 
     /**
