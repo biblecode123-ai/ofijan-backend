@@ -16,7 +16,7 @@ class StudyMaterialSeeder extends Seeder
     public function run(): void
     {
         // Get a user to create materials
-        $creator = User::where('role', 'admin')->first() ?? User::first();
+        $creator = User::first();
         
         if (!$creator) {
             $this->command->warn('No user found. Skipping StudyMaterialSeeder.');

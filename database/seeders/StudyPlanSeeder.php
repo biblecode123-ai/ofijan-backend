@@ -12,7 +12,7 @@ class StudyPlanSeeder extends Seeder
     public function run(): void
     {
         // Get a student user
-        $student = User::where('role', 'student')->first() ?? User::first();
+        $student = User::first();
         
         if (!$student) {
             $this->command->warn('No student user found. Skipping StudyPlanSeeder.');
