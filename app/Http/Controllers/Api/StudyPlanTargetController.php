@@ -17,7 +17,7 @@ class StudyPlanTargetController extends Controller
         }
 
         $targets = \App\Models\StudyPlanTarget::where('study_plan_id', $study_plan)
-            ->with(['course', 'chapter', 'topic'])
+            ->with(['course', 'chapter', 'topic', 'subTopic'])
             ->get();
 
         return \App\Http\Resources\StudyPlanTargetResource::collection($targets);
@@ -31,24 +31,21 @@ class StudyPlanTargetController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $targetsData = $request->validated('targets');
-        $createdTargets = [];
+        $targetData = $request->validated();
 
-        foreach ($targetsData as $targetData) {
-            $createdTargets[] = $studyPlan->targets()->create([
-                'target_type' => $targetData['target_type'],
-                'course_id' => $targetData['course_id'] ?? null,
-                'chapter_id' => $targetData['chapter_id'] ?? null,
-                'topic_id' => $targetData['topic_id'] ?? null,
-                'sub_topic_id' => $targetData['sub_topic_id'] ?? null,
-            ]);
-        }
+        $target = $studyPlan->targets()->create([
+            'target_type' => $targetData['target_type'],
+            'course_id' => $targetData['course_id'] ?? null,
+            'chapter_id' => $targetData['chapter_id'] ?? null,
+            'topic_id' => $targetData['topic_id'] ?? null,
+            'sub_topic_id' => $targetData['sub_topic_id'] ?? null,
+        ]);
 
-        $studyPlan->load('targets');
+        $target->load(['course', 'chapter', 'topic', 'subTopic']);
 
         return response()->json([
-            'message' => 'Study plan targets created successfully.',
-            'targets' => \App\Http\Resources\StudyPlanTargetResource::collection($createdTargets)
+            'message' => 'Study plan target created successfully.',
+            'data' => new \App\Http\Resources\StudyPlanTargetResource($target)
         ], 201);
     }
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * App\Models\Question
@@ -60,47 +61,16 @@ class Question extends Model
 {
     use HasFactory;
 
-    protected static function booted()
-    {
-        static::saved(function ($question) {
-            if ($question->exam_id) {
-                try {
-                    // Automatically link to exam in pivot table using raw DB to avoid relationship loading issues
-                    $exists = \Illuminate\Support\Facades\DB::table('exam_questions')
-                        ->where('exam_id', $question->exam_id)
-                        ->where('question_id', $question->id)
-                        ->exists();
-
-                    if (!$exists) {
-                        \Illuminate\Support\Facades\DB::table('exam_questions')->insertOrIgnore([
-                            'exam_id' => $question->exam_id,
-                            'question_id' => $question->id,
-                            'points' => $question->points ?? 1,
-                            'order_number' => $question->order_number ?? 0,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                    }
-                } catch (\Throwable $e) {
-                    // Silently fail to ensure the main save operation completes (e.g. table missing)
-                }
-            }
-        });
-    }
 
     protected $fillable = [
         'question_text',
         'question_image',
         'question_type',
-        'exam_id',
         'topic_id',
-        'sub_topic_id', // NEW: Primary curriculum anchor
-        'course_id', // Legacy (kept for backward compatibility)
-        'chapter_id', // Legacy (kept for backward compatibility)
-        'difficulty', // NEW: Admin-controlled
-        'domain', // NEW
-        'difficulty_level', // Legacy (kept for analytics)
-        'year_relevance',
+        'sub_topic_id',
+        'difficulty',
+        'domain',
+        'difficulty_level',
         'answer',
         'explanation',
         'points',
@@ -120,26 +90,42 @@ class Question extends Model
         'explanation' => \App\Casts\ConditionalEncryption::class,
     ];
 
-    // NEW: SubTopic relationship (primary curriculum anchor)
+    protected $pendingExamId = null;
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($question) {
+            $attrs = $question->getAttributes();
+            if (array_key_exists('exam_id', $attrs)) {
+                $question->pendingExamId = $attrs['exam_id'];
+                $question->offsetUnset('exam_id');
+            }
+        });
+
+        static::created(function ($question) {
+            if ($question->pendingExamId) {
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $question->pendingExamId,
+                    'question_id' => $question->id,
+                    'order_number' => $question->order_number ?? 0,
+                    'points' => $question->points ?? 1,
+                    'created_at' => $question->created_at ?? now(),
+                    'updated_at' => $question->updated_at ?? now(),
+                ]);
+            }
+        });
+    }
+
     public function subTopic()
     {
         return $this->belongsTo(SubTopic::class, 'sub_topic_id');
     }
 
-    // Keep legacy relationships for backward compatibility
     public function topic()
     {
         return $this->belongsTo(Topic::class, 'topic_id');
-    }
-
-    public function course()
-    {
-        return $this->belongsTo(Course::class);
-    }
-
-    public function chapter()
-    {
-        return $this->belongsTo(Chapter::class);
     }
 
     public function blueprintAreas()
@@ -215,13 +201,6 @@ class Question extends Model
             ->withPivot('order_number', 'points');
     }
 
-    /**
-     * Get the exam that this question belongs to.
-     */
-    public function exam()
-    {
-        return $this->belongsTo(Exam::class, 'exam_id');
-    }
 
     public function studentAnswers()
     {

@@ -111,6 +111,7 @@ class User extends Authenticatable
         'telegram_link_expires_at',
         'is_active',
         'is_premium',
+        'premium_started_at',
         'premium_expires_at',
         'google_id',
         'avatar',
@@ -138,6 +139,7 @@ class User extends Authenticatable
     protected $casts = [
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
+        'premium_started_at' => 'datetime',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'telegram_link_expires_at' => 'datetime',
@@ -375,6 +377,42 @@ class User extends Authenticatable
     public function subscriptions()
     {
         return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * Check if user has active premium subscription.
+     */
+    public function isPremiumActive(): bool
+    {
+        if (!$this->is_premium || !$this->premium_expires_at) {
+            return false;
+        }
+
+        return $this->premium_expires_at->isFuture();
+    }
+
+    /**
+     * Activate premium for user.
+     */
+    public function activatePremium(int $durationDays): void
+    {
+        $this->update([
+            'is_premium' => true,
+            'premium_started_at' => now(),
+            'premium_expires_at' => now()->addDays($durationDays),
+        ]);
+    }
+
+    /**
+     * Deactivate premium for user.
+     */
+    public function deactivatePremium(): void
+    {
+        $this->update([
+            'is_premium' => false,
+            'premium_started_at' => null,
+            'premium_expires_at' => null,
+        ]);
     }
 
     /**

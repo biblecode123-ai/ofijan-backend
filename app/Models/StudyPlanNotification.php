@@ -18,12 +18,36 @@ class StudyPlanNotification extends Model
         'message',
         'is_read',
         'data',
+        'scheduled_date',
+        'scheduled_time',
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
-        'data'    => 'array',
+        'data' => 'array',
+        'scheduled_date' => 'date',
     ];
+
+    /**
+     * Get the allowed notification type values.
+     */
+    public static function getTypeValues(): array
+    {
+        return ['reminder', 'missed', 'reschedule', 'suggestion'];
+    }
+
+    /**
+     * Boot the model to add validation.
+     */
+    protected static function booted()
+    {
+        static::saving(function ($notification) {
+            // Validate type enum
+            if ($notification->type && !in_array($notification->type, self::getTypeValues())) {
+                throw new \InvalidArgumentException("Invalid type value. Allowed values: " . implode(', ', self::getTypeValues()));
+            }
+        });
+    }
 
     public function user()
     {

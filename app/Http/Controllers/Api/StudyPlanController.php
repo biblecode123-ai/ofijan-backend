@@ -168,16 +168,64 @@ class StudyPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
-        $tasks = $studyPlan->tasks()
+        $query = $studyPlan->tasks()
             ->with('target')
             ->orderBy('scheduled_date')
             ->orderBy('start_time')
-            ->orderBy('order')
-            ->get();
+            ->orderBy('sort_order');
+
+        // Apply filters
+        if (request()->has('scheduled_date')) {
+            $query->where('scheduled_date', request()->input('scheduled_date'));
+        }
+
+        if (request()->has('status')) {
+            $query->where('status', request()->input('status'));
+        }
+
+        $tasks = $query->paginate(20);
 
         return response()->json([
             'success' => true,
-            'data'    => StudyPlanTaskResource::collection($tasks),
+            'data' => StudyPlanTaskResource::collection($tasks),
+            'meta' => [
+                'current_page' => $tasks->currentPage(),
+                'per_page' => $tasks->perPage(),
+                'total' => $tasks->total(),
+                'last_page' => $tasks->lastPage(),
+            ],
+        ]);
+    }
+
+    /**
+     * Get study plan progress.
+     */
+    public function progress(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $service = new \App\Services\StudyPlanService();
+        $progress = $service->getProgress($studyPlan);
+
+        return response()->json([
+            'success' => true,
+            'data' => $progress,
+        ]);
+    }
+
+    /**
+     * Get dashboard summary.
+     */
+    public function dashboard(): JsonResponse
+    {
+        $service = new \App\Services\StudyPlanService();
+        $summary = $service->getDashboardSummary(auth()->id() ?? 1);
+
+        return response()->json([
+            'success' => true,
+            'data' => $summary,
         ]);
     }
 

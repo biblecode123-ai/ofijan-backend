@@ -169,4 +169,66 @@ class StudyPlanTaskController extends Controller
             'data' => $materials
         ], 200);
     }
+
+    /**
+     * Get task detail.
+     */
+    public function show($id)
+    {
+        $task = StudyPlanTask::with('target')->findOrFail($id);
+
+        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => new \App\Http\Resources\StudyPlanTaskResource($task),
+        ]);
+    }
+
+    /**
+     * Mark task as complete.
+     */
+    public function markComplete($id)
+    {
+        $task = StudyPlanTask::findOrFail($id);
+
+        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $task->update([
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Task marked as completed',
+            'data' => new \App\Http\Resources\StudyPlanTaskResource($task),
+        ]);
+    }
+
+    /**
+     * Mark task as skipped.
+     */
+    public function markSkip($id)
+    {
+        $task = StudyPlanTask::findOrFail($id);
+
+        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $task->update([
+            'status' => 'skipped',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Task marked as skipped',
+            'data' => new \App\Http\Resources\StudyPlanTaskResource($task),
+        ]);
+    }
 }

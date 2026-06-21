@@ -27,7 +27,6 @@ class DataIntegritySeeder extends Seeder
             $questionsToInsert[] = [
                 'topic_id' => $topic->id,
                 'created_by' => 1,
-                'exam_id' => 1,
                 'question_text' => 'Dummy question for topic ' . $topic->id,
                 'question_type' => 'multiple_choice',
                 'created_at' => now(),
@@ -105,38 +104,41 @@ class DataIntegritySeeder extends Seeder
         // Orphaned questions check removed to prevent overriding specific assignments
         $this->command->info("✅ Orphaned questions check skipped.");
 
-        // 5. Sync exam_questions pivot table
-        $this->command->info('Syncing exam_questions pivot table...');
+        // 5. Sync exam_questions pivot table (handled by QuestionsSeeder now)
         if (\Illuminate\Support\Facades\Schema::hasTable('exam_questions')) {
-            $unpivotedQuestions = DB::table('questions')
-                ->whereNotNull('exam_id')
-                ->whereNotExists(function ($query) {
-                    $query->select(DB::raw(1))
-                        ->from('exam_questions')
-                        ->whereRaw('exam_questions.question_id = questions.id')
-                        ->whereRaw('exam_questions.exam_id = questions.exam_id');
-                })
-                ->select('id as question_id', 'exam_id', 'order_number', 'points')
-                ->get();
+            if (\Illuminate\Support\Facades\Schema::hasColumn('questions', 'exam_id')) {
+                $unpivotedQuestions = DB::table('questions')
+                    ->whereNotNull('exam_id')
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('exam_questions')
+                            ->whereRaw('exam_questions.question_id = questions.id')
+                            ->whereRaw('exam_questions.exam_id = questions.exam_id');
+                    })
+                    ->select('id as question_id', 'exam_id', 'order_number', 'points')
+                    ->get();
 
-            if ($unpivotedQuestions->isNotEmpty()) {
-                $pivotData = $unpivotedQuestions->map(function ($q) {
-                    return [
-                        'exam_id' => $q->exam_id,
-                        'question_id' => $q->question_id,
-                        'order_number' => $q->order_number ?? 0,
-                        'points' => $q->points ?? 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                })->toArray();
+                if ($unpivotedQuestions->isNotEmpty()) {
+                    $pivotData = $unpivotedQuestions->map(function ($q) {
+                        return [
+                            'exam_id' => $q->exam_id,
+                            'question_id' => $q->question_id,
+                            'order_number' => $q->order_number ?? 0,
+                            'points' => $q->points ?? 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    })->toArray();
 
-                foreach (array_chunk($pivotData, 1000) as $chunk) {
-                    DB::table('exam_questions')->insertOrIgnore($chunk);
+                    foreach (array_chunk($pivotData, 1000) as $chunk) {
+                        DB::table('exam_questions')->insertOrIgnore($chunk);
+                    }
+                    $this->command->info('✅ Synced ' . count($pivotData) . ' questions to the exam_questions pivot table.');
+                } else {
+                    $this->command->info('✅ All questions are already synced to the pivot table.');
                 }
-                $this->command->info('✅ Synced ' . count($pivotData) . ' questions to the exam_questions pivot table.');
             } else {
-                $this->command->info('✅ All questions are already synced to the pivot table.');
+                $this->command->info('⚠️ Skipped pivot sync (exam_id column removed from questions table).');
             }
         }
     }

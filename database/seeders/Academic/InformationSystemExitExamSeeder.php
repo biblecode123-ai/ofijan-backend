@@ -18,8 +18,9 @@ class InformationSystemExitExamSeeder extends Seeder
             'total_time' => 120, 'is_active' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        DB::table('questions')->where('exam_id', 10014)->delete();
-        DB::table('exam_questions')->where('exam_id', 10014)->delete();
+        $questionIds = DB::table('exam_questions')->where('exam_id', $examId)->pluck('question_id');
+        DB::table('exam_questions')->where('exam_id', $examId)->delete();
+        DB::table('questions')->whereIn('id', $questionIds)->delete();
 
         $questions = [
             [
@@ -747,7 +748,7 @@ class InformationSystemExitExamSeeder extends Seeder
         $order = 1;
         foreach ($questions as $q) {
             $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $examId, 'topic_id' => 1, 'question_text' => $q['question_text'], 'answer' => $q['answer'], 'explanation' => $q['explanation'],
+                'topic_id' => 1, 'question_text' => $q['question_text'], 'answer' => $q['answer'], 'explanation' => $q['explanation'],
                 'question_type' => 'multiple_choice', 'points' => 1, 'created_by' => 1, 'created_at' => now(), 'updated_at' => now(),
             ]);
             

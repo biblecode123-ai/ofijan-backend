@@ -118,7 +118,6 @@ class AwashBankExamSeeder extends Seeder
             }
             
             $questionId = DB::table('questions')->insertGetId([
-                'exam_id' => $examId,
                 'topic_id' => $topicId,
                 'question_text' => $qData['text'],
                 'explanation' => $qData['explanation'],
@@ -131,8 +130,12 @@ class AwashBankExamSeeder extends Seeder
                 'updated_at' => $now
             ]);
             
-            // Note: For essay questions, we don't insert options into question_options table
-            // If the system requires options for all question types, we might need to adjust
+            DB::table('exam_questions')->insert([
+                'exam_id' => $examId,
+                'question_id' => $questionId,
+                'order_number' => 0,
+                'points' => $qData['points'],
+            ]);
         }
     }
 }

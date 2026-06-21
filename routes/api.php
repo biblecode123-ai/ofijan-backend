@@ -55,6 +55,8 @@ use App\Http\Controllers\GamificationController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\PointsLeaderboardController;
 use App\Http\Controllers\Admin\GamificationSettingsController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\ChapterController;
 
 // TEMPORARY: Emergency sanitization route to fix 500 errors
 Route::get('/debug/sanitize-db', function () {
@@ -210,6 +212,20 @@ Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByC
 Route::get('/topics', [TopicController::class, 'index']);
 Route::get('/topics/{id}', [TopicController::class, 'show']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
+
+// ---------- CURRICULUM HIERARCHY (Public) ----------
+// Course curriculum tree
+Route::get('/courses/{courseId}/curriculum', [CourseController::class, 'getCurriculum']);
+Route::get('/courses/{id}/questions', [CourseController::class, 'getQuestions']);
+
+// Chapter questions
+Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter']);
+
+// Topic questions (already exists as /questions/topic/{topicId})
+Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic']);
+
+// SubTopic questions
+Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic']);
 
 // ---------- UNIVERSITY SYSTEM (Public) ----------
 Route::get('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'index']);
@@ -469,6 +485,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // Study Plans
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
+                Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
+                Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
                 
                 // Study Plan Targets
                 Route::get('study-plans/{study_plan}/targets', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'index']);
@@ -476,17 +494,40 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::delete('study-plan-targets/{id}', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'destroy']);
 
                 // Study Plan Availability
-                Route::get('study-plans/{study_plan}/availability', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'index']);
-                Route::post('study-plans/{study_plan}/availability', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'store']);
-                Route::put('availability/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'update']);
-                Route::delete('availability/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'destroy']);
+                Route::get('study-plans/{study_plan}/availabilities', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'index']);
+                Route::post('study-plans/{study_plan}/availabilities', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'store']);
+                Route::put('study-plans/{study_plan}/availabilities/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'update']);
+                Route::delete('study-plans/{study_plan}/availabilities/{id}', [\App\Http\Controllers\Api\StudyPlanAvailabilityController::class, 'destroy']);
 
                 // Study Plan Tasks
                 Route::get('study-plans/{study_plan}/tasks', [\App\Http\Controllers\Api\StudyPlanController::class, 'tasks']);
-                Route::post('study-plans/{study_plan}/tasks/regenerate', [\App\Http\Controllers\Api\StudyPlanController::class, 'regenerateTasks']);
-                Route::post('study-plan-tasks/{id}/start', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'start']);
-                Route::post('study-plan-tasks/{id}/complete', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'complete']);
+                Route::post('study-plans/{study_plan}/generate-tasks', [\App\Http\Controllers\Api\StudyPlanController::class, 'regenerateTasks']);
+                Route::get('study-plan-tasks/{id}', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'show']);
+                Route::post('study-plan-tasks/{id}/complete', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'markComplete']);
+                Route::post('study-plan-tasks/{id}/skip', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'markSkip']);
                 Route::get('study-plan-tasks/{id}/materials', [\App\Http\Controllers\Api\StudyPlanTaskController::class, 'materials']);
+
+                // Study Plan Notifications
+                Route::get('study-plan-notifications', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'index']);
+                Route::post('study-plan-notifications/{id}/read', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'markRead']);
+                
+                // Subscription Plans (Public - for students to see available plans)
+                Route::get('subscription-plans', [\App\Http\Controllers\Api\SubscriptionPlanController::class, 'index']);
+                
+                // Payment Accounts (Public - for students to see payment options)
+                Route::get('payment-accounts', [\App\Http\Controllers\Api\PaymentAccountController::class, 'index']);
+                
+                // Subscription Payments (Student)
+                Route::post('subscription-payments', [\App\Http\Controllers\Api\SubscriptionPaymentController::class, 'store']);
+                Route::get('subscription-payments/my', [\App\Http\Controllers\Api\SubscriptionPaymentController::class, 'myPayments']);
+                
+                // Admin Subscription Payments
+                Route::prefix('admin')->group(function () {
+                    Route::get('subscription-payments', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'index']);
+                    Route::get('subscription-payments/{id}', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'show']);
+                    Route::post('subscription-payments/{id}/approve', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'approve']);
+                    Route::post('subscription-payments/{id}/reject', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'reject']);
+                });
                 
                 // Study Quizzes
                 Route::post('study-plan-tasks/{id}/generate-quiz', [\App\Http\Controllers\Api\StudyQuizController::class, 'generateQuiz']);

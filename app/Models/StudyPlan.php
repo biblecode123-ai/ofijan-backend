@@ -22,7 +22,43 @@ class StudyPlan extends Model
 
     protected $casts = [
         'exam_date' => 'date',
+        'purpose' => 'string', // Will be validated as enum
+        'status' => 'string', // Will be validated as enum
     ];
+
+    /**
+     * Get the allowed purpose values.
+     */
+    public static function getPurposeValues(): array
+    {
+        return ['exit_exam', 'entrance_exam', 'mid_exam', 'final_exam', 'other'];
+    }
+
+    /**
+     * Get the allowed status values.
+     */
+    public static function getStatusValues(): array
+    {
+        return ['active', 'completed', 'cancelled'];
+    }
+
+    /**
+     * Boot the model to add validation.
+     */
+    protected static function booted()
+    {
+        static::saving(function ($studyPlan) {
+            // Validate purpose enum
+            if ($studyPlan->purpose && !in_array($studyPlan->purpose, self::getPurposeValues())) {
+                throw new \InvalidArgumentException("Invalid purpose value. Allowed values: " . implode(', ', self::getPurposeValues()));
+            }
+
+            // Validate status enum
+            if ($studyPlan->status && !in_array($studyPlan->status, self::getStatusValues())) {
+                throw new \InvalidArgumentException("Invalid status value. Allowed values: " . implode(', ', self::getStatusValues()));
+            }
+        });
+    }
 
     public function student(): BelongsTo
     {

@@ -20,6 +20,7 @@ class StudyPlanTargetResource extends JsonResource
             'course' => $this->whenLoaded('course'),
             'chapter' => $this->whenLoaded('chapter'),
             'topic' => $this->whenLoaded('topic'),
+            'subTopic' => $this->whenLoaded('subTopic'),
         ];
     }
 }

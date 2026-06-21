@@ -34,4 +34,9 @@ class SubTopic extends Model
     {
         return $this->hasMany(StudyMaterial::class, 'sub_topic_id');
     }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'sub_topic_id');
+    }
 }

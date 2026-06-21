@@ -61,7 +61,7 @@ class Geography2015EueeSeeder extends Seeder
                     'topic_id' => $geographyTopic->id,
                     'question_text' => $questionData['question'],
                     'question_type' => 'multiple_choice',
-                    'difficulty_level' => 'medium',
+                    'difficulty' => 'medium',
                     'points' => 2,
                     'order_number' => $index + 1,
                     'created_by' => 1,

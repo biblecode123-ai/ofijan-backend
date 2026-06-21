@@ -19,13 +19,43 @@ class StudyPlanTask extends Model
         'start_time',
         'end_time',
         'status',
-        'order',
+        'sort_order',
+        'completed_at',
+        'planned_minutes',
     ];
 
     protected $casts = [
         'scheduled_date' => 'date',
-        'order'          => 'integer',
+        'sort_order' => 'integer',
+        'completed_at' => 'datetime',
+        'planned_minutes' => 'integer',
     ];
+
+    /**
+     * Get the allowed status values.
+     */
+    public static function getStatusValues(): array
+    {
+        return ['pending', 'completed', 'skipped'];
+    }
+
+    /**
+     * Boot the model to add validation.
+     */
+    protected static function booted()
+    {
+        static::saving(function ($task) {
+            // Validate status enum
+            if ($task->status && !in_array($task->status, self::getStatusValues())) {
+                throw new \InvalidArgumentException("Invalid status value. Allowed values: " . implode(', ', self::getStatusValues()));
+            }
+
+            // Auto-set completed_at when status changes to completed
+            if ($task->isDirty('status') && $task->status === 'completed' && !$task->completed_at) {
+                $task->completed_at = now();
+            }
+        });
+    }
 
     public function studyPlan(): BelongsTo
     {

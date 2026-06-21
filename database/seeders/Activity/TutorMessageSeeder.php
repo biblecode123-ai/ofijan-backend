@@ -2,23 +2,58 @@
 
 namespace Database\Seeders\Activity;
 
+use App\Models\TutorMessage;
+use App\Models\TutorProfile;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class TutorMessageSeeder extends Seeder
 {
     public function run(): void
     {
-        $data = [
-            ['id' => '1', 'sender_id' => '64', 'receiver_id' => '3', 'message' => 'Hi! I saw your profile and I need help with math. Are you available for tutoring?', 'is_read' => '1', 'created_at' => '2026-04-20 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
-            ['id' => '2', 'sender_id' => '3', 'receiver_id' => '64', 'message' => 'Yes, I am available! I can help you with math. What grade level are you in?', 'is_read' => '1', 'created_at' => '2026-04-21 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
-            ['id' => '3', 'sender_id' => '64', 'receiver_id' => '3', 'message' => 'I am in grade 9. Can we schedule a session for this weekend?', 'is_read' => '0', 'created_at' => '2026-04-24 03:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
-            ['id' => '4', 'sender_id' => '65', 'receiver_id' => '3', 'message' => 'Hello! I noticed you tutor math for grades 6-10. I am in grade 8 and struggling with algebra.', 'is_read' => '0', 'created_at' => '2026-04-24 15:49:39', 'updated_at' => '2026-04-25 03:49:39', 'deleted_at' => null],
+        $tutorProfiles = TutorProfile::active()->get();
+        $students = User::where('role', 'student')
+            ->whereNotIn('id', $tutorProfiles->pluck('student_id'))
+            ->take(3)
+            ->get();
+
+        if ($tutorProfiles->isEmpty() || $students->isEmpty()) {
+            $this->command->warn('No tutors or students found. Skipping TutorMessageSeeder.');
+            return;
+        }
+
+        $messages = [
+            'Hi! I saw your profile and I need help with math. Are you available for tutoring?',
+            'Yes, I am available! I can help you with math. What grade level are you in?',
+            'I am in grade 9. Can we schedule a session for this weekend?',
+            'Hello! I noticed you tutor math for grades 6-10. I am in grade 8 and struggling with algebra.',
+            'I can definitely help with algebra. When would you like to start?',
+            'Can you help me with physics as well?',
+            'I specialize in science subjects. Yes, I can help with physics too.',
         ];
 
-        foreach (array_chunk($data, 200) as $chunk) {
-            DB::table('tutor_messages')->insertOrIgnore($chunk);
+        // Create messages between students and tutors
+        foreach ($students as $studentIndex => $student) {
+            $tutor = $tutorProfiles[$studentIndex % $tutorProfiles->count()];
+            $tutorUser = $tutor->student;
+
+            // Student sends first message
+            TutorMessage::create([
+                'sender_id' => $student->id,
+                'receiver_id' => $tutorUser->id,
+                'message' => $messages[$studentIndex * 2],
+                'is_read' => true,
+            ]);
+
+            // Tutor replies
+            TutorMessage::create([
+                'sender_id' => $tutorUser->id,
+                'receiver_id' => $student->id,
+                'message' => $messages[$studentIndex * 2 + 1],
+                'is_read' => $studentIndex === 0,
+            ]);
         }
-        $this->command->info("Seeded " . count($data) . " records into 'tutor_messages'.");
+
+        $this->command->info('Tutor messages seeded successfully.');
     }
 }

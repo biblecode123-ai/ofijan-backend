@@ -13,31 +13,16 @@ class Course extends Model
     use HasFactory;
 
     protected $fillable = [
-        'curriculum_id',
         'code',
         'name',
-        'credit_hours',
-        'year_level',
-        'semester',
-        'description',
-        'learning_objectives',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'credit_hours' => 'integer',
-            'year_level' => 'integer',
-            'semester' => 'integer',
-            'learning_objectives' => 'array',
             'is_active' => 'boolean',
         ];
-    }
-
-    public function curriculum(): BelongsTo
-    {
-        return $this->belongsTo(Curriculum::class);
     }
 
     public function departments(): BelongsToMany
