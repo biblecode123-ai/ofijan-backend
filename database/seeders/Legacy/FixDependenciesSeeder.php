@@ -47,7 +47,6 @@ class FixDependenciesSeeder extends Seeder
         $this->call([
             ExamAttemptSeeder::class,
             StudentAnswerSeeder::class,
-            LeaderboardSeeder::class,
         ]);
 
         $this->command->info('Dependency fixes completed successfully!');

@@ -68,7 +68,6 @@ class CompleteDatabaseSeeder extends Seeder
             StudentActivityLogSeeder::class,
             StudentAnswerSeeder::class,
             StudentExamPreferenceSeeder::class,
-            LeaderboardSeeder::class,
             TutorMessageSeeder::class,
             OptionStatisticSeeder::class,
         ]);

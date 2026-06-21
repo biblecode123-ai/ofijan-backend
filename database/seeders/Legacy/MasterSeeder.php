@@ -105,15 +105,6 @@ class MasterSeeder extends Seeder
         ]);
 
         // ────────────────────────────────────────────
-        // Phase 8 — Leaderboard
-        // (depends on: users, exams, exam_attempts, daily_quizzes)
-        // ────────────────────────────────────────────
-        $this->command->info('[Phase 8] Leaderboard');
-        $this->call([
-            LeaderboardSeeder::class,
-        ]);
-
-        // ────────────────────────────────────────────
         // Phase 9 — Tutor System
         // (depends on: users)
         // ────────────────────────────────────────────

@@ -29,7 +29,6 @@ $map = [
     'subscriptions' => ['ns' => 'Finance', 'class' => 'SubscriptionSeeder'],
     'system_settings' => ['ns' => 'System', 'class' => 'SystemSettingSeeder'],
     'exam_attempts' => ['ns' => 'Activity', 'class' => 'ExamAttemptSeeder'],
-    'leaderboards' => ['ns' => 'Activity', 'class' => 'LeaderboardSeeder'],
 ];
 
 function cleanValue($val) {

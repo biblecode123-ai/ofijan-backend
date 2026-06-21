@@ -20,7 +20,6 @@ $map = [
     'exam_modes' => ['ns' => 'Academic', 'class' => 'ExamModeSeeder'],
     'exam_shuffle_settings' => ['ns' => 'Academic', 'class' => 'ExamShuffleSettingsSeeder'],
     'exams' => ['ns' => 'Academic', 'class' => 'ExamSeeder'],
-    'leaderboards' => ['ns' => 'Activity', 'class' => 'LeaderboardSeeder'],
     'notifications' => ['ns' => 'Activity', 'class' => 'NotificationSeeder'],
     'option_statistics' => ['ns' => 'Activity', 'class' => 'OptionStatisticSeeder'],
     'permission_role' => ['ns' => 'Auth', 'class' => 'PermissionRoleSeeder'],
