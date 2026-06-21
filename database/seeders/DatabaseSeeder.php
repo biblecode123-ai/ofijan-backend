@@ -25,7 +25,6 @@ class DatabaseSeeder extends Seeder
         try {
             $this->seedAuth();
             $this->seedAcademic();
-            $this->seedContent();
             $this->seedFinance();
             $this->seedSystem();
             $this->seedActivity();
@@ -180,26 +179,6 @@ class DatabaseSeeder extends Seeder
     /**
      * Phase 3: Content & Engagement
      */
-    private function seedContent()
-    {
-        $this->command->info('[Phase 3] Seeding Content & Social...');
-        $this->call([
-            Content\BlogCategorySeeder::class,
-            Content\PostSeeder::class,
-            Content\PostLikeSeeder::class,
-            Content\PostCommentSeeder::class,
-            Content\PostMediaSeeder::class,
-            Content\ScholarshipTypeSeeder::class,
-            Content\ScholarshipSeeder::class,
-            Content\ScholarshipImageSeeder::class,
-            Content\AdSeeder::class,
-            Content\SocialHubSeeder::class,
-            Content\TelegramScholarshipNotificationSeeder::class,
-            Content\ShowcasedStudentSeeder::class,
-            StudentTestimonialSeeder::class,
-        ]);
-    }
-
     /**
      * Phase 4: Finance & Subscriptions
      */
