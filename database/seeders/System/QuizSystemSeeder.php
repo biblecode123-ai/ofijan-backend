@@ -61,10 +61,6 @@ class QuizSystemSeeder extends Seeder
                     'question_type' => 'multiple_choice',
                     'created_by' => $quiz->created_by,
                     'approved' => true,
-                ]);
-
-                // Link to exam via direct property (One-to-Many relationship)
-                $q->update([
                     'exam_id' => $quiz->id,
                     'order_number' => $i + 1,
                     'points' => 1,
