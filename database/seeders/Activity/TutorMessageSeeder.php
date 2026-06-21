@@ -11,9 +11,9 @@ class TutorMessageSeeder extends Seeder
 {
     public function run(): void
     {
-        $tutorProfiles = TutorProfile::active()->get();
-        $students = User::where('role', 'student')
-            ->whereNotIn('id', $tutorProfiles->pluck('student_id'))
+        $tutorProfiles = TutorProfile::where('status', 'active')->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
+            ->whereNotIn('id', $tutorProfiles->pluck('user_id'))
             ->take(3)
             ->get();
 
@@ -35,7 +35,7 @@ class TutorMessageSeeder extends Seeder
         // Create messages between students and tutors
         foreach ($students as $studentIndex => $student) {
             $tutor = $tutorProfiles[$studentIndex % $tutorProfiles->count()];
-            $tutorUser = $tutor->student;
+            $tutorUser = $tutor->user;
 
             // Student sends first message
             TutorMessage::create([
