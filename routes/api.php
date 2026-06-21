@@ -510,7 +510,27 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Study Plan Notifications
                 Route::get('study-plan-notifications', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'index']);
                 Route::post('study-plan-notifications/{id}/read', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'markRead']);
-                
+
+                // Study Materials
+                Route::post('study-materials/upload', [\App\Http\Controllers\StudyMaterialController::class, 'upload']);
+                Route::get('study-materials/search', [\App\Http\Controllers\StudyMaterialController::class, 'search']);
+                Route::get('study-materials/hierarchy', [\App\Http\Controllers\StudyMaterialController::class, 'getByHierarchy']);
+                Route::get('study-materials/short-notes', [\App\Http\Controllers\StudyMaterialController::class, 'getShortNotes']);
+                Route::get('study-materials/weak-area-recommendations', [\App\Http\Controllers\StudyMaterialController::class, 'getWeakAreaRecommendations']);
+                Route::post('study-materials/{id}/track-view', [\App\Http\Controllers\StudyMaterialController::class, 'trackView']);
+                Route::post('study-materials/{id}/track-download', [\App\Http\Controllers\StudyMaterialController::class, 'trackDownload']);
+
+                // Study Sessions
+                Route::post('study-sessions/start', [\App\Http\Controllers\StudySessionController::class, 'start']);
+                Route::post('study-sessions/{id}/end', [\App\Http\Controllers\StudySessionController::class, 'end']);
+                Route::post('study-sessions/track-material-view', [\App\Http\Controllers\StudySessionController::class, 'trackMaterialView']);
+                Route::post('study-sessions/track-pdf-open', [\App\Http\Controllers\StudySessionController::class, 'trackPdfOpen']);
+                Route::post('study-sessions/track-video-view', [\App\Http\Controllers\StudySessionController::class, 'trackVideoView']);
+                Route::get('study-sessions', [\App\Http\Controllers\StudySessionController::class, 'index']);
+                Route::get('study-sessions/statistics', [\App\Http\Controllers\StudySessionController::class, 'statistics']);
+                Route::get('study-sessions/task/{taskId}/statistics', [\App\Http\Controllers\StudySessionController::class, 'taskStatistics']);
+                Route::get('study-sessions/task/{taskId}/check-requirements', [\App\Http\Controllers\StudySessionController::class, 'checkRequirements']);
+
                 // Subscription Plans (Public - for students to see available plans)
                 Route::get('subscription-plans', [\App\Http\Controllers\Api\SubscriptionPlanController::class, 'index']);
                 

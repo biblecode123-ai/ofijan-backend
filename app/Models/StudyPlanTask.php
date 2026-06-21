@@ -71,4 +71,14 @@ class StudyPlanTask extends Model
     {
         return $this->hasMany(StudyPlanNotification::class);
     }
+
+    public function studySessions()
+    {
+        return $this->hasMany(StudySession::class, 'study_plan_task_id');
+    }
+
+    public function completionRequirements()
+    {
+        return $this->hasMany(StudyTaskCompletionRequirement::class, 'study_plan_task_id');
+    }
 }

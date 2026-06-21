@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\DB;
 
 class StudyPlanService
 {
+    protected StudyMaterialService $materialService;
+
+    public function __construct(StudyMaterialService $materialService)
+    {
+        $this->materialService = $materialService;
+    }
     /**
      * Generate study tasks automatically using rule-based scheduling.
      *
@@ -306,6 +312,86 @@ class StudyPlanService
             'today_tasks' => $todayTasks,
             'upcoming_tasks' => StudyPlanTaskResource::collection($upcomingTasks),
             'unread_notifications' => $unreadNotifications,
+        ];
+    }
+
+    /**
+     * Get recommended materials for a study task.
+     *
+     * @param  StudyPlanTask  $task
+     * @param  int  $limit
+     * @return array
+     */
+    public function getTaskRecommendedMaterials(StudyPlanTask $task, int $limit = 10): array
+    {
+        if (!$task->target) {
+            return ['materials' => collect(), 'message' => 'No target associated with this task'];
+        }
+
+        $materials = $this->materialService->getRecommendedMaterials($task->target, $limit);
+
+        return [
+            'materials' => $materials,
+            'task_id' => $task->id,
+            'target_type' => $task->target->target_type,
+            'count' => $materials->count(),
+        ];
+    }
+
+    /**
+     * Get today's tasks with recommended materials.
+     *
+     * @param  int  $userId
+     * @return array
+     */
+    public function getTodayTasksWithMaterials(int $userId): array
+    {
+        $todayTasks = StudyPlanTask::whereHas('studyPlan', function ($query) use ($userId) {
+            $query->where('student_id', $userId);
+        })
+            ->where('scheduled_date', today()->toDateString())
+            ->where('status', 'pending')
+            ->with('target')
+            ->get();
+
+        $tasksWithMaterials = $todayTasks->map(function ($task) {
+            $materials = $task->target 
+                ? $this->materialService->getRecommendedMaterials($task->target, 5)
+                : collect();
+
+            return [
+                'task' => $task,
+                'recommended_materials' => $materials,
+            ];
+        });
+
+        return [
+            'date' => today()->toDateString(),
+            'tasks_count' => $todayTasks->count(),
+            'tasks_with_materials' => $tasksWithMaterials,
+        ];
+    }
+
+    /**
+     * Get task with completion requirements and recommended materials.
+     *
+     * @param  StudyPlanTask  $task
+     * @return array
+     */
+    public function getTaskWithRequirementsAndMaterials(StudyPlanTask $task): array
+    {
+        $materials = $task->target 
+            ? $this->materialService->getRecommendedMaterials($task->target, 10)
+            : collect();
+
+        $requirements = $task->completionRequirements;
+
+        return [
+            'task' => $task,
+            'target' => $task->target,
+            'recommended_materials' => $materials,
+            'completion_requirements' => $requirements,
+            'study_sessions' => $task->studySessions()->latest()->limit(10)->get(),
         ];
     }
 }

@@ -5,11 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\StudyPlanTask;
 use App\Models\StudySession;
+use App\Services\StudyPlanService;
 use Illuminate\Http\Request;
 use App\Http\Requests\RescheduleStudyPlanTaskRequest;
 
 class StudyPlanTaskController extends Controller
 {
+    protected StudyPlanService $studyPlanService;
+
+    public function __construct(StudyPlanService $studyPlanService)
+    {
+        $this->studyPlanService = $studyPlanService;
+    }
     /**
      * Start a study session for a task.
      */
@@ -121,7 +128,7 @@ class StudyPlanTaskController extends Controller
     }
 
     /**
-     * Get materials for a study plan task.
+     * Get materials for a study plan task with recommendation engine.
      */
     public function materials($id)
     {
@@ -131,42 +138,14 @@ class StudyPlanTaskController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $target = $task->target;
-
-        if (!$target) {
-            return response()->json(['success' => true, 'data' => []]);
-        }
-
-        // Build query based on exact target matching
-        $query = \App\Models\StudyMaterial::query();
-
-        if ($target->course_id) {
-            $query->where('course_id', $target->course_id);
-        }
-        
-        if ($target->chapter_id) {
-            $query->where('chapter_id', $target->chapter_id);
-        }
-
-        if ($target->topic_id) {
-            $query->where('topic_id', $target->topic_id);
-        }
-        
-        if ($target->sub_topic_id && \Illuminate\Support\Facades\Schema::hasColumn('study_materials', 'sub_topic_id')) {
-            $query->where('sub_topic_id', $target->sub_topic_id);
-        }
-
-        // Select only required fields to optimize the query
-        $materials = $query->select([
-            'id', 'title', 'description', 'type', 'file_path', 'file_extension', 'original_filename'
-        ])
-        ->where('is_active', true)
-        ->latest()
-        ->get();
+        $result = $this->studyPlanService->getTaskRecommendedMaterials($task, 10);
 
         return response()->json([
             'success' => true,
-            'data' => $materials
+            'data' => $result['materials'],
+            'task_id' => $result['task_id'],
+            'target_type' => $result['target_type'],
+            'count' => $result['count'],
         ], 200);
     }
 

@@ -2,10 +2,191 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Services\StudyMaterialService;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class StudyMaterialController extends Controller
 {
-    //
+    protected StudyMaterialService $materialService;
+
+    public function __construct(StudyMaterialService $materialService)
+    {
+        $this->materialService = $materialService;
+    }
+
+    /**
+     * Upload a new study material.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function upload(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'type' => 'required|in:blueprint,short_note,book,other',
+            'material_type' => 'required|in:pdf,doc,docx,txt,image,video,youtube_link,other',
+            'file' => 'required_if:material_type,pdf,doc,docx,txt,image,video|file|max:102400',
+            'material_url' => 'required_if:material_type,youtube_link|url',
+            'youtube_id' => 'nullable|string',
+            'video_duration' => 'nullable|integer',
+            'department_id' => 'nullable|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
+            'chapter_id' => 'nullable|exists:chapters,id',
+            'topic_id' => 'nullable|exists:topics,id',
+            'sub_topic_id' => 'nullable|exists:sub_topics,id',
+            'content' => 'nullable|string',
+            'is_active' => 'boolean',
+            'is_recommended' => 'boolean',
+        ]);
+
+        try {
+            $material = $this->materialService->uploadMaterial($validated, auth()->id());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Material uploaded successfully',
+                'data' => $material,
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to upload material',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Search study materials.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $searchTerm = $request->get('search', '');
+        $filters = [
+            'sub_topic_id' => $request->get('sub_topic_id'),
+            'topic_id' => $request->get('topic_id'),
+            'chapter_id' => $request->get('chapter_id'),
+            'course_id' => $request->get('course_id'),
+            'department_id' => $request->get('department_id'),
+            'type' => $request->get('type'),
+            'material_type' => $request->get('material_type'),
+        ];
+
+        $materials = $this->materialService->searchMaterials($searchTerm, $filters);
+
+        return response()->json([
+            'success' => true,
+            'data' => $materials,
+        ]);
+    }
+
+    /**
+     * Get materials by hierarchy.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getByHierarchy(Request $request): JsonResponse
+    {
+        $filters = [
+            'sub_topic_id' => $request->get('sub_topic_id'),
+            'topic_id' => $request->get('topic_id'),
+            'chapter_id' => $request->get('chapter_id'),
+            'course_id' => $request->get('course_id'),
+            'department_id' => $request->get('department_id'),
+        ];
+
+        $limit = $request->get('limit', 10);
+        $materials = $this->materialService->getMaterialsByHierarchy($filters, $limit);
+
+        return response()->json([
+            'success' => true,
+            'data' => $materials,
+        ]);
+    }
+
+    /**
+     * Get short notes.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getShortNotes(Request $request): JsonResponse
+    {
+        $filters = [
+            'sub_topic_id' => $request->get('sub_topic_id'),
+            'topic_id' => $request->get('topic_id'),
+            'chapter_id' => $request->get('chapter_id'),
+            'course_id' => $request->get('course_id'),
+        ];
+
+        $perPage = $request->get('per_page', 20);
+        $materials = $this->materialService->getShortNotes($filters, $perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $materials,
+        ]);
+    }
+
+    /**
+     * Get weak area recommendations.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getWeakAreaRecommendations(Request $request): JsonResponse
+    {
+        $weakAreas = $request->get('weak_areas', []);
+        $limit = $request->get('limit', 20);
+
+        $materials = $this->materialService->getWeakAreaRecommendations($weakAreas, $limit);
+
+        return response()->json([
+            'success' => true,
+            'data' => $materials,
+        ]);
+    }
+
+    /**
+     * Track material view.
+     *
+     * @param Request $request
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function trackView(Request $request, int $id): JsonResponse
+    {
+        $material = \App\Models\StudyMaterial::findOrFail($id);
+        $this->materialService->updateStatistics($material, 'view');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'View tracked successfully',
+        ]);
+    }
+
+    /**
+     * Track material download.
+     *
+     * @param Request $request
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function trackDownload(Request $request, int $id): JsonResponse
+    {
+        $material = \App\Models\StudyMaterial::findOrFail($id);
+        $this->materialService->updateStatistics($material, 'download');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Download tracked successfully',
+        ]);
+    }
 }
