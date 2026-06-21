@@ -184,7 +184,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 3] Seeding Content & Social...');
         $this->call([
-            Content\TagSeeder::class,
             Content\BlogCategorySeeder::class,
             Content\PostSeeder::class,
             Content\PostLikeSeeder::class,
