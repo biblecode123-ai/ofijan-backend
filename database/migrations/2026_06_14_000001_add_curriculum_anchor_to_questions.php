@@ -24,7 +24,7 @@ return new class extends Migration
         });
         
         // Use raw SQL to modify the enum
-        DB::statement("ALTER TABLE questions MODIFY COLUMN question_type ENUM('mcq', 'multiple_choice', 'true_false', 'short_answer', 'essay')");
+        DB::statement("ALTER TABLE questions MODIFY COLUMN question_type ENUM('mcq', 'multiple_choice', 'true_false', 'short_answer', 'essay', 'matching')");
     }
 
     public function down(): void
