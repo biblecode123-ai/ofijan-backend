@@ -11,7 +11,7 @@ class TutorProfileSeeder extends Seeder
     public function run(): void
     {
         // Get students who can become tutors
-        $students = User::where('role', 'student')->take(5)->get();
+        $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))->take(5)->get();
 
         if ($students->isEmpty()) {
             $this->command->warn('No students found. Skipping TutorProfileSeeder.');
