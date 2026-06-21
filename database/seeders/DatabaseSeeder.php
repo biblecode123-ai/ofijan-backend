@@ -230,7 +230,6 @@ class DatabaseSeeder extends Seeder
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
-            Activity\ResumeSeeder::class,
         ]);
     }
 
