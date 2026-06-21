@@ -219,7 +219,6 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 6] Seeding Activity & Tutor...');
         $this->call([
             Activity\ExamAttemptSeeder::class,
-            Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,
             Activity\StudentExamPreferenceSeeder::class,
             Activity\StudentScholarshipPreferenceSeeder::class,
