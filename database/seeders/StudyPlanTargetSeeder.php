@@ -33,6 +33,7 @@ class StudyPlanTargetSeeder extends Seeder
                 case 'exit_exam':
                 case 'entrance_exam':
                     // These typically use blueprint-based targets, but we'll create some manual ones
+                    // Create multiple course targets for comprehensive coverage
                     if ($course) {
                         StudyPlanTarget::create([
                             'study_plan_id' => $studyPlan->id,
@@ -43,10 +44,65 @@ class StudyPlanTargetSeeder extends Seeder
                             'sub_topic_id' => null,
                         ]);
                     }
+                    // Add chapter targets for focused study
+                    if ($chapter) {
+                        StudyPlanTarget::create([
+                            'study_plan_id' => $studyPlan->id,
+                            'target_type' => 'chapter',
+                            'course_id' => null,
+                            'chapter_id' => $chapter->id,
+                            'topic_id' => null,
+                            'sub_topic_id' => null,
+                        ]);
+                    }
                     break;
 
                 case 'mid_exam':
-                    // Chapter-based targets
+                    // Chapter-based targets with additional topic focus
+                    if ($chapter) {
+                        StudyPlanTarget::create([
+                            'study_plan_id' => $studyPlan->id,
+                            'target_type' => 'chapter',
+                            'course_id' => null,
+                            'chapter_id' => $chapter->id,
+                            'topic_id' => null,
+                            'sub_topic_id' => null,
+                        ]);
+                    }
+                    if ($topic) {
+                        StudyPlanTarget::create([
+                            'study_plan_id' => $studyPlan->id,
+                            'target_type' => 'topic',
+                            'course_id' => null,
+                            'chapter_id' => null,
+                            'topic_id' => $topic->id,
+                            'sub_topic_id' => null,
+                        ]);
+                    }
+                    if ($subTopic) {
+                        StudyPlanTarget::create([
+                            'study_plan_id' => $studyPlan->id,
+                            'target_type' => 'sub_topic',
+                            'course_id' => null,
+                            'chapter_id' => null,
+                            'topic_id' => null,
+                            'sub_topic_id' => $subTopic->id,
+                        ]);
+                    }
+                    break;
+
+                case 'final_exam':
+                    // Course and chapter targets for comprehensive review
+                    if ($course) {
+                        StudyPlanTarget::create([
+                            'study_plan_id' => $studyPlan->id,
+                            'target_type' => 'course',
+                            'course_id' => $course->id,
+                            'chapter_id' => null,
+                            'topic_id' => null,
+                            'sub_topic_id' => null,
+                        ]);
+                    }
                     if ($chapter) {
                         StudyPlanTarget::create([
                             'study_plan_id' => $studyPlan->id,
@@ -69,32 +125,8 @@ class StudyPlanTargetSeeder extends Seeder
                     }
                     break;
 
-                case 'final_exam':
-                    // Course and chapter targets
-                    if ($course) {
-                        StudyPlanTarget::create([
-                            'study_plan_id' => $studyPlan->id,
-                            'target_type' => 'course',
-                            'course_id' => $course->id,
-                            'chapter_id' => null,
-                            'topic_id' => null,
-                            'sub_topic_id' => null,
-                        ]);
-                    }
-                    if ($chapter) {
-                        StudyPlanTarget::create([
-                            'study_plan_id' => $studyPlan->id,
-                            'target_type' => 'chapter',
-                            'course_id' => null,
-                            'chapter_id' => $chapter->id,
-                            'topic_id' => null,
-                            'sub_topic_id' => null,
-                        ]);
-                    }
-                    break;
-
                 case 'other':
-                    // Topic and sub-topic targets
+                    // Topic and sub-topic targets for specific focus areas
                     if ($topic) {
                         StudyPlanTarget::create([
                             'study_plan_id' => $studyPlan->id,

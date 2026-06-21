@@ -27,13 +27,13 @@ class StudyPlanSeeder extends Seeder
             return;
         }
 
-        // Create sample study plans for different purposes
+        // Create comprehensive study plans for different purposes
         $studyPlans = [
             [
                 'student_id' => $student->id,
                 'purpose' => 'exit_exam',
                 'department_id' => $department->id,
-                'stream' => null,
+                'stream' => 'Natural Science',
                 'exam_date' => now()->addMonths(3)->toDateString(),
                 'status' => 'active',
             ],
@@ -41,7 +41,7 @@ class StudyPlanSeeder extends Seeder
                 'student_id' => $student->id,
                 'purpose' => 'entrance_exam',
                 'department_id' => $department->id,
-                'stream' => 'Science',
+                'stream' => 'Social Science',
                 'exam_date' => now()->addMonths(6)->toDateString(),
                 'status' => 'active',
             ],
@@ -68,6 +68,14 @@ class StudyPlanSeeder extends Seeder
                 'stream' => null,
                 'exam_date' => now()->addMonth()->toDateString(),
                 'status' => 'completed',
+            ],
+            [
+                'student_id' => $student->id,
+                'purpose' => 'exit_exam',
+                'department_id' => $department->id,
+                'stream' => 'Business',
+                'exam_date' => now()->addMonths(4)->toDateString(),
+                'status' => 'active',
             ],
         ];
 
