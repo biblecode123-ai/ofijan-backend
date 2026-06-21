@@ -92,7 +92,6 @@ class MasterSeeder extends Seeder
             StudentAnswerSeeder::class,        // student_answers (FK → exam_attempts, questions)
             UserActivityLogSeeder::class,          // user_activity_logs (FK → users)
             StudentExamPreferenceSeeder::class,        // student_exam_preferences
-            StudentScholarshipPreferenceSeeder::class, // student_scholarship_preferences
         ]);
 
         // ────────────────────────────────────────────

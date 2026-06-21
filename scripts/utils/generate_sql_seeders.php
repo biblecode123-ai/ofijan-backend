@@ -44,7 +44,6 @@ $map = [
     'scholarships' => ['ns' => 'Content', 'class' => 'ScholarshipSeeder'],
     'student_answers' => ['ns' => 'Activity', 'class' => 'StudentAnswerSeeder'],
     'student_exam_preferences' => ['ns' => 'Activity', 'class' => 'StudentExamPreferenceSeeder'],
-    'student_scholarship_preferences' => ['ns' => 'Activity', 'class' => 'StudentScholarshipPreferenceSeeder'],
     'subscription_payments' => ['ns' => 'Finance', 'class' => 'SubscriptionPaymentSeeder'],
     'subscriptions' => ['ns' => 'Finance', 'class' => 'SubscriptionSeeder'],
     'system_settings' => ['ns' => 'System', 'class' => 'SystemSettingSeeder'],

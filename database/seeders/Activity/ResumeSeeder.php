@@ -23,7 +23,6 @@ class ResumeSeeder extends Seeder
             StudentAnswerSeeder::class,
             UserActivityLogSeeder::class,
             StudentExamPreferenceSeeder::class,
-            StudentScholarshipPreferenceSeeder::class,
 
             // Phase 7 — Stats
             QuestionStatSeeder::class,

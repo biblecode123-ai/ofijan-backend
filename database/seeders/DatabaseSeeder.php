@@ -221,7 +221,6 @@ class DatabaseSeeder extends Seeder
             Activity\ExamAttemptSeeder::class,
             Activity\UserActivityLogSeeder::class,
             Activity\StudentExamPreferenceSeeder::class,
-            Activity\StudentScholarshipPreferenceSeeder::class,
             Activity\LeaderboardSeeder::class,
             Activity\TutorProfileSeeder::class,
             Activity\TutorGradeSeeder::class,
