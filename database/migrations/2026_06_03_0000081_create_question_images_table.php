@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('question_images', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
+            $table->foreignId('question_id');
             $table->string('image_url', 255);
             $table->timestamp('created_at')->useCurrent();
         });

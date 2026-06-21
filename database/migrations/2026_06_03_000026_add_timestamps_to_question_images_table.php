@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::table('question_images', function (Blueprint $table) {
             $table->timestamp('updated_at')->nullable()->after('created_at');
         });
+
+        Schema::table('question_images', function (Blueprint $table) {
+            $table->foreign('question_id')->references('id')->on('questions')->cascadeOnDelete();
+        });
     }
 
     /**
@@ -21,6 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('question_images', function (Blueprint $table) {
+            $table->dropForeign(['question_id']);
+        });
+
         Schema::table('question_images', function (Blueprint $table) {
             $table->dropColumn('updated_at');
         });
