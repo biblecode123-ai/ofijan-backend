@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             $this->seedAcademic();
             $this->seedFinance();
             $this->seedSystem();
+            $this->seedStudyFeatures();
             $this->seedActivity();
             $this->seedDataIntegrity();
             
@@ -212,11 +213,27 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Phase 6: Activity, Tutor & Analytics
+     * Phase 6: Study Plans & Materials
+     */
+    private function seedStudyFeatures()
+    {
+        $this->command->info('[Phase 6] Seeding Study Plans & Materials...');
+        $this->call([
+            StudyPlanSeeder::class,
+            StudyPlanTargetSeeder::class,
+            StudyPlanTaskSeeder::class,
+            StudyPlanAvailabilitySeeder::class,
+            StudyPlanNotificationSeeder::class,
+            StudyMaterialSeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 7: Activity, Tutor & Analytics
      */
     private function seedActivity()
     {
-        $this->command->info('[Phase 6] Seeding Activity & Tutor...');
+        $this->command->info('[Phase 7] Seeding Activity & Tutor...');
         $this->call([
             Activity\ExamAttemptSeeder::class,
             Activity\UserActivityLogSeeder::class,
