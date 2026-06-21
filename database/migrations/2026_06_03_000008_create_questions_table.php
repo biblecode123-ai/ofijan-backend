@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
             $table->text('question_text');
             $table->string('question_image')->nullable();
-            $table->enum('question_type', ['multiple_choice','true_false','matching','essay','blank']);
+            $table->string('question_type', 50);
             $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
             $table->boolean('approved')->default(false);
             $table->integer('order_number')->default(0);
