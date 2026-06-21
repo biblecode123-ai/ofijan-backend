@@ -42,6 +42,36 @@ class PsychologyChapter4Seeder extends Seeder
                 ['created_at' => now(), 'updated_at' => now()]
             );
 
+            // Create topics referenced in topicMap if they don't exist
+            foreach ($this->topicMap as $slug => $id) {
+                Topic::updateOrCreate(
+                    ['id' => $id],
+                    ['topic_name' => ucfirst($slug), 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
+
+            // Create subtopics referenced in subtopicMap if they don't exist
+            $topicNames = [
+                'encoding' => 'Encoding', 'storage' => 'Storage', 'retrieval' => 'Retrieval',
+                'sensory' => 'Sensory Memory', 'stm' => 'Short-term Memory', 'ltm' => 'Long-term Memory',
+                'decay' => 'Decay', 'proactive' => 'Proactive Interference', 'retroactive' => 'Retroactive Interference',
+                'motivated' => 'Motivated Forgetting', 'retrieval_failure' => 'Retrieval Failure',
+                'mnemonics' => 'Mnemonics', 'chunking' => 'Chunking', 'rehearsal' => 'Rehearsal', 'spaced' => 'Spaced Practice',
+            ];
+            foreach ($this->subtopicMap as $slug => $id) {
+                $parentTopicId = match ($slug) {
+                    'encoding', 'storage', 'retrieval' => $this->topicMap['processes'],
+                    'sensory', 'stm', 'ltm' => $this->topicMap['structure'],
+                    'decay', 'proactive', 'retroactive', 'motivated', 'retrieval_failure' => $this->topicMap['forgetting'],
+                    'mnemonics', 'chunking', 'rehearsal', 'spaced' => $this->topicMap['improving'],
+                    default => $topic->id,
+                };
+                DB::table('sub_topics')->updateOrInsert(
+                    ['id' => $id],
+                    ['topic_id' => $parentTopicId, 'name' => $topicNames[$slug] ?? ucfirst($slug), 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
+
             $exam = Exam::firstOrCreate(
                 ['exam_title' => 'General Psychology Chapter 4: Memory and Forgetting'],
                 [
