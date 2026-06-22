@@ -21,10 +21,10 @@ class PsychologyMidtermSeeder extends Seeder
             $this->command->info('Seeding General Psychology Final Examination questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'general-psychology'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'General Psychology',
-                    'description' => 'General Psychology Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -40,6 +40,7 @@ class PsychologyMidtermSeeder extends Seeder
                 $exam = Exam::create([
                     'exam_title' => 'General Psychology Final Examination',
                     'category_id' => $category->id,
+                    'course_id' => 13,
                     'total_time' => 120,
                     'points_per_question' => 1,
                     'created_by' => 1,

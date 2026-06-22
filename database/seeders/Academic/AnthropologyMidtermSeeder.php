@@ -20,10 +20,10 @@ class AnthropologyMidtermSeeder extends Seeder
             $this->command->info('Seeding Anthropology Midterm questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'anthropology'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'Anthropology',
-                    'description' => 'Anthropology Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -39,6 +39,7 @@ class AnthropologyMidtermSeeder extends Seeder
                 $exam = Exam::create([
                     'exam_title' => 'Anthropology Midterm Examination',
                     'category_id' => $category->id,
+                    'course_id' => 9,
                     'total_time' => 120,
                     'points_per_question' => 1,
                     'created_by' => 1,

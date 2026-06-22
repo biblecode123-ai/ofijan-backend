@@ -22,10 +22,10 @@ class EnglishPassageSeeder extends Seeder
             $this->command->info('Seeding English examination questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'communicative-english'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'Communicative English',
-                    'description' => 'Communicative English Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -53,6 +53,7 @@ class EnglishPassageSeeder extends Seeder
                 $exam = Exam::create([
                     'exam_title' => 'English Reading Comprehension Examination',
                     'category_id' => $category->id,
+                    'course_id' => 11,
                     'total_time' => 120,
                     'points_per_question' => 1,
                     'created_by' => 1,

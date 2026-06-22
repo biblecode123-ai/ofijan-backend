@@ -20,10 +20,10 @@ class PhysicsMidtermSeeder extends Seeder
             $this->command->info('Seeding Physics Midterm questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'general-physics'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'General Physics',
-                    'description' => 'General Physics Freshman Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -39,6 +39,7 @@ class PhysicsMidtermSeeder extends Seeder
                 $exam = Exam::create([
                     'exam_title' => 'Physics Midterm Examination',
                     'category_id' => $category->id,
+                    'course_id' => 12,
                     'total_time' => 120,
                     'points_per_question' => 1,
                     'created_by' => 1,

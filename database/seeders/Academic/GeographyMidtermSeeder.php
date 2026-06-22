@@ -21,10 +21,10 @@ class GeographyMidtermSeeder extends Seeder
             $this->command->info('Seeding Geography of Ethiopia and the Horn Final Exam questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'geography-of-ethiopia'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'Geography of Ethiopia and the Horn',
-                    'description' => 'Geography of Ethiopia and the Horn Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]

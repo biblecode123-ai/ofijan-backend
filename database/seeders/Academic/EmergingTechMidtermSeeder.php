@@ -19,10 +19,10 @@ class EmergingTechMidtermSeeder extends Seeder
             $this->command->info('Seeding Emerging Technology Midterm questions...');
 
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'emerging-technology'],
+                ['slug' => 'freshman-exam'],
                 [
-                    'name' => 'Emerging Technology',
-                    'description' => 'Introduction to Emerging Technology Course Examinations',
+                    'name' => 'Freshman Exam',
+                    'description' => 'Freshman Course Examinations',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -38,6 +38,7 @@ class EmergingTechMidtermSeeder extends Seeder
                 $exam = Exam::create([
                     'exam_title' => 'Emerging Technology Midterm Examination',
                     'category_id' => $category->id,
+                    'course_id' => 25,
                     'total_time' => 120,
                     'points_per_question' => 1,
                     'created_by' => 1,
