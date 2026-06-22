@@ -47,21 +47,17 @@ class QuestionController extends Controller
 
             $questions = $exam->questions()->with(['options', 'topic'])->get();
 
-            if ($questions->isEmpty()) {
-                $questions = $exam->questionsLegacy()->with(['options', 'topic'])->get();
-            }
-
             return response()->json(
-                $questions->map(function ($question) {
+                $questions->map(function ($question) use ($exam) {
                     return [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
                         'question_type' => $question->question_type,
                         'topic_id' => $question->topic_id,
                         'answer' => $question->answer,
-                        'points' => $question->points ?? 1,
-                        'order_number' => $question->order_number,
-                        'exam_id' => $question->exam_id,
+                        'points' => $question->pivot->points ?? 1,
+                        'order_number' => $question->pivot->order_number ?? 0,
+                        'exam_id' => $exam->id,
                         'explanation' => $question->explanation,
                         'options' => $question->options ? $question->options->map(function ($option) {
                             return [

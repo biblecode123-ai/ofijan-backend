@@ -115,7 +115,7 @@ class PublicExamController extends Controller
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
         // Search by title
@@ -186,7 +186,7 @@ class PublicExamController extends Controller
         }
 
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->findOrFail($id);
 
         return response()->json([
@@ -345,15 +345,6 @@ class PublicExamController extends Controller
                 ->get();
 
             $usedPivot = true;
-
-            // Legacy fallback: if pivot is empty, try the old exam_id column
-            if ($questions->isEmpty()) {
-                $usedPivot = false;
-                $questions = $exam->questionsLegacy()
-                    ->with(['options', 'topic', 'passage'])
-                    ->orderBy('id', 'asc')
-                    ->get();
-            }
 
             $totalQuestions = $questions->count();
 
@@ -673,7 +664,7 @@ class PublicExamController extends Controller
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
         if ($request->has('query')) {

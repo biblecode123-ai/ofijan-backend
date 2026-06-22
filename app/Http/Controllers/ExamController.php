@@ -547,15 +547,15 @@ class ExamController extends Controller
             $exam = Exam::with([
                 'category',
                 'creator',
-                'questionsLegacy.options',
-                'questionsLegacy.topic',
+                'questions.options',
+                'questions.topic',
             ])->find($id);
 
             if (! $exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            $questions = $exam->questionsLegacy ?? collect([]);
+            $questions = $exam->questions ?? collect([]);
 
             return response()->json([
                 'id' => $exam->id,
@@ -576,9 +576,9 @@ class ExamController extends Controller
                         'question_type' => $question->question_type,
                         'topic_id' => $question->topic_id,
                         'answer' => $question->answer,
-                        'points' => $question->points ?? 1,
-                        'order_number' => $question->order_number,
-                        'exam_id' => $question->exam_id,
+                        'points' => $question->pivot->points ?? 1,
+                        'order_number' => $question->pivot->order_number ?? 0,
+                        'exam_id' => $exam->id,
                         'explanation' => $question->explanation,
                         'options' => $question->options ? $question->options->map(function ($option) {
                             return [
@@ -662,9 +662,8 @@ class ExamController extends Controller
                 ], 404);
             }
 
-            $questions = $exam->questionsLegacy()
+            $questions = $exam->questions()
                 ->with(['options', 'topic'])
-                ->orderBy('order_number')
                 ->get();
 
             $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) {
@@ -674,9 +673,9 @@ class ExamController extends Controller
                     'question_type' => $question->question_type,
                     'topic_id' => $question->topic_id,
                     'answer' => $question->answer,
-                    'points' => $question->points ?? 1,
-                    'order_number' => $question->order_number,
-                    'exam_id' => $question->exam_id,
+                    'points' => $question->pivot->points ?? 1,
+                    'order_number' => $question->pivot->order_number ?? 0,
+                    'exam_id' => $exam->id,
                     'explanation' => $question->explanation,
                     'options' => $question->options ? $question->options->map(function ($option) {
                         return [
