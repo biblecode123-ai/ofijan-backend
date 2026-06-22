@@ -33,8 +33,8 @@ class PsychologyChapter3Seeder extends Seeder
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         try {
             $category = ExamCategory::firstOrCreate(
-                ['slug' => 'general-psychology'],
-                ['name' => 'General Psychology', 'description' => 'General Psychology Course Examinations', 'created_at' => now(), 'updated_at' => now()]
+                ['slug' => 'freshman-exam'],
+                ['name' => 'Freshman Exam', 'description' => 'Freshman Course Examinations', 'created_at' => now(), 'updated_at' => now()]
             );
 
             $topic = Topic::firstOrCreate(
@@ -53,6 +53,7 @@ class PsychologyChapter3Seeder extends Seeder
                 ['exam_title' => 'General Psychology Chapter 3: Learning and Conditioning'],
                 [
                     'category_id' => $category->id,
+                    'course_id' => 13,
                     'total_time' => 180,
                     'points_per_question' => 1,
                     'created_by' => 1,
