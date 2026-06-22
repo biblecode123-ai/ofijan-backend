@@ -20,7 +20,7 @@ class StudyAdminController extends Controller
     {
         try {
             $query = StudyPlan::with([
-                'student:id,name,email,department_id,gender,university',
+                'student:id,name,email,gender,university',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
@@ -47,6 +47,10 @@ class StudyAdminController extends Controller
                 $query->whereHas('student', function ($q) use ($request) {
                     $q->where('name', 'like', '%' . $request->search . '%');
                 });
+            } elseif ($request->filled('q')) {
+                $query->whereHas('student', function ($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->q . '%');
+                });
             }
             if ($request->filled('date_from')) {
                 $query->whereDate('created_at', '>=', $request->date_from);
@@ -54,8 +58,11 @@ class StudyAdminController extends Controller
             if ($request->filled('date_to')) {
                 $query->whereDate('created_at', '<=', $request->date_to);
             }
+            if ($request->filled('days')) {
+                $query->whereDate('created_at', '>=', now()->subDays((int) $request->days));
+            }
 
-            $perPage = min(max((int) $request->get('per_page', 15), 1), 100);
+            $perPage = min(max((int) ($request->get('per_page') ?? $request->get('limit', 15)), 1), 100);
             $plans = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
             return response()->json($plans);
@@ -69,8 +76,7 @@ class StudyAdminController extends Controller
     {
         try {
             $plan = StudyPlan::with([
-                'student:id,name,email,department_id,gender,university',
-                'student.department:id,name',
+                'student:id,name,email,gender,university',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
