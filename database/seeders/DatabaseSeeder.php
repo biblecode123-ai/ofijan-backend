@@ -173,6 +173,9 @@ class DatabaseSeeder extends Seeder
             Academic\EmergingTechMidtermSeeder::class,
             Academic\GeographyMidtermSeeder::class,
             Academic\PsychologyMidtermSeeder::class,
+            Academic\PsychologyChapter1Seeder::class,
+            Academic\PsychologyChapter2Seeder::class,
+            Academic\PsychologyChapter3Seeder::class,
             Academic\PsychologyChapter4Seeder::class,
             Academic\EnglishPassageSeeder::class,
         ]);
