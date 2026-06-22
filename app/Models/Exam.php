@@ -129,7 +129,7 @@ class Exam extends Model
      */
     public function hasUserAttempted(int $userId): bool
     {
-        return UserExamAttempt::where('user_id', $userId)
+        return ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $this->id)
             ->exists();
     }
@@ -137,9 +137,9 @@ class Exam extends Model
     /**
      * Quiz System: Get user's attempt for this quiz
      */
-    public function getUserAttempt(int $userId): ?UserExamAttempt
+    public function getUserAttempt(int $userId): ?ExamAttempt
     {
-        return UserExamAttempt::where('user_id', $userId)
+        return ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $this->id)
             ->first();
     }
