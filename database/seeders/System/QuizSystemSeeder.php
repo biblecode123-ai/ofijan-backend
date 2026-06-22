@@ -8,7 +8,7 @@ use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
-use App\Models\UserExamAttempt;
+
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -81,19 +81,20 @@ class QuizSystemSeeder extends Seeder
         foreach ($quizzes->take(3) as $quiz) {
             foreach ($users->take(10) as $user) {
                 if (rand(0, 1)) {
-                    UserExamAttempt::updateOrCreate(
-                        ['user_id' => $user->id, 'exam_id' => $quiz->id],
-                        [
-                            'attempted_at' => now()->subDays(rand(1, 5)),
-                            'completed' => true,
-                            'completed_at' => now()->subDays(rand(1, 5)),
-                        ]
-                    );
+                    $correct = rand(6, 10);
+                    $wrong = 10 - $correct;
                     ExamAttempt::create([
                         'user_id' => $user->id,
                         'exam_id' => $quiz->id,
-                        'score' => rand(60, 100),
+                        'start_time' => now()->subDays(rand(1, 5))->subMinutes(20),
+                        'end_time' => now()->subDays(rand(1, 5)),
+                        'completed_at' => now()->subDays(rand(1, 5)),
+                        'score' => $correct * 10,
                         'status' => 'completed',
+                        'correct_answers' => $correct,
+                        'wrong_answers' => $wrong,
+                        'total_questions' => 10,
+                        'time_taken' => rand(300, 1440),
                     ]);
                 }
             }

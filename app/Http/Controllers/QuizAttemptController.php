@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
-use App\Models\UserExamAttempt;
 use App\Models\ExamAttempt;
 use App\Models\UserDailyAnalytics;
 use App\Models\QuizLeaderboard;
@@ -47,7 +46,7 @@ class QuizAttemptController extends Controller
 
         // Get exam
         $exam = Exam::with('category')->find($examId);
-        
+
         if (!$exam) {
             return response()->json([
                 'success' => false,
@@ -83,18 +82,18 @@ class QuizAttemptController extends Controller
         }
 
         // Check if user already attempted (single attempt rule)
-        $existingAttempt = UserExamAttempt::where('user_id', $user->id)
+        $existingAttempt = ExamAttempt::where('user_id', $user->id)
             ->where('exam_id', $examId)
             ->first();
 
         if ($existingAttempt) {
-            if ($existingAttempt->completed) {
+            if ($existingAttempt->status === 'completed') {
                 return response()->json([
                     'success' => false,
                     'message' => 'Quiz already attempted',
                     'error' => 'You can only attempt each quiz once.',
                     'data' => [
-                        'attempted_at' => $existingAttempt->attempted_at,
+                        'attempted_at' => $existingAttempt->start_time,
                         'completed' => true,
                     ]
                 ], 403);
@@ -107,10 +106,10 @@ class QuizAttemptController extends Controller
                         'attempt_id' => $existingAttempt->id,
                         'exam_id' => $examId,
                         'exam_title' => $exam->exam_title,
-                        'time_limit' => 1440, // 24 minutes in seconds
+                        'time_limit' => 1440,
                         'time_remaining' => $existingAttempt->getRemainingTime(),
                         'total_questions' => $exam->questions()->count(),
-                        'started_at' => $existingAttempt->attempted_at,
+                        'started_at' => $existingAttempt->start_time,
                     ]
                 ]);
             }
@@ -120,19 +119,10 @@ class QuizAttemptController extends Controller
         try {
             DB::beginTransaction();
 
-            // Create user exam attempt record (for single-attempt enforcement)
-            $userAttempt = UserExamAttempt::create([
-                'user_id' => $user->id,
-                'exam_id' => $examId,
-                'attempted_at' => now(),
-                'completed' => false,
-            ]);
-
-            // Create exam attempt record (for detailed tracking)
             $examAttempt = ExamAttempt::create([
                 'user_id' => $user->id,
                 'exam_id' => $examId,
-                'exam_mode_id' => 1, // quiz mode
+                'exam_mode_id' => 1,
                 'start_time' => now(),
                 'status' => 'in_progress',
                 'total_questions' => $exam->questions()->count(),
@@ -148,14 +138,13 @@ class QuizAttemptController extends Controller
                 'success' => true,
                 'message' => 'Quiz attempt started',
                 'data' => [
-                    'attempt_id' => $userAttempt->id,
-                    'exam_attempt_id' => $examAttempt->id,
+                    'attempt_id' => $examAttempt->id,
                     'exam_id' => $examId,
                     'exam_title' => $exam->exam_title,
-                    'time_limit' => 1440, // 24 minutes in seconds
+                    'time_limit' => 1440,
                     'time_remaining' => 1440,
                     'total_questions' => $exam->questions()->count(),
-                    'started_at' => $userAttempt->attempted_at,
+                    'started_at' => $examAttempt->start_time,
                 ]
             ]);
 
@@ -188,12 +177,12 @@ class QuizAttemptController extends Controller
             'answers.*.answer' => 'required',
         ]);
 
-        // Get user's attempt record
-        $userAttempt = UserExamAttempt::where('user_id', $user->id)
+        // Get user's attempt record (single source: exam_attempts)
+        $examAttempt = ExamAttempt::where('user_id', $user->id)
             ->where('exam_id', $examId)
             ->first();
 
-        if (!$userAttempt) {
+        if (!$examAttempt) {
             return response()->json([
                 'success' => false,
                 'message' => 'No active attempt found',
@@ -201,7 +190,7 @@ class QuizAttemptController extends Controller
             ], 404);
         }
 
-        if ($userAttempt->completed) {
+        if ($examAttempt->status === 'completed') {
             return response()->json([
                 'success' => false,
                 'message' => 'Quiz already submitted',
@@ -210,9 +199,9 @@ class QuizAttemptController extends Controller
         }
 
         // Check time limit
-        $timeExpired = $userAttempt->hasTimeExpired();
-        $timeTaken = $userAttempt->getTimeElapsed();
-        $remainingTime = $userAttempt->getRemainingTime();
+        $timeExpired = $examAttempt->hasTimeExpired();
+        $timeTaken = $examAttempt->getTimeElapsed();
+        $remainingTime = $examAttempt->getRemainingTime();
 
         $exam = Exam::find($examId);
         $questions = $exam->questions()->with('options')->get();
@@ -264,26 +253,17 @@ class QuizAttemptController extends Controller
         try {
             DB::beginTransaction();
 
-            // Update user attempt record
-            $userAttempt->markCompleted();
-
             // Update exam attempt record
-            $examAttempt = ExamAttempt::where('user_id', $user->id)
-                ->where('exam_id', $examId)
-                ->where('status', 'in_progress')
-                ->first();
-
-            if ($examAttempt) {
-                $examAttempt->update([
-                    'end_time' => now(),
-                    'score' => $scorePercentage,
-                    'status' => 'completed',
-                    'correct_answers' => $correctAnswers,
-                    'wrong_answers' => $incorrectAnswers,
-                    'time_taken' => $timeTaken,
-                    'time_expired' => $timeExpired,
-                ]);
-            }
+            $examAttempt->update([
+                'end_time' => now(),
+                'completed_at' => now(),
+                'score' => $scorePercentage,
+                'status' => 'completed',
+                'correct_answers' => $correctAnswers,
+                'wrong_answers' => $incorrectAnswers,
+                'time_taken' => $timeTaken,
+                'time_expired' => $timeExpired,
+            ]);
 
             // Record in user daily analytics
             UserDailyAnalytics::recordQuizAttempt(
@@ -336,29 +316,29 @@ class QuizAttemptController extends Controller
     {
         $user = Auth::user();
 
-        $userAttempt = UserExamAttempt::where('user_id', $user->id)
+        $examAttempt = ExamAttempt::where('user_id', $user->id)
             ->where('exam_id', $examId)
             ->first();
 
-        if (!$userAttempt) {
+        if (!$examAttempt) {
             return response()->json([
                 'success' => false,
                 'message' => 'No active attempt',
             ], 404);
         }
 
-        if ($userAttempt->completed) {
+        if ($examAttempt->status === 'completed') {
             return response()->json([
                 'success' => false,
                 'message' => 'Quiz already completed',
             ], 403);
         }
 
-        $remainingTime = $userAttempt->getRemainingTime();
-        $expired = $userAttempt->hasTimeExpired();
+        $remainingTime = $examAttempt->getRemainingTime();
+        $expired = $examAttempt->hasTimeExpired();
 
         // Auto-submit if time expired
-        if ($expired && !$userAttempt->completed) {
+        if ($expired) {
             return $this->autoSubmit($examId);
         }
 
@@ -378,108 +358,150 @@ class QuizAttemptController extends Controller
      */
     private function autoSubmit(int $examId): JsonResponse
     {
-        // Submit with empty answers (will count as 0 score)
-        return $this->submitAttempt(
-            new Request(['answers' => []]),
-            $examId
-        );
+        $user = Auth::user();
+        
+        $examAttempt = ExamAttempt::where('user_id', $user->id)
+            ->where('exam_id', $examId)
+            ->where('status', '!=', 'completed')
+            ->first();
+
+        if (!$examAttempt) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No active attempt to auto-submit',
+            ], 404);
+        }
+
+        $exam = Exam::find($examId);
+        $questions = $exam->questions()->with('options')->get();
+        $totalQuestions = $questions->count();
+        $timeTaken = $examAttempt->getTimeElapsed();
+
+        $examAttempt->update([
+            'end_time' => now(),
+            'completed_at' => now(),
+            'score' => 0,
+            'status' => 'completed',
+            'correct_answers' => 0,
+            'wrong_answers' => 0,
+            'time_taken' => $timeTaken,
+            'time_expired' => true,
+        ]);
+
+        UserDailyAnalytics::recordQuizAttempt($user->id, 0, 0, $totalQuestions, false);
+
+        SystemAnalytics::incrementAttempts(true);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Quiz auto-submitted (time expired)',
+            'data' => [
+                'score' => 0,
+                'points_earned' => 0,
+                'correct_answers' => 0,
+                'incorrect_answers' => $totalQuestions,
+                'total_questions' => $totalQuestions,
+                'accuracy_rate' => '0%',
+                'time_taken' => $timeTaken,
+                'time_expired' => true,
+                'answers' => [],
+            ]
+        ]);
     }
 
     /**
-     * Check if answer is correct
+     * Check individual answer against question data
      */
     private function checkAnswer($question, $userAnswer): bool
     {
-        switch ($question->question_type) {
-            case 'multiple_choice':
-                $correctOption = $question->options->firstWhere('is_correct', true);
-                return $correctOption && $correctOption->id == $userAnswer;
-                
-            case 'true_false':
-                return strtolower($userAnswer) === strtolower($question->correct_answer);
-                
-            case 'essay':
-                // Essays require manual grading
-                return false;
-                
-            default:
-                return false;
+        $type = $question->question_type;
+        
+        if (in_array($type, ['multiple_choice', 'mcq'])) {
+            // Check against options
+            $correctOption = $question->options->firstWhere('is_correct', true);
+            return $correctOption && (
+                strtolower(trim((string)$userAnswer)) === strtolower(trim((string)$correctOption->option_text)) ||
+                (isset($correctOption->option_label) && strtolower(trim((string)$userAnswer)) === strtolower(trim($correctOption->option_label)))
+            );
         }
+
+        if (in_array($type, ['true_false', 'blank', 'essay'])) {
+            // Check against questions.answer
+            return strtolower(trim((string)$userAnswer)) === strtolower(trim((string)$question->answer));
+        }
+
+        return false;
     }
 
     /**
-     * Update leaderboard for all time periods
+     * Update leaderboard for daily, weekly, monthly periods
      */
     private function updateLeaderboard(int $userId, int $points, int $correct, int $incorrect): void
     {
-        $today = today();
-        
-        // Daily leaderboard
-        $this->updatePeriodLeaderboard($userId, $points, $correct, $incorrect, 'daily', $today, $today);
-        
-        // Weekly leaderboard
-        $weekStart = $today->copy()->startOfWeek();
-        $weekEnd = $today->copy()->endOfWeek();
-        $this->updatePeriodLeaderboard($userId, $points, $correct, $incorrect, 'weekly', $weekStart, $weekEnd);
-        
-        // Monthly leaderboard
-        $monthStart = $today->copy()->startOfMonth();
-        $monthEnd = $today->copy()->endOfMonth();
-        $this->updatePeriodLeaderboard($userId, $points, $correct, $incorrect, 'monthly', $monthStart, $monthEnd);
-    }
+        $periods = [
+            ['daily', now()->startOfDay(), now()->endOfDay()],
+            ['weekly', now()->startOfWeek(), now()->endOfWeek()],
+            ['monthly', now()->startOfMonth(), now()->endOfMonth()],
+        ];
 
-    /**
-     * Update leaderboard for a specific period
-     */
-    private function updatePeriodLeaderboard(int $userId, int $points, int $correct, int $incorrect, string $periodType, $startDate, $endDate): void
-    {
-        $leaderboard = QuizLeaderboard::firstOrCreate(
-            [
+        foreach ($periods as [$type, $start, $end]) {
+            $leaderboard = QuizLeaderboard::firstOrCreate([
                 'user_id' => $userId,
-                'period_type' => $periodType,
-                'period_start' => $startDate,
-            ],
-            [
-                'period_end' => $endDate,
+                'period_type' => $type,
+                'period_start' => $start,
+            ], [
+                'period_end' => $end,
                 'total_points' => 0,
                 'correct_answers' => 0,
                 'incorrect_answers' => 0,
                 'quizzes_attempted' => 0,
                 'accuracy_rate' => 0,
-            ]
-        );
+            ]);
 
-        $leaderboard->addPoints($points, $correct, $incorrect);
+            $leaderboard->addPoints($points, $correct, $incorrect);
+        }
 
-        // Recalculate ranks for this period
-        QuizLeaderboard::recalculateRanks($periodType, $startDate);
+        QuizLeaderboard::recalculateRanks('daily', now()->startOfDay());
+        QuizLeaderboard::recalculateRanks('weekly', now()->startOfWeek());
+        QuizLeaderboard::recalculateRanks('monthly', now()->startOfMonth());
     }
 
     /**
      * Get user's quiz history
      */
-    public function getUserHistory(): JsonResponse
+    public function history(): JsonResponse
     {
         $user = Auth::user();
 
-        $attempts = UserExamAttempt::with('exam')
+        $attempts = ExamAttempt::with('exam')
             ->where('user_id', $user->id)
-            ->where('completed', true)
-            ->orderBy('completed_at', 'desc')
-            ->get()
-            ->map(function ($attempt) {
-                return [
-                    'exam_id' => $attempt->exam_id,
-                    'exam_title' => $attempt->exam->exam_title,
-                    'category' => $attempt->exam->category->name,
-                    'attempted_at' => $attempt->attempted_at,
-                    'completed_at' => $attempt->completed_at,
-                ];
-            });
+            ->whereHas('exam.category', function ($q) {
+                $q->where('slug', 'quiz');
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
 
         return response()->json([
             'success' => true,
-            'data' => $attempts,
+            'data' => $attempts->map(function ($attempt) {
+                return [
+                    'id' => $attempt->id,
+                    'exam_id' => $attempt->exam_id,
+                    'exam_title' => $attempt->exam->exam_title ?? 'Unknown',
+                    'score' => $attempt->score,
+                    'correct_answers' => $attempt->correct_answers,
+                    'wrong_answers' => $attempt->wrong_answers,
+                    'status' => $attempt->status,
+                    'time_taken' => $attempt->time_taken,
+                    'started_at' => $attempt->start_time,
+                    'completed_at' => $attempt->completed_at,
+                ];
+            }),
+            'meta' => [
+                'current_page' => $attempts->currentPage(),
+                'last_page' => $attempts->lastPage(),
+                'total' => $attempts->total(),
+            ],
         ]);
     }
 }

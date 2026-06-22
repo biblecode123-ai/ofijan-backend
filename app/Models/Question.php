@@ -68,6 +68,8 @@ class Question extends Model
         'question_type',
         'topic_id',
         'sub_topic_id',
+        'course_id',
+        'chapter_id',
         'difficulty',
         'domain',
         'difficulty_level',
@@ -126,6 +128,16 @@ class Question extends Model
     public function topic()
     {
         return $this->belongsTo(Topic::class, 'topic_id');
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class, 'course_id');
+    }
+
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class, 'chapter_id');
     }
 
     public function blueprintAreas()

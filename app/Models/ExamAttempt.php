@@ -72,6 +72,7 @@ class ExamAttempt extends Model
         'score',
         'start_time',
         'end_time',
+        'completed_at',
         'session_id',
         'extra_time_used',
         'time_expired',
@@ -91,6 +92,7 @@ class ExamAttempt extends Model
         'score' => 'decimal:2',
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'completed_at' => 'datetime',
         'extra_time_used' => 'integer',
         'time_expired' => 'boolean',
         'deleted_at' => 'datetime',
@@ -144,5 +146,34 @@ class ExamAttempt extends Model
     public function studentAnswers()
     {
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
+    }
+
+    public function markCompleted(): void
+    {
+        $this->update([
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+    }
+
+    public function isInProgress(): bool
+    {
+        return $this->status === 'started' || $this->status === 'in_progress';
+    }
+
+    public function getTimeElapsed(): int
+    {
+        return now()->diffInSeconds($this->start_time ?? $this->created_at);
+    }
+
+    public function hasTimeExpired(): bool
+    {
+        return $this->getTimeElapsed() >= 1440;
+    }
+
+    public function getRemainingTime(): int
+    {
+        $remaining = 1440 - $this->getTimeElapsed();
+        return max(0, $remaining);
     }
 }
