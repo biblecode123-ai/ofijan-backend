@@ -59,10 +59,28 @@ class CurriculumController extends Controller
     {
         $course = Course::with([
             'chapters' => fn($q) => $q->withCount(['topics', 'questions'])->orderBy('order_index'),
-            'departments',
+            'departments.college',
         ])->findOrFail($id);
 
-        return response()->json(['data' => $course]);
+        $dept = $course->departments->first();
+        $data = [
+            'id' => $course->id,
+            'name' => $course->name,
+            'code' => $course->code,
+            'college_id' => $dept?->college?->id,
+            'college_name' => $dept?->college?->name,
+            'department_id' => $dept?->id,
+            'department_name' => $dept?->name,
+            'description' => $course->description ?? '',
+            'credits' => $course->credit_hours ?? 0,
+            'credit_hours' => $course->credit_hours ?? 0,
+            'is_active' => $course->is_active,
+            'created_at' => $course->created_at,
+            'updated_at' => $course->updated_at,
+            'chapters' => $course->chapters,
+        ];
+
+        return response()->json(['data' => ['data' => $data]]);
     }
 
     public function storeCourse(Request $request): JsonResponse
@@ -185,8 +203,26 @@ class CurriculumController extends Controller
     public function departmentCourses(int $departmentId): JsonResponse
     {
         $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
-            ->with(['chapters', 'departments'])
-            ->get();
+            ->with(['chapters', 'departments.college'])
+            ->get()
+            ->map(function ($course) {
+                $dept = $course->departments->first();
+                return [
+                    'id' => $course->id,
+                    'name' => $course->name,
+                    'code' => $course->code,
+                    'college_id' => $dept?->college?->id,
+                    'college_name' => $dept?->college?->name,
+                    'department_id' => $dept?->id,
+                    'department_name' => $dept?->name,
+                    'description' => $course->description ?? '',
+                    'credits' => $course->credit_hours ?? 0,
+                    'credit_hours' => $course->credit_hours ?? 0,
+                    'is_active' => $course->is_active,
+                    'created_at' => $course->created_at,
+                    'updated_at' => $course->updated_at,
+                ];
+            });
 
         return response()->json(['data' => $courses]);
     }

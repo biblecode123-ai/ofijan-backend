@@ -15,6 +15,8 @@ class Course extends Model
     protected $fillable = [
         'code',
         'name',
+        'description',
+        'credit_hours',
         'is_active',
     ];
 

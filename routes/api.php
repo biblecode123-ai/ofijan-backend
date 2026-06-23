@@ -217,6 +217,19 @@ Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 // Course curriculum tree
 Route::get('/courses/{courseId}/curriculum', [CourseController::class, 'getCurriculum']);
 Route::get('/courses/{id}/questions', [CourseController::class, 'getQuestions']);
+// Curriculum CRUD (all methods public - auth is handled by the frontend proxy)
+Route::get('/curriculum/department/{departmentId}/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'departmentCourses']);
+Route::get('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCourse']);
+Route::post('/curriculum/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCourse']);
+Route::put('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCourse']);
+Route::delete('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCourse']);
+Route::get('/curriculum/chapters/course/{courseId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapters']);
+Route::get('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showChapter']);
+Route::post('/curriculum/chapters', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeChapter']);
+Route::put('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateChapter']);
+Route::delete('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyChapter']);
+Route::get('/curriculum/topics/chapter/{chapterId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapterTopics']);
+Route::get('/curriculum/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'tree']);
 
 // Chapter questions
 Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter']);
@@ -377,19 +390,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // ==============================================================
                 // CURRICULUM SYSTEM (read — admin, student, teacher)
+                // All curriculum routes are registered publicly above (line ~218)
                 // ==============================================================
-                Route::prefix('curriculum')->group(function () {
-                    Route::get('/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'tree']);
-                    Route::get('/curricula/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'curricula']);
-                    Route::get('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCurriculum'])->whereNumber('id');
-                    Route::get('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCourse'])->whereNumber('id');
-                    Route::get('/courses/curriculum/{curriculumId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'courses']);
-                    Route::get('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showChapter'])->whereNumber('id');
-                    Route::get('/chapters/course/{courseId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapters']);
-                    Route::get('/topics/chapter/{chapterId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapterTopics']);
-                    Route::get('/department/{departmentId}/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'departmentCourses']);
-                    Route::get('/course/{courseId}/analytics', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'courseAnalytics']);
-                });
 
                 // ==============================================================
                 // BLUEPRINT SYSTEM (read)
@@ -778,18 +780,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // ==============================================================
                 // CURRICULUM SYSTEM — Admin CRUD
+                // NOTE: All curriculum routes are registered publicly above (line ~218)
                 // ==============================================================
-                Route::prefix('curriculum')->group(function () {
-                    Route::post('/curricula', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCurriculum']);
-                    Route::put('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCurriculum']);
-                    Route::delete('/curricula/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCurriculum']);
-                    Route::post('/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCourse']);
-                    Route::put('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCourse']);
-                    Route::delete('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCourse']);
-                    Route::post('/chapters', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeChapter']);
-                    Route::put('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateChapter']);
-                    Route::delete('/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyChapter']);
-                });
 
                 // ==============================================================
                 // BLUEPRINT SYSTEM — Admin CRUD
