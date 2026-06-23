@@ -567,6 +567,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::get('notifications', [\App\Http\Controllers\Api\StudyAdminController::class, 'notifications']);
                     Route::get('analytics', [\App\Http\Controllers\Api\StudyAdminController::class, 'analytics']);
                     Route::get('students/{id}/insights', [\App\Http\Controllers\Api\StudyAdminController::class, 'studentInsights']);
+                    Route::get('at-risk', [\App\Http\Controllers\Api\StudyAdminController::class, 'atRiskStudents']);
+                    Route::get('blueprint-readiness', [\App\Http\Controllers\Api\StudyAdminController::class, 'getBlueprintReadiness']);
                 });
 
                 // Exam categories (additional read endpoints for authenticated users)

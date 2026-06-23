@@ -399,6 +399,24 @@ class QuestionController extends Controller
 
                 $question->update($questionData);
 
+                // Handle exam_id to sync exam_question pivot record
+                if ($request->has('exam_id')) {
+                    if (is_null($request->exam_id)) {
+                        DB::table('exam_questions')
+                            ->where('question_id', $question->id)
+                            ->delete();
+                    } else {
+                        DB::table('exam_questions')->updateOrInsert(
+                            ['question_id' => $question->id],
+                            [
+                                'exam_id' => $request->exam_id,
+                                'order_number' => $request->order_number ?? 0,
+                                'points' => $request->points ?? 1,
+                            ]
+                        );
+                    }
+                }
+
                 // Sync matching pairs
                 if ($request->has('matching_pairs')) {
                     $question->matchingPairs()->delete();

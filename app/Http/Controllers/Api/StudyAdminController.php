@@ -152,8 +152,9 @@ class StudyAdminController extends Controller
                 'target.course:id,name',
                 'target.chapter:id,name',
                 'target.topic:id,name',
-                'studyPlan.availabilities',
             ])->findOrFail($id);
+
+            $task->load('studyPlan.availabilities');
 
             return response()->json($task);
         } catch (\Exception $e) {
@@ -395,5 +396,234 @@ class StudyAdminController extends Controller
             Log::error('StudyAdmin::studentInsights error: ' . $e->getMessage());
             return response()->json(['message' => 'Failed to fetch student insights'], 500);
         }
+    }
+
+    public function atRiskStudents(Request $request)
+    {
+        try {
+            $query = User::with(['department:id,name'])->where('role', 'student');
+
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
+            }
+            if ($request->filled('search')) {
+                $query->where('name', 'like', '%' . $request->search . '%');
+            }
+            if ($request->filled('date_from')) {
+                $query->whereDate('created_at', '>=', $request->date_from);
+            }
+            if ($request->filled('date_to')) {
+                $query->whereDate('created_at', '<=', $request->date_to);
+            }
+            if ($request->filled('days')) {
+                $query->whereDate('created_at', '>=', now()->subDays((int) $request->days));
+            }
+
+            $perPage = min(max((int) ($request->get('per_page') ?? 15), 1), 100);
+            $students = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+            $enhancedData = $students->getCollection()->map(function ($student) {
+                $student->plan_count = StudyPlan::where('student_id', $student->id)->count();
+                $student->completed_tasks = StudyPlanTask::whereHas('studyPlan', function ($q) use ($student) {
+                    $q->where('student_id', $student->id);
+                })->where('status', 'completed')->count();
+                $student->missed_tasks = StudyPlanTask::whereHas('studyPlan', function ($q) use ($student) {
+                    $q->where('student_id', $student->id);
+                })->where('status', 'missed')->count();
+                $student->total_tasks = StudyPlanTask::whereHas('studyPlan', function ($q) use ($student) {
+                    $q->where('student_id', $student->id);
+                })->count();
+                $student->avg_score = StudyQuiz::where('student_id', $student->id)->where('status', 'completed')->avg('score') ?? 0;
+                $student->risk_score = $this->calculateRiskScore($student);
+                
+                return $student;
+            });
+
+            $students->setCollection($enhancedData);
+
+            return response()->json($students);
+        } catch (\Exception $e) {
+            Log::error('StudyAdmin::atRiskStudents error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to fetch at-risk students'], 500);
+        }
+    }
+
+    private function calculateRiskScore($student)
+    {
+        $score = 0;
+        
+        if ($student->plan_count === 0) $score += 30;
+        else {
+            $completionRate = $student->total_tasks > 0 ? ($student->completed_tasks / $student->total_tasks) * 100 : 0;
+            $score += (100 - $completionRate) * 0.4;
+        }
+        
+        if ($student->missed_tasks > 0) {
+            $missedPenalty = min($student->missed_tasks * 5, 30);
+            $score += $missedPenalty;
+        }
+        
+        $score += (100 - min($student->avg_score, 100)) * 0.3;
+        $score += ($student->created_at && now()->diffInDays($student->created_at) > 30) ? 10 : 0;
+        
+        return round(min($score, 100));
+    }
+
+    public function getBlueprintReadiness(Request $request)
+    {
+        try {
+            $query = User::with(['department:id,name', 'studyPlans.department:id,name'])
+                ->where('role', 'student');
+
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
+            }
+            if ($request->filled('student_id')) {
+                $query->where('id', $request->student_id);
+            }
+
+            $students = $query->get();
+
+            $enhancedData = $students->map(function ($student) {
+                $student->ready_score = $this->calculateReadinessScore($student);
+                $student->recommendations = $this->generateRecommendations($student);
+                $student->strong_areas = $this->getStrongAreas($student);
+                $student->improvement_areas = $this->getImprovementAreas($student);
+                
+                return $student;
+            });
+
+            $departments = $enhancedData->pluck('department.name', 'department.id')->unique();
+            $totalReady = $enhancedData->where('ready_score', '>=', 70)->count();
+            $highRisk = $enhancedData->where('ready_score', '<', 40)->count();
+
+            return response()->json([
+                'students' => $enhancedData,
+                'summary' => [
+                    'total_students' => $students->count(),
+                    'ready_score_distribution' => [
+                        'excellent' => $enhancedData->where('ready_score', '>=', 85)->count(),
+                        'good' => $enhancedData->whereBetween('ready_score', [70, 84])->count(),
+                        'average' => $enhancedData->whereBetween('ready_score', [55, 69])->count(),
+                        'below_average' => $enhancedData->whereBetween('ready_score', [40, 54])->count(),
+                        'needs_support' => $enhancedData->where('ready_score', '<', 40)->count(),
+                    ],
+                    'department_readiness' => $this->getDepartmentReadiness($enhancedData),
+                ],
+                'summary' => [
+                    'total_students' => $students->count(),
+                    'overall_average_score' => round($enhancedData->avg('ready_score') ?? 0, 1),
+                    'excellent_count' => $enhancedData->where('ready_score', '>=', 85)->count(),
+                    'good_count' => $enhancedData->whereBetween('ready_score', [70, 84])->count(),
+                    'average_count' => $enhancedData->whereBetween('ready_score', [55, 69])->count(),
+                    'below_average_count' => $enhancedData->whereBetween('ready_score', [40, 54])->count(),
+                    'needs_support_count' => $enhancedData->where('ready_score', '<', 40)->count(),
+                    'ready_percentage' => $enhancedData->where('ready_score', '>=', 70)->count(),
+                    'high_risk_percentage' => $enhancedData->where('ready_score', '<', 40)->count(),
+                ],
+                'departments' => $departments->toArray(),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('StudyAdmin::getBlueprintReadiness error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to fetch blueprint readiness'], 500);
+        }
+    }
+
+    private function calculateReadinessScore($student)
+    {
+        $score = 0;
+        
+        if ($student->department && $student->studyPlans->count() > 0) $score += 20;
+        $completionRate = $student->total_tasks > 0 ? ($student->completed_tasks / $student->total_tasks) * 100 : 0;
+        $score += min($completionRate, 40);
+        
+        $avgScore = $student->avg_score ?? 0;
+        $score += min($avgScore, 30);
+        
+        if ($student->total_tasks > 0) $score += 10;
+        
+        $daysSinceLastActivity = $student->studyPlans->isNotEmpty() ? $student->studyPlans->max('updated_at') : now();
+        if ($daysSinceLastActivity && now()->diffInDays($daysSinceLastActivity) < 7) $score += 10;
+        
+        $consistency = $student->studyPlans->count() > 0 ? 100 : 0;
+        $score += $consistency;
+        
+        return round(min($score, 100));
+    }
+
+    private function generateRecommendations($student)
+    {
+        $recommendations = [];
+        
+        if ($student->plan_count === 0) {
+            $recommendations[] = "Create a study plan to get started with structured learning";
+        }
+        
+        if ($student->total_tasks > 0) {
+            $completionRate = $student->total_tasks > 0 ? ($student->completed_tasks / $student->total_tasks) * 100 : 0;
+            if ($completionRate < 30) {
+                $recommendations[] = "Focus on completing pending study plan tasks - current completion rate is low";
+            }
+        }
+        
+        if ($student->avg_score < 50) {
+            $recommendations[] = "Improve quiz performance - consider reviewing core concepts and practicing more";
+        }
+        
+        if ($student->missed_tasks > 5) {
+            $recommendations[] = "Address missed tasks - schedule time to catch up on overdue work";
+        }
+        
+        if ($student->ready_score < 40) {
+            $recommendations[] = "Urgent: Get additional academic support - current readiness level is below threshold";
+        }
+        
+        return $recommendations;
+    }
+
+    private function getStrongAreas($student)
+    {
+        $strongAreas = [];
+        
+        if ($student->avg_score >= 80) $strongAreas[] = "Quiz Performance";
+        if ($student->total_tasks > 0 && $student->completed_tasks / $student->total_tasks >= 0.7) $strongAreas[] = "Task Completion";
+        if ($student->studyPlans->count() >= 2) $strongAreas[] = "Study Planning";
+        if ($student->missed_tasks === 0 && $student->total_tasks > 0) $strongAreas[] = "Consistency";
+        
+        return $strongAreas;
+    }
+
+    private function getImprovementAreas($student)
+    {
+        $improvementAreas = [];
+        
+        if ($student->avg_score < 60) $improvementAreas[] = "Quiz Scores";
+        if ($student->total_tasks > 0 && $student->completed_tasks / $student->total_tasks < 0.5) $improvementAreas[] = "Task Completion Rate";
+        if ($student->missed_tasks > 0) $improvementAreas[] = "Reduce Missed Tasks";
+        if ($student->studyPlans->count() === 0) $improvementAreas[] = "Create Study Plan";
+        
+        return $improvementAreas;
+    }
+
+    private function getDepartmentReadiness($students)
+    {
+        $departments = [];
+        
+        foreach ($students as $student) {
+            if (!$student->department_id) continue;
+            
+            if (!isset($departments[$student->department_id])) {
+                $deptStudents = $students->where('department_id', $student->department_id);
+                $departments[$student->department_id] = [
+                    'name' => $student->department->name ?? 'Unknown',
+                    'average_score' => round($deptStudents->avg('ready_score') ?? 0, 1),
+                    'total_students' => $deptStudents->count(),
+                    'ready_percentage' => $deptStudents->where('ready_score', '>=', 70)->count(),
+                    'needs_support_count' => $deptStudents->where('ready_score', '<', 40)->count(),
+                ];
+            }
+        }
+        
+        return array_values($departments);
     }
 }
