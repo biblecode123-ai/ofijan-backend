@@ -569,7 +569,7 @@ class ExamController extends Controller
                 'is_active' => $exam->is_active ?? true,
                 'is_premium' => $exam->is_premium ?? false,
                 'total_time' => $exam->total_time,
-                'questions' => $questions->map(function ($question) {
+                'questions' => $questions->map(function ($question) use ($exam) {
                     return [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
@@ -666,7 +666,7 @@ class ExamController extends Controller
                 ->with(['options', 'topic'])
                 ->get();
 
-            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) {
+            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam) {
                 return [
                     'id' => $question->id,
                     'question_text' => $question->question_text,
