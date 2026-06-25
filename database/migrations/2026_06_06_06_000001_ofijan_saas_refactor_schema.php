@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 return new class extends Migration {
     /**
@@ -14,7 +15,7 @@ return new class extends Migration {
         // 1. Update exam_categories table
         Schema::table('exam_categories', function (Blueprint $table) {
             if (!Schema::hasColumn('exam_categories', 'slug')) {
-                $table->string('slug')->unique()->after('name')->nullable();
+                 $table->string('slug', 191)->unique()->after('name')->nullable();
             }
             if (!Schema::hasColumn('exam_categories', 'status')) {
                 $table->enum('status', ['active', 'inactive', 'draft'])->default('active')->after('description');
@@ -32,7 +33,7 @@ return new class extends Migration {
         // Make slug non-nullable after population
         // Note: unique() is NOT called here because it was already added when the column was created
         // Use raw SQL to avoid Doctrine DBAL enum type issues
-        \DB::statement("ALTER TABLE exam_categories MODIFY COLUMN slug VARCHAR(255) NOT NULL");
+            \DB::statement("ALTER TABLE exam_categories MODIFY COLUMN slug VARCHAR(191) NOT NULL");
 
         // 2. Update exam_attempts table
         // Note: Changing ENUMs in Laravel/MySQL can be tricky. We'll use a raw statement for the enum update.

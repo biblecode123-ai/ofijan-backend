@@ -17,7 +17,7 @@ return new class extends Migration
     {
         Schema::create('delta_sync_tracking', function (Blueprint $table) {
             $table->id();
-            $table->string('model_type', 255); // Full class name of the model
+            $table->string('model_type', 100); // Full class name of the model
             $table->unsignedBigInteger('model_id'); // ID of the deleted record
             $table->timestamp('deleted_at'); // When the record was deleted
             $table->timestamp('created_at')->useCurrent();

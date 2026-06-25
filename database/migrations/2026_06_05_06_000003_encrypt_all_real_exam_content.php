@@ -22,7 +22,7 @@ return new class extends Migration
                 $table->boolean('is_real_exam')->default(false)->after('password');
             }
             if (!Schema::hasColumn('exams', 'encrypted_title')) {
-                $table->text('encrypted_title')->nullable()->after('is_real_exam');
+                $table->string('encrypted_title', 191)->nullable()->after('is_real_exam');
             }
             if (!Schema::hasColumn('exams', 'encrypted_description')) {
                 $table->text('encrypted_description')->nullable()->after('encrypted_title');
@@ -85,16 +85,12 @@ return new class extends Migration
         // 5. Create indexes for encrypted columns
         Schema::table('exams', function (Blueprint $table) {
             $table->index(['is_real_exam']);
-            $table->index(['encrypted_title']);
         });
+        DB::statement('ALTER TABLE exams ADD INDEX exams_encrypted_title_index (encrypted_title(191))');
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->index(['question_text']);
-        });
+        DB::statement('ALTER TABLE questions ADD INDEX questions_question_text_index (question_text(191))');
 
-        Schema::table('question_options', function (Blueprint $table) {
-            $table->index(['option_text']);
-        });
+        DB::statement('ALTER TABLE question_options ADD INDEX question_options_option_text_index (option_text(191))');
     }
 
     /**
@@ -107,16 +103,12 @@ return new class extends Migration
         // 1. Remove indexes
         Schema::table('exams', function (Blueprint $table) {
             $table->dropIndex(['is_real_exam']);
-            $table->dropIndex(['encrypted_title']);
         });
+        DB::statement('ALTER TABLE exams DROP INDEX exams_encrypted_title_index');
 
-        Schema::table('questions', function (Blueprint $table) {
-            $table->dropIndex(['question_text']);
-        });
+        DB::statement('ALTER TABLE questions DROP INDEX questions_question_text_index');
 
-        Schema::table('question_options', function (Blueprint $table) {
-            $table->dropIndex(['option_text']);
-        });
+        DB::statement('ALTER TABLE question_options DROP INDEX question_options_option_text_index');
 
         // 2. Remove new columns
         Schema::table('exams', function (Blueprint $table) {

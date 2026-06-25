@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('student_weakness_snapshots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('analyzed_type'); // topic, chapter, course, blueprint_area
+            $table->string('analyzed_type', 50); // topic, chapter, course, blueprint_area
             $table->unsignedBigInteger('reference_id');
-            $table->string('reference_name')->nullable();
+            $table->string('reference_name', 191)->nullable();
             $table->decimal('score', 5, 2); // 0-100
-            $table->string('classification'); // strong, average, weak
+            $table->string('classification', 50); // strong, average, weak
             $table->integer('total_questions_attempted')->default(0);
             $table->integer('correct_answers')->default(0);
             $table->timestamp('calculated_at');

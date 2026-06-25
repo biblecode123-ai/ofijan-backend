@@ -13,13 +13,26 @@ class QuestionsOptionsSeeder extends Seeder
         DB::table('question_options')->truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // Split into parts to avoid memory/autoloader issues
-        if (class_exists(QuestionsOptionsSeederPart1::class)) {
-            $this->call(QuestionsOptionsSeederPart1::class);
-        }
-
-        if (class_exists(QuestionsOptionsSeederPart2::class)) {
-            $this->call(QuestionsOptionsSeederPart2::class);
+        // Run large seeder parts in separate PHP subprocesses with raised memory
+        $php = defined('PHP_BINARY') ? PHP_BINARY : 'php';
+        $artisan = base_path('artisan');
+        $parts = [
+            database_path('seeders/Refactored/QuestionsOptionsSeederPart1.php') => 'Database\\Seeders\\Refactored\\QuestionsOptionsSeederPart1',
+            database_path('seeders/Refactored/QuestionsOptionsSeederPart2.php') => 'Database\\Seeders\\Refactored\\QuestionsOptionsSeederPart2',
+        ];
+        foreach ($parts as $file => $class) {
+            if (!file_exists($file)) {
+                continue;
+            }
+            $this->command?->info("Seeding part: $class (subprocess)");
+            $cmd = escapeshellarg($php) . ' -d memory_limit=1G ' . escapeshellarg($artisan) . ' db:seed --class="' . $class . '" --force';
+            $output = [];
+            $exit = 0;
+            exec($cmd, $output, $exit);
+            if ($exit !== 0) {
+                $msg = implode("\n", $output);
+                throw new \RuntimeException("Seeder part $class failed with exit $exit: $msg");
+            }
         }
 
         $this->seedPartFixCorrectAnswers();

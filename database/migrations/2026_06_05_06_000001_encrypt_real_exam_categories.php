@@ -18,7 +18,7 @@ return new class extends Migration
         // 1. Add is_real_exam column to exam_categories table
         Schema::table('exam_categories', function (Blueprint $table) {
             $table->boolean('is_real_exam')->default(false)->after('description');
-            $table->text('encrypted_name')->nullable()->after('is_real_exam');
+            $table->string('encrypted_name', 191)->nullable()->after('is_real_exam');
             $table->text('encrypted_description')->nullable()->after('encrypted_name');
         });
 
