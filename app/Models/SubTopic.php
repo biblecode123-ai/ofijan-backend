@@ -17,12 +17,14 @@ class SubTopic extends Model
     protected $fillable = [
         'topic_id',
         'name',
+        'order_index',
         'description',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'order_index' => 'integer',
     ];
 
     public function topic(): BelongsTo

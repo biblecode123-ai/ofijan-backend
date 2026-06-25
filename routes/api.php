@@ -32,7 +32,6 @@ use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\QuizAnalyticsController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizLeaderboardController;
-use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\ScholarshipTypeController;
 use App\Http\Controllers\UserActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
@@ -57,8 +56,14 @@ use App\Http\Controllers\PointsLeaderboardController;
 use App\Http\Controllers\Admin\GamificationSettingsController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ChapterController;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\CollegeController;
+use App\Http\Controllers\HomepageController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ScholarshipController;
 
-// TEMPORARY: Emergency sanitization route to fix 500 errors
 Route::get('/debug/sanitize-db', function () {
     $tables = [
         'exams' => ['created_at', 'updated_at', 'quiz_date'],
@@ -91,11 +96,7 @@ Route::get('/debug/sanitize-db', function () {
     }
     return response()->json(['success' => true, 'sanitized' => $results]);
 });
-use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\CollegeController;
-use App\Http\Controllers\HomepageController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+
 
 /* |-------------------------------------------------------------------------- | API ROUTES - ORGANIZED BY ACCESS LEVEL |-------------------------------------------------------------------------- | | This file organizes API endpoints by their access permissions: | 1. PUBLIC - No authentication required | 2. AUTHENTICATED - All logged in users | 3. STUDENT - Student role only | 4. ENCODER - Encoder role only | 5. ADMIN - Admin role only | 6. MULTI-ROLE - Accessible by multiple roles | | SECURITY: Rate limiting applied to sensitive endpoints | Middleware: ['sanctum', 'auth:api'] for stateful + token auth | */
 
@@ -148,7 +149,7 @@ Route::get('/health', function () {
 
         return response()->json($response, $statusCode);
     } catch (\Exception $e) {
-        \Log::error('Health check failed: ' . $e->getMessage());
+        \Illuminate\Support\Facades\Log::error('Health check failed: ' . $e->getMessage());
 
         return response()->json([
             'status' => 'error',
@@ -183,18 +184,18 @@ Route::get('/departments/public', function () {
             try {
                 $dept->load('college');
             } catch (\Exception $e) {
-                \Log::warning('Failed to load college for department ' . $dept->id);
+                \Illuminate\Support\Facades\Log::warning('Failed to load college for department ' . $dept->id);
             }
         }
         
-        \Log::info('Departments fetched', ['count' => $departments->count()]);
+        \Illuminate\Support\Facades\Log::info('Departments fetched', ['count' => $departments->count()]);
         
         return response()->json([
             'success' => true,
             'data' => $departments
         ]);
     } catch (\Exception $e) {
-        \Log::error('Failed to fetch departments: ' . $e->getMessage());
+        \Illuminate\Support\Facades\Log::error('Failed to fetch departments: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'Failed to load departments',
@@ -214,22 +215,7 @@ Route::get('/topics/{id}', [TopicController::class, 'show']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 
 // ---------- CURRICULUM HIERARCHY (Public) ----------
-// Course curriculum tree
-Route::get('/courses/{courseId}/curriculum', [CourseController::class, 'getCurriculum']);
-Route::get('/courses/{id}/questions', [CourseController::class, 'getQuestions']);
-// Curriculum CRUD (all methods public - auth is handled by the frontend proxy)
-Route::get('/curriculum/department/{departmentId}/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'departmentCourses']);
-Route::get('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showCourse']);
-Route::post('/curriculum/courses', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeCourse']);
-Route::put('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateCourse']);
-Route::delete('/curriculum/courses/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyCourse']);
-Route::get('/curriculum/chapters/course/{courseId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapters']);
-Route::get('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'showChapter']);
-Route::post('/curriculum/chapters', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'storeChapter']);
-Route::put('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'updateChapter']);
-Route::delete('/curriculum/chapters/{id}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'destroyChapter']);
-Route::get('/curriculum/topics/chapter/{chapterId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'chapterTopics']);
-Route::get('/curriculum/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\CurriculumController::class, 'tree']);
+// All curriculum routes moved to routes/curriculum.php
 
 // Chapter questions
 Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter']);
@@ -265,12 +251,12 @@ Route::get('/debug/tables', function () {
         return response()->json([
             'status' => 'ok',
             'table_counts' => [
-                'users' => \DB::table('users')->count(),
-                'exam_categories' => \DB::table('exam_categories')->count(),
-                'exams' => \DB::table('exams')->count(),
-                'questions' => \DB::table('questions')->count(),
-                'student_activity_logs' => \DB::table('student_activity_logs')->count(),
-                'exam_attempts' => \DB::table('exam_attempts')->count(),
+                'users' => DB::table('users')->count(),
+                'exam_categories' => DB::table('exam_categories')->count(),
+                'exams' => DB::table('exams')->count(),
+                'questions' => DB::table('questions')->count(),
+                'student_activity_logs' => DB::table('student_activity_logs')->count(),
+                'exam_attempts' => DB::table('exam_attempts')->count(),
             ],
         ]);
     } catch (\Exception $e) {
@@ -328,7 +314,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
 
                 // Blog management (create/edit)
-                Route::post('/posts', [PostController::class, 'store']);
+ Route::post('/posts', [PostController::class, 'store']);
                 Route::put('/posts/{id}', [PostController::class, 'update']);
                 Route::delete('/posts/{id}', [PostController::class, 'destroy']);
                 // Admin: Get all posts without pagination (for select boxes etc.)

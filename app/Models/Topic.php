@@ -40,10 +40,13 @@ class Topic extends Model
     protected $fillable = [
         'topic_name',
         'chapter_id',
+        'order_index',
         'description',
         'learning_objectives',
         'is_active',
     ];
+
+    protected $appends = ['name'];
 
     protected $casts = [
         'prerequisites' => 'array',
@@ -52,6 +55,11 @@ class Topic extends Model
         'metadata' => 'array',
         'is_active' => 'boolean',
     ];
+
+    public function getNameAttribute()
+    {
+        return $this->topic_name;
+    }
 
     public function questions()
     {

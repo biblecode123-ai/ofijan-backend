@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Chapter;
 use App\Models\Topic;
+use App\Models\SubTopic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -49,7 +50,7 @@ class CurriculumController extends Controller
     public function tree(int $departmentId): JsonResponse
     {
         $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
-            ->with(['chapters' => fn($q) => $q->with('topics')->orderBy('order_index')])
+            ->with(['chapters' => fn($q) => $q->with('topics.subTopics')->orderBy('order_index')])
             ->get();
 
         return response()->json(['data' => $courses]);
@@ -146,7 +147,7 @@ class CurriculumController extends Controller
     public function showChapter(int $id): JsonResponse
     {
         $chapter = Chapter::with([
-            'topics' => fn($q) => $q->withCount('questions'),
+            'topics' => fn($q) => $q->withCount('questions')->with('subTopics'),
             'course',
         ])->findOrFail($id);
 
@@ -161,7 +162,7 @@ class CurriculumController extends Controller
             'order_index' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
             'learning_objectives' => 'nullable|array',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
         ]);
 
         $chapter = Chapter::create($validated);
@@ -177,7 +178,7 @@ class CurriculumController extends Controller
             'order_index' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
             'learning_objectives' => 'nullable|array',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
         ]);
 
         $chapter->update($validated);
@@ -194,10 +195,116 @@ class CurriculumController extends Controller
     {
         $topics = Topic::where('chapter_id', $chapterId)
             ->withCount('questions')
+            ->with('subTopics')
+            ->orderBy('order_index')
             ->orderBy('topic_name')
             ->get();
 
         return response()->json(['data' => $topics]);
+    }
+
+    public function topicSubTopics(int $topicId): JsonResponse
+    {
+        $subTopics = SubTopic::where('topic_id', $topicId)
+            ->withCount('questions')
+            ->orderBy('order_index')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json(['data' => $subTopics]);
+    }
+
+    public function showTopic(int $id): JsonResponse
+    {
+        $topic = Topic::with('subTopics')->findOrFail($id);
+        return response()->json(['data' => $topic]);
+    }
+
+    public function storeTopic(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'chapter_id' => 'required|exists:chapters,id',
+            'name' => 'required|string|max:255',
+            'order_index' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $topic = Topic::create([
+            'chapter_id' => $validated['chapter_id'],
+            'topic_name' => $validated['name'],
+            'order_index' => $validated['order_index'] ?? 0,
+            'description' => $validated['description'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        return response()->json(['data' => $topic], 201);
+    }
+
+    public function updateTopic(Request $request, int $id): JsonResponse
+    {
+        $topic = Topic::findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'order_index' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'is_active' => 'boolean',
+        ]);
+
+        $updateData = [];
+        if (isset($validated['name'])) $updateData['topic_name'] = $validated['name'];
+        if (isset($validated['order_index'])) $updateData['order_index'] = $validated['order_index'];
+        if (isset($validated['description'])) $updateData['description'] = $validated['description'];
+        if (isset($validated['is_active'])) $updateData['is_active'] = $validated['is_active'];
+
+        $topic->update($updateData);
+        return response()->json(['data' => $topic]);
+    }
+
+    public function destroyTopic(int $id): JsonResponse
+    {
+        Topic::findOrFail($id)->delete();
+        return response()->json(['message' => 'Topic deleted']);
+    }
+
+    public function showSubTopic(int $id): JsonResponse
+    {
+        $subTopic = SubTopic::findOrFail($id);
+        return response()->json(['data' => $subTopic]);
+    }
+
+    public function storeSubTopic(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'topic_id' => 'required|exists:topics,id',
+            'name' => 'required|string|max:255',
+            'order_index' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $subTopic = SubTopic::create($validated);
+        return response()->json(['data' => $subTopic], 201);
+    }
+
+    public function updateSubTopic(Request $request, int $id): JsonResponse
+    {
+        $subTopic = SubTopic::findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'order_index' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $subTopic->update($validated);
+        return response()->json(['data' => $subTopic]);
+    }
+
+    public function destroySubTopic(int $id): JsonResponse
+    {
+        SubTopic::findOrFail($id)->delete();
+        return response()->json(['message' => 'SubTopic deleted']);
     }
 
     public function departmentCourses(int $departmentId): JsonResponse
