@@ -15,7 +15,7 @@ class Blueprint extends Model
         'department_id',
         'name',
         'description',
-        'is_active',
+        'status',
     ];
 
     protected function casts(): array

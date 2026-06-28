@@ -40,7 +40,7 @@ class BlueprintController extends Controller
             'department_id' => 'required|exists:departments,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'is_active' => 'boolean',
+            'status' => 'boolean',
         ]);
 
         $blueprint = $this->blueprintService->createBlueprint($validated);
@@ -58,7 +58,7 @@ class BlueprintController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
-            'is_active' => 'boolean',
+            'status' => 'boolean',
         ]);
 
         return response()->json([

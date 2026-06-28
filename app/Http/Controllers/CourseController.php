@@ -132,4 +132,16 @@ class CourseController extends Controller
             ], 500);
         }
     }
+
+    public function getCourses(): JsonResponse
+    {
+        $courses = Course::all();
+        return response()->json(['data' => $courses]);
+    }
+
+    public function getCourseByDepartment($departmentId): JsonResponse
+    {
+        $courses = Course::where('department_id', $departmentId)->get();
+        return response()->json(['data' => $courses]);
+    }
 }

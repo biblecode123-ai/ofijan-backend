@@ -63,6 +63,7 @@ use App\Http\Controllers\HomepageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ScholarshipController;
+use App\Http\Controllers\NotificationController;
 
 Route::get('/debug/sanitize-db', function () {
     $tables = [
@@ -346,6 +347,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
         // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
         // ==============================================================
 
+        // Route::get('/courses', [CourseController::class, 'getCourses']);
+        // Route::get('/courses/{departmentId}', [CourseController::class, 'getCourseByDepartment']);
+
 
         Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
@@ -552,7 +556,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::get('sessions', [\App\Http\Controllers\Api\StudyAdminController::class, 'sessions']);
                     Route::get('quizzes', [\App\Http\Controllers\Api\StudyAdminController::class, 'quizzes']);
                     Route::get('quizzes/{id}', [\App\Http\Controllers\Api\StudyAdminController::class, 'quizDetail']);
-                    Route::get('notifications', [\App\Http\Controllers\Api\StudyAdminController::class, 'notifications']);
+                    //Route::get('notifications', [\App\Http\Controllers\Api\StudyAdminController::class, 'notifications']);
                     Route::get('analytics', [\App\Http\Controllers\Api\StudyAdminController::class, 'analytics']);
                     Route::get('students/{id}/insights', [\App\Http\Controllers\Api\StudyAdminController::class, 'studentInsights']);
                     Route::get('at-risk', [\App\Http\Controllers\Api\StudyAdminController::class, 'atRiskStudents']);
@@ -599,11 +603,11 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/user', [AuthController::class, 'profile']);
 
                 // Notifications
-                Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
-                Route::get('/notifications/unread-count', [\App\Http\Controllers\NotificationController::class, 'unreadCount']);
-                Route::put('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
-                Route::put('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
-                Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy']);
+                Route::get('/notifications', [NotificationController::class, 'index']);
+                Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+                Route::put('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead']);
+                Route::put('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead']);
+                Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 
                 // Leaderboards (read)
                 Route::get('/leaderboard', [LeaderboardController::class, 'index']);
