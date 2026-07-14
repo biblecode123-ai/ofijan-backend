@@ -71,10 +71,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             Refactored\CollegesSeeder::class,
             Refactored\DepartmentsSeeder::class,
+            Refactored\CoCDepartmentsSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
+            Refactored\HolisticMarketingExamSeeder::class,
+            Refactored\HolisticMarketingQuestionsSeeder::class,
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
             // Exit Exams 2018 (New Clean Modular Seeders)
@@ -110,6 +113,7 @@ class DatabaseSeeder extends Seeder
             Academic\QuestionRelatedSeeder::class,
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
+            BloodCirculationSeeder::class,
         ]);
     }
 

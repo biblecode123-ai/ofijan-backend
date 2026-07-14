@@ -94,12 +94,7 @@ class DepartmentSeeder extends Seeder
             ['id' => '81', 'name' => 'Biology', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '82', 'name' => 'Chemistry', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '83', 'name' => 'Aptitude', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            // COC departments under college_id 6
-            ['id' => '84', 'name' => 'HNS', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '85', 'name' => 'Accounting', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '86', 'name' => 'Nurse', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '87', 'name' => 'Pharmacy', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '88', 'name' => 'Database', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            // COC departments now seeded via Refactored\CoCDepartmentsSeeder
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {

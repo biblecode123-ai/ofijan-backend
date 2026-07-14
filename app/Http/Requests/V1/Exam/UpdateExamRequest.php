@@ -20,7 +20,6 @@ class UpdateExamRequest extends FormRequest
             'password' => 'sometimes|nullable|string|max:255',
             'total_time' => 'sometimes|required|integer|min:1',
             'passing_percentage' => 'sometimes|nullable|integer|min:0|max:100',
-            'points_per_question' => 'sometimes|nullable|integer|min:0',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
             'is_active' => 'sometimes|boolean',

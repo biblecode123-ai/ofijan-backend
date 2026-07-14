@@ -67,15 +67,15 @@ class Exam extends Model
         'description',
         'category_id',
         'department_id',
+        'course_id',
         'password',
         'total_time',
         'passing_percentage',
-        'points_per_question',
         'created_by',
         'is_active',
         'is_daily_quiz',
         'quiz_date',
-        'is_premium',  // All quizzes are premium-only
+        'is_premium',
     ];
 
     protected $casts = [
@@ -163,6 +163,11 @@ class Exam extends Model
     public function department()
     {
         return $this->belongsTo(Department::class);
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
     }
 
     public function createdBy()

@@ -21,6 +21,11 @@ class Department extends Model
         return $this->belongsTo(College::class);
     }
 
+    public function courses()
+    {
+        return $this->hasMany(Course::class)->orderBy('sort_order');
+    }
+
     public function exams()
     {
         return $this->hasMany(Exam::class);

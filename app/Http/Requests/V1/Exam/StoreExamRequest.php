@@ -20,7 +20,6 @@ class StoreExamRequest extends FormRequest
             'password' => 'nullable|string|max:255',
             'total_time' => 'required|integer|min:1',
             'passing_percentage' => 'nullable|integer|min:0|max:100',
-            'points_per_question' => 'nullable|integer|min:0',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'required|exists:departments,id',
             'created_by' => 'nullable|exists:users,id',

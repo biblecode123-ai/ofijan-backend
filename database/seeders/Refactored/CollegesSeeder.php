@@ -39,6 +39,7 @@ class CollegesSeeder extends Seeder
             ['id' => 11, 'name' => 'College of Health Science', 'abbreviation' => 'HSc', 'created_at' => '2023-12-05 08:24:33', 'updated_at' => '2023-12-05 08:24:33', 'deleted_at' => null],
             ['id' => 12, 'name' => 'MWU', 'abbreviation' => 'MWU', 'created_at' => '2023-12-05 08:24:33', 'updated_at' => '2023-12-05 08:24:33', 'deleted_at' => null],
             ['id' => 111, 'name' => 'General Education / High School', 'abbreviation' => 'GEN', 'created_at' => '2025-03-02 19:04:24', 'updated_at' => '2025-03-02 19:04:24', 'deleted_at' => null],
+            ['id' => 6, 'name' => 'COC', 'abbreviation' => 'COC', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
         DB::table('colleges')->insertOrIgnore($data);
     }

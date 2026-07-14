@@ -37,8 +37,10 @@ class Topic extends Model
     use HasFactory;
 
     protected $fillable = [
+        'chapter_id',
         'topic_name',
         'is_active',
+        'sort_order',
     ];
 
     protected $casts = [
@@ -47,11 +49,22 @@ class Topic extends Model
         'tags' => 'array',
         'metadata' => 'array',
         'is_active' => 'boolean',
+        'sort_order' => 'integer',
     ];
+
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class);
+    }
 
     public function questions()
     {
         return $this->hasMany(Question::class, 'topic_id');
+    }
+
+    public function subtopics()
+    {
+        return $this->hasMany(Subtopic::class)->orderBy('sort_order');
     }
 
         /**
