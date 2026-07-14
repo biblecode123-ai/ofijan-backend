@@ -3,13 +3,10 @@
 namespace App\Services;
 
 use App\Http\Resources\ExamCategoryResource;
-use App\Http\Resources\ScholarshipResource;
 use App\Http\Resources\StudentTestimonialResource;
 use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamCategory;
-use App\Models\Post;
-use App\Models\Scholarship;
 use App\Models\StudentTestimonial;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,9 +17,12 @@ use Illuminate\Support\Facades\DB;
  */
 class HomepageService
 {
-    public function __construct(
-        private readonly PlatformStatsService $platformStats
-    ) {}
+    protected PlatformStatsService $platformStats;
+
+    public function __construct(PlatformStatsService $platformStats)
+    {
+        $this->platformStats = $platformStats;
+    }
 
     public function getBundle(): array
     {
@@ -31,8 +31,6 @@ class HomepageService
                 'stats' => $this->platformStats->getStats(),
                 'categories' => $this->getCategories(),
                 'exams' => $this->getPublicExams(),
-                'posts' => $this->getFeaturedPosts(),
-                'scholarships' => $this->getActiveScholarships(),
                 'testimonials' => $this->getPublishedTestimonials(),
                 'departments' => $this->getDepartments(),
             ];
@@ -112,47 +110,6 @@ class HomepageService
                 'created_at' => $exam->created_at,
             ];
         })->values()->all();
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function getFeaturedPosts(): array
-    {
-        $posts = Post::query()
-            ->with(['author:id,name,avatar'])
-            ->published()
-            ->featured()
-            ->orderByDesc('published_at')
-            ->limit(6)
-            ->get();
-
-        return $posts->map(function (Post $post) {
-            return [
-                'id' => $post->id,
-                'title' => $post->title,
-                'slug' => $post->slug,
-                'excerpt' => $post->excerpt ?? \Illuminate\Support\Str::limit(strip_tags((string) $post->body), 160),
-                'featured_image' => $post->featured_image,
-                'published_at' => $post->published_at,
-                'author' => $post->author?->name,
-            ];
-        })->values()->all();
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function getActiveScholarships(): array
-    {
-        $scholarships = Scholarship::query()
-            ->with(['scholarshipType'])
-            ->where('is_active', true)
-            ->orderByDesc('created_at')
-            ->limit(6)
-            ->get();
-
-        return ScholarshipResource::collection($scholarships)->resolve();
     }
 
     /**

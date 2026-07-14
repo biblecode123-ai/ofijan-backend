@@ -1,0 +1,839 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Dashboard;
+
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
+use App\Models\Question;
+use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
+use App\Models\SystemSetting;
+use App\Models\User;
+use App\Models\UserActivityLog;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+
+class AdminController extends BaseController
+{
+    public function dashboard(): JsonResponse
+    {
+        $safeFallback = [
+            'total_users' => 0,
+            'total_questions' => 0,
+            'total_exams' => 0,
+            'total_categories' => 0,
+            'active_students' => 0,
+            'pending_questions' => 0,
+            'total_exam_attempts' => 0,
+            'completed_attempts' => 0,
+            'total_revenue' => 0,
+            'active_subscriptions' => 0,
+            'recent_activity' => [],
+        ];
+
+        try {
+            $totalUsers = 0;
+            $totalQuestions = 0;
+            $totalExams = 0;
+            $totalCategories = 0;
+            $activeStudents = 0;
+            $pendingQuestions = 0;
+            $totalAttempts = 0;
+            $completedAttempts = 0;
+            $totalRevenue = 0;
+            $activeSubscriptions = 0;
+            $recentActivity = [];
+
+            try {
+                $totalUsers = User::whereHas('role', function ($q) {
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                })->count();
+                $totalStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+                $totalAdmins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
+                $totalEncoders = User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count();
+                $totalTeachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - User count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $totalQuestions = Question::count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Question count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $totalExams = Exam::count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Exam count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $activeExams = Exam::where('is_active', true)->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Active exams count failed: ' . $e->getMessage());
+                $activeExams = $totalExams;
+            }
+
+            try {
+                $totalCategories = ExamCategory::count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Category count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $activeStudents = User::whereHas('role', function ($q) {
+                        $q->where('slug', 'student');
+                    })
+                    ->where('is_active', true)
+                    ->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Active students count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $pendingQuestions = Question::where('approved', false)->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Pending questions count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $totalAttempts = ExamAttempt::count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Attempts count failed: ' . $e->getMessage());
+            }
+
+            try {
+                $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Completed attempts count failed: ' . $e->getMessage());
+            }
+
+            try {
+                if ($this->safeSchemaCheck('student_activity_logs')) {
+                    $recentActivity = UserActivityLog::with('user')
+                        ->latest()
+                        ->limit(10)
+                        ->get()
+                        ->map(function ($log) {
+                            return [
+                                'id' => $log->id ?? 0,
+                                'user_name' => $log->user?->name ?? 'Unknown',
+                                'activity_type' => $log->activity_type ?? 'unknown',
+                                'description' => $log->description ?? $log->activity_description ?? '',
+                                'created_at' => $log->created_at?->toISOString() ?? now()->toISOString(),
+                            ];
+                        })->toArray();
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Recent activity fetch failed: ' . $e->getMessage());
+            }
+
+            try {
+                if ($this->safeSchemaCheck('subscription_payments')) {
+                    $totalRevenue = SubscriptionPayment::where('status', 'approved')
+                        ->sum('amount') ?? 0;
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
+            }
+
+            try {
+                if ($this->safeSchemaCheck('subscriptions')) {
+                    $activeSubscriptions = Subscription::where('status', 'active')
+                        ->where('end_date', '>', now())
+                        ->count();
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Active subscriptions count failed: ' . $e->getMessage());
+            }
+
+            return $this->successResponse([
+                'total_users' => $totalUsers,
+                'total_students' => $totalStudents ?? 0,
+                'total_admins' => $totalAdmins ?? 0,
+                'total_encoders' => $totalEncoders ?? 0,
+                'total_teachers' => $totalTeachers ?? 0,
+                'total_questions' => $totalQuestions,
+                'total_exams' => $totalExams,
+                'active_exams' => $activeExams,
+                'total_categories' => $totalCategories,
+                'active_students' => $activeStudents,
+                'pending_questions' => $pendingQuestions,
+                'total_exam_attempts' => $totalAttempts,
+                'completed_attempts' => $completedAttempts,
+                'total_revenue' => round($totalRevenue, 2),
+                'active_subscriptions' => $activeSubscriptions,
+                'recent_activity' => $recentActivity,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('AdminController::dashboard - CRITICAL ERROR: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return $this->successResponse($safeFallback, 'Dashboard data retrieved with fallback values');
+        }
+    }
+
+    public function getUserStats(Request $request): JsonResponse
+    {
+        try {
+            $total = User::count();
+            $students = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+            $teachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
+            $admins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
+            $encoders = User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count();
+            $premium = User::where('is_premium', true)->count();
+
+            return $this->successResponse([
+                'total' => $total,
+                'byRole' => [
+                    'student' => $students,
+                    'teacher' => $teachers,
+                    'admin' => $admins,
+                    'encoder' => $encoders,
+                ],
+                'premium' => $premium,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getUserStats error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to fetch user statistics', $e);
+        }
+    }
+
+    public function getDashboardStats(): JsonResponse
+    {
+        try {
+            $now = Carbon::now();
+            $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
+            $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
+
+            $totalUsers = User::whereHas('role', function ($q) {
+                $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+            })->count();
+            $usersLastMonth = User::whereHas('role', function ($q) {
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                })
+                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->count();
+            $usersPercentage = $this->calculatePercentageChange($usersLastMonth, $totalUsers - $usersLastMonth);
+
+            $totalQuestions = Question::count();
+            $questionsLastMonth = Question::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $questionsPercentage = $this->calculatePercentageChange($questionsLastMonth, $totalQuestions - $questionsLastMonth);
+
+            $activeExams = Exam::where('is_active', true)->count();
+            $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+            $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
+
+            $userGrowth = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $date = $now->copy()->subMonths($i);
+                $count = User::whereHas('role', function ($q) {
+                        $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                    })
+                    ->whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->count();
+                $userGrowth[] = [
+                    'date' => $date->format('Y-m'),
+                    'count' => $count
+                ];
+            }
+
+            $totalAttempts = ExamAttempt::count();
+            $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+            $examCompletionRate = $totalAttempts > 0 ? round(($completedAttempts / $totalAttempts) * 100, 2) : 0;
+
+            $averageScore = ExamAttempt::where('status', 'completed')
+                ->whereNotNull('score')
+                ->avg('score') ?? 0;
+
+            $totalStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+            $premiumStudents = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })
+                ->where('is_premium', true)
+                ->count();
+            $premiumConversionRate = $totalStudents > 0 ? round(($premiumStudents / $totalStudents) * 100, 2) : 0;
+
+            return $this->successResponse([
+                'total_users' => [
+                    'count' => $totalUsers,
+                    'percentage' => $usersPercentage,
+                    'vs_last_month' => $this->formatPercentage($usersPercentage),
+                ],
+                'total_questions' => [
+                    'count' => $totalQuestions,
+                    'percentage' => $questionsPercentage,
+                    'vs_last_month' => $this->formatPercentage($questionsPercentage),
+                ],
+                'active_exams' => [
+                    'count' => $activeExams,
+                    'percentage' => $examsPercentage,
+                    'vs_last_month' => $this->formatPercentage($examsPercentage),
+                ],
+                'user_growth' => $userGrowth,
+                'exam_completion_rate' => $examCompletionRate,
+                'average_score' => round($averageScore, 2),
+                'premium_conversion_rate' => $premiumConversionRate,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getDashboardStats - CRITICAL ERROR: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return $this->successResponse([
+                'total_users' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                'total_questions' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                'active_exams' => ['count' => 0, 'percentage' => 0, 'vs_last_month' => '0%'],
+                'user_growth' => [],
+                'exam_completion_rate' => 0,
+                'average_score' => 0,
+                'premium_conversion_rate' => 0,
+            ], 'Dashboard statistics retrieved with fallback values');
+        }
+    }
+
+    public function getDetailedAnalytics(): JsonResponse
+    {
+        try {
+            $now = Carbon::now();
+
+            $safeFallback = [
+                'total_users' => 0,
+                'total_revenue' => 0,
+                'total_exams' => 0,
+                'active_subscriptions' => 0,
+                'exam_distribution' => [],
+                'user_growth' => [],
+                'attempts' => [
+                    'daily' => 0,
+                    'weekly' => 0,
+                    'monthly' => 0,
+                    'lifetime' => 0,
+                ],
+                'categories' => []
+            ];
+
+            try {
+                if (!$this->checkRequiredTables()) {
+                    return $this->successResponse($safeFallback, 'Analytics data retrieved with fallback values (tables missing)');
+                }
+            } catch (\Exception $tableError) {
+                return $this->successResponse($safeFallback, 'Analytics data retrieved with fallback values');
+            }
+
+            $stats = $safeFallback;
+
+            try {
+                $stats['attempts'] = [
+                    'daily' => $this->safeCount(ExamAttempt::whereDate('created_at', $now->toDateString())),
+                    'weekly' => $this->safeCount(ExamAttempt::whereBetween('created_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])),
+                    'monthly' => $this->safeCount(ExamAttempt::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])),
+                    'lifetime' => $this->safeCount(ExamAttempt::query()),
+                ];
+            } catch (\Exception $attemptError) {
+                Log::warning('AdminController::getDetailedAnalytics - Attempt counts failed: ' . $attemptError->getMessage());
+            }
+
+            try {
+                $categories = ExamCategory::all();
+                $categoryStats = [];
+
+                foreach ($categories as $category) {
+                    try {
+                        $categoryStats[] = $this->getCategoryStats($category);
+                    } catch (\Exception $categoryError) {
+                        $categoryStats[] = [
+                            'id' => $category->id ?? 0,
+                            'name' => $category->category_name ?? 'Unknown',
+                            'exam_count' => 0,
+                            'question_count' => 0,
+                            'student_engagement' => 0,
+                            'total_attempts' => 0,
+                        ];
+                    }
+                }
+
+                $stats['categories'] = $categoryStats;
+            } catch (\Exception $categoriesError) {
+                Log::warning('AdminController::getDetailedAnalytics - Categories fetch failed: ' . $categoriesError->getMessage());
+            }
+
+            try {
+                $stats['total_exams'] = array_sum(array_column($stats['categories'], 'exam_count'));
+                $stats['total_questions'] = array_sum(array_column($stats['categories'], 'question_count'));
+                $stats['total_attempts'] = array_sum(array_column($stats['categories'], 'total_attempts'));
+            } catch (\Exception $computeError) {
+                Log::warning('AdminController::getDetailedAnalytics - Computed totals failed: ' . $computeError->getMessage());
+            }
+
+            return $this->successResponse($stats, 'Analytics data retrieved successfully');
+
+        } catch (\Exception $e) {
+            Log::error('AdminController::getDetailedAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return $this->successResponse([
+                'total_users' => 0,
+                'total_revenue' => 0,
+                'total_exams' => 0,
+                'active_subscriptions' => 0,
+                'exam_distribution' => [],
+                'user_growth' => [],
+                'attempts' => [
+                    'daily' => 0,
+                    'weekly' => 0,
+                    'monthly' => 0,
+                    'lifetime' => 0,
+                ],
+                'categories' => []
+            ], 'Analytics data retrieved with fallback values');
+        }
+    }
+
+    public function getPremiumUsers(Request $request): JsonResponse
+    {
+        try {
+            $page = (int) $request->get('page', 1);
+            $limit = (int) $request->get('limit', 10);
+
+            $page = max(1, $page);
+            $limit = min(max(1, $limit), 100);
+
+            $query = User::where('is_premium', true)
+                ->where(function ($q) {
+                    $q->where('premium_expires_at', '>', now())
+                        ->orWhereNull('premium_expires_at');
+                })->orderBy('created_at', 'desc');
+
+            $paginator = $query->paginate($limit);
+            $users = $paginator->getCollection();
+
+            $formattedUsers = $users->map(function ($user) {
+                $latestSubscription = $user->subscriptions()
+                    ->with('plan')
+                    ->where('status', 'active')
+                    ->latest('start_date')
+                    ->first();
+
+                $plan = $latestSubscription?->plan;
+
+                $source = 'Premium';
+                $amountPaid = 0;
+
+                if ($latestSubscription) {
+                    if ($latestSubscription->source === 'giveaway') {
+                        $source = 'Giveaway';
+                    } elseif ($latestSubscription->source === 'admin') {
+                        $source = 'Admin Grant';
+                    } elseif ($latestSubscription->source === 'payment' || ($plan && $plan->price > 0)) {
+                        $source = 'Paid Subscription';
+                        $amountPaid = (float) ($plan?->price ?? 0);
+                    }
+                }
+
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'is_premium' => $user->is_premium,
+                    'premium_expires_at' => $user->premium_expires_at?->toISOString(),
+                    'plan_name' => $plan?->name ?? $source,
+                    'source' => $source,
+                    'plan_id' => $plan?->id,
+                    'amount_paid' => $amountPaid,
+                    'currency' => 'ETB',
+                    'payment_status' => $latestSubscription?->status ?? 'active',
+                    'last_payment_date' => $latestSubscription?->start_date?->toISOString(),
+                ];
+            });
+
+            return $this->successResponse([
+                'data' => $formattedUsers,
+            ], 'Success', 200, [
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'total_pages' => $paginator->lastPage(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getPremiumUsers error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to load premium users', $e);
+        }
+    }
+
+    public function getAllUsers(Request $request): JsonResponse
+    {
+        try {
+            $page = (int) $request->get('page', 1);
+            $limit = (int) $request->get('limit', 15);
+            $search = $request->get('search', '');
+            $role = $request->get('role', '');
+
+            $page = max(1, $page);
+            $limit = min(max(1, $limit), 100);
+
+            $query = User::query();
+
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+
+            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
+                $query->where('role', $role);
+            }
+
+            $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
+            $users = $paginator->getCollection();
+
+            $counts = [
+                'all' => User::count(),
+                'student' => User::where('role', 'student')->count(),
+                'admin' => User::where('role', 'admin')->count(),
+                'encoder' => User::where('role', 'encoder')->count(),
+                'teacher' => User::where('role', 'teacher')->count(),
+            ];
+
+            $formattedUsers = $users->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_active' => $user->is_active,
+                    'is_premium' => $user->is_premium,
+                    'joined' => $user->created_at?->format('Y-m-d'),
+                    'created_at' => $user->created_at,
+                ];
+            });
+
+            return $this->successResponse([
+                'data' => $formattedUsers,
+                'counts' => $counts,
+            ], 'Success', 200, [
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'total_pages' => $paginator->lastPage(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getAllUsers error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to load users', $e);
+        }
+    }
+
+    public function userStatistics(): JsonResponse
+    {
+        try {
+            $total = User::count();
+            $students = User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count();
+            $teachers = User::whereHas('role', function ($q) { $q->where('slug', 'teacher'); })->count();
+            $admins = User::whereHas('role', function ($q) { $q->where('slug', 'admin'); })->count();
+            $encoders = User::whereHas('role', function ($q) { $q->where('slug', 'encoder'); })->count();
+            $premium = User::where('is_premium', true)->count();
+
+            return $this->successResponse([
+                'total' => $total,
+                'byRole' => [
+                    'student' => $students,
+                    'teacher' => $teachers,
+                    'admin' => $admins,
+                    'encoder' => $encoders,
+                ],
+                'premium' => $premium,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::userStatistics error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to fetch user statistics', $e);
+        }
+    }
+
+    public function getSystemSettings(): JsonResponse
+    {
+        $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
+
+        return $this->successResponse($settings);
+    }
+
+    public function updateSystemSetting(Request $request): JsonResponse
+    {
+        $settings = $request->all();
+
+        foreach ($settings as $key => $value) {
+            SystemSetting::updateOrCreate(
+                ['setting_key' => $key],
+                ['setting_value' => $value]
+            );
+        }
+
+        return $this->successResponse(null, 'Settings updated successfully');
+    }
+
+    public function getExamStats(): JsonResponse
+    {
+        try {
+            $totalExams = Exam::count();
+            $activeExams = Exam::where('is_active', true)->count();
+
+            $examsByCategory = Exam::join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                ->select('exam_categories.name as name', DB::raw('count(exams.id) as exam_count'))
+                ->whereNull('exams.deleted_at')
+                ->groupBy('exam_categories.id', 'exam_categories.name')
+                ->get();
+
+            $totalAttempts = ExamAttempt::count();
+            $completedAttempts = ExamAttempt::where('status', 'completed')->count();
+
+            return $this->successResponse([
+                'total_exams' => $totalExams,
+                'active_exams' => $activeExams,
+                'exams_by_category' => $examsByCategory,
+                'total_attempts' => $totalAttempts,
+                'completed_attempts' => $completedAttempts,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getExamStats error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to fetch exam statistics', $e);
+        }
+    }
+
+    public function getSubscriptionStats(): JsonResponse
+    {
+        try {
+            $totalSubscriptions = Subscription::count();
+            $activeSubscriptions = Subscription::where('status', 'active')
+                ->where('end_date', '>', now())
+                ->count();
+            $totalRevenue = SubscriptionPayment::where('status', 'approved')->sum('amount') ?? 0;
+            $pendingPayments = SubscriptionPayment::where('status', 'pending')->count();
+
+            return $this->successResponse([
+                'total_subscriptions' => $totalSubscriptions,
+                'active_subscriptions' => $activeSubscriptions,
+                'total_revenue' => round($totalRevenue, 2),
+                'pending_payments' => $pendingPayments,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AdminController::getSubscriptionStats error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to fetch subscription statistics', $e);
+        }
+    }
+
+    public function manageSubscription(Request $request): JsonResponse
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'user_id' => 'required|exists:users,id',
+            'action' => 'required|in:activate,deactivate,extend',
+            'days' => 'nullable|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        try {
+            $user = User::findOrFail($request->user_id);
+
+            switch ($request->action) {
+                case 'activate':
+                    $user->is_premium = true;
+                    $user->premium_expires_at = $request->days
+                        ? now()->addDays($request->days)
+                        : now()->addDays(30);
+                    $user->save();
+                    return $this->successResponse(null, 'Subscription activated successfully');
+
+                case 'deactivate':
+                    $user->is_premium = false;
+                    $user->premium_expires_at = null;
+                    $user->save();
+                    return $this->successResponse(null, 'Subscription deactivated successfully');
+
+                case 'extend':
+                    if (!$request->days) {
+                        return $this->errorResponse('Days parameter required for extend action', 422);
+                    }
+                    $currentExpiry = $user->premium_expires_at && $user->premium_expires_at->isFuture()
+                        ? $user->premium_expires_at
+                        : now();
+                    $user->premium_expires_at = $currentExpiry->addDays($request->days);
+                    $user->is_premium = true;
+                    $user->save();
+                    return $this->successResponse(null, 'Subscription extended successfully');
+            }
+        } catch (\Exception $e) {
+            Log::error('AdminController::manageSubscription error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to manage subscription', $e);
+        }
+    }
+
+    private function checkRequiredTables(): bool
+    {
+        try {
+            $requiredTables = ['exams', 'exam_attempts', 'exam_categories', 'questions'];
+
+            foreach ($requiredTables as $table) {
+                if (!Schema::hasTable($table)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    private function safeCount($query): int
+    {
+        try {
+            return $query->count();
+        } catch (\Exception $e) {
+            return 0;
+        }
+    }
+
+    private function getCategoryStats(ExamCategory $category): array
+    {
+        if (!$category || !isset($category->id)) {
+            return [
+                'id' => 0,
+                'name' => 'Unknown',
+                'exam_count' => 0,
+                'question_count' => 0,
+                'student_engagement' => 0,
+                'total_attempts' => 0,
+            ];
+        }
+
+        $categoryId = $category->id;
+        $categoryName = $category->category_name ?? 'Unknown';
+
+        $examCount = 0;
+        $questionCount = 0;
+        $uniqueStudents = 0;
+        $totalAttempts = 0;
+
+        try {
+            $examCount = DB::table('exams')
+                ->where('category_id', $categoryId)
+                ->count();
+        } catch (\Exception $e) {
+            Log::warning("AdminController::getCategoryStats - Exam count failed for category {$categoryId}: " . $e->getMessage());
+        }
+
+        try {
+            if ($this->safeSchemaCheck('topics') && $this->safeSchemaCheck('topics', 'category_id')) {
+                $questionCount = DB::table('questions')
+                    ->join('topics', 'questions.topic_id', '=', 'topics.id')
+                    ->where('topics.category_id', $categoryId)
+                    ->distinct('questions.id')
+                    ->count('questions.id');
+            } elseif ($this->safeSchemaCheck('exam_questions')) {
+                $examIds = DB::table('exams')
+                    ->where('category_id', $categoryId)
+                    ->pluck('id');
+
+                if ($examIds && $examIds->isNotEmpty()) {
+                    $questionCount = DB::table('exam_questions')
+                        ->whereIn('exam_id', $examIds)
+                        ->distinct('question_id')
+                        ->count('question_id');
+                }
+            }
+        } catch (\Exception $e) {
+            Log::warning("AdminController::getCategoryStats - Question count failed for category {$categoryId}: " . $e->getMessage());
+        }
+
+        try {
+            $examIds = DB::table('exams')
+                ->where('category_id', $categoryId)
+                ->pluck('id');
+
+            if ($examIds && $examIds->isNotEmpty()) {
+                try {
+                    $uniqueStudents = DB::table('exam_attempts')
+                        ->whereIn('exam_id', $examIds)
+                        ->distinct('student_id')
+                        ->count('student_id');
+                } catch (\Exception $e) {
+                    Log::warning("AdminController::getCategoryStats - Student count failed for category {$categoryId}: " . $e->getMessage());
+                }
+
+                try {
+                    $totalAttempts = DB::table('exam_attempts')
+                        ->whereIn('exam_id', $examIds)
+                        ->count();
+                } catch (\Exception $e) {
+                    Log::warning("AdminController::getCategoryStats - Attempt count failed for category {$categoryId}: " . $e->getMessage());
+                }
+            }
+        } catch (\Exception $e) {
+            Log::warning("AdminController::getCategoryStats - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage());
+        }
+
+        return [
+            'id' => $categoryId,
+            'name' => $categoryName,
+            'exam_count' => $examCount ?? 0,
+            'question_count' => $questionCount ?? 0,
+            'student_engagement' => $uniqueStudents ?? 0,
+            'total_attempts' => $totalAttempts ?? 0,
+        ];
+    }
+
+    private function safeSchemaCheck(string $table, ?string $column = null): bool
+    {
+        try {
+            if (!Schema::hasTable($table)) {
+                return false;
+            }
+
+            if ($column !== null && !Schema::hasColumn($table, $column)) {
+                return false;
+            }
+
+            return true;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    private function calculatePercentageChange($lastMonthCount, $currentMonthCount): float|int
+    {
+        if ($lastMonthCount == 0) {
+            return $currentMonthCount > 0 ? 100 : 0;
+        }
+
+        return round((($currentMonthCount - $lastMonthCount) / $lastMonthCount) * 100, 2);
+    }
+
+    private function formatPercentage($percentage): string
+    {
+        $sign = $percentage >= 0 ? '+' : '';
+
+        return $sign . number_format($percentage, 2) . '%';
+    }
+}

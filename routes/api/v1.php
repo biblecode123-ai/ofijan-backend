@@ -1,0 +1,41 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| API V1 Routes - Aggregator
+|--------------------------------------------------------------------------
+|
+| This file loads all V1 module route files.
+| Do not add route definitions here - add them to the appropriate module file.
+|
+*/
+
+require __DIR__ . '/v1/auth.php';
+require __DIR__ . '/v1/common.php';
+require __DIR__ . '/v1/college.php';
+require __DIR__ . '/v1/department.php';
+require __DIR__ . '/v1/topic.php';
+require __DIR__ . '/v1/exam.php';
+require __DIR__ . '/v1/exam-category.php';
+require __DIR__ . '/v1/question.php';
+require __DIR__ . '/v1/question-option.php';
+require __DIR__ . '/v1/question-group.php';
+require __DIR__ . '/v1/passage.php';
+require __DIR__ . '/v1/instruction.php';
+require __DIR__ . '/v1/student.php';
+require __DIR__ . '/v1/subscription.php';
+require __DIR__ . '/v1/payment.php';
+require __DIR__ . '/v1/plan.php';
+require __DIR__ . '/v1/dashboard.php';
+require __DIR__ . '/v1/settings.php';
+require __DIR__ . '/v1/media.php';
+require __DIR__ . '/v1/search.php';
+require __DIR__ . '/v1/leaderboard.php';
+require __DIR__ . '/v1/tutor.php';
+require __DIR__ . '/v1/ai.php';
+require __DIR__ . '/v1/delta-sync.php';
+require __DIR__ . '/v1/telegram.php';
+require __DIR__ . '/v1/template.php';
+require __DIR__ . '/v1/ad.php';
+require __DIR__ . '/v1/notification.php';
+require __DIR__ . '/v1/user.php';

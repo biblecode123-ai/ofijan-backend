@@ -1,0 +1,357 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Auth;
+
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use App\Models\Role;
+use App\Models\UserActivityLog;
+use App\Services\TelegramService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Validator;
+
+class AuthController extends BaseController
+{
+    /**
+     * Register a new user.
+     *
+     * SECURITY: Uses RegisterRequest for input validation and sanitization.
+     * Creates a Sanctum token for immediate authentication.
+     *
+     * @param  RegisterRequest  $request
+     * @param  TelegramService  $telegramService
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function register(RegisterRequest $request, TelegramService $telegramService): JsonResponse
+    {
+        $validated = $request->validated();
+        $studentRole = Role::where('slug', 'student')->first();
+
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => $studentRole?->id,
+                'is_active' => true,
+                'telegram_username' => $request->telegram_username ?? null,
+                'telegram_chat_id' => $request->telegram_chat_id ?? null,
+                'phone_number' => $request->phone_number ?? null,
+            ]);
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            \Log::info('User registered successfully', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => $request->ip(),
+            ]);
+
+            try {
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+            } catch (\Exception $e) {
+                \Log::warning('Telegram notification failed: ' . $e->getMessage());
+            }
+
+            try {
+                UserActivityLog::create([
+                    'user_id' => $user->id,
+                    'activity_type' => 'registration',
+                    'description' => 'User registered a new account',
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+            }
+
+            return $this->createdResponse([
+                'user' => new UserResource($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ], 'User registered successfully');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Registration Database Error: ' . $e->getMessage());
+            return $this->serverErrorResponse(
+                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+            );
+        } catch (\Exception $e) {
+            \Log::error('Registration Error: ' . $e->getMessage());
+            return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
+        }
+    }
+
+    /**
+     * Login user and create a Sanctum token.
+     *
+     * SECURITY: Uses LoginRequest for input validation.
+     * Rate limiting is handled by Laravel's throttle middleware.
+     *
+     * @param  LoginRequest  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function login(LoginRequest $request): JsonResponse
+    {
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            \Log::warning('Failed login attempt', [
+                'email' => $request->email,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return $this->errorResponse('Invalid login credentials', 401);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user->is_active) {
+            \Log::warning('Inactive user attempted login', [
+                'user_id' => $user->id,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('Your account is currently inactive. Please contact the administrator.');
+        }
+
+        $token = $user->createToken('auth_token', [
+            'read:profile',
+            'update:profile',
+            'read:exams',
+            'exams:attempt',
+            'read:questions',
+            'submit:answers',
+        ], now()->addHours(2))->plainTextToken;
+
+        \Log::info('User logged in successfully', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip' => $request->ip(),
+        ]);
+
+        UserActivityLog::create([
+            'user_id' => $user->id,
+            'activity_type' => 'login',
+            'description' => 'User logged into the system',
+            'user_agent' => $request->userAgent(),
+            'ip_address' => $request->ip(),
+        ]);
+
+        return $this->successResponse([
+            'user' => new UserResource($user),
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'must_change_password' => (bool) $user->must_change_password,
+        ], 'Login successful');
+    }
+
+    /**
+     * Get authenticated user profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function profile(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+
+            if (! $user) {
+                return $this->unauthorizedResponse('User not authenticated');
+            }
+
+            try {
+                $user->load([
+                    'studentScholarshipPreferences',
+                    'studentExamPreferences',
+                    'userActivityLogs',
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to load user relationships: ' . $e->getMessage());
+            }
+
+            return $this->successResponse([
+                'user' => new UserResource($user),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Profile fetch failed: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'exception' => $e,
+            ]);
+
+            return $this->serverErrorResponse('Failed to load profile');
+        }
+    }
+
+    /**
+     * Update user profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'sometimes|required|string|max:255',
+            'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+            'telegram_username' => 'nullable|string|max:255',
+            'telegram_chat_id' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user->update($request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']));
+
+        return $this->successResponse([
+            'user' => new UserResource($user),
+        ], 'Profile updated successfully');
+    }
+
+    /**
+     * Change user password.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required',
+            'password' => [
+                'required',
+                'string',
+                'min:12',
+                'confirmed',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/',
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user = $request->user();
+
+        if (! Hash::check($request->current_password, $user->password)) {
+            return $this->validationErrorResponse(['current_password' => ['Current password is incorrect']], 'Validation failed');
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return $this->successResponse(null, 'Password changed successfully');
+    }
+
+    /**
+     * Send password reset link to user's email.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse(
+                $validator->errors()->toArray(),
+                'We could not find a user with that email address.'
+            );
+        }
+
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return $this->successResponse(null, 'We have emailed your password reset link to your registered email address!');
+        }
+
+        return $this->serverErrorResponse('Unable to send reset link. Please try again later.');
+    }
+
+    /**
+     * Reset user's password using a token.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'token' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse(
+                $validator->errors()->toArray(),
+                'Invalid input data.'
+            );
+        }
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
+
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return $this->successResponse(null, 'Your password has been reset successfully!');
+        }
+
+        return $this->errorResponse('This password reset token is invalid or has expired.', 400);
+    }
+
+    /**
+     * Logout user (revoke current token).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function logout(Request $request): JsonResponse
+    {
+        UserActivityLog::create([
+            'user_id' => $request->user()->id,
+            'activity_type' => 'logout',
+            'description' => 'User logged out of the system',
+        ]);
+
+        /** @var \Laravel\Sanctum\PersonalAccessToken $token */
+        $token = $request->user()->currentAccessToken();
+        $token->delete();
+
+        return $this->successResponse(null, 'Successfully logged out');
+    }
+
+    /**
+     * Logout user from all devices (revoke all tokens).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function logoutAll(Request $request): JsonResponse
+    {
+        $request->user()->tokens()->delete();
+
+        return $this->successResponse(null, 'Successfully logged out from all devices');
+    }
+}

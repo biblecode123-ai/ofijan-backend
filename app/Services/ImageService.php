@@ -34,31 +34,6 @@ class ImageService
     }
 
     /**
-     * Upload an image for a scholarship.
-     */
-    public function uploadScholarshipImage(UploadedFile $file, ?int $scholarshipId = null): string
-    {
-        $folder = 'scholarships';
-
-        return $this->upload($file, $folder, $scholarshipId);
-    }
-
-    /**
-     * Upload multiple images for a scholarship.
-     */
-    public function uploadScholarshipImages(array $files, ?int $scholarshipId = null): array
-    {
-        $urls = [];
-        foreach ($files as $file) {
-            if ($file instanceof UploadedFile) {
-                $urls[] = $this->uploadScholarshipImage($file, $scholarshipId);
-            }
-        }
-
-        return $urls;
-    }
-
-    /**
      * Upload an image to the specified folder.
      */
     public function upload(UploadedFile $file, string $folder, ?int $entityId = null): string
