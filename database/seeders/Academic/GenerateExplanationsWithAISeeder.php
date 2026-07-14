@@ -13,74 +13,47 @@ class GenerateExplanationsWithAISeeder extends Seeder
      */
     public function run(): void
     {
-        // Try to get API key from command line argument first, then from .env
-        $apiKey = $this->command->ask('Enter your OpenRouter API key (or press Enter to use .env file)', env('OPENROUTER_API_KEY'));
+        // Get API key from .env file (production mode - no interactive prompts)
+        $apiKey = env('OPENROUTER_API_KEY');
         
         if (empty($apiKey)) {
-            $this->command->error('❌ No OpenRouter API key provided.');
-            $this->command->error('❌ Please provide the key or add OPENROUTER_API_KEY to .env file.');
+            $this->command->error('❌ No OpenRouter API key found in .env file.');
+            $this->command->error('❌ Please add OPENROUTER_API_KEY to .env file.');
             return;
         }
 
-        $csvFile = database_path('seeders/questions_needing_fix.csv');
-        
-        if (!file_exists($csvFile)) {
-            $this->command->error('❌ CSV file not found: ' . $csvFile);
-            $this->command->error('❌ Please run FixDummyOptionsSeeder first to generate the CSV file.');
-            return;
-        }
+        // Setup error logging
+        $logFile = storage_path('logs/explanation_seeder_' . date('Y-m-d_H-i-s') . '.log');
 
-        $this->command->info('Reading questions from CSV file...');
+        // Get all questions that need explanations directly from database
+        $questionsNeedingExplanations = DB::table('questions')
+            ->whereNull('explanation')
+            ->orWhere('explanation', '')
+            ->select('id', 'question_text')
+            ->get();
 
-        $file = fopen($csvFile, 'r');
-        $header = fgetcsv($file); // Skip header
-
-        $rows = [];
-        while (($row = fgetcsv($file)) !== false) {
-            $rows[] = $row;
-        }
-        fclose($file);
-
-        // Filter questions that need explanations (empty or null)
-        $questionsNeedingExplanations = array_filter($rows, function($row) {
-            $explanation = trim($row[5] ?? '');
-            return empty($explanation);
-        });
-
-        $this->command->info('Found ' . count($questionsNeedingExplanations) . ' questions needing explanations.');
-        $this->command->info('⚠️  This will use OpenRouter API and may incur costs.');
-        $this->command->warn('⚠️  Press Ctrl+C to cancel if you want to review first.');
-        $this->command->warn('⚠️  Waiting 5 seconds before starting...');
-        sleep(5);
+        $this->command->info('Found ' . $questionsNeedingExplanations->count() . ' questions needing explanations.');
+        $this->command->info('Starting AI explanation generation...');
 
         $processedCount = 0;
         $errorCount = 0;
         $skippedCount = 0;
+        $totalQuestions = $questionsNeedingExplanations->count();
+        $currentQuestion = 0;
 
-        // Open CSV for writing
-        $outputFile = fopen($csvFile, 'w');
-        fputcsv($outputFile, $header);
+        foreach ($questionsNeedingExplanations as $question) {
+            $currentQuestion++;
+            $questionId = $question->id;
+            $questionText = $question->question_text;
 
-        foreach ($rows as $row) {
-            $questionId = $row[0];
-            $questionText = $row[1];
-            $explanation = trim($row[5] ?? '');
-
-            // Skip if explanation already exists
-            if (!empty($explanation)) {
-                $skippedCount++;
-                fputcsv($outputFile, $row);
-                continue;
-            }
-
-            $this->command->info("Processing Question ID {$questionId}...");
+            $this->command->info("Processing Question ID {$questionId} ({$currentQuestion}/{$totalQuestions})...");
 
             try {
                 // Call OpenRouter API to generate explanation
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $apiKey,
                     'Content-Type' => 'application/json',
-                    'HTTP-Referer' => 'http://localhost:3000',
+                    'HTTP-Referer' => request()->getSchemeAndHttpHost(),
                     'X-Title' => 'Ofijan Exam System',
                 ])->post('https://openrouter.ai/api/v1/chat/completions', [
                     'model' => 'openai/gpt-3.5-turbo',
@@ -106,17 +79,24 @@ class GenerateExplanationsWithAISeeder extends Seeder
                     $explanation = trim(str_replace(['"', "'"], '', $content));
                     
                     if (!empty($explanation)) {
-                        // Update the row with generated explanation
-                        $row[5] = $explanation;
+                        // Update the question directly in database
+                        DB::table('questions')
+                            ->where('id', $questionId)
+                            ->update(['explanation' => $explanation]);
+                        
                         $processedCount++;
                         $this->command->info("✅ Generated explanation for Question ID {$questionId}");
                     } else {
                         $this->command->warn("⚠️  Empty explanation generated for Question ID {$questionId}");
                         $errorCount++;
+                        // Log error to file
+                        file_put_contents($logFile, date('Y-m-d H:i:s') . " - Empty explanation for Question ID {$questionId}\n", FILE_APPEND);
                     }
                 } else {
                     $this->command->error("❌ API error for Question ID {$questionId}: " . $response->body());
                     $errorCount++;
+                    // Log error to file
+                    file_put_contents($logFile, date('Y-m-d H:i:s') . " - API error for Question ID {$questionId}: " . $response->body() . "\n", FILE_APPEND);
                 }
 
                 // Rate limiting - wait between requests
@@ -125,12 +105,10 @@ class GenerateExplanationsWithAISeeder extends Seeder
             } catch (\Exception $e) {
                 $this->command->error("❌ Error processing Question ID {$questionId}: " . $e->getMessage());
                 $errorCount++;
+                // Log error to file
+                file_put_contents($logFile, date('Y-m-d H:i:s') . " - Exception for Question ID {$questionId}: " . $e->getMessage() . "\n", FILE_APPEND);
             }
-
-            fputcsv($outputFile, $row);
         }
-
-        fclose($outputFile);
 
         $this->command->info('═══════════════════════════════════════');
         $this->command->info('  AI Explanation Generation Complete');
@@ -138,8 +116,7 @@ class GenerateExplanationsWithAISeeder extends Seeder
         $this->command->info('✅ Processed: ' . $processedCount);
         $this->command->info('⚠️  Skipped: ' . $skippedCount);
         $this->command->info('❌ Errors: ' . $errorCount);
+        $this->command->info('📝 Error log: ' . $logFile);
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('⚠️  Please review the generated explanations in the CSV file.');
-        $this->command->info('⚠️  After review, run: php artisan db:seed --class=Database\\Seeders\\Academic\\ImportRealOptionsSeeder');
     }
 }

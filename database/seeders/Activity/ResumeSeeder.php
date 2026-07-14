@@ -23,14 +23,10 @@ class ResumeSeeder extends Seeder
             StudentAnswerSeeder::class,
             UserActivityLogSeeder::class,
             StudentExamPreferenceSeeder::class,
-            StudentScholarshipPreferenceSeeder::class,
 
             // Phase 7 — Stats
             QuestionStatSeeder::class,
             OptionStatisticSeeder::class,
-
-            // Phase 8 — Leaderboard
-            LeaderboardSeeder::class,
 
             // Phase 9 — Tutor System
             TutorProfileSeeder::class,
@@ -58,8 +54,6 @@ class ResumeSeeder extends Seeder
 
             // Phase 13 — System settings
             SystemSettingSeeder::class,
-            TemplateCategorySeeder::class,
-            TemplateSeeder::class,
         ]);
 
         $this->command->info('✅ ResumeSeeder finished successfully!');

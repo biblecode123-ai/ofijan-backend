@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | This file serves as the single entry point for all API routes.
-| - Backward-compatible routes at /api/ (old structure, preserved)
 | - Versioned routes at /api/v1/ (new structure)
+| - Backward-compatible routes at /api/ (legacy, preserved)
 |
 */
 
@@ -49,7 +49,8 @@ Route::get('/health', function () {
         $statusCode = $dbHealth['connected'] ? 200 : 503;
         return response()->json($response, $statusCode);
     } catch (\Exception $e) {
-        \Log::error('Health check failed: ' . $e->getMessage());
+        \Illuminate\Support\Facades\Log::error('Health check failed: ' . $e->getMessage());
+
         return response()->json([
             'status' => 'error',
             'timestamp' => now()->toIso8601String(),

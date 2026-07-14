@@ -34,17 +34,142 @@ class QuestionController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
+     * Get questions by exam ID.
      */
-    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function indexByExam($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $questions = Question::with(['topic', 'options', 'createdBy'])
-                ->orderBy('created_at', 'desc')
-                ->paginate(10);
+            $exam = Exam::find($id);
 
-            return QuestionResource::collection($questions);
-        } catch (\Exception $e) {
+            if (!$exam) {
+                return response()->json(['message' => 'Exam not found'], 404);
+            }
+
+            $questions = $exam->questions()->with(['options', 'topic'])->get();
+
+            return response()->json(
+                $questions->map(function ($question) use ($exam) {
+                    return [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'answer' => $question->answer,
+                        'points' => $question->pivot->points ?? 1,
+                        'order_number' => $question->pivot->order_number ?? 0,
+                        'exam_id' => $exam->id,
+                        'explanation' => $question->explanation,
+                        'options' => $question->options ? $question->options->map(function ($option) {
+                            return [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                                'is_correct' => $option->is_correct,
+                            ];
+                        }) : [],
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                    ];
+                })
+            );
+        } catch (\Throwable $e) {
+            Log::error('Error fetching questions by exam: ' . $e->getMessage(), [
+                'exam_id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to fetch questions',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        try {
+            $query = Question::query();
+            
+            // NEW: Support curriculum hierarchy filters with resolution logic
+            if ($request->has('course_id')) {
+                $courseId = $request->input('course_id');
+                // Resolve to chapters → topics → sub_topics
+                $chapterIds = \App\Models\Chapter::where('course_id', $courseId)->pluck('id');
+                $topicIds = \App\Models\Topic::whereIn('chapter_id', $chapterIds)->pluck('id');
+                $subTopicIds = \App\Models\SubTopic::whereIn('topic_id', $topicIds)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('chapter_id')) {
+                $chapterId = $request->input('chapter_id');
+                // Resolve to topics → sub_topics
+                $topicIds = \App\Models\Topic::where('chapter_id', $chapterId)->pluck('id');
+                $subTopicIds = \App\Models\SubTopic::whereIn('topic_id', $topicIds)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('topic_id')) {
+                $topicId = $request->input('topic_id');
+                // Resolve to sub_topics
+                $subTopicIds = \App\Models\SubTopic::where('topic_id', $topicId)->pluck('id');
+                $query->whereIn('sub_topic_id', $subTopicIds);
+            }
+            
+            if ($request->has('sub_topic_id')) {
+                $query->where('sub_topic_id', $request->input('sub_topic_id'));
+            }
+            
+            // NEW: Support new filters
+            if ($request->has('domain')) {
+                $query->where('domain', $request->input('domain'));
+            }
+            
+            if ($request->has('difficulty')) {
+                $query->where('difficulty', $request->input('difficulty'));
+            }
+            
+            if ($request->has('question_type')) {
+                $query->where('question_type', $request->input('question_type'));
+            }
+            
+            // Search filter
+            if ($request->has('search')) {
+                $searchTerm = $request->input('search');
+                $query->where('question_text', 'like', "%{$searchTerm}%");
+            }
+            
+            // NEW: Eager loading to prevent N+1 queries
+            $query->with([
+                'subTopic.topic.chapter.course', // Full curriculum hierarchy
+                'exam',
+                'topic',
+                'course',
+                'chapter',
+                'options',
+                'matchingPairs',
+                'createdBy',
+            ]);
+            
+            // Server-side pagination
+            $perPage = $request->input('limit', 20);
+            $page = $request->input('page', 1);
+            
+            $questions = $query->orderBy('created_at', 'desc')->paginate($perPage, ['*'], 'page', $page);
+            
+            return response()->json([
+                'data' => $questions->items(),
+                'meta' => [
+                    'current_page' => $questions->currentPage(),
+                    'per_page' => $questions->perPage(),
+                    'total' => $questions->total(),
+                    'last_page' => $questions->lastPage(),
+                ],
+            ]);
+        } catch (\Throwable $e) {
             \Log::error('QuestionController::index error: '.$e->getMessage());
 
             return response()->json([
@@ -274,6 +399,24 @@ class QuestionController extends Controller
 
                 $question->update($questionData);
 
+                // Handle exam_id to sync exam_question pivot record
+                if ($request->has('exam_id')) {
+                    if (is_null($request->exam_id)) {
+                        DB::table('exam_questions')
+                            ->where('question_id', $question->id)
+                            ->delete();
+                    } else {
+                        DB::table('exam_questions')->updateOrInsert(
+                            ['question_id' => $question->id],
+                            [
+                                'exam_id' => $request->exam_id,
+                                'order_number' => $request->order_number ?? 0,
+                                'points' => $request->points ?? 1,
+                            ]
+                        );
+                    }
+                }
+
                 // Sync matching pairs
                 if ($request->has('matching_pairs')) {
                     $question->matchingPairs()->delete();
@@ -331,7 +474,7 @@ class QuestionController extends Controller
      *
      * @param  int  $topicId
      */
-    public function getByTopic($topicId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    public function getByTopic($topicId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
             'topic_id' => 'required|exists:topics,id',
@@ -341,10 +484,11 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('topic_id', $topicId)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -354,7 +498,7 @@ class QuestionController extends Controller
      *
      * @param  string  $type
      */
-    public function getByType($type): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['question_type' => $type], [
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
@@ -364,10 +508,11 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('question_type', $type)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -375,37 +520,31 @@ class QuestionController extends Controller
     /**
      * Get approved questions.
      */
-    public function getApproved(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getApproved(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         // Get questions that are approved and belong to an exam
         $questions = Question::where('approved', true)
             ->whereNotNull('exam_id')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
 
-    /**
-     * Get pending questions.
-     */
-    public function getPending(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getPending(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('approved', false)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
 
-    /**
-     * Get questions by creator.
-     *
-     * @param  int  $creatorId
-     */
-    public function getByCreator($creatorId): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    public function getByCreator($creatorId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['created_by' => $creatorId], [
             'created_by' => 'required|exists:users,id',
@@ -415,10 +554,11 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('created_by', $creatorId)
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -436,36 +576,33 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::where('question_text', 'like', '%'.$request->query.'%')
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
 
-    /**
-     * Get questions with options.
-     */
-    public function getWithOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getWithOptions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::with(['topic', 'options', 'createdBy'])
             ->whereHas('options')
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
 
-    /**
-     * Get questions without options.
-     */
-    public function getWithoutOptions(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function getWithoutOptions(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $questions = Question::with(['topic', 'createdBy'])
             ->whereDoesntHave('options')
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -814,6 +951,90 @@ class QuestionController extends Controller
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Get questions by chapter.
+     *
+     * GET /api/chapters/{id}/questions
+     *
+     * Logic: chapter → topics → sub_topics → questions
+     *
+     * @param  int  $chapterId
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+     */
+    public function getByChapter($chapterId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    {
+        $validator = Validator::make(['chapter_id' => $chapterId], [
+            'chapter_id' => 'required|exists:chapters,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $chapter = \App\Models\Chapter::findOrFail($chapterId);
+
+        // Get questions via: chapter → topics → sub_topics → questions
+        $topicIds = $chapter->topics()->pluck('id');
+        $subTopicIds = \App\Models\SubTopic::whereIn('topic_id', $topicIds)->pluck('id');
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $query = Question::whereIn('sub_topic_id', $subTopicIds)
+            ->with(['subTopic.topic', 'options', 'createdBy']);
+
+        // Apply additional filters
+        if ($request->has('approved')) {
+            $query->where('approved', $request->boolean('approved'));
+        }
+
+        if ($request->has('question_type')) {
+            $query->where('question_type', $request->input('question_type'));
+        }
+
+        $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+        return QuestionResource::collection($questions);
+    }
+
+    /**
+     * Get questions by sub_topic.
+     *
+     * GET /api/subtopics/{id}/questions
+     *
+     * Logic: Direct where sub_topic_id = ?
+     *
+     * @param  int  $subTopicId
+     * @param  Request  $request
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+     */
+    public function getBySubTopic($subTopicId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
+    {
+        $validator = Validator::make(['sub_topic_id' => $subTopicId], [
+            'sub_topic_id' => 'required|exists:sub_topics,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+        $query = Question::where('sub_topic_id', $subTopicId)
+            ->with(['subTopic.topic', 'options', 'createdBy']);
+
+        // Apply additional filters
+        if ($request->has('approved')) {
+            $query->where('approved', $request->boolean('approved'));
+        }
+
+        if ($request->has('question_type')) {
+            $query->where('question_type', $request->input('question_type'));
+        }
+
+        $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+        return QuestionResource::collection($questions);
     }
 
     /**

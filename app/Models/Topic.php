@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Topic
@@ -34,14 +35,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Topic extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'chapter_id',
         'topic_name',
+        'order_index',
+        'description',
+        'learning_objectives',
         'is_active',
         'sort_order',
     ];
+
+    protected $appends = ['name'];
 
     protected $casts = [
         'prerequisites' => 'array',
@@ -52,9 +58,9 @@ class Topic extends Model
         'sort_order' => 'integer',
     ];
 
-    public function chapter()
+    public function getNameAttribute()
     {
-        return $this->belongsTo(Chapter::class);
+        return $this->topic_name;
     }
 
     public function questions()
@@ -62,9 +68,19 @@ class Topic extends Model
         return $this->hasMany(Question::class, 'topic_id');
     }
 
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
     public function subtopics()
     {
         return $this->hasMany(Subtopic::class)->orderBy('sort_order');
+    }
+
+    public function studyMaterials()
+    {
+        return $this->hasMany(StudyMaterial::class);
     }
 
         /**

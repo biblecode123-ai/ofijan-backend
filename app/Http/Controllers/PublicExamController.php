@@ -115,7 +115,7 @@ class PublicExamController extends Controller
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
         // Search by title
@@ -186,7 +186,7 @@ class PublicExamController extends Controller
         }
 
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->findOrFail($id);
 
         return response()->json([
@@ -338,7 +338,15 @@ class PublicExamController extends Controller
                 ], 200);
             }
 
-            $allQuestions = $query->get();
+            // Fetch via pivot relationship first (many-to-many)
+            $questions = $exam->questions()
+                ->with(['options', 'topic', 'passage'])
+                ->orderByPivot('order_number')
+                ->get();
+
+            $usedPivot = true;
+
+            $totalQuestions = $questions->count();
 
             return response()->json([
                 'success' => true,
@@ -348,20 +356,25 @@ class PublicExamController extends Controller
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request) {
+                    'questions' => $questions->values()->map(function ($question, $index) use ($request, $usedPivot) {
                         return [
                             'id' => $question->id,
-                            'order_number' => $question->order_number,
-                            'points' => $question->points,
+                            'order_number' => $usedPivot ? $question->pivot->order_number : ($index + 1),
+                            'points' => $usedPivot ? $question->pivot->points : 1,
                             'question' => [
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
                                 'explanation' => $question->explanation,
-                                'answer' => $question->answer, // Add answer field for evaluation fallback
+                                'answer' => $question->answer,
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
+                                ] : null,
+                                'passage' => $question->passage ? [
+                                    'id' => $question->passage->id,
+                                    'title' => $question->passage->title,
+                                    'content' => $question->passage->content,
                                 ] : null,
                                 'options' => $question->options->map(function ($option) use ($request) {
                                     $data = [
@@ -369,13 +382,13 @@ class PublicExamController extends Controller
                                         'option_text' => $option->option_text,
                                     ];
                                     if ($request->get('mode') === 'study') {
-                                        $data['is_correct'] = (bool)$option->is_correct;
+                                        $data['is_correct'] = (bool) $option->is_correct;
                                     }
                                     return $data;
-                                }),
+                                })->all(),
                             ],
                         ];
-                    }),
+                    })->all(),
                     'limit_info' => [
                         'question_limit' => $questionLimit,
                         'total_questions' => $totalQuestions,
@@ -651,7 +664,7 @@ class PublicExamController extends Controller
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
         if ($request->has('query')) {

@@ -299,4 +299,26 @@ class TeacherExamController extends Controller
 
         return response()->json(['categories' => $categories]);
     }
+
+    /**
+     * Get questions by topic for teacher.
+     */
+    public function getTopicQuestions(Request $request, $topicId)
+    {
+        $validator = Validator::make(['topic_id' => $topicId], [
+            'topic_id' => 'required|exists:topics,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $perPage = min(max((int) $request->input('per_page', 50), 1), 100);
+        $questions = Question::where('topic_id', $topicId)
+            ->with(['topic', 'options', 'createdBy'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        return response()->json($questions);
+    }
 }

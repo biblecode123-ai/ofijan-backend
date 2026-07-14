@@ -27,10 +27,11 @@ class CollegeController extends Controller
         }
     }
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
-            $colleges = College::withCount('departments')->paginate(10);
+            $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+            $colleges = College::withCount('departments')->paginate($perPage);
             return response()->json([
                 'success' => true,
                 'data' => $colleges

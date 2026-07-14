@@ -4,79 +4,58 @@ namespace Database\Seeders\Refactored;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 
 class QuestionsSeeder extends Seeder
 {
     public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
+
         try {
-            echo "Truncating questions table...\n";
+            echo "Truncating questions & exam_questions tables...\n";
             DB::table('questions')->truncate();
-            
+            DB::table('exam_questions')->truncate();
+
             DB::beginTransaction();
             try {
                 echo "Seeding questions...\n";
-                
+                $allPivotData = [];
+
                 for ($i = 1; $i <= 48; $i++) {
                     $method = "seedPart{$i}";
                     if (method_exists($this, $method)) {
-                        $this->$method();
+                        $rows = $this->$method();
+                        $processed = [];
+                        foreach ($rows as $row) {
+                            $examId = $row['exam_id'] ?? null;
+                            unset($row['exam_id']);
+                            $processed[] = $row;
+                            if ($examId) {
+                                $allPivotData[] = [
+                                    'exam_id'      => $examId,
+                                    'question_id'  => $row['id'],
+                                    'order_number' => $row['order_number'] ?? 0,
+                                    'points'       => $row['points'] ?? 1,
+                                    'created_at'   => $row['created_at'] ?? now(),
+                                    'updated_at'   => $row['updated_at'] ?? now(),
+                                ];
+                            }
+                        }
+                        DB::table('questions')->insertOrIgnore($processed);
                     }
                 }
-                
+
                 DB::commit();
                 echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
 
-                // Sync pivot table — create it first if the migration hasn't run yet
                 echo "Syncing exam_questions pivot table...\n";
-
-                if (!Schema::hasTable('exam_questions')) {
-                    echo "Warning: 'exam_questions' table missing. Creating it now...\n";
-                    Schema::create('exam_questions', function (Blueprint $table) {
-                        $table->id();
-                        $table->unsignedBigInteger('exam_id');
-                        $table->unsignedBigInteger('question_id');
-                        $table->integer('order_number')->default(0);
-                        $table->integer('points')->default(1);
-                        $table->timestamps();
-                        $table->unique(['exam_id', 'question_id']);
-                    });
-                    echo "Created exam_questions table.\n";
-                }
-
-                $unpivotedQuestions = DB::table('questions')
-                    ->whereNotNull('exam_id')
-                    ->whereNotExists(function ($query) {
-                        $query->select(DB::raw(1))
-                            ->from('exam_questions')
-                            ->whereRaw('exam_questions.question_id = questions.id')
-                            ->whereRaw('exam_questions.exam_id = questions.exam_id');
-                    })
-                    ->select('id as question_id', 'exam_id', 'order_number', 'points')
-                    ->get();
-
-                if ($unpivotedQuestions->isNotEmpty()) {
-                    $pivotData = $unpivotedQuestions->map(function ($q) {
-                        return [
-                            'exam_id'      => $q->exam_id,
-                            'question_id'  => $q->question_id,
-                            'order_number' => $q->order_number ?? 0,
-                            'points'       => $q->points ?? 1,
-                            'created_at'   => now(),
-                            'updated_at'   => now(),
-                        ];
-                    })->toArray();
-
-                    foreach (array_chunk($pivotData, 1000) as $chunk) {
+                if (!empty($allPivotData)) {
+                    foreach (array_chunk($allPivotData, 1000) as $chunk) {
                         DB::table('exam_questions')->insertOrIgnore($chunk);
                     }
-                    echo "Synced " . count($pivotData) . " questions to exam_questions pivot table.\n";
+                    echo "Synced " . count($allPivotData) . " questions to exam_questions pivot table.\n";
                 } else {
-                    echo "All questions already synced to pivot table.\n";
+                    echo "No pivot data to sync.\n";
                 }
             } catch (\Exception $e) {
                 if (DB::transactionLevel() > 0) {
@@ -92,7 +71,7 @@ class QuestionsSeeder extends Seeder
         }
     }
 
-    private function seedPart1(): void
+    private function seedPart1(): array
     {
         $data = [
             ['id' => 1, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of bjhjv',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
@@ -100,12 +79,12 @@ class QuestionsSeeder extends Seeder
             ['id' => 3, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
             ['id' => 4, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
             ['id' => 5, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 6, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'addis tyake?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:02:50', 'updated_at' => '2023-04-10 03:02:50', 'deleted_at' => NULL],
-            ['id' => 7, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 8, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 9, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 10, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 11, 'exam_id' => 1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 6, 'created_by' => 16, 'question_text' => 'addis tyake?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:02:50', 'updated_at' => '2023-04-10 03:02:50', 'deleted_at' => NULL],
+            ['id' => 7, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 8, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 9, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 10, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 11, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
             ['id' => 12, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'new ?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-12 09:53:41', 'updated_at' => '2023-04-12 09:53:41', 'deleted_at' => NULL],
             ['id' => 13, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'hey hey hey?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:01:06', 'updated_at' => '2023-04-22 14:01:06', 'deleted_at' => NULL],
             ['id' => 14, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
@@ -346,10 +325,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 791, 'exam_id' =>  29, 'created_by' =>  150, 'question_text' => 'Which of the following best describes the Correct Sequence of Coaching process in Athletics?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 07:24:07', 'updated_at' => '2023-06-08 07:24:07', 'deleted_at' => NULL],
             ['id' => 301, 'exam_id' =>  27, 'created_by' =>  52, 'question_text' => 'which body part is impoortant to supply blood for the body\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 10:44:21', 'updated_at' => '2023-05-10 10:44:21', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart2(): void
+    private function seedPart2(): array
     {
         $data = [
             ['id' => 4723, 'exam_id' =>  38, 'created_by' =>  156, 'question_text' => 'Which of the following is not stated in the “Alma Ata” for Primary Health Care (PHC)?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-20 13:25:24', 'updated_at' => '2023-06-20 13:25:24', 'deleted_at' => NULL],
@@ -603,10 +582,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 569, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'የዲስኩር ማህበራዊ አጠቃቀም የሚታይባቸው ሶስት ማህበራዊ ልኬቶች ወይም ዋና ዋና የቋንቋ ተግባራት ምን ምን ናቸው?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:22', 'updated_at' => '2023-06-01 06:46:22', 'deleted_at' => NULL],
             ['id' => 570, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'ዲስኩር ከመተላለፊያ መንገዱ አንፃር ምን ምን በመባል ይከፈላል?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:22', 'updated_at' => '2023-06-01 06:46:22', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart3(): void
+    private function seedPart3(): array
     {
         $data = [
             ['id' => 571, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'ከሚከተሉት ከዲስኩር ዓይነቶች ባህሪ አንፃር ትክክለኛው የቱ ነው?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:23', 'updated_at' => '2023-06-01 06:46:23', 'deleted_at' => NULL],
@@ -631,11 +610,11 @@ class QuestionsSeeder extends Seeder
             ['id' => 583, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'እውቀት ምንድን ነው? በእውን እናውቃለን? ማወቃችንን በምን እናውቃለን? እያለ በጥያቄ የሚሞግተን የፍልስፍና ዘርፍ ምን ተብሎ ይጠራል?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:23', 'updated_at' => '2023-06-01 06:46:23', 'deleted_at' => NULL],
             ['id' => 584, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'በሥነ ልቦና ሳይንስ የግለ ሰብን አስተሳሰብ በሚመለከት ሦስት የሰብእና መዋቅሮች እንዳሉ የሚታመን ሲሆን፣ እነዚህ የሰብእና መዋቅሮችም፣--------ተብለው ይጠራሉ፡፡',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:23', 'updated_at' => '2023-06-01 06:46:23', 'deleted_at' => NULL],
             ['id' => 585, 'exam_id' =>  67, 'created_by' =>  189, 'question_text' => 'ድምጾች ተቀናጅተው የሚፈጥሩትን የመጨረሻ ትርጉም አዘል አሃድ ምንነት እና አወቃቀር የሚያጠና የስነልሳን ደረጃ ----------ይባላል፡፡',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-01 06:46:23', 'updated_at' => '2023-06-01 06:46:23', 'deleted_at' => NULL],
-            ['id' => 586, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'One of the following is not a factor affecting the workability of fresh concrete.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
-            ['id' => 587, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Which one of the following oxide is found in higher amount in the chemical composition of Portland cement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
-            ['id' => 588, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'For the given Network diagram determine what are the critical Activity',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
-            ['id' => 589, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Based on the above information how long Total Time for project completion in week',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
-            ['id' => 590, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Based on the above information What is the effect if activity G delays by 3 week?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
+            ['id' => 586, 'created_by' =>  197, 'question_text' => 'One of the following is not a factor affecting the workability of fresh concrete.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
+            ['id' => 587, 'created_by' =>  197, 'question_text' => 'Which one of the following oxide is found in higher amount in the chemical composition of Portland cement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
+            ['id' => 588, 'created_by' =>  197, 'question_text' => 'For the given Network diagram determine what are the critical Activity',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
+            ['id' => 589, 'created_by' =>  197, 'question_text' => 'Based on the above information how long Total Time for project completion in week',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
+            ['id' => 590, 'created_by' =>  197, 'question_text' => 'Based on the above information What is the effect if activity G delays by 3 week?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-02 06:43:44', 'updated_at' => '2023-06-02 06:43:44', 'deleted_at' => NULL],
             ['id' => 645, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => '___________potentially have disproportionate impact on the parameter estimates, standard errors, predicted values, and model summary statistics.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-05 08:26:30', 'updated_at' => '2023-06-05 08:26:30', 'deleted_at' => NULL],
             ['id' => 644, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => 'What precondition is required of the variables used in regression analysis?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-05 07:52:14', 'updated_at' => '2023-06-05 07:52:14', 'deleted_at' => NULL],
             ['id' => 643, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => 'Nonlinear models that can be linearized by using suitable transformation are called ____\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-05 07:48:06', 'updated_at' => '2023-06-05 07:48:06', 'deleted_at' => NULL],
@@ -661,7 +640,7 @@ class QuestionsSeeder extends Seeder
             ['id' => 747, 'exam_id' =>  29, 'created_by' =>  150, 'question_text' => '\\ \\ How wide must the goal line between the goal posts?\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-07 05:43:28', 'updated_at' => '2023-06-07 05:43:28', 'deleted_at' => NULL],
             ['id' => 748, 'exam_id' =>  29, 'created_by' =>  150, 'question_text' => '\\ \\ On a penalty throw all players, except the goalie(goalkeeper) and the offensive player taking the throw, must stay outside of the\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-07 05:45:06', 'updated_at' => '2023-06-07 05:45:06', 'deleted_at' => NULL],
             ['id' => 646, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => '___________computed from sample data measures the strength and direction of the relationship between the two variables.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-05 08:28:56', 'updated_at' => '2023-06-05 08:28:56', 'deleted_at' => NULL],
-            ['id' => 650, 'exam_id' => NULL, 'created_by' =>  205, 'question_text' => NULL,   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-06 06:38:43', 'updated_at' => '2023-06-06 06:38:43', 'deleted_at' => NULL],
+            ['id' => 650, 'created_by' =>  205, 'question_text' => NULL,   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-06 06:38:43', 'updated_at' => '2023-06-06 06:38:43', 'deleted_at' => NULL],
             ['id' => 3285, 'exam_id' =>  112, 'created_by' =>  155, 'question_text' => 'What is Lifelong learning?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 13:09:24', 'updated_at' => '2023-06-14 13:09:24', 'deleted_at' => NULL],
             ['id' => 3286, 'exam_id' =>  56, 'created_by' =>  203, 'question_text' => 'A group of manufacturing costs referred as prime costs include: \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 13:11:14', 'updated_at' => '2023-06-14 13:11:14', 'deleted_at' => NULL],
             ['id' => 652, 'exam_id' =>  29, 'created_by' =>  150, 'question_text' => '\\ \\ The skill that takes place in stable, predictable environment is called -------------\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-06 06:49:55', 'updated_at' => '2023-06-06 06:49:55', 'deleted_at' => NULL],
@@ -811,18 +790,18 @@ class QuestionsSeeder extends Seeder
             ['id' => 824, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => 'One of the followings organisms dispersion pattern is dispersed with no predictable pattern\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:10:12', 'updated_at' => '2023-06-08 11:10:12', 'deleted_at' => NULL],
             ['id' => 825, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => 'Select the one which is not the basic characteristics of plant community:-\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:12:11', 'updated_at' => '2023-06-14 11:58:18', 'deleted_at' => NULL],
             ['id' => 826, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => 'Which of the following terrestrial ecosystems are devoid of trees and are found in cold climates?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:13:43', 'updated_at' => '2023-06-08 11:13:43', 'deleted_at' => NULL],
-            ['id' => 827, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'The correct rate for ventilating a newborn is:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
-            ['id' => 828, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'The treatment of metritis should include',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
-            ['id' => 829, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'Factors that may predispose to postpartum infection',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
-            ['id' => 830, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'For repair of vaginal and perineal tears, local anesthetic should be infiltrated',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
-            ['id' => 831, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'Tears of the cervix, vagina or perineum should be suspected when there is immediate postpartum hemorrhage and',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 832, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'Prostaglandins should not be given',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 833, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'The loading dose of magnesium sulfate is given via',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 834, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'The presence of meconium is common with breech labor and is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 835, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'External rotation of the fetal head indicates that the shoulders are:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 836, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'Cervical dilation plotted to the right of the alert line on the partograph indicates',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 837, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'All  are  possible  causes  of  seizures  on  day  1  of  life  EXCEPT',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
-            ['id' => 838, 'exam_id' => NULL, 'created_by' =>  371, 'question_text' => 'In  a  3  week  old  term  baby  with  fever,  most  specific  sign  suggestive  of  meningitis  is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 827, 'created_by' =>  371, 'question_text' => 'The correct rate for ventilating a newborn is:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
+            ['id' => 828, 'created_by' =>  371, 'question_text' => 'The treatment of metritis should include',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
+            ['id' => 829, 'created_by' =>  371, 'question_text' => 'Factors that may predispose to postpartum infection',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
+            ['id' => 830, 'created_by' =>  371, 'question_text' => 'For repair of vaginal and perineal tears, local anesthetic should be infiltrated',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:55', 'updated_at' => '2023-06-08 11:26:55', 'deleted_at' => NULL],
+            ['id' => 831, 'created_by' =>  371, 'question_text' => 'Tears of the cervix, vagina or perineum should be suspected when there is immediate postpartum hemorrhage and',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 832, 'created_by' =>  371, 'question_text' => 'Prostaglandins should not be given',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 833, 'created_by' =>  371, 'question_text' => 'The loading dose of magnesium sulfate is given via',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 834, 'created_by' =>  371, 'question_text' => 'The presence of meconium is common with breech labor and is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 835, 'created_by' =>  371, 'question_text' => 'External rotation of the fetal head indicates that the shoulders are:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 836, 'created_by' =>  371, 'question_text' => 'Cervical dilation plotted to the right of the alert line on the partograph indicates',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 837, 'created_by' =>  371, 'question_text' => 'All  are  possible  causes  of  seizures  on  day  1  of  life  EXCEPT',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
+            ['id' => 838, 'created_by' =>  371, 'question_text' => 'In  a  3  week  old  term  baby  with  fever,  most  specific  sign  suggestive  of  meningitis  is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:26:56', 'updated_at' => '2023-06-08 11:26:56', 'deleted_at' => NULL],
             ['id' => 839, 'exam_id' =>  85, 'created_by' =>  205, 'question_text' => 'In which of the following cases shunt capacitance is negligible?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:44:53', 'updated_at' => '2023-06-08 11:44:53', 'deleted_at' => NULL],
             ['id' => 840, 'exam_id' =>  85, 'created_by' =>  205, 'question_text' => 'A lightning arrester is usually located nearer to',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:44:53', 'updated_at' => '2023-06-08 11:44:53', 'deleted_at' => NULL],
             ['id' => 841, 'exam_id' =>  85, 'created_by' =>  205, 'question_text' => '  Factors affecting reliability in protection are',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 11:44:53', 'updated_at' => '2023-06-08 11:44:53', 'deleted_at' => NULL],
@@ -860,10 +839,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 873, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => 'Of the following experimental design one is used to eliminate the effect of controllable nuisance factors?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 12:51:17', 'updated_at' => '2023-06-08 12:51:17', 'deleted_at' => NULL],
             ['id' => 874, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => 'Which one of the following methods is used to adjusting for the effects of an uncontrollable nuisance variable.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 12:52:22', 'updated_at' => '2023-06-08 12:52:22', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart4(): void
+    private function seedPart4(): array
     {
         $data = [
             ['id' => 875, 'exam_id' =>  44, 'created_by' =>  154, 'question_text' => 'Which one of the following experimental design is suitable to examine the joint and the interaction effect of two or more factors on the response variable?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-08 12:53:28', 'updated_at' => '2023-06-08 12:53:28', 'deleted_at' => NULL],
@@ -1117,10 +1096,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 1198, 'exam_id' =>  91, 'created_by' =>  193, 'question_text' => 'From the following which one is odd?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-11 06:24:03', 'updated_at' => '2023-06-11 06:24:03', 'deleted_at' => NULL],
             ['id' => 1199, 'exam_id' =>  91, 'created_by' =>  193, 'question_text' => 'Which one of the following is different from others?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-11 06:24:03', 'updated_at' => '2023-06-11 06:24:03', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart5(): void
+    private function seedPart5(): array
     {
         $data = [
             ['id' => 1200, 'exam_id' =>  91, 'created_by' =>  193, 'question_text' => 'If input impedance equals to output impedance into port network synthesis, then such kind of network is called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-11 06:24:03', 'updated_at' => '2023-06-11 06:24:03', 'deleted_at' => NULL],
@@ -1367,24 +1346,24 @@ class QuestionsSeeder extends Seeder
             ['id' => 1473, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => 'A type of tourism practiced by low income groups which is rendered possible and facilitate by entirely separate services is,\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:03:16', 'updated_at' => '2023-06-12 12:03:16', 'deleted_at' => NULL],
             ['id' => 1474, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => '\\ \\ ________________is a type of ecotourist who visit the unique natural area primarily to take unusual destinations.\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:04:13', 'updated_at' => '2023-06-12 12:04:13', 'deleted_at' => NULL],
             ['id' => 1475, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => '\\ \\ which one of the following in not pillars of ecotourism.\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:05:05', 'updated_at' => '2023-06-12 12:05:05', 'deleted_at' => NULL],
-            ['id' => 1476, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Structural curved skin covering a given plan shape and area where the forces in the shell or membrane are compressive and in the restraining edge beams are tensile.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1477, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Differentiate the right statement.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1478, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'The functional requirements of a wall are',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1479, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Defined as the upper most part of the building, provided as a structural covering, to protect the building from weather.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1480, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'A floor consisting of rigid concrete bed, geotextile membrane, insulated screed and good surface finish.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1481, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Are tapering steps which are provided for changing the direction of stair.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1476, 'created_by' =>  197, 'question_text' => 'Structural curved skin covering a given plan shape and area where the forces in the shell or membrane are compressive and in the restraining edge beams are tensile.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1477, 'created_by' =>  197, 'question_text' => 'Differentiate the right statement.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1478, 'created_by' =>  197, 'question_text' => 'The functional requirements of a wall are',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1479, 'created_by' =>  197, 'question_text' => 'Defined as the upper most part of the building, provided as a structural covering, to protect the building from weather.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1480, 'created_by' =>  197, 'question_text' => 'A floor consisting of rigid concrete bed, geotextile membrane, insulated screed and good surface finish.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1481, 'created_by' =>  197, 'question_text' => 'Are tapering steps which are provided for changing the direction of stair.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart6(): void
+    private function seedPart6(): array
     {
         $data = [
-            ['id' => 1482, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Choose one stair that is different in category',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1483, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Which of the following is the correct process of brick production?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1484, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'One of the following is the correct statement in formwork construction',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1485, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'Horizontal member of a frame, which is employed to subdivide a widow opening horizontally.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
-            ['id' => 1486, 'exam_id' => NULL, 'created_by' =>  197, 'question_text' => 'The project time can be determined by',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1482, 'created_by' =>  197, 'question_text' => 'Choose one stair that is different in category',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1483, 'created_by' =>  197, 'question_text' => 'Which of the following is the correct process of brick production?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1484, 'created_by' =>  197, 'question_text' => 'One of the following is the correct statement in formwork construction',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1485, 'created_by' =>  197, 'question_text' => 'Horizontal member of a frame, which is employed to subdivide a widow opening horizontally.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
+            ['id' => 1486, 'created_by' =>  197, 'question_text' => 'The project time can be determined by',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:06:04', 'updated_at' => '2023-06-12 12:06:04', 'deleted_at' => NULL],
             ['id' => 1487, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => '\\ \\ _________________is the maximum level of tourism that does not reduce the visitor’s experience or tourism attractiveness.\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:07:19', 'updated_at' => '2023-06-12 12:07:19', 'deleted_at' => NULL],
             ['id' => 1488, 'exam_id' =>  84, 'created_by' =>  147, 'question_text' => '\\ \\ Which one of the following is not negative economic impact of tourism\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-12 12:08:19', 'updated_at' => '2023-06-12 12:08:19', 'deleted_at' => NULL],
             ['id' => 3272, 'exam_id' =>  112, 'created_by' =>  155, 'question_text' => 'Which of the following core strategies of community mobilization?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 13:00:14', 'updated_at' => '2023-06-14 13:00:14', 'deleted_at' => NULL],
@@ -1631,10 +1610,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 1773, 'exam_id' =>  46, 'created_by' =>  143, 'question_text' => 'The main arguments of the Dependency Theory is:\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 08:07:57', 'updated_at' => '2023-06-13 08:07:57', 'deleted_at' => NULL],
             ['id' => 1774, 'exam_id' =>  97, 'created_by' =>  851, 'question_text' => 'Lanthanide contraction is caused due to-----\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 08:08:36', 'updated_at' => '2023-06-13 08:08:36', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart7(): void
+    private function seedPart7(): array
     {
         $data = [
             ['id' => 1758, 'exam_id' =>  97, 'created_by' =>  851, 'question_text' => 'which of the following is correct?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 07:44:20', 'updated_at' => '2023-06-13 07:44:20', 'deleted_at' => NULL],
@@ -1888,10 +1867,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 2194, 'exam_id' =>  93, 'created_by' =>  209, 'question_text' => 'Suppose Mr .Charles requested Sheraton Hotel to hold a specific type of room for a particular date and lengths of stay. This statement is called as \\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 18:38:12', 'updated_at' => '2023-06-13 18:38:12', 'deleted_at' => NULL],
             ['id' => 2195, 'exam_id' =>  32, 'created_by' =>  160, 'question_text' => '9.According to Structural Explanations of Sociological theory\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 18:38:12', 'updated_at' => '2023-06-13 18:41:16', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart8(): void
+    private function seedPart8(): array
     {
         $data = [
             ['id' => 2196, 'exam_id' =>  93, 'created_by' =>  209, 'question_text' => 'The form of tourism which refers to houses, villas, townhouses and apartments which are developed as vacation or retirement homes is called:-\\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-13 18:38:56', 'updated_at' => '2023-06-13 18:38:56', 'deleted_at' => NULL],
@@ -2095,102 +2074,102 @@ class QuestionsSeeder extends Seeder
             ['id' => 2403, 'exam_id' =>  41, 'created_by' =>  146, 'question_text' => 'Which of the following is/are true bout Structure of the land suitability classification?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:34:45', 'updated_at' => '2023-06-14 07:34:45', 'deleted_at' => NULL],
             ['id' => 2404, 'exam_id' =>  73, 'created_by' =>  191, 'question_text' => '61.From the following components which one does NOT embraced under the demographic analysis of audiences?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:10', 'updated_at' => '2023-06-14 07:35:10', 'deleted_at' => NULL],
             ['id' => 2405, 'exam_id' =>  41, 'created_by' =>  146, 'question_text' => 'Among the given alternatives one is not the components of ISFM importance\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:30', 'updated_at' => '2023-06-14 07:35:30', 'deleted_at' => NULL],
-            ['id' => 2406, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'From the following, which statement is not the behavior of tied column?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:34', 'updated_at' => '2023-06-14 07:35:34', 'deleted_at' => NULL],
-            ['id' => 2407, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following statement is correct about slender column?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2408, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following statement is not correct about flat slab?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2409, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following true about rule for yield line?\\ \\ D.All of above',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2410, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Floor plan is a drawing of the outline of partitions of a building that would be seen when the \\ building was cut horizontally about _____ above the floor level.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2411, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following types of concrete construction is reinforced with tensioned high-strength steel-wire strands?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2412, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'When a construction is done above the 1.5m height then a temporary structure is needed to support the labours to continue the construction process. These structures are called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2413, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The process in which we cover the structural members of a building to increase the strength of \\ the building.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2414, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The treatment given to the roof of a building to prevent the roof from the leakage of water is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2415, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'wall constructed in order to support load other than its own.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2416, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The ratio of the total floor area inclusive of all the floors to the area of the plot on which building stands is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2417, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which type of stairs is used for small houses where there are restrictions in available width?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2418, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'PVC is widely used to make pipes because:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2419, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'is a flexible material which is commonly used for the damp proofing.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2420, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The type of brick bond used for the walls which are more than full brick will become weaker in \\ longitudinal strength, as the headers being used in the interior of the wall to increase the traverse \\ strength is:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2421, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'High carbon content in the steel causes',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2422, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'For a water to cement ratio of 0.45 the water content in cubic meter per bag of cement is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2423, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The Stone is a bad conductor of heat and it is also non-combustible building material.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2424, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'It is found that the ….. are not seriously affected until very high temperature of 1200°C to 1300°C are reached.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2425, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => '……. is a mixture of cement, sand, pebbles or crushed rock and water, which, when placed in the skeleton of forms and are allowed to cure, becomes hard like a stone.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2426, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'At 28 days of curing concrete attains a strength of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2427, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The bending moment is maximum on a beam section where shearing force',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2428, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'One cubic metre of mild steel weighsabout',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2429, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Number of bricks of size 20 cm * 10 cm * 10 cm required for 100 cubic metre of masonary wall is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2430, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'According to the ERA 2013 manual, select the highest road functional classification in Ethiopia, \\ which has international importance, and roads terminating at international boundaries.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2431, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which one of the following tests is performed in the laboratory to determine the extent of weathering of aggregate s for roadwork?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2432, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Los Angeles testing machine is used to conducted',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2433, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A vertical curve that connects an initial grade of +2.0% & a final grade of -3.0% is under design \\ for a stopping sight distance requirement of a 70km/hr design speed with a minimum K-value of \\ 45. what is the minimum length of the vertical curve?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2434, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'which type of project final duration estimation is termed as probabilistic',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2435, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Suppose activity A and B are the first activity in a project with duration of 3 and 4 days \\ respectively and both succeeded by activity C which has duration of 5 days. The free float of \\ activity A is ______?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2436, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'An application of one material over another to provide a layer in construction is called _____.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2437, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which one is true about the sequence of the tasks involved in site exploration?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2438, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'What is the first stage in traffic engineering \\ studies?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2439, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The number of vehicles crossing a section of \\ road in a unit time at any selected period is called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2440, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following method is more \\ accurate for traffic analysis?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2441, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'If the traffic volume count on a road is 150 and \\ daily factor is 1.1 and seasonal factor is 1.2 then ADT is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2442, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The number of vehicles travelling over a unit \\ length of highway at an instant in time is _____',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2443, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'On a road the free speed was 65 kmph and \\ the space headway at jam density was 6.25 m. \\ What is the maximum flow which could be \\ expected on this road?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2444, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'For a 250m horizontal circular curve that is located at a PI station of 1+200 with a deflection \\ angle of 22 degree, which one of the following is NOT true the curve?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2445, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'What type of RC bridge is recommended to use for span length of between 30-90m?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2446, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following contract type is made particularly when the contactor has special skills to \\ undertake particular work which require a high degree of technical competence or is capable of \\ completing the works within a required time period?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2447, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Assume that undrained compressive strength of a soil in a site is 300kPa. It is proposed to \\ construct a single story villa. What type of foundation has to be used?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2448, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A property of fresh concrete that indicates the suitability of the freshly mixed concrete for the \\ intended purpose?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2449, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'For a homogeneous section of a highway under design, the CBR test results on the samples taken \\ every 1 km are summarized below. All values are in percent\\ 10, 13, 15, 10, 12, 14, 15, 11, 6, 15, 13, 10, 15, 8, 15, 13, 8, 14, 8, 12, 7, 11, 9, 15, 9, 14, 10, 15, \\ 9, 17 Then what is the design CBR value for the 90th percentile representation of these test values?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2450, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Type of foundation preferred in a situations of limited space on one side owing to the existence \\ of the boundary line and distance between columns is large.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2451, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Of the following parameters choose the parameters which is not used to execute settlement in the \\ field.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2452, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The formation of hydraulic jump at the foot of a spillway is one of the common methods of \\ energy dissipation because_________?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2453, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Generally, a culvert has span less than',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
-            ['id' => 2454, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The end supports of a bridge superstructure are known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2406, 'created_by' =>  196, 'question_text' => 'From the following, which statement is not the behavior of tied column?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:34', 'updated_at' => '2023-06-14 07:35:34', 'deleted_at' => NULL],
+            ['id' => 2407, 'created_by' =>  196, 'question_text' => 'Which of the following statement is correct about slender column?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2408, 'created_by' =>  196, 'question_text' => 'Which of the following statement is not correct about flat slab?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2409, 'created_by' =>  196, 'question_text' => 'Which of the following true about rule for yield line?\\ \\ D.All of above',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2410, 'created_by' =>  196, 'question_text' => 'Floor plan is a drawing of the outline of partitions of a building that would be seen when the \\ building was cut horizontally about _____ above the floor level.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2411, 'created_by' =>  196, 'question_text' => 'Which of the following types of concrete construction is reinforced with tensioned high-strength steel-wire strands?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2412, 'created_by' =>  196, 'question_text' => 'When a construction is done above the 1.5m height then a temporary structure is needed to support the labours to continue the construction process. These structures are called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2413, 'created_by' =>  196, 'question_text' => 'The process in which we cover the structural members of a building to increase the strength of \\ the building.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2414, 'created_by' =>  196, 'question_text' => 'The treatment given to the roof of a building to prevent the roof from the leakage of water is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2415, 'created_by' =>  196, 'question_text' => 'wall constructed in order to support load other than its own.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2416, 'created_by' =>  196, 'question_text' => 'The ratio of the total floor area inclusive of all the floors to the area of the plot on which building stands is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2417, 'created_by' =>  196, 'question_text' => 'Which type of stairs is used for small houses where there are restrictions in available width?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2418, 'created_by' =>  196, 'question_text' => 'PVC is widely used to make pipes because:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2419, 'created_by' =>  196, 'question_text' => 'is a flexible material which is commonly used for the damp proofing.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2420, 'created_by' =>  196, 'question_text' => 'The type of brick bond used for the walls which are more than full brick will become weaker in \\ longitudinal strength, as the headers being used in the interior of the wall to increase the traverse \\ strength is:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2421, 'created_by' =>  196, 'question_text' => 'High carbon content in the steel causes',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2422, 'created_by' =>  196, 'question_text' => 'For a water to cement ratio of 0.45 the water content in cubic meter per bag of cement is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2423, 'created_by' =>  196, 'question_text' => 'The Stone is a bad conductor of heat and it is also non-combustible building material.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2424, 'created_by' =>  196, 'question_text' => 'It is found that the ….. are not seriously affected until very high temperature of 1200°C to 1300°C are reached.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2425, 'created_by' =>  196, 'question_text' => '……. is a mixture of cement, sand, pebbles or crushed rock and water, which, when placed in the skeleton of forms and are allowed to cure, becomes hard like a stone.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2426, 'created_by' =>  196, 'question_text' => 'At 28 days of curing concrete attains a strength of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2427, 'created_by' =>  196, 'question_text' => 'The bending moment is maximum on a beam section where shearing force',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2428, 'created_by' =>  196, 'question_text' => 'One cubic metre of mild steel weighsabout',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2429, 'created_by' =>  196, 'question_text' => 'Number of bricks of size 20 cm * 10 cm * 10 cm required for 100 cubic metre of masonary wall is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2430, 'created_by' =>  196, 'question_text' => 'According to the ERA 2013 manual, select the highest road functional classification in Ethiopia, \\ which has international importance, and roads terminating at international boundaries.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2431, 'created_by' =>  196, 'question_text' => 'Which one of the following tests is performed in the laboratory to determine the extent of weathering of aggregate s for roadwork?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2432, 'created_by' =>  196, 'question_text' => 'Los Angeles testing machine is used to conducted',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2433, 'created_by' =>  196, 'question_text' => 'A vertical curve that connects an initial grade of +2.0% & a final grade of -3.0% is under design \\ for a stopping sight distance requirement of a 70km/hr design speed with a minimum K-value of \\ 45. what is the minimum length of the vertical curve?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2434, 'created_by' =>  196, 'question_text' => 'which type of project final duration estimation is termed as probabilistic',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2435, 'created_by' =>  196, 'question_text' => 'Suppose activity A and B are the first activity in a project with duration of 3 and 4 days \\ respectively and both succeeded by activity C which has duration of 5 days. The free float of \\ activity A is ______?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2436, 'created_by' =>  196, 'question_text' => 'An application of one material over another to provide a layer in construction is called _____.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2437, 'created_by' =>  196, 'question_text' => 'Which one is true about the sequence of the tasks involved in site exploration?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2438, 'created_by' =>  196, 'question_text' => 'What is the first stage in traffic engineering \\ studies?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2439, 'created_by' =>  196, 'question_text' => 'The number of vehicles crossing a section of \\ road in a unit time at any selected period is called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2440, 'created_by' =>  196, 'question_text' => 'Which of the following method is more \\ accurate for traffic analysis?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2441, 'created_by' =>  196, 'question_text' => 'If the traffic volume count on a road is 150 and \\ daily factor is 1.1 and seasonal factor is 1.2 then ADT is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2442, 'created_by' =>  196, 'question_text' => 'The number of vehicles travelling over a unit \\ length of highway at an instant in time is _____',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2443, 'created_by' =>  196, 'question_text' => 'On a road the free speed was 65 kmph and \\ the space headway at jam density was 6.25 m. \\ What is the maximum flow which could be \\ expected on this road?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2444, 'created_by' =>  196, 'question_text' => 'For a 250m horizontal circular curve that is located at a PI station of 1+200 with a deflection \\ angle of 22 degree, which one of the following is NOT true the curve?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2445, 'created_by' =>  196, 'question_text' => 'What type of RC bridge is recommended to use for span length of between 30-90m?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2446, 'created_by' =>  196, 'question_text' => 'Which of the following contract type is made particularly when the contactor has special skills to \\ undertake particular work which require a high degree of technical competence or is capable of \\ completing the works within a required time period?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2447, 'created_by' =>  196, 'question_text' => 'Assume that undrained compressive strength of a soil in a site is 300kPa. It is proposed to \\ construct a single story villa. What type of foundation has to be used?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2448, 'created_by' =>  196, 'question_text' => 'A property of fresh concrete that indicates the suitability of the freshly mixed concrete for the \\ intended purpose?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2449, 'created_by' =>  196, 'question_text' => 'For a homogeneous section of a highway under design, the CBR test results on the samples taken \\ every 1 km are summarized below. All values are in percent\\ 10, 13, 15, 10, 12, 14, 15, 11, 6, 15, 13, 10, 15, 8, 15, 13, 8, 14, 8, 12, 7, 11, 9, 15, 9, 14, 10, 15, \\ 9, 17 Then what is the design CBR value for the 90th percentile representation of these test values?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2450, 'created_by' =>  196, 'question_text' => 'Type of foundation preferred in a situations of limited space on one side owing to the existence \\ of the boundary line and distance between columns is large.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2451, 'created_by' =>  196, 'question_text' => 'Of the following parameters choose the parameters which is not used to execute settlement in the \\ field.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2452, 'created_by' =>  196, 'question_text' => 'The formation of hydraulic jump at the foot of a spillway is one of the common methods of \\ energy dissipation because_________?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2453, 'created_by' =>  196, 'question_text' => 'Generally, a culvert has span less than',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
+            ['id' => 2454, 'created_by' =>  196, 'question_text' => 'The end supports of a bridge superstructure are known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:35', 'updated_at' => '2023-06-14 07:35:35', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart9(): void
+    private function seedPart9(): array
     {
         $data = [
-            ['id' => 2455, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The most suitable foundation for a culvert is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2456, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The under-reamed piles are connected by a beam known as___________',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2457, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'In the pile foundation, which type of pile acts as columns and transmit the load through weak soil to a\\ firm stratum at a greater depth?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2458, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'What type of mode of failure is seen if footing is resting on very dense sand, loaded by transient dynamic loads?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2459, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Every process involving a decrease in the water content of a saturated soil without replacement of water by air is called _______',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2460, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'When the path travelled along the road surface is more than the circumferential movement of \\ the wheels due to rotation, then it results in',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2461, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following systems is designed to restrain horizontal temporary loads such as soil and water?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2462, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The flexible pavement distribute the wheel load',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2463, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The foundation of a road is also called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2464, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A road sign is generally installed above the ground at a height of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2465, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Length of a vehicle affects',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2466, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Which of the following premix method is used for base course?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2467, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Length of the transition curve is decided on the basis of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2468, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The final report on road project should include',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2469, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Longitudinal joints in rigid pavements',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2470, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Hydraulic ram is a device used to',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2471, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The difference of head as shown by manometers connected between the inlet and outlet flanges of the pump is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2472, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'For a semicircular vane when its velocity is half the jet velocity, efficiency is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2473, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'In reaction turbines, total inlet energy is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2474, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'In a reinforced concrete retaining wall, a shear key is provided, if the',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2475, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'If Fe 415 steel bars are used as tensile reinforcement, minimum percentage of steel to be used is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2476, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'For connecting circular tubes in tension, the best connection is by',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2477, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Particle size of sand is between',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2478, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A soil is said to be well graded if coefficient of curvature lies between',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2479, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Darcy\\\'s law is based on the assumption that',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2480, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Quick sand is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2481, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Marble is an example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2482, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The process of giving required shape and size to stones is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2483, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Excess of lime in the brick earth makes the bricks',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2484, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A green building is the',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2485, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The difference between the time avail-to do a job and the time required to do the job, is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2486, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'A dummy activity',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2487, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The reduction in project time normally results in',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2488, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'CPM is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2489, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The Overall in-charge of an organization at the site responsible for the execution of the works, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2490, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The first stage of a construction, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2491, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'In the time-cost optimisation, using CPM method for network analysis, the crashing of the activities along the critical path is done starting with the activity having',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2492, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The rate of an item of work depends on',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2493, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'The main factor to be considered while preparing a detailed estimate, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
-            ['id' => 2494, 'exam_id' => NULL, 'created_by' =>  196, 'question_text' => 'Pick up the correct statement from the following:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2455, 'created_by' =>  196, 'question_text' => 'The most suitable foundation for a culvert is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2456, 'created_by' =>  196, 'question_text' => 'The under-reamed piles are connected by a beam known as___________',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2457, 'created_by' =>  196, 'question_text' => 'In the pile foundation, which type of pile acts as columns and transmit the load through weak soil to a\\ firm stratum at a greater depth?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2458, 'created_by' =>  196, 'question_text' => 'What type of mode of failure is seen if footing is resting on very dense sand, loaded by transient dynamic loads?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2459, 'created_by' =>  196, 'question_text' => 'Every process involving a decrease in the water content of a saturated soil without replacement of water by air is called _______',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2460, 'created_by' =>  196, 'question_text' => 'When the path travelled along the road surface is more than the circumferential movement of \\ the wheels due to rotation, then it results in',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2461, 'created_by' =>  196, 'question_text' => 'Which of the following systems is designed to restrain horizontal temporary loads such as soil and water?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2462, 'created_by' =>  196, 'question_text' => 'The flexible pavement distribute the wheel load',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2463, 'created_by' =>  196, 'question_text' => 'The foundation of a road is also called',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2464, 'created_by' =>  196, 'question_text' => 'A road sign is generally installed above the ground at a height of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2465, 'created_by' =>  196, 'question_text' => 'Length of a vehicle affects',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2466, 'created_by' =>  196, 'question_text' => 'Which of the following premix method is used for base course?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2467, 'created_by' =>  196, 'question_text' => 'Length of the transition curve is decided on the basis of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2468, 'created_by' =>  196, 'question_text' => 'The final report on road project should include',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2469, 'created_by' =>  196, 'question_text' => 'Longitudinal joints in rigid pavements',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2470, 'created_by' =>  196, 'question_text' => 'Hydraulic ram is a device used to',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2471, 'created_by' =>  196, 'question_text' => 'The difference of head as shown by manometers connected between the inlet and outlet flanges of the pump is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2472, 'created_by' =>  196, 'question_text' => 'For a semicircular vane when its velocity is half the jet velocity, efficiency is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2473, 'created_by' =>  196, 'question_text' => 'In reaction turbines, total inlet energy is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2474, 'created_by' =>  196, 'question_text' => 'In a reinforced concrete retaining wall, a shear key is provided, if the',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2475, 'created_by' =>  196, 'question_text' => 'If Fe 415 steel bars are used as tensile reinforcement, minimum percentage of steel to be used is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2476, 'created_by' =>  196, 'question_text' => 'For connecting circular tubes in tension, the best connection is by',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2477, 'created_by' =>  196, 'question_text' => 'Particle size of sand is between',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2478, 'created_by' =>  196, 'question_text' => 'A soil is said to be well graded if coefficient of curvature lies between',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2479, 'created_by' =>  196, 'question_text' => 'Darcy\\\'s law is based on the assumption that',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2480, 'created_by' =>  196, 'question_text' => 'Quick sand is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2481, 'created_by' =>  196, 'question_text' => 'Marble is an example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2482, 'created_by' =>  196, 'question_text' => 'The process of giving required shape and size to stones is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2483, 'created_by' =>  196, 'question_text' => 'Excess of lime in the brick earth makes the bricks',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2484, 'created_by' =>  196, 'question_text' => 'A green building is the',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2485, 'created_by' =>  196, 'question_text' => 'The difference between the time avail-to do a job and the time required to do the job, is known as',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2486, 'created_by' =>  196, 'question_text' => 'A dummy activity',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2487, 'created_by' =>  196, 'question_text' => 'The reduction in project time normally results in',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2488, 'created_by' =>  196, 'question_text' => 'CPM is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2489, 'created_by' =>  196, 'question_text' => 'The Overall in-charge of an organization at the site responsible for the execution of the works, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2490, 'created_by' =>  196, 'question_text' => 'The first stage of a construction, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2491, 'created_by' =>  196, 'question_text' => 'In the time-cost optimisation, using CPM method for network analysis, the crashing of the activities along the critical path is done starting with the activity having',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2492, 'created_by' =>  196, 'question_text' => 'The rate of an item of work depends on',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2493, 'created_by' =>  196, 'question_text' => 'The main factor to be considered while preparing a detailed estimate, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
+            ['id' => 2494, 'created_by' =>  196, 'question_text' => 'Pick up the correct statement from the following:',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:35:36', 'updated_at' => '2023-06-14 07:35:36', 'deleted_at' => NULL],
             ['id' => 2495, 'exam_id' =>  45, 'created_by' =>  141, 'question_text' => '77. Which of the following statement is not true about Factor Pricing in Imperfectly Competitive Markets?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:36:15', 'updated_at' => '2023-06-14 07:36:15', 'deleted_at' => NULL],
             ['id' => 2496, 'exam_id' =>  97, 'created_by' =>  851, 'question_text' => 'POPs which poses a risk of causing adverse effects to human, wildlife health and environment are---\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:36:38', 'updated_at' => '2023-06-14 07:36:38', 'deleted_at' => NULL],
             ['id' => 2497, 'exam_id' =>  73, 'created_by' =>  191, 'question_text' => '62.Before considering a speech topic, what are the questions you do NOT ask yourself as the presenter?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 07:36:39', 'updated_at' => '2023-06-14 07:36:39', 'deleted_at' => NULL],
@@ -2402,10 +2381,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 2740, 'exam_id' =>  77, 'created_by' =>  140, 'question_text' => '  _____________Is the process by which a billet is reduced in cross section by forcing it to flow through a die orifice under high pressure.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 08:50:53', 'updated_at' => '2023-06-14 08:50:53', 'deleted_at' => NULL],
             ['id' => 2741, 'exam_id' =>  77, 'created_by' =>  140, 'question_text' => 'Mode of failure occurs when the cutting force at the tool point becomes excessive, causing it to fail suddenly by brittle fracture is?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 08:50:53', 'updated_at' => '2023-06-14 08:50:53', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart10(): void
+    private function seedPart10(): array
     {
         $data = [
             ['id' => 2742, 'exam_id' =>  77, 'created_by' =>  140, 'question_text' => 'Which one of the following Non-traditional machining processes use mechanical energy?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 08:50:53', 'updated_at' => '2023-06-14 08:50:53', 'deleted_at' => NULL],
@@ -2659,10 +2638,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 2991, 'exam_id' =>  48, 'created_by' =>  152, 'question_text' => 'A senior student studied the effect of enzyme concentration on the rate of an enzyme-controlled reaction. The student plotted the reaction rate on the y-axis and the enzyme concentration on the x-axis. The substrate concentration was kept constant. The reaction rate increased linearly from X to Y on the graph, but remained constant from Y to Z as the enzyme concentration increased. Which statement about the graph is correct?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 10:23:55', 'updated_at' => '2023-06-14 10:23:55', 'deleted_at' => NULL],
             ['id' => 2992, 'exam_id' =>  88, 'created_by' =>  76, 'question_text' => 'Which one of the following are feature of library automation?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 10:24:06', 'updated_at' => '2023-06-14 10:24:07', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart11(): void
+    private function seedPart11(): array
     {
         $data = [
             ['id' => 2993, 'exam_id' =>  45, 'created_by' =>  141, 'question_text' => '83. In Cobb-Douglas production function given by Q=ALαKβ , elasticity of factors substitution (es) (labor and capital) is equal to\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-14 10:24:50', 'updated_at' => '2023-06-14 10:24:50', 'deleted_at' => NULL],
@@ -2916,10 +2895,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 3409, 'exam_id' =>  22, 'created_by' =>  77, 'question_text' => 'Suppose that the technology that is used to produce product X is changed .As a result employees who are Producing X no more fit to the new technology and become unemployed. Such type of unemployment is\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 01:25:30', 'updated_at' => '2023-06-15 01:25:30', 'deleted_at' => NULL],
             ['id' => 3410, 'exam_id' =>  22, 'created_by' =>  77, 'question_text' => 'One of the following macroeconomic problems cannot be related to mismanagement of monetary sector\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 01:27:30', 'updated_at' => '2023-06-15 01:27:30', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart12(): void
+    private function seedPart12(): array
     {
         $data = [
             ['id' => 3411, 'exam_id' =>  41, 'created_by' =>  146, 'question_text' => '\\ \\ Among Energy production and utilization management, one refers to actions taken to ensure the generation, transmission and distribution of energy are conducted efficiently, at least using little efficient generating equipment to high efficiency equipment and also should be used to the maximum upgrade equipment with up-to-date technologies is\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 01:27:30', 'updated_at' => '2023-06-15 01:27:30', 'deleted_at' => NULL],
@@ -3173,10 +3152,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 3665, 'exam_id' =>  93, 'created_by' =>  209, 'question_text' => '95. Which segment of the tourism industry is a non-consumptive nature-based activities, aiming to bring visitor’s environmental learning and education while providing economic benefits and appreciation local culture?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 08:13:38', 'updated_at' => '2023-06-16 05:56:29', 'deleted_at' => NULL],
             ['id' => 3666, 'exam_id' =>  64, 'created_by' =>  142, 'question_text' => '\\ \\ Among the following one not is true about vitamin\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 08:13:50', 'updated_at' => '2023-06-15 08:13:50', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart13(): void
+    private function seedPart13(): array
     {
         $data = [
             ['id' => 3667, 'exam_id' =>  124, 'created_by' =>  333, 'question_text' => 'Which one of the following is among the three types of Ethics?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 08:14:09', 'updated_at' => '2023-06-15 08:14:09', 'deleted_at' => NULL],
@@ -3430,10 +3409,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 3923, 'exam_id' =>  107, 'created_by' =>  145, 'question_text' => 'Which type of spacing provides more uniform tree crown development?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 11:59:02', 'updated_at' => '2023-06-15 11:59:02', 'deleted_at' => NULL],
             ['id' => 3924, 'exam_id' =>  118, 'created_by' =>  207, 'question_text' => 'Laser is used in LIDAR for what purpose?\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 11:59:16', 'updated_at' => '2023-06-15 11:59:16', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart14(): void
+    private function seedPart14(): array
     {
         $data = [
             ['id' => 3925, 'exam_id' =>  64, 'created_by' =>  142, 'question_text' => 'One of the following is meat type of breeds.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-15 11:59:44', 'updated_at' => '2023-06-15 11:59:44', 'deleted_at' => NULL],
@@ -3687,10 +3666,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 4175, 'exam_id' =>  19, 'created_by' =>  58, 'question_text' => 'Which one of the following gives companies a 360-degree view of their customers and how they behave?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-16 02:41:07', 'updated_at' => '2023-06-16 02:41:07', 'deleted_at' => NULL],
             ['id' => 4176, 'exam_id' =>  19, 'created_by' =>  58, 'question_text' => 'Which one of the following is normally run by a consortium of buyers in order to establish an efficient purchasing environment?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-16 02:42:17', 'updated_at' => '2023-06-16 02:42:17', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart15(): void
+    private function seedPart15(): array
     {
         $data = [
             ['id' => 4177, 'exam_id' =>  19, 'created_by' =>  58, 'question_text' => 'It connects buyers & sellers regions, it can be used to purchase indirect products such as office equipment or stationery?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-16 02:43:29', 'updated_at' => '2023-06-16 02:43:29', 'deleted_at' => NULL],
@@ -3944,10 +3923,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 4743, 'exam_id' =>  129, 'created_by' =>  179, 'question_text' => 'Which one is not a core international human rights treaty?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-21 10:46:22', 'updated_at' => '2023-06-21 10:46:22', 'deleted_at' => NULL],
             ['id' => 4744, 'exam_id' =>  129, 'created_by' =>  179, 'question_text' => 'Which one of the following business organizations contain both limited partners and general partners together?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-21 10:47:21', 'updated_at' => '2023-06-21 10:47:21', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart16(): void
+    private function seedPart16(): array
     {
         $data = [
             ['id' => 4745, 'exam_id' =>  129, 'created_by' =>  179, 'question_text' => 'According to Lon Fuller inner morality of law: -\\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-21 10:50:28', 'updated_at' => '2023-06-21 10:50:28', 'deleted_at' => NULL],
@@ -4201,10 +4180,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 4876, 'exam_id' =>  59, 'created_by' =>  167, 'question_text' => 'A 43 years old wome patient who diagnosed with arthritis and amebiasis before 3 month comes to hospital with complian of weakness, fatigue and muscle spasms, after some lab. test done she has dovelope megaloplastic anemia and hypoglacemia. Her past medication history Omeprazole 20mg daily and Asprin 650 QID for three months, metrondazol 500mg TID for seven days and ORS. From the following drug which one is responsible for hypomagnisemia and vitamine B12 deficiency?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-22 12:52:43', 'updated_at' => '2023-06-22 12:52:43', 'deleted_at' => NULL],
             ['id' => 4877, 'exam_id' =>  59, 'created_by' =>  167, 'question_text' => 'A 38-year-old patient diagnosed with oropharyngeal candidiasis was taking Ketoconazole tablet twice a day for the last three days. The patient used to take the medicine at 8:AM and 8:pm and complained heart burn after meals for the last two days. As a result, the physician prescribed omeprazole 20mg QD and the patient came to pharmacy to collect the medicine. What is the most appropriate instruction to be given for this patient.',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-22 12:52:43', 'updated_at' => '2023-06-22 12:52:43', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart17(): void
+    private function seedPart17(): array
     {
         $data = [
             ['id' => 4971, 'exam_id' =>  59, 'created_by' =>  167, 'question_text' => 'A condition/phenomena , where the added molecules are partitioned in favor of the interface/surface, is',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-06-22 12:52:45', 'updated_at' => '2023-06-22 12:52:45', 'deleted_at' => NULL],
@@ -4337,7 +4316,7 @@ class QuestionsSeeder extends Seeder
             ['id' => 5119, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'An entity imported machinery to install in its new factory premises before year-end. However, due to circumstances beyond its control, the machinery was delayed by a few months but reached the factory premises before year-end. While this was happening, the entity learned from the bank that it was being charged interest on the loan it had taken to fund the cost of the machinery. What is the proper treatment of freight and interest expense?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-12 13:01:02', 'updated_at' => '2024-03-12 13:01:02', 'deleted_at' => NULL],
             ['id' => 5120, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'Clayton Industries is planning its operations for next year, and Ronnie Clayton, the CEO, wants you to forecast the firm\\\'s additional funds needed (AFN). The firm is operating at full capacity. Data for use in your forecast are shown below. Based on the AFN equation, what is the AFN for the coming year? All Birrs are in millions. Last year\\\'s sales (So) Birr 350Sales growth rate (g) 30%Last year\\\'s total assets (A*) Birr 500Last year\\\'s profit margin (PM) 5%Last year\\\'s accounts payableBirr 40Last year\\\'s notes payableBirr 50Last year\\\'s accrualsBirr 30Target pay-out ratio60% ',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-12 13:15:26', 'updated_at' => '2024-03-12 13:15:26', 'deleted_at' => NULL],
             ['id' => 5121, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'Which of the following does not represent a primary motivation for business combinations?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-12 13:21:51', 'updated_at' => '2024-03-12 13:21:51', 'deleted_at' => NULL],
-            ['id' => 'Birr 10', 'exam_id' => 440, 'created_by' => '000 / 10 * 2) = Birr 10', 'question_text' => 440,   'question_type' => 'multiple_choice',   'topic_id' => 350, 'created_at' => '000) is lower than the carrying amount (Birr 8', 'updated_at' => 352, 'deleted_at' => '000'],
+            ['id' => 'Birr 10', 'created_by' => '000 / 10 * 2) = Birr 10', 'question_text' => 440,   'question_type' => 'multiple_choice',   'topic_id' => 350, 'created_at' => '000) is lower than the carrying amount (Birr 8', 'updated_at' => 352, 'deleted_at' => '000'],
             ['id' => 5123, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'Aster is an employee in one of the government organization in Ethiopia. Her monthly salary is Birr 4,000. During Tir 2015 she worked on Public holiday for 10 hours. She has a position allowance of Birr 1000. Aster is a member of the saving and credit association of the organization in which she works and decided to save 10% of her salary. She is expected to work 160 hours per month and she worked accordingly. What is the amount of overtime related to Aster\\\'s payment?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-14 09:14:11', 'updated_at' => '2024-03-14 09:14:11', 'deleted_at' => NULL],
             ['id' => 5125, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'Which of the following is FALSE about public finance?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-14 12:44:19', 'updated_at' => '2024-03-14 12:44:19', 'deleted_at' => NULL],
             ['id' => 5126, 'exam_id' =>  149, 'created_by' =>  16, 'question_text' => 'Which one of the following Statements is FALSE?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-14 12:49:14', 'updated_at' => '2024-03-14 12:49:14', 'deleted_at' => NULL],
@@ -4458,10 +4437,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 5243, 'exam_id' =>  150, 'created_by' =>  16, 'question_text' => 'A type of sales manager style that supports their sales team members through every step, from prospecting to closing deals.',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-16 10:47:55', 'updated_at' => '2024-03-16 10:47:55', 'deleted_at' => NULL],
             ['id' => 5244, 'exam_id' =>  150, 'created_by' =>  16, 'question_text' => '_____are firms whose business is so important and its loss could significantly impair the marketer\\\'s sales volume, profitability, or corporate image.  ',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-16 10:49:21', 'updated_at' => '2024-03-16 10:49:21', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart18(): void
+    private function seedPart18(): array
     {
         $data = [
             ['id' => 5245, 'exam_id' =>  150, 'created_by' =>  16, 'question_text' => 'A poultry brand named -Kukulull using the image of a fancy chicken is applying the secondary brand association through:',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-03-16 10:51:24', 'updated_at' => '2024-03-16 10:51:24', 'deleted_at' => NULL],
@@ -4715,10 +4694,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 5516, 'exam_id' =>  154, 'created_by' =>  16, 'question_text' => 'በቋንቋ ማቀድ ሂደት በመስፈርትነት የማያገለግለው',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-20 03:54:22', 'updated_at' => '2024-04-20 03:54:22', 'deleted_at' => NULL],
             ['id' => 5517, 'exam_id' =>  154, 'created_by' =>  16, 'question_text' => 'ለቋንቋ ቅየራ በምክንያትነት የማይጠቀሰው',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-20 03:55:09', 'updated_at' => '2024-04-20 03:55:09', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart19(): void
+    private function seedPart19(): array
     {
         $data = [
             ['id' => 5518, 'exam_id' =>  154, 'created_by' =>  16, 'question_text' => 'የቋንቋ ፖሊሲ ለማውጣት መንግስትና የቋንቋ ጥናት ባለሙያዎች ጥምረት የሚያስፈልገው መቼ ነው?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-20 03:55:39', 'updated_at' => '2024-04-20 03:55:39', 'deleted_at' => NULL],
@@ -4972,10 +4951,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 5774, 'exam_id' =>  156, 'created_by' =>  16, 'question_text' => 'Which of the following best defines server space and bandwidth in the context of web hosting?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-24 11:35:13', 'updated_at' => '2024-04-24 11:35:13', 'deleted_at' => NULL],
             ['id' => 5775, 'exam_id' =>  156, 'created_by' =>  16, 'question_text' => 'Which keyword in JavaScript declares a variable with block scope and allows its value to be reassigned?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-24 11:38:24', 'updated_at' => '2024-04-24 11:38:24', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart20(): void
+    private function seedPart20(): array
     {
         $data = [
             ['id' => 5776, 'exam_id' =>  156, 'created_by' =>  16, 'question_text' => 'How are function expressions treated in JavaScript?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-04-24 11:44:42', 'updated_at' => '2024-04-24 11:44:42', 'deleted_at' => NULL],
@@ -5229,10 +5208,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 6068, 'exam_id' =>  163, 'created_by' =>  16, 'question_text' => 'When an investor uses the equity method to account for investments in common stock, cash dividends received by the investor from the investee should be recorded as a:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-16 07:00:10', 'updated_at' => '2024-05-16 07:00:10', 'deleted_at' => NULL],
             ['id' => 6065, 'exam_id' =>  163, 'created_by' =>  16, 'question_text' => '\\ \\ The objective of financial reporting places most emphasis on:\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-16 06:40:39', 'updated_at' => '2024-05-16 06:48:01', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart21(): void
+    private function seedPart21(): array
     {
         $data = [
             ['id' => 6069, 'exam_id' =>  163, 'created_by' =>  16, 'question_text' => 'Which of the following does not represent a primary motivation for business combinations?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-16 07:41:41', 'updated_at' => '2024-05-16 07:41:41', 'deleted_at' => NULL],
@@ -5486,10 +5465,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 6327, 'exam_id' =>  163, 'created_by' =>  16, 'question_text' => 'A cost types positively related to volume of production is known as',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-17 10:02:30', 'updated_at' => '2024-05-17 10:02:30', 'deleted_at' => NULL],
             ['id' => 6328, 'exam_id' =>  167, 'created_by' =>  16, 'question_text' => 'ተርጓሚው ቀጥተኛ ወይም አውዳዊ ፍቺ ለማግኘት አቀባይ ምንባቡን የሚያጠናበት የትርጉም ደረጃ ምን በመባል ይታወቃል?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-17 10:02:45', 'updated_at' => '2024-05-17 10:02:45', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart22(): void
+    private function seedPart22(): array
     {
         $data = [
             ['id' => 6329, 'exam_id' =>  163, 'created_by' =>  16, 'question_text' => 'Cost classification on the basis of Accounting Period stated as',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-17 10:04:05', 'updated_at' => '2024-05-17 10:04:05', 'deleted_at' => NULL],
@@ -5743,10 +5722,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 6579, 'exam_id' =>  168, 'created_by' =>  16, 'question_text' => 'Chronic, or ongoing, anxiety is also known as:',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-05-17 12:37:04', 'updated_at' => '2024-05-17 12:37:04', 'deleted_at' => NULL],
             ['id' => 6580, 'exam_id' =>  168, 'created_by' =>  16, 'question_text' => 'Which of the following can be a cause of stress in athletes?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-05-17 12:38:09', 'updated_at' => '2024-05-17 12:38:09', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart23(): void
+    private function seedPart23(): array
     {
         $data = [
             ['id' => 6581, 'exam_id' =>  168, 'created_by' =>  16, 'question_text' => 'Measurement in physical education primarily deals with:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-17 12:39:24', 'updated_at' => '2024-05-17 12:39:24', 'deleted_at' => NULL],
@@ -6000,10 +5979,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 6888, 'exam_id' =>  25, 'created_by' =>  16, 'question_text' => 'ghf',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-19 17:14:27', 'updated_at' => '2024-05-19 17:14:27', 'deleted_at' => NULL],
             ['id' => 6889, 'exam_id' =>  171, 'created_by' =>  16, 'question_text' => '__________ is one way of making inference about population parameter where the investigator has prior notion about the value of the parameter.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-19 17:17:05', 'updated_at' => '2024-05-19 17:17:05', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart24(): void
+    private function seedPart24(): array
     {
         $data = [
             ['id' => 6849, 'exam_id' =>  170, 'created_by' =>  16, 'question_text' => 'Based on the below data find the median is \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 32 \\ \\ 35 \\ \\ 36 \\ \\ 36 \\ \\ 37 \\ \\ 38\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 38\\ \\ 38\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 39\\ \\ 39\\ \\ 40\\ \\ 40\\ \\ 42\\ \\ 45\\ \\ \\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-19 12:52:06', 'updated_at' => '2024-05-19 13:39:44', 'deleted_at' => NULL],
@@ -6257,10 +6236,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 7101, 'exam_id' =>  177, 'created_by' => 16, 'question_text' => '______is the research which is done for human welfare, animal welfare and plant kingdom welfare.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-20 14:29:52', 'updated_at' => '2024-05-20 14:29:52', 'deleted_at' => NULL],
             ['id' => 7102, 'exam_id' =>  174, 'created_by' =>  16, 'question_text' => 'The superego is Freud\\\'s term for',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-20 14:30:37', 'updated_at' => '2024-05-20 14:30:37', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart25(): void
+    private function seedPart25(): array
     {
         $data = [
             ['id' => 7103, 'exam_id' =>  177, 'created_by' => 16, 'question_text' => '________allows researchers to measure variables, identify relationships between them, and test hypotheses.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-20 14:30:39', 'updated_at' => '2024-05-20 14:30:39', 'deleted_at' => NULL],
@@ -6514,10 +6493,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 7352, 'exam_id' =>  179, 'created_by' =>  16, 'question_text' => 'Mala walqunnamtii afaanii iddoo fi yeroon akka hin daangofne _________ furmaata waaraa ta’eera?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-21 12:44:27', 'updated_at' => '2024-05-21 12:44:27', 'deleted_at' => NULL],
             ['id' => 7353, 'exam_id' =>  179, 'created_by' =>  16, 'question_text' => 'Kanneen armaan gadii keessaa kamtuu adda?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-21 12:44:27', 'updated_at' => '2024-05-21 12:44:27', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart26(): void
+    private function seedPart26(): array
     {
         $data = [
             ['id' => 7354, 'exam_id' =>  177, 'created_by' => 16, 'question_text' => 'Which one of the following statements is TRUE about the functions of the innovation system framework in agricultural innovations?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-21 13:08:25', 'updated_at' => '2024-05-21 13:08:25', 'deleted_at' => NULL],
@@ -6771,10 +6750,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 7604, 'exam_id' =>  180, 'created_by' =>  16, 'question_text' => 'Which of the following cannot be done with the help of theodolite in surveying?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-22 13:53:42', 'updated_at' => '2024-05-22 13:53:42', 'deleted_at' => NULL],
             ['id' => 7605, 'exam_id' =>  184, 'created_by' =>  16, 'question_text' => 'What is authority control in library cataloging?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-22 13:54:08', 'updated_at' => '2024-05-22 13:54:08', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart27(): void
+    private function seedPart27(): array
     {
         $data = [
             ['id' => 7606, 'exam_id' =>  180, 'created_by' =>  16, 'question_text' => 'Which of the following is an indirect method of surveying?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-22 13:54:38', 'updated_at' => '2024-05-22 13:54:38', 'deleted_at' => NULL],
@@ -7028,10 +7007,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 7854, 'exam_id' =>  185, 'created_by' => 16, 'question_text' => 'Which one of the following statements is not a disadvantage of a face-to-face interview',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 11:33:12', 'updated_at' => '2024-05-23 11:33:12', 'deleted_at' => NULL],
             ['id' => 7855, 'exam_id' =>  178, 'created_by' => 16, 'question_text' => '91. In OOSAD, what does the term \\\'polymorphism\\\' refer to?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 11:34:03', 'updated_at' => '2024-05-23 11:34:03', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart28(): void
+    private function seedPart28(): array
     {
         $data = [
             ['id' => 7856, 'exam_id' =>  185, 'created_by' => 16, 'question_text' => 'Which part of the literature review deals with studies previous done in the specific research topic?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 11:34:18', 'updated_at' => '2024-05-23 11:34:18', 'deleted_at' => NULL],
@@ -7285,10 +7264,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 8108, 'exam_id' =>  187, 'created_by' => 16, 'question_text' => 'Spiritual, aesthetic, educational and recreational value of biodiversity indicates-',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 13:58:54', 'updated_at' => '2024-05-23 13:58:54', 'deleted_at' => NULL],
             ['id' => 8109, 'exam_id' =>  186, 'created_by' => 16, 'question_text' => 'Which one is true about The Systemic Mode',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 13:59:03', 'updated_at' => '2024-05-23 13:59:03', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart29(): void
+    private function seedPart29(): array
     {
         $data = [
             ['id' => 8110, 'exam_id' =>  187, 'created_by' => 16, 'question_text' => 'Which cause the worst threat for biodiversity losses?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-23 13:59:38', 'updated_at' => '2024-05-23 13:59:38', 'deleted_at' => NULL],
@@ -7542,10 +7521,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 8361, 'exam_id' =>  188, 'created_by' =>  16, 'question_text' => 'To evaluate a proposal, people may likely read ----- of the proposal instead of reading the whole proposal.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 04:22:50', 'updated_at' => '2024-05-24 04:22:50', 'deleted_at' => NULL],
             ['id' => 8362, 'exam_id' =>  188, 'created_by' =>  16, 'question_text' => 'Plagiarism is defined as',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 04:22:50', 'updated_at' => '2024-05-24 04:22:50', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart30(): void
+    private function seedPart30(): array
     {
         $data = [
             ['id' => 8363, 'exam_id' =>  188, 'created_by' =>  16, 'question_text' => 'A review article is written by reading',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 04:22:50', 'updated_at' => '2024-05-24 04:22:50', 'deleted_at' => NULL],
@@ -7799,10 +7778,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 8611, 'exam_id' =>  189, 'created_by' =>  16, 'question_text' => 'Which of the following set of chemical elements is classified as the secondary macronutrients of plants?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 08:59:29', 'updated_at' => '2024-05-24 08:59:29', 'deleted_at' => NULL],
             ['id' => 8612, 'exam_id' =>  189, 'created_by' =>  16, 'question_text' => 'An industry requires pure water for many applications and used a variety of purification techniques, which source of water is expected to contain the greatest alkalinity range?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 09:00:16', 'updated_at' => '2024-05-24 09:00:16', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart31(): void
+    private function seedPart31(): array
     {
         $data = [
             ['id' => 8613, 'exam_id' =>  189, 'created_by' =>  16, 'question_text' => 'In the ascending paper chromatography the paper is hanging in the chamber and touches with its lower edge in the solvent(s). then the solvent drown up the paper by _____',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-24 09:01:02', 'updated_at' => '2024-05-24 09:01:02', 'deleted_at' => NULL],
@@ -8056,10 +8035,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 8865, 'exam_id' =>  195, 'created_by' => 16, 'question_text' => 'The more we help him, ___________sense of dependency he would develop. So, handle things cautiously.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-26 19:46:12', 'updated_at' => '2024-05-26 19:46:12', 'deleted_at' => NULL],
             ['id' => 8866, 'exam_id' =>  195, 'created_by' => 16, 'question_text' => 'The country was able to register a significant economic growth__________ the negative impacts of both internal and external factors.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-26 19:47:14', 'updated_at' => '2024-05-26 19:47:14', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart32(): void
+    private function seedPart32(): array
     {
         $data = [
             ['id' => 8867, 'exam_id' =>  195, 'created_by' => 16, 'question_text' => 'I’ve just heard on the radio that the company is selling goods at a big discount .I______ go and check if there is anything I might need.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-26 19:48:04', 'updated_at' => '2024-05-26 19:48:04', 'deleted_at' => NULL],
@@ -8313,10 +8292,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 9120, 'exam_id' =>  198, 'created_by' =>  59, 'question_text' => 'Which one of the following is not the concern of ecology?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-29 13:20:30', 'updated_at' => '2024-05-29 13:20:30', 'deleted_at' => NULL],
             ['id' => 9121, 'exam_id' =>  198, 'created_by' =>  59, 'question_text' => 'Which of the following organisms play key role in returning nutrients soil?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-29 13:22:19', 'updated_at' => '2024-05-29 13:22:19', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart33(): void
+    private function seedPart33(): array
     {
         $data = [
             ['id' => 9122, 'exam_id' =>  198, 'created_by' =>  59, 'question_text' => 'The conversion of free atmospheric nitrogen into ammonia by some bacteria is known as',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-05-29 13:23:14', 'updated_at' => '2024-05-29 13:23:14', 'deleted_at' => NULL],
@@ -8570,10 +8549,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 11765, 'exam_id' =>  232, 'created_by' =>  16, 'question_text' => 'among the following one is tangible initial fixed investments cost',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-02-10 13:17:52', 'updated_at' => '2025-02-10 13:17:52', 'deleted_at' => NULL],
             ['id' => 11764, 'exam_id' =>  232, 'created_by' =>  16, 'question_text' => 'Which of the following is correct about the financial analysis of a project?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-02-10 13:08:57', 'updated_at' => '2025-02-10 13:08:57', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart34(): void
+    private function seedPart34(): array
     {
         $data = [
             ['id' => 11763, 'exam_id' =>  232, 'created_by' =>  16, 'question_text' => 'Assume that MOHA soft drinks industry sells its product for Birr 2 per unit which is produced by employing labor at a wage rate of 14 Birr per day. The relationship between output and input is given as Q = + L +1. What is the equilibrium level of employment for labor?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-02-10 13:08:21', 'updated_at' => '2025-02-10 13:08:21', 'deleted_at' => NULL],
@@ -8827,10 +8806,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 9969, 'exam_id' =>  204, 'created_by' =>  16, 'question_text' => 'What challenge did Emperor Serse Dengel face beyond the Mereb River in the 1570s?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-02 06:30:04', 'updated_at' => '2024-06-02 06:30:04', 'deleted_at' => NULL],
             ['id' => 9970, 'exam_id' =>  204, 'created_by' =>  16, 'question_text' => 'Emperor Tewdros II quarrel with the Ethiopian Orthodox church during his reign due to',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-02 06:30:35', 'updated_at' => '2024-06-02 06:30:35', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart35(): void
+    private function seedPart35(): array
     {
         $data = [
             ['id' => 9971, 'exam_id' =>  202, 'created_by' =>  3, 'question_text' => 'Two non-zero vectors are related by , where c is a scalar. If the two vectors have opposite directions, then one of the following is true about c.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-02 06:30:52', 'updated_at' => '2024-06-02 06:30:52', 'deleted_at' => NULL],
@@ -9084,10 +9063,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 10238, 'exam_id' =>  205, 'created_by' =>  15, 'question_text' => 'Which one of the following is the example of value data type?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-07 06:13:55', 'updated_at' => '2024-06-07 06:13:55', 'deleted_at' => NULL],
             ['id' => 10239, 'exam_id' =>  205, 'created_by' =>  15, 'question_text' => 'One of the following is a means to enhance security in ordinary operating system.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-07 06:15:15', 'updated_at' => '2024-06-07 06:15:15', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart36(): void
+    private function seedPart36(): array
     {
         $data = [
             ['id' => 10240, 'exam_id' =>  205, 'created_by' =>  15, 'question_text' => 'Which of the following describes the first step in establishing an encrypted session using a Data Encryption Standard (DES) key?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-06-07 06:16:20', 'updated_at' => '2024-06-07 06:16:20', 'deleted_at' => NULL],
@@ -9341,10 +9320,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 10497, 'exam_id' =>  209, 'created_by' =>  16, 'question_text' => 'Read the information given below and answer the question that follows. In a certain code language some of the sentences are coded as below \\" we had fun\\" is coded as \\" lak mak nak\\". \\" we have brain\\" is coded as \\" mak chak sake\\". \\"have some fun\\" is coded as \\" chak tek nak\\". What is the code for the word \\" some\\"?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-08-25 19:01:04', 'updated_at' => '2024-08-25 19:01:04', 'deleted_at' => NULL],
             ['id' => 10498, 'exam_id' =>  209, 'created_by' =>  16, 'question_text' => 'Given below are 2 statements followed by 2 conclusions. Choose the conclusion/conclusions that follow(s) the given statements by selecting the right option. Statements: I. Some bottles are bags. II. All bags are pencils. Conclusions: I. No bottle is a pencil. II. Some bottles are pencils.',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-08-25 19:04:04', 'updated_at' => '2024-08-25 19:04:04', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart37(): void
+    private function seedPart37(): array
     {
         $data = [
             ['id' => 10499, 'exam_id' =>  209, 'created_by' =>  16, 'question_text' => '56) Given below an image followed by 4 options. Which of these options fit in the blank part of the image?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-08-25 19:10:34', 'updated_at' => '2024-08-25 19:10:34', 'deleted_at' => NULL],
@@ -9598,10 +9577,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 10794, 'exam_id' =>  217, 'created_by' =>  16, 'question_text' => 'Q. 43 - In the question two statements are given, followed by two conclusions, I and II. You have to consider the statements to be true even if it seems to be at variance from commonly known facts. You have to decide which of the given conclusions, if any, follows from the given statements. Statement I: No spaghetti are noodles Statement II: Some food are spaghetti Conclusion I: All noodles are food Conclusion II: All food are noodles',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-12-19 07:53:34', 'updated_at' => '2024-12-19 07:53:34', 'deleted_at' => NULL],
             ['id' => 10795, 'exam_id' =>  217, 'created_by' =>  16, 'question_text' => 'Q. 44 - In the following figure, rectangle represents Plumbers, Circle represents Athletes, triangle represents Gamers and square represents cricketers. Which set of letters represents those who are Athletes as well as cricketers?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-12-19 07:55:37', 'updated_at' => '2024-12-19 07:55:37', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart38(): void
+    private function seedPart38(): array
     {
         $data = [
             ['id' => 10796, 'exam_id' =>  217, 'created_by' =>  16, 'question_text' => 'Q. 45 - A series is given with one term missing. Select the correct alternative from the given ones that will complete the series. COT, DQU, ESV, FUW, ?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2024-12-19 07:57:50', 'updated_at' => '2024-12-19 07:57:50', 'deleted_at' => NULL],
@@ -9855,10 +9834,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 11116, 'exam_id' =>  224, 'created_by' =>  16, 'question_text' => 'What is the major attribute of Correlation Analysis?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-11 15:19:07', 'updated_at' => '2025-01-11 15:19:07', 'deleted_at' => NULL],
             ['id' => 11117, 'exam_id' =>  224, 'created_by' =>  16, 'question_text' => 'Which of the following is NOT a non-random sampling method?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-11 15:20:11', 'updated_at' => '2025-01-11 15:20:11', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart39(): void
+    private function seedPart39(): array
     {
         $data = [
             ['id' => 11118, 'exam_id' =>  224, 'created_by' =>  16, 'question_text' => 'Systematic sampling ______________.',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-11 15:21:35', 'updated_at' => '2025-01-11 15:21:35', 'deleted_at' => NULL],
@@ -10112,10 +10091,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 11375, 'exam_id' =>  226, 'created_by' =>  16, 'question_text' => '---------is called shopping by post',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-01-30 07:13:36', 'updated_at' => '2025-01-30 07:13:36', 'deleted_at' => NULL],
             ['id' => 11376, 'exam_id' =>  226, 'created_by' =>  16, 'question_text' => 'The strategy of using as many out lets as possible is called',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-01-30 07:14:35', 'updated_at' => '2025-01-30 07:14:35', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart40(): void
+    private function seedPart40(): array
     {
         $data = [
             ['id' => 11377, 'exam_id' =>  226, 'created_by' =>  16, 'question_text' => 'The best channel of distribution for Vacuum cleaner is',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-01-30 07:15:37', 'updated_at' => '2025-01-30 07:15:37', 'deleted_at' => NULL],
@@ -10369,10 +10348,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 12040, 'exam_id' =>  240, 'created_by' =>  16, 'question_text' => 'The powerhouse of the cell is:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-03-01 09:33:22', 'updated_at' => '2025-03-01 09:33:22', 'deleted_at' => NULL],
             ['id' => 12041, 'exam_id' =>  240, 'created_by' =>  16, 'question_text' => 'The longest bone in the human body is:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-03-01 09:33:49', 'updated_at' => '2025-03-01 09:33:49', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart41(): void
+    private function seedPart41(): array
     {
         $data = [
             ['id' => 12042, 'exam_id' =>  240, 'created_by' =>  16, 'question_text' => 'Which vitamin is essential for blood clotting?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-03-01 09:34:20', 'updated_at' => '2025-03-01 09:34:20', 'deleted_at' => NULL],
@@ -10626,10 +10605,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 12333, 'exam_id' =>  246, 'created_by' => 16, 'question_text' => 'Which one of the following is correct about the population of Africa?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-23 08:54:49', 'updated_at' => '2025-03-23 08:54:49', 'deleted_at' => NULL],
             ['id' => 12334, 'exam_id' =>  246, 'created_by' => 16, 'question_text' => 'The nature of modern geographic research is mainly focus in one of the following aspects EXCEPT?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-23 08:55:52', 'updated_at' => '2025-03-23 08:55:52', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart42(): void
+    private function seedPart42(): array
     {
         $data = [
             ['id' => 12335, 'exam_id' =>  247, 'created_by' => 16, 'question_text' => 'The largest and widest part of the Ethiopian Rift Valley System is called:',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-23 09:03:20', 'updated_at' => '2025-03-23 09:03:20', 'deleted_at' => NULL],
@@ -10883,10 +10862,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 12605, 'exam_id' =>  253, 'created_by' => 16, 'question_text' => 'Questions 9 consists of a word printed in capital letters, followed by four words. Choose the word that is the most nearly opposite in meaning to the word in capital letter and write the letter of your choice on the separate answer sheet. Malodorous',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-26 14:57:40', 'updated_at' => '2025-03-26 14:57:40', 'deleted_at' => NULL],
             ['id' => 12606, 'exam_id' =>  254, 'created_by' => 16, 'question_text' => 'At what temperature does the Celsius (°C) scale have the same numerical value as the Fahrenheit (°F) scale, and what is the corresponding temperature in Kelvin (K)?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-26 14:58:16', 'updated_at' => '2025-03-26 14:58:16', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart43(): void
+    private function seedPart43(): array
     {
         $data = [
             ['id' => 12607, 'exam_id' =>  254, 'created_by' => 16, 'question_text' => 'Which of the following statements is correct?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-03-26 14:59:34', 'updated_at' => '2025-03-26 14:59:34', 'deleted_at' => NULL],
@@ -11140,10 +11119,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 12905, 'exam_id' =>  249, 'created_by' => 16, 'question_text' => 'SECTION FIVE: GRAMMAR IN USEDIRECTION: Questions 33-72 are incomplete sentences. Choose the word from the given alternatives (A-D) that best completes the sentence and mark the letter of your choice on the answer sheet.She is not similar __________ any member of the family in any term.',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-04-01 05:05:06', 'updated_at' => '2025-04-01 05:05:06', 'deleted_at' => NULL],
             ['id' => 12906, 'exam_id' =>  249, 'created_by' => 16, 'question_text' => 'SECTION FIVE: GRAMMAR IN USEDIRECTION: Questions 33-72 are incomplete sentences. Choose the word from the given alternatives (A-D) that best completes the sentence and mark the letter of your choice on the answer sheet.Neither the singers nor the conductor ____________ ready to step on the stage. They completely seem lost.',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-04-01 05:09:53', 'updated_at' => '2025-04-01 05:09:53', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart44(): void
+    private function seedPart44(): array
     {
         $data = [
             ['id' => 12907, 'exam_id' =>  249, 'created_by' => 16, 'question_text' => 'Which one of the following sentences is grammatically incorrect?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-04-01 05:11:25', 'updated_at' => '2025-04-01 05:11:25', 'deleted_at' => NULL],
@@ -11397,10 +11376,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 13202, 'exam_id' =>  262, 'created_by' => 16, 'question_text' => 'Which one of the following is the effect of increasing price on total revenue when the demand is price inelastic? Total revenue',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-04-04 13:38:24', 'updated_at' => '2025-04-04 13:38:24', 'deleted_at' => NULL],
             ['id' => 13203, 'exam_id' =>  262, 'created_by' => 16, 'question_text' => 'If a price decrease of 50% results in a decrease in the quantity supplied of a commodity from 4 to 3 units, the coefficient of price elasticity of supply is:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-04-04 13:41:38', 'updated_at' => '2025-04-04 13:41:38', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart45(): void
+    private function seedPart45(): array
     {
         $data = [
             ['id' => 13204, 'exam_id' =>  262, 'created_by' => 16, 'question_text' => 'A decrease in the price of a particular good, with all other variables constant, causes',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-04-04 13:43:25', 'updated_at' => '2025-04-04 13:43:25', 'deleted_at' => NULL],
@@ -11654,10 +11633,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 13513, 'exam_id' =>  267, 'created_by' =>  59, 'question_text' => 'Which of the following is Layer 7?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-05-29 07:22:20', 'updated_at' => '2025-05-29 07:22:20', 'deleted_at' => NULL],
             ['id' => 13514, 'exam_id' =>  267, 'created_by' =>  59, 'question_text' => 'Which layer helps to understand data representation in one form on a host to other host in their native representation?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-05-29 07:24:02', 'updated_at' => '2025-05-29 07:24:02', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart46(): void
+    private function seedPart46(): array
     {
         $data = [
             ['id' => 13515, 'exam_id' =>  267, 'created_by' =>  59, 'question_text' => 'HTTP is an example of?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-05-29 07:25:14', 'updated_at' => '2025-05-29 07:25:14', 'deleted_at' => NULL],
@@ -11911,10 +11890,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 13764, 'exam_id' =>  280, 'created_by' => 16, 'question_text' => 'Structured data are usually stored in:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-10-27 07:41:53', 'updated_at' => '2025-10-27 07:41:53', 'deleted_at' => NULL],
             ['id' => 13765, 'exam_id' =>  280, 'created_by' => 16, 'question_text' => 'The Big Data Value Chain describes:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-10-27 07:43:03', 'updated_at' => '2025-10-27 07:43:03', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
-    private function seedPart47(): void
+    private function seedPart47(): array
     {
         $data = [
             ['id' => 13792, 'exam_id' =>  284, 'created_by' => 16, 'question_text' => 'An invoice from a supplier is an example of a:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-12-20 15:37:52', 'updated_at' => '2025-12-20 15:37:52', 'deleted_at' => NULL],
@@ -11979,7 +11958,7 @@ class QuestionsSeeder extends Seeder
             ['id' => 13892, 'exam_id' =>  290, 'created_by' =>  16, 'question_text' => 'Which branding strategy involves creating separate brands for different product categories to avoid brand dilution?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2026-03-02 10:00:50', 'updated_at' => '2026-03-02 10:00:50', 'deleted_at' => NULL],
             ['id' => 13893, 'exam_id' =>  290, 'created_by' =>  16, 'question_text' => 'What is the purpose of sales forecasting in sales management?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2026-03-02 10:02:10', 'updated_at' => '2026-03-02 10:02:10', 'deleted_at' => NULL],
         ];
-        DB::table('questions')->insertOrIgnore($data);
+        return $data;
     }
 
 }

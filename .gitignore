@@ -25,3 +25,4 @@ database/seeders/Activity/StudentAnswerSeeder.php
 database/seeders/Finance/PaymentAccountSeeder.php
 /rawdata
 .codebuddy
+/fresh man

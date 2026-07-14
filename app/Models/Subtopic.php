@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Subtopic extends Model
+class SubTopic extends Model
 {
     use HasFactory, SoftDeletes;
 
@@ -15,24 +16,29 @@ class Subtopic extends Model
 
     protected $fillable = [
         'topic_id',
-        'title',
-        'content',
-        'sort_order',
+        'name',
+        'order_index',
+        'description',
         'is_active',
-        'has_visualization',
-        'visualization_type',
-        'visualization_config',
     ];
 
     protected $casts = [
-        'sort_order' => 'integer',
         'is_active' => 'boolean',
-        'has_visualization' => 'boolean',
-        'visualization_config' => 'array',
+        'order_index' => 'integer',
     ];
 
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    public function studyMaterials(): HasMany
+    {
+        return $this->hasMany(StudyMaterial::class, 'sub_topic_id');
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'sub_topic_id');
     }
 }

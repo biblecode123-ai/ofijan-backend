@@ -168,7 +168,11 @@ E. Collecting and paying cash - Proper handling of cash transactions',
         ];
 
         // Delete existing essay questions for this exam to avoid duplicates
-        Question::where('exam_id', $exam->id)->where('question_type', 'essay')->delete();
+        $existingIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+        if ($existingIds->isNotEmpty()) {
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            Question::whereIn('id', $existingIds)->delete();
+        }
 
         // Insert essay questions and reference answers
         foreach ($essayQuestions as $index => $questionData) {

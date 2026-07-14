@@ -53,10 +53,12 @@ class SubscriptionPayment extends Model
         'notes',
         'status',
         'admin_id',
+        'approved_at',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'approved_at' => 'datetime',
     ];
 
     /**
@@ -81,5 +83,29 @@ class SubscriptionPayment extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'admin_id');
+    }
+
+    /**
+     * Scope a query to only include pending payments.
+     */
+    public function scopePending($query)
+    {
+        return $query->where('status', 'pending');
+    }
+
+    /**
+     * Scope a query to only include approved payments.
+     */
+    public function scopeApproved($query)
+    {
+        return $query->where('status', 'approved');
+    }
+
+    /**
+     * Scope a query to only include rejected payments.
+     */
+    public function scopeRejected($query)
+    {
+        return $query->where('status', 'rejected');
     }
 }

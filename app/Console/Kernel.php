@@ -30,6 +30,10 @@ class Kernel extends ConsoleKernel
                 ->where('end_date', '<', now())
                 ->update(['status' => 'expired']);
         })->hourly();
+
+        // Study Plan Notifications
+        $schedule->command('studyplan:reminders')->everyFifteenMinutes();
+        $schedule->command('studyplan:missed-tasks')->hourly();
     }
 
     /**

@@ -6,13 +6,11 @@ use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class QuestionRelatedSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Run the database seeds.
      */
@@ -81,7 +79,7 @@ class QuestionRelatedSeeder extends Seeder
         ];
 
         foreach ($questions as $index => $questionData) {
-            Question::create(array_merge($questionData, [
+            $question = Question::create(array_merge($questionData, [
                 'created_by' => 1,
                 'exam_id' => $exam->id,
                 'order_number' => $index + 1,

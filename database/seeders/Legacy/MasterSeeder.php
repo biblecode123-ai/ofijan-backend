@@ -92,7 +92,6 @@ class MasterSeeder extends Seeder
             StudentAnswerSeeder::class,        // student_answers (FK → exam_attempts, questions)
             UserActivityLogSeeder::class,          // user_activity_logs (FK → users)
             StudentExamPreferenceSeeder::class,        // student_exam_preferences
-            StudentScholarshipPreferenceSeeder::class, // student_scholarship_preferences
         ]);
 
         // ────────────────────────────────────────────
@@ -103,15 +102,6 @@ class MasterSeeder extends Seeder
         $this->call([
             QuestionStatSeeder::class, // question_stats
             OptionStatisticSeeder::class,   // option_statistics
-        ]);
-
-        // ────────────────────────────────────────────
-        // Phase 8 — Leaderboard
-        // (depends on: users, exams, exam_attempts, daily_quizzes)
-        // ────────────────────────────────────────────
-        $this->command->info('[Phase 8] Leaderboard');
-        $this->call([
-            LeaderboardSeeder::class,
         ]);
 
         // ────────────────────────────────────────────
@@ -167,11 +157,9 @@ class MasterSeeder extends Seeder
         // Phase 13 — System Configuration
         // (no FK deps — idempotent, safe last)
         // ────────────────────────────────────────────
-        $this->command->info('[Phase 13] System settings & Templates');
+        $this->command->info('[Phase 13] System settings');
         $this->call([
             SystemSettingSeeder::class,
-            TemplateCategorySeeder::class,
-            TemplateSeeder::class,
         ]);
 
         $this->command->info('═══════════════════════════════════════');

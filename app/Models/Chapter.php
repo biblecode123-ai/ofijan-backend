@@ -14,16 +14,21 @@ class Chapter extends Model
 
     protected $fillable = [
         'course_id',
-        'title',
+        'name',
+        'order_index',
         'description',
-        'sort_order',
+        'learning_objectives',
         'is_active',
     ];
 
-    protected $casts = [
-        'is_active' => 'boolean',
-        'sort_order' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'order_index' => 'integer',
+            'learning_objectives' => 'array',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function course(): BelongsTo
     {
@@ -32,6 +37,16 @@ class Chapter extends Model
 
     public function topics(): HasMany
     {
-        return $this->hasMany(Topic::class)->orderBy('sort_order');
+        return $this->hasMany(Topic::class);
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    public function studyMaterials(): HasMany
+    {
+        return $this->hasMany(StudyMaterial::class);
     }
 }

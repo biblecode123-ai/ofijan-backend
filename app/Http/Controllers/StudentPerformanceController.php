@@ -171,4 +171,41 @@ class StudentPerformanceController extends Controller
             ], 500);
         }
     }
+
+    public function getPerformanceOverview(): JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $performances = \App\Models\StudentTopicPerformance::where('student_id', $user->id)->get();
+        $totalQuestions = $performances->sum('total_questions');
+        $correctAnswers = $performances->sum('correct_answers');
+        $wrongAnswers = $performances->sum('wrong_answers');
+        $masteryScore = $performances->avg('mastery_score') ?? 0;
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_questions' => $totalQuestions,
+                'correct_answers' => $correctAnswers,
+                'wrong_answers' => $wrongAnswers,
+                'mastery_score' => round($masteryScore, 2)
+            ]
+        ]);
+    }
+
+    public function getPerformanceTopics(): JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $topics = \App\Models\StudentTopicPerformance::with('topic')
+            ->where('student_id', $user->id)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $topics
+        ]);
+    }
 }

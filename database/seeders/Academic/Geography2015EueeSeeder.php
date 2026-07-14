@@ -20,23 +20,15 @@ class Geography2015EueeSeeder extends Seeder
             $this->command->info('Seeding 2015 Geography EUEE questions...');
             
             // Find or create grade 12 social exam category
-            $category = ExamCategory::where('name', 'Grade 12-social')->first();
-            if (!$category) {
-                $category = ExamCategory::create([
+            $category = ExamCategory::firstOrCreate(
+                ['slug' => 'grade-12-social'],
+                [
                     'name' => 'grade 12 social',
-                    'slug' => 'grade-12-social',
                     'description' => 'Grade 12 Social Studies Examinations',
-                    'time_limit_minutes' => null,
-                    'has_countdown' => '0',
-                    'countdown_type' => null,
-                    'is_real_exam' => '0',
-                    'encrypted_name' => null,
-                    'encrypted_description' => null,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'deleted_at' => null,
-                ]);
-            }
+                ]
+            );
             
             // Find or create Geography topic
             $geographyTopic = Topic::where('topic_name', 'Geography')->first();
@@ -51,18 +43,12 @@ class Geography2015EueeSeeder extends Seeder
             if (!$exam) {
                 $exam = Exam::create([
                     'exam_title' => '2015 Geography EUEE Examination',
-                    'exam_category_id' => $category->id,
-                    'topic_id' => $geographyTopic->id,
-                    'exam_year' => '2015',
-                    'exam_type' => 'EUEE',
-                    'difficulty_level' => 'medium',
-                    'time_limit_minutes' => 120,
-                    'total_marks' => 100,
-                    'passing_marks' => 50,
-                    'is_active' => '1',
+                    'category_id' => $category->id,
+                    'total_time' => 120,
+                    'points_per_question' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'deleted_at' => null,
                 ]);
             }
             
@@ -72,12 +58,13 @@ class Geography2015EueeSeeder extends Seeder
             foreach ($questions as $index => $questionData) {
                 $question = Question::create([
                     'exam_id' => $exam->id,
+                    'topic_id' => $geographyTopic->id,
                     'question_text' => $questionData['question'],
                     'question_type' => 'multiple_choice',
-                    'difficulty_level' => 'medium',
-                    'marks' => 2,
+                    'difficulty' => 'medium',
+                    'points' => 2,
                     'order_number' => $index + 1,
-                    'explanation' => $questionData['explanation'],
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -88,9 +75,6 @@ class Geography2015EueeSeeder extends Seeder
                         'question_id' => $question->id,
                         'option_text' => $optionText,
                         'is_correct' => $optionIndex == $questionData['correct_answer'],
-                        'order_number' => $optionIndex + 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                 }
             }

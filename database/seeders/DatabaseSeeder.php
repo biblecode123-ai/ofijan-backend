@@ -25,12 +25,14 @@ class DatabaseSeeder extends Seeder
         try {
             $this->seedAuth();
             $this->seedAcademic();
-            $this->seedContent();
             $this->seedFinance();
             $this->seedSystem();
+            $this->seedStudyFeatures();
             $this->seedActivity();
             $this->seedDataIntegrity();
             
+            $this->seedUniversities();
+
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
             // To import the whole cleaned dump (INSERTs only):
@@ -56,6 +58,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             Refactored\RolesSeeder::class,
             Auth\PermissionSeeder::class,
+            Auth\PermissionRoleSeeder::class,
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,
@@ -70,8 +73,59 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
             Refactored\CollegesSeeder::class,
+            Academic\CollegeSeeder::class,
             Refactored\DepartmentsSeeder::class,
             Refactored\CoCDepartmentsSeeder::class,
+            Academic\DepartmentSeeder::class,
+            Academic\CourseSeeder::class,
+            Academic\ChapterSeeder::class, // Course structure (freshman modules)
+            Academic\AnthTopicSeeder::class,
+            Academic\AnthSubTopicSeeder::class,
+            Academic\BioChapterSeeder::class,
+            Academic\BioTopicSeeder::class,
+            Academic\BioSubTopicSeeder::class,
+            Academic\EngChapterSeeder::class,
+            Academic\EngTopicSeeder::class,
+            Academic\EngSubTopicSeeder::class,
+            Academic\PhyChapterSeeder::class,
+            Academic\PhyTopicSeeder::class,
+            Academic\PhySubTopicSeeder::class,
+            Academic\PsyChapterSeeder::class,
+            Academic\PsyTopicSeeder::class,
+            Academic\PsySubTopicSeeder::class,
+            Academic\ChemChapterSeeder::class,
+            Academic\ChemTopicSeeder::class,
+            Academic\ChemSubTopicSeeder::class,
+            Academic\GlafChapterSeeder::class,
+            Academic\GlafTopicSeeder::class,
+            Academic\GlafSubTopicSeeder::class,
+            Academic\SnieChapterSeeder::class,
+            Academic\SnieTopicSeeder::class,
+            Academic\SnieSubTopicSeeder::class,
+            Academic\EconChapterSeeder::class,
+            Academic\EconTopicSeeder::class,
+            Academic\EconSubTopicSeeder::class,
+            Academic\MathChapterSeeder::class,
+            Academic\MathTopicSeeder::class,
+            Academic\MathSubTopicSeeder::class,
+            Academic\Math2ChapterSeeder::class,
+            Academic\Math2TopicSeeder::class,
+            Academic\Math2SubTopicSeeder::class,
+            Academic\McedChapterSeeder::class,
+            Academic\McedTopicSeeder::class,
+            Academic\McedSubTopicSeeder::class,
+            Academic\SpScChapterSeeder::class,
+            Academic\SpScTopicSeeder::class,
+            Academic\SpScSubTopicSeeder::class,
+            Academic\EnteChapterSeeder::class,
+            Academic\EnteTopicSeeder::class,
+            Academic\EnteSubTopicSeeder::class,
+            Academic\HistChapterSeeder::class,
+            Academic\HistTopicSeeder::class,
+            Academic\HistSubTopicSeeder::class,
+            Academic\FlenChapterSeeder::class,
+            Academic\FlenTopicSeeder::class,
+            Academic\FlenSubTopicSeeder::class,
             // Use Academic version for TopicSeeder if Refactored is missing
             Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
@@ -96,9 +150,12 @@ class DatabaseSeeder extends Seeder
             Academic\MathEuee2017Seeder::class,
             Academic\EnglishEuee2013Seeder::class,
             Academic\HistoryEuee2015Seeder::class,
+            Academic\HistoryEuee2016Seeder::class,
+            Academic\HistoryEuee2017Seeder::class,
             Academic\EconomicsQuestionsSeeder::class,
             Academic\Geography2017ExamSeeder::class,
             Academic\Geography2016ECSeeder::class,
+            Academic\Geography2015EueeSeeder::class,
             Academic\Biology2014Seeder::class,
             Academic\Biology2016ECSeeder::class,
             Academic\Biology2017ECSeeder::class,
@@ -114,33 +171,23 @@ class DatabaseSeeder extends Seeder
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
             BloodCirculationSeeder::class,
+            Academic\QuizTimeLimitSeeder::class,
+            Academic\AnthropologyMidtermSeeder::class,
+            Academic\PhysicsMidtermSeeder::class,
+            Academic\EmergingTechMidtermSeeder::class,
+            Academic\GeographyMidtermSeeder::class,
+            Academic\PsychologyMidtermSeeder::class,
+            Academic\PsychologyChapter1Seeder::class,
+            Academic\PsychologyChapter2Seeder::class,
+            Academic\PsychologyChapter3Seeder::class,
+            Academic\PsychologyChapter4Seeder::class,
+            Academic\EnglishPassageSeeder::class,
         ]);
     }
 
     /**
      * Phase 3: Content & Engagement
      */
-    private function seedContent()
-    {
-        $this->command->info('[Phase 3] Seeding Content & Social...');
-        $this->call([
-            Content\TagSeeder::class,
-            Content\BlogCategorySeeder::class,
-            Content\PostSeeder::class,
-            Content\PostLikeSeeder::class,
-            Content\PostCommentSeeder::class,
-            Content\PostMediaSeeder::class,
-            Content\ScholarshipTypeSeeder::class,
-            Content\ScholarshipSeeder::class,
-            Content\ScholarshipImageSeeder::class,
-            Content\AdSeeder::class,
-            Content\SocialHubSeeder::class,
-            Content\TelegramScholarshipNotificationSeeder::class,
-            Content\ShowcasedStudentSeeder::class,
-            StudentTestimonialSeeder::class,
-        ]);
-    }
-
     /**
      * Phase 4: Finance & Subscriptions
      */
@@ -153,11 +200,12 @@ class DatabaseSeeder extends Seeder
             Finance\SubscriptionSeeder::class,
             Finance\SubscriptionPaymentSeeder::class,
             Finance\PaymentSeeder::class,
+            Finance\PaymentAccountSeeder::class,
         ]);
     }
 
     /**
-     * Phase 5: System & Templates
+     * Phase 5: System Config
      */
     private function seedSystem()
     {
@@ -166,32 +214,43 @@ class DatabaseSeeder extends Seeder
             System\SystemSettingSeeder::class,
             System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
-            System\TemplateCategorySeeder::class,
-            System\TemplateSeeder::class,
             System\TelegramCampaignSeeder::class,
+            PointsSettingsSeeder::class,
         ]);
     }
 
     /**
-     * Phase 6: Activity, Tutor & Analytics
+     * Phase 6: Study Plans & Materials
+     */
+    private function seedStudyFeatures()
+    {
+        $this->command->info('[Phase 6] Seeding Study Plans & Materials...');
+        $this->call([
+            StudyPlanSeeder::class,
+            StudyPlanTargetSeeder::class,
+            StudyPlanTaskSeeder::class,
+            StudyPlanAvailabilitySeeder::class,
+            StudyPlanNotificationSeeder::class,
+            StudyMaterialSeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 7: Activity, Tutor & Analytics
      */
     private function seedActivity()
     {
-        $this->command->info('[Phase 6] Seeding Activity & Tutor...');
+        $this->command->info('[Phase 7] Seeding Activity & Tutor...');
         $this->call([
             Activity\ExamAttemptSeeder::class,
-            Activity\StudentAnswerSeeder::class,
             Activity\UserActivityLogSeeder::class,
             Activity\StudentExamPreferenceSeeder::class,
-            Activity\StudentScholarshipPreferenceSeeder::class,
-            Activity\LeaderboardSeeder::class,
             Activity\TutorProfileSeeder::class,
             Activity\TutorGradeSeeder::class,
             Activity\TutorMessageSeeder::class,
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
-            Activity\ResumeSeeder::class,
         ]);
     }
 
@@ -203,6 +262,18 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 7] Enforcing Data Integrity...');
         $this->call([
             Academic\DataIntegritySeeder::class,
+        ]);
+    }
+
+    /**
+     * Phase 8: University Data (Public + Private)
+     */
+    private function seedUniversities()
+    {
+        $this->command->info('[Phase 8] Seeding Universities...');
+        $this->call([
+            UniversitySeeder::class,       // 45 public universities (truncates + inserts)
+            PrivateUniversitySeeder::class, // 30 private universities (inserts only)
         ]);
     }
 }

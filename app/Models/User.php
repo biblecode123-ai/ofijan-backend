@@ -38,12 +38,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $exams_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Notification> $notifications
  * @property-read int|null $notifications_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostComment> $postComments
- * @property-read int|null $post_comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PostLike> $postLikes
- * @property-read int|null $post_likes_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Post> $posts
- * @property-read int|null $posts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedTutorMessages
@@ -55,8 +49,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $student_activity_logs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
  * @property-read int|null $student_exam_preferences_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentScholarshipPreference> $studentScholarshipPreferences
- * @property-read int|null $student_scholarship_preferences_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeacherStudent> $studentTeachers
  * @property-read int|null $student_teachers_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SubscriptionPayment> $subscriptionPayments
@@ -110,6 +102,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
         'role_id',
         'telegram_user_id',
         'telegram_username',
@@ -118,11 +111,17 @@ class User extends Authenticatable
         'telegram_link_expires_at',
         'is_active',
         'is_premium',
+        'premium_started_at',
         'premium_expires_at',
         'google_id',
         'avatar',
         'must_change_password',
         'phone_number',
+        'university',
+        'gender',
+        'department',
+        'referral_code',
+        'referred_by',
     ];
 
     /**
@@ -140,6 +139,7 @@ class User extends Authenticatable
     protected $casts = [
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
+        'premium_started_at' => 'datetime',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'telegram_link_expires_at' => 'datetime',
@@ -216,7 +216,12 @@ class User extends Authenticatable
 
     public function role()
     {
-        return $this->belongsTo(\App\Models\Role::class);
+        // Check if 'role' column exists, otherwise use 'role_id'
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+            return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
+        } else {
+            return $this->belongsTo(\App\Models\Role::class, 'role_id');
+        }
     }
 
     /**
@@ -256,11 +261,6 @@ class User extends Authenticatable
     public function examAttempts()
     {
         return $this->hasMany(ExamAttempt::class, 'user_id');
-    }
-
-    public function studentScholarshipPreferences()
-    {
-        return $this->hasMany(StudentScholarshipPreference::class, 'student_id');
     }
 
     public function studentExamPreferences()
@@ -313,36 +313,14 @@ class User extends Authenticatable
         return $this->hasMany(TutorMessage::class, 'receiver_id');
     }
 
-    /**
-     * Get posts authored by this user.
-     */
-    public function posts()
+    public function leaderboards()
     {
-        return $this->hasMany(Post::class, 'author_id');
+        return $this->hasMany(Leaderboard::class);
     }
 
-    /**
-     * Get post likes by this user.
-     */
-    public function postLikes()
+    public function studyPlanNotifications()
     {
-        return $this->hasMany(PostLike::class);
-    }
-
-    /**
-     * Get post comments by this user.
-     */
-    public function postComments()
-    {
-        return $this->hasMany(PostComment::class);
-    }
-
-    /**
-     * Check if user can publish posts (Admin, Encoder, or Teacher).
-     */
-    public function canPublishPosts(): bool
-    {
-        return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
+        return $this->hasMany(StudyPlanNotification::class);
     }
 
     /**
@@ -351,14 +329,6 @@ class User extends Authenticatable
     public function canCreateQuestions(): bool
     {
         return $this->hasAnyRole(['admin', 'encoder', 'teacher']);
-    }
-
-    /**
-     * Check if user can create scholarships (Admin or Encoder).
-     */
-    public function canCreateScholarships(): bool
-    {
-        return $this->hasAnyRole(['admin', 'encoder']);
     }
 
     /**
@@ -410,19 +380,47 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user has active premium subscription.
+     */
+    public function isPremiumActive(): bool
+    {
+        if (!$this->is_premium || !$this->premium_expires_at) {
+            return false;
+        }
+
+        return $this->premium_expires_at->isFuture();
+    }
+
+    /**
+     * Activate premium for user.
+     */
+    public function activatePremium(int $durationDays): void
+    {
+        $this->update([
+            'is_premium' => true,
+            'premium_started_at' => now(),
+            'premium_expires_at' => now()->addDays($durationDays),
+        ]);
+    }
+
+    /**
+     * Deactivate premium for user.
+     */
+    public function deactivatePremium(): void
+    {
+        $this->update([
+            'is_premium' => false,
+            'premium_started_at' => null,
+            'premium_expires_at' => null,
+        ]);
+    }
+
+    /**
      * Get the notifications for the user.
      */
     public function notifications()
     {
         return $this->hasMany(Notification::class);
-    }
-
-    /**
-     * Get template downloads for this user.
-     */
-    public function templateDownloads()
-    {
-        return $this->hasMany(TemplateDownload::class, 'user_id');
     }
 
     /**
@@ -478,5 +476,127 @@ class User extends Authenticatable
         ]);
 
         return $code;
+    }
+
+    /**
+     * Get study plans for this student.
+     */
+    public function studyPlans()
+    {
+        return $this->hasMany(StudyPlan::class, 'student_id');
+    }
+
+    /**
+     * Get points ledger entries for this user.
+     */
+    public function pointsLedger()
+    {
+        return $this->hasMany(PointsLedger::class);
+    }
+
+    /**
+     * Get activity sessions for this user.
+     */
+    public function activitySessions()
+    {
+        return $this->hasMany(UserActivitySession::class);
+    }
+
+    /**
+     * Get fraud logs for this user.
+     */
+    public function fraudLogs()
+    {
+        return $this->hasMany(FraudLog::class);
+    }
+
+    /**
+     * Get rewards for this user.
+     */
+    public function rewards()
+    {
+        return $this->hasMany(UserReward::class);
+    }
+
+    /**
+     * Get leaderboard snapshots for this user.
+     */
+    public function leaderboardSnapshots()
+    {
+        return $this->hasMany(LeaderboardSnapshot::class);
+    }
+
+    /**
+     * Get university reviews by this user.
+     */
+    public function universityReviews()
+    {
+        return $this->hasMany(UniversityReview::class);
+    }
+
+    /**
+     * Get the user who referred this user.
+     */
+    public function referrer()
+    {
+        return $this->belongsTo(User::class, 'referred_by');
+    }
+
+    /**
+     * Get users referred by this user.
+     */
+    public function referrals()
+    {
+        return $this->hasMany(User::class, 'referred_by');
+    }
+
+    /**
+     * Get total points for this user.
+     */
+    public function getTotalPointsAttribute(): int
+    {
+        return $this->pointsLedger()->sum('points');
+    }
+
+    /**
+     * Generate a unique referral code for this user.
+     */
+    public function generateReferralCode(): string
+    {
+        if ($this->referral_code) {
+            return $this->referral_code;
+        }
+
+        do {
+            $code = strtoupper(substr(md5(uniqid(rand(), true)), 0, 8));
+        } while (User::where('referral_code', $code)->exists());
+
+        $this->update(['referral_code' => $code]);
+        return $code;
+    }
+
+    /**
+     * Get referral link for this user.
+     */
+    public function getReferralLinkAttribute(): string
+    {
+        $code = $this->referral_code ?? $this->generateReferralCode();
+        return url('/referral/register?code=' . $code);
+    }
+
+    /**
+     * Get active rewards for this user.
+     */
+    public function getActiveRewards()
+    {
+        return $this->rewards()->active()->get();
+    }
+
+    /**
+     * Check if user has any active premium rewards.
+     */
+    public function hasActivePremiumReward(): bool
+    {
+        return $this->rewards()->active()->where('reward_type', 'like', 'premium_%')->exists();
     }
 }

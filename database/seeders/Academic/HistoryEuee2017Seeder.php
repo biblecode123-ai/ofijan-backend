@@ -20,23 +20,15 @@ class HistoryEuee2017Seeder extends Seeder
             $this->command->info('Seeding 2017 History EUEE questions...');
             
             // Find or create grade 12 social exam category
-            $category = ExamCategory::where('name', 'Grade 12-social')->first();
-            if (!$category) {
-                $category = ExamCategory::create([
-                    'name' => 'grade 12 social',
-                    'slug' => 'grade-12-social',
+            $category = ExamCategory::firstOrCreate(
+                ['slug' => 'grade-12-social'],
+                [
+                    'name' => 'Grade 12-social',
                     'description' => 'Grade 12 Social Studies Examinations',
-                    'time_limit_minutes' => null,
-                    'has_countdown' => '0',
-                    'countdown_type' => null,
-                    'is_real_exam' => '0',
-                    'encrypted_name' => null,
-                    'encrypted_description' => null,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'deleted_at' => null,
-                ]);
-            }
+                ]
+            );
             
             // Find or create History topic
             $historyTopic = Topic::where('topic_name', 'History')->first();

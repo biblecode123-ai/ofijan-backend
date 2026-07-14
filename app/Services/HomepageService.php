@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class HomepageService
 {
-    protected PlatformStatsService $platformStats;
+    private PlatformStatsService $platformStats;
 
     public function __construct(PlatformStatsService $platformStats)
     {
@@ -79,7 +79,7 @@ class HomepageService
     {
         $exams = Exam::query()
             ->with(['category:id,name,slug'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount('questions')
             ->whereHas('category', function ($q) {
                 $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
             })

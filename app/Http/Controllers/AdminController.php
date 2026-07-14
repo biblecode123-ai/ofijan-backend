@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Traits\ApiResponseTrait;
 use App\Models\Exam;
 use App\Models\Question;
-use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
@@ -377,11 +376,10 @@ class AdminController extends Controller
             $examsLastMonth = Exam::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
             $examsPercentage = $this->calculatePercentageChange($examsLastMonth, $activeExams - $examsLastMonth);
 
-            // Active Scholarships
-            $activeScholarships = Scholarship::where('is_active', true)->count();
-            $scholarshipsLastMonth = Scholarship::where('is_active', true)
-                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
-            $scholarshipsPercentage = $this->calculatePercentageChange($scholarshipsLastMonth, $activeScholarships - $scholarshipsLastMonth);
+            // Active Scholarships (Removed)
+            $activeScholarships = 0;
+            $scholarshipsLastMonth = 0;
+            $scholarshipsPercentage = 0;
 
             // Additional stats
             $userGrowth = [];
@@ -1183,30 +1181,47 @@ class AdminController extends Controller
                 });
             }
 
-            // Filter by role
+            // Filter by role — use column if it exists, otherwise join via role_id
             if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->where('role', $role);
+                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+                    $query->where('role', $role);
+                } else {
+                    $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
+                    $query->where('role_id', $roleIds[$role] ?? 0);
+                }
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
-            // Calculate counts for tabs
-            $counts = [
-                'all' => User::count(),
-                'student' => User::where('role', 'student')->count(),
-                'admin' => User::where('role', 'admin')->count(),
-                'encoder' => User::where('role', 'encoder')->count(),
-                'teacher' => User::where('role', 'teacher')->count(),
-            ];
+            // Calculate counts for tabs — use column if it exists, otherwise join via role_id
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+                $counts = [
+                    'all' => User::count(),
+                    'student' => User::where('role', 'student')->count(),
+                    'admin' => User::where('role', 'admin')->count(),
+                    'encoder' => User::where('role', 'encoder')->count(),
+                    'teacher' => User::where('role', 'teacher')->count(),
+                ];
+            } else {
+                $roleIds = \App\Models\Role::whereIn('slug', ['student', 'admin', 'encoder', 'teacher'])->pluck('id', 'slug');
+                $counts = [
+                    'all' => User::count(),
+                    'student' => User::where('role_id', $roleIds['student'] ?? 0)->count(),
+                    'admin' => User::where('role_id', $roleIds['admin'] ?? 0)->count(),
+                    'encoder' => User::where('role_id', $roleIds['encoder'] ?? 0)->count(),
+                    'teacher' => User::where('role_id', $roleIds['teacher'] ?? 0)->count(),
+                ];
+            }
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
+                $roleValue = $user->getRawOriginal('role') ?? $user->role?->slug;
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role,
+                    'role' => $roleValue,
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),

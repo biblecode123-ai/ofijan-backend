@@ -29,9 +29,11 @@ class ExamCategoryController extends Controller
     {
         try {
             $source = $request->get('source_context');
-            $cacheKey = 'exam_categories_index_' . ($source ?: 'default');
+            $perPage = $request->query('per_page', 10);
+            $page = $request->query('page', 1);
+            $cacheKey = 'exam_categories_index_' . ($source ?: 'default') . '_p' . $page . '_pp' . $perPage;
 
-            $categories = Cache::remember($cacheKey, 300, function () use ($source) {
+            $categories = Cache::remember($cacheKey, 300, function () use ($source, $perPage) {
                 return ExamCategory::query()
                     ->when(!$source || $source === 'home' || $source === 'www', function ($query) {
                         $query->whereNotIn('slug', ['quiz', 'realexam', 'real-exam']);
@@ -39,7 +41,8 @@ class ExamCategoryController extends Controller
                     ->withCount(['exams', 'exams as active_exams' => function ($query) {
                         $query->where('is_active', true);
                     }])
-                    ->get();
+                    ->orderBy('name', 'asc')
+                    ->paginate($perPage);
             });
 
             // Question count aggregation (cached separately)
@@ -52,7 +55,7 @@ class ExamCategoryController extends Controller
                     ->pluck('total', 'exams.category_id');
             });
 
-            $categories->each(function ($category) use ($questionCounts) {
+            $categories->getCollection()->each(function ($category) use ($questionCounts) {
                 $category->exam_count = $category->exams_count;
                 $category->question_count = $questionCounts[$category->id] ?? 0;
             });

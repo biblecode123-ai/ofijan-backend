@@ -61,7 +61,6 @@ foreach ($expectedTables as $table) {
     if ($table === 'scholarship_images') $class = 'ScholarshipImageSeeder';
     if ($table === 'student_answers') $class = 'StudentAnswerSeeder';
     if ($table === 'student_exam_preferences') $class = 'StudentExamPreferenceSeeder';
-    if ($table === 'student_scholarship_preferences') $class = 'StudentScholarshipPreferenceSeeder';
     if ($table === 'subscription_payments') $class = 'SubscriptionPaymentSeeder';
     if ($table === 'telegram_scholarship_notifications') $class = 'TelegramScholarshipNotificationSeeder';
     if ($table === 'tutor_grades') $class = 'TutorGradeSeeder';

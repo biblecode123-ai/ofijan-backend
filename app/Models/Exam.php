@@ -74,14 +74,16 @@ class Exam extends Model
         'created_by',
         'is_active',
         'is_daily_quiz',
-        'quiz_date',
         'is_premium',
+        'quiz_date',
+
     ];
 
     protected $casts = [
         'total_time' => 'integer',
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_premium' => 'boolean',
         'is_daily_quiz' => 'boolean',
         'quiz_date' => 'date',
     ];
@@ -127,7 +129,7 @@ class Exam extends Model
      */
     public function hasUserAttempted(int $userId): bool
     {
-        return UserExamAttempt::where('user_id', $userId)
+        return ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $this->id)
             ->exists();
     }
@@ -135,9 +137,9 @@ class Exam extends Model
     /**
      * Quiz System: Get user's attempt for this quiz
      */
-    public function getUserAttempt(int $userId): ?UserExamAttempt
+    public function getUserAttempt(int $userId): ?ExamAttempt
     {
-        return UserExamAttempt::where('user_id', $userId)
+        return ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $this->id)
             ->first();
     }
@@ -190,27 +192,6 @@ class Exam extends Model
             ->orderByPivot('order_number');
     }
 
-    /**
-     * Legacy relationship for questions linked via exam_id column in questions table.
-     * This ensures we don't lose data from seeders that haven't been migrated to the pivot table yet.
-     */
-    public function questionsLegacy()
-    {
-        return $this->hasMany(Question::class, 'exam_id');
-    }
-
-    /**
-     * Get the total question count from both the pivot table and legacy column.
-     * This provides a resilient count for the frontend.
-     */
-    public function getTotalQuestionsCountAttribute(): int
-    {
-        // Use loaded counts if available (performance optimization)
-        $pivotCount = $this->questions_count ?? $this->questions()->count();
-        $legacyCount = $this->questions_legacy_count ?? $this->questionsLegacy()->count();
-        
-        return max($pivotCount, $legacyCount);
-    }
 
     /**
      * Get the shuffle settings for this exam.

@@ -30,10 +30,11 @@ class DepartmentController extends Controller
         }
     }
 
-    public function indexByCollege($collegeId): JsonResponse
+    public function indexByCollege(Request $request, $collegeId): JsonResponse
     {
         try {
-            $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate(10);
+            $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+            $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate($perPage);
             return response()->json($departments);
         } catch (\Exception $e) {
             return response()->json([
@@ -44,10 +45,11 @@ class DepartmentController extends Controller
         }
     }
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
-            $departments = Department::with('college')->withCount('exams')->paginate(10);
+            $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
+            $departments = Department::with('college')->withCount('exams')->paginate($perPage);
             return response()->json($departments);
         } catch (\Exception $e) {
             return response()->json([
