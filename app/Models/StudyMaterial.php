@@ -21,7 +21,6 @@ class StudyMaterial extends Model
         'file_extension',
         'file_size',
         'video_duration',
-        'department_id',
         'course_id',
         'chapter_id',
         'topic_id',
@@ -49,11 +48,6 @@ class StudyMaterial extends Model
             'content_indexed' => 'boolean',
             'indexed_at' => 'datetime',
         ];
-    }
-
-    public function department()
-    {
-        return $this->belongsTo(Department::class);
     }
 
     public function course()

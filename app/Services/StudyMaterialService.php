@@ -63,7 +63,6 @@ class StudyMaterialService
             'file_extension' => $fileExtension ?? null,
             'file_size' => $fileSize ?? null,
             'video_duration' => $data['video_duration'] ?? null,
-            'department_id' => $data['department_id'] ?? null,
             'course_id' => $data['course_id'] ?? null,
             'chapter_id' => $data['chapter_id'] ?? null,
             'topic_id' => $data['topic_id'] ?? null,
@@ -175,8 +174,6 @@ class StudyMaterialService
             $query->where('chapter_id', $filters['chapter_id']);
         } elseif (isset($filters['course_id'])) {
             $query->where('course_id', $filters['course_id']);
-        } elseif (isset($filters['department_id'])) {
-            $query->where('department_id', $filters['department_id']);
         }
 
         return $query->orderBy('is_recommended', 'desc')
@@ -219,9 +216,6 @@ class StudyMaterialService
         }
         if (isset($filters['course_id'])) {
             $query->where('course_id', $filters['course_id']);
-        }
-        if (isset($filters['department_id'])) {
-            $query->where('department_id', $filters['department_id']);
         }
 
         // Apply type filters

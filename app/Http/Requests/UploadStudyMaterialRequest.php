@@ -32,7 +32,6 @@ class UploadStudyMaterialRequest extends FormRequest
             'material_url' => 'required_if:material_type,youtube_link|url',
             'youtube_id' => 'nullable|string|max:50',
             'video_duration' => 'nullable|integer|min:0',
-            'department_id' => 'nullable|exists:departments,id',
             'course_id' => 'nullable|exists:courses,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',

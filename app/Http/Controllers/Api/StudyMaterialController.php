@@ -15,14 +15,10 @@ class StudyMaterialController extends Controller
      */
     public function index(Request $request)
     {
-        $query = StudyMaterial::with(['department', 'creator'])->where('is_active', true);
+        $query = StudyMaterial::with(['course', 'chapter', 'topic', 'subTopic', 'creator'])->where('is_active', true);
 
         if ($request->has('type')) {
             $query->where('type', $request->type);
-        }
-
-        if ($request->has('department_id')) {
-            $query->where('department_id', $request->department_id);
         }
 
         if ($request->has('search')) {
@@ -50,7 +46,6 @@ class StudyMaterialController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'type' => 'required|in:blueprint,short_note,book,other',
-            'department_id' => 'nullable|exists:departments,id',
             'file' => 'required|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip|max:51200', // max 50MB
         ]);
 
@@ -76,7 +71,6 @@ class StudyMaterialController extends Controller
             'original_filename' => $file->getClientOriginalName(),
             'file_extension' => $file->getClientOriginalExtension(),
             'file_size' => $file->getSize(),
-            'department_id' => $request->department_id,
             'created_by' => auth()->id() ?? 1, // Fallback to 1 if not authenticated (for testing)
             'is_active' => true,
         ]);
@@ -100,7 +94,7 @@ class StudyMaterialController extends Controller
             ], 404);
         }
 
-        $studyMaterial->load(['department', 'creator']);
+        $studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator']);
 
         return response()->json([
             'success' => true,
@@ -146,7 +140,6 @@ class StudyMaterialController extends Controller
             'title' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
             'type' => 'sometimes|in:blueprint,short_note,book,other',
-            'department_id' => 'nullable|exists:departments,id',
             'is_active' => 'sometimes|boolean',
         ]);
 

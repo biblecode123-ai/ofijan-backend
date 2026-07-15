@@ -32,7 +32,6 @@ class StudyMaterialController extends Controller
             'material_url' => 'required_if:material_type,youtube_link|url',
             'youtube_id' => 'nullable|string',
             'video_duration' => 'nullable|integer',
-            'department_id' => 'nullable|exists:departments,id',
             'course_id' => 'nullable|exists:courses,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
@@ -73,7 +72,6 @@ class StudyMaterialController extends Controller
             'topic_id' => $request->get('topic_id'),
             'chapter_id' => $request->get('chapter_id'),
             'course_id' => $request->get('course_id'),
-            'department_id' => $request->get('department_id'),
             'type' => $request->get('type'),
             'material_type' => $request->get('material_type'),
         ];
@@ -99,7 +97,6 @@ class StudyMaterialController extends Controller
             'topic_id' => $request->get('topic_id'),
             'chapter_id' => $request->get('chapter_id'),
             'course_id' => $request->get('course_id'),
-            'department_id' => $request->get('department_id'),
         ];
 
         $limit = $request->get('limit', 10);

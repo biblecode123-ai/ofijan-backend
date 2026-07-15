@@ -70,7 +70,6 @@ class DocumentPlanService
         $plan = StudyPlan::create([
             'student_id' => $studentId,
             'purpose' => 'other',
-            'department_id' => $material->department_id,
             'status' => 'active',
         ]);
 
