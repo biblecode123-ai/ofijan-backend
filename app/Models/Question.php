@@ -253,7 +253,7 @@ class Question extends Model
 
     public function aiSuggestions()
     {
-        return $this->hasMany(AISuggestion::class, 'question_id');
+        return $this->hasMany(AIContentSuggestion::class, 'question_id');
     }
 
     /**

@@ -6,6 +6,8 @@ use App\Models\Topic;
 use App\Models\Question;
 use App\Observers\TopicObserver;
 use App\Observers\QuestionObserver;
+use App\Services\AI\AIProviderInterface;
+use App\Services\AI\OpenAIService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 
@@ -18,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind(AIProviderInterface::class, OpenAIService::class);
     }
 
     /**
