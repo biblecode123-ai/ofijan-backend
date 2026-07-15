@@ -836,6 +836,12 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 });
 
                 // ==============================================================
+                // QUESTION QUALITY
+                // ==============================================================
+                Route::get('/questions/quality/statistics', [\App\Http\Controllers\Api\QuestionQualityController::class, 'statistics']);
+                Route::get('/questions/quality', [\App\Http\Controllers\Api\QuestionQualityController::class, 'index']);
+
+                // ==============================================================
                 // QUESTIONS CRUD
                 // ==============================================================
                 Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
