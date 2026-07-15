@@ -39,7 +39,7 @@ class StudyPlan extends Model
      */
     public static function getStatusValues(): array
     {
-        return ['active', 'completed', 'cancelled'];
+        return ['active', 'completed', 'cancelled', 'paused'];
     }
 
     /**

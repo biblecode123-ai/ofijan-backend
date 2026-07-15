@@ -85,4 +85,9 @@ class StudyMaterial extends Model
     {
         return $this->hasMany(StudySession::class);
     }
+
+    public function analyses()
+    {
+        return $this->hasMany(StudyMaterialAnalysis::class);
+    }
 }

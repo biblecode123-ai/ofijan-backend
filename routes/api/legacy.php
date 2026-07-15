@@ -4,7 +4,6 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
-use App\Http\Controllers\DailyQuizController;
 use App\Http\Controllers\DeltaSyncController;
 use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
@@ -65,7 +64,7 @@ use App\Http\Controllers\NotificationController;
 
 Route::get('/debug/sanitize-db', function () {
     $tables = [
-        'exams' => ['created_at', 'updated_at', 'quiz_date'],
+        'exams' => ['created_at', 'updated_at'],
         'questions' => ['created_at', 'updated_at'],
         'topics' => ['created_at', 'updated_at'],
         'passages' => ['created_at', 'updated_at'],
@@ -297,7 +296,6 @@ Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQue
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/exams/{id}/full', [ExamController::class, 'full']);
 Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
-Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
@@ -308,9 +306,6 @@ Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
 Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
-
-                // Route::apiResource('daily-quizzes', DailyQuizController::class)->only(['show']); // TODO: Create DailyQuizController
-                // Route::apiResource('daily-quiz-questions', DailyQuizQuestionController::class)->only(['show']); // TODO: Create DailyQuizQuestionController
 
                 // Blog management (create/edit)
  Route::post('/posts', [PostController::class, 'store']);
@@ -477,6 +472,8 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
                 Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
+                Route::post('study-plans/{studyPlan}/pause', [\App\Http\Controllers\Api\StudyPlanController::class, 'pause']);
+                Route::post('study-plans/{studyPlan}/resume', [\App\Http\Controllers\Api\StudyPlanController::class, 'resume']);
                 
                 // Study Plan Targets
                 Route::get('study-plans/{study_plan}/targets', [\App\Http\Controllers\Api\StudyPlanTargetController::class, 'index']);
@@ -544,6 +541,63 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::post('study-quizzes/{id}/submit', [\App\Http\Controllers\Api\StudyQuizController::class, 'submitQuiz']);
                 Route::get('study-quizzes/{id}/result', [\App\Http\Controllers\Api\StudyQuizController::class, 'getQuizResult']);
 
+                // Study Mastery Engine
+                Route::post('study-mastery/calculate', [\App\Http\Controllers\Api\MasteryController::class, 'calculate']);
+                Route::get('study-mastery/profile', [\App\Http\Controllers\Api\MasteryController::class, 'profile']);
+                Route::get('study-mastery/by-course', [\App\Http\Controllers\Api\MasteryController::class, 'byCourse']);
+                Route::get('study-mastery/by-topic', [\App\Http\Controllers\Api\MasteryController::class, 'byTopic']);
+                Route::get('study-mastery/student/{studentId}', [\App\Http\Controllers\Api\MasteryController::class, 'studentMastery']);
+
+                // AI Learning Profile
+                Route::post('study-profile/build', [\App\Http\Controllers\Api\LearningProfileController::class, 'build']);
+                Route::get('study-profile', [\App\Http\Controllers\Api\LearningProfileController::class, 'index']);
+                Route::get('study-profile/knowledge-map', [\App\Http\Controllers\Api\LearningProfileController::class, 'knowledgeMap']);
+                Route::get('study-profile/priorities', [\App\Http\Controllers\Api\LearningProfileController::class, 'priorities']);
+                Route::get('study-profile/student/{studentId}', [\App\Http\Controllers\Api\LearningProfileController::class, 'studentProfile']);
+
+                // Adaptive Learning Engine
+                Route::post('study-adaptive/process-quiz/{quizId}', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'processQuiz']);
+                Route::post('study-adaptive/start/{questionId}', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'startSession']);
+                Route::post('study-adaptive/retry/{sessionId}', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'submitRetry']);
+                Route::get('study-adaptive/sessions', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'sessions']);
+                Route::get('study-adaptive/summary', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'summary']);
+
+                // Document-based Study Plans
+                Route::post('study-plans/from-document/{materialId}', [\App\Http\Controllers\Api\DocumentPlanController::class, 'generate']);
+
+                // Telegram Study Notifications
+                Route::post('study-telegram/daily-summary', [\App\Http\Controllers\Api\StudyTelegramController::class, 'dailySummary']);
+                Route::post('study-telegram/trigger-reminders', [\App\Http\Controllers\Api\StudyTelegramController::class, 'triggerReminders']);
+
+                // Student Analytics
+                Route::get('study-analytics', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'overview']);
+                Route::get('study-analytics/quizzes', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'quizSummary']);
+                Route::get('study-analytics/study', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'studySummary']);
+                Route::get('study-analytics/topics', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'topicMastery']);
+                Route::get('study-analytics/areas', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'areas']);
+                Route::get('study-analytics/streak', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'streak']);
+                Route::get('study-analytics/weekly', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'weeklyActivity']);
+                Route::get('study-analytics/trend', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'improvementTrend']);
+                Route::get('study-analytics/student/{studentId}', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'forStudent']);
+
+                // Adaptive Quiz Engine
+                Route::post('study-adaptive-quiz/generate', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'generate']);
+                Route::post('study-adaptive-quiz/{quizId}/submit', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'submit']);
+                Route::get('study-adaptive-quiz/{quizId}/result', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'result']);
+                Route::get('study-adaptive-quiz/weak-topics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'weakTopics']);
+                Route::get('study-adaptive-quiz/history', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'history']);
+                Route::get('study-adaptive-quiz/analytics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'analytics']);
+
+                // AI Learning Engine
+                Route::post('study-learning/analyze/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'analyze']);
+                Route::get('study-learning/material/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'show']);
+                Route::get('study-learning', [\App\Http\Controllers\Api\AILearningEngineController::class, 'index']);
+                Route::post('study-learning/summarize', [\App\Http\Controllers\Api\AILearningEngineController::class, 'summarize']);
+                Route::post('study-learning/flashcards', [\App\Http\Controllers\Api\AILearningEngineController::class, 'flashcards']);
+                Route::post('study-learning/concepts', [\App\Http\Controllers\Api\AILearningEngineController::class, 'concepts']);
+                Route::post('study-learning/objectives', [\App\Http\Controllers\Api\AILearningEngineController::class, 'objectives']);
+                Route::delete('study-learning/{analysisId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'destroy']);
+
                 // Admin Study Companion endpoints
                 Route::prefix('admin/study')->group(function () {
                     Route::get('plans', [\App\Http\Controllers\Api\StudyAdminController::class, 'plans']);
@@ -575,11 +629,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Scholarship types (read)
                 Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
                 Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class, 'show']);
-
-                // Daily quiz answers (read - TODO: Create DailyQuizAnswerController)
-                // Route::get('/daily-quiz-answers', [DailyQuizAnswerController::class , 'index']);
-                // Route::get('/daily-quiz-answers/{id}', [DailyQuizAnswerController::class , 'show']);
-                // Route::get('/daily-quiz-answers/student/{studentId}', [DailyQuizAnswerController::class , 'getStudentAnswers']);
 
                 // Feedback (create/read - TODO: Create FeedbackController)
                 // Route::post('/feedback', [FeedbackController::class , 'store']);
@@ -653,7 +702,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
                     Route::delete('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'destroy']);
                     Route::get('/exams', [\App\Http\Controllers\ExamController::class, 'index']);
-                    Route::get('/daily-quizzes', [\App\Http\Controllers\ExamController::class, 'getDailyQuizzes']);
                 });
             }
         );
@@ -742,7 +790,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::delete('/users/{id}', [UserController::class, 'destroy']);
                 Route::post('/users/{id}/activate', [UserController::class, 'activate']);
                 Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate']);
-                Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 
                 // Colleges & Departments management
                 Route::get('/colleges', [CollegeController::class, 'index']);
