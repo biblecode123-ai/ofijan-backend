@@ -44,7 +44,6 @@ class AwashBankEssaySeeder extends Seeder
             [
                 'exam_title' => 'Awash Bank Job Entrance Test - Essay Questions',
                 'total_time' => 90,
-                'points_per_question' => 5,
                 'category_id' => $category->id,
                 'created_by' => 1,
                 'created_at' => now(),

@@ -41,7 +41,6 @@ class PhysicsMidtermSeeder extends Seeder
                     'category_id' => $category->id,
                     'course_id' => 12,
                     'total_time' => 120,
-                    'points_per_question' => 1,
                     'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),

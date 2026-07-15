@@ -45,7 +45,6 @@ class HistoryEuee2017Seeder extends Seeder
                     'exam_title' => '2017 History EUEE Examination',
                     'category_id' => $category->id,
                     'total_time' => 120,
-                    'points_per_question' => 1,
                     'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
