@@ -842,6 +842,21 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/questions/quality', [\App\Http\Controllers\Api\QuestionQualityController::class, 'index']);
 
                 // ==============================================================
+                // AI CONTENT READINESS ASSISTANT
+                // ==============================================================
+                Route::get('/content-readiness/overview', [\App\Http\Controllers\Api\ContentReadinessController::class, 'readinessOverview']);
+                Route::post('/content-readiness/bulk-scan', [\App\Http\Controllers\Api\ContentReadinessController::class, 'bulkScan']);
+                Route::get('/questions/{questionId}/gap', [\App\Http\Controllers\Api\ContentReadinessController::class, 'questionGap']);
+                Route::post('/questions/{questionId}/improve', [\App\Http\Controllers\Api\ContentReadinessController::class, 'improveQuestion']);
+
+                // AI Suggestions
+                Route::get('/ai-suggestions/stats', [\App\Http\Controllers\Api\AISuggestionController::class, 'stats']);
+                Route::post('/ai-suggestions/approve-bulk', [\App\Http\Controllers\Api\AISuggestionController::class, 'approveBulk']);
+                Route::get('/ai-suggestions', [\App\Http\Controllers\Api\AISuggestionController::class, 'index']);
+                Route::post('/ai-suggestions/{id}/approve', [\App\Http\Controllers\Api\AISuggestionController::class, 'approve']);
+                Route::post('/ai-suggestions/{id}/reject', [\App\Http\Controllers\Api\AISuggestionController::class, 'reject']);
+
+                // ==============================================================
                 // QUESTIONS CRUD
                 // ==============================================================
                 Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
