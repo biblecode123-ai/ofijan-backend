@@ -56,18 +56,6 @@ class UserResource extends JsonResource
                 });
             }),
 
-            'student_scholarship_preferences' => $this->whenLoaded('studentScholarshipPreferences', function () {
-                return $this->studentScholarshipPreferences->map(function ($preference) {
-                    return [
-                        'id' => $preference->id,
-                        'scholarship_type_id' => $preference->scholarship_type_id,
-                        'scholarship_type' => $preference->relationLoaded('scholarshipType')
-                            ? $preference->scholarshipType?->name
-                            : null,
-                    ];
-                });
-            }),
-
             'student_exam_preferences' => $this->whenLoaded('studentExamPreferences', function () {
                 return $this->studentExamPreferences->map(function ($preference) {
                     return [

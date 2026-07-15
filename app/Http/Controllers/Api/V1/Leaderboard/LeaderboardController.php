@@ -30,7 +30,6 @@ class LeaderboardController extends BaseController
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
-            'quiz_id' => 'nullable|exists:daily_quizzes,id',
             'score' => 'required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',
@@ -66,7 +65,6 @@ class LeaderboardController extends BaseController
         $validator = Validator::make($request->all(), [
             'student_id' => 'sometimes|required|exists:users,id',
             'exam_id' => 'nullable|exists:exams,id',
-            'quiz_id' => 'nullable|exists:daily_quizzes,id',
             'score' => 'sometimes|required|numeric|min:0',
             'time_taken' => 'nullable|integer|min:0',
             'rank' => 'nullable|integer|min:1',

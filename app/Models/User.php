@@ -67,7 +67,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @method static \Illuminate\Database\Eloquent\Builder|User query()
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAvatar($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCvData($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereEmailVerified($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereGoogleId($value)
@@ -282,14 +281,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get user profile for this user.
-     */
-    public function userProfile()
-    {
-        return $this->hasOne(UserProfile::class, 'user_id');
-    }
-
-    /**
      * Get showcased student record for this user.
      */
     public function showcasedStudent()
@@ -421,14 +412,6 @@ class User extends Authenticatable
     public function notifications()
     {
         return $this->hasMany(Notification::class);
-    }
-
-    /**
-     * Get the job preferences for the user.
-     */
-    public function jobPreferences()
-    {
-        return $this->hasMany(JobPreference::class);
     }
 
     /**

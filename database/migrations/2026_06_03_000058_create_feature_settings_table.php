@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Check if table already exists
-        if (! Schema::hasTable('feature_settings')) {
-            Schema::create('feature_settings', function (Blueprint $table) {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('feature_settings');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
+        Schema::create('feature_settings', function (Blueprint $table) {
                 $table->id();
                 $table->string('feature_name')->unique();
                 $table->string('description')->nullable();
@@ -22,7 +24,6 @@ return new class extends Migration
                 $table->boolean('is_active')->default(true);
                 $table->timestamps();
             });
-        }
     }
 
     /**

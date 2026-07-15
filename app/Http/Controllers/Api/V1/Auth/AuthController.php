@@ -167,7 +167,6 @@ class AuthController extends BaseController
 
             try {
                 $user->load([
-                    'studentScholarshipPreferences',
                     'studentExamPreferences',
                     'userActivityLogs',
                 ]);

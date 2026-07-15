@@ -112,27 +112,6 @@ class GeminiService
     }
 
     /**
-     * Generate a professional application letter based on user data and job description.
-     */
-    public function generateApplicationLetter(array $userData, string $jobDescription): ?string
-    {
-        $userJson = json_encode($userData);
-        $prompt = "You are a professional career coach. Write a highly persuasive and professional application letter (cover letter) for the following user based on their profile and the target job description. The letter should be tailored to the job, highlighting relevant skills and experiences. Use a modern, professional tone. Output ONLY the application letter text without any preamble or conversational text.\n\nUser Profile:\n{$userJson}\n\nJob Description:\n{$jobDescription}";
-
-        return $this->callApi($prompt);
-    }
-
-    /**
-     * Refine CV content to use more professional and impactful language (Europass style).
-     */
-    public function refineContent(string $content): ?string
-    {
-        $prompt = "You are a professional resume writer. Rewrite the following CV section to be more impactful, using professional action verbs and clear, concise language suitable for a Europass-style CV. Maintain the original information but enhance the presentation. Output ONLY the refined text.\n\nContent to refine:\n\n{$content}";
-
-        return $this->callApi($prompt);
-    }
-
-    /**
      * Generate an explanation for a question.
      */
     public function explainQuestion(string $question, string $answer, array $options = [], string $level = 'detailed'): ?string

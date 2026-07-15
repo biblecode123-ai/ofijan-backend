@@ -10,6 +10,15 @@ return new class extends Migration
     private function indexExists(string $table, string $indexName): bool
     {
         try {
+            $driver = DB::getDriverName();
+            if ($driver === 'sqlite') {
+                $indexes = DB::select("PRAGMA index_list({$table})");
+                foreach ($indexes as $index) {
+                    $info = DB::select("PRAGMA index_info(" . $index->name . ")");
+                    if (!empty($info)) return true;
+                }
+                return false;
+            }
             return DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]) !== [];
         } catch (\Exception $e) {
             return false;
@@ -367,34 +376,6 @@ return new class extends Migration
         }
 
         // ============================================
-        // DAILY_QUIZZES TABLE INDEXES
-        // ============================================
-
-        if ($this->tableExists('daily_quizzes')) {
-            // Index on category_id for quizzes by category
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
-                    $table->index('category_id', 'daily_quizzes_category_id_index');
-                }
-            });
-
-            // Index on quiz_date for today's quizzes
-            // WHY: Critical for fetching daily quiz content
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
-                    $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
-                }
-            });
-
-            // Index on is_published for published quiz filtering
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_published_index')) {
-                    $table->index('is_published', 'daily_quizzes_published_index');
-                }
-            });
-        }
-
-        // ============================================
         // POSTS TABLE INDEXES (Blog)
         // NOTE: status, slug, and published_at indexes already exist from table creation
         // Only adding composite index for (status, published_at) for published posts sorted by date
@@ -505,13 +486,6 @@ return new class extends Migration
             $table->dropIndex('student_activity_logs_type_index');
             $table->dropIndex('student_activity_logs_student_date_index');
             $table->dropIndex('student_activity_logs_type_date_index');
-        });
-
-        // Daily quizzes table
-        Schema::table('daily_quizzes', function (Blueprint $table) {
-            $table->dropIndex('daily_quizzes_category_id_index');
-            $table->dropIndex('daily_quizzes_quiz_date_index');
-            $table->dropIndex('daily_quizzes_published_index');
         });
 
         // Posts table - only drop composite index (single-column indexes already exist from table creation)

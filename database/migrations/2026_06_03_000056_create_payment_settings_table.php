@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Check if table already exists
-        if (! Schema::hasTable('payment_settings')) {
-            Schema::create('payment_settings', function (Blueprint $table) {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('payment_settings');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
+        Schema::create('payment_settings', function (Blueprint $table) {
                 $table->id();
                 $table->string('service_name')->unique();
                 $table->text('description')->nullable();
@@ -22,7 +24,6 @@ return new class extends Migration
                 $table->enum('status', ['active', 'inactive'])->default('active');
                 $table->timestamps();
             });
-        }
     }
 
     /**

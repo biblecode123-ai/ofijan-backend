@@ -73,9 +73,7 @@ class Exam extends Model
         'passing_percentage',
         'created_by',
         'is_active',
-        'is_daily_quiz',
         'is_premium',
-        'quiz_date',
 
     ];
 
@@ -84,8 +82,6 @@ class Exam extends Model
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
-        'is_daily_quiz' => 'boolean',
-        'quiz_date' => 'date',
     ];
 
     protected $hidden = [

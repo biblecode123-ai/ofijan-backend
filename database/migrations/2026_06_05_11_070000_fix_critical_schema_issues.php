@@ -10,6 +10,15 @@ return new class extends Migration
     private function indexExists(string $table, string $indexName): bool
     {
         try {
+            $driver = DB::getDriverName();
+            if ($driver === 'sqlite') {
+                $indexes = DB::select("PRAGMA index_list({$table})");
+                foreach ($indexes as $index) {
+                    $info = DB::select("PRAGMA index_info(" . $index->name . ")");
+                    if (!empty($info)) return true;
+                }
+                return false;
+            }
             return DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]) !== [];
         } catch (\Exception $e) {
             return false;
@@ -49,17 +58,6 @@ return new class extends Migration
                           ->on('topics')
                           ->onDelete('cascade');
                 }
-            });
-        }
-
-        if ($this->tableExists('daily_quizzes')) {
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                // Fix cascade delete rule for topic_id
-                $table->dropForeign(['topic_id']);
-                $table->foreign('topic_id')
-                      ->references('id')
-                      ->on('topics')
-                      ->onDelete('cascade');
             });
         }
 
@@ -124,18 +122,6 @@ return new class extends Migration
                 $table->index(['exam_id', 'order_number'], 'exam_questions_exam_order_index');
             });
         }
-
-        if ($this->tableExists('daily_quizzes')) {
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_category_id_index')) {
-                    $table->index('category_id', 'daily_quizzes_category_id_index');
-                }
-                $table->index('topic_id');
-                if (!$this->indexExists('daily_quizzes', 'daily_quizzes_quiz_date_index')) {
-                    $table->index('quiz_date', 'daily_quizzes_quiz_date_index');
-                }
-            });
-        }
     }
 
     /**
@@ -185,24 +171,6 @@ return new class extends Migration
             Schema::table('exam_questions', function (Blueprint $table) {
                 $table->dropIndex('exam_questions_exam_order_index');
                 $table->dropIndex('exam_questions_exam_id_index');
-            });
-        }
-
-        if ($this->tableExists('daily_quizzes')) {
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                $table->dropIndex('daily_quizzes_quiz_date_index');
-                $table->dropIndex('daily_quizzes_category_id_index');
-                $table->dropIndex('topic_id');
-            });
-        }
-
-        if ($this->tableExists('daily_quizzes')) {
-            Schema::table('daily_quizzes', function (Blueprint $table) {
-                $table->dropForeign(['topic_id']);
-                $table->foreign('topic_id')
-                      ->references('id')
-                      ->on('topics')
-                      ->onDelete('set null');
             });
         }
 

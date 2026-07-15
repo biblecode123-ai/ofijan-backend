@@ -25,18 +25,6 @@ return new class extends Migration
             }
         });
 
-        Schema::table('daily_quiz_questions', function (Blueprint $table) {
-            if (!Schema::hasColumn('daily_quiz_questions', 'deleted_at')) {
-                $table->softDeletes();
-            }
-        });
-
-        Schema::table('daily_quiz_answers', function (Blueprint $table) {
-            if (!Schema::hasColumn('daily_quiz_answers', 'deleted_at')) {
-                $table->softDeletes();
-            }
-        });
-
         Schema::table('essay_answers', function (Blueprint $table) {
             if (!Schema::hasColumn('essay_answers', 'deleted_at')) {
                 $table->softDeletes();
@@ -71,18 +59,6 @@ return new class extends Migration
 
         Schema::table('question_images', function (Blueprint $table) {
             if (Schema::hasColumn('question_images', 'deleted_at')) {
-                $table->dropSoftDeletes();
-            }
-        });
-
-        Schema::table('daily_quiz_questions', function (Blueprint $table) {
-            if (Schema::hasColumn('daily_quiz_questions', 'deleted_at')) {
-                $table->dropSoftDeletes();
-            }
-        });
-
-        Schema::table('daily_quiz_answers', function (Blueprint $table) {
-            if (Schema::hasColumn('daily_quiz_answers', 'deleted_at')) {
                 $table->dropSoftDeletes();
             }
         });

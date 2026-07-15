@@ -6,7 +6,6 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\Exam;
-use App\Models\DailyQuiz;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -99,7 +98,7 @@ class UserController extends Controller
 
         $questionsCount = Question::where('created_by', $user->id)->count();
         $examsCount = Exam::where('created_by', $user->id)->count();
-        $quizzesCount = DailyQuiz::where('created_by', $user->id)->count();
+        $quizzesCount = 0;
         $pendingQuestions = Question::where('created_by', $user->id)->where('status', 'pending')->count();
         $postsCount = 0;
 
@@ -367,7 +366,6 @@ class UserController extends Controller
             'questions',
             'exams',
             'examAttempts',
-            'studentScholarshipPreferences',
             'studentExamPreferences',
             'UserActivityLogs'
         ];
@@ -476,133 +474,6 @@ class UserController extends Controller
         $user->update(['is_active' => false]);
 
         return new UserResource($user);
-    }
-
-    /**
-     * Save CV data for the authenticated user.
-     */
-    public function saveCvData(Request $request)
-    {
-        $request->validate([
-            'cv_data' => 'required|array',
-        ]);
-
-        $user = $request->user();
-        $user->cv_data = $request->cv_data;
-        $user->save();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'CV data saved successfully',
-            'data' => $user->cv_data,
-        ]);
-    }
-
-    /**
-     * Get CV data for the authenticated user.
-     */
-    public function getCvData(Request $request)
-    {
-        return response()->json([
-            'success' => true,
-            'data' => $request->user()->cv_data,
-        ]);
-    }
-
-    /**
-     * Save job preferences for the authenticated user.
-     */
-    public function saveJobPreferences(Request $request)
-    {
-        $request->validate([
-            'preferences' => 'required|array',
-            'preferences.position' => 'nullable|string',
-            'preferences.department' => 'nullable|array',
-            'preferences.min_salary' => 'nullable|numeric',
-            'preferences.location' => 'nullable|array',
-            'preferences.categories' => 'nullable|array',
-            'preferences.skills' => 'nullable|array',
-            'preferences.telegram_id' => 'nullable|string',
-            'preferences.telegram_notifications' => 'nullable|boolean',
-        ]);
-
-        $user = $request->user();
-        
-        $pref = $user->jobPreferences()->firstOrCreate(['user_id' => $user->id]);
-        $pref->update($request->preferences);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Job preferences saved successfully',
-            'data' => $user->jobPreferences,
-        ]);
-    }
-
-    /**
-     * Get job preferences for the authenticated user.
-     */
-    public function getJobPreferences(Request $request)
-    {
-        return response()->json([
-            'success' => true,
-            'data' => $request->user()->jobPreferences,
-        ]);
-    }
-
-    /**
-     * Generate application letter using AI.
-     */
-    public function generateApplicationLetter(Request $request, \App\Services\GeminiService $gemini)
-    {
-        $request->validate([
-            'job_description' => 'required|string',
-        ]);
-
-        $user = $request->user();
-        if (!$user->cv_data) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please complete your CV profile first',
-            ], 422);
-        }
-
-        $letter = $gemini->generateApplicationLetter($user->cv_data, $request->job_description);
-
-        if ($letter) {
-            return response()->json([
-                'success' => true,
-                'data' => ['letter' => $letter],
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'AI generation failed. Please try again.',
-        ], 500);
-    }
-
-    /**
-     * Refine CV content using AI.
-     */
-    public function refineCvContent(Request $request, \App\Services\GeminiService $gemini)
-    {
-        $request->validate([
-            'content' => 'required|string',
-        ]);
-
-        $refined = $gemini->refineContent($request->input('content'));
-
-        if ($refined) {
-            return response()->json([
-                'success' => true,
-                'data' => $refined,
-            ]);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'AI refinement failed. Please try again.',
-        ], 500);
     }
 
     /**

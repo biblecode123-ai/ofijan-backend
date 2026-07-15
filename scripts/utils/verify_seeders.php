@@ -11,7 +11,7 @@ $expectedTables = [
     'post_media', 'post_tags', 'posts', 'question_images', 'question_options',
     'question_shuffle_rules', 'question_stats', 'questions', 'roles',
     'scholarship_images', 'scholarship_types', 'scholarships', 'student_answers',
-    'student_exam_preferences', 'student_scholarship_preferences',
+    'student_exam_preferences',
     'subscription_payments', 'subscriptions', 'system_settings', 'tags',
     'telegram_scholarship_notifications', 'template_categories', 'templates',
     'topics', 'tutor_grades', 'tutor_messages', 'tutor_profiles',

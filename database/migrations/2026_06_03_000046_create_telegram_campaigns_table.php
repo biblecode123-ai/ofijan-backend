@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('telegram_campaigns');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
         Schema::create('telegram_campaigns', function (Blueprint $table) {
             $table->id();
             $table->string('campaign_name');

@@ -42,19 +42,6 @@ class TopicResource extends JsonResource
                 });
             }),
             
-            'daily_quizzes' => $this->whenLoaded('dailyQuizzes', function () {
-                return $this->dailyQuizzes->map(function ($quiz) {
-                    return [
-                        'id' => $quiz->id,
-                        'quiz_date' => $quiz->quiz_date,
-                        'number_of_questions' => $quiz->number_of_questions,
-                        'score' => $quiz->score,
-                        'max_score' => $quiz->max_score,
-                        'created_at' => $quiz->created_at,
-                    ];
-                });
-            }),
-            
             // Computed properties
             'has_description' => !empty($this->description),
             'has_difficulty_level' => !empty($this->difficulty_level),
@@ -120,9 +107,6 @@ class TopicResource extends JsonResource
                         'questions_count' => $this->whenLoaded('questions', function () {
                             return $this->questions->count();
                         }),
-                        'daily_quizzes_count' => $this->whenLoaded('dailyQuizzes', function () {
-                            return $this->dailyQuizzes->count();
-                        }),
                     ],
                     'context_info' => [
                         'created_at' => $this->created_at,
@@ -161,11 +145,8 @@ class TopicResource extends JsonResource
                         'questions_count' => $this->whenLoaded('questions', function () {
                             return $this->questions->count();
                         }),
-                        'daily_quizzes_count' => $this->whenLoaded('dailyQuizzes', function () {
-                            return $this->dailyQuizzes->count();
-                        }),
                         'total_content_items' => $this->whenLoaded('questions', function () {
-                            return $this->questions->count() + $this->dailyQuizzes->count();
+                            return $this->questions->count();
                         }),
                     ],
                     'timing_data' => [
@@ -187,10 +168,7 @@ class TopicResource extends JsonResource
                     'questions_count' => $this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0),
                     'content_counts' => [
                         'questions_count' => $this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0),
-                        'daily_quizzes_count' => $this->whenLoaded('dailyQuizzes', function () {
-                            return $this->dailyQuizzes->count();
-                        }),
-                        'total_content_items' => ($this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0)) + ($this->relationLoaded('dailyQuizzes') ? $this->dailyQuizzes->count() : 0),
+                        'total_content_items' => ($this->questions_count ?? ($this->relationLoaded('questions') ? $this->questions->count() : 0)),
                     ],
                     'estimated_hours' => $this->estimated_hours,
                     'tag_count' => $this->tag_count,

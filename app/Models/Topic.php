@@ -14,8 +14,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DailyQuiz> $dailyQuizzes
- * @property-read int|null $daily_quizzes_count
  * @property-read mixed $learning_objective_count
  * @property-read mixed $prerequisite_count
  * @property-read mixed $tag_count

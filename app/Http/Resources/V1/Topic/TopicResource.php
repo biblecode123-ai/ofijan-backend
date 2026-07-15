@@ -35,19 +35,6 @@ class TopicResource extends JsonResource
                 });
             }),
 
-            'daily_quizzes' => $this->whenLoaded('dailyQuizzes', function () {
-                return $this->dailyQuizzes->map(function ($quiz) {
-                    return [
-                        'id' => $quiz->id,
-                        'quiz_date' => $quiz->quiz_date,
-                        'number_of_questions' => $quiz->number_of_questions,
-                        'score' => $quiz->score,
-                        'max_score' => $quiz->max_score,
-                        'created_at' => $quiz->created_at,
-                    ];
-                });
-            }),
-
             'has_description' => !empty($this->description),
             'has_difficulty_level' => !empty($this->difficulty_level),
             'has_estimated_hours' => !empty($this->estimated_hours),

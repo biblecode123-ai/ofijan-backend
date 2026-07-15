@@ -357,85 +357,13 @@ class DashboardService
 
     public function getCareerAnalytics(): array
     {
-        $safeFallback = [
+        return [
             'total_cvs' => 0,
             'total_preferences' => 0,
             'cv_activity_trends' => [],
             'top_career_categories' => [],
             'summary' => ['active_profiles' => 0, 'market_interest' => 0, 'completion_rate' => 0],
         ];
-
-        try {
-            $totalCvs = 0;
-            $totalPreferences = 0;
-            $trends = [];
-            $formattedCategories = [];
-
-            try { $totalCvs = User::whereNotNull('cv_data')->count(); } catch (\Exception $e) { Log::warning('DashboardService - CV count failed: ' . $e->getMessage()); }
-
-            try {
-                if ($this->safeSchemaCheck('job_preferences')) {
-                    $totalPreferences = DB::table('job_preferences')->count();
-                }
-            } catch (\Exception $e) { Log::warning('DashboardService - Preferences count failed: ' . $e->getMessage()); }
-
-            try {
-                for ($i = 5; $i >= 0; $i--) {
-                    $date = now()->subMonths($i);
-                    $count = 0;
-                    try {
-                        $count = User::whereNotNull('cv_data')
-                            ->whereYear('updated_at', $date->year)
-                            ->whereMonth('updated_at', $date->month)->count();
-                    } catch (\Exception $e) { Log::warning("DashboardService - Trend count failed for month {$i}: " . $e->getMessage()); }
-                    $trends[] = ['month' => $date->format('M'), 'cvs' => $count];
-                }
-            } catch (\Exception $e) { Log::warning('DashboardService - Trends generation failed: ' . $e->getMessage()); }
-
-            try {
-                if ($this->safeSchemaCheck('job_preferences')) {
-                    $preferences = DB::table('job_preferences')->get();
-                    $categories = [];
-                    foreach ($preferences as $p) {
-                        try {
-                            $cats = json_decode($p->categories ?? '[]', true);
-                            if (is_array($cats)) {
-                                foreach ($cats as $cat) {
-                                    if (is_string($cat)) {
-                                        $categories[$cat] = ($categories[$cat] ?? 0) + 1;
-                                    }
-                                }
-                            }
-                        } catch (\Exception $e) { continue; }
-                    }
-                    arsort($categories);
-                    $topCategories = array_slice($categories, 0, 8);
-                    foreach ($topCategories as $name => $count) {
-                        $formattedCategories[] = ['name' => $name, 'value' => $count];
-                    }
-                }
-            } catch (\Exception $e) { Log::warning('DashboardService - Categories aggregation failed: ' . $e->getMessage()); }
-
-            $completionRate = 0;
-            if ($totalCvs > 0 && $totalPreferences >= 0) {
-                $completionRate = round(($totalPreferences / $totalCvs) * 100);
-            }
-
-            return [
-                'total_cvs' => $totalCvs,
-                'total_preferences' => $totalPreferences,
-                'cv_activity_trends' => $trends,
-                'top_career_categories' => $formattedCategories,
-                'summary' => [
-                    'active_profiles' => $totalCvs,
-                    'market_interest' => $totalPreferences,
-                    'completion_rate' => $completionRate,
-                ],
-            ];
-        } catch (\Exception $e) {
-            Log::error('DashboardService::getCareerAnalytics - CRITICAL ERROR: ' . $e->getMessage());
-            return $safeFallback;
-        }
     }
 
     private function checkRequiredTables(): bool

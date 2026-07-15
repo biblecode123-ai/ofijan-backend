@@ -76,6 +76,7 @@ class DatabaseSeeder extends Seeder
             Academic\CollegeSeeder::class,
             Refactored\DepartmentsSeeder::class,
             Refactored\CoCDepartmentsSeeder::class,
+            Refactored\Grade12Seeder::class,
             Academic\DepartmentSeeder::class,
             Academic\CourseSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
@@ -132,6 +133,10 @@ class DatabaseSeeder extends Seeder
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
             Refactored\HolisticMarketingQuestionsSeeder::class,
+            Refactored\Grade12MathNaturalExamSeeder::class,
+            Refactored\Grade12MathNaturalQuestionsSeeder::class,
+            Refactored\Grade12BioExamSeeder::class,
+            Refactored\Grade12BioQuestionsSeeder::class,
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
             // Exit Exams 2018 (New Clean Modular Seeders)
