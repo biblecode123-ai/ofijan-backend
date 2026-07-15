@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('sub_topics', function (Blueprint $table) {
             if (!Schema::hasColumn('sub_topics', 'title')) {
-                $table->string('title')->after('topic_id');
+                $table->string('title')->nullable()->after('topic_id');
             }
             if (!Schema::hasColumn('sub_topics', 'content')) {
                 $table->text('content')->nullable()->after('title');
