@@ -1056,7 +1056,6 @@ class HolisticMarketingQuestionsSeeder extends Seeder
         $order = 1;
         foreach ($questions as $q) {
             $questionId = DB::table('questions')->insertGetId([
-                'exam_id' => $examId,
                 'topic_id' => $topicId,
                 'question_text' => $q['text'],
                 'question_type' => $q['type'],
