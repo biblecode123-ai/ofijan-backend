@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\Api\V1\Subtopic;
 
 use App\Models\Subtopic;
 use Illuminate\Http\JsonResponse;
