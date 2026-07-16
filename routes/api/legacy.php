@@ -225,6 +225,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/universities/reviews/{reviewId}', [\App\Http\Controllers\Api\UniversityReviewController::class, 'destroy']);
 });
 
+Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+    Route::post('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'store']);
+    Route::put('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'update']);
+    Route::delete('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'destroy']);
+});
+
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
 Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
