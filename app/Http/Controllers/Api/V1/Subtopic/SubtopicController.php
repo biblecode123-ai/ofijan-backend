@@ -6,7 +6,7 @@ use App\Models\Subtopic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class SubtopicController extends BaseController
+class SubtopicController extends \App\Http\Controllers\Api\V1\BaseController
 {
     public function index(Request $request): JsonResponse
     {

@@ -233,12 +233,20 @@ class User extends Authenticatable
 
     public function hasRole(string $roleSlug): bool
     {
-        return $this->role && $this->role->slug === $roleSlug;
+        $role = $this->getRelationValue('role');
+        if (is_string($role)) {
+            return $role === $roleSlug;
+        }
+        return $role && $role->slug === $roleSlug;
     }
 
     public function hasAnyRole(array $roleSlugs): bool
     {
-        return $this->role && in_array($this->role->slug, $roleSlugs);
+        $role = $this->getRelationValue('role');
+        if (is_string($role)) {
+            return in_array($role, $roleSlugs);
+        }
+        return $role && in_array($role->slug, $roleSlugs);
     }
 
     public function hasPermission(string $permissionSlug): bool
