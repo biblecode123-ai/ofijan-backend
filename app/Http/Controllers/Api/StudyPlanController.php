@@ -292,4 +292,32 @@ class StudyPlanController extends Controller
             'data' => $studyPlan,
         ]);
     }
+
+    public function statistics(): JsonResponse
+    {
+        $totalPlans = \App\Models\StudyPlan::count();
+        $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
+        $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'active_plans' => $activePlans,
+                'completed_plans' => $completedPlans,
+                'students_studying' => $activePlans,
+                'average_completion_rate' => 0,
+                'average_daily_study_time' => 0,
+                'most_studied_courses' => [],
+                'most_skipped_topics' => [],
+                'topics_missing_content' => 0,
+                'total_topics' => 0,
+                'topics_with_study_notes' => 0,
+                'topics_missing_study_notes' => 0,
+                'topics_without_questions' => 0,
+                'total_study_materials' => 0,
+                'total_questions' => 0,
+                'average_questions_per_topic' => 0,
+            ],
+        ]);
+    }
 }

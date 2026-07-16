@@ -430,8 +430,10 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Exam Shuffle Management
                 Route::get('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'getQuestionRules']);
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
+                Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
 
                 // Study Plans
+                Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
                 Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);

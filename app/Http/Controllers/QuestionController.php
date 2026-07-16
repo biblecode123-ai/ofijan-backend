@@ -1346,4 +1346,19 @@ class QuestionController extends Controller
             ], 500);
         }
     }
+
+    public function getShuffleRule(int $questionId): JsonResponse
+    {
+        $question = Question::find($questionId);
+        if (!$question) {
+            return response()->json(['success' => false, 'message' => 'Question not found'], 404);
+        }
+
+        $rule = \App\Models\QuestionShuffleRule::where('question_id', $questionId)->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => $rule,
+        ]);
+    }
 }
