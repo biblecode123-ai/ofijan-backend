@@ -33,8 +33,6 @@ class ImageService
         return $urls;
     }
 
-
-
     /**
      * Upload an image to the specified folder.
      */

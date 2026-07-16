@@ -14,8 +14,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DailyQuiz> $dailyQuizzes
- * @property-read int|null $daily_quizzes_count
  * @property-read mixed $learning_objective_count
  * @property-read mixed $prerequisite_count
  * @property-read mixed $tag_count
@@ -38,12 +36,13 @@ class Topic extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'topic_name',
         'chapter_id',
+        'topic_name',
         'order_index',
         'description',
         'learning_objectives',
         'is_active',
+        'sort_order',
     ];
 
     protected $appends = ['name'];
@@ -54,6 +53,7 @@ class Topic extends Model
         'tags' => 'array',
         'metadata' => 'array',
         'is_active' => 'boolean',
+        'sort_order' => 'integer',
     ];
 
     public function getNameAttribute()
@@ -71,14 +71,14 @@ class Topic extends Model
         return $this->belongsTo(Chapter::class);
     }
 
+    public function subtopics()
+    {
+        return $this->hasMany(Subtopic::class)->orderBy('sort_order');
+    }
+
     public function studyMaterials()
     {
         return $this->hasMany(StudyMaterial::class);
-    }
-
-    public function subTopics()
-    {
-        return $this->hasMany(SubTopic::class);
     }
 
         /**

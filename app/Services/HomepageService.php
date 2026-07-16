@@ -31,8 +31,6 @@ class HomepageService
                 'stats' => $this->platformStats->getStats(),
                 'categories' => $this->getCategories(),
                 'exams' => $this->getPublicExams(),
-                'posts' => $this->getFeaturedPosts(),
-                'scholarships' => $this->getActiveScholarships(),
                 'testimonials' => $this->getPublishedTestimonials(),
                 'departments' => $this->getDepartments(),
             ];
@@ -112,22 +110,6 @@ class HomepageService
                 'created_at' => $exam->created_at,
             ];
         })->values()->all();
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function getFeaturedPosts(): array
-    {
-        return [];
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function getActiveScholarships(): array
-    {
-        return [];
     }
 
     /**

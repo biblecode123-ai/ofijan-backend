@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Check if table already exists
-        if (! Schema::hasTable('payments')) {
-            Schema::create('payments', function (Blueprint $table) {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('payments');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
+        Schema::create('payments', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
                 $table->string('service_name');
@@ -30,7 +32,6 @@ return new class extends Migration
                 $table->index('transaction_reference');
                 $table->index('payment_status');
             });
-        }
     }
 
     /**

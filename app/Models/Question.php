@@ -251,6 +251,11 @@ class Question extends Model
         return $this->hasMany(MatchingPair::class, 'question_id');
     }
 
+    public function aiSuggestions()
+    {
+        return $this->hasMany(AIContentSuggestion::class, 'question_id');
+    }
+
     /**
      * Get the stats for this question.
      */

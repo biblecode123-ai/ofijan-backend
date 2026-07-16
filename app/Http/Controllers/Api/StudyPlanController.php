@@ -248,4 +248,48 @@ class StudyPlanController extends Controller
             'data'    => StudyPlanTaskResource::collection($tasks),
         ]);
     }
+
+    /**
+     * Pause an active study plan.
+     */
+    public function pause(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        if ($studyPlan->status !== 'active') {
+            return response()->json(['success' => false, 'message' => 'Only active plans can be paused'], 400);
+        }
+
+        $studyPlan->update(['status' => 'paused']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan paused',
+            'data' => $studyPlan,
+        ]);
+    }
+
+    /**
+     * Resume a paused study plan.
+     */
+    public function resume(StudyPlan $studyPlan): JsonResponse
+    {
+        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        if ($studyPlan->status !== 'paused') {
+            return response()->json(['success' => false, 'message' => 'Only paused plans can be resumed'], 400);
+        }
+
+        $studyPlan->update(['status' => 'active']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Study plan resumed',
+            'data' => $studyPlan,
+        ]);
+    }
 }

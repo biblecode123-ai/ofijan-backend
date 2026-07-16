@@ -34,7 +34,6 @@ class MathEuee2017Seeder extends Seeder
                     'exam_title' => 'EUEE Mathematics 2017',
                     'category_id' => 1, // Assuming this exists
                     'total_time' => 120,
-                    'points_per_question' => 1,
                     'created_by' => 1,
                 ]);
             }

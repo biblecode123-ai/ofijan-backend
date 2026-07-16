@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('showcased_students');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
         Schema::create('showcased_students', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();

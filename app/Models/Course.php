@@ -48,6 +48,11 @@ class Course extends Model
         return $this->hasMany(Question::class);
     }
 
+    public function exams(): HasMany
+    {
+        return $this->hasMany(Exam::class);
+    }
+
     public function studyMaterials(): HasMany
     {
         return $this->hasMany(StudyMaterial::class);

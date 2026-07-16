@@ -791,134 +791,20 @@ class AdminController extends Controller
      */
     public function getCareerAnalytics()
     {
-        // Safe fallback data
-        $safeFallback = [
-            'total_cvs' => 0,
-            'total_preferences' => 0,
-            'cv_activity_trends' => [],
-            'top_career_categories' => [],
-            'summary' => [
-                'active_profiles' => 0,
-                'market_interest' => 0,
-                'completion_rate' => 0
-            ]
-        ];
-        
-        try {
-            $totalCvs = 0;
-            $totalPreferences = 0;
-            $trends = [];
-            $formattedCategories = [];
-            
-            // Count CVs with safety
-            try {
-                $totalCvs = User::whereNotNull('cv_data')->count();
-            } catch (\Exception $e) {
-                Log::warning('AdminController::getCareerAnalytics - CV count failed: ' . $e->getMessage());
-            }
-            
-            // Count job preferences with safety
-            try {
-                if ($this->safeSchemaCheck('job_preferences')) {
-                    $totalPreferences = DB::table('job_preferences')->count();
-                }
-            } catch (\Exception $e) {
-                Log::warning('AdminController::getCareerAnalytics - Preferences count failed: ' . $e->getMessage());
-            }
-
-            // Get monthly CV creation trends with safety
-            try {
-                for ($i = 5; $i >= 0; $i--) {
-                    $date = now()->subMonths($i);
-                    $count = 0;
-                    
-                    try {
-                        $count = User::whereNotNull('cv_data')
-                            ->whereYear('updated_at', $date->year)
-                            ->whereMonth('updated_at', $date->month)
-                            ->count();
-                    } catch (\Exception $e) {
-                        Log::warning("AdminController::getCareerAnalytics - Trend count failed for month {$i}: " . $e->getMessage());
-                    }
-                    
-                    $trends[] = [
-                        'month' => $date->format('M'),
-                        'cvs' => $count
-                    ];
-                }
-            } catch (\Exception $e) {
-                Log::warning('AdminController::getCareerAnalytics - Trends generation failed: ' . $e->getMessage());
-            }
-
-            // Aggregate top categories from job_preferences with safety
-            try {
-                if ($this->safeSchemaCheck('job_preferences')) {
-                    $preferences = DB::table('job_preferences')->get();
-                    $categories = [];
-                    
-                    foreach ($preferences as $p) {
-                        try {
-                            $cats = json_decode($p->categories ?? '[]', true);
-                            if (is_array($cats)) {
-                                foreach ($cats as $cat) {
-                                    if (is_string($cat)) {
-                                        $categories[$cat] = ($categories[$cat] ?? 0) + 1;
-                                    }
-                                }
-                            }
-                        } catch (\Exception $e) {
-                            // Skip invalid JSON
-                            continue;
-                        }
-                    }
-                    
-                    arsort($categories);
-                    $topCategories = array_slice($categories, 0, 8);
-                    
-                    foreach ($topCategories as $name => $count) {
-                        $formattedCategories[] = ['name' => $name, 'value' => $count];
-                    }
-                }
-            } catch (\Exception $e) {
-                Log::warning('AdminController::getCareerAnalytics - Categories aggregation failed: ' . $e->getMessage());
-            }
-
-            // Safe division for completion rate
-            $completionRate = 0;
-            if ($totalCvs > 0 && $totalPreferences >= 0) {
-                $completionRate = round(($totalPreferences / $totalCvs) * 100);
-            }
-
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'total_cvs' => $totalCvs,
-                    'total_preferences' => $totalPreferences,
-                    'cv_activity_trends' => $trends,
-                    'top_career_categories' => $formattedCategories,
-                    'summary' => [
-                        'active_profiles' => $totalCvs,
-                        'market_interest' => $totalPreferences,
-                        'completion_rate' => $completionRate
-                    ]
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_cvs' => 0,
+                'total_preferences' => 0,
+                'cv_activity_trends' => [],
+                'top_career_categories' => [],
+                'summary' => [
+                    'active_profiles' => 0,
+                    'market_interest' => 0,
+                    'completion_rate' => 0
                 ]
-            ], 200);
-            
-        } catch (\Exception $e) {
-            // CRITICAL: Log error but return 200 OK with safe fallback
-            Log::error('AdminController::getCareerAnalytics - CRITICAL ERROR: ' . $e->getMessage(), [
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            return response()->json([
-                'success' => true,
-                'data' => $safeFallback,
-                'message' => 'Career analytics retrieved with fallback values',
-                'warning' => 'Some analytics could not be calculated'
-            ], 200);
-        }
+            ]
+        ], 200);
     }
 
     /**

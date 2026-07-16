@@ -27,7 +27,6 @@ class StudyMaterialResource extends JsonResource
             'file_extension' => $this->file_extension,
             'file_size' => $this->file_size,
             'video_duration' => $this->video_duration,
-            'department_id' => $this->department_id,
             'course_id' => $this->course_id,
             'chapter_id' => $this->chapter_id,
             'topic_id' => $this->topic_id,
@@ -48,7 +47,6 @@ class StudyMaterialResource extends JsonResource
             'updated_at' => $this->updated_at,
             
             // Relationships
-            'department' => new DepartmentResource($this->whenLoaded('department')),
             'course' => new CourseResource($this->whenLoaded('course')),
             'chapter' => new ChapterResource($this->whenLoaded('chapter')),
             'topic' => new TopicResource($this->whenLoaded('topic')),

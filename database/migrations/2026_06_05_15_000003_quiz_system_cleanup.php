@@ -61,10 +61,7 @@ return new class extends Migration
         // Note: All other exam categories (Grade 6, 8, 12, COC, Exit, GAT, Job, Real, etc.) are kept as-is
         // No weekly-quiz or monthly-quiz categories needed - just single "Quiz" category
         
-        // Step 4: Remove daily_quizzes table (using exams table instead)
-        Schema::dropIfExists('daily_quizzes');
-        Schema::dropIfExists('daily_quiz_questions');
-        Schema::dropIfExists('daily_quiz_answers');
+        // Step 4: daily_quizzes tables already removed by previous migrations
         
         // Step 5: Update exams table for quiz-only system
         try {
@@ -188,17 +185,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Restore removed tables
-        Schema::create('daily_quizzes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('category_id')->constrained('exam_categories')->cascadeOnDelete();
-            $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
-            $table->date('quiz_date');
-            $table->integer('number_of_questions');
-            $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
-            $table->timestamps();
-        });
-        
         // Drop new tables
         Schema::dropIfExists('user_exam_attempts');
         Schema::dropIfExists('quiz_leaderboards');

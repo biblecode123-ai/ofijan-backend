@@ -3,12 +3,14 @@
 namespace App\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -29,7 +31,7 @@ class Handler extends ExceptionHandler
      */
     protected $dontReport = [
         AuthenticationException::class,
-        \Illuminate\Validation\ValidationException::class,
+        ValidationException::class,
     ];
 
     /**
@@ -50,7 +52,6 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
-        // Log all exceptions with detailed context
         $this->reportable(function (Throwable $e) {
             //
         });
@@ -58,46 +59,33 @@ class Handler extends ExceptionHandler
 
     /**
      * Convert an authentication exception into a JSON response.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  AuthenticationException  $exception
-     * @return \Illuminate\Http\JsonResponse
      */
     protected function unauthenticated($request, AuthenticationException $exception): \Illuminate\Http\JsonResponse
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'Unauthenticated',
-            'error' => 'Please login to access this resource'
-        ], 401);
+        return $this->buildJsonResponse(401, 'Unauthenticated', 'Please login to access this resource');
     }
 
     /**
      * Convert a validation exception into a JSON response.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Validation\ValidationException  $exception
-     * @return \Illuminate\Http\JsonResponse
      */
-    protected function invalidJson($request, \Illuminate\Validation\ValidationException $exception): \Illuminate\Http\JsonResponse
+    protected function invalidJson($request, ValidationException $exception): \Illuminate\Http\JsonResponse
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed',
-            'errors' => $exception->errors()
-        ], 422);
+        return $this->buildJsonResponse(422, 'Validation failed', 'The given data was invalid', $exception->errors());
+    }
+
+    /**
+     * Convert an authorization exception into a JSON response.
+     */
+    protected function handleAuthorizationException($request, AuthorizationException $exception): \Illuminate\Http\JsonResponse
+    {
+        return $this->buildJsonResponse(403, 'Unauthorized', 'You do not have permission to perform this action');
     }
 
     /**
      * Render an exception into an HTTP response.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Throwable  $exception
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
      */
     public function render($request, Throwable $exception)
     {
-        // Ensure API routes always return JSON
         if ($request->is('api/*') || $request->expectsJson()) {
             return $this->handleApiException($request, $exception);
         }
@@ -107,68 +95,80 @@ class Handler extends ExceptionHandler
 
     /**
      * Handle API exceptions with consistent JSON responses.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Throwable  $exception
-     * @return \Illuminate\Http\JsonResponse
      */
     protected function handleApiException($request, Throwable $exception)
     {
-        $statusCode = 500;
-        $error = 'Internal Server Error';
-        $message = 'An unexpected error occurred';
-        $details = null;
-
-        // Determine error type and status code
-        if ($exception instanceof ValidationException) {
-            $statusCode = 422;
-            $error = 'Validation Error';
-            $message = 'The given data was invalid';
-            $details = $exception->errors();
-        } elseif ($exception instanceof ModelNotFoundException) {
-            $statusCode = 404;
-            $error = 'Not Found';
-            $message = 'Resource not found';
-        } elseif ($exception instanceof NotFoundHttpException) {
-            $statusCode = 404;
-            $error = 'Not Found';
-            $message = 'Endpoint not found';
-        } elseif ($exception instanceof MethodNotAllowedHttpException) {
-            $statusCode = 405;
-            $error = 'Method Not Allowed';
-            $message = 'HTTP method not allowed for this endpoint';
-        } elseif ($exception instanceof AuthenticationException) {
-            $statusCode = 401;
-            $error = 'Unauthenticated';
-            $message = $exception->getMessage();
-        } elseif ($exception instanceof QueryException) {
-            $statusCode = 500;
-            $error = 'Database Error';
-            $message = 'A database error occurred';
-            // Log full SQL error for debugging
-            \Log::error('Database Query Error: ' . $exception->getMessage());
+        // Determine API version from request
+        $version = 'v1';
+        if (preg_match('#/api/v(\d+)/#', $request->path(), $matches)) {
+            $version = 'v' . $matches[1];
         }
 
-        // Build response
+        if ($exception instanceof ValidationException) {
+            return $this->buildJsonResponse(422, 'Validation failed', 'The given data was invalid', $exception->errors(), $version);
+        }
+
+        if ($exception instanceof ModelNotFoundException) {
+            $model = class_basename($exception->getModel());
+            return $this->buildJsonResponse(404, 'Not found', "{$model} not found", version: $version);
+        }
+
+        if ($exception instanceof NotFoundHttpException) {
+            return $this->buildJsonResponse(404, 'Not found', 'Endpoint not found', version: $version);
+        }
+
+        if ($exception instanceof MethodNotAllowedHttpException) {
+            return $this->buildJsonResponse(405, 'Method not allowed', 'HTTP method not allowed for this endpoint', version: $version);
+        }
+
+        if ($exception instanceof AuthenticationException) {
+            return $this->buildJsonResponse(401, 'Unauthenticated', $exception->getMessage(), version: $version);
+        }
+
+        if ($exception instanceof AuthorizationException) {
+            return $this->buildJsonResponse(403, 'Unauthorized', $exception->getMessage(), version: $version);
+        }
+
+        if ($exception instanceof TooManyRequestsHttpException) {
+            return $this->buildJsonResponse(429, 'Too many requests', 'Please try again later', version: $version);
+        }
+
+        if ($exception instanceof QueryException) {
+            \Log::error('Database Query Error: ' . $exception->getMessage());
+            return $this->buildJsonResponse(500, 'Database error', 'A database error occurred', version: $version);
+        }
+
+        // Default 500 error
+        $logMessage = sprintf('[%s] %s in %s:%d', get_class($exception), $exception->getMessage(), $exception->getFile(), $exception->getLine());
+        \Log::error($logMessage);
+
+        return $this->buildJsonResponse(500, 'Server error', 'An unexpected error occurred', version: $version);
+    }
+
+    /**
+     * Build a consistent JSON response envelope.
+     */
+    protected function buildJsonResponse(
+        int $statusCode,
+        string $error,
+        string $message,
+        ?array $errors = null,
+        string $version = 'v1'
+    ): \Illuminate\Http\JsonResponse {
         $response = [
             'success' => false,
-            'error' => $error,
             'message' => $message,
+            'meta' => [
+                'version' => $version,
+            ],
         ];
 
-        // Add validation errors if present
-        if ($details) {
-            $response['errors'] = $details;
+        if ($errors !== null) {
+            $response['errors'] = $errors;
         }
 
-        // Add debug info in non-production environments
         if (config('app.debug')) {
-            $response['debug'] = [
-                'exception' => get_class($exception),
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-            ];
+            $response['meta']['error_type'] = $error;
         }
 
         return response()->json($response, $statusCode);

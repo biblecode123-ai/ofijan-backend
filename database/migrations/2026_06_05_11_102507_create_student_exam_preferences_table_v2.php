@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::dropIfExists('student_exam_preferences');
+        if (\DB::getDriverName() === 'mysql') \DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
         Schema::create('student_exam_preferences', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('student_id');

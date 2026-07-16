@@ -126,8 +126,6 @@ class TelegramService
         }
     }
 
-
-
     /**
      * Notify all administrators via Telegram.
      */

@@ -71,12 +71,10 @@ class Exam extends Model
         'password',
         'total_time',
         'passing_percentage',
-        'points_per_question',
         'created_by',
         'is_active',
-        'is_daily_quiz',
         'is_premium',
-        'quiz_date',
+
     ];
 
     protected $casts = [
@@ -84,8 +82,6 @@ class Exam extends Model
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
-        'is_daily_quiz' => 'boolean',
-        'quiz_date' => 'date',
     ];
 
     protected $hidden = [

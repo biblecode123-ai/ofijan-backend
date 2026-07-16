@@ -14,11 +14,10 @@ return new class extends Migration
      */
     public function up()
     {
-        // Add points column to exam_questions if it doesn't exist
-        $columns = DB::select('SHOW COLUMNS FROM exam_questions LIKE "points"');
-
-        if (count($columns) === 0) {
-            DB::statement('ALTER TABLE exam_questions ADD COLUMN points INT NULL DEFAULT 1');
+        if (!Schema::hasColumn('exam_questions', 'points')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                $table->integer('points')->nullable()->default(1);
+            });
         }
     }
 
@@ -29,6 +28,10 @@ return new class extends Migration
      */
     public function down()
     {
-        DB::statement('ALTER TABLE exam_questions DROP COLUMN IF EXISTS points');
+        if (Schema::hasColumn('exam_questions', 'points')) {
+            Schema::table('exam_questions', function (Blueprint $table) {
+                $table->dropColumn('points');
+            });
+        }
     }
 };

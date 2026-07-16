@@ -94,7 +94,7 @@ class DepartmentSeeder extends Seeder
             ['id' => '81', 'name' => 'Biology', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '82', 'name' => 'Chemistry', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '83', 'name' => 'Aptitude', 'college_id' => '18', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            // COC departments under college_id 6
+            // Basic COC entries (full set from Refactored\CoCDepartmentsSeeder will add ids 84-127)
             ['id' => '84', 'name' => 'HNS', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '85', 'name' => 'Accounting', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '86', 'name' => 'Nurse', 'college_id' => '6', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],

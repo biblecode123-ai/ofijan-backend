@@ -14,9 +14,6 @@ return new class extends Migration
     public function up()
     {
         Schema::table('leaderboards', function (Blueprint $table) {
-            if (!Schema::hasColumn('leaderboards', 'quiz_id')) {
-                $table->foreignId('quiz_id')->nullable()->constrained('daily_quizzes')->onDelete('cascade')->after('exam_id');
-            }
             if (!Schema::hasColumn('leaderboards', 'mode')) {
                 $table->string('mode')->nullable()->after('leaderboard_type');
             }
@@ -37,8 +34,7 @@ return new class extends Migration
     public function down()
     {
         Schema::table('leaderboards', function (Blueprint $table) {
-            $table->dropForeign(['quiz_id']);
-            $table->dropColumn(['quiz_id', 'mode', 'correct_answers', 'total_questions']);
+            $table->dropColumn(['mode', 'correct_answers', 'total_questions']);
         });
     }
 };

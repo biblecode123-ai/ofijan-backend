@@ -13,6 +13,7 @@ class Department extends Model
 
     protected $fillable = [
         'name',
+        'abbreviation',
         'college_id',
     ];
 
@@ -21,14 +22,14 @@ class Department extends Model
         return $this->belongsTo(College::class);
     }
 
-    public function exams()
-    {
-        return $this->hasMany(Exam::class);
-    }
-
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'course_department')
             ->withTimestamps();
+    }
+
+    public function exams()
+    {
+        return $this->hasMany(Exam::class);
     }
 }

@@ -43,10 +43,10 @@ foreach ($files as $sqlFile) {
     // Determine namespace (simple mapping)
     $ns = 'Content';
     if (in_array($table, ['roles','permissions','permission_role','users'])) $ns = 'Auth';
-    if (in_array($table, ['colleges','departments','topics','exam_categories','exam_modes','exams','questions','question_options','question_images','question_shuffle_rules','question_stats','essay_answers','blank_answers','matching_pairs','daily_quiz_questions','exam_shuffle_settings'])) $ns = 'Academic';
+    if (in_array($table, ['colleges','departments','topics','exam_categories','exam_modes','exams','questions','question_options','question_images','question_shuffle_rules','question_stats','essay_answers','blank_answers','matching_pairs','exam_shuffle_settings'])) $ns = 'Academic';
     if (in_array($table, ['plans','subscriptions','subscription_payments'])) $ns = 'Finance';
     if (in_array($table, ['system_settings','template_categories','templates','feature_settings'])) $ns = 'System';
-    if (in_array($table, ['exam_attempts','leaderboards','notifications','option_statistics','student_answers','student_exam_preferences','student_scholarship_preferences','tutor_profiles','tutor_grades','tutor_messages','user_activity_logs'])) $ns = 'Activity';
+    if (in_array($table, ['exam_attempts','leaderboards','notifications','option_statistics','student_answers','student_exam_preferences','tutor_profiles','tutor_grades','tutor_messages','user_activity_logs'])) $ns = 'Activity';
     
     $seederFile = "{$seedersDir}/{$ns}/{$class}.php";
     

@@ -35,7 +35,6 @@ class EnglishEuee2013Seeder extends Seeder
                     'exam_title' => '2013 E.C. English University Entrance Examination',
                     'category_id' => 1, // Assuming this exists
                     'total_time' => 120,
-                    'points_per_question' => 1,
                     'created_by' => 1,
                 ]);
             }

@@ -17,14 +17,23 @@ class SubTopic extends Model
     protected $fillable = [
         'topic_id',
         'name',
+        'title',
         'order_index',
+        'sort_order',
         'description',
+        'content',
         'is_active',
+        'has_visualization',
+        'visualization_type',
+        'visualization_config',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'has_visualization' => 'boolean',
         'order_index' => 'integer',
+        'sort_order' => 'integer',
+        'visualization_config' => 'array',
     ];
 
     public function topic(): BelongsTo
