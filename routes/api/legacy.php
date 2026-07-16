@@ -44,7 +44,6 @@ use App\Http\Controllers\RewardController;
 use App\Http\Controllers\PointsLeaderboardController;
 use App\Http\Controllers\Admin\GamificationSettingsController;
 use App\Http\Controllers\CourseController;
-use App\Http\Controllers\ChapterController;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\CollegeController;

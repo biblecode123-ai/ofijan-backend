@@ -22,14 +22,9 @@ RewriteEngine On
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-# Handle OPTIONS preflight requests - return 200 OK
+# Handle OPTIONS preflight requests
 RewriteCond %{REQUEST_METHOD} OPTIONS
-RewriteRule ^ - [R=200,L]
-
-# Handle API OPTIONS specifically
-RewriteCond %{REQUEST_METHOD} OPTIONS
-RewriteCond %{REQUEST_URI} ^/api/ [NC]
-RewriteRule ^api/(.*)$ - [R=200,L]
+RewriteRule ^(.*)$ $1 [L]
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
