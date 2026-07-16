@@ -64,6 +64,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\api\Curriculum\CurriculumController;
 
 Route::get('/debug/sanitize-db', function () {
     $tables = [
@@ -214,6 +215,7 @@ Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByC
 Route::get('/topics', [TopicController::class, 'index']);
 Route::get('/topics/{id}', [TopicController::class, 'show']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
+Route::get('/courses/{courseId}/chapters', [CurriculumController::class, 'chapters']);
 
 // ---------- CURRICULUM HIERARCHY (Public) ----------
 // All curriculum routes moved to routes/curriculum.php
