@@ -86,6 +86,21 @@ class TopicController extends BaseController
     }
 
     /**
+     * Get topics by chapter.
+     */
+    public function byChapter(int $chapterId): AnonymousResourceCollection
+    {
+        $topics = Topic::where('chapter_id', $chapterId)
+            ->withCount('questions')
+            ->with('subTopics')
+            ->orderBy('order_index')
+            ->orderBy('topic_name')
+            ->paginate(200);
+
+        return TopicResource::collection($topics);
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request): JsonResponse
