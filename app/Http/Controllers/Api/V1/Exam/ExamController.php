@@ -2,19 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Exam;
 
-use App\Http\Controllers\Api\V1\BaseController;
-use App\Http\Resources\ExamResource;
-use App\Models\Exam;
-use App\Models\ExamCategory;
-use App\Models\ExamAttempt;
-use App\Models\Milestone;
-use App\Models\Question;
-use App\Models\Topic;
-use App\Models\User;
-use App\Services\TelegramService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+class ExamController extends \App\Http\Controllers\ExamController
+{
+}
