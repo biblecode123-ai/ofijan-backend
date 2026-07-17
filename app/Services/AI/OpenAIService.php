@@ -2,6 +2,7 @@
 
 namespace App\Services\AI;
 
+use App\Models\SystemSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -9,13 +10,15 @@ class OpenAIService implements AIProviderInterface
 {
     private string $apiKey;
     private string $model;
+    private string $baseUrl;
     private int $timeout;
 
     public function __construct()
     {
-        $this->apiKey = config('services.openai.key', env('OPENAI_API_KEY'));
-        $this->model = config('services.openai.model', env('OPENAI_MODEL', 'gpt-4.1-mini'));
-        $this->timeout = 60;
+        $this->apiKey = SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
+        $this->model = SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'gpt-4.1-mini')));
+        $this->baseUrl = SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://api.openai.com/v1')));
+        $this->timeout = (int) SystemSetting::get('ai_timeout', env('OPENAI_TIMEOUT', 60));
     }
 
     public function generateStructuredResponse(string $systemPrompt, string $userPrompt, array $options = []): array
@@ -54,10 +57,16 @@ class OpenAIService implements AIProviderInterface
 
     private function callApi(string $systemPrompt, string $userPrompt, float $temperature, int $maxTokens): array
     {
+        if (empty($this->apiKey)) {
+            throw new \RuntimeException('AI API key is not configured. Please set it in Admin > Settings > AI.');
+        }
+
+        $url = rtrim($this->baseUrl, '/') . '/chat/completions';
+
         $httpResponse = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->apiKey,
             'Content-Type' => 'application/json',
-        ])->timeout($this->timeout)->post('https://api.openai.com/v1/chat/completions', [
+        ])->timeout($this->timeout)->post($url, [
             'model' => $this->model,
             'messages' => [
                 ['role' => 'system', 'content' => $systemPrompt],
