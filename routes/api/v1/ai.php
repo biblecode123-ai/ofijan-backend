@@ -21,7 +21,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/content-readiness/ai-scan', [AIContentReadinessController::class, 'scan']);
 });
 
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::get('/ai-suggestions', [AIContentReadinessController::class, 'index']);
     Route::post('/ai-suggestions/{id}/approve', [AIContentReadinessController::class, 'approve']);
     Route::post('/ai-suggestions/{id}/reject', [AIContentReadinessController::class, 'reject']);

@@ -45,6 +45,11 @@ class AIContentReadinessController extends BaseController
 
         try {
             $question = Question::with(['options', 'topic.chapter.course', 'subTopic'])->findOrFail($id);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return $this->notFoundResponse('Question not found');
+        }
+
+        try {
             $analysis = $this->analyzer->analyzeContentGaps($question);
 
             $suggestions = $this->analyzer->generateSuggestions($question, $request->generate);
@@ -94,7 +99,8 @@ class AIContentReadinessController extends BaseController
                 'ai_raw' => $suggestions,
             ], 'AI suggestions generated successfully');
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Question not found');
+            report($e);
+            return $this->serverErrorResponse('AI improvement failed: ' . $e->getMessage());
         }
     }
 
