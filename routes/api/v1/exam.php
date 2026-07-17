@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ---------- PUBLIC EXAMS ----------
+Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
