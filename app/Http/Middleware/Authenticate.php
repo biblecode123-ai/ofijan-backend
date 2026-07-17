@@ -38,10 +38,9 @@ class Authenticate extends Middleware
      */
     protected function unauthenticated($request, array $guards)
     {
-        // Always return JSON for API requests to prevent HTML redirect crashes
-        response()->json([
-            'message' => 'Unauthenticated. Please login to access this resource.'
-        ], 401)->send();
-        exit;
+        throw new \Illuminate\Auth\AuthenticationException(
+            'Unauthenticated. Please login to access this resource.',
+            $guards
+        );
     }
 }
