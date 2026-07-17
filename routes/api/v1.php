@@ -42,3 +42,4 @@ require __DIR__ . '/v1/template.php';
 require __DIR__ . '/v1/ad.php';
 require __DIR__ . '/v1/notification.php';
 require __DIR__ . '/v1/user.php';
+require __DIR__ . '/v1/university.php';
