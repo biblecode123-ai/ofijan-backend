@@ -148,7 +148,7 @@ class ExamController extends Controller
 
             // Only return active exams for students, unless an admin or specific 'all' flag is provided
             $user = $request->user();
-            $isAdmin = $user && in_array($user->role, ['admin', 'encoder', 'teacher']);
+            $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
                 $query->active();
@@ -357,7 +357,7 @@ class ExamController extends Controller
 
         // Authorization: Only admin, encoder or the creator can update
         $user = $request->user();
-        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $exam->created_by !== $user->id)) {
+        if (!$user || (!$user->hasAnyRole(['admin', 'encoder']) && $exam->created_by !== $user->id)) {
             return response()->json(['message' => 'Unauthorized to update this exam'], 403);
         }
 
@@ -377,7 +377,7 @@ class ExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->all();
+        $data = $validator->validated();
         $exam->update($data);
 
         return new ExamResource($exam);
@@ -425,7 +425,7 @@ class ExamController extends Controller
 
         // Authorization: Only admin, encoder or the creator can delete
         $user = $request->user();
-        if (!$user || (!in_array($user->role, ['admin', 'encoder']) && $exam->created_by !== $user->id)) {
+        if (!$user || (!$user->hasAnyRole(['admin', 'encoder']) && $exam->created_by !== $user->id)) {
             return response()->json(['message' => 'Unauthorized to delete this exam'], 403);
         }
 
@@ -758,7 +758,7 @@ class ExamController extends Controller
         $user = $request->user();
 
         // Check permission (must be creator or admin)
-        if ($user->role !== 'admin' && $exam->created_by !== $user->id) {
+        if (!$user->hasRole('admin') && $exam->created_by !== $user->id) {
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 

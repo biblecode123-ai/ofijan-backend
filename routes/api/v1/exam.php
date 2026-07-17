@@ -86,7 +86,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
-    Route::apiResource('exams', ExamController::class)->only(['show']);
 });
 
 // ---------- EXAM ATTEMPTS ----------
