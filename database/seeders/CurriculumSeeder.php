@@ -438,10 +438,10 @@ class CurriculumSeeder extends Seeder
                     Topic::updateOrCreate(
                         ['chapter_id' => $chapter->id, 'topic_name' => $topicName],
                         [
-                            'order_index' => $topicOrder++,
                             'is_active' => true,
                         ]
                     );
+                    $topicOrder++;
                 }
 
                 $this->command->info("  [{$courseName}] Chapter: {$chapterName} ({$topicOrder} topics)");
