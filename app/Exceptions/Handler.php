@@ -171,6 +171,31 @@ class Handler extends ExceptionHandler
             $response['meta']['error_type'] = $error;
         }
 
-        return response()->json($response, $statusCode);
+        $jsonResponse = response()->json($response, $statusCode);
+
+        $origin = request()->header('Origin');
+        if ($origin) {
+            $allowed = config('cors.allowed_origins', []);
+            $patterns = config('cors.allowed_origins_patterns', []);
+            $allowedWildcard = in_array('*', $allowed);
+
+            $isAllowed = $allowedWildcard || in_array($origin, $allowed);
+            if (!$isAllowed) {
+                foreach ($patterns as $pattern) {
+                    if (preg_match($pattern, $origin)) {
+                        $isAllowed = true;
+                        break;
+                    }
+                }
+            }
+
+            if ($isAllowed) {
+                $jsonResponse->headers->set('Access-Control-Allow-Origin', $origin);
+                $jsonResponse->headers->set('Access-Control-Allow-Credentials', 'true');
+                $jsonResponse->headers->set('Vary', 'Origin');
+            }
+        }
+
+        return $jsonResponse;
     }
 }

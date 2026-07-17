@@ -13,15 +13,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// ---------- CORS PREFLIGHT ----------
-Route::options('{any}', function () {
-    return response('', 200)
-        ->header('Access-Control-Allow-Origin', env('FRONTEND_URL', 'http://localhost:3000'))
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
-        ->header('Access-Control-Max-Age', '86400');
-})->where('any', '.*');
-
 // ---------- HEALTH CHECK (Always accessible) ----------
 Route::get('/health', function () {
     $startTime = microtime(true);

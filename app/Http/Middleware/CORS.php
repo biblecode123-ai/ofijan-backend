@@ -10,25 +10,35 @@ class CORS
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Handle preflight OPTIONS requests
-        if ($request->is('api/*') && $request->method() === 'OPTIONS') {
-            return response('', 200)
-                ->header('Access-Control-Allow-Origin', '*')
-                ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers, X-CSRF-TOKEN')
-                ->header('Access-Control-Max-Age', '86400')
-                ->header('Access-Control-Allow-Credentials', 'true');
-        }
-
         $response = $next($request);
 
-        // Add CORS headers to all API responses
         if ($request->is('api/*')) {
-            $response->headers->set('Access-Control-Allow-Origin', '*');
-            $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-            $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers, X-CSRF-TOKEN');
-            $response->headers->set('Access-Control-Max-Age', '86400');
-            $response->headers->set('Access-Control-Allow-Credentials', 'true');
+            $origin = $request->header('Origin');
+            if ($origin) {
+                $allowed = config('cors.allowed_origins', []);
+                $patterns = config('cors.allowed_origins_patterns', []);
+                $allowedWildcard = in_array('*', $allowed);
+
+                $isAllowed = $allowedWildcard || in_array($origin, $allowed);
+                if (!$isAllowed) {
+                    foreach ($patterns as $pattern) {
+                        if (preg_match($pattern, $origin)) {
+                            $isAllowed = true;
+                            break;
+                        }
+                    }
+                }
+
+                if ($isAllowed) {
+                    $response->headers->set('Access-Control-Allow-Origin', $origin);
+                    $response->headers->set('Access-Control-Allow-Credentials', 'true');
+                    $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+                    $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, X-XSRF-TOKEN');
+                    $response->headers->set('Access-Control-Max-Age', '86400');
+                    $existingVary = $response->headers->get('Vary');
+                    $response->headers->set('Vary', $existingVary ? "$existingVary, Origin" : 'Origin');
+                }
+            }
         }
 
         return $response;
