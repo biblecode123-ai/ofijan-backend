@@ -110,6 +110,9 @@ class BlueprintController extends Controller
             'blueprint_theme_id' => 'required|exists:blueprint_themes,id',
             'course_id' => 'required|exists:courses,id',
             'weight_percentage' => 'required|numeric|min:0|max:100',
+            'general_objective' => 'nullable|string',
+            'specific_objectives' => 'nullable|array',
+            'credit_hours' => 'nullable|integer|min:1',
         ]);
 
         return response()->json(['data' => $this->blueprintService->createBlueprintCourse($validated)], 201);
@@ -120,6 +123,9 @@ class BlueprintController extends Controller
         $validated = $request->validate([
             'course_id' => 'sometimes|exists:courses,id',
             'weight_percentage' => 'sometimes|numeric|min:0|max:100',
+            'general_objective' => 'nullable|string',
+            'specific_objectives' => 'nullable|array',
+            'credit_hours' => 'nullable|integer|min:1',
         ]);
 
         return response()->json(['data' => $this->blueprintService->updateBlueprintCourse($id, $validated)]);

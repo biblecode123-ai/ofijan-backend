@@ -16,12 +16,17 @@ class BlueprintCourse extends Model
         'blueprint_theme_id',
         'course_id',
         'weight_percentage',
+        'general_objective',
+        'specific_objectives',
+        'credit_hours',
     ];
 
     protected function casts(): array
     {
         return [
             'weight_percentage' => 'decimal:2',
+            'specific_objectives' => 'array',
+            'credit_hours' => 'integer',
         ];
     }
 

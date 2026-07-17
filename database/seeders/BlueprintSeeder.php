@@ -109,42 +109,77 @@ class BlueprintSeeder extends Seeder
 
         $themes = [
             'Analysis' => [
-                'share' => 35,
+                'share' => 37,
                 'courses' => [
-                    'Calculus I' => 7,
-                    'Calculus II' => 7,
-                    'Calculus of Functions of Several Variables' => 7,
-                    'Calculus of Functions of Complex Variables' => 7,
-                    'Numerical Analysis I' => 7,
-                ],
-            ],
-            'Differential Equations' => [
-                'share' => 20,
-                'courses' => [
-                    'Ordinary Differential Equations' => 7,
-                    'Partial Differential Equations' => 7,
-                    'Financial Mathematics I' => 6,
-                ],
-            ],
-            'Algebra' => [
-                'share' => 25,
-                'courses' => [
-                    'Modern Algebra I' => 9,
-                    'Linear Algebra I' => 8,
-                    'Number Theory' => 8,
+                    'Calculus I' => ['weight' => 9, 'credits' => 4, 'cognitive' => 6, 'attitude' => 1, 'psychomotor' => 2],
+                    'Calculus II' => ['weight' => 9, 'credits' => 4, 'cognitive' => 5, 'attitude' => 2, 'psychomotor' => 2],
+                    'Calculus of Functions of Complex Variables' => ['weight' => 9, 'credits' => 4, 'cognitive' => 7, 'attitude' => 0, 'psychomotor' => 2],
+                    'Calculus of Functions of Several Variables' => ['weight' => 10, 'credits' => 4, 'cognitive' => 7, 'attitude' => 1, 'psychomotor' => 2],
                 ],
             ],
             'Numerical Analysis / Optimization' => [
                 'share' => 20,
                 'courses' => [
-                    'Numerical Analysis I' => 7,
-                    'Linear Optimization' => 7,
-                    'Mathematical Modeling' => 6,
+                    'Numerical Analysis I' => ['weight' => 7, 'credits' => 3, 'cognitive' => 5, 'attitude' => 1, 'psychomotor' => 1],
+                    'Linear Optimization' => ['weight' => 7, 'credits' => 3, 'cognitive' => 5, 'attitude' => 0, 'psychomotor' => 2],
+                    'Mathematical Modeling' => ['weight' => 6, 'credits' => 3, 'cognitive' => 3, 'attitude' => 1, 'psychomotor' => 2],
+                ],
+            ],
+            'Differential Equations' => [
+                'share' => 22,
+                'courses' => [
+                    'Ordinary Differential Equations' => ['weight' => 9, 'credits' => 4, 'cognitive' => 7, 'attitude' => 0, 'psychomotor' => 2],
+                    'Partial Differential Equations' => ['weight' => 7, 'credits' => 3, 'cognitive' => 6, 'attitude' => 0, 'psychomotor' => 1],
+                    'Financial Mathematics I' => ['weight' => 6, 'credits' => 3, 'cognitive' => 3, 'attitude' => 1, 'psychomotor' => 2],
+                ],
+            ],
+            'Algebra' => [
+                'share' => 21,
+                'courses' => [
+                    'Modern Algebra I' => ['weight' => 7, 'credits' => 3, 'cognitive' => 6, 'attitude' => 0, 'psychomotor' => 1],
+                    'Linear Algebra I' => ['weight' => 7, 'credits' => 3, 'cognitive' => 5, 'attitude' => 1, 'psychomotor' => 1],
+                    'Number Theory' => ['weight' => 7, 'credits' => 3, 'cognitive' => 5, 'attitude' => 1, 'psychomotor' => 1],
                 ],
             ],
         ];
 
-        $this->seedThemes($blueprint->id, $dept->id, $themes);
+        $courses = Course::whereHas('departments', fn ($q) => $q->where('departments.id', $dept->id))->get();
+
+        foreach ($themes as $themeName => $themeInfo) {
+            $theme = BlueprintTheme::updateOrCreate(
+                ['blueprint_id' => $blueprint->id, 'name' => $themeName],
+                ['theme_share_percentage' => $themeInfo['share']]
+            );
+
+            foreach ($themeInfo['courses'] as $courseName => $courseInfo) {
+                $course = $courses->firstWhere('name', $courseName);
+                if (!$course) {
+                    $this->command->warn("    Course not found: {$courseName}");
+                    continue;
+                }
+
+                $bc = BlueprintCourse::updateOrCreate(
+                    ['blueprint_theme_id' => $theme->id, 'course_id' => $course->id],
+                    [
+                        'weight_percentage' => $courseInfo['weight'],
+                        'credit_hours' => $courseInfo['credits'],
+                    ]
+                );
+
+                BlueprintItemDistribution::updateOrCreate(
+                    ['blueprint_course_id' => $bc->id],
+                    [
+                        'cognitive_items' => $courseInfo['cognitive'],
+                        'attitude_items' => $courseInfo['attitude'],
+                        'psychomotor_items' => $courseInfo['psychomotor'],
+                        'total_items' => $courseInfo['cognitive'] + $courseInfo['attitude'] + $courseInfo['psychomotor'],
+                    ]
+                );
+
+                $total = $courseInfo['cognitive'] + $courseInfo['attitude'] + $courseInfo['psychomotor'];
+                $this->command->info("    [{$themeName}] {$courseName}: {$courseInfo['credits']}cr {$courseInfo['weight']}% ({$courseInfo['cognitive']}C + {$courseInfo['attitude']}A + {$courseInfo['psychomotor']}P = {$total})");
+            }
+        }
     }
 
     private function seedThemes(int $blueprintId, int $departmentId, array $themesData): void
