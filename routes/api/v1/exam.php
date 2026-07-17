@@ -1,11 +1,12 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Exam\ExamController;
+use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\QuizAttemptController;
 use App\Http\Controllers\Api\V1\Exam\QuizAnalyticsController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
+use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use Illuminate\Support\Facades\Route;
 
 /*
