@@ -1,11 +1,12 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Exam\ExamController;
+use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\QuizAttemptController;
 use App\Http\Controllers\Api\V1\Exam\QuizAnalyticsController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
+use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -92,7 +93,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
-        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Student\StudentAnswerController::class, 'submitAnswer']);
+        Route::post('/student/exams/attempts/{attemptId}/answer', [StudentAnswerController::class, 'submitAnswer']);
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
