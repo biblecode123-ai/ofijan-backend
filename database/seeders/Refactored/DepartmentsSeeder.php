@@ -85,16 +85,6 @@ class DepartmentsSeeder extends Seeder
             ['id' => 56, 'name' => 'Life Long Learning And Community Development', 'college_id' => 2, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 58, 'name' => 'Developmental Economics', 'college_id' => 1, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 59, 'name' => 'Chemical Engineering', 'college_id' => null, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 60, 'name' => 'G12_Mathematics', 'college_id' => 111, 'created_at' => '2025-03-02 19:04:24', 'updated_at' => '2025-03-01 19:04:24', 'deleted_at' => null],
-            ['id' => 61, 'name' => 'G12_Biology', 'college_id' => 111, 'created_at' => '2025-03-09 18:23:57', 'updated_at' => '2025-03-09 18:23:57', 'deleted_at' => null],
-            ['id' => 62, 'name' => 'G12_English', 'college_id' => 111, 'created_at' => '2025-03-02 19:04:24', 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 63, 'name' => 'G12_Chemistry', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 64, 'name' => 'G12_Physics', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 65, 'name' => 'G12_History', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 66, 'name' => 'G12_Economics', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 67, 'name' => 'G12_Geography', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 68, 'name' => 'EUEE', 'college_id' => 111, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => 69, 'name' => 'G12_Apptitude', 'college_id' => 111, 'created_at' => '2025-03-02 19:04:24', 'updated_at' => '2025-03-01 19:04:24', 'deleted_at' => null],
             ['id' => 70, 'name' => '.', 'college_id' => null, 'created_at' => null, 'updated_at' => null, 'deleted_at' => '2025-12-17 16:27:20'],
         ];
         DB::table('departments')->insertOrIgnore($data);
