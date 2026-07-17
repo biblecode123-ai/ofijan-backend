@@ -182,6 +182,7 @@ class DatabaseSeeder extends Seeder
             Academic\EmergingTechMidtermSeeder::class,
             Academic\GeographyMidtermSeeder::class,
             Academic\Grade12GeographySeeder::class,
+            Academic\Grade12EconomicsSeeder::class,
             Academic\PsychologyMidtermSeeder::class,
             Academic\PsychologyChapter1Seeder::class,
             Academic\PsychologyChapter2Seeder::class,
