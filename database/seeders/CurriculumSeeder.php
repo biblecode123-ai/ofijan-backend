@@ -133,130 +133,261 @@ class CurriculumSeeder extends Seeder
             'Plant Biotechnology' => [
                 'code' => 'BTEC 401',
                 'chapters' => [
-                    'Agricultural Biotechnology' => [
-                        'Gene cloning and transfer',
-                        'Transplastomics and its importance',
-                        'Marker assisted selection',
-                        'Crop improvement technology',
-                        'Genetic engineering in plants',
+                    'Gene Cloning and Transfer' => [
+                        'Principles of gene cloning',
+                        'Gene transfer methods',
+                        'Agrobacterium-mediated transformation',
+                        'Direct gene transfer methods',
+                    ],
+                    'Transplastomics' => [
+                        'Chloroplast genome engineering',
+                        'Importance of transplastomics',
+                    ],
+                    'Marker Assisted Selection' => [
+                        'Molecular markers',
+                        'Marker-assisted breeding',
+                    ],
+                    'Crop Improvement Technology' => [
+                        'Conventional crop improvement',
+                        'Biotechnology in crop improvement',
+                    ],
+                    'Genetic Engineering in Plants' => [
+                        'Transgenic plants',
+                        'Applications of plant genetic engineering',
                     ],
                 ],
             ],
             'Animal Biotechnology' => [
                 'code' => 'BTEC 402',
                 'chapters' => [
-                    'Agricultural Biotechnology' => [
-                        'Fertilization and embryogenesis',
-                        'Animal cells and tissue culture',
-                        'Genetic engineering in animals',
+                    'Fertilization and Embryogenesis' => [
+                        'Fertilization process',
+                        'Embryonic development',
+                    ],
+                    'Animal Cell and Tissue Culture' => [
+                        'Animal cell culture techniques',
+                        'Tissue culture applications',
+                    ],
+                    'Genetic Engineering in Animals' => [
+                        'Transgenic animals',
+                        'Applications in livestock improvement',
                     ],
                 ],
             ],
             'Plant Cell and Tissue Culture' => [
                 'code' => 'BTEC 403',
                 'chapters' => [
-                    'Agricultural Biotechnology' => [
-                        'Plant tissue culture media',
-                        'Plant growth hormones',
-                        'Plant production from haploid material',
-                        'Somatic embryogenesis',
-                        'Meristem culture',
+                    'Plant Tissue Culture Media' => [
+                        'Composition of culture media',
+                        'Media preparation',
+                    ],
+                    'Plant Growth Hormones' => [
+                        'Auxins',
+                        'Cytokinins',
+                        'Gibberellins',
+                    ],
+                    'Plant Production from Haploid Material' => [
+                        'Anther culture',
+                        'Haploid plant production',
+                    ],
+                    'Somatic Embryogenesis' => [
+                        'Somatic embryo induction',
+                        'Plant regeneration',
+                    ],
+                    'Meristem Culture' => [
+                        'Virus-free plant production',
+                        'Micropropagation',
                     ],
                 ],
             ],
             'Molecular Biology' => [
                 'code' => 'BTEC 201',
                 'chapters' => [
-                    'Basic Biotechnology' => [
-                        'Structure and function of nucleic acids',
-                        'DNA replication',
-                        'Gene expression',
-                        'Regulation of gene expression',
-                        'Mutation and repair mechanism',
+                    'Structure and Function of Nucleic Acids' => [
+                        'DNA structure',
+                        'RNA structure',
+                        'Functions of nucleic acids',
+                    ],
+                    'DNA Replication' => [
+                        'Replication mechanism',
+                        'DNA polymerases',
+                    ],
+                    'Gene Expression' => [
+                        'Transcription',
+                        'Translation',
+                    ],
+                    'Regulation of Gene Expression' => [
+                        'Prokaryotic gene regulation',
+                        'Eukaryotic gene regulation',
+                    ],
+                    'Mutation and Repair Mechanism' => [
+                        'Types of mutations',
+                        'DNA repair mechanisms',
                     ],
                 ],
             ],
             'Techniques in Molecular Biology' => [
                 'code' => 'BTEC 202',
                 'chapters' => [
-                    'Basic Biotechnology' => [
-                        'Safety, precaution and handling of laboratory equipment',
-                        'Basic laboratory techniques in molecular biology',
-                        'Sequencing methods',
+                    'Laboratory Safety' => [
+                        'Laboratory safety rules',
+                        'Handling laboratory equipment',
+                    ],
+                    'Basic Laboratory Techniques' => [
+                        'DNA extraction',
+                        'PCR techniques',
+                    ],
+                    'Sequencing Methods' => [
+                        'Sanger sequencing',
+                        'Next-generation sequencing',
                     ],
                 ],
             ],
             'Medical Biotechnology' => [
                 'code' => 'BTEC 501',
                 'chapters' => [
-                    'Medical Biotechnology' => [
-                        'Cancer biology and genetics',
-                        'Disease diagnosis',
-                        'Simple proteins and therapeutic agents',
-                        'Hybridoma technology',
-                        'Stem cell technology',
+                    'Cancer Biology and Genetics' => [
+                        'Molecular basis of cancer',
+                        'Oncogenes and tumor suppressor genes',
+                    ],
+                    'Disease Diagnosis' => [
+                        'Molecular diagnostic methods',
+                        'Biomarkers',
+                    ],
+                    'Therapeutic Proteins' => [
+                        'Recombinant proteins',
+                        'Biopharmaceuticals',
+                    ],
+                    'Hybridoma Technology' => [
+                        'Monoclonal antibody production',
+                    ],
+                    'Stem Cell Technology' => [
+                        'Types of stem cells',
+                        'Medical applications',
                     ],
                 ],
             ],
             'Immunology and Immunotechnology' => [
                 'code' => 'BTEC 502',
                 'chapters' => [
-                    'Medical Biotechnology' => [
-                        'Cell and organ of the immune system',
-                        'Types of immunity',
-                        'Complement system and antigen-antibody interaction',
-                        'Immunological techniques',
-                        'Immunization',
+                    'Immune System' => [
+                        'Cells of the immune system',
+                        'Lymphoid organs',
+                    ],
+                    'Types of Immunity' => [
+                        'Innate immunity',
+                        'Adaptive immunity',
+                    ],
+                    'Antigen-Antibody Interaction' => [
+                        'Antigen recognition',
+                        'Complement system',
+                    ],
+                    'Immunological Techniques' => [
+                        'ELISA',
+                        'Western blot',
+                    ],
+                    'Immunization' => [
+                        'Vaccines',
+                        'Immunization schedules',
                     ],
                 ],
             ],
             'Environmental Biotechnology' => [
                 'code' => 'BTEC 601',
                 'chapters' => [
-                    'Environmental Biotechnology' => [
-                        'Environmental pollution and pollution control methods',
-                        'Waste and waste management',
-                        'Biological wastewater treatment',
-                        'Bioremediation',
-                        'Biological remediation for heavy metal pollutants',
-                        'Vermitechnology',
+                    'Environmental Pollution' => [
+                        'Types of pollution',
+                        'Pollution control methods',
+                    ],
+                    'Waste Management' => [
+                        'Solid waste management',
+                        'Hazardous waste treatment',
+                    ],
+                    'Biological Wastewater Treatment' => [
+                        'Activated sludge process',
+                        'Anaerobic digestion',
+                    ],
+                    'Bioremediation' => [
+                        'Principles of bioremediation',
+                        'Oil spill remediation',
+                    ],
+                    'Heavy Metal Bioremediation' => [
+                        'Microbial remediation',
+                    ],
+                    'Vermitechnology' => [
+                        'Vermicomposting',
                     ],
                 ],
             ],
             'Biosafety and Intellectual Property Rights' => [
                 'code' => 'BTEC 602',
                 'chapters' => [
-                    'Environmental Biotechnology' => [
-                        'Principles of risk and risk management',
-                        'Biosafety issues worldwide',
-                        'Biosafety regulatory framework',
-                        'Genetically modified organisms (GMOs) and biosafety policy',
+                    'Risk Management' => [
+                        'Principles of biosafety',
+                        'Risk assessment',
+                    ],
+                    'Global Biosafety Issues' => [
+                        'International biosafety protocols',
+                    ],
+                    'Regulatory Framework' => [
+                        'National biosafety regulations',
+                    ],
+                    'GMOs and Biosafety Policy' => [
+                        'GMO risk management',
+                        'Biosafety legislation',
                     ],
                 ],
             ],
             'Genetic Engineering' => [
                 'code' => 'BTEC 404',
                 'chapters' => [
-                    'Genomics and Bioinformatics' => [
-                        'Vectors in recombinant DNA technology',
-                        'Enzymes in genetic engineering',
-                        'Nucleic acid hybridization and amplification',
-                        'Construction of DNA libraries',
-                        'Transgenic science and genetic improvement',
-                        'Gene therapy',
+                    'Recombinant DNA Technology' => [
+                        'Cloning vectors',
+                        'Plasmid vectors',
+                    ],
+                    'Enzymes in Genetic Engineering' => [
+                        'Restriction enzymes',
+                        'DNA ligase',
+                    ],
+                    'Nucleic Acid Amplification' => [
+                        'PCR',
+                        'DNA hybridization',
+                    ],
+                    'DNA Libraries' => [
+                        'Genomic libraries',
+                        'cDNA libraries',
+                    ],
+                    'Transgenic Science' => [
+                        'Production of transgenic organisms',
+                    ],
+                    'Gene Therapy' => [
+                        'Somatic gene therapy',
                     ],
                 ],
             ],
             'Bioinformatics' => [
                 'code' => 'BTEC 405',
                 'chapters' => [
-                    'Genomics and Bioinformatics' => [
-                        'Biological databases',
-                        'Sequence alignment',
-                        'Sequence-based database searching',
-                        'Methods of phylogenetic analysis',
-                        'Protein structure prediction',
-                        'Primer and probe designing',
+                    'Biological Databases' => [
+                        'NCBI database',
+                        'EMBL database',
+                    ],
+                    'Sequence Alignment' => [
+                        'Pairwise alignment',
+                        'Multiple sequence alignment',
+                    ],
+                    'Database Searching' => [
+                        'BLAST',
+                    ],
+                    'Phylogenetic Analysis' => [
+                        'Phylogenetic tree construction',
+                    ],
+                    'Protein Structure Prediction' => [
+                        'Protein modeling',
+                    ],
+                    'Primer and Probe Design' => [
+                        'PCR primer design',
+                        'Probe design for molecular diagnostics',
                     ],
                 ],
             ],
