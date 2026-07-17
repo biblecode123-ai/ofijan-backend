@@ -56,6 +56,10 @@ class TopicController extends BaseController
 
             $query = Topic::query();
 
+            if ($request->has('chapter_id')) {
+                $query->where('chapter_id', $request->chapter_id);
+            }
+
             $search = $request->query('search', $request->query('query', ''));
             if ($search) {
                 $query->where('topic_name', 'like', '%' . $search . '%')
