@@ -188,6 +188,7 @@ class DatabaseSeeder extends Seeder
             Academic\Grade12MathSSSeeder::class,
             Academic\Grade12MathNSSeeder::class,
             Academic\Grade12PhysicsSeeder::class,
+            Academic\Grade12ChemistrySeeder::class,
             Academic\PsychologyMidtermSeeder::class,
             Academic\PsychologyChapter1Seeder::class,
             Academic\PsychologyChapter2Seeder::class,
