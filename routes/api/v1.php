@@ -16,6 +16,8 @@ require __DIR__ . '/v1/college.php';
 require __DIR__ . '/v1/department.php';
 require __DIR__ . '/v1/topic.php';
 require __DIR__ . '/v1/subtopic.php';
+require __DIR__ . '/v1/course.php';
+require __DIR__ . '/v1/chapter.php';
 require __DIR__ . '/v1/exam.php';
 require __DIR__ . '/v1/exam-category.php';
 require __DIR__ . '/v1/question.php';

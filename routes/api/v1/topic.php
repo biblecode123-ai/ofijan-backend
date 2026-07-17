@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Route;
 
 // ---------- PUBLIC ----------
 Route::get('/topics', [TopicController::class, 'index']);
-Route::get('/topics/{id}', [TopicController::class, 'show']);
+Route::get('/topics/chapter/{chapterId}', [TopicController::class, 'byChapter']);
 Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
+Route::get('/topics/{id}', [TopicController::class, 'show']);
 
 // ---------- MULTI-ROLE (admin, encoder, teacher) ----------
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {

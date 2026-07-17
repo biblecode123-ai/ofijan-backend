@@ -93,7 +93,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
-        Route::post('/student/exams/attempts/{attemptId}/answer', [StudentAnswerController::class, 'submitAnswer']);
+        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer']);
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);

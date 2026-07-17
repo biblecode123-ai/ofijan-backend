@@ -1,9 +1,9 @@
-﻿use App\Http\Controllers\AdController;
+﻿<?php
+
+use App\Http\Controllers\AdController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DeltaSyncController;
 use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
@@ -11,14 +11,11 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamShuffleController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LeaderboardController;
-use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlatformStatsController;
 use App\Http\Controllers\PlanController;
-use App\Http\Controllers\PostController;
-use App\Http\Controllers\PostMediaController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PassageController;
@@ -29,22 +26,17 @@ use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\QuizAnalyticsController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizLeaderboardController;
-use App\Http\Controllers\ScholarshipTypeController;
 use App\Http\Controllers\UserActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentPerformanceController;
-use App\Http\Controllers\StudentScholarshipPreferenceController;
 use App\Http\Controllers\StudentTestimonialController;
 use App\Http\Controllers\SubscriptionController;
-use App\Http\Controllers\TagController;
 use App\Http\Controllers\TeacherExamAssignmentController;
 use App\Http\Controllers\TeacherExamController;
 use App\Http\Controllers\TeacherResultsController;
 use App\Http\Controllers\TeacherStudentController;
-use App\Http\Controllers\TelegramScholarshipNotificationController;
 use App\Http\Controllers\TopicController;
-use App\Http\Controllers\TutorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 use App\Http\Controllers\GamificationController;
@@ -52,14 +44,13 @@ use App\Http\Controllers\RewardController;
 use App\Http\Controllers\PointsLeaderboardController;
 use App\Http\Controllers\Admin\GamificationSettingsController;
 use App\Http\Controllers\CourseController;
-use App\Http\Controllers\ChapterController;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\CollegeController;
 use App\Http\Controllers\HomepageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ScholarshipController;
+
 use App\Http\Controllers\NotificationController;
 
 Route::get('/debug/sanitize-db', function () {
@@ -234,6 +225,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/universities/reviews/{reviewId}', [\App\Http\Controllers\Api\UniversityReviewController::class, 'destroy']);
 });
 
+Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+    Route::post('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'store']);
+    Route::put('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'update']);
+    Route::delete('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'destroy']);
+});
+
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
 Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
@@ -299,7 +296,6 @@ Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByE
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
-Route::get('/scholarships', [ScholarshipController::class, 'index']);
 Route::get('/questions', [QuestionController::class, 'index']);
 Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
@@ -307,35 +303,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
-                // Blog management (create/edit)
- Route::post('/posts', [PostController::class, 'store']);
-                Route::put('/posts/{id}', [PostController::class, 'update']);
-                Route::delete('/posts/{id}', [PostController::class, 'destroy']);
-                // Admin: Get all posts without pagination (for select boxes etc.)
-                Route::get('/posts/all', [PostController::class, 'all']);
-                // Admin: Get paginated posts for admin panel
-                Route::get('/admin/posts', [PostController::class, 'adminIndex']);
-                // Admin: Get a single post for editing
-                Route::get('/admin/posts/{id}', [PostController::class, 'adminShow']);
-                Route::post('/posts/upload-image', [PostController::class, 'uploadImage']);
 
-                // Post Image Management
-                Route::post('/posts/{postId}/images', [PostController::class, 'addImages']);
-                Route::put('/posts/{postId}/images/{imageId}', [PostController::class, 'updateImage']);
-                Route::delete('/posts/{postId}/images/{imageId}', [PostController::class, 'deleteImage']);
-                Route::post('/posts/{postId}/images/reorder', [PostController::class, 'reorderImages']);
-                Route::get('/posts/{postId}/images', [PostController::class, 'getImages']);
-
-                Route::post('/categories', [CategoryController::class, 'store']);
-                Route::put('/categories/{id}', [CategoryController::class, 'update']);
-                Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
-                Route::post('/tags', [TagController::class, 'store']);
-                Route::put('/tags/{id}', [TagController::class, 'update']);
-                Route::delete('/tags/{id}', [TagController::class, 'destroy']);
-                Route::post('/posts/{postId}/media', [PostMediaController::class, 'store']);
-                Route::put('/post-media/{id}', [PostMediaController::class, 'update']);
-                Route::delete('/post-media/{id}', [PostMediaController::class, 'destroy']);
-        
         // ==============================================================
         // 7. MULTI-ROLE ROUTES (Admin + Student + Teacher)
         // ==============================================================
@@ -467,8 +435,10 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Exam Shuffle Management
                 Route::get('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'getQuestionRules']);
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
+                Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
 
                 // Study Plans
+                Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
                 Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
@@ -626,10 +596,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // Topics (read ΓÇö now public, see PUBLIC section above)
 
-                // Scholarship types (read)
-                Route::get('/scholarship-types', [ScholarshipTypeController::class, 'index']);
-                Route::get('/scholarship-types/{id}', [ScholarshipTypeController::class, 'show']);
-
                 // Feedback (create/read - TODO: Create FeedbackController)
                 // Route::post('/feedback', [FeedbackController::class , 'store']);
                 // Route::get('/feedback/user/{userId}', [FeedbackController::class , 'getUserFeedback']);
@@ -674,7 +640,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
                 Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
 
-                // Blog interactions moved to general auth group below line 386
 
                 // Payments (initialize/view own)
                 Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
