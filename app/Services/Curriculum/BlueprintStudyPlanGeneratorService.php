@@ -277,30 +277,30 @@ class BlueprintStudyPlanGeneratorService
             return $baseUnits;
         }
 
-        $blueprint->load('areas');
-        $areas = $blueprint->areas;
+        $blueprint->load('themes');
+        $themes = $blueprint->themes;
 
-        if ($areas->isEmpty()) {
+        if ($themes->isEmpty()) {
             return $baseUnits;
         }
 
-        // Sort areas by weight descending – higher weight areas get more repetitions
-        $sortedAreas = $areas->sortByDesc('weight_percentage')->values();
-        $maxWeight   = $sortedAreas->max('weight_percentage');
+        // Sort themes by weight descending – higher weight themes get more repetitions
+        $sortedThemes = $themes->sortByDesc('theme_share_percentage')->values();
+        $maxWeight   = $sortedThemes->max('theme_share_percentage');
 
         if ($maxWeight <= 0) {
             return $baseUnits;
         }
 
-        // Annotate each unit with a priority based on its area weight
-        // Units that match a blueprint area name in their title get priority
+        // Annotate each unit with a priority based on its theme weight
+        // Units that match a blueprint theme name in their title get priority
         $weightedUnits = collect();
         foreach ($baseUnits as $unit) {
             $priority = 1;
-            foreach ($sortedAreas as $area) {
-                if (stripos($unit['title'], $area->name) !== false) {
-                    // Scale: area weight -> number of times this unit appears
-                    $priority = max(1, (int) round($area->weight_percentage / $maxWeight * 3));
+            foreach ($sortedThemes as $theme) {
+                if (stripos($unit['title'], $theme->name) !== false) {
+                    // Scale: theme weight -> number of times this unit appears
+                    $priority = max(1, (int) round($theme->theme_share_percentage / $maxWeight * 3));
                     break;
                 }
             }

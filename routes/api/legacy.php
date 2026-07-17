@@ -352,7 +352,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::get('/tree/{departmentId}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'tree']);
                     Route::get('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'show']);
                     Route::get('/{id}/coverage', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'coverage']);
-                    Route::get('/{id}/available-questions', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'availableQuestions']);
                 });
 
                 // ==============================================================
@@ -790,14 +789,20 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                     Route::post('/', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'store']);
                     Route::put('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'update']);
                     Route::delete('/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroy']);
-                    Route::post('/areas', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeArea']);
-                    Route::put('/areas/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateArea']);
-                    Route::delete('/areas/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyArea']);
-                    Route::post('/competencies', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeCompetency']);
-                    Route::put('/competencies/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateCompetency']);
-                    Route::delete('/competencies/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyCompetency']);
-                    Route::post('/link-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'linkQuestion']);
-                    Route::post('/unlink-question', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'unlinkQuestion']);
+
+                    Route::post('/themes', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeTheme']);
+                    Route::put('/themes/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateTheme']);
+                    Route::delete('/themes/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyTheme']);
+
+                    Route::post('/courses', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeCourse']);
+                    Route::put('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateCourse']);
+                    Route::delete('/courses/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyCourse']);
+
+                    Route::put('/courses/{blueprintCourseId}/item-distribution', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'upsertItemDistribution']);
+
+                    Route::post('/outcomes', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'storeOutcome']);
+                    Route::put('/outcomes/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'updateOutcome']);
+                    Route::delete('/outcomes/{id}', [\App\Http\Controllers\Api\Curriculum\BlueprintController::class, 'destroyOutcome']);
                 });
 
                 // ==============================================================

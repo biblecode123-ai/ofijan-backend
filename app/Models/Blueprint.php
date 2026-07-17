@@ -13,25 +13,18 @@ class Blueprint extends Model
 
     protected $fillable = [
         'department_id',
-        'name',
-        'description',
-        'status',
+        'academic_year_ec',
+        'published_date',
+        'compiled_by',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-        ];
-    }
 
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
-    public function areas(): HasMany
+    public function themes(): HasMany
     {
-        return $this->hasMany(BlueprintArea::class);
+        return $this->hasMany(BlueprintTheme::class);
     }
 }

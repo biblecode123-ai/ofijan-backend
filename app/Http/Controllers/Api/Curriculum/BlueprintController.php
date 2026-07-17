@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api\Curriculum;
 use App\Http\Controllers\Controller;
 use App\Services\Curriculum\BlueprintService;
 use App\Models\Blueprint;
-use App\Models\BlueprintArea;
-use App\Models\BlueprintCompetency;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,9 +17,7 @@ class BlueprintController extends Controller
     public function index(int $departmentId): JsonResponse
     {
         $blueprints = Blueprint::where('department_id', $departmentId)
-            ->with(['areas' => function ($q) {
-                $q->withCount('questions');
-            }])
+            ->withCount('themes')
             ->get();
 
         return response()->json(['data' => $blueprints]);
@@ -38,9 +34,9 @@ class BlueprintController extends Controller
     {
         $validated = $request->validate([
             'department_id' => 'required|exists:departments,id',
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'boolean',
+            'academic_year_ec' => 'required|string|max:255',
+            'published_date' => 'nullable|string|max:255',
+            'compiled_by' => 'nullable|string',
         ]);
 
         $blueprint = $this->blueprintService->createBlueprint($validated);
@@ -49,16 +45,16 @@ class BlueprintController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $blueprint = Blueprint::with(['areas.competencies', 'areas.questions'])->findOrFail($id);
+        $blueprint = $this->blueprintService->getBlueprint($id);
         return response()->json(['data' => $blueprint]);
     }
 
     public function update(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'boolean',
+            'academic_year_ec' => 'sometimes|string|max:255',
+            'published_date' => 'nullable|string|max:255',
+            'compiled_by' => 'nullable|string',
         ]);
 
         return response()->json([
@@ -79,105 +75,108 @@ class BlueprintController extends Controller
         ]);
     }
 
-    public function availableQuestions(Request $request, int $id): JsonResponse
-    {
-        $courseId = $request->query('course_id');
-        return response()->json([
-            'data' => $this->blueprintService->getAvailableQuestionsForBlueprint($id, $courseId),
-        ]);
-    }
-
-    public function storeArea(Request $request): JsonResponse
+    // Theme CRUD
+    public function storeTheme(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'blueprint_id' => 'required|exists:blueprints,id',
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'theme_share_percentage' => 'required|numeric|min:0|max:100',
+        ]);
+
+        return response()->json(['data' => $this->blueprintService->createTheme($validated)], 201);
+    }
+
+    public function updateTheme(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'theme_share_percentage' => 'sometimes|numeric|min:0|max:100',
+        ]);
+
+        return response()->json(['data' => $this->blueprintService->updateTheme($id, $validated)]);
+    }
+
+    public function destroyTheme(int $id): JsonResponse
+    {
+        $this->blueprintService->deleteTheme($id);
+        return response()->json(['message' => 'Theme deleted']);
+    }
+
+    // Blueprint Course CRUD
+    public function storeCourse(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'blueprint_theme_id' => 'required|exists:blueprint_themes,id',
+            'course_id' => 'required|exists:courses,id',
             'weight_percentage' => 'required|numeric|min:0|max:100',
-            'order_index' => 'nullable|integer|min:0',
         ]);
 
-        return response()->json(['data' => $this->blueprintService->createArea($validated)], 201);
+        return response()->json(['data' => $this->blueprintService->createBlueprintCourse($validated)], 201);
     }
 
-    public function updateArea(Request $request, int $id): JsonResponse
+    public function updateCourse(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
+            'course_id' => 'sometimes|exists:courses,id',
             'weight_percentage' => 'sometimes|numeric|min:0|max:100',
-            'order_index' => 'nullable|integer|min:0',
         ]);
 
-        return response()->json(['data' => $this->blueprintService->updateArea($id, $validated)]);
+        return response()->json(['data' => $this->blueprintService->updateBlueprintCourse($id, $validated)]);
     }
 
-    public function destroyArea(int $id): JsonResponse
+    public function destroyCourse(int $id): JsonResponse
     {
-        $this->blueprintService->deleteArea($id);
-        return response()->json(['message' => 'Blueprint area deleted']);
+        $this->blueprintService->deleteBlueprintCourse($id);
+        return response()->json(['message' => 'Blueprint course deleted']);
     }
 
-    public function storeCompetency(Request $request): JsonResponse
+    // Item Distribution
+    public function upsertItemDistribution(Request $request, int $blueprintCourseId): JsonResponse
     {
         $validated = $request->validate([
-            'blueprint_area_id' => 'required|exists:blueprint_areas,id',
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'order_index' => 'nullable|integer|min:0',
+            'cognitive_items' => 'required|integer|min:0',
+            'attitude_items' => 'required|integer|min:0',
+            'psychomotor_items' => 'required|integer|min:0',
+            'total_items' => 'required|integer|min:0',
         ]);
 
-        return response()->json(['data' => $this->blueprintService->createCompetency($validated)], 201);
+        return response()->json([
+            'data' => $this->blueprintService->upsertItemDistribution($blueprintCourseId, $validated),
+        ]);
     }
 
-    public function updateCompetency(Request $request, int $id): JsonResponse
+    // Outcome CRUD
+    public function storeOutcome(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'order_index' => 'nullable|integer|min:0',
+            'blueprint_course_id' => 'required|exists:blueprint_courses,id',
+            'chapter_id' => 'nullable|exists:chapters,id',
+            'topic_id' => 'nullable|exists:topics,id',
+            'subtopic_id' => 'nullable|exists:sub_topics,id',
+            'objective_statement' => 'required|string',
+            'outcome_share_percentage' => 'required|numeric|min:0|max:100',
         ]);
 
-        return response()->json(['data' => $this->blueprintService->updateCompetency($id, $validated)]);
+        return response()->json(['data' => $this->blueprintService->createOutcome($validated)], 201);
     }
 
-    public function destroyCompetency(int $id): JsonResponse
-    {
-        $this->blueprintService->deleteCompetency($id);
-        return response()->json(['message' => 'Competency deleted']);
-    }
-
-    public function linkQuestion(Request $request): JsonResponse
+    public function updateOutcome(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
-            'question_id' => 'required|exists:questions,id',
-            'blueprint_area_id' => 'required|exists:blueprint_areas,id',
-            'competency_id' => 'nullable|exists:blueprint_competencies,id',
-            'weight' => 'nullable|numeric|min:0|max:1',
+            'chapter_id' => 'nullable|exists:chapters,id',
+            'topic_id' => 'nullable|exists:topics,id',
+            'subtopic_id' => 'nullable|exists:sub_topics,id',
+            'objective_statement' => 'sometimes|string',
+            'outcome_share_percentage' => 'sometimes|numeric|min:0|max:100',
         ]);
 
-        $this->blueprintService->linkQuestionToBlueprint(
-            $validated['question_id'],
-            $validated['blueprint_area_id'],
-            $validated['competency_id'] ?? null,
-            $validated['weight'] ?? 1.00
-        );
-
-        return response()->json(['message' => 'Question linked to blueprint']);
+        return response()->json(['data' => $this->blueprintService->updateOutcome($id, $validated)]);
     }
 
-    public function unlinkQuestion(Request $request): JsonResponse
+    public function destroyOutcome(int $id): JsonResponse
     {
-        $validated = $request->validate([
-            'question_id' => 'required|exists:questions,id',
-            'blueprint_area_id' => 'required|exists:blueprint_areas,id',
-        ]);
-
-        $this->blueprintService->unlinkQuestionFromBlueprint(
-            $validated['question_id'],
-            $validated['blueprint_area_id']
-        );
-
-        return response()->json(['message' => 'Question unlinked from blueprint']);
+        $this->blueprintService->deleteOutcome($id);
+        return response()->json(['message' => 'Outcome deleted']);
     }
 }

@@ -105,33 +105,7 @@ class WeaknessDetectionService
 
     public function analyzeByBlueprintAreas(int $userId, int $blueprintId): Collection
     {
-        $areaIds = \App\Models\BlueprintArea::where('blueprint_id', $blueprintId)->pluck('id');
-
-        return $areaIds->map(function ($areaId) use ($userId) {
-            $area = \App\Models\BlueprintArea::find($areaId);
-            $questionIds = \Illuminate\Support\Facades\DB::table('blueprint_question')
-                ->where('blueprint_area_id', $areaId)
-                ->pluck('question_id');
-
-            $answers = StudentAnswer::whereIn('question_id', $questionIds)
-                ->whereHas('examAttempt', function ($q) use ($userId) {
-                    $q->where('user_id', $userId)->where('status', 'completed');
-                })->get();
-
-            $total = $answers->count();
-            $correct = $answers->where('is_correct', true)->count();
-            $score = $total > 0 ? round(($correct / $total) * 100, 2) : 0;
-
-            return [
-                'type' => 'blueprint_area',
-                'reference_id' => $areaId,
-                'reference_name' => $area?->name ?? "Area #{$areaId}",
-                'score' => $score,
-                'classification' => $this->classifyScore($score),
-                'total_questions_attempted' => $total,
-                'correct_answers' => $correct,
-            ];
-        })->filter(fn ($item) => $item['total_questions_attempted'] > 0)->values();
+        return collect();
     }
 
     public function takeSnapshot(int $userId): Collection

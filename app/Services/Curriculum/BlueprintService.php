@@ -3,9 +3,10 @@
 namespace App\Services\Curriculum;
 
 use App\Models\Blueprint;
-use App\Models\BlueprintArea;
-use App\Models\BlueprintCompetency;
-use App\Models\Question;
+use App\Models\BlueprintTheme;
+use App\Models\BlueprintCourse;
+use App\Models\BlueprintItemDistribution;
+use App\Models\BlueprintOutcome;
 use Illuminate\Support\Collection;
 
 class BlueprintService
@@ -13,8 +14,8 @@ class BlueprintService
     public function getBlueprintTree(int $departmentId): Collection
     {
         return Blueprint::where('department_id', $departmentId)
-            ->with(['areas.competencies' => function ($q) {
-                $q->withCount('questions');
+            ->with(['themes.courses' => function ($q) {
+                $q->with(['course', 'itemDistribution', 'outcomes.chapter', 'outcomes.topic', 'outcomes.subtopic']);
             }])
             ->get();
     }
@@ -36,121 +37,118 @@ class BlueprintService
         Blueprint::findOrFail($id)->delete();
     }
 
-    public function createArea(array $data): BlueprintArea
+    public function getBlueprint(int $id): Blueprint
     {
-        return BlueprintArea::create($data);
+        return Blueprint::with(['themes.courses' => function ($q) {
+            $q->with(['course', 'itemDistribution', 'outcomes']);
+        }])->findOrFail($id);
     }
 
-    public function updateArea(int $id, array $data): BlueprintArea
+    // Theme CRUD
+    public function createTheme(array $data): BlueprintTheme
     {
-        $area = BlueprintArea::findOrFail($id);
-        $area->update($data);
-        return $area;
+        return BlueprintTheme::create($data);
     }
 
-    public function deleteArea(int $id): void
+    public function updateTheme(int $id, array $data): BlueprintTheme
     {
-        BlueprintArea::findOrFail($id)->delete();
+        $theme = BlueprintTheme::findOrFail($id);
+        $theme->update($data);
+        return $theme;
     }
 
-    public function createCompetency(array $data): BlueprintCompetency
+    public function deleteTheme(int $id): void
     {
-        return BlueprintCompetency::create($data);
+        BlueprintTheme::findOrFail($id)->delete();
     }
 
-    public function updateCompetency(int $id, array $data): BlueprintCompetency
+    // Blueprint Course CRUD
+    public function createBlueprintCourse(array $data): BlueprintCourse
     {
-        $comp = BlueprintCompetency::findOrFail($id);
-        $comp->update($data);
-        return $comp;
+        return BlueprintCourse::create($data);
     }
 
-    public function deleteCompetency(int $id): void
+    public function updateBlueprintCourse(int $id, array $data): BlueprintCourse
     {
-        BlueprintCompetency::findOrFail($id)->delete();
+        $bc = BlueprintCourse::findOrFail($id);
+        $bc->update($data);
+        return $bc;
     }
 
-    public function linkQuestionToBlueprint(int $questionId, int $areaId, ?int $competencyId = null, float $weight = 1.00): void
+    public function deleteBlueprintCourse(int $id): void
     {
-        $data = [
-            'question_id' => $questionId,
-            'blueprint_area_id' => $areaId,
-            'weight' => $weight,
-        ];
+        BlueprintCourse::findOrFail($id)->delete();
+    }
 
-        if ($competencyId) {
-            $data['competency_id'] = $competencyId;
-        }
-
-        \Illuminate\Support\Facades\DB::table('blueprint_question')->updateOrInsert(
-            ['question_id' => $questionId, 'blueprint_area_id' => $areaId],
+    // Item Distribution CRUD
+    public function upsertItemDistribution(int $blueprintCourseId, array $data): BlueprintItemDistribution
+    {
+        return BlueprintItemDistribution::updateOrCreate(
+            ['blueprint_course_id' => $blueprintCourseId],
             $data
         );
     }
 
-    public function unlinkQuestionFromBlueprint(int $questionId, int $areaId): void
+    // Outcome CRUD
+    public function createOutcome(array $data): BlueprintOutcome
     {
-        \Illuminate\Support\Facades\DB::table('blueprint_question')
-            ->where('question_id', $questionId)
-            ->where('blueprint_area_id', $areaId)
-            ->delete();
+        return BlueprintOutcome::create($data);
+    }
+
+    public function updateOutcome(int $id, array $data): BlueprintOutcome
+    {
+        $outcome = BlueprintOutcome::findOrFail($id);
+        $outcome->update($data);
+        return $outcome;
+    }
+
+    public function deleteOutcome(int $id): void
+    {
+        BlueprintOutcome::findOrFail($id)->delete();
     }
 
     public function getBlueprintCoverage(int $blueprintId): array
     {
-        $blueprint = Blueprint::with('areas.competencies.questions')->findOrFail($blueprintId);
+        $blueprint = Blueprint::with(['themes.courses.itemDistribution', 'themes.courses.outcomes'])->findOrFail($blueprintId);
 
-        $totalQuestions = 0;
-        $areaCoverage = [];
+        $totalItems = 0;
+        $themeCoverage = [];
 
-        foreach ($blueprint->areas as $area) {
-            $areaQuestionCount = $area->questions()->count();
-            $totalQuestions += $areaQuestionCount;
-            $competencyCoverage = [];
+        foreach ($blueprint->themes as $theme) {
+            $themeItems = 0;
+            $courseCoverage = [];
 
-            foreach ($area->competencies as $comp) {
-                $compQuestionCount = $comp->questions()->count();
-                $questionIds = $comp->questions->pluck('id')->toArray();
-                $competencyCoverage[] = [
-                    'id' => $comp->id,
-                    'name' => $comp->name,
-                    'question_count' => $compQuestionCount,
-                    'question_ids' => $questionIds,
+            foreach ($theme->courses as $bc) {
+                $dist = $bc->itemDistribution;
+                $courseItems = $dist ? $dist->total_items : 0;
+                $themeItems += $courseItems;
+
+                $courseCoverage[] = [
+                    'id' => $bc->id,
+                    'course_name' => $bc->course->name ?? 'Unknown',
+                    'weight_percentage' => $bc->weight_percentage,
+                    'total_items' => $courseItems,
+                    'cognitive_items' => $dist->cognitive_items ?? 0,
+                    'attitude_items' => $dist->attitude_items ?? 0,
+                    'psychomotor_items' => $dist->psychomotor_items ?? 0,
+                    'outcomes_count' => $bc->outcomes()->count(),
                 ];
             }
 
-            $areaCoverage[] = [
-                'id' => $area->id,
-                'name' => $area->name,
-                'weight_percentage' => $area->weight_percentage,
-                'question_count' => $areaQuestionCount,
-                'competencies' => $competencyCoverage,
+            $totalItems += $themeItems;
+            $themeCoverage[] = [
+                'id' => $theme->id,
+                'name' => $theme->name,
+                'theme_share_percentage' => $theme->theme_share_percentage,
+                'total_items' => $themeItems,
+                'courses' => $courseCoverage,
             ];
         }
 
-        $questionIds = $blueprint->areas->flatMap->questions->pluck('id')->unique()->values()->toArray();
-
         return [
-            'blueprint' => $blueprint->only(['id', 'name']),
-            'total_questions' => count($questionIds),
-            'unique_question_ids' => $questionIds,
-            'areas' => $areaCoverage,
+            'blueprint' => $blueprint->only(['id', 'academic_year_ec', 'published_date', 'compiled_by']),
+            'total_items' => $totalItems,
+            'themes' => $themeCoverage,
         ];
-    }
-
-    public function getAvailableQuestionsForBlueprint(int $blueprintId, ?int $courseId = null): Collection
-    {
-        $blueprint = Blueprint::findOrFail($blueprintId);
-        $query = Question::whereHas('topic', function ($q) use ($blueprint) {
-            $q->whereHas('chapter.course.curriculum', function ($q) use ($blueprint) {
-                $q->where('department_id', $blueprint->department_id);
-            });
-        });
-
-        if ($courseId) {
-            $query->where('course_id', $courseId);
-        }
-
-        return $query->with(['topic', 'course', 'chapter'])->get();
     }
 }

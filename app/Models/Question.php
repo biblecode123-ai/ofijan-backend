@@ -140,20 +140,6 @@ class Question extends Model
         return $this->belongsTo(Chapter::class, 'chapter_id');
     }
 
-    public function blueprintAreas()
-    {
-        return $this->belongsToMany(BlueprintArea::class, 'blueprint_question')
-            ->withPivot(['competency_id', 'weight'])
-            ->withTimestamps();
-    }
-
-    public function blueprintCompetencies()
-    {
-        return $this->belongsToMany(BlueprintCompetency::class, 'blueprint_question', 'question_id', 'competency_id')
-            ->withPivot(['blueprint_area_id', 'weight'])
-            ->withTimestamps();
-    }
-
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
