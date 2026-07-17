@@ -35,47 +35,98 @@ class CurriculumSeeder extends Seeder
             'Microbial Biotechnology' => [
                 'code' => 'BTEC 301',
                 'chapters' => [
-                    'Industrial & Microbial Biotechnology' => [
+                    'Industrial Microbial Isolation and Improvement' => [
                         'Industrial microbes isolation and improvement',
-                        'Microbial fermentation',
-                        'Application of microbes',
+                        'Isolation techniques of industrial microorganisms',
+                        'Screening of industrial microorganisms',
+                        'Microbial strain selection',
+                        'Microbial strain improvement',
+                    ],
+                    'Microbial Fermentation' => [
+                        'Introduction to fermentation',
+                        'Fermentation principles',
+                        'Batch fermentation',
+                        'Continuous fermentation',
+                        'Fed-batch fermentation',
+                        'Fermentation parameters',
+                    ],
+                    'Application of Microorganisms' => [
+                        'Industrial applications of microorganisms',
+                        'Microorganisms in food production',
+                        'Microorganisms in pharmaceutical production',
+                        'Microorganisms in agriculture',
                     ],
                 ],
             ],
             'Food Biotechnology' => [
                 'code' => 'BTEC 302',
                 'chapters' => [
-                    'Industrial & Microbial Biotechnology' => [
-                        'Flavor and additives in food industries',
-                        'Genetically modified food',
-                        'Animals-based foods and dairy industry',
-                        'Fruits, vegetables and beverages',
-                        'Food borne disease',
-                        'Food safety and security',
+                    'Food Ingredients and Additives' => [
+                        'Flavor compounds',
+                        'Food coloring agents',
+                        'Food preservatives',
+                    ],
+                    'Genetically Modified Food' => [
+                        'Introduction to GM foods',
+                        'Genetic modification techniques',
+                        'Benefits and risks of GM foods',
+                    ],
+                    'Animal Based Foods and Dairy Industry' => [
+                        'Milk biotechnology',
+                        'Dairy fermentation',
+                        'Cheese production',
+                    ],
+                    'Fruits, Vegetables and Beverages' => [
+                        'Fruit processing biotechnology',
+                        'Vegetable preservation',
+                    ],
+                    'Food Safety and Security' => [
+                        'Food borne microorganisms',
+                        'Food contamination',
+                        'Food preservation methods',
                     ],
                 ],
             ],
             'Industrial Biotechnology' => [
                 'code' => 'BTEC 303',
                 'chapters' => [
-                    'Industrial & Microbial Biotechnology' => [
-                        'Industrial microbial growth',
-                        'Bioreactor and fermentation process',
-                        'Downstream processing',
-                        'Microbial industrial products',
+                    'Industrial Microbial Growth' => [
+                        'Microbial growth kinetics',
+                        'Growth phases',
+                    ],
+                    'Bioreactor and Fermentation Process' => [
+                        'Bioreactor design',
+                        'Types of bioreactors',
+                    ],
+                    'Downstream Processing' => [
+                        'Product recovery',
+                        'Filtration',
+                    ],
+                    'Microbial Industrial Products' => [
+                        'Antibiotics production',
+                        'Organic acids production',
                     ],
                 ],
             ],
             'Enzyme Technology' => [
                 'code' => 'BTEC 304',
                 'chapters' => [
-                    'Industrial & Microbial Biotechnology' => [
-                        'Biocatalysts',
-                        'Enzyme mechanism and kinetics',
-                        'Enzyme production',
-                        'Enzyme immobilization',
-                        'Enzyme engineering',
-                        'Application of enzymes',
+                    'Biocatalysts' => [
+                        'Introduction to enzymes',
+                        'Enzyme classification',
+                    ],
+                    'Enzyme Mechanism and Kinetics' => [
+                        'Enzyme structure',
+                        'Michaelis-Menten kinetics',
+                    ],
+                    'Enzyme Production' => [
+                        'Microbial enzyme production',
+                    ],
+                    'Enzyme Immobilization' => [
+                        'Immobilization techniques',
+                    ],
+                    'Enzyme Engineering' => [
+                        'Protein engineering',
                     ],
                 ],
             ],
