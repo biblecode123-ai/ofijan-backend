@@ -231,6 +231,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->command->info('[Phase 6] Seeding Study Plans & Materials...');
         $this->call([
+            BlueprintSeeder::class,
             StudyPlanSeeder::class,
             StudyPlanTargetSeeder::class,
             StudyPlanTaskSeeder::class,
