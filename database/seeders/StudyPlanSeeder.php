@@ -63,8 +63,8 @@ class StudyPlanSeeder extends Seeder
                     'status' => $status,
                 ]);
 
-                $courses = Course::whereHas('curriculum', function ($q) use ($dept) {
-                    $q->where('department_id', $dept->id);
+                $courses = Course::whereHas('departments', function ($q) use ($dept) {
+                    $q->where('departments.id', $dept->id);
                 })->get();
 
                 if ($courses->isEmpty()) {
