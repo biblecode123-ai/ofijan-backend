@@ -76,7 +76,6 @@ class GATQuantitativeExamSeeder extends Seeder
                 'description' => 'Covers mean, median, mode, grouped frequency distributions, range, variance, ratio, percentage, and probability.',
                 'category_id' => $category->id,
                 'is_active' => true,
-                'is_daily_quiz' => false,
                 'total_time' => 90,
                 'created_by' => null,
                 'created_at' => now(),
