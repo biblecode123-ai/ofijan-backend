@@ -21,6 +21,11 @@ class DeptExamCategorySeeder extends Seeder
             ->whereNull('exam_category_id')
             ->update(['exam_category_id' => 11]);
 
+        // All remaining unmapped departments -> exam_category_id 5 (Exit Exam)
+        DB::table('departments')
+            ->whereNull('exam_category_id')
+            ->update(['exam_category_id' => 5]);
+
         $this->command->info("Updated departments with exam_category_id mappings.");
     }
 }
