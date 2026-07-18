@@ -245,10 +245,6 @@ class DatabaseSeeder extends Seeder
             CurriculumSeeder::class,
             BlueprintSeeder::class,
             StudyPlanSeeder::class,
-            StudyPlanTargetSeeder::class,
-            StudyPlanTaskSeeder::class,
-            StudyPlanAvailabilitySeeder::class,
-            StudyPlanNotificationSeeder::class,
             StudyMaterialSeeder::class,
         ]);
     }

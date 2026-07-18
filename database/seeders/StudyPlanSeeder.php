@@ -7,10 +7,12 @@ use App\Models\User;
 use App\Models\Course;
 use App\Models\Chapter;
 use App\Models\Topic;
+use App\Models\SubTopic;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTarget;
 use App\Models\StudyPlanTask;
 use App\Models\StudyPlanAvailability;
+use App\Models\StudyPlanNotification;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -20,7 +22,7 @@ class StudyPlanSeeder extends Seeder
     {
         $this->command->info('Seeding Study Plans...');
 
-        $departments = Department::all();
+        $departments = Department::whereNull('deleted_at')->get();
         if ($departments->isEmpty()) {
             $this->command->warn('No departments found. Skipping StudyPlanSeeder.');
             return;
@@ -30,7 +32,7 @@ class StudyPlanSeeder extends Seeder
             $q->select('id')->from('roles')->where('name', 'student');
         })->get();
         if ($students->isEmpty()) {
-            $students = User::take(3)->get();
+            $students = User::take(5)->get();
         }
         if ($students->isEmpty()) {
             $this->command->warn('No users found. Skipping StudyPlanSeeder.');
@@ -40,8 +42,24 @@ class StudyPlanSeeder extends Seeder
         $purposes = ['exit_exam', 'entrance_exam', 'mid_exam', 'final_exam'];
         $statuses = ['active', 'active', 'active', 'completed', 'cancelled'];
 
+        $plansCreated = 0;
+        $targetsCreated = 0;
+        $tasksCreated = 0;
+        $availabilitiesCreated = 0;
+        $notificationsCreated = 0;
+
         foreach ($departments as $dept) {
             $student = $students->random();
+
+            $courses = Course::whereHas('departments', function ($q) use ($dept) {
+                $q->where('departments.id', $dept->id);
+            })->get();
+            if ($courses->isEmpty()) {
+                $courses = Course::take(3)->get();
+            }
+            if ($courses->isEmpty()) {
+                continue;
+            }
 
             foreach ($purposes as $purpose) {
                 $status = $statuses[array_rand($statuses)];
@@ -51,7 +69,6 @@ class StudyPlanSeeder extends Seeder
                     'entrance_exam' => Carbon::now()->addMonths(5),
                     'mid_exam' => Carbon::now()->addWeeks(3),
                     'final_exam' => Carbon::now()->addMonths(1),
-                    default => Carbon::now()->addMonth(),
                 };
 
                 $plan = StudyPlan::create([
@@ -62,15 +79,9 @@ class StudyPlanSeeder extends Seeder
                     'exam_date' => $examDate->toDateString(),
                     'status' => $status,
                 ]);
+                $plansCreated++;
 
-                $courses = Course::whereHas('departments', function ($q) use ($dept) {
-                    $q->where('departments.id', $dept->id);
-                })->get();
-
-                if ($courses->isEmpty()) {
-                    $courses = Course::take(3)->get();
-                }
-
+                $chapterTargets = collect();
                 $taskOrder = 1;
                 $scheduledDate = Carbon::now();
 
@@ -80,10 +91,11 @@ class StudyPlanSeeder extends Seeder
                         'target_type' => 'course',
                         'course_id' => $course->id,
                     ]);
+                    $targetsCreated++;
 
                     $chapters = Chapter::where('course_id', $course->id)->get();
                     if ($chapters->isEmpty()) {
-                        $chapters = Chapter::take(2)->get();
+                        $chapters = Chapter::where('course_id', $courses->first()->id)->take(2)->get();
                     }
 
                     foreach ($chapters->take(3) as $chapter) {
@@ -92,6 +104,28 @@ class StudyPlanSeeder extends Seeder
                             'target_type' => 'chapter',
                             'chapter_id' => $chapter->id,
                         ]);
+                        $targetsCreated++;
+                        $chapterTargets->push($chapterTarget);
+
+                        $topics = Topic::where('chapter_id', $chapter->id)->get();
+                        foreach ($topics->take(2) as $topic) {
+                            $topicTarget = StudyPlanTarget::create([
+                                'study_plan_id' => $plan->id,
+                                'target_type' => 'topic',
+                                'topic_id' => $topic->id,
+                            ]);
+                            $targetsCreated++;
+
+                            $subTopics = SubTopic::where('topic_id', $topic->id)->get();
+                            foreach ($subTopics->take(1) as $subTopic) {
+                                StudyPlanTarget::create([
+                                    'study_plan_id' => $plan->id,
+                                    'target_type' => 'sub_topic',
+                                    'sub_topic_id' => $subTopic->id,
+                                ]);
+                                $targetsCreated++;
+                            }
+                        }
 
                         $tasksPerChapter = rand(2, 4);
                         for ($i = 0; $i < $tasksPerChapter; $i++) {
@@ -112,7 +146,7 @@ class StudyPlanSeeder extends Seeder
                                 default => array_rand([0, 0, 0, 1, 1, 2]) === 0 ? 'completed' : 'pending',
                             };
 
-                            StudyPlanTask::create([
+                            $task = StudyPlanTask::create([
                                 'study_plan_id' => $plan->id,
                                 'study_plan_target_id' => $chapterTarget->id,
                                 'title' => $this->getTaskTitle($purpose, $i),
@@ -127,32 +161,54 @@ class StudyPlanSeeder extends Seeder
                                     : null,
                                 'sort_order' => $taskOrder++,
                             ]);
+                            $tasksCreated++;
+
+                            if (in_array($status, ['active', 'paused'])) {
+                                $type = array_rand(['reminder', 'suggestion']);
+                                StudyPlanNotification::create([
+                                    'user_id' => $student->id,
+                                    'study_plan_id' => $plan->id,
+                                    'study_plan_task_id' => $task->id,
+                                    'type' => $type,
+                                    'title' => ucfirst($type) . ': ' . $task->title,
+                                    'message' => $this->getNotificationMessage($type, $task->title),
+                                    'is_read' => rand(0, 1) === 1,
+                                    'data' => [
+                                        'task_id' => $task->id,
+                                        'task_title' => $task->title,
+                                        'scheduled_date' => $task->scheduled_date->toDateString(),
+                                    ],
+                                    'scheduled_date' => $scheduledDate->toDateString(),
+                                    'scheduled_time' => $slot['start'],
+                                ]);
+                                $notificationsCreated++;
+                            }
                         }
                     }
                 }
 
-                foreach (['morning', 'afternoon', 'evening'] as $period) {
+                $daySchedules = [
+                    [1, 3, 6],
+                    [2, 4, 0],
+                    [1, 5, 6],
+                ];
+                $schedule = $daySchedules[array_rand($daySchedules)];
+                foreach ($schedule as $day) {
+                    $isWeekend = in_array($day, [0, 6]);
                     StudyPlanAvailability::create([
                         'study_plan_id' => $plan->id,
-                        'day_of_week' => array_rand(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']),
-                        'start_time' => match ($period) {
-                            'morning' => '08:00',
-                            'afternoon' => '14:00',
-                            'evening' => '19:00',
-                        },
-                        'end_time' => match ($period) {
-                            'morning' => '12:00',
-                            'afternoon' => '17:00',
-                            'evening' => '22:00',
-                        },
+                        'day_of_week' => $day,
+                        'start_time' => $isWeekend ? '09:00' : '18:00',
+                        'end_time' => $isWeekend ? '13:00' : '21:00',
                     ]);
+                    $availabilitiesCreated++;
                 }
 
-                $this->command->info("  [{$dept->name}] {$purpose} plan ({$status}) — " . $plan->tasks()->count() . " tasks");
+                $this->command->info("  [{$dept->name}] {$purpose} ({$status}) — {$chapterTargets->count()} targets, " . $plan->tasks()->count() . " tasks");
             }
         }
 
-        $this->command->info('Study plans seeded successfully.');
+        $this->command->info("Study plans seeded: {$plansCreated} plans, {$targetsCreated} targets, {$tasksCreated} tasks, {$availabilitiesCreated} availabilities, {$notificationsCreated} notifications");
     }
 
     private function getTaskTitle(string $purpose, int $index): string
@@ -233,5 +289,16 @@ class StudyPlanSeeder extends Seeder
 
         $purposeDesc = $descriptions[$purpose] ?? $descriptions['exit_exam'];
         return $purposeDesc[$index % count($purposeDesc)];
+    }
+
+    private function getNotificationMessage(string $type, string $taskTitle): string
+    {
+        return match ($type) {
+            'reminder' => "Don't forget: \"{$taskTitle}\" is scheduled for today.",
+            'missed' => "You missed your scheduled task: \"{$taskTitle}\".",
+            'reschedule' => "Consider rescheduling: \"{$taskTitle}\" for a better time.",
+            'suggestion' => "Based on your progress, we suggest focusing on: \"{$taskTitle}\".",
+            default => "You have a task: \"{$taskTitle}\".",
+        };
     }
 }
