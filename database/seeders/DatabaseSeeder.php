@@ -198,6 +198,9 @@ class DatabaseSeeder extends Seeder
             Academic\PsychologyChapter3Seeder::class,
             Academic\PsychologyChapter4Seeder::class,
             Academic\EnglishPassageSeeder::class,
+            Academic\GATExamSeeder::class,
+            Academic\GATQuantitativeExamSeeder::class,
+            LawCourseSeeder::class,
         ]);
     }
 
