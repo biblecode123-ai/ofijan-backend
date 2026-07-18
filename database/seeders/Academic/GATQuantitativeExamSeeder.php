@@ -411,6 +411,7 @@ class GATQuantitativeExamSeeder extends Seeder
                     'answer' => collect($q['options'])->firstWhere('correct', true)['label'],
                     'points' => 1,
                     'order_number' => $order,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -421,6 +422,7 @@ class GATQuantitativeExamSeeder extends Seeder
                         'option_label' => $opt['label'],
                         'option_text' => $opt['text'],
                         'is_correct' => $opt['correct'],
+                        'created_by' => 1,
                     ]);
                 }
 
