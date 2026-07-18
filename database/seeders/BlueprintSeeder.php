@@ -58,11 +58,10 @@ class BlueprintSeeder extends Seeder
                 ['course_id' => $course->id, 'name' => $chapterName],
                 ['order_index' => $order++, 'is_active' => true]
             );
-            $topicOrder = 0;
             foreach ($topics as $topicName) {
                 Topic::updateOrCreate(
                     ['chapter_id' => $chapter->id, 'topic_name' => $topicName],
-                    ['is_active' => true, 'sort_order' => $topicOrder++]
+                    ['is_active' => true]
                 );
             }
         }
