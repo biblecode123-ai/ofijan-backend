@@ -20,7 +20,7 @@ class StoreQuestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'topic_id' => 'required|integer|exists:topics,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
             'question_text' => 'required|string',
             'question_type' => 'required|string|in:mcq,multiple_choice,essay,blank,matching,true_false',
             'explanation' => 'nullable|string',

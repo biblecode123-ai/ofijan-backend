@@ -14,7 +14,7 @@ class StoreQuestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'topic_id' => 'required|integer|exists:topics,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
             'question_text' => 'required|string',
             'question_type' => 'required|string|in:mcq,essay,blank,matching,true_false',
             'explanation' => 'nullable|string',
@@ -30,7 +30,6 @@ class StoreQuestionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'topic_id.required' => 'Topic ID is required',
             'topic_id.exists' => 'Selected topic does not exist',
             'question_text.required' => 'Question text is required',
             'question_type.required' => 'Question type is required',

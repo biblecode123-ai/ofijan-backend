@@ -189,7 +189,7 @@ class QuestionController extends Controller
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'passage_id' => [
                 'nullable',
@@ -346,7 +346,7 @@ class QuestionController extends Controller
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
-            'topic_id' => 'sometimes|required|exists:topics,id',
+            'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'passage_id' => 'nullable|integer',
             'approved' => 'nullable|boolean',
@@ -477,7 +477,7 @@ class QuestionController extends Controller
     public function getByTopic($topicId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
         ]);
 
         if ($validator->fails()) {
@@ -712,7 +712,7 @@ class QuestionController extends Controller
     public function getForExamPrep(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
             'count' => 'nullable|integer|min:1|max:100',
             'difficulty' => 'nullable|in:easy,medium,hard',
         ]);
@@ -1206,7 +1206,7 @@ class QuestionController extends Controller
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
             'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
-            'questions.*.topic_id' => 'required|exists:topics,id',
+            'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
             'questions.*.passage_id' => 'nullable|integer',
             'questions.*.points' => 'nullable|integer|min:1',
