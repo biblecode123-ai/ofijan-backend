@@ -422,7 +422,6 @@ class GATQuantitativeExamSeeder extends Seeder
                         'option_label' => $opt['label'],
                         'option_text' => $opt['text'],
                         'is_correct' => $opt['correct'],
-                        'created_by' => 1,
                     ]);
                 }
 
