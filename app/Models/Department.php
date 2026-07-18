@@ -15,11 +15,17 @@ class Department extends Model
         'name',
         'abbreviation',
         'college_id',
+        'exam_category_id',
     ];
 
     public function college()
     {
         return $this->belongsTo(College::class);
+    }
+
+    public function examCategory()
+    {
+        return $this->belongsTo(ExamCategory::class);
     }
 
     public function courses(): BelongsToMany

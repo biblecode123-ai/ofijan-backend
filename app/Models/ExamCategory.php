@@ -62,6 +62,14 @@ class ExamCategory extends Model
     ];
 
     /**
+     * Get departments for this category.
+     */
+    public function departments()
+    {
+        return $this->hasMany(Department::class);
+    }
+
+    /**
      * Get exams for this category.
      */
     public function exams()

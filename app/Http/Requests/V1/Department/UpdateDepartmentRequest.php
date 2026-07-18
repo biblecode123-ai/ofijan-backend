@@ -16,6 +16,7 @@ class UpdateDepartmentRequest extends FormRequest
         return [
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
+            'exam_category_id' => 'nullable|exists:exam_categories,id',
         ];
     }
 }

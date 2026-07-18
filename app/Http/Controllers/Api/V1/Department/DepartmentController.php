@@ -17,7 +17,7 @@ class DepartmentController extends BaseController
     public function listAll(): JsonResponse
     {
         try {
-            $departments = Department::orderBy('name', 'asc')->get();
+            $departments = Department::with('examCategory')->orderBy('name', 'asc')->get();
             return $this->successResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments list');
@@ -32,7 +32,7 @@ class DepartmentController extends BaseController
     public function index(): JsonResponse
     {
         try {
-            $departments = Department::with('college')->withCount('exams')->paginate(10);
+            $departments = Department::with(['college', 'examCategory'])->withCount('exams')->paginate(10);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments');
@@ -49,6 +49,7 @@ class DepartmentController extends BaseController
     {
         try {
             $departments = Department::where('college_id', $collegeId)
+                ->with('examCategory')
                 ->withCount('exams')
                 ->paginate(10);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
@@ -66,7 +67,7 @@ class DepartmentController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $department = Department::with(['college', 'exams'])->findOrFail($id);
+            $department = Department::with(['college', 'examCategory', 'exams'])->findOrFail($id);
             return $this->successResponse($department, 'Department retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Department not found');
@@ -84,10 +85,11 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
+            'exam_category_id' => 'nullable|exists:exam_categories,id',
         ]);
 
         try {
-            $department = Department::create($request->all());
+            $department = Department::create($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
             return $this->createdResponse($department, 'Department created successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create department');
@@ -106,11 +108,12 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
+            'exam_category_id' => 'nullable|exists:exam_categories,id',
         ]);
 
         try {
             $department = Department::findOrFail($id);
-            $department->update($request->all());
+            $department->update($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
             return $this->successResponse($department, 'Department updated successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update department');

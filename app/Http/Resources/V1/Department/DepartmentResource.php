@@ -12,6 +12,7 @@ class DepartmentResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'college_id' => $this->college_id,
+            'exam_category_id' => $this->exam_category_id,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 
@@ -20,6 +21,14 @@ class DepartmentResource extends JsonResource
                     'id' => $this->college->id,
                     'name' => $this->college->name,
                     'abbreviation' => $this->college->abbreviation,
+                ];
+            }),
+
+            'exam_category' => $this->whenLoaded('examCategory', function () {
+                return [
+                    'id' => $this->examCategory->id,
+                    'name' => $this->examCategory->name,
+                    'slug' => $this->examCategory->slug,
                 ];
             }),
 

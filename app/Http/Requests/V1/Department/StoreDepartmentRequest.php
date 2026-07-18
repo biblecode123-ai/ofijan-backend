@@ -16,6 +16,7 @@ class StoreDepartmentRequest extends FormRequest
         return [
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
+            'exam_category_id' => 'nullable|exists:exam_categories,id',
         ];
     }
 }

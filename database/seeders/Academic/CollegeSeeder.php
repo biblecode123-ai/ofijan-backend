@@ -21,15 +21,14 @@ class CollegeSeeder extends Seeder
             ['id' => '9', 'name' => 'College of Medicine', 'abbreviation' => 'MED', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
             ['id' => '10', 'name' => 'College of Business and Economics', 'abbreviation' => 'FBE', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
             ['id' => '11', 'name' => 'College of Health Science', 'abbreviation' => 'HSc', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
-            ['id' => '12', 'name' => 'MWU', 'abbreviation' => 'MWU', 'created_at' => '2023-12-05 16:24:33', 'updated_at' => '2023-12-05 16:24:33', 'deleted_at' => null],
+           
             ['id' => '13', 'name' => 'job', 'abbreviation' => 'job', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
             ['id' => '14', 'name' => 'Gat', 'abbreviation' => 'gat', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
             ['id' => '15', 'name' => 'Grade6', 'abbreviation' => 'g6', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
             ['id' => '16', 'name' => 'Grade8', 'abbreviation' => 'g8', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
-            ['id' => '17', 'name' => 'Grade 12 Social', 'abbreviation' => 'G12S', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '18', 'name' => 'Grade 12 Natural', 'abbreviation' => 'G12N', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            
             ['id' => '19', 'name' => 'Freshman', 'abbreviation' => 'FRM', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => '999', 'name' => 'Miscellaneous / Other', 'abbreviation' => 'MISC', 'created_at' => '2026-04-22 21:24:49', 'updated_at' => '2026-04-22 21:24:49', 'deleted_at' => null],
+           
         ];
 
         foreach (array_chunk($data, 200) as $chunk) {
