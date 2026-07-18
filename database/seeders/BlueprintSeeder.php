@@ -87,9 +87,13 @@ class BlueprintSeeder extends Seeder
                     'weight_percentage' => $info['weight'],
                     'credit_hours' => $info['credits'],
                     'general_objective' => $info['general_objective'] ?? null,
-                    'specific_objectives' => isset($info['specific_objectives']) ? json_encode($info['specific_objectives']) : null,
                 ]
             );
+
+            if (isset($info['specific_objectives'])) {
+                $bc->specific_objectives = $info['specific_objectives'];
+                $bc->save();
+            }
 
             BlueprintItemDistribution::updateOrCreate(
                 ['blueprint_course_id' => $bc->id],
