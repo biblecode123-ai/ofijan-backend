@@ -142,8 +142,8 @@ class ExamCategoryController extends Controller
     public function show($id): ExamCategoryResource
     {
         $category = is_numeric($id)
-            ? ExamCategory::with(['topics', 'exams'])->findOrFail($id)
-            : ExamCategory::with(['topics', 'exams'])->where('slug', $id)->firstOrFail();
+            ? ExamCategory::with(['topics', 'exams', 'departments'])->findOrFail($id)
+            : ExamCategory::with(['topics', 'exams', 'departments'])->where('slug', $id)->firstOrFail();
             
         return new ExamCategoryResource($category);
     }
@@ -262,7 +262,7 @@ class ExamCategoryController extends Controller
     public function getByName($name): ExamCategoryResource
     {
         $category = ExamCategory::where('name', 'like', '%' . $name . '%')
-            ->with(['topics', 'exams'])
+            ->with(['topics', 'exams', 'departments'])
             ->firstOrFail();
 
         return new ExamCategoryResource($category);
@@ -346,7 +346,7 @@ class ExamCategoryController extends Controller
 
         $categories = ExamCategory::where('name', 'like', '%' . $request->input('query') . '%')
             ->orWhere('description', 'like', '%' . $request->input('query') . '%')
-            ->with(['topics', 'exams'])
+            ->with(['topics', 'exams', 'departments'])
             ->paginate(10);
 
         return ExamCategoryResource::collection($categories);

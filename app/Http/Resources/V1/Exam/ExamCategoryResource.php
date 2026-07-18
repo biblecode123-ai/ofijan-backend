@@ -40,6 +40,17 @@ class ExamCategoryResource extends JsonResource
                     ];
                 });
             }),
+
+            'departments' => $this->whenLoaded('departments', function () {
+                return $this->departments->map(function ($dept) {
+                    return [
+                        'id' => $dept->id,
+                        'name' => $dept->name,
+                        'abbreviation' => $dept->abbreviation,
+                        'college_id' => $dept->college_id,
+                    ];
+                });
+            }),
         ];
     }
 }
