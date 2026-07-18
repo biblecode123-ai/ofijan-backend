@@ -44,3 +44,4 @@ require __DIR__ . '/v1/notification.php';
 require __DIR__ . '/v1/user.php';
 require __DIR__ . '/v1/university.php';
 require __DIR__ . '/v1/blueprint.php';
+require __DIR__ . '/v1/feedback.php';

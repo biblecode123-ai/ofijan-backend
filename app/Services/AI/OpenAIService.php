@@ -15,9 +15,9 @@ class OpenAIService implements AIProviderInterface
 
     public function __construct()
     {
-        $this->apiKey = SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
-        $this->model = SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'gpt-4.1-mini')));
-        $this->baseUrl = SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://api.openai.com/v1')));
+        $this->apiKey = (string) SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
+        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'gpt-4.1-mini')));
+        $this->baseUrl = (string) SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://api.openai.com/v1')));
         $this->timeout = (int) SystemSetting::get('ai_timeout', env('OPENAI_TIMEOUT', 60));
     }
 
