@@ -1,38 +1,33 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('universities', function (Blueprint $table) {
-            $table->string('name_am')->nullable()->change();
-            $table->enum('institution_type', ['Public', 'Private'])->nullable()->change();
-            $table->integer('distance_from_aa_km')->nullable()->change();
-            $table->text('weather_description')->nullable()->change();
-            $table->text('cafe_quality_info')->nullable()->change();
-            $table->text('utilities_status')->nullable()->change();
-            $table->enum('cost_of_living_index', ['Low', 'Medium', 'High'])->nullable()->change();
-            $table->text('restroom_condition')->nullable()->change();
-            $table->integer('generation')->nullable()->change();
-        });
+        DB::statement('ALTER TABLE `universities` MODIFY `name_am` VARCHAR(255) NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `institution_type` ENUM(\'Public\',\'Private\') NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `distance_from_aa_km` INT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `restroom_condition` TEXT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `weather_description` TEXT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `cafe_quality_info` TEXT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `utilities_status` TEXT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `cost_of_living_index` ENUM(\'Low\',\'Medium\',\'High\') NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `generation` INT NULL');
     }
 
     public function down(): void
     {
-        Schema::table('universities', function (Blueprint $table) {
-            $table->string('name_am')->nullable(false)->change();
-            $table->enum('institution_type', ['Public', 'Private'])->nullable(false)->change();
-            $table->integer('distance_from_aa_km')->nullable(false)->change();
-            $table->text('weather_description')->nullable(false)->change();
-            $table->text('cafe_quality_info')->nullable(false)->change();
-            $table->text('utilities_status')->nullable(false)->change();
-            $table->enum('cost_of_living_index', ['Low', 'Medium', 'High'])->nullable(false)->change();
-            $table->text('restroom_condition')->nullable(false)->change();
-            $table->integer('generation')->nullable(false)->change();
-        });
+        DB::statement('ALTER TABLE `universities` MODIFY `name_am` VARCHAR(255) NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `institution_type` ENUM(\'Public\',\'Private\') NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `distance_from_aa_km` INT NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `restroom_condition` TEXT NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `weather_description` TEXT NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `cafe_quality_info` TEXT NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `utilities_status` TEXT NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `cost_of_living_index` ENUM(\'Low\',\'Medium\',\'High\') NOT NULL');
+        DB::statement('ALTER TABLE `universities` MODIFY `generation` INT NOT NULL');
     }
 };
