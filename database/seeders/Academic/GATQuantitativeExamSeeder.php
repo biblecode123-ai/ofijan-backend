@@ -77,7 +77,7 @@ class GATQuantitativeExamSeeder extends Seeder
                 'category_id' => $category->id,
                 'is_active' => true,
                 'total_time' => 90,
-                'created_by' => null,
+                'created_by' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
