@@ -6,6 +6,7 @@ use App\Http\Resources\ExamResource;
 use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
+use App\Models\Instruction;
 use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\Topic;
@@ -183,6 +184,10 @@ class ExamController extends Controller
             'department_id' => 'required|exists:departments,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
+            'instructions' => 'nullable|array',
+            'instructions.*.content' => 'required|string',
+            'instructions.*.order_index' => 'nullable|integer|min:0',
+            'instructions.*.is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -191,6 +196,8 @@ class ExamController extends Controller
 
         try {
             $data = $validator->validated();
+            $instructions = $data['instructions'] ?? null;
+            unset($data['instructions']);
 
             $category = \App\Models\ExamCategory::findOrFail($data['category_id']);
             if ($category->is_real_exam && empty($data['password'])) {
@@ -209,6 +216,18 @@ class ExamController extends Controller
 
             $exam = Exam::create($data);
 
+            // Create instructions if provided
+            if ($instructions) {
+                foreach ($instructions as $index => $instruction) {
+                    $exam->instructions()->create([
+                        'content' => $instruction['content'],
+                        'type' => 'exam',
+                        'order_index' => $instruction['order_index'] ?? $index,
+                        'is_active' => $instruction['is_active'] ?? true,
+                    ]);
+                }
+            }
+
             // Update milestone progress if the creator is an encoder
             if ($exam->created_by) {
                 Milestone::where('encoder_id', $exam->created_by)
@@ -219,7 +238,7 @@ class ExamController extends Controller
                     ->increment('current_count');
             }
 
-            return new ExamResource($exam->load(['category', 'creator']));
+            return new ExamResource($exam->load(['category', 'creator', 'instructions']));
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Server Error: '.$e->getMessage(),
@@ -326,7 +345,7 @@ class ExamController extends Controller
     public function show($id)
     {
         try {
-            $exam = Exam::with(['category', 'creator'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'instructions'])->find($id);
 
             if (!$exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
@@ -371,6 +390,11 @@ class ExamController extends Controller
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
             'is_active' => 'sometimes|boolean',
+            'instructions' => 'nullable|array',
+            'instructions.*.id' => 'nullable|integer|exists:instructions,id',
+            'instructions.*.content' => 'required|string',
+            'instructions.*.order_index' => 'nullable|integer|min:0',
+            'instructions.*.is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -378,9 +402,45 @@ class ExamController extends Controller
         }
 
         $data = $validator->validated();
+        $instructions = $data['instructions'] ?? null;
+        unset($data['instructions']);
+
         $exam->update($data);
 
-        return new ExamResource($exam);
+        // Sync instructions if provided
+        if ($instructions !== null) {
+            $existingIds = collect($instructions)->pluck('id')->filter()->values()->all();
+
+            // Delete instructions not in the new list
+            $exam->instructions()
+                ->whereNotIn('id', $existingIds)
+                ->delete();
+
+            // Create or update instructions
+            foreach ($instructions as $index => $instruction) {
+                if (!empty($instruction['id'])) {
+                    // Update existing instruction
+                    Instruction::where('id', $instruction['id'])
+                        ->where('context_type', Exam::class)
+                        ->where('context_id', $exam->id)
+                        ->update([
+                            'content' => $instruction['content'],
+                            'order_index' => $instruction['order_index'] ?? $index,
+                            'is_active' => $instruction['is_active'] ?? true,
+                        ]);
+                } else {
+                    // Create new instruction
+                    $exam->instructions()->create([
+                        'content' => $instruction['content'],
+                        'type' => 'exam',
+                        'order_index' => $instruction['order_index'] ?? $index,
+                        'is_active' => $instruction['is_active'] ?? true,
+                    ]);
+                }
+            }
+        }
+
+        return new ExamResource($exam->load(['category', 'creator', 'instructions']));
     }
 
     /**
@@ -651,7 +711,7 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $exam = Exam::with(['category', 'creator'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'instructions'])->find($id);
 
             if (!$exam) {
                 \Log::warning('Exam not found in full endpoint', ['exam_id' => $id]);
