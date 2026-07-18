@@ -14,7 +14,9 @@ return new class extends Migration
     public function up()
     {
         Schema::table('departments', function (Blueprint $table) {
-            $table->foreignId('exam_category_id')->nullable()->after('college_id')->constrained('exam_categories')->onDelete('set null');
+            if (!Schema::hasColumn('departments', 'exam_category_id')) {
+                $table->foreignId('exam_category_id')->nullable()->after('college_id')->constrained('exam_categories')->onDelete('set null');
+            }
         });
     }
 
@@ -26,8 +28,10 @@ return new class extends Migration
     public function down()
     {
         Schema::table('departments', function (Blueprint $table) {
-            $table->dropForeign(['exam_category_id']);
-            $table->dropColumn('exam_category_id');
+            if (Schema::hasColumn('departments', 'exam_category_id')) {
+                $table->dropForeign(['exam_category_id']);
+                $table->dropColumn('exam_category_id');
+            }
         });
     }
 };
