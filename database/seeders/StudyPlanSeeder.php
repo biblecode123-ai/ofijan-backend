@@ -164,14 +164,14 @@ class StudyPlanSeeder extends Seeder
                             $tasksCreated++;
 
                             if (in_array($status, ['active', 'paused'])) {
-                                $type = ['reminder', 'suggestion'][array_rand(['reminder', 'suggestion'])];
+                                $notiType = (rand(0, 1) === 0) ? 'reminder' : 'suggestion';
                                 StudyPlanNotification::create([
                                     'user_id' => $student->id,
                                     'study_plan_id' => $plan->id,
                                     'study_plan_task_id' => $task->id,
-                                    'type' => $type,
-                                    'title' => ucfirst($type) . ': ' . $task->title,
-                                    'message' => $this->getNotificationMessage($type, $task->title),
+                                    'type' => $notiType,
+                                    'title' => ucfirst($notiType) . ': ' . $task->title,
+                                    'message' => $this->getNotificationMessage($notiType, $task->title),
                                     'is_read' => rand(0, 1) === 1,
                                     'data' => [
                                         'task_id' => $task->id,
