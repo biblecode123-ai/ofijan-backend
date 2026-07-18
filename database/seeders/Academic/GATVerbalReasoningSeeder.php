@@ -73,7 +73,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 // ===== PART 1: SENTENCE COMPLETION (Questions 1-9) =====
                 $scInstruction = Instruction::create([
                     'content' => 'SENTENCE COMPLETION: In this part of the test, you have 9 MCQs about English. Each sentence below has one or two blanks, each blank shows that something has been omitted. Choose the correct answer from the four answer choices given with each question, numbered (A), (B), (C), (D).',
-                    'type' => 'section_header',
+                    'type' => 'exam',
                     'context_type' => Exam::class,
                     'context_id' => $exam->id,
                     'order_index' => 1,
@@ -109,7 +109,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 // ===== PART 2: ANTONYMS (Questions 10-18) =====
                 $antInstruction = Instruction::create([
                     'content' => 'ANTONYMS: In each of the following antonym questions, a word printed in capital letters precedes four or five lettered words or phrases. From these five lettered words or phrases, pick the one most nearly opposite in meaning to the capitalized word.',
-                    'type' => 'section_header',
+                    'type' => 'exam',
                     'context_type' => Exam::class,
                     'context_id' => $exam->id,
                     'order_index' => 2,
@@ -146,7 +146,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 // ===== PART 3: ANALOGIES (Questions 19-27) =====
                 $analogInstruction = Instruction::create([
                     'content' => 'ANALOGIES: Each of the following analogy questions presents a related pair of words linked by a colon. Four or five lettered pairs of words follow the linked pair. Choose the lettered pair of words whose relationship is most like the relationship expressed in the original linked pair.',
-                    'type' => 'section_header',
+                    'type' => 'exam',
                     'context_type' => Exam::class,
                     'context_id' => $exam->id,
                     'order_index' => 3,
@@ -183,7 +183,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 // ===== PART 4: READING COMPREHENSION (Questions 28-40) =====
                 $rcInstruction = Instruction::create([
                     'content' => 'READING COMPREHENSION: Read each passage carefully and answer the questions that follow.',
-                    'type' => 'section_header',
+                    'type' => 'exam',
                     'context_type' => Exam::class,
                     'context_id' => $exam->id,
                     'order_index' => 4,
@@ -197,7 +197,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 ]);
                 Instruction::create([
                     'content' => 'Passage (Questions 28-30)',
-                    'type' => 'passage_header',
+                    'type' => 'passage',
                     'context_type' => Passage::class,
                     'context_id' => $passage1->id,
                     'order_index' => 1,
@@ -238,7 +238,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 ]);
                 Instruction::create([
                     'content' => 'Passage (Questions 31-32)',
-                    'type' => 'passage_header',
+                    'type' => 'passage',
                     'context_type' => Passage::class,
                     'context_id' => $passage2->id,
                     'order_index' => 2,
@@ -279,7 +279,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 ]);
                 Instruction::create([
                     'content' => 'Passage (Questions 33-37)',
-                    'type' => 'passage_header',
+                    'type' => 'passage',
                     'context_type' => Passage::class,
                     'context_id' => $passage3->id,
                     'order_index' => 3,
@@ -320,7 +320,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 ]);
                 Instruction::create([
                     'content' => 'Passage (Questions 38-40)',
-                    'type' => 'passage_header',
+                    'type' => 'passage',
                     'context_type' => Passage::class,
                     'context_id' => $passage4->id,
                     'order_index' => 4,
@@ -357,7 +357,7 @@ class GATVerbalReasoningSeeder extends Seeder
                 // ===== PART 5: GRAMMAR AND USAGE (Questions 41-60) =====
                 $grammarInstruction = Instruction::create([
                     'content' => 'GRAMMAR AND USAGE: Answer the following grammar and vocabulary questions.',
-                    'type' => 'section_header',
+                    'type' => 'exam',
                     'context_type' => Exam::class,
                     'context_id' => $exam->id,
                     'order_index' => 5,

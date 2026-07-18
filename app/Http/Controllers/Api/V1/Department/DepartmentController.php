@@ -85,7 +85,7 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
-            'exam_category_id' => 'nullable|exists:exam_categories,id',
+            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
         ]);
 
         try {
@@ -108,12 +108,13 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
-            'exam_category_id' => 'nullable|exists:exam_categories,id',
+            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
         ]);
 
         try {
             $department = Department::findOrFail($id);
             $department->update($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
+            $department->refresh();
             return $this->successResponse($department, 'Department updated successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update department');
