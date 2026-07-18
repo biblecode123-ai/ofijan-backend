@@ -38,7 +38,7 @@ class StudyPlanSeeder extends Seeder
         }
 
         $purposes = ['exit_exam', 'entrance_exam', 'mid_exam', 'final_exam'];
-        $statuses = ['active', 'active', 'active', 'completed', 'paused'];
+        $statuses = ['active', 'active', 'active', 'completed', 'cancelled'];
 
         foreach ($departments as $dept) {
             $student = $students->random();
