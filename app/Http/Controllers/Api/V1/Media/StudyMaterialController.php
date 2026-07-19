@@ -41,6 +41,7 @@ class StudyMaterialController extends BaseController
             'material_type' => 'nullable|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
             'file' => 'required|file|max:51200',
             'course_id' => 'required|exists:courses,id',
+            'department_id' => 'nullable|exists:departments,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
             'sub_topic_id' => 'nullable|exists:sub_topics,id',

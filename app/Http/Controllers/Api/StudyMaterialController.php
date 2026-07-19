@@ -52,6 +52,7 @@ class StudyMaterialController extends Controller
             'youtube_id' => 'nullable|string',
             'video_duration' => 'nullable|integer',
             'course_id' => 'required|exists:courses,id',
+            'department_id' => 'nullable|exists:departments,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
             'sub_topic_id' => 'nullable|exists:sub_topics,id',
