@@ -38,11 +38,8 @@ class StudyMaterialController extends BaseController
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'type' => 'required|in:blueprint,short_note,book,other',
-            'material_type' => 'required|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
-            'file' => 'required_if:material_type,pdf,doc,docx,ppt,pptx,txt,zip,image,video|file|max:51200',
-            'material_url' => 'required_if:material_type,youtube_link|url',
-            'youtube_id' => 'nullable|string',
-            'video_duration' => 'nullable|integer',
+            'material_type' => 'nullable|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
+            'file' => 'required|file|max:51200',
             'course_id' => 'required|exists:courses,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
@@ -57,6 +54,18 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
+
+        // Auto-derive material_type from file extension if not provided
+        if (empty($data['material_type']) && $request->hasFile('file')) {
+            $ext = strtolower($request->file('file')->getClientOriginalExtension());
+            $extMap = [
+                'pdf' => 'pdf', 'doc' => 'doc', 'docx' => 'docx',
+                'ppt' => 'ppt', 'pptx' => 'pptx', 'txt' => 'txt',
+                'jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'gif' => 'image', 'webp' => 'image',
+                'mp4' => 'video', 'avi' => 'video', 'mov' => 'video',
+            ];
+            $data['material_type'] = $extMap[$ext] ?? 'other';
+        }
 
         // Hierarchy validation: chapter requires course, topic requires chapter, sub_topic requires topic
         if (!empty($data['chapter_id']) && empty($data['course_id'])) {
