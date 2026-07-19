@@ -8,12 +8,30 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Schema;
 
 class StudyMaterialController extends BaseController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = StudyMaterial::with(['course', 'chapter', 'topic', 'subTopic', 'creator'])->where('is_active', true);
+        $query = StudyMaterial::query()->where('is_active', true);
+
+        // Only load relationships that exist
+        $withRelations = ['course', 'creator'];
+        if (Schema::hasColumn('study_materials', 'chapter_id')) {
+            $withRelations[] = 'chapter';
+        }
+        if (Schema::hasColumn('study_materials', 'topic_id')) {
+            $withRelations[] = 'topic';
+        }
+        if (Schema::hasColumn('study_materials', 'sub_topic_id') && class_exists(\App\Models\SubTopic::class)) {
+            try {
+                $withRelations[] = 'subTopic';
+            } catch (\Exception $e) {
+                // subTopic relationship may fail if table doesn't exist
+            }
+        }
+        $query->with($withRelations);
 
         if ($request->has('type')) {
             $query->where('type', $request->type);
@@ -37,7 +55,7 @@ class StudyMaterialController extends BaseController
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'type' => 'required|in:blueprint,short_note,book,other',
+            'type' => 'required|in:short_note,book',
             'material_type' => 'nullable|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
             'file' => 'required|file|max:51200',
             'course_id' => 'required|exists:courses,id',
