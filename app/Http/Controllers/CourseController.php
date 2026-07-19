@@ -141,7 +141,9 @@ class CourseController extends Controller
 
     public function getCourseByDepartment($departmentId): JsonResponse
     {
-        $courses = Course::where('department_id', $departmentId)->get();
+        $courses = Course::whereHas('departments', function ($query) use ($departmentId) {
+            $query->where('departments.id', $departmentId);
+        })->get();
         return response()->json(['data' => $courses]);
     }
 }
