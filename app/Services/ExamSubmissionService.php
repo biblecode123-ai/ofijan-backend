@@ -19,9 +19,10 @@ class ExamSubmissionService
     public function processSubmission(ExamAttempt $attempt, array $answers)
     {
         return DB::transaction(function () use ($attempt, $answers) {
-            // Get all questions for this exam
-            $examQuestionIds = Question::where('exam_id', $attempt->exam_id)
-                ->pluck('id')
+            // Get all questions for this exam via the pivot table
+            $examQuestionIds = DB::table('exam_questions')
+                ->where('exam_id', $attempt->exam_id)
+                ->pluck('question_id')
                 ->toArray();
 
             $totalQuestions = count($examQuestionIds);
@@ -197,8 +198,9 @@ class ExamSubmissionService
         $skippedAnswers,
         $totalQuestions
     ) {
-        // Get the exam questions with their actual points
-        $examQuestionsData = Question::where('exam_id', $attempt->exam_id)
+        // Get the exam questions with their actual points via the pivot table
+        $examQuestionsData = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
             ->get();
         
         // Calculate maximum possible points based on each question's points value

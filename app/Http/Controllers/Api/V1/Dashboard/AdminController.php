@@ -779,8 +779,8 @@ class AdminController extends BaseController
                 try {
                     $uniqueStudents = DB::table('exam_attempts')
                         ->whereIn('exam_id', $examIds)
-                        ->distinct('student_id')
-                        ->count('student_id');
+                        ->distinct('user_id')
+                        ->count('user_id');
                 } catch (\Exception $e) {
                     Log::warning("AdminController::getCategoryStats - Student count failed for category {$categoryId}: " . $e->getMessage());
                 }

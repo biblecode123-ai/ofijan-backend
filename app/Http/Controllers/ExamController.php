@@ -1180,8 +1180,9 @@ class ExamController extends Controller
         $categoryId = $request->category_id;
 
         // Get all exams with their question counts grouped by topic
-        $query = Question::join('topics', 'questions.topic_id', '=', 'topics.id')
-            ->join('exams', 'questions.exam_id', '=', 'exams.id');
+        $query = Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->join('topics', 'questions.topic_id', '=', 'topics.id');
 
         if ($categoryId) {
             $query->where('exams.category_id', $categoryId);

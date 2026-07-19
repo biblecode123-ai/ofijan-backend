@@ -427,7 +427,7 @@ class DashboardService
         try {
             $examIds = DB::table('exams')->where('category_id', $categoryId)->pluck('id');
             if ($examIds && $examIds->isNotEmpty()) {
-                try { $uniqueStudents = DB::table('exam_attempts')->whereIn('exam_id', $examIds)->distinct('student_id')->count('student_id'); } catch (\Exception $e) { Log::warning("DashboardService - Student count failed for category {$categoryId}: " . $e->getMessage()); }
+                try { $uniqueStudents = DB::table('exam_attempts')->whereIn('exam_id', $examIds)->distinct('user_id')->count('user_id'); } catch (\Exception $e) { Log::warning("DashboardService - Student count failed for category {$categoryId}: " . $e->getMessage()); }
                 try { $totalAttempts = DB::table('exam_attempts')->whereIn('exam_id', $examIds)->count(); } catch (\Exception $e) { Log::warning("DashboardService - Attempt count failed for category {$categoryId}: " . $e->getMessage()); }
             }
         } catch (\Exception $e) { Log::warning("DashboardService - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage()); }

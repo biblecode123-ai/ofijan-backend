@@ -116,7 +116,9 @@ class QuestionController extends BaseController
                 }
 
                 if (! isset($questionData['order_number']) && isset($questionData['exam_id'])) {
-                    $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
+                    $questionData['order_number'] = DB::table('exam_questions')
+                        ->where('exam_id', $questionData['exam_id'])
+                        ->max('order_number') + 1;
                 }
 
                 $question = Question::create($questionData);

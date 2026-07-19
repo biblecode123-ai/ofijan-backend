@@ -941,7 +941,7 @@ class LeaderboardController extends Controller
             ->first();
 
         // Get user's exam attempts
-        $query = ExamAttempt::where('student_id', $userId)
+        $query = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed');
 
 

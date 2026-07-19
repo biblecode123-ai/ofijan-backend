@@ -53,7 +53,9 @@ class QuestionService
             }
 
             if (!isset($data['order_number']) && isset($data['exam_id'])) {
-                $data['order_number'] = Question::where('exam_id', $data['exam_id'])->max('order_number') + 1;
+                $data['order_number'] = DB::table('exam_questions')
+                    ->where('exam_id', $data['exam_id'])
+                    ->max('order_number') + 1;
             }
 
             if (isset($data['question_image']) && strpos($data['question_image'], 'data:image') === 0) {

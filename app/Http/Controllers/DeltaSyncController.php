@@ -181,7 +181,7 @@ class DeltaSyncController extends Controller
         // Build base query with optional filters
         $query = ExamAttempt::query();
         if ($studentId) {
-            $query->where('student_id', $studentId);
+            $query->where('user_id', $studentId);
         }
         if ($status) {
             $query->where('status', $status);
@@ -295,7 +295,7 @@ class DeltaSyncController extends Controller
                 ],
                 'submissions' => [
                     'total' => $studentId
-                        ? ExamAttempt::where('student_id', $studentId)->count()
+                        ? ExamAttempt::where('user_id', $studentId)->count()
                         : ExamAttempt::count(),
                     'latest_update' => ExamAttempt::max('updated_at'),
                 ],

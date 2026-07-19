@@ -205,19 +205,17 @@ class PublicExamService
         $questionLimit = $this->getQuestionLimit($user);
 
         $pivotCount = DB::table('exam_questions')->where('exam_id', $id)->count();
-        $legacyCount = DB::table('questions')->where('exam_id', $id)->count();
-        $totalQuestions = max($pivotCount, $legacyCount);
+        $totalQuestions = $pivotCount;
 
         $query = \App\Models\Question::with(['options', 'topic', 'passage']);
 
-        if ($pivotCount >= $legacyCount && $pivotCount > 0) {
+        if ($pivotCount > 0) {
             $query->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
                 ->where('exam_questions.exam_id', $id)
                 ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
                 ->orderBy('exam_questions.order_number', 'asc');
         } else {
-            $query->where('questions.exam_id', $id)
-                ->select('questions.*')
+            $query->select('questions.*')
                 ->addSelect(DB::raw('ROW_NUMBER() OVER(ORDER BY id ASC) as order_number'))
                 ->addSelect(DB::raw('1 as points'));
         }

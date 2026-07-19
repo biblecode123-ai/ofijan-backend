@@ -15,7 +15,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('system_settings')->where('setting_key', 'ai_model')->update([
-            'setting_value' => 'deepseek/deepseek-chat-v3-0324:free',
+            'setting_value' => 'nvidia/nemotron-3-super-120b-a12b:free',
         ]);
     }
 };
