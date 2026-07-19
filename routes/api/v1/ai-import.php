@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('ai-import')->group(function () {
     Route::post('/upload', [AIImportController::class, 'upload']);
+    Route::get('/', [AIImportController::class, 'index']);
     Route::get('/documents', [AIImportController::class, 'index']);
     Route::get('/history', [AIImportController::class, 'history']);
     Route::get('/{id}', [AIImportController::class, 'show']);
