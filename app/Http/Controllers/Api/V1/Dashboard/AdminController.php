@@ -582,6 +582,9 @@ class AdminController extends BaseController
         $settings = $request->all();
 
         foreach ($settings as $key => $value) {
+            if (is_array($value)) {
+                $value = json_encode($value);
+            }
             SystemSetting::updateOrCreate(
                 ['setting_key' => $key],
                 ['setting_value' => $value]

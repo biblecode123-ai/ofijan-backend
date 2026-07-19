@@ -8,17 +8,37 @@ use Illuminate\Support\Facades\Log;
 
 class OpenAIService implements AIProviderInterface
 {
-    private string $apiKey;
+    private array $apiKeys;
     private string $model;
     private string $baseUrl;
     private int $timeout;
 
+    private const RETRYABLE_STATUSES = [402, 429, 500, 502, 503, 504];
+
     public function __construct()
     {
-        $this->apiKey = (string) SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
-        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'gpt-4.1-mini')));
-        $this->baseUrl = (string) SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://api.openai.com/v1')));
+        $this->apiKeys = $this->loadApiKeys();
+        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'openrouter/free')));
+        $this->baseUrl = (string) SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://openrouter.ai/api/v1')));
         $this->timeout = (int) SystemSetting::get('ai_timeout', env('OPENAI_TIMEOUT', 60));
+    }
+
+    private function loadApiKeys(): array
+    {
+        $keysJson = SystemSetting::get('ai_api_keys', '');
+        if (!empty($keysJson)) {
+            $decoded = json_decode($keysJson, true);
+            if (is_array($decoded) && count($decoded) > 0) {
+                return array_values(array_filter(array_map('strval', $decoded)));
+            }
+        }
+
+        $singleKey = (string) SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
+        if (!empty($singleKey)) {
+            return [$singleKey];
+        }
+
+        return [];
     }
 
     public function generateStructuredResponse(string $systemPrompt, string $userPrompt, array $options = []): array
@@ -26,7 +46,7 @@ class OpenAIService implements AIProviderInterface
         $temperature = $options['temperature'] ?? 0.3;
         $maxTokens = $options['max_tokens'] ?? 2048;
 
-        $response = $this->callApi($systemPrompt, $userPrompt, $temperature, $maxTokens);
+        $response = $this->callApiWithFallback($systemPrompt, $userPrompt, $temperature, $maxTokens);
 
         $content = $response['choices'][0]['message']['content'] ?? '';
         $content = $this->stripMarkdownCodeFences($content);
@@ -45,7 +65,7 @@ class OpenAIService implements AIProviderInterface
         $temperature = $options['temperature'] ?? 0.7;
         $maxTokens = $options['max_tokens'] ?? 2048;
 
-        $response = $this->callApi($systemPrompt, $userPrompt, $temperature, $maxTokens);
+        $response = $this->callApiWithFallback($systemPrompt, $userPrompt, $temperature, $maxTokens);
 
         return $response['choices'][0]['message']['content'] ?? '';
     }
@@ -55,16 +75,43 @@ class OpenAIService implements AIProviderInterface
         return 'openai';
     }
 
-    private function callApi(string $systemPrompt, string $userPrompt, float $temperature, int $maxTokens): array
+    private function callApiWithFallback(string $systemPrompt, string $userPrompt, float $temperature, int $maxTokens): array
     {
-        if (empty($this->apiKey)) {
-            throw new \RuntimeException('AI API key is not configured. Please set it in Admin > Settings > AI.');
+        if (empty($this->apiKeys)) {
+            throw new \RuntimeException('No AI API keys configured. Add keys in Admin > Settings > AI.');
         }
 
+        $lastError = null;
+
+        foreach ($this->apiKeys as $index => $key) {
+            try {
+                $result = $this->callApi($key, $systemPrompt, $userPrompt, $temperature, $maxTokens);
+                if ($index > 0) {
+                    Log::info("AI fallback succeeded with key #" . ($index + 1));
+                }
+                return $result;
+            } catch (\RuntimeException $e) {
+                $lastError = $e;
+                $status = $this->extractStatus($e->getMessage());
+                Log::warning("AI key #" . ($index + 1) . " failed (HTTP {$status}): " . $e->getMessage());
+
+                if ($status === null || !in_array($status, self::RETRYABLE_STATUSES)) {
+                    throw $e;
+                }
+
+                continue;
+            }
+        }
+
+        throw $lastError ?? new \RuntimeException('All AI API keys failed.');
+    }
+
+    private function callApi(string $apiKey, string $systemPrompt, string $userPrompt, float $temperature, int $maxTokens): array
+    {
         $url = rtrim($this->baseUrl, '/') . '/chat/completions';
 
         $httpResponse = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->apiKey,
+            'Authorization' => 'Bearer ' . $apiKey,
             'Content-Type' => 'application/json',
         ])->timeout($this->timeout)->post($url, [
             'model' => $this->model,
@@ -77,14 +124,19 @@ class OpenAIService implements AIProviderInterface
         ]);
 
         if ($httpResponse->failed()) {
-            Log::error('AI API call failed', [
-                'status' => $httpResponse->status(),
-                'body' => $httpResponse->body(),
-            ]);
-            throw new \RuntimeException('AI API call failed: ' . $httpResponse->body());
+            $body = $httpResponse->body();
+            throw new \RuntimeException("AI API call failed (HTTP {$httpResponse->status()}): {$body}");
         }
 
         return $httpResponse->json();
+    }
+
+    private function extractStatus(string $message): ?int
+    {
+        if (preg_match('/HTTP (\d{3})/', $message, $m)) {
+            return (int) $m[1];
+        }
+        return null;
     }
 
     private function stripMarkdownCodeFences(string $content): string
