@@ -199,6 +199,23 @@ class Question extends Model
             ->withPivot('order_number', 'points');
     }
 
+    /**
+     * Backward-compatible convenience relation: returns the first related exam.
+     * Questions are linked to exams via the exam_questions pivot (many-to-many),
+     * but legacy code still references $question->exam / with('exam').
+     */
+    public function exam()
+    {
+        return $this->hasOneThrough(
+            Exam::class,
+            ExamQuestion::class,
+            'question_id',
+            'id',
+            'id',
+            'exam_id'
+        );
+    }
+
 
     public function studentAnswers()
     {

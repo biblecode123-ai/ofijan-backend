@@ -180,7 +180,7 @@ class QuestionService
     public function getApproved(int $perPage = 10): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
         return Question::where('approved', true)
-            ->whereNotNull('exam_id')
+            ->whereHas('exams')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
@@ -419,9 +419,13 @@ class QuestionService
             $popularityScore = $questionCount * 10;
 
             $examUsageCount = Question::where('topic_id', $topic->id)
-                ->whereNotNull('exam_id')
-                ->distinct('exam_id')
-                ->count('exam_id');
+                ->whereHas('exams')
+                ->with('exams')
+                ->get()
+                ->pluck('exams')
+                ->flatten()
+                ->unique('id')
+                ->count();
 
             if (is_array($topic->tags)) {
                 $popularityScore += count($topic->tags) * 2;

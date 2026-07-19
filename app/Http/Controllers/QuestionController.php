@@ -540,7 +540,7 @@ class QuestionController extends Controller
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         // Get questions that are approved and belong to an exam
         $questions = Question::where('approved', true)
-            ->whereNotNull('exam_id')
+            ->whereHas('exams')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);

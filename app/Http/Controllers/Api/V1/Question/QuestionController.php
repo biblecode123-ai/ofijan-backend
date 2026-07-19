@@ -353,7 +353,7 @@ class QuestionController extends BaseController
     public function getApproved(): JsonResponse
     {
         $questions = Question::where('approved', true)
-            ->whereNotNull('exam_id')
+            ->whereHas('exams')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
