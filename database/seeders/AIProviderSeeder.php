@@ -12,7 +12,7 @@ class AIProviderSeeder extends Seeder
         $defaults = [
             'ai_api_key' => env('OPENAI_API_KEY', ''),
             'ai_base_url' => env('OPENAI_BASE_URL', 'https://openrouter.ai/api/v1'),
-            'ai_model' => env('OPENAI_MODEL', 'openai/gpt-4.1-mini'),
+            'ai_model' => env('OPENAI_MODEL', 'nvidia/nemotron-3-super-120b-a12b:free'),
             'ai_timeout' => env('OPENAI_TIMEOUT', '60'),
         ];
 
