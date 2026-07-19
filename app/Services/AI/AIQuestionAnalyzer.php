@@ -60,17 +60,25 @@ class AIQuestionAnalyzer
         $prompt = $this->buildPrompt($question, $generateTypes);
         $systemPrompt = $this->getSystemPrompt();
 
-        $result = $this->ai->generateStructuredResponse($systemPrompt, $prompt, [
-            'temperature' => 0.3,
-            'max_tokens' => 2048,
-        ]);
+        try {
+            $result = $this->ai->generateStructuredResponse($systemPrompt, $prompt, [
+                'temperature' => 0.3,
+                'max_tokens' => 2048,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AI suggestion generation exception', [
+                'question_id' => $question->id,
+                'error' => $e->getMessage(),
+            ]);
+            return ['error' => $e->getMessage()];
+        }
 
         if (isset($result['error'])) {
             Log::error('AI suggestion generation failed', [
                 'question_id' => $question->id,
                 'error' => $result['error'],
             ]);
-            return [];
+            return $result;
         }
 
         return $result;

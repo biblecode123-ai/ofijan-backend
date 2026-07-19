@@ -34,8 +34,6 @@ class AIContentReadinessController extends BaseController
 
     public function aiImprove(Request $request, int $id): JsonResponse
     {
-        \Log::info("AI IMPROVE HIT", ['question_id' => $id, 'generate' => $request->input('generate'), 'user_id' => $request->user()?->id]);
-
         $validator = Validator::make($request->all(), [
             'generate' => 'required|array|min:1',
             'generate.*' => 'string|in:correct_answer,explanation,topic,subtopic,difficulty,bloom_level',
@@ -56,8 +54,12 @@ class AIContentReadinessController extends BaseController
 
             $suggestions = $this->analyzer->generateSuggestions($question, $request->generate);
 
-            if (empty($suggestions) || isset($suggestions['error'])) {
-                return $this->serverErrorResponse($suggestions['error'] ?? 'AI suggestion generation failed');
+            if (!empty($suggestions['error'])) {
+                return $this->errorResponse('AI service error: ' . $suggestions['error'], 502);
+            }
+
+            if (empty($suggestions)) {
+                return $this->errorResponse('AI returned no suggestions for this question', 422);
             }
 
             $stored = [];
