@@ -326,13 +326,22 @@ class AIContentReadinessController extends BaseController
     {
         $question = $suggestion->question;
 
+        if (!$question) {
+            throw new \RuntimeException('Question not found for suggestion');
+        }
+
+        $value = $suggestion->suggested_value;
+        if (is_null($value) || !is_array($value)) {
+            return;
+        }
+
         match ($suggestion->type) {
-            'correct_answer' => $this->applyCorrectAnswer($question, $suggestion->suggested_value),
-            'explanation' => $question->update(['explanation' => $suggestion->suggested_value['text'] ?? '']),
-            'topic' => $this->applyTopic($question, $suggestion->suggested_value),
-            'subtopic' => $this->applySubtopic($question, $suggestion->suggested_value),
-            'difficulty' => $question->update(['difficulty' => $suggestion->suggested_value['value'] ?? '']),
-            'bloom_level' => $question->update(['domain' => $suggestion->suggested_value['value'] ?? '']),
+            'correct_answer' => $this->applyCorrectAnswer($question, $value),
+            'explanation' => $question->update(['explanation' => $value['text'] ?? $value['value'] ?? $value['explanation'] ?? '']),
+            'topic' => $this->applyTopic($question, $value),
+            'subtopic' => $this->applySubtopic($question, $value),
+            'difficulty' => $question->update(['difficulty' => $value['value'] ?? $value['difficulty'] ?? '']),
+            'bloom_level' => $question->update(['domain' => $value['value'] ?? $value['bloom_level'] ?? '']),
             default => null,
         };
     }
@@ -340,8 +349,11 @@ class AIContentReadinessController extends BaseController
     private function applyCorrectAnswer(Question $question, array $suggested): void
     {
         if (isset($suggested['option_id'])) {
-            $question->options()->update(['is_correct' => false]);
-            $question->options()->where('id', $suggested['option_id'])->update(['is_correct' => true]);
+            $optionExists = $question->options()->where('id', $suggested['option_id'])->exists();
+            if ($optionExists) {
+                $question->options()->update(['is_correct' => false]);
+                $question->options()->where('id', $suggested['option_id'])->update(['is_correct' => true]);
+            }
         }
     }
 

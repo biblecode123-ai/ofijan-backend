@@ -18,7 +18,7 @@ class OpenAIService implements AIProviderInterface
     public function __construct()
     {
         $this->apiKeys = $this->loadApiKeys();
-        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'openrouter/free')));
+        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'deepseek/deepseek-chat-v3-0324:free')));
         $this->baseUrl = (string) SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://openrouter.ai/api/v1')));
         $this->timeout = (int) SystemSetting::get('ai_timeout', env('OPENAI_TIMEOUT', 60));
     }
