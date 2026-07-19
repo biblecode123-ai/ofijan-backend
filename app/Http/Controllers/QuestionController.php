@@ -257,9 +257,11 @@ class QuestionController extends Controller
                         ->max('order_number') + 1;
                 }
 
-                // Resolve a topic name (string) to a topic_id when no topic_id is provided.
-                if (empty($questionData['topic_id']) && $request->filled('topic')) {
-                    $topicName = trim((string) $request->input('topic'));
+                // Resolve a topic so every question is always linked to a valid topic_id.
+                // The QuestionObserver requires a topic_id; the frontend may send a numeric
+                // topic_id, a topic name string (topic / topic_name), or nothing at all.
+                if (empty($questionData['topic_id'])) {
+                    $topicName = trim((string) ($request->input('topic') ?? $request->input('topic_name') ?? ''));
                     if ($topicName !== '') {
                         $topic = \App\Models\Topic::firstOrCreate(
                             ['topic_name' => $topicName],
@@ -267,8 +269,17 @@ class QuestionController extends Controller
                         );
                         $questionData['topic_id'] = $topic->id;
                     }
-                    unset($questionData['topic']);
                 }
+
+                if (empty($questionData['topic_id'])) {
+                    $topic = \App\Models\Topic::firstOrCreate(
+                        ['topic_name' => 'General'],
+                        ['subject' => null, 'description' => null, 'is_active' => true]
+                    );
+                    $questionData['topic_id'] = $topic->id;
+                }
+
+                unset($questionData['topic'], $questionData['topic_name']);
 
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
