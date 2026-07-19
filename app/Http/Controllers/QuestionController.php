@@ -257,6 +257,19 @@ class QuestionController extends Controller
                         ->max('order_number') + 1;
                 }
 
+                // Resolve a topic name (string) to a topic_id when no topic_id is provided.
+                if (empty($questionData['topic_id']) && $request->filled('topic')) {
+                    $topicName = trim((string) $request->input('topic'));
+                    if ($topicName !== '') {
+                        $topic = \App\Models\Topic::firstOrCreate(
+                            ['topic_name' => $topicName],
+                            ['subject' => null, 'description' => null, 'is_active' => true]
+                        );
+                        $questionData['topic_id'] = $topic->id;
+                    }
+                    unset($questionData['topic']);
+                }
+
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
 

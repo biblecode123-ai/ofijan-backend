@@ -52,6 +52,20 @@ class QuestionService
                 $data['created_by'] = $userId;
             }
 
+            // Resolve a topic name (string) to a topic_id when no topic_id is provided.
+            // This supports clients (e.g. Excel bulk import) that send a topic name.
+            if (empty($data['topic_id']) && !empty($data['topic'])) {
+                $topicName = is_string($data['topic']) ? trim($data['topic']) : '';
+                if ($topicName !== '') {
+                    $topic = Topic::firstOrCreate(
+                        ['topic_name' => $topicName],
+                        ['subject' => null, 'description' => null, 'is_active' => true]
+                    );
+                    $data['topic_id'] = $topic->id;
+                }
+                unset($data['topic']);
+            }
+
             if (!isset($data['order_number']) && isset($data['exam_id'])) {
                 $data['order_number'] = DB::table('exam_questions')
                     ->where('exam_id', $data['exam_id'])
