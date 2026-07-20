@@ -76,6 +76,7 @@ class DatabaseSeeder extends Seeder
             Refactored\DepartmentsSeeder::class,
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
+            Refactored\Grade9to11Seeder::class,
             Academic\CourseSeeder::class,
             Refactored\FreshmanCoursesSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
