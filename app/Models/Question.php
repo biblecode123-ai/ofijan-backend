@@ -83,6 +83,7 @@ class Question extends Model
         'order_number',
         'passage_id',
         'group_id',
+        'exam_id',
     ];
 
     protected $casts = [

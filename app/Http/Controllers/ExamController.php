@@ -299,18 +299,17 @@ class ExamController extends Controller
                 'is_active' => $request->is_active ?? true,
             ]);
 
-            // Add questions to the exam
+            // Add questions to the exam via pivot table
+            $attachData = [];
             $orderNumber = 1;
-            $addedQuestionsCount = 0;
-
             foreach ($questionIds as $questionId) {
-                $question = Question::findOrFail($questionId);
-                $question->update([
-                    'exam_id' => $exam->id,
+                $attachData[$questionId] = [
                     'order_number' => $orderNumber++,
-                ]);
-                $addedQuestionsCount++;
+                    'points' => 1,
+                ];
             }
+            $exam->questions()->attach($attachData);
+            $addedQuestionsCount = count($questionIds);
 
             // Update milestone progress if the creator is an encoder
             if ($exam->created_by) {
