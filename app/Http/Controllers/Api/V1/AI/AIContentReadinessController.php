@@ -36,7 +36,7 @@ class AIContentReadinessController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'generate' => 'required|array|min:1',
-            'generate.*' => 'string|in:correct_answer,explanation,topic,subtopic,difficulty,bloom_level',
+            'generate.*' => 'string|in:correct_answer,explanation,topic,subtopic,difficulty,domain,bloom_level',
         ]);
 
         if ($validator->fails()) {
@@ -306,6 +306,115 @@ class AIContentReadinessController extends BaseController
         }
     }
 
+    public function bulkCategorize(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_id' => 'required|exists:exams,id',
+            'question_ids' => 'sometimes|array',
+            'question_ids.*' => 'integer|exists:questions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $examId = $request->input('exam_id');
+
+        $query = Question::with(['options', 'topic.chapter.course', 'subTopic'])
+            ->whereHas('exams', function ($q) use ($examId) {
+                $q->where('exams.id', $examId);
+            });
+
+        if ($request->has('question_ids') && !empty($request->input('question_ids'))) {
+            $query->whereIn('questions.id', $request->input('question_ids'));
+        } else {
+            $query->where(function ($q) {
+                $q->whereNull('domain')->orWhere('domain', '');
+            })->orWhere(function ($q) {
+                $q->whereNull('bloom_level')->orWhere('bloom_level', '');
+            });
+        }
+
+        $questions = $query->get();
+
+        if ($questions->isEmpty()) {
+            return $this->successResponse([
+                'processed' => 0,
+                'updated' => 0,
+                'results' => [],
+                'message' => 'All questions already have domain and bloom_level set',
+            ]);
+        }
+
+        $results = [];
+        $updated = 0;
+
+        foreach ($questions as $question) {
+            $generateTypes = [];
+            if (empty($question->domain)) {
+                $generateTypes[] = 'domain';
+            }
+            if (empty($question->bloom_level)) {
+                $generateTypes[] = 'bloom_level';
+            }
+
+            if (empty($generateTypes)) {
+                $results[] = [
+                    'question_id' => $question->id,
+                    'status' => 'skipped',
+                    'message' => 'Already categorized',
+                ];
+                continue;
+            }
+
+            try {
+                $suggestions = $this->analyzer->generateSuggestions($question, $generateTypes);
+
+                if (!empty($suggestions['error'])) {
+                    $results[] = [
+                        'question_id' => $question->id,
+                        'status' => 'error',
+                        'message' => $suggestions['error'],
+                    ];
+                    continue;
+                }
+
+                $updates = [];
+                if (isset($suggestions['domain']) && in_array($suggestions['domain'], ['cognitive', 'affective', 'psychomotor'])) {
+                    $updates['domain'] = $suggestions['domain'];
+                }
+                if (isset($suggestions['bloom_level']) && in_array($suggestions['bloom_level'], ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'])) {
+                    $updates['bloom_level'] = $suggestions['bloom_level'];
+                }
+
+                if (!empty($updates)) {
+                    $question->update($updates);
+                    $updated++;
+                }
+
+                $results[] = [
+                    'question_id' => $question->id,
+                    'status' => 'updated',
+                    'domain' => $updates['domain'] ?? $question->domain,
+                    'bloom_level' => $updates['bloom_level'] ?? $question->bloom_level,
+                    'confidence' => $suggestions['confidence_score'] ?? null,
+                ];
+            } catch (\Exception $e) {
+                $results[] = [
+                    'question_id' => $question->id,
+                    'status' => 'error',
+                    'message' => $e->getMessage(),
+                ];
+            }
+        }
+
+        return $this->successResponse([
+            'processed' => $questions->count(),
+            'updated' => $updated,
+            'results' => $results,
+        ], "Bulk categorization complete: {$updated}/{$questions->count()} questions updated");
+    }
+
     private function extractSuggestionForType(array $suggestions, string $type): mixed
     {
         return match ($type) {
@@ -314,6 +423,7 @@ class AIContentReadinessController extends BaseController
             'topic' => $suggestions['suggested_topic'] ?? null,
             'subtopic' => $suggestions['suggested_subtopic'] ?? null,
             'difficulty' => ['value' => $suggestions['difficulty'] ?? null],
+            'domain' => ['value' => $suggestions['domain'] ?? null],
             'bloom_level' => ['value' => $suggestions['bloom_level'] ?? null],
             default => null,
         };
@@ -327,7 +437,8 @@ class AIContentReadinessController extends BaseController
             'topic' => $question->topic?->topic_name,
             'subtopic' => $question->subTopic?->name,
             'difficulty' => $question->difficulty,
-            'bloom_level' => $question->domain,
+            'domain' => $question->domain,
+            'bloom_level' => $question->bloom_level,
             default => null,
         };
     }
@@ -351,7 +462,8 @@ class AIContentReadinessController extends BaseController
             'topic' => $this->applyTopic($question, $value),
             'subtopic' => $this->applySubtopic($question, $value),
             'difficulty' => $this->applySimpleField($question, 'difficulty', $value['value'] ?? $value['difficulty'] ?? null),
-            'bloom_level' => $this->applySimpleField($question, 'domain', $value['value'] ?? $value['bloom_level'] ?? null),
+            'domain' => $this->applySimpleField($question, 'domain', $value['value'] ?? $value['domain'] ?? null),
+            'bloom_level' => $this->applySimpleField($question, 'bloom_level', $value['value'] ?? $value['bloom_level'] ?? null),
             default => null,
         };
     }
