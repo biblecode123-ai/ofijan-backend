@@ -234,7 +234,7 @@ class AIContentReadinessController extends BaseController
         }
 
         try {
-            $suggestion = AIContentSuggestion::findOrFail($id);
+            $suggestion = AIContentSuggestion::with('question')->findOrFail($id);
 
             if ($suggestion->status !== 'pending') {
                 return $this->errorResponse('Suggestion is already ' . $suggestion->status, 422);
@@ -253,7 +253,8 @@ class AIContentReadinessController extends BaseController
                 DB::commit();
             } catch (\Exception $e) {
                 DB::rollBack();
-                return $this->serverErrorResponse('Failed to approve suggestion', $e);
+                report($e);
+                return $this->serverErrorResponse('Failed to approve suggestion: ' . $e->getMessage(), $e);
             }
 
             return $this->successResponse(
@@ -337,11 +338,11 @@ class AIContentReadinessController extends BaseController
 
         match ($suggestion->type) {
             'correct_answer' => $this->applyCorrectAnswer($question, $value),
-            'explanation' => $question->update(['explanation' => $value['text'] ?? $value['value'] ?? $value['explanation'] ?? '']),
+            'explanation' => $this->applyExplanation($question, $value),
             'topic' => $this->applyTopic($question, $value),
             'subtopic' => $this->applySubtopic($question, $value),
-            'difficulty' => $question->update(['difficulty' => $value['value'] ?? $value['difficulty'] ?? '']),
-            'bloom_level' => $question->update(['domain' => $value['value'] ?? $value['bloom_level'] ?? '']),
+            'difficulty' => $this->applySimpleField($question, 'difficulty', $value['value'] ?? $value['difficulty'] ?? null),
+            'bloom_level' => $this->applySimpleField($question, 'domain', $value['value'] ?? $value['bloom_level'] ?? null),
             default => null,
         };
     }
@@ -357,15 +358,28 @@ class AIContentReadinessController extends BaseController
         }
     }
 
+    private function applyExplanation(Question $question, array $suggested): void
+    {
+        $text = $suggested['text'] ?? $suggested['value'] ?? $suggested['explanation'] ?? null;
+        if (!empty($text)) {
+            $question->update(['explanation' => $text]);
+        }
+    }
+
     private function applyTopic(Question $question, array $suggested): void
     {
         if (isset($suggested['id'])) {
-            $question->update(['topic_id' => $suggested['id']]);
+            $topic = \App\Models\Topic::withTrashed()->find($suggested['id']);
+            if ($topic) {
+                $question->update(['topic_id' => $topic->id]);
+            }
         } elseif (isset($suggested['name'])) {
-            $topic = \App\Models\Topic::firstOrCreate(
-                ['topic_name' => $suggested['name']],
-                ['description' => $suggested['description'] ?? '']
-            );
+            $attrs = ['topic_name' => $suggested['name']];
+            $defaults = ['description' => $suggested['description'] ?? ''];
+            if (!empty($suggested['chapter_id'])) {
+                $defaults['chapter_id'] = $suggested['chapter_id'];
+            }
+            $topic = \App\Models\Topic::firstOrCreate($attrs, $defaults);
             $question->update(['topic_id' => $topic->id]);
         }
     }
@@ -373,13 +387,23 @@ class AIContentReadinessController extends BaseController
     private function applySubtopic(Question $question, array $suggested): void
     {
         if (isset($suggested['id'])) {
-            $question->update(['sub_topic_id' => $suggested['id']]);
+            $subtopic = \App\Models\SubTopic::withTrashed()->find($suggested['id']);
+            if ($subtopic) {
+                $question->update(['sub_topic_id' => $subtopic->id]);
+            }
         } elseif (isset($suggested['name'])) {
             $subtopic = \App\Models\SubTopic::firstOrCreate(
                 ['name' => $suggested['name']],
                 ['description' => $suggested['description'] ?? '']
             );
             $question->update(['sub_topic_id' => $subtopic->id]);
+        }
+    }
+
+    private function applySimpleField(Question $question, string $field, mixed $value): void
+    {
+        if (!empty($value)) {
+            $question->update([$field => $value]);
         }
     }
 }
