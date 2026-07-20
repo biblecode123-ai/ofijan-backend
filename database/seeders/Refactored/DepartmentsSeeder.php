@@ -86,6 +86,9 @@ class DepartmentsSeeder extends Seeder
             ['id' => 58, 'name' => 'Developmental Economics', 'college_id' => 1, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 59, 'name' => 'Chemical Engineering', 'college_id' => null, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 70, 'name' => '.', 'college_id' => null, 'created_at' => null, 'updated_at' => null, 'deleted_at' => '2025-12-17 16:27:20'],
+            ['id' => 71, 'name' => 'GIS (Geographic Information Systems)', 'college_id' => 1, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 89, 'name' => 'Freshman - Natural', 'college_id' => 19, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 90, 'name' => 'Freshman - Social', 'college_id' => 19, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
         DB::table('departments')->insertOrIgnore($data);
     }

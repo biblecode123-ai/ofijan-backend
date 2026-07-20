@@ -73,12 +73,11 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
             Refactored\CollegesSeeder::class,
-            Academic\CollegeSeeder::class,
             Refactored\DepartmentsSeeder::class,
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
-            Academic\DepartmentSeeder::class,
             Academic\CourseSeeder::class,
+            Refactored\FreshmanCoursesSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
             Academic\AnthSubTopicSeeder::class,
