@@ -79,6 +79,7 @@ class DatabaseSeeder extends Seeder
             Refactored\Grade9to11Seeder::class,
             Academic\CourseSeeder::class,
             Refactored\FreshmanCoursesSeeder::class,
+            Academic\BaseTopicsSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
             Academic\AnthSubTopicSeeder::class,
