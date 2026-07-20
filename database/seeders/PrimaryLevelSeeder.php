@@ -63,7 +63,9 @@ class PrimaryLevelSeeder extends Seeder
 
         // All regional course data
         $regionalData = $this->getOromiaCourses()
-            + $this->getAmharaCourses();
+            + $this->getAmharaCourses()
+            + $this->getTigrayCourses()
+            + $this->getSomaliCourses();
 
         foreach ($regionalData as $regionId => $regionGrades) {
             $regionName = DB::table('regions')->where('id', $regionId)->value('name');
@@ -189,6 +191,100 @@ class PrimaryLevelSeeder extends Seeder
             ['cte',               'የሙያና ቴክኒክ ትምህርት'],
             ['arts',              'የኪነ-ጥበብ ትምህርት'],
             ['pe',                'የጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getTigrayCourses(): array
+    {
+        $regionId = 4;
+
+        $grade6 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['environmental_science', 'ከባቢያዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋን ስነ ምግባርን'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        $grade7 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['general_science',   'ሓፈሻዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋ'],
+            ['ict',               'ቴክኖሎጂ ሓበሬታ'],
+            ['cte',               'ስራሕን ቴክኒክን ትምህርቲ'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        $grade8 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['general_science',   'ሓፈሻዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋ'],
+            ['ict',               'ቴክኖሎጂ ሓበሬታ'],
+            ['cte',               'ስራሕን ቴክኒክን ትምህርቲ'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getSomaliCourses(): array
+    {
+        $regionId = 5;
+
+        $grade6 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['environmental_science', 'Cilmiga Deegaanka'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        $grade7 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['general_science',   'Saynis Guud'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['ict',               'Tiknoolajiyada Macluumaadka'],
+            ['cte',               'Waxbarashada Farsamada'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        $grade8 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['general_science',   'Saynis Guud'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['ict',               'Tiknoolajiyada Macluumaadka'],
+            ['cte',               'Waxbarashada Farsamada'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
         ];
 
         return [$regionId => [$grade6, $grade7, $grade8]];
