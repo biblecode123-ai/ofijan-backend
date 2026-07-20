@@ -127,8 +127,6 @@ class DatabaseSeeder extends Seeder
             Academic\FlenChapterSeeder::class,
             Academic\FlenTopicSeeder::class,
             Academic\FlenSubTopicSeeder::class,
-            // Use Academic version for TopicSeeder if Refactored is missing
-            Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
