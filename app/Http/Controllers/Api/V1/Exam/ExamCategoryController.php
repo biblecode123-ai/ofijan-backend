@@ -512,12 +512,13 @@ class ExamCategoryController extends BaseController
                     ->groupBy('exams.category_id')
                     ->pluck('total', 'exams.category_id');
                 
-                // If many-to-many returned nothing, try one-to-many
+                // If many-to-many returned nothing, fall back to a pivot-based query
                 if ($categoryQuestionCounts->isEmpty()) {
                     $categoryQuestionCounts = DB::table('questions')
-                        ->join('exams', 'questions.exam_id', '=', 'exams.id')
+                        ->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                         ->whereNull('exams.deleted_at')
-                        ->select('exams.category_id', DB::raw('count(questions.id) as total'))
+                        ->select('exams.category_id', DB::raw('count(DISTINCT questions.id) as total'))
                         ->groupBy('exams.category_id')
                         ->pluck('total', 'exams.category_id');
                 }

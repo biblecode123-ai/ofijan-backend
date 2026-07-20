@@ -10,9 +10,14 @@ class SettingsController extends BaseController
 {
     public function getSettings()
     {
-        $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
+        try {
+            $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
 
-        return $this->successResponse($settings);
+            return $this->successResponse($settings);
+        } catch (\Exception $e) {
+            \Log::error('SettingsController::getSettings error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to load settings: ' . (config('app.debug') ? $e->getMessage() : 'Server error'));
+        }
     }
 
     public function updateSettings(Request $request)

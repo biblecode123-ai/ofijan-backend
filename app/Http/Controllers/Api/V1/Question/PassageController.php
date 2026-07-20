@@ -32,7 +32,10 @@ class PassageController extends BaseController
      */
     public function listAll(): JsonResponse
     {
-        $passages = Passage::select('id', 'title')->orderBy('title', 'asc')->get();
+        $passages = Passage::select('id', 'title', 'content')
+            ->withCount('questions')
+            ->orderBy('title', 'asc')
+            ->get();
         return $this->successResponse($passages, 'Passages retrieved successfully');
     }
 

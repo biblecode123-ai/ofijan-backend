@@ -10,6 +10,8 @@ class AISuggestion extends Model
 {
     use HasFactory;
 
+    protected $table = 'ai_content_suggestions';
+
     protected $fillable = [
         'question_id',
         'type',

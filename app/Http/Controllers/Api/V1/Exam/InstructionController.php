@@ -14,7 +14,16 @@ class InstructionController extends BaseController
         $query = Instruction::query();
 
         if ($request->has('context_type') && $request->has('context_id')) {
-            $query->where('context_type', $request->context_type)
+            $contextType = $request->context_type;
+            // Accept both short names (e.g. "exam") and full class names (e.g. "App\Models\Exam")
+            if (!str_contains($contextType, '\\')) {
+                $contextType = 'App\\Models\\' . ucfirst($contextType);
+                // Special case: "group" maps to QuestionGroup
+                if ($request->context_type === 'group') {
+                    $contextType = 'App\\Models\\QuestionGroup';
+                }
+            }
+            $query->where('context_type', $contextType)
                   ->where('context_id', $request->context_id);
         }
 

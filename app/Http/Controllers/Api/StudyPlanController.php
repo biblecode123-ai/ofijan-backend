@@ -27,8 +27,27 @@ class StudyPlanController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = StudyPlan::with(['department', 'targets', 'availabilities'])
-            ->where('student_id', auth()->id() ?? 1);
+        $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
+
+        $user = auth()->user();
+        if ($user && $user->role && $user->role->name !== 'admin') {
+            $query->where('student_id', $user->id);
+        }
+
+        if ($request->has('student_id')) {
+            $query->where('student_id', $request->student_id);
+        }
+
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('id', 'like', "%{$search}%")
+                  ->orWhere('student_id', 'like', "%{$search}%")
+                  ->orWhereHas('student', function ($sq) use ($search) {
+                      $sq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
 
         if ($request->has('purpose')) {
             $query->where('purpose', $request->purpose);
@@ -37,7 +56,7 @@ class StudyPlanController extends Controller
             $query->where('status', $request->status);
         }
 
-        $studyPlans = $query->latest()->paginate(15);
+        $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
 
         return StudyPlanResource::collection($studyPlans);
     }

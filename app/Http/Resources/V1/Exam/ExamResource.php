@@ -73,6 +73,17 @@ class ExamResource extends JsonResource
                     ];
                 });
             }),
+
+            'instructions' => $this->whenLoaded('instructions', function () {
+                return $this->instructions->sortBy('order_index')->values()->map(function ($instruction) {
+                    return [
+                        'id' => $instruction->id,
+                        'content' => $instruction->content,
+                        'order_index' => $instruction->order_index,
+                        'is_active' => $instruction->is_active,
+                    ];
+                });
+            }),
         ];
     }
 }

@@ -245,7 +245,7 @@ class SecureExamController extends Controller
 
         $student = $request->user();
         $attempt = ExamAttempt::where('id', $attemptId)
-            ->where('student_id', $student->id)
+            ->where('user_id', $student->id)
             ->firstOrFail();
 
         // Check if attempt is still valid
@@ -297,7 +297,7 @@ class SecureExamController extends Controller
 
         $student = $request->user();
         $attempt = ExamAttempt::where('id', $attemptId)
-            ->where('student_id', $student->id)
+            ->where('user_id', $student->id)
             ->firstOrFail();
 
         // Complete the attempt

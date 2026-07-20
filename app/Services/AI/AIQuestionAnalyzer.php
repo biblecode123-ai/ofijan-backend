@@ -34,8 +34,11 @@ class AIQuestionAnalyzer
             'difficulty' => [
                 'exists' => !empty($question->difficulty),
             ],
-            'bloom_level' => [
+            'domain' => [
                 'exists' => !empty($question->domain),
+            ],
+            'bloom_level' => [
+                'exists' => !empty($question->bloom_level),
             ],
         ];
 
@@ -60,17 +63,25 @@ class AIQuestionAnalyzer
         $prompt = $this->buildPrompt($question, $generateTypes);
         $systemPrompt = $this->getSystemPrompt();
 
-        $result = $this->ai->generateStructuredResponse($systemPrompt, $prompt, [
-            'temperature' => 0.3,
-            'max_tokens' => 2048,
-        ]);
+        try {
+            $result = $this->ai->generateStructuredResponse($systemPrompt, $prompt, [
+                'temperature' => 0.3,
+                'max_tokens' => 2048,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AI suggestion generation exception', [
+                'question_id' => $question->id,
+                'error' => $e->getMessage(),
+            ]);
+            return ['error' => $e->getMessage()];
+        }
 
         if (isset($result['error'])) {
             Log::error('AI suggestion generation failed', [
                 'question_id' => $question->id,
                 'error' => $result['error'],
             ]);
-            return [];
+            return $result;
         }
 
         return $result;
@@ -158,8 +169,22 @@ class AIQuestionAnalyzer
         if (in_array('difficulty', $generateTypes)) {
             $lines[] = 'For "difficulty", return: {"difficulty": "easy|medium|hard"}';
         }
+        if (in_array('domain', $generateTypes)) {
+            $lines[] = 'For "domain", classify the question into one of these learning domains:';
+            $lines[] = '  - "cognitive": Knowledge-based, thinking, recall, comprehension, analysis';
+            $lines[] = '  - "affective": Feelings, attitudes, values, emotions, motivations';
+            $lines[] = '  - "psychomotor": Physical skills, manual dexterity, coordination, practical tasks';
+            $lines[] = '  Return: {"domain": "cognitive|affective|psychomotor"}';
+        }
         if (in_array('bloom_level', $generateTypes)) {
-            $lines[] = 'For "bloom_level", return: {"bloom_level": "remember|understand|apply|analyze|evaluate|create"}';
+            $lines[] = 'For "bloom_level", classify based on Bloom\'s Taxonomy:';
+            $lines[] = '  - "remember": Recall facts (define, list, name)';
+            $lines[] = '  - "understand": Explain ideas (describe, explain, summarize)';
+            $lines[] = '  - "apply": Use knowledge (calculate, solve, demonstrate)';
+            $lines[] = '  - "analyze": Break down information (compare, contrast, examine)';
+            $lines[] = '  - "evaluate": Make judgments (justify, critique, assess)';
+            $lines[] = '  - "create": Produce something new (design, construct, formulate)';
+            $lines[] = '  Return: {"bloom_level": "remember|understand|apply|analyze|evaluate|create"}';
         }
 
         $lines[] = '';
@@ -176,14 +201,29 @@ You are an expert educational content analyst and curriculum specialist for the 
 Your role is to:
 1. Analyze exam questions for completeness and educational quality
 2. Generate missing content like explanations, difficulty levels, and Bloom's taxonomy classifications
-3. Identify the most appropriate topic and subtopic classifications
+3. Classify questions into learning domains (cognitive, affective, psychomotor)
+4. Identify the most appropriate topic and subtopic classifications
+
+Domain Classification Rules:
+- cognitive: Question tests thinking, knowledge recall, comprehension, analysis, reasoning
+- affective: Question tests feelings, attitudes, values, motivations, emotional responses
+- psychomotor: Question tests physical skills, manual tasks, coordination, practical application
+
+Bloom's Taxonomy Rules (Level 1-6):
+- remember (1): Recall facts - define, list, name, identify
+- understand (2): Explain ideas - describe, explain, summarize, interpret
+- apply (3): Use knowledge - calculate, solve, demonstrate, implement
+- analyze (4): Break down information - compare, contrast, examine, differentiate
+- evaluate (5): Make judgments - justify, critique, assess, recommend
+- create (6): Produce something new - design, construct, formulate, develop
 
 Rules:
 - Always respond with valid JSON only, no extra text
 - Never include markdown code fences in your response
 - Base suggestions on the question content and educational best practices
 - For difficulty: consider the cognitive complexity required
-- For bloom_level: classify based on what the question asks the student to do
+- For domain: focus on what the question primarily assesses
+- For bloom_level: classify based on the highest thinking skill the question requires
 - For explanations: write clear, educational explanations that help students learn
 - For correct_answer: only suggest if clearly determinable from the question context
 - Include a confidence_score (0.0-1.0) reflecting your certainty

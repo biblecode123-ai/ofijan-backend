@@ -8,12 +8,30 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Schema;
 
 class StudyMaterialController extends BaseController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = StudyMaterial::with(['course', 'chapter', 'topic', 'subTopic', 'creator'])->where('is_active', true);
+        $query = StudyMaterial::query()->where('is_active', true);
+
+        // Only load relationships that exist
+        $withRelations = ['course', 'creator'];
+        if (Schema::hasColumn('study_materials', 'chapter_id')) {
+            $withRelations[] = 'chapter';
+        }
+        if (Schema::hasColumn('study_materials', 'topic_id')) {
+            $withRelations[] = 'topic';
+        }
+        if (Schema::hasColumn('study_materials', 'sub_topic_id') && class_exists(\App\Models\SubTopic::class)) {
+            try {
+                $withRelations[] = 'subTopic';
+            } catch (\Exception $e) {
+                // subTopic relationship may fail if table doesn't exist
+            }
+        }
+        $query->with($withRelations);
 
         if ($request->has('type')) {
             $query->where('type', $request->type);
@@ -37,32 +55,66 @@ class StudyMaterialController extends BaseController
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'type' => 'required|in:blueprint,short_note,book,other',
-            'file' => 'required|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip|max:51200',
+            'type' => 'required|in:short_note,book',
+            'material_type' => 'nullable|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
+            'file' => 'required|file|max:51200',
+            'course_id' => 'required|exists:courses,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'chapter_id' => 'nullable|exists:chapters,id',
+            'topic_id' => 'nullable|exists:topics,id',
+            'sub_topic_id' => 'nullable|exists:sub_topics,id',
+            'content' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+            'is_recommended' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $file = $request->file('file');
+        $data = $validator->validated();
 
-        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $filePath = $file->storeAs('study_materials', $fileName, 'public');
+        // Auto-derive material_type from file extension if not provided
+        if (empty($data['material_type']) && $request->hasFile('file')) {
+            $ext = strtolower($request->file('file')->getClientOriginalExtension());
+            $extMap = [
+                'pdf' => 'pdf', 'doc' => 'doc', 'docx' => 'docx',
+                'ppt' => 'ppt', 'pptx' => 'pptx', 'txt' => 'txt',
+                'jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'gif' => 'image', 'webp' => 'image',
+                'mp4' => 'video', 'avi' => 'video', 'mov' => 'video',
+            ];
+            $data['material_type'] = $extMap[$ext] ?? 'other';
+        }
 
-        $material = StudyMaterial::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'type' => $request->type,
-            'file_path' => $filePath,
-            'original_filename' => $file->getClientOriginalName(),
-            'file_extension' => $file->getClientOriginalExtension(),
-            'file_size' => $file->getSize(),
-            'created_by' => auth()->id() ?? 1,
-            'is_active' => true,
-        ]);
+        // Hierarchy validation: chapter requires course, topic requires chapter, sub_topic requires topic
+        if (!empty($data['chapter_id']) && empty($data['course_id'])) {
+            return $this->validationErrorResponse(['chapter_id' => ['course_id is required when chapter_id is provided']]);
+        }
+        if (!empty($data['topic_id']) && empty($data['chapter_id'])) {
+            return $this->validationErrorResponse(['topic_id' => ['chapter_id is required when topic_id is provided']]);
+        }
+        if (!empty($data['sub_topic_id']) && empty($data['topic_id'])) {
+            return $this->validationErrorResponse(['sub_topic_id' => ['topic_id is required when sub_topic_id is provided']]);
+        }
 
-        return $this->createdResponse($material, 'Study material uploaded successfully');
+        // Store file if provided
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filePath = $file->storeAs('study_materials', $fileName, 'public');
+
+            $data['file_path'] = $filePath;
+            $data['original_filename'] = $file->getClientOriginalName();
+            $data['file_extension'] = $file->getClientOriginalExtension();
+            $data['file_size'] = $file->getSize();
+        }
+
+        $data['created_by'] = auth()->id();
+        $data['is_active'] = $data['is_active'] ?? true;
+
+        $material = StudyMaterial::create($data);
+
+        return $this->createdResponse($material->load(['course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material uploaded successfully');
     }
 
     public function show(StudyMaterial $studyMaterial): JsonResponse
@@ -100,16 +152,35 @@ class StudyMaterialController extends BaseController
             'title' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
             'type' => 'sometimes|in:blueprint,short_note,book,other',
+            'course_id' => 'sometimes|required|exists:courses,id',
+            'chapter_id' => 'nullable|exists:chapters,id',
+            'topic_id' => 'nullable|exists:topics,id',
+            'sub_topic_id' => 'nullable|exists:sub_topics,id',
+            'content' => 'nullable|string',
             'is_active' => 'sometimes|boolean',
+            'is_recommended' => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $studyMaterial->update($validator->validated());
+        $data = $validator->validated();
 
-        return $this->successResponse($studyMaterial, 'Study material updated successfully');
+        // Hierarchy validation
+        if (!empty($data['chapter_id']) && empty($data['course_id']) && empty($studyMaterial->course_id)) {
+            return $this->validationErrorResponse(['chapter_id' => ['course_id is required when chapter_id is provided']]);
+        }
+        if (!empty($data['topic_id']) && empty($data['chapter_id']) && empty($studyMaterial->chapter_id)) {
+            return $this->validationErrorResponse(['topic_id' => ['chapter_id is required when topic_id is provided']]);
+        }
+        if (!empty($data['sub_topic_id']) && empty($data['topic_id']) && empty($studyMaterial->topic_id)) {
+            return $this->validationErrorResponse(['sub_topic_id' => ['topic_id is required when sub_topic_id is provided']]);
+        }
+
+        $studyMaterial->update($data);
+
+        return $this->successResponse($studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material updated successfully');
     }
 
     public function destroy(StudyMaterial $studyMaterial): JsonResponse

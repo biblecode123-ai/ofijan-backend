@@ -758,7 +758,7 @@ class LeaderboardController extends BaseController
             ->where('leaderboard_type', $type)
             ->first();
 
-        $query = ExamAttempt::where('student_id', $userId)
+        $query = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed');
 
         if ($type !== 'lifetime') {

@@ -47,11 +47,16 @@ class CurriculumController extends Controller
         return response()->json(['data' => []]);
     }
 
-    public function tree(int $departmentId): JsonResponse
+    public function tree(int $departmentId, Request $request): JsonResponse
     {
-        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
-            ->with(['chapters' => fn($q) => $q->with('topics.subTopics')->orderBy('order_index')])
-            ->get();
+        $query = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
+            ->with(['chapters' => fn($q) => $q->with('topics.subTopics')->orderBy('order_index')]);
+
+        if ($request->filled('region_id')) {
+            $query->where('region_id', $request->integer('region_id'));
+        }
+
+        $courses = $query->get();
 
         return response()->json(['data' => $courses]);
     }
@@ -307,11 +312,16 @@ class CurriculumController extends Controller
         return response()->json(['message' => 'SubTopic deleted']);
     }
 
-    public function departmentCourses(int $departmentId): JsonResponse
+    public function departmentCourses(int $departmentId, Request $request): JsonResponse
     {
-        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
-            ->with(['chapters', 'departments.college'])
-            ->get()
+        $query = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
+            ->with(['chapters', 'departments.college']);
+
+        if ($request->filled('region_id')) {
+            $query->where('region_id', $request->integer('region_id'));
+        }
+
+        $courses = $query->get()
             ->map(function ($course) {
                 $dept = $course->departments->first();
                 return [

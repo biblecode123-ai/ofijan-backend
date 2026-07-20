@@ -73,12 +73,13 @@ class DatabaseSeeder extends Seeder
         $this->command->info('[Phase 2] Seeding Academic Data...');
         $this->call([
             Refactored\CollegesSeeder::class,
-            Academic\CollegeSeeder::class,
             Refactored\DepartmentsSeeder::class,
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
-            Academic\DepartmentSeeder::class,
+            Refactored\Grade9to11Seeder::class,
             Academic\CourseSeeder::class,
+            Refactored\FreshmanCoursesSeeder::class,
+            Academic\BaseTopicsSeeder::class,
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
             Academic\AnthSubTopicSeeder::class,
@@ -127,8 +128,6 @@ class DatabaseSeeder extends Seeder
             Academic\FlenChapterSeeder::class,
             Academic\FlenTopicSeeder::class,
             Academic\FlenSubTopicSeeder::class,
-            // Use Academic version for TopicSeeder if Refactored is missing
-            Academic\TopicSeeder::class, 
             Academic\ExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
@@ -198,6 +197,9 @@ class DatabaseSeeder extends Seeder
             Academic\PsychologyChapter3Seeder::class,
             Academic\PsychologyChapter4Seeder::class,
             Academic\EnglishPassageSeeder::class,
+            Academic\GATExamSeeder::class,
+            Academic\GATQuantitativeExamSeeder::class,
+            LawCourseSeeder::class,
         ]);
     }
 
@@ -245,10 +247,6 @@ class DatabaseSeeder extends Seeder
             CurriculumSeeder::class,
             BlueprintSeeder::class,
             StudyPlanSeeder::class,
-            StudyPlanTargetSeeder::class,
-            StudyPlanTaskSeeder::class,
-            StudyPlanAvailabilitySeeder::class,
-            StudyPlanNotificationSeeder::class,
             StudyMaterialSeeder::class,
         ]);
     }

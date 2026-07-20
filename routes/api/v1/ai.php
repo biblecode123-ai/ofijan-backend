@@ -17,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::get('/questions/{id}/content-analysis', [AIContentReadinessController::class, 'contentAnalysis']);
     Route::post('/questions/{id}/ai-improve', [AIContentReadinessController::class, 'aiImprove']);
+    Route::post('/questions/bulk-categorize', [AIContentReadinessController::class, 'bulkCategorize']);
 
     Route::post('/content-readiness/ai-scan', [AIContentReadinessController::class, 'scan']);
 });

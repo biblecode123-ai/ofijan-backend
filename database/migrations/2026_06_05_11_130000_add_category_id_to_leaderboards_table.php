@@ -8,6 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('leaderboards', 'category_id')) {
+            return;
+        }
         Schema::table('leaderboards', function (Blueprint $table) {
             $table->foreignId('category_id')->nullable()->after('exam_id')->constrained('exam_categories')->nullOnDelete();
             // Use raw SQL to avoid Doctrine DBAL enum type issues

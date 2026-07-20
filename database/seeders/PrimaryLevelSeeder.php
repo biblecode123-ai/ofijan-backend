@@ -9,123 +9,471 @@ class PrimaryLevelSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('Seeding Primary Level College & Departments...');
+        $this->command->info('Seeding Primary Level...');
 
+        $this->seedRegions();
+        $this->seedCollegeAndCourses();
+
+        $this->command->info('Primary Level seeded successfully.');
+    }
+
+    private function seedRegions(): void
+    {
+        $regions = [
+            ['id' => 1,  'name' => 'Oromia',       'slug' => 'oromia',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 2,  'name' => 'Amhara',        'slug' => 'amhara',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 3,  'name' => 'SNNPR',         'slug' => 'snnpr',        'created_at' => now(), 'updated_at' => now()],
+            ['id' => 4,  'name' => 'Tigray',        'slug' => 'tigray',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 5,  'name' => 'Somali',        'slug' => 'somali',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 6,  'name' => 'Benishangul-Gumuz', 'slug' => 'benishangul-gumuz', 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 7,  'name' => 'Gambela',       'slug' => 'gambela',      'created_at' => now(), 'updated_at' => now()],
+            ['id' => 8,  'name' => 'Harari',        'slug' => 'harari',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 9,  'name' => 'Dire Dawa',     'slug' => 'dire-dawa',    'created_at' => now(), 'updated_at' => now()],
+            ['id' => 10, 'name' => 'Sidama',        'slug' => 'sidama',       'created_at' => now(), 'updated_at' => now()],
+            ['id' => 11, 'name' => 'Central Ethiopia Regional State', 'slug' => 'central-ethiopia', 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 12, 'name' => 'South Ethiopia Regional State',   'slug' => 'south-ethiopia',   'created_at' => now(), 'updated_at' => now()],
+            ['id' => 13, 'name' => 'South West Ethiopia Regional State', 'slug' => 'south-west-ethiopia', 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 14, 'name' => 'Addis Ababa',  'slug' => 'addis-ababa',   'created_at' => now(), 'updated_at' => now()],
+        ];
+
+        DB::table('regions')->insertOrIgnore($regions);
+        $this->command->info('Seeded ' . count($regions) . ' regions.');
+    }
+
+    private function seedCollegeAndCourses(): void
+    {
         $college = DB::table('colleges')->insertGetId([
-            'name' => 'College of Primary Level',
-            'created_at' => now(),
-            'updated_at' => now(),
+            'name'         => 'College of Primary Level',
+            'abbreviation' => 'PRI',
+            'created_at'   => now(),
+            'updated_at'   => now(),
         ]);
         $this->command->info("College: College of Primary Level (id: {$college})");
 
-        $grades = ['Grade 6', 'Grade 7', 'Grade 8'];
-        $subjects = [
-            'Mother Tongue',
-            'English',
-            'Amharic',
-            'Mathematics',
-            'General Science',
-            'Social Studies',
-            'Citizenship Education',
-            'Career and Technical Education',
-            'Performing and Visual Arts',
-            'Health and Physical Education',
-        ];
-
-        foreach ($grades as $gi => $grade) {
-            $dept = DB::table('departments')->insertGetId([
-                'name' => $grade,
+        // Shared departments (Grade 6, 7, 8)
+        $departments = [];
+        foreach (['Grade 6', 'Grade 7', 'Grade 8'] as $gradeName) {
+            $departments[$gradeName] = DB::table('departments')->insertGetId([
+                'name'       => $gradeName,
                 'college_id' => $college,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            $this->command->info("  Department: {$grade} (id: {$dept})");
-
-            foreach ($subjects as $i => $subject) {
-                $code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $subject), 0, 4));
-                $slug = strtolower(str_replace([' ', '(', ')'], ['-', '', ''], $subject)) . '-' . strtolower(str_replace(' ', '', $grade));
-
-                $courseId = DB::table('courses')->insertGetId([
-                    'name' => $subject,
-                    'code' => $code . ($gi + 1) . ($i + 1),
-                    'slug' => $slug,
-                    'description' => $subject . ' for ' . $grade,
-                    'credit_hours' => 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                DB::table('course_department')->insert([
-                    'course_id' => $courseId,
-                    'department_id' => $dept,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-            $this->command->info("    -> " . count($subjects) . " courses created");
+            $this->command->info("  Department: {$gradeName} (id: {$departments[$gradeName]})");
         }
 
-        // ===== Grade 12 College =====
-        $g12College = DB::table('colleges')->insertGetId([
-            'name' => 'Grade 12 College',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        $this->command->info("College: Grade 12 College (id: {$g12College})");
+        // All regional course data
+        $regionalData = $this->getOromiaCourses()
+            + $this->getAmharaCourses()
+            + $this->getTigrayCourses()
+            + $this->getSomaliCourses()
+            + $this->getAddisAbabaCourses()
+            + $this->getDireDawaCourses()
+            + $this->getCentralEthiopiaCourses()
+            + $this->getSouthEthiopiaCourses();
 
-        $grade12Streams = [
-            'Natural Science Stream' => [
-                ['name' => 'English', 'code' => 'G12-NS-ENG'],
-                ['name' => 'Mathematics (Natural Science stream focus)', 'code' => 'G12-NS-MATH'],
-                ['name' => 'Physics', 'code' => 'G12-NS-PHY'],
-                ['name' => 'Chemistry', 'code' => 'G12-NS-CHEM'],
-                ['name' => 'Biology', 'code' => 'G12-NS-BIO'],
-                ['name' => 'General Scholastic Aptitude Test (SAT)', 'code' => 'G12-NS-SAT'],
-            ],
-            'Social Science Stream' => [
-                ['name' => 'English', 'code' => 'G12-SS-ENG'],
-                ['name' => 'Mathematics (Social Science stream focus)', 'code' => 'G12-SS-MATH'],
-                ['name' => 'Geography', 'code' => 'G12-SS-GEO'],
-                ['name' => 'History', 'code' => 'G12-SS-HIST'],
-                ['name' => 'Economics', 'code' => 'G12-SS-ECON'],
-                ['name' => 'General Scholastic Aptitude Test (SAT)', 'code' => 'G12-SS-SAT'],
-            ],
+        foreach ($regionalData as $regionId => $regionGrades) {
+            $regionName = DB::table('regions')->where('id', $regionId)->value('name');
+            $this->command->info("  Seeding {$regionName} courses...");
+
+            foreach ($regionGrades as $gradeIndex => $gradeCourses) {
+                $gradeName = ['Grade 6', 'Grade 7', 'Grade 8'][$gradeIndex];
+                $deptId = $departments[$gradeName];
+
+                foreach ($gradeCourses as $course) {
+                    [$subjectCode, $displayName] = $course;
+
+                    $slug = strtolower(str_replace([' ', '(', ')'], ['-', '', ''], $displayName))
+                         . '-' . strtolower(str_replace(' ', '', $gradeName));
+
+                    $courseId = DB::table('courses')->insertGetId([
+                        'name'        => $displayName,
+                        'code'        => strtoupper($subjectCode) . ($gradeIndex + 1),
+                        'slug'        => $slug,
+                        'description' => $displayName . ' for ' . $gradeName,
+                        'credit_hours'=> 1,
+                        'region_id'   => $regionId,
+                        'created_at'  => now(),
+                        'updated_at'  => now(),
+                    ]);
+
+                    DB::table('course_department')->insert([
+                        'course_id'     => $courseId,
+                        'department_id' => $deptId,
+                        'created_at'    => now(),
+                        'updated_at'    => now(),
+                    ]);
+                }
+                $this->command->info("    -> {$gradeName}: " . count($gradeCourses) . " courses");
+            }
+        }
+    }
+
+    private function getOromiaCourses(): array
+    {
+        $regionId = 1;
+
+        $grade6 = [
+            ['afaan_oromoo',      'Afaan Oromoo'],
+            ['amharic',           'Afaan Amaaraa'],
+            ['english',           'English'],
+            ['mathematics',       'Herrega'],
+            ['environmental_science', 'Saayinsii Naannoo'],
+            ['social_studies',    "Qo'annoo Hawaasaa"],
+            ['civics',            'Barnoota Lammummaa fi Naamusa'],
+            ['pe',                'Barnoota Qaamaa'],
+            ['arts',              'Og-Aartiiwwan'],
+            ['ict',               'Teknooloojii Odeeffannoo fi Qunnamtii'],
         ];
 
-        foreach ($grade12Streams as $streamName => $courses) {
-            $dept = DB::table('departments')->insertGetId([
-                'name' => $streamName,
-                'college_id' => $g12College,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            $this->command->info("  Department: {$streamName} (id: {$dept})");
+        $grade7 = [
+            ['afaan_oromoo',      'Afaan Oromoo'],
+            ['amharic',           'Afaan Amaaraa'],
+            ['english',           'English'],
+            ['mathematics',       'Herrega'],
+            ['general_science',   'Saayinsii Waliigalaa'],
+            ['social_studies',    'Barnoota Hawaasaa'],
+            ['civics',            'Barnoota Lammummaa'],
+            ['cte',               'Barnoota Ogummaa fi Teekinikaa'],
+            ['ict',               'Teknooloojii Odeeffannoo'],
+            ['arts',              'Og-Aartiiwwan'],
+            ['pe',                'Barnoota Fayyaa fi Jabeenya Qaamaa'],
+        ];
 
-            foreach ($courses as $course) {
-                $slug = strtolower(str_replace([' ', '(', ')', '/'], ['-', '', '', ''], $course['name'])) . '-grade12';
+        $grade8 = [
+            ['afaan_oromoo',      'Afaan Oromoo'],
+            ['amharic',           'Afaan Amaaraa'],
+            ['english',           'English'],
+            ['mathematics',       'Herrega'],
+            ['general_science',   'Saayinsii Waliigalaa'],
+            ['social_studies',    'Barnoota Hawaasaa'],
+            ['civics',            'Barnoota Lammummaa'],
+            ['cte',               'Barnoota Ogummaa fi Teekinikaa'],
+            ['ict',               'Teknooloojii Odeeffannoo'],
+            ['arts',              'Og-Aartiiwwan'],
+            ['pe',                'Barnoota Fayyaa fi Jabeenya Qaamaa'],
+        ];
 
-                $courseId = DB::table('courses')->insertGetId([
-                    'name' => $course['name'],
-                    'code' => $course['code'],
-                    'slug' => $slug,
-                    'description' => $course['name'] . ' for Grade 12',
-                    'credit_hours' => 4,
-                    'is_active' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
 
-                DB::table('course_department')->insert([
-                    'course_id' => $courseId,
-                    'department_id' => $dept,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-            $this->command->info("    -> " . count($courses) . " courses created");
-        }
+    private function getAmharaCourses(): array
+    {
+        $regionId = 2;
 
-        $this->command->info('Grade 12 College seeded successfully.');
-        $this->command->info('Primary Level seeded successfully.');
+        $grade6 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት እና ሥነ ምግባር ትምህርት'],
+            ['pe',                'የጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+        ];
+
+        $grade7 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'የጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'የጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getTigrayCourses(): array
+    {
+        $regionId = 4;
+
+        $grade6 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['environmental_science', 'ከባቢያዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋን ስነ ምግባርን'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        $grade7 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['general_science',   'ሓፈሻዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋ'],
+            ['ict',               'ቴክኖሎጂ ሓበሬታ'],
+            ['cte',               'ስራሕን ቴክኒክን ትምህርቲ'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        $grade8 = [
+            ['tigrinya',          'ትግርኛ'],
+            ['amharic',           'ኣማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሕሳብ'],
+            ['general_science',   'ሓፈሻዊ ሳይንስ'],
+            ['social_studies',    'ማሕበራዊ ጥናት'],
+            ['civics',            'ስነ ዜጋ'],
+            ['ict',               'ቴክኖሎጂ ሓበሬታ'],
+            ['cte',               'ስራሕን ቴክኒክን ትምህርቲ'],
+            ['arts',              'ስነ-ጥበብ'],
+            ['pe',                'ትምህርቲ ጥዕናን ስፖርትን'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getSomaliCourses(): array
+    {
+        $regionId = 5;
+
+        $grade6 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['environmental_science', 'Cilmiga Deegaanka'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        $grade7 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['general_science',   'Saynis Guud'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['ict',               'Tiknoolajiyada Macluumaadka'],
+            ['cte',               'Waxbarashada Farsamada'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        $grade8 = [
+            ['somali',            'Af-Soomaali'],
+            ['amharic',           'Af-Amxaari'],
+            ['english',           'English'],
+            ['mathematics',       'Xisaab'],
+            ['general_science',   'Saynis Guud'],
+            ['social_studies',    'Barashada Bulshada'],
+            ['civics',            'Waxbarashada Muwaadinka'],
+            ['ict',               'Tiknoolajiyada Macluumaadka'],
+            ['cte',               'Waxbarashada Farsamada'],
+            ['arts',              'Farshaxan'],
+            ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getAddisAbabaCourses(): array
+    {
+        $regionId = 14;
+
+        $grade6 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+        ];
+
+        $grade7 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getDireDawaCourses(): array
+    {
+        $regionId = 9;
+
+        $grade6 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና ስፖርት'],
+            ['arts',              'ስነ ጥበብ'],
+        ];
+
+        $grade7 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'ስነ ጥበብ'],
+            ['pe',                'ጤናና ስፖርት'],
+        ];
+
+        $grade8 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'ስነ ጥበብ'],
+            ['pe',                'ጤናና ስፖርት'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getCentralEthiopiaCourses(): array
+    {
+        $regionId = 11;
+
+        $grade6 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+        ];
+
+        $grade7 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getSouthEthiopiaCourses(): array
+    {
+        $regionId = 12;
+
+        $grade6 = [
+            ['first_language',    'Wolayttatto / Gamo / Gedeo / Gofa / Dawro'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+        ];
+
+        $grade7 = [
+            ['first_language',    'Wolayttatto / Gamo / Gedeo / Gofa / Dawro'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['first_language',    'Wolayttatto / Gamo / Gedeo / Gofa / Dawro'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
     }
 }

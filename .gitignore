@@ -26,3 +26,7 @@ database/seeders/Finance/PaymentAccountSeeder.php
 /rawdata
 .codebuddy
 /fresh man
+
+server.err
+server.log
+_probe.php

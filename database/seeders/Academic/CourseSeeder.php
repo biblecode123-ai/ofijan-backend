@@ -47,18 +47,11 @@ class CourseSeeder extends Seeder
         $this->command->info("Seeded " . (count($data) + 1) . " records into 'courses'.");
 
         // Attach departments via pivot table
+        // Note: Freshman department links are handled by Refactored\FreshmanCoursesSeeder
         $pivot = [
-            // Old courses: course_id => [department_ids]
             1 => [1], 2 => [1], 3 => [1], 4 => [1],
             5 => [2], 6 => [2],
             7 => [3], 8 => [3],
-            // Freshman - Natural
-            10 => [89], 12 => [89], 14 => [89], 18 => [89],
-            // Freshman - Social
-            9 => [90], 11 => [90], 13 => [90], 15 => [90], 16 => [90],
-            17 => [90], 19 => [90], 20 => [90], 21 => [90], 22 => [90],
-             23 => [90], 24 => [90],
-             25 => [89, 90],
         ];
 
         $now = now();

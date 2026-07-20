@@ -115,7 +115,7 @@ class PublicExamController extends BaseController
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
         $categorySlug = $request->query('category');
 
-        $query = Exam::with(['category', 'createdBy'])
+        $query = Exam::with(['category', 'createdBy', 'department', 'course'])
             ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
 
@@ -130,6 +130,11 @@ class PublicExamController extends BaseController
             $query->whereHas('category', function ($q) use ($categorySlug) {
                 $q->where('slug', $categorySlug);
             });
+        }
+
+        // Filter by department
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
         }
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
@@ -151,6 +156,15 @@ class PublicExamController extends BaseController
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
                         'slug' => $exam->category->slug,
+                    ] : null,
+                    'department' => $exam->department ? [
+                        'id' => $exam->department->id,
+                        'name' => $exam->department->name,
+                    ] : null,
+                    'course' => $exam->course ? [
+                        'id' => $exam->course->id,
+                        'name' => $exam->course->name,
+                        'code' => $exam->course->code,
                     ] : null,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
@@ -261,23 +275,20 @@ class PublicExamController extends BaseController
 
             $questionLimit = $this->getQuestionLimit($user);
 
-            // Resilience: Check both pivot and legacy column
+            // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
-            $legacyCount = \DB::table('questions')->where('exam_id', $id)->count();
-            $totalQuestions = max($pivotCount, $legacyCount);
+            $totalQuestions = $pivotCount;
 
             $query = \App\Models\Question::with(['options', 'topic', 'passage']);
 
-            if ($pivotCount >= $legacyCount && $pivotCount > 0) {
+            if ($pivotCount > 0) {
                 // Use pivot table for ordering and links
                 $query->join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
                     ->where('exam_questions.exam_id', $id)
                     ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
                     ->orderBy('exam_questions.order_number', 'asc');
             } else {
-                // Fallback to legacy exam_id column
-                $query->where('questions.exam_id', $id)
-                    ->select('questions.*')
+                $query->select('questions.*')
                     ->addSelect(\DB::raw('ROW_NUMBER() OVER(ORDER BY id ASC) as order_number'))
                     ->addSelect(\DB::raw('1 as points'));
             }
@@ -648,9 +659,15 @@ class PublicExamController extends BaseController
 
         // Optimized query - only load necessary data
         $query = Exam::where('category_id', $categoryId)
-            ->select(['id', 'exam_title', 'total_time', 'category_id', 'created_at'])
+            ->select(['id', 'exam_title', 'total_time', 'category_id', 'department_id', 'course_id', 'created_at'])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
+            }])
+            ->with(['department' => function($query) {
+                $query->select(['id', 'name']);
+            }])
+            ->with(['course' => function($query) {
+                $query->select(['id', 'name', 'code']);
             }])
             ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
@@ -658,6 +675,10 @@ class PublicExamController extends BaseController
         if ($request->has('query')) {
             $search = $request->query('query');
             $query->where('exam_title', 'like', "%{$search}%");
+        }
+
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
         }
 
         $exams = $query->paginate($perPage);
@@ -674,6 +695,15 @@ class PublicExamController extends BaseController
                         'id' => $exam->category->id,
                         'name' => $exam->category->name,
                         'slug' => $exam->category->slug,
+                    ] : null,
+                    'department' => $exam->department ? [
+                        'id' => $exam->department->id,
+                        'name' => $exam->department->name,
+                    ] : null,
+                    'course' => $exam->course ? [
+                        'id' => $exam->course->id,
+                        'name' => $exam->course->name,
+                        'code' => $exam->course->code,
                     ] : null,
                 ];
             }),

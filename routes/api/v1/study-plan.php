@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Api\StudyPlanController;
+use App\Http\Controllers\Api\StudyPlanAvailabilityController;
+use App\Http\Controllers\Api\StudyPlanNotificationController;
+use App\Http\Controllers\Api\StudyPlanTargetController;
+use App\Http\Controllers\Api\StudyPlanTaskController;
+use App\Http\Controllers\Api\DocumentPlanController;
+use App\Http\Controllers\Api\StudyQuizController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Study Plan Routes - V1
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Study Plans
+    Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
+    Route::apiResource('study-plans', StudyPlanController::class);
+    Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
+    Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
+    Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);
+    Route::post('study-plans/{studyPlan}/resume', [StudyPlanController::class, 'resume']);
+
+    // Study Plan Targets
+    Route::get('study-plans/{study_plan}/targets', [StudyPlanTargetController::class, 'index']);
+    Route::post('study-plans/{study_plan}/targets', [StudyPlanTargetController::class, 'store']);
+    Route::delete('study-plan-targets/{id}', [StudyPlanTargetController::class, 'destroy']);
+
+    // Study Plan Availability
+    Route::get('study-plans/{study_plan}/availabilities', [StudyPlanAvailabilityController::class, 'index']);
+    Route::post('study-plans/{study_plan}/availabilities', [StudyPlanAvailabilityController::class, 'store']);
+    Route::put('study-plans/{study_plan}/availabilities/{id}', [StudyPlanAvailabilityController::class, 'update']);
+    Route::delete('study-plans/{study_plan}/availabilities/{id}', [StudyPlanAvailabilityController::class, 'destroy']);
+
+    // Study Plan Tasks
+    Route::get('study-plans/{study_plan}/tasks', [StudyPlanController::class, 'tasks']);
+    Route::post('study-plans/{study_plan}/generate-tasks', [StudyPlanController::class, 'regenerateTasks']);
+    Route::get('study-plan-tasks/{id}', [StudyPlanTaskController::class, 'show']);
+    Route::post('study-plan-tasks/{id}/complete', [StudyPlanTaskController::class, 'markComplete']);
+    Route::post('study-plan-tasks/{id}/skip', [StudyPlanTaskController::class, 'markSkip']);
+    Route::get('study-plan-tasks/{id}/materials', [StudyPlanTaskController::class, 'materials']);
+
+    // Study Plan Notifications
+    Route::get('study-plan-notifications', [StudyPlanNotificationController::class, 'index']);
+    Route::post('study-plan-notifications/{id}/read', [StudyPlanNotificationController::class, 'markRead']);
+
+    // Study Plan Quiz
+    Route::post('study-plan-tasks/{id}/generate-quiz', [StudyQuizController::class, 'generateQuiz']);
+
+    // Document-based Study Plan
+    Route::post('study-plans/from-document/{materialId}', [DocumentPlanController::class, 'generate']);
+});

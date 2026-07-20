@@ -154,7 +154,7 @@ class TeacherResultsController extends Controller
 
         $examIds = Exam::where('created_by', $teacher->id)->pluck('id');
 
-        $attempts = ExamAttempt::where('student_id', $studentId)
+        $attempts = ExamAttempt::where('user_id', $studentId)
             ->whereIn('exam_id', $examIds)
             ->where('status', 'completed')
             ->with(['exam:id,exam_title,total_time'])
@@ -183,7 +183,7 @@ class TeacherResultsController extends Controller
             'student_id' => $studentId,
             'total_exams_assigned' => $totalExams,
             'total_completed' => $attempts->total(),
-            'average_score' => round(ExamAttempt::where('student_id', $studentId)->whereIn('exam_id', $examIds)->where('status', 'completed')->avg('score') ?? 0, 2),
+            'average_score' => round(ExamAttempt::where('user_id', $studentId)->whereIn('exam_id', $examIds)->where('status', 'completed')->avg('score') ?? 0, 2),
             'results' => $attempts,
         ]);
     }

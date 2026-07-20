@@ -189,8 +189,10 @@ class QuestionController extends Controller
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => [
                 'nullable',
                 'integer',
@@ -252,8 +254,34 @@ class QuestionController extends Controller
 
                 // Set order_number if not provided
                 if (! isset($questionData['order_number']) && isset($questionData['exam_id'])) {
-                    $questionData['order_number'] = Question::where('exam_id', $questionData['exam_id'])->max('order_number') + 1;
+                    $questionData['order_number'] = DB::table('exam_questions')
+                        ->where('exam_id', $questionData['exam_id'])
+                        ->max('order_number') + 1;
                 }
+
+                // Resolve a topic so every question is always linked to a valid topic_id.
+                // The QuestionObserver requires a topic_id; the frontend may send a numeric
+                // topic_id, a topic name string (topic / topic_name), or nothing at all.
+                if (empty($questionData['topic_id'])) {
+                    $topicName = trim((string) ($request->input('topic') ?? $request->input('topic_name') ?? ''));
+                    if ($topicName !== '') {
+                        $topic = \App\Models\Topic::firstOrCreate(
+                            ['topic_name' => $topicName],
+                            ['subject' => null, 'description' => null, 'is_active' => true]
+                        );
+                        $questionData['topic_id'] = $topic->id;
+                    }
+                }
+
+                if (empty($questionData['topic_id'])) {
+                    $topic = \App\Models\Topic::firstOrCreate(
+                        ['topic_name' => 'General'],
+                        ['subject' => null, 'description' => null, 'is_active' => true]
+                    );
+                    $questionData['topic_id'] = $topic->id;
+                }
+
+                unset($questionData['topic'], $questionData['topic_name']);
 
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
@@ -346,8 +374,10 @@ class QuestionController extends Controller
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
-            'topic_id' => 'sometimes|required|exists:topics,id',
+            'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => 'nullable|integer',
             'approved' => 'nullable|boolean',
             'points' => 'nullable|integer|min:1',
@@ -477,7 +507,7 @@ class QuestionController extends Controller
     public function getByTopic($topicId, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make(['topic_id' => $topicId], [
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
         ]);
 
         if ($validator->fails()) {
@@ -525,7 +555,7 @@ class QuestionController extends Controller
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         // Get questions that are approved and belong to an exam
         $questions = Question::where('approved', true)
-            ->whereNotNull('exam_id')
+            ->whereHas('exams')
             ->with(['topic', 'options', 'createdBy', 'exam'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
@@ -712,7 +742,7 @@ class QuestionController extends Controller
     public function getForExamPrep(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection|JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'topic_id' => 'required|exists:topics,id',
+            'topic_id' => 'nullable|exists:topics,id',
             'count' => 'nullable|integer|min:1|max:100',
             'difficulty' => 'nullable|in:easy,medium,hard',
         ]);
@@ -1206,8 +1236,10 @@ class QuestionController extends Controller
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
             'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
-            'questions.*.topic_id' => 'required|exists:topics,id',
+            'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
+            'questions.*.domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'questions.*.bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'questions.*.passage_id' => 'nullable|integer',
             'questions.*.points' => 'nullable|integer|min:1',
             'questions.*.explanation' => 'nullable|string',

@@ -6,6 +6,7 @@ use App\Http\Resources\ExamResource;
 use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\ExamAttempt;
+use App\Models\Instruction;
 use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\Topic;
@@ -61,9 +62,11 @@ class ExamController extends Controller
             'topic_id' => 'required|integer|exists:topics,id',
             'category_id' => 'required|integer|exists:exam_categories,id',
             'department_id' => 'required|integer|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'password' => 'nullable|string|min:4',
             'limit' => 'nullable|integer|min:1',
             'shuffle' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -115,9 +118,11 @@ class ExamController extends Controller
             'exam_title' => $topic->topic_name,
             'category_id' => $request->input('category_id'),
             'department_id' => $request->input('department_id'),
+            'course_id' => $request->input('course_id'),
             'password' => $request->input('password'),
             'total_time' => 60, // Default time
             'is_active' => true,
+            'is_premium' => $request->boolean('is_premium', true),
             'created_by' => auth()->id() ?? 1,
         ]);
 
@@ -144,7 +149,7 @@ class ExamController extends Controller
     {
         try {
             $perPage = $request->query('per_page', 10);
-            $query = Exam::with(['category', 'creator']);
+            $query = Exam::with(['category', 'creator', 'department']);
 
             // Only return active exams for students, unless an admin or specific 'all' flag is provided
             $user = $request->user();
@@ -152,6 +157,10 @@ class ExamController extends Controller
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
                 $query->active();
+            }
+
+            if ($request->filled('dept_id')) {
+                $query->where('department_id', $request->dept_id);
             }
 
             $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
@@ -181,8 +190,14 @@ class ExamController extends Controller
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'required|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
+            'instructions' => 'nullable|array',
+            'instructions.*.content' => 'required|string',
+            'instructions.*.order_index' => 'nullable|integer|min:0',
+            'instructions.*.is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -191,6 +206,8 @@ class ExamController extends Controller
 
         try {
             $data = $validator->validated();
+            $instructions = $data['instructions'] ?? null;
+            unset($data['instructions']);
 
             $category = \App\Models\ExamCategory::findOrFail($data['category_id']);
             if ($category->is_real_exam && empty($data['password'])) {
@@ -209,6 +226,18 @@ class ExamController extends Controller
 
             $exam = Exam::create($data);
 
+            // Create instructions if provided
+            if ($instructions) {
+                foreach ($instructions as $index => $instruction) {
+                    $exam->instructions()->create([
+                        'content' => $instruction['content'],
+                        'type' => 'exam',
+                        'order_index' => $instruction['order_index'] ?? $index,
+                        'is_active' => $instruction['is_active'] ?? true,
+                    ]);
+                }
+            }
+
             // Update milestone progress if the creator is an encoder
             if ($exam->created_by) {
                 Milestone::where('encoder_id', $exam->created_by)
@@ -219,7 +248,7 @@ class ExamController extends Controller
                     ->increment('current_count');
             }
 
-            return new ExamResource($exam->load(['category', 'creator']));
+            return new ExamResource($exam->load(['category', 'creator', 'instructions']));
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Server Error: '.$e->getMessage(),
@@ -241,9 +270,11 @@ class ExamController extends Controller
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'required|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'password' => 'nullable|string|min:4',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -276,22 +307,23 @@ class ExamController extends Controller
                 'total_time' => $request->total_time ?? 30,
                 'category_id' => $categoryId,
                 'department_id' => $request->department_id,
+                'course_id' => $request->course_id,
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
+                'is_premium' => $request->boolean('is_premium', true),
             ]);
 
-            // Add questions to the exam
+            // Add questions to the exam via pivot table
+            $attachData = [];
             $orderNumber = 1;
-            $addedQuestionsCount = 0;
-
             foreach ($questionIds as $questionId) {
-                $question = Question::findOrFail($questionId);
-                $question->update([
-                    'exam_id' => $exam->id,
+                $attachData[$questionId] = [
                     'order_number' => $orderNumber++,
-                ]);
-                $addedQuestionsCount++;
+                    'points' => 1,
+                ];
             }
+            $exam->questions()->attach($attachData);
+            $addedQuestionsCount = count($questionIds);
 
             // Update milestone progress if the creator is an encoder
             if ($exam->created_by) {
@@ -326,7 +358,7 @@ class ExamController extends Controller
     public function show($id)
     {
         try {
-            $exam = Exam::with(['category', 'creator'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
 
             if (!$exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
@@ -370,7 +402,14 @@ class ExamController extends Controller
             'passing_percentage' => 'sometimes|nullable|integer|min:0|max:100',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
+            'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
+            'is_premium' => 'sometimes|boolean',
+            'instructions' => 'nullable|array',
+            'instructions.*.id' => 'nullable|integer|exists:instructions,id',
+            'instructions.*.content' => 'required|string',
+            'instructions.*.order_index' => 'nullable|integer|min:0',
+            'instructions.*.is_active' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -378,9 +417,45 @@ class ExamController extends Controller
         }
 
         $data = $validator->validated();
+        $instructions = $data['instructions'] ?? null;
+        unset($data['instructions']);
+
         $exam->update($data);
 
-        return new ExamResource($exam);
+        // Sync instructions if provided
+        if ($instructions !== null) {
+            $existingIds = collect($instructions)->pluck('id')->filter()->values()->all();
+
+            // Delete instructions not in the new list
+            $exam->instructions()
+                ->whereNotIn('id', $existingIds)
+                ->delete();
+
+            // Create or update instructions
+            foreach ($instructions as $index => $instruction) {
+                if (!empty($instruction['id'])) {
+                    // Update existing instruction
+                    Instruction::where('id', $instruction['id'])
+                        ->where('context_type', Exam::class)
+                        ->where('context_id', $exam->id)
+                        ->update([
+                            'content' => $instruction['content'],
+                            'order_index' => $instruction['order_index'] ?? $index,
+                            'is_active' => $instruction['is_active'] ?? true,
+                        ]);
+                } else {
+                    // Create new instruction
+                    $exam->instructions()->create([
+                        'content' => $instruction['content'],
+                        'type' => 'exam',
+                        'order_index' => $instruction['order_index'] ?? $index,
+                        'is_active' => $instruction['is_active'] ?? true,
+                    ]);
+                }
+            }
+        }
+
+        return new ExamResource($exam->load(['category', 'creator', 'instructions']));
     }
 
     /**
@@ -459,10 +534,15 @@ class ExamController extends Controller
         }
 
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::where('category_id', $categoryId)
-            ->with(['category', 'creator'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+        $query = Exam::where('category_id', $categoryId)
+            ->with(['category', 'creator', 'department', 'course'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
+        }
+
+        $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
     }
@@ -470,12 +550,17 @@ class ExamController extends Controller
     public function getByType($type, Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::whereHas('category', function ($q) use ($type) {
+        $query = Exam::whereHas('category', function ($q) use ($type) {
             $q->where('slug', $type);
         })
-            ->with(['category', 'creator'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+            ->with(['category', 'creator', 'department', 'course'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
+        }
+
+        $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
     }
@@ -486,10 +571,15 @@ class ExamController extends Controller
     public function getWithStatistics(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $perPage = $request->query('per_page', 10);
-        $exams = Exam::withCount(['questions', 'examAttempts'])
-            ->with(['category', 'creator'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+        $query = Exam::withCount(['questions', 'examAttempts'])
+            ->with(['category', 'creator', 'department', 'course'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
+        }
+
+        $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
     }
@@ -508,10 +598,15 @@ class ExamController extends Controller
         }
 
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $exams = Exam::where('exam_title', 'like', '%'.$request->query.'%')
-            ->with(['category', 'creator'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+        $query = Exam::where('exam_title', 'like', '%'.$request->query.'%')
+            ->with(['category', 'creator', 'department', 'course'])
+            ->orderBy('created_at', 'desc');
+
+        if ($request->filled('dept_id')) {
+            $query->where('department_id', $request->dept_id);
+        }
+
+        $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
     }
@@ -520,14 +615,20 @@ class ExamController extends Controller
     {
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage;
+        $deptId = $request->query('dept_id');
+        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all');
 
-        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage) {
-            return Exam::active()
-                ->with(['category', 'creator'])
+        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId) {
+            $query = Exam::active()
+                ->with(['category', 'creator', 'department', 'course'])
                 ->withCount(['questions'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+                ->orderBy('created_at', 'desc');
+
+            if ($deptId) {
+                $query->where('department_id', $deptId);
+            }
+
+            return $query->paginate($perPage);
         });
 
         return ExamResource::collection($exams);
@@ -545,6 +646,8 @@ class ExamController extends Controller
             $exam = Exam::with([
                 'category',
                 'creator',
+                'department',
+                'course',
                 'questions.options',
                 'questions.topic',
             ])->find($id);
@@ -651,7 +754,7 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $exam = Exam::with(['category', 'creator'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
 
             if (!$exam) {
                 \Log::warning('Exam not found in full endpoint', ['exam_id' => $id]);
@@ -815,10 +918,15 @@ class ExamController extends Controller
             }
 
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-            $exams = Exam::where('created_by', $userId)
-                ->with(['category', 'creator'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+            $query = Exam::where('created_by', $userId)
+                ->with(['category', 'creator', 'department', 'course'])
+                ->orderBy('created_at', 'desc');
+
+            if ($request->filled('dept_id')) {
+                $query->where('department_id', $request->dept_id);
+            }
+
+            $exams = $query->paginate($perPage);
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {
@@ -835,10 +943,15 @@ class ExamController extends Controller
     {
         try {
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-            $exams = Exam::dailyQuiz()
-                ->with(['category', 'creator'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+            $query = Exam::dailyQuiz()
+                ->with(['category', 'creator', 'department', 'course'])
+                ->orderBy('created_at', 'desc');
+
+            if ($request->filled('dept_id')) {
+                $query->where('department_id', $request->dept_id);
+            }
+
+            $exams = $query->paginate($perPage);
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {
@@ -1120,8 +1233,9 @@ class ExamController extends Controller
         $categoryId = $request->category_id;
 
         // Get all exams with their question counts grouped by topic
-        $query = Question::join('topics', 'questions.topic_id', '=', 'topics.id')
-            ->join('exams', 'questions.exam_id', '=', 'exams.id');
+        $query = Question::join('exam_questions', 'questions.id', '=', 'exam_questions.question_id')
+            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->join('topics', 'questions.topic_id', '=', 'topics.id');
 
         if ($categoryId) {
             $query->where('exams.category_id', $categoryId);

@@ -72,6 +72,7 @@ class Question extends Model
         'chapter_id',
         'difficulty',
         'domain',
+        'bloom_level',
         'difficulty_level',
         'answer',
         'explanation',
@@ -83,6 +84,7 @@ class Question extends Model
         'order_number',
         'passage_id',
         'group_id',
+        'exam_id',
     ];
 
     protected $casts = [
@@ -197,6 +199,23 @@ class Question extends Model
     {
         return $this->belongsToMany(Exam::class, 'exam_questions', 'question_id', 'exam_id')
             ->withPivot('order_number', 'points');
+    }
+
+    /**
+     * Backward-compatible convenience relation: returns the first related exam.
+     * Questions are linked to exams via the exam_questions pivot (many-to-many),
+     * but legacy code still references $question->exam / with('exam').
+     */
+    public function exam()
+    {
+        return $this->hasOneThrough(
+            Exam::class,
+            ExamQuestion::class,
+            'question_id',
+            'id',
+            'id',
+            'exam_id'
+        );
     }
 
 

@@ -22,7 +22,10 @@ class ExamResource extends JsonResource
             'is_active' => $this->is_active ?? true,
             'is_premium' => $this->is_premium ?? false,
             'total_time' => $this->total_time,
+            'passing_percentage' => $this->passing_percentage ?? 50,
             'category_id' => $this->category_id,
+            'department_id' => $this->department_id,
+            'course_id' => $this->course_id,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
@@ -106,6 +109,15 @@ class ExamResource extends JsonResource
                 ];
             }),
 
+            'course' => $this->whenLoaded('course', function () {
+                if (!$this->course) return null;
+                return [
+                    'id' => $this->course->id,
+                    'name' => $this->course->name,
+                    'code' => $this->course->code,
+                ];
+            }),
+
             'creator' => $this->whenLoaded('creator', function () {
                 if (!$this->creator) return null;
                 return [
@@ -157,6 +169,20 @@ class ExamResource extends JsonResource
                         });
                     }
                     return [];
+                }
+            ),
+
+            'instructions' => $this->when(
+                $this->relationLoaded('instructions'),
+                function () {
+                    return $this->instructions->sortBy('order_index')->values()->map(function ($instruction) {
+                        return [
+                            'id' => $instruction->id,
+                            'content' => $instruction->content,
+                            'order_index' => $instruction->order_index,
+                            'is_active' => $instruction->is_active,
+                        ];
+                    });
                 }
             ),
         ];

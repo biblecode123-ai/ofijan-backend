@@ -32,7 +32,8 @@ class StudyMaterialController extends Controller
             'material_url' => 'required_if:material_type,youtube_link|url',
             'youtube_id' => 'nullable|string',
             'video_duration' => 'nullable|integer',
-            'course_id' => 'nullable|exists:courses,id',
+            'course_id' => 'required|exists:courses,id',
+            'department_id' => 'nullable|exists:departments,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
             'sub_topic_id' => 'nullable|exists:sub_topics,id',
@@ -40,6 +41,17 @@ class StudyMaterialController extends Controller
             'is_active' => 'boolean',
             'is_recommended' => 'boolean',
         ]);
+
+        // Hierarchy validation
+        if (!empty($validated['chapter_id']) && empty($validated['course_id'])) {
+            return response()->json(['success' => false, 'message' => 'course_id is required when chapter_id is provided'], 422);
+        }
+        if (!empty($validated['topic_id']) && empty($validated['chapter_id'])) {
+            return response()->json(['success' => false, 'message' => 'chapter_id is required when topic_id is provided'], 422);
+        }
+        if (!empty($validated['sub_topic_id']) && empty($validated['topic_id'])) {
+            return response()->json(['success' => false, 'message' => 'topic_id is required when sub_topic_id is provided'], 422);
+        }
 
         try {
             $material = $this->materialService->uploadMaterial($validated, auth()->id());
