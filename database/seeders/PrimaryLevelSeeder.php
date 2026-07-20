@@ -33,6 +33,7 @@ class PrimaryLevelSeeder extends Seeder
             ['id' => 11, 'name' => 'Central Ethiopia Regional State', 'slug' => 'central-ethiopia', 'created_at' => now(), 'updated_at' => now()],
             ['id' => 12, 'name' => 'South Ethiopia Regional State',   'slug' => 'south-ethiopia',   'created_at' => now(), 'updated_at' => now()],
             ['id' => 13, 'name' => 'South West Ethiopia Regional State', 'slug' => 'south-west-ethiopia', 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 14, 'name' => 'Addis Ababa',  'slug' => 'addis-ababa',   'created_at' => now(), 'updated_at' => now()],
         ];
 
         DB::table('regions')->insertOrIgnore($regions);
@@ -65,7 +66,9 @@ class PrimaryLevelSeeder extends Seeder
         $regionalData = $this->getOromiaCourses()
             + $this->getAmharaCourses()
             + $this->getTigrayCourses()
-            + $this->getSomaliCourses();
+            + $this->getSomaliCourses()
+            + $this->getAddisAbabaCourses()
+            + $this->getDireDawaCourses();
 
         foreach ($regionalData as $regionId => $regionGrades) {
             $regionName = DB::table('regions')->where('id', $regionId)->value('name');
@@ -285,6 +288,94 @@ class PrimaryLevelSeeder extends Seeder
             ['cte',               'Waxbarashada Farsamada'],
             ['arts',              'Farshaxan'],
             ['pe',                'Caafimaad iyo Jimicsi'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getAddisAbabaCourses(): array
+    {
+        $regionId = 14;
+
+        $grade6 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+        ];
+
+        $grade7 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የሙዚቃና ስነ ጥበብ'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getDireDawaCourses(): array
+    {
+        $regionId = 9;
+
+        $grade6 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና ስፖርት'],
+            ['arts',              'ስነ ጥበብ'],
+        ];
+
+        $grade7 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'ስነ ጥበብ'],
+            ['pe',                'ጤናና ስፖርት'],
+        ];
+
+        $grade8 = [
+            ['amharic',           'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'ስነ ጥበብ'],
+            ['pe',                'ጤናና ስፖርት'],
         ];
 
         return [$regionId => [$grade6, $grade7, $grade8]];
