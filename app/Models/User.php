@@ -114,6 +114,7 @@ class User extends Authenticatable
         'premium_expires_at',
         'google_id',
         'avatar',
+        'email_verified',
         'must_change_password',
         'phone_number',
         'university',

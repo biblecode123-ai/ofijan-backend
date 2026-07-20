@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\User;
+use App\Models\Role;
 use App\Models\UserActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleAuthController extends BaseController
@@ -17,11 +19,15 @@ class GoogleAuthController extends BaseController
     /**
      * Redirect the user to Google for authentication.
      *
-     * @return \Symfony\Component\HttpFoundation\RedirectResponse
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function redirectToGoogle()
+    public function redirectToGoogle(): JsonResponse
     {
-        return Socialite::driver('google')->stateless()->redirect();
+        $url = Socialite::driver('google')->stateless()->redirect()->getTargetUrl();
+
+        return $this->successResponse([
+            'url' => $url,
+        ], 'Google redirect URL generated successfully.');
     }
 
     /**
@@ -29,14 +35,14 @@ class GoogleAuthController extends BaseController
      *
      * Authenticates or registers a user based on the Google OAuth response.
      *
-     * @return \Illuminate\Http\JsonResponse|\Symfony\Component\HttpFoundation\RedirectResponse
+     * @return \Illuminate\Http\JsonResponse
      */
     public function handleGoogleCallback()
     {
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return $this->errorResponse('Unable to complete Google authentication. Please try again.', 422);
+            return redirect("http://localhost:3000/login?error=google_auth_failed");
         }
 
         $user = User::where('google_id', $googleUser->id)->first();
@@ -53,24 +59,14 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->successResponse([
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'is_premium' => $user->isPremium(),
-                    'avatar' => $user->avatar,
-                ],
-                'token' => $token,
-            ], 'Successfully logged in with Google');
+            return redirect("http://localhost:3000/auth/success?token={$token}");
         }
 
         $existingUser = User::where('email', $googleUser->email)->first();
 
         if ($existingUser) {
             if ($existingUser->google_id !== null) {
-                return $this->errorResponse('This email is already associated with another Google account.', 409);
+                return redirect("http://localhost:3000/login?error=email_already_linked");
             }
 
             $existingUser->update([
@@ -90,18 +86,11 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->successResponse([
-                'user' => [
-                    'id' => $existingUser->id,
-                    'name' => $existingUser->name,
-                    'email' => $existingUser->email,
-                    'role' => $existingUser->role,
-                    'is_premium' => $existingUser->isPremium(),
-                    'avatar' => $existingUser->avatar,
-                ],
-                'token' => $token,
-            ], 'Successfully linked Google account');
+            return redirect("http://localhost:3000/auth/success?token={$token}");
         }
+
+        // Fetch student role id for foreign key
+        $studentRole = Role::where('slug', 'student')->first();
 
         $user = User::create([
             'name' => $googleUser->name,
@@ -109,16 +98,9 @@ class GoogleAuthController extends BaseController
             'google_id' => $googleUser->id,
             'avatar' => $googleUser->avatar,
             'email_verified' => true,
-            'password' => Hash::make(\Illuminate\Support\Str::random(24)),
-            'role' => 'student',
+            'password' => Hash::make(Str::random(24)),
+            'role_id' => $studentRole ? $studentRole->id : null,
         ]);
-
-        if (class_exists(Role::class)) {
-            $studentRole = \App\Models\Role::where('slug', 'student')->first();
-            if ($studentRole) {
-                $user->roles()->sync([$studentRole->id]);
-            }
-        }
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
@@ -131,23 +113,13 @@ class GoogleAuthController extends BaseController
             'user_agent' => request()->userAgent(),
         ]);
 
-        return $this->createdResponse([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'is_premium' => $user->isPremium(),
-                'avatar' => $user->avatar,
-            ],
-            'token' => $token,
-        ], 'Successfully registered with Google');
+        return redirect("http://localhost:3000/auth/success?token={$token}");
     }
 
     /**
      * Authenticate or register a user via Google from a mobile app.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function handleGoogleMobile(Request $request): JsonResponse
@@ -182,8 +154,8 @@ class GoogleAuthController extends BaseController
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role,
-                    'is_premium' => $user->isPremium(),
+                    'role_id' => $user->role_id,
+                    'is_premium' => method_exists($user, 'isPremium') ? $user->isPremium() : false,
                     'avatar' => $user->avatar,
                 ],
                 'token' => $token,
@@ -215,13 +187,16 @@ class GoogleAuthController extends BaseController
                     'id' => $existingUser->id,
                     'name' => $existingUser->name,
                     'email' => $existingUser->email,
-                    'role' => $existingUser->role,
-                    'is_premium' => $existingUser->isPremium(),
+                    'role_id' => $existingUser->role_id,
+                    'is_premium' => method_exists($existingUser, 'isPremium') ? $existingUser->isPremium() : false,
                     'avatar' => $existingUser->avatar,
                 ],
                 'token' => $token,
             ], 'Successfully linked Google account');
         }
+
+        // Fetch student role id for foreign key
+        $studentRole = Role::where('slug', 'student')->first();
 
         $user = User::create([
             'name' => $request->name,
@@ -229,16 +204,9 @@ class GoogleAuthController extends BaseController
             'google_id' => $request->google_id,
             'avatar' => $request->avatar,
             'email_verified' => true,
-            'password' => Hash::make(\Illuminate\Support\Str::random(24)),
-            'role' => 'student',
+            'password' => Hash::make(Str::random(24)),
+            'role_id' => $studentRole ? $studentRole->id : null,
         ]);
-
-        if (class_exists(\App\Models\Role::class)) {
-            $studentRole = \App\Models\Role::where('slug', 'student')->first();
-            if ($studentRole) {
-                $user->roles()->sync([$studentRole->id]);
-            }
-        }
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
@@ -256,8 +224,8 @@ class GoogleAuthController extends BaseController
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $user->role,
-                'is_premium' => $user->isPremium(),
+                'role_id' => $user->role_id,
+                'is_premium' => method_exists($user, 'isPremium') ? $user->isPremium() : false,
                 'avatar' => $user->avatar,
             ],
             'token' => $token,
@@ -267,14 +235,14 @@ class GoogleAuthController extends BaseController
     /**
      * Link Google account to an existing authenticated user.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse|\Symfony\Component\HttpFoundation\RedirectResponse
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function linkGoogleAccount(Request $request)
+    public function linkGoogleAccount(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        if (! $user) {
+        if (!$user) {
             return $this->unauthorizedResponse('You must be logged in to link your Google account.');
         }
 
@@ -283,7 +251,8 @@ class GoogleAuthController extends BaseController
         }
 
         try {
-            return Socialite::driver('google')->stateless()->redirect();
+            $url = Socialite::driver('google')->stateless()->redirect()->getTargetUrl();
+            return $this->successResponse(['url' => $url], 'Google link URL generated successfully.');
         } catch (\Exception $e) {
             return $this->errorResponse('Unable to connect your Google account. Please try again.', 422);
         }
@@ -294,24 +263,24 @@ class GoogleAuthController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function handleLinkCallback(Request $request): JsonResponse
+    public function handleLinkCallback()
     {
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return $this->errorResponse('Unable to complete Google authentication. Please try again.', 422);
+            return redirect("http://localhost:3000/settings?error=google_link_failed");
         }
 
         $user = Auth::user();
 
-        if (! $user) {
-            return $this->unauthorizedResponse('Session expired. Please log in again.');
+        if (!$user) {
+            return redirect("http://localhost:3000/login?error=session_expired");
         }
 
         $existingGoogleUser = User::where('google_id', $googleUser->id)->first();
 
         if ($existingGoogleUser && $existingGoogleUser->id !== $user->id) {
-            return $this->errorResponse('This Google account is already linked to another user.', 409);
+            return redirect("http://localhost:3000/settings?error=google_already_taken");
         }
 
         $existingEmailUser = User::where('email', $googleUser->email)
@@ -319,7 +288,7 @@ class GoogleAuthController extends BaseController
             ->first();
 
         if ($existingEmailUser) {
-            return $this->errorResponse('This Google email is already registered with another account.', 409);
+            return redirect("http://localhost:3000/settings?error=email_already_registered");
         }
 
         $user->update([
@@ -328,29 +297,20 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
         ]);
 
-        return $this->successResponse([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'is_premium' => $user->isPremium(),
-                'avatar' => $user->avatar,
-            ],
-        ], 'Google account linked successfully');
+        return redirect("http://localhost:3000/settings?success=google_linked");
     }
 
     /**
      * Unlink Google account from an authenticated user.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function unlinkGoogleAccount(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        if (! $user) {
+        if (!$user) {
             return $this->unauthorizedResponse('You must be logged in to unlink your Google account.');
         }
 
@@ -358,7 +318,7 @@ class GoogleAuthController extends BaseController
             return $this->validationErrorResponse(['google_id' => ['Your account is not linked to Google.']], 'Not linked');
         }
 
-        if (! $user->password) {
+        if (!$user->password) {
             return $this->validationErrorResponse(
                 ['password' => ['Please set a password before unlinking Google. This is required for security.']],
                 'Cannot unlink'
@@ -376,7 +336,7 @@ class GoogleAuthController extends BaseController
     /**
      * Check if a Google account can be linked (pre-validation).
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function checkGoogleLink(Request $request): JsonResponse
