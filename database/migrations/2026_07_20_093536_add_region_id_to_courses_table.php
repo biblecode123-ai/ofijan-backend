@@ -9,7 +9,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('courses', function (Blueprint $table) {
-            $table->foreignId('region_id')->nullable()->after('department_id')->constrained()->nullOnDelete();
+            $table->foreignId('region_id')->nullable()->after('is_active')->constrained()->nullOnDelete();
         });
     }
 
