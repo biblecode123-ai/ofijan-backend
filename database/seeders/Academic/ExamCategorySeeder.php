@@ -41,13 +41,9 @@ class ExamCategorySeeder extends Seeder
     {
         $collegeToCategory = [
             6  => 4,  // COC college       -> COC exam category
-            14 => 7,  // Gat college       -> GAT exam category
-            13 => 6,  // job college       -> Job Exam exam category
+            14 => 7,  // GAT college       -> GAT exam category
+            13 => 6,  // Job college       -> Job Exam exam category
             19 => 11, // Freshman college  -> Freshman Exam exam category
-            15 => 1,  // Grade6 college    -> Grade 6 exam category
-            16 => 2,  // Grade8 college    -> Grade 8 exam category
-            17 => 10, // Grade 12 Social   -> Grade 12-social exam category
-            18 => 3,  // Grade 12 Natural  -> Grade 12-natural exam category
         ];
 
         foreach ($collegeToCategory as $collegeId => $categoryId) {

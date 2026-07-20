@@ -79,7 +79,7 @@ class DepartmentsSeeder extends Seeder
             ['id' => 50, 'name' => 'Accounting', 'college_id' => 9, 'created_at' => '2023-05-10 11:19:45', 'updated_at' => '2023-05-10 11:19:45', 'deleted_at' => null],
             ['id' => 51, 'name' => 'Electrical and Computer Engineering', 'college_id' => 2, 'created_at' => '2023-05-10 11:21:25', 'updated_at' => '2023-05-10 11:21:25', 'deleted_at' => null],
             ['id' => 52, 'name' => 'Civics and Ethical Studies', 'college_id' => 5, 'created_at' => '2023-05-10 11:30:00', 'updated_at' => '2023-05-10 11:30:00', 'deleted_at' => null],
-            ['id' => 57, 'name' => '_GAT Graduate Admission Test ', 'college_id' => 1, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
+            ['id' => 57, 'name' => 'GAT', 'college_id' => 14, 'exam_category_id' => 7, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 54, 'name' => 'DBMS COC', 'college_id' => 1, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 55, 'name' => 'Horticulture', 'college_id' => 4, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => 56, 'name' => 'Life Long Learning And Community Development', 'college_id' => 2, 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
@@ -89,6 +89,7 @@ class DepartmentsSeeder extends Seeder
             ['id' => 71, 'name' => 'GIS (Geographic Information Systems)', 'college_id' => 1, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => 89, 'name' => 'Freshman - Natural', 'college_id' => 19, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => 90, 'name' => 'Freshman - Social', 'college_id' => 19, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 138, 'name' => 'Job', 'college_id' => 13, 'exam_category_id' => 6, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
         DB::table('departments')->insertOrIgnore($data);
     }

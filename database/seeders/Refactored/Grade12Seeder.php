@@ -27,7 +27,7 @@ class Grade12Seeder extends Seeder
     private function seedCollege(): void
     {
         DB::table('colleges')->insertOrIgnore([
-            'id'         => 13,
+            'id'         => 23,
             'name'       => 'Grade 12',
             'abbreviation' => 'G12',
             'created_at' => now(),
@@ -38,11 +38,9 @@ class Grade12Seeder extends Seeder
 
     private function seedDepartments(): void
     {
-        $collegeId = 13;
-
         $data = [
-            ['id' => 128, 'name' => 'Grade 12 Social',    'abbreviation' => 'G12S', 'college_id' => $collegeId, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => 129, 'name' => 'Grade 12 Natural',   'abbreviation' => 'G12N', 'college_id' => $collegeId, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 128, 'name' => 'Grade 12 Social',    'abbreviation' => 'G12S', 'college_id' => 23, 'exam_category_id' => 10, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 129, 'name' => 'Grade 12 Natural',   'abbreviation' => 'G12N', 'college_id' => 23, 'exam_category_id' => 3,  'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
 
         DB::table('departments')->insertOrIgnore($data);
