@@ -68,7 +68,8 @@ class PrimaryLevelSeeder extends Seeder
             + $this->getTigrayCourses()
             + $this->getSomaliCourses()
             + $this->getAddisAbabaCourses()
-            + $this->getDireDawaCourses();
+            + $this->getDireDawaCourses()
+            + $this->getCentralEthiopiaCourses();
 
         foreach ($regionalData as $regionId => $regionGrades) {
             $regionName = DB::table('regions')->where('id', $regionId)->value('name');
@@ -376,6 +377,53 @@ class PrimaryLevelSeeder extends Seeder
             ['cte',               'የሙያና ቴክኒክ ትምህርት'],
             ['arts',              'ስነ ጥበብ'],
             ['pe',                'ጤናና ስፖርት'],
+        ];
+
+        return [$regionId => [$grade6, $grade7, $grade8]];
+    }
+
+    private function getCentralEthiopiaCourses(): array
+    {
+        $regionId = 11;
+
+        $grade6 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['environmental_science', 'አካባቢ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+        ];
+
+        $grade7 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
+        ];
+
+        $grade8 = [
+            ['first_language',    'ሀዲይሳ / ከምባታ / ስልጥኛ / ጉራጊኛ'],
+            ['second_language',   'አማርኛ'],
+            ['english',           'English'],
+            ['mathematics',       'ሂሳብ'],
+            ['general_science',   'አጠቃላይ ሳይንስ'],
+            ['social_studies',    'ማህበራዊ ጥናት'],
+            ['civics',            'የዜግነት ትምህርት'],
+            ['ict',               'መረጃ ቴክኖሎጂ'],
+            ['cte',               'የሙያና ቴክኒክ ትምህርት'],
+            ['arts',              'የኪነ-ጥበብ ትምህርት'],
+            ['pe',                'ጤናና አካል ማሰልጠኛ'],
         ];
 
         return [$regionId => [$grade6, $grade7, $grade8]];
