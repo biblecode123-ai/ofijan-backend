@@ -29,7 +29,7 @@ class DepartmentsSeeder extends Seeder
         $data = [
             ['id' => 1, 'name' => 'Computer Science', 'college_id' => 1, 'created_at' => '2023-04-09 01:16:43', 'updated_at' => '2023-04-09 01:16:43', 'deleted_at' => null],
             ['id' => 2, 'name' => 'Civil Engineering', 'college_id' => 2, 'created_at' => '2023-04-09 01:16:57', 'updated_at' => '2023-04-09 01:16:57', 'deleted_at' => null],
-            ['id' => 3, 'name' => 'Mathematics', 'college_id' => 1, 'created_at' => '2023-04-10 02:53:33', 'updated_at' => '2023-05-24 05:29:42', 'deleted_at' => null],
+            // ['id' => 3, 'name' => 'Mathematics', 'college_id' => 1, 'created_at' => '2023-04-10 02:53:33', 'updated_at' => '2023-05-24 05:29:42', 'deleted_at' => null],
             ['id' => 4, 'name' => 'Information Science', 'college_id' => 1, 'created_at' => '2023-04-11 08:08:04', 'updated_at' => '2023-04-11 08:08:04', 'deleted_at' => null],
             ['id' => 5, 'name' => 'Sport Science ', 'college_id' => 3, 'created_at' => '2023-04-25 06:56:51', 'updated_at' => '2023-04-28 15:22:58', 'deleted_at' => null],
             ['id' => 6, 'name' => 'Management || Business Administration || Business Management ', 'college_id' => 1, 'created_at' => '2023-04-28 16:57:30', 'updated_at' => '2023-05-10 12:08:19', 'deleted_at' => null],
@@ -68,7 +68,7 @@ class DepartmentsSeeder extends Seeder
             ['id' => 39, 'name' => 'Geography and Environmental Study', 'college_id' => 1, 'created_at' => '2023-05-09 17:57:13', 'updated_at' => '2023-05-09 17:57:13', 'deleted_at' => null],
             ['id' => 40, 'name' => 'History and Heritage Management', 'college_id' => 1, 'created_at' => '2023-05-09 17:57:48', 'updated_at' => '2023-05-09 17:57:48', 'deleted_at' => null],
             ['id' => 41, 'name' => 'Journalism and Communication', 'college_id' => 1, 'created_at' => '2023-05-09 17:58:32', 'updated_at' => '2023-05-09 17:58:32', 'deleted_at' => null],
-            ['id' => 42, 'name' => 'Law', 'college_id' => 1, 'created_at' => '2023-05-09 17:59:02', 'updated_at' => '2023-05-09 17:59:02', 'deleted_at' => null],
+            // ['id' => 42, 'name' => 'Law', 'college_id' => 1, 'created_at' => '2023-05-09 17:59:02', 'updated_at' => '2023-05-09 17:59:02', 'deleted_at' => null],
             ['id' => 43, 'name' => 'Adult Education and Community Development', 'college_id' => 1, 'created_at' => '2023-05-09 18:01:05', 'updated_at' => '2023-05-09 18:01:05', 'deleted_at' => null],
             ['id' => 44, 'name' => 'Educational Planning and Manegment ', 'college_id' => 1, 'created_at' => '2023-05-09 18:02:20', 'updated_at' => '2023-05-09 18:02:20', 'deleted_at' => null],
             ['id' => 45, 'name' => 'Psychology', 'college_id' => 1, 'created_at' => '2023-05-09 18:03:28', 'updated_at' => '2023-05-09 18:03:28', 'deleted_at' => null],
