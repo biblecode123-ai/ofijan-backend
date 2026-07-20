@@ -52,12 +52,19 @@ class AIContentReadinessController extends BaseController
         try {
             $analysis = $this->analyzer->analyzeContentGaps($question);
 
-            $suggestions = $this->analyzer->generateSuggestions($question, $request->generate);
+            try {
+                $suggestions = $this->analyzer->generateSuggestions($question, $request->generate);
+            } catch (\RuntimeException $e) {
+                $msg = $e->getMessage();
+                if (str_contains($msg, 'No AI API keys') || str_contains($msg, 'HTTP 401') || str_contains($msg, 'HTTP 403')) {
+                    return $this->errorResponse('AI service unavailable: ' . $msg, 503);
+                }
+                return $this->serverErrorResponse('AI service error: ' . $msg);
+            }
 
             if (!empty($suggestions['error'])) {
                 $errorMsg = $suggestions['error'];
-                $statusCode = str_contains($errorMsg, 'No AI API keys') ? 503 : 500;
-                return $this->serverErrorResponse('AI service error: ' . $errorMsg);
+                return $this->errorResponse('AI service error: ' . $errorMsg, 503);
             }
 
             if (empty($suggestions)) {
