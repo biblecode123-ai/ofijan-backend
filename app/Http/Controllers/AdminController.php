@@ -70,9 +70,18 @@ class AdminController extends Controller
      */
     public function getSettings()
     {
-        $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
-        
-        return response()->json($settings);
+        try {
+            $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
+            
+            return response()->json($settings);
+        } catch (\Exception $e) {
+            \Log::error('AdminController::getSettings error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load settings',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        }
     }
 
     /**

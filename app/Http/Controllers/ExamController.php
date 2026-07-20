@@ -62,9 +62,11 @@ class ExamController extends Controller
             'topic_id' => 'required|integer|exists:topics,id',
             'category_id' => 'required|integer|exists:exam_categories,id',
             'department_id' => 'required|integer|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'password' => 'nullable|string|min:4',
             'limit' => 'nullable|integer|min:1',
             'shuffle' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -116,9 +118,11 @@ class ExamController extends Controller
             'exam_title' => $topic->topic_name,
             'category_id' => $request->input('category_id'),
             'department_id' => $request->input('department_id'),
+            'course_id' => $request->input('course_id'),
             'password' => $request->input('password'),
             'total_time' => 60, // Default time
             'is_active' => true,
+            'is_premium' => $request->boolean('is_premium', true),
             'created_by' => auth()->id() ?? 1,
         ]);
 
@@ -186,8 +190,10 @@ class ExamController extends Controller
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'required|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
             'instructions' => 'nullable|array',
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
@@ -264,9 +270,11 @@ class ExamController extends Controller
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
             'department_id' => 'required|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'password' => 'nullable|string|min:4',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
+            'is_premium' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -299,8 +307,10 @@ class ExamController extends Controller
                 'total_time' => $request->total_time ?? 30,
                 'category_id' => $categoryId,
                 'department_id' => $request->department_id,
+                'course_id' => $request->course_id,
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
+                'is_premium' => $request->boolean('is_premium', true),
             ]);
 
             // Add questions to the exam via pivot table
@@ -348,7 +358,7 @@ class ExamController extends Controller
     public function show($id)
     {
         try {
-            $exam = Exam::with(['category', 'creator', 'department', 'instructions'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
 
             if (!$exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
@@ -392,7 +402,9 @@ class ExamController extends Controller
             'passing_percentage' => 'sometimes|nullable|integer|min:0|max:100',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
+            'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
+            'is_premium' => 'sometimes|boolean',
             'instructions' => 'nullable|array',
             'instructions.*.id' => 'nullable|integer|exists:instructions,id',
             'instructions.*.content' => 'required|string',
@@ -523,7 +535,7 @@ class ExamController extends Controller
 
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $query = Exam::where('category_id', $categoryId)
-            ->with(['category', 'creator', 'department'])
+            ->with(['category', 'creator', 'department', 'course'])
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('dept_id')) {
@@ -541,7 +553,7 @@ class ExamController extends Controller
         $query = Exam::whereHas('category', function ($q) use ($type) {
             $q->where('slug', $type);
         })
-            ->with(['category', 'creator', 'department'])
+            ->with(['category', 'creator', 'department', 'course'])
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('dept_id')) {
@@ -560,7 +572,7 @@ class ExamController extends Controller
     {
         $perPage = $request->query('per_page', 10);
         $query = Exam::withCount(['questions', 'examAttempts'])
-            ->with(['category', 'creator', 'department'])
+            ->with(['category', 'creator', 'department', 'course'])
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('dept_id')) {
@@ -587,7 +599,7 @@ class ExamController extends Controller
 
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $query = Exam::where('exam_title', 'like', '%'.$request->query.'%')
-            ->with(['category', 'creator', 'department'])
+            ->with(['category', 'creator', 'department', 'course'])
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('dept_id')) {
@@ -608,7 +620,7 @@ class ExamController extends Controller
 
         $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId) {
             $query = Exam::active()
-                ->with(['category', 'creator', 'department'])
+                ->with(['category', 'creator', 'department', 'course'])
                 ->withCount(['questions'])
                 ->orderBy('created_at', 'desc');
 
@@ -635,6 +647,7 @@ class ExamController extends Controller
                 'category',
                 'creator',
                 'department',
+                'course',
                 'questions.options',
                 'questions.topic',
             ])->find($id);
@@ -741,7 +754,7 @@ class ExamController extends Controller
     public function full($id): \Illuminate\Http\JsonResponse
     {
         try {
-            $exam = Exam::with(['category', 'creator', 'department', 'instructions'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
 
             if (!$exam) {
                 \Log::warning('Exam not found in full endpoint', ['exam_id' => $id]);
@@ -906,7 +919,7 @@ class ExamController extends Controller
 
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $query = Exam::where('created_by', $userId)
-                ->with(['category', 'creator', 'department'])
+                ->with(['category', 'creator', 'department', 'course'])
                 ->orderBy('created_at', 'desc');
 
             if ($request->filled('dept_id')) {
@@ -931,7 +944,7 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $query = Exam::dailyQuiz()
-                ->with(['category', 'creator', 'department'])
+                ->with(['category', 'creator', 'department', 'course'])
                 ->orderBy('created_at', 'desc');
 
             if ($request->filled('dept_id')) {

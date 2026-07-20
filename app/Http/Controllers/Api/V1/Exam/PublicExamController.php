@@ -115,7 +115,7 @@ class PublicExamController extends BaseController
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
         $categorySlug = $request->query('category');
 
-        $query = Exam::with(['category', 'createdBy', 'department'])
+        $query = Exam::with(['category', 'createdBy', 'department', 'course'])
             ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
 
@@ -160,6 +160,11 @@ class PublicExamController extends BaseController
                     'department' => $exam->department ? [
                         'id' => $exam->department->id,
                         'name' => $exam->department->name,
+                    ] : null,
+                    'course' => $exam->course ? [
+                        'id' => $exam->course->id,
+                        'name' => $exam->course->name,
+                        'code' => $exam->course->code,
                     ] : null,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
@@ -654,12 +659,15 @@ class PublicExamController extends BaseController
 
         // Optimized query - only load necessary data
         $query = Exam::where('category_id', $categoryId)
-            ->select(['id', 'exam_title', 'total_time', 'category_id', 'department_id', 'created_at'])
+            ->select(['id', 'exam_title', 'total_time', 'category_id', 'department_id', 'course_id', 'created_at'])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
             ->with(['department' => function($query) {
                 $query->select(['id', 'name']);
+            }])
+            ->with(['course' => function($query) {
+                $query->select(['id', 'name', 'code']);
             }])
             ->withCount(['questions', 'questionsLegacy'])
             ->orderBy('created_at', 'desc');
@@ -691,6 +699,11 @@ class PublicExamController extends BaseController
                     'department' => $exam->department ? [
                         'id' => $exam->department->id,
                         'name' => $exam->department->name,
+                    ] : null,
+                    'course' => $exam->course ? [
+                        'id' => $exam->course->id,
+                        'name' => $exam->course->name,
+                        'code' => $exam->course->code,
                     ] : null,
                 ];
             }),

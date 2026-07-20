@@ -55,7 +55,9 @@ class AIContentReadinessController extends BaseController
             $suggestions = $this->analyzer->generateSuggestions($question, $request->generate);
 
             if (!empty($suggestions['error'])) {
-                return $this->serverErrorResponse('AI service error: ' . $suggestions['error']);
+                $errorMsg = $suggestions['error'];
+                $statusCode = str_contains($errorMsg, 'No AI API keys') ? 503 : 500;
+                return $this->serverErrorResponse('AI service error: ' . $errorMsg);
             }
 
             if (empty($suggestions)) {
