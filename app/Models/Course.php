@@ -18,6 +18,7 @@ class Course extends Model
         'description',
         'credit_hours',
         'is_active',
+        'region_id',
     ];
 
     protected function casts(): array
@@ -31,6 +32,11 @@ class Course extends Model
     {
         return $this->belongsToMany(Department::class, 'course_department')
             ->withTimestamps();
+    }
+
+    public function region()
+    {
+        return $this->belongsTo(Region::class);
     }
 
     public function chapters(): HasMany
