@@ -52,29 +52,30 @@ class Grade12Seeder extends Seeder
         $socialDeptId  = 128;
         $naturalDeptId = 129;
 
-        // Subjects shared by both streams
-        $shared = [
-            ['id' => 50, 'code' => 'G12-ENG',  'name' => 'English Language',                       'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 51, 'code' => 'G12N-APT',  'name' => 'Aptitude (Natural Sciences)',            'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-        ];
-
         // Social-only subjects
         $socialOnly = [
-            ['id' => 52, 'code' => 'G12S-MATH', 'name' => 'Mathematics (Social)',                   'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 53, 'code' => 'G12-GEO',   'name' => 'Geography',                             'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 54, 'code' => 'G12-HIS',   'name' => 'History',                               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 55, 'code' => 'G12-ECN',   'name' => 'Economics',                             'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 52, 'code' => 'G12-SS-MATH', 'name' => 'Mathematics (Social)',    'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 53, 'code' => 'G12-SS-GEO',  'name' => 'Geography',               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 54, 'code' => 'G12-SS-HIST', 'name' => 'History',                 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 55, 'code' => 'G12-SS-ECON', 'name' => 'Economics',               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 62, 'code' => 'G12-SS-ENG',  'name' => 'English Language (Social)','is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 64, 'code' => 'G12-SS-SAT',  'name' => 'SAT (Social)',             'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
         ];
 
         // Natural-only subjects
         $naturalOnly = [
-            ['id' => 56, 'code' => 'G12N-MATH', 'name' => 'Mathematics (Natural)',                  'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 57, 'code' => 'G12-PHY',   'name' => 'Physics',                               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 58, 'code' => 'G12-CHM',   'name' => 'Chemistry',                             'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 59, 'code' => 'G12-BIO',   'name' => 'Biology',                               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 56, 'code' => 'G12-NS-MATH', 'name' => 'Mathematics (Natural)',   'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 57, 'code' => 'G12-NS-PHY',  'name' => 'Physics',                 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 58, 'code' => 'G12-NS-CHEM', 'name' => 'Chemistry',               'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 59, 'code' => 'G12-NS-BIO',  'name' => 'Biology',                 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 61, 'code' => 'G12-NS-ENG',  'name' => 'English Language (Natural)','is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 63, 'code' => 'G12-NS-SAT',  'name' => 'SAT (Natural)',            'is_active' => 1, 'created_at' => now(), 'updated_at' => now()],
         ];
 
-        $allCourses = array_merge($shared, $socialOnly, $naturalOnly);
+        $socialCourses = $socialOnly;
+        $naturalCourses = $naturalOnly;
+
+        $allCourses = array_merge($socialCourses, $naturalCourses);
 
         foreach (array_chunk($allCourses, 100) as $chunk) {
             DB::table('courses')->insertOrIgnore($chunk);
@@ -85,19 +86,11 @@ class Grade12Seeder extends Seeder
         $now = now();
         $pivotRows = [];
 
-        // Shared courses go to BOTH departments
-        foreach ($shared as $course) {
-            $pivotRows[] = ['course_id' => $course['id'], 'department_id' => $socialDeptId,  'created_at' => $now, 'updated_at' => $now];
-            $pivotRows[] = ['course_id' => $course['id'], 'department_id' => $naturalDeptId, 'created_at' => $now, 'updated_at' => $now];
-        }
-
-        // Social-only courses
-        foreach ($socialOnly as $course) {
+        foreach ($socialCourses as $course) {
             $pivotRows[] = ['course_id' => $course['id'], 'department_id' => $socialDeptId,  'created_at' => $now, 'updated_at' => $now];
         }
 
-        // Natural-only courses
-        foreach ($naturalOnly as $course) {
+        foreach ($naturalCourses as $course) {
             $pivotRows[] = ['course_id' => $course['id'], 'department_id' => $naturalDeptId, 'created_at' => $now, 'updated_at' => $now];
         }
 
