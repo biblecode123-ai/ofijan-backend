@@ -401,9 +401,13 @@ class AIContentReadinessController extends BaseController
                 $question->update(['sub_topic_id' => $subtopic->id]);
             }
         } elseif (isset($suggested['name'])) {
+            $topicId = $question->topic_id;
+            if (!$topicId) {
+                return;
+            }
             $subtopic = \App\Models\SubTopic::firstOrCreate(
-                ['name' => $suggested['name']],
-                ['description' => $suggested['description'] ?? '']
+                ['name' => $suggested['name'], 'topic_id' => $topicId],
+                ['description' => $suggested['description'] ?? '', 'topic_id' => $topicId]
             );
             $question->update(['sub_topic_id' => $subtopic->id]);
         }
