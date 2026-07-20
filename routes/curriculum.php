@@ -2,7 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\CurriculumController;
+use App\Http\Controllers\Api\Curriculum\RegionController;
 use App\Http\Controllers\Api\Curriculum\SubTopicController;
+
+// REGIONS
+Route::get('/regions', [RegionController::class, 'index']);
 
 // CURRICULUM HIERARCHY ROUTES
 // All routes are public - authentication is handled by the frontend proxy
