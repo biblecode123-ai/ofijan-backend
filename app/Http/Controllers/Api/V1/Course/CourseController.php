@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Course;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Course;
+use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,10 +12,21 @@ class CourseController extends BaseController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Course::with('departments.college');
+        $query = Course::with('departments.college', 'region');
 
         if ($request->has('department_id')) {
             $query->whereHas('departments', fn($q) => $q->where('departments.id', $request->department_id));
+        }
+
+        if ($request->has('region_id')) {
+            $query->where('region_id', $request->region_id);
+        } elseif ($request->has('region')) {
+            $region = Region::where('name', $request->region)
+                ->orWhere('slug', $request->region)
+                ->first();
+            if ($region) {
+                $query->where('region_id', $region->id);
+            }
         }
 
         if ($request->has('search')) {
@@ -31,12 +43,23 @@ class CourseController extends BaseController
         return $this->paginatedResponse($courses);
     }
 
-    public function byDepartment(int $departmentId): JsonResponse
+    public function byDepartment(int $departmentId, Request $request): JsonResponse
     {
-        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
-            ->with('departments.college')
-            ->orderBy('name')
-            ->get();
+        $query = Course::whereHas('departments', fn($q) => $q->where('departments.id', $departmentId))
+            ->with('departments.college', 'region');
+
+        if ($request->has('region_id')) {
+            $query->where('region_id', $request->region_id);
+        } elseif ($request->has('region')) {
+            $region = Region::where('name', $request->region)
+                ->orWhere('slug', $request->region)
+                ->first();
+            if ($region) {
+                $query->where('region_id', $region->id);
+            }
+        }
+
+        $courses = $query->orderBy('name')->get();
 
         return $this->successResponse($courses);
     }

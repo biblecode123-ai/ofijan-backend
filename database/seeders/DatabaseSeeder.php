@@ -200,6 +200,10 @@ class DatabaseSeeder extends Seeder
             Academic\GATExamSeeder::class,
             Academic\GATQuantitativeExamSeeder::class,
             LawCourseSeeder::class,
+            ComputerScienceCourseSeeder::class,
+            CoSc1012CourseContentSeeder::class,
+            CoSc2041CourseContentSeeder::class,
+            CoSc2042CourseContentSeeder::class,
         ]);
     }
 

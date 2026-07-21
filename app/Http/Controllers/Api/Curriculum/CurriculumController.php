@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Chapter;
 use App\Models\Topic;
 use App\Models\SubTopic;
+use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -54,6 +55,13 @@ class CurriculumController extends Controller
 
         if ($request->filled('region_id')) {
             $query->where('region_id', $request->integer('region_id'));
+        } elseif ($request->filled('region')) {
+            $region = Region::where('name', $request->region)
+                ->orWhere('slug', $request->region)
+                ->first();
+            if ($region) {
+                $query->where('region_id', $region->id);
+            }
         }
 
         $courses = $query->get();
@@ -319,6 +327,13 @@ class CurriculumController extends Controller
 
         if ($request->filled('region_id')) {
             $query->where('region_id', $request->integer('region_id'));
+        } elseif ($request->filled('region')) {
+            $region = Region::where('name', $request->region)
+                ->orWhere('slug', $request->region)
+                ->first();
+            if ($region) {
+                $query->where('region_id', $region->id);
+            }
         }
 
         $courses = $query->get()

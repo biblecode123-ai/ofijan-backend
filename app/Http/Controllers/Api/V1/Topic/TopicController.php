@@ -92,16 +92,21 @@ class TopicController extends BaseController
     /**
      * Get topics by chapter.
      */
-    public function byChapter(int $chapterId): AnonymousResourceCollection
+    public function byChapter(int $chapterId): JsonResponse
     {
-        $topics = Topic::where('chapter_id', $chapterId)
-            ->withCount('questions')
-            ->with('subTopics')
-            ->orderBy('order_index')
-            ->orderBy('topic_name')
-            ->paginate(200);
+        try {
+            $topics = Topic::where('chapter_id', $chapterId)
+                ->withCount('questions')
+                ->with('subTopics')
+                ->orderBy('order_index')
+                ->orderBy('topic_name')
+                ->paginate(200);
 
-        return TopicResource::collection($topics);
+            return $this->successResponse(TopicResource::collection($topics));
+        } catch (\Exception $e) {
+            \Log::error('TopicController::byChapter error: ' . $e->getMessage());
+            return $this->serverErrorResponse('Failed to fetch topics', $e);
+        }
     }
 
     /**
