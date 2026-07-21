@@ -47,3 +47,4 @@ require __DIR__ . '/v1/blueprint.php';
 require __DIR__ . '/v1/feedback.php';
 require __DIR__ . '/v1/study-plan.php';
 require __DIR__ . '/v1/ai-import.php';
+require __DIR__ . '/v1/visualization.php';

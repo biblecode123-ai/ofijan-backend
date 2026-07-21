@@ -7,6 +7,7 @@ use App\Models\DocumentChunk;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Topic;
+use App\Jobs\GenerateVisualizationJob;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -109,6 +110,7 @@ class AIImportService
         $imported = 0;
         $skipped = 0;
         $errors = 0;
+        $importedQuestionIds = [];
 
         $chunks = $document->chunks()->where('status', 'completed')->get();
 
@@ -121,7 +123,8 @@ class AIImportService
 
                 foreach ($validQuestions as $q) {
                     try {
-                        $this->importSingleQuestion($q, $examId);
+                        $question = $this->importSingleQuestion($q, $examId);
+                        $importedQuestionIds[] = $question->id;
                         $imported++;
                     } catch (\Throwable $e) {
                         Log::error("Failed to import question: " . $e->getMessage());
@@ -141,10 +144,18 @@ class AIImportService
 
             DB::commit();
 
+            if (!empty($importedQuestionIds)) {
+                foreach ($importedQuestionIds as $questionId) {
+                    GenerateVisualizationJob::dispatch($questionId);
+                }
+                Log::info("Dispatched visualization jobs for " . count($importedQuestionIds) . " imported questions");
+            }
+
             return [
                 'imported' => $imported,
                 'skipped' => $skipped,
                 'errors' => $errors,
+                'visualizations_queued' => count($importedQuestionIds),
             ];
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -152,7 +163,7 @@ class AIImportService
         }
     }
 
-    private function importSingleQuestion(array $q, ?int $examId): void
+    private function importSingleQuestion(array $q, ?int $examId): Question
     {
         $topicId = null;
         if (!empty($q['topic'])) {
@@ -185,6 +196,8 @@ class AIImportService
                 'is_correct' => !empty($opt['is_correct']),
             ]);
         }
+
+        return $question;
     }
 
     public function getPreviewData(SourceDocument $document): array

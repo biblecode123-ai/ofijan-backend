@@ -85,6 +85,10 @@ class Question extends Model
         'passage_id',
         'group_id',
         'exam_id',
+        'visualization_type',
+        'visualization_data',
+        'visualization_image_prompt',
+        'visualization_generated',
     ];
 
     protected $casts = [
@@ -92,6 +96,8 @@ class Question extends Model
         'question_text' => \App\Casts\ConditionalEncryption::class,
         'answer' => \App\Casts\ConditionalEncryption::class,
         'explanation' => \App\Casts\ConditionalEncryption::class,
+        'visualization_data' => 'array',
+        'visualization_generated' => 'boolean',
     ];
 
     protected $pendingExamId = null;
