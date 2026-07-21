@@ -95,11 +95,17 @@ class TopicController extends BaseController
     public function byChapter(int $chapterId): JsonResponse
     {
         try {
-            $topics = Topic::where('chapter_id', $chapterId)
+            $hasOrderIndex = \Illuminate\Support\Facades\Schema::hasColumn('topics', 'order_index');
+
+            $query = Topic::where('chapter_id', $chapterId)
                 ->withCount('questions')
-                ->with('subTopics')
-                ->orderBy('order_index')
-                ->orderBy('topic_name')
+                ->with('subTopics');
+
+            if ($hasOrderIndex) {
+                $query->orderBy('order_index');
+            }
+
+            $topics = $query->orderBy('topic_name')
                 ->paginate(200);
 
             return $this->successResponse(TopicResource::collection($topics));

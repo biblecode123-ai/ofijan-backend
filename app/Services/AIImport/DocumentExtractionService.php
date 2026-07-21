@@ -27,6 +27,12 @@ class DocumentExtractionService
 
     private function extractPdf(string $path): array
     {
+        if (!class_exists(PdfParser::class)) {
+            throw new \RuntimeException(
+                'PDF extraction requires the smalot/pdfparser package. Please run: composer require smalot/pdfparser'
+            );
+        }
+
         $parser = new PdfParser();
         $pdf = $parser->parseFile($path);
 
