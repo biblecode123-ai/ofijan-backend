@@ -10,7 +10,12 @@ class UploadDocumentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && in_array($this->user()->role ?? '', ['admin', 'encoder']);
+        if (!$this->user()) {
+            return false;
+        }
+        $role = $this->user()->getAttribute('role');
+        $roleSlug = is_object($role) && isset($role->slug) ? $role->slug : (string) ($role ?? '');
+        return in_array($roleSlug, ['admin', 'encoder']);
     }
 
     public function rules(): array
