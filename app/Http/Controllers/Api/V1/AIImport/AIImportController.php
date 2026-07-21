@@ -23,8 +23,19 @@ class AIImportController extends BaseController
     {
         try {
             $file = $request->file('file');
+
+            if (!$file || !$file->isValid()) {
+                return $this->errorResponse('File upload failed. Please try again.', 422);
+            }
+
+            $disk = Storage::disk('public');
+            $dir = 'ai-import';
+            if (!$disk->exists($dir)) {
+                $disk->makeDirectory($dir);
+            }
+
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $filePath = $file->storeAs('ai-import', $filename, 'public');
+            $filePath = $file->storeAs($dir, $filename, 'public');
 
             $document = SourceDocument::create([
                 'filename' => $filename,
@@ -55,8 +66,13 @@ class AIImportController extends BaseController
 
             return $this->createdResponse($document, 'Document uploaded successfully. Processing started.');
         } catch (\Throwable $e) {
-            Log::error('AI Import upload failed: ' . $e->getMessage());
-            return $this->serverErrorResponse('Failed to upload document', $e);
+            Log::error('AI Import upload failed: ' . $e->getMessage(), [
+                'exception' => $e,
+                'request_url' => $request->fullUrl(),
+            ]);
+            return $this->serverErrorResponse(
+                config('app.debug') ? 'Upload failed: ' . $e->getMessage() : 'Failed to upload document'
+            );
         }
     }
 
