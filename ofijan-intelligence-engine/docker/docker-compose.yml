@@ -1,0 +1,102 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: ofijan-intelligence-api
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - LARAVEL_API_URL=${LARAVEL_API_URL:-http://ofijan-backend:8000/api}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - TELEGRAM_API_ID=${TELEGRAM_API_ID}
+      - TELEGRAM_API_HASH=${TELEGRAM_API_HASH}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GOOGLE_CSE_ID=${GOOGLE_CSE_ID}
+    env_file:
+      - ../.env
+    volumes:
+      - ../data:/app/data
+      - ../.env:/app/.env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - ofijan-network
+
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: ofijan-intelligence-worker
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    env_file:
+      - ../.env
+    volumes:
+      - ../data:/app/data
+      - ../.env:/app/.env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - ofijan-network
+
+  beat:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: ofijan-intelligence-beat
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    env_file:
+      - ../.env
+    volumes:
+      - ../data:/app/data
+      - ../.env:/app/.env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - ofijan-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: ofijan-intelligence-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - ofijan-network
+
+  flower:
+    image: mher/flower
+    container_name: ofijan-intelligence-flower
+    ports:
+      - "5555:5555"
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - FLOWER_PORT=5555
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - ofijan-network
+
+volumes:
+  redis_data:
+
+networks:
+  ofijan-network:
+    driver: bridge
