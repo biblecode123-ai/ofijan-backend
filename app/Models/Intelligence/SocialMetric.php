@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SocialMetric extends BaseModel
 {
-    protected $fillable = ['account_id', 'metric_name', 'metric_value', 'recorded_at'];
+    protected $fillable = ['competitor_id', 'platform', 'followers_count', 'engagement_rate', 'recorded_at'];
 
     public function account(): BelongsTo
     {

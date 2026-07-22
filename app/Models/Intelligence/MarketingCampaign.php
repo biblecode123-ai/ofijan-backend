@@ -6,5 +6,5 @@ use App\Models\BaseModel;
 
 class MarketingCampaign extends BaseModel
 {
-    protected $fillable = ['name', 'channel', 'start_date', 'end_date', 'status'];
+    protected $fillable = ['name', 'start_date', 'end_date'];
 }

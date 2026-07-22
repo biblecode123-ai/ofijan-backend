@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PricingHistory extends BaseModel
 {
-    protected $fillable = ['pricing_id', 'price', 'changed_at'];
+    protected $table = 'pricing_history';
+    protected $fillable = ['pricing_id', 'old_price', 'new_price', 'changed_at'];
 
     public function pricing(): BelongsTo
     {

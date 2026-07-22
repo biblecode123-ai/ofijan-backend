@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CompetitorSocialAccount extends BaseModel
 {
-    protected $fillable = ['competitor_id', 'channel_id', 'handle', 'url'];
+    protected $fillable = ['competitor_id', 'channel_id', 'username', 'account_name', 'url', 'followers', 'following', 'verified', 'last_checked', 'status'];
 
     public function competitor(): BelongsTo
     {

@@ -13,9 +13,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
-            $table->foreignUuid('parent_id')->nullable()->constrained('competitor_categories')->nullOnDelete();
+            $table->uuid('parent_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
+        });
+        Schema::table('competitor_categories', function (Blueprint $table) {
+            $table->foreign('parent_id')->references('id')->on('competitor_categories')->nullOnDelete();
         });
     }
 

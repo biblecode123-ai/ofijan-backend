@@ -6,5 +6,6 @@ use App\Models\BaseModel;
 
 class AIInsight extends BaseModel
 {
-    protected $fillable = ['type', 'content', 'confidence_score'];
+    protected $table = 'ai_insights';
+    protected $fillable = ['competitor_id', 'insight', 'category'];
 }

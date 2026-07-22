@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CompetitorProduct extends BaseModel
 {
-    protected $fillable = ['competitor_id', 'name', 'description', 'version'];
+    protected $fillable = ['competitor_id', 'name', 'description', 'price'];
 
     public function competitor(): BelongsTo
     {

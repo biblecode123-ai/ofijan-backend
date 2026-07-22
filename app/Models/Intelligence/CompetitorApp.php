@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CompetitorApp extends BaseModel
 {
-    protected $fillable = ['competitor_id', 'name', 'platform', 'app_store_url'];
+    protected $fillable = ['competitor_id', 'name', 'app_store_url', 'play_store_url'];
 
     public function competitor(): BelongsTo
     {

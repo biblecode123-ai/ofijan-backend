@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CompetitorPricing extends BaseModel
 {
+    protected $table = 'competitor_pricing';
     protected $fillable = ['competitor_id', 'plan_name', 'price', 'currency', 'billing_cycle'];
 
     public function competitor(): BelongsTo

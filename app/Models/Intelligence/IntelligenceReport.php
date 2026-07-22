@@ -6,5 +6,5 @@ use App\Models\BaseModel;
 
 class IntelligenceReport extends BaseModel
 {
-    protected $fillable = ['title', 'content', 'generated_at'];
+    protected $fillable = ['title', 'summary', 'generated_at'];
 }

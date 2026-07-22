@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AppReview extends BaseModel
 {
-    protected $fillable = ['app_id', 'rating', 'review_text', 'reviewed_at'];
+    protected $fillable = ['app_id', 'rating', 'comment', 'reviewer_name', 'review_date'];
 
     public function app(): BelongsTo
     {

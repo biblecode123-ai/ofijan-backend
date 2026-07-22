@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FeatureChange extends BaseModel
 {
-    protected $fillable = ['feature_id', 'change_description', 'changed_at'];
+    protected $fillable = ['feature_id', 'change_type', 'description', 'change_date'];
 
     public function feature(): BelongsTo
     {

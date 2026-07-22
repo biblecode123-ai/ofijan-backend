@@ -6,5 +6,5 @@ use App\Models\BaseModel;
 
 class IntelligenceAlert extends BaseModel
 {
-    protected $fillable = ['alert_type', 'message', 'severity', 'is_read'];
+    protected $fillable = ['message', 'severity', 'is_read'];
 }
