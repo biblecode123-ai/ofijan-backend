@@ -118,6 +118,7 @@ class User extends Authenticatable
         'must_change_password',
         'phone_number',
         'university',
+        'university_id',
         'gender',
         'department',
         'referral_code',
@@ -516,6 +517,14 @@ class User extends Authenticatable
     public function leaderboardSnapshots()
     {
         return $this->hasMany(LeaderboardSnapshot::class);
+    }
+
+    /**
+     * Get the university this user belongs to.
+     */
+    public function university()
+    {
+        return $this->belongsTo(University::class);
     }
 
     /**

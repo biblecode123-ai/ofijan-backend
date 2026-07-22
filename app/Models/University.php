@@ -29,4 +29,9 @@ class University extends Model
     {
         return $this->hasMany(UniversityReview::class);
     }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

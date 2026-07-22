@@ -8,6 +8,17 @@ class UserResource extends JsonResource
 {
     public function toArray($request)
     {
+        $profileFields = [
+            'phone_number' => $this->phone_number,
+            'gender' => $this->gender,
+            'university_id' => $this->university_id,
+            'department' => $this->department,
+        ];
+
+        $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
+        $totalFields = count($profileFields);
+        $profileCompletionPercentage = $totalFields > 0 ? round(($filledFields / $totalFields) * 100) : 0;
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -18,6 +29,17 @@ class UserResource extends JsonResource
             'premium_expires_at' => $this->premium_expires_at,
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
+            'phone_number' => $this->phone_number,
+            'gender' => $this->gender,
+            'department' => $this->department,
+            'university_id' => $this->university_id,
+            'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
+                'id' => $this->university->id,
+                'name_en' => $this->university->name_en,
+                'name_am' => $this->university->name_am,
+                'institution_type' => $this->university->institution_type,
+            ]),
+            'profile_completion_percentage' => $profileCompletionPercentage,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 
