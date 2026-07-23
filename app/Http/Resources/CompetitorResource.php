@@ -18,7 +18,7 @@ class CompetitorResource extends JsonResource
             'logo_url' => $this->logo,
             'category_id' => $this->category_id,
             'category' => $this->whenLoaded('category', fn() => new CompetitorCategoryResource($this->category)),
-            'market_share' => $this->market_share ?? $this->threat_score,
+            'market_share' => $this->threat_score,
             'founded_year' => $this->founded_year,
             'headquarters' => $this->country && $this->city ? "{$this->city}, {$this->country}" : ($this->country ?? $this->city),
             'employee_count' => $this->company_size,
