@@ -86,7 +86,7 @@ class CoSc1012CourseContentSeeder extends Seeder
 
         // Get topic IDs by (chapter_id, topic_name)
         $topicRecords = DB::table('topics')
-            ->where('chapter_id', 'IN', $chapterMap->values()->toArray())
+            ->whereIn('chapter_id', $chapterMap->values()->toArray())
             ->get();
 
         $topicMap = [];
