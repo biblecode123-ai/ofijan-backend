@@ -15,15 +15,23 @@ class VisualizationController extends BaseController
     public function getByQuestion(int $id): JsonResponse
     {
         try {
-            $question = Question::with(['options', 'topic', 'chapter', 'course'])
+            $question = Question::with(['options', 'topic', 'chapter', 'course', 'questionVisualization'])
                 ->findOrFail($id);
+
+            $visualization = $question->questionVisualization;
+
+            if (!$visualization) {
+                return $this->successResponse([
+                    'id' => $question->id,
+                    'visualization_generated' => false,
+                    'visualization' => null,
+                ]);
+            }
 
             return $this->successResponse([
                 'id' => $question->id,
-                'visualization_type' => $question->visualization_type,
-                'visualization_data' => $question->visualization_data,
-                'visualization_image_prompt' => $question->visualization_image_prompt,
                 'visualization_generated' => $question->visualization_generated,
+                'visualization' => $visualization->toArray(),
             ]);
         } catch (\Throwable $e) {
             return $this->notFoundResponse('Question not found');
@@ -42,6 +50,39 @@ class VisualizationController extends BaseController
             return $this->successResponse($visualization, 'Visualization generated successfully');
         } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to generate visualization', $e);
+        }
+    }
+
+    public function regenerateForQuestion(int $id): JsonResponse
+    {
+        try {
+            $question = Question::with(['options', 'topic', 'chapter', 'course'])
+                ->findOrFail($id);
+
+            $service = new VisualizationService();
+            $visualization = $service->generateForQuestion($question, force: true);
+
+            return $this->successResponse($visualization, 'Visualization regenerated successfully');
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to regenerate visualization', $e);
+        }
+    }
+
+    public function deleteForQuestion(int $id): JsonResponse
+    {
+        try {
+            $question = Question::findOrFail($id);
+
+            $service = new VisualizationService();
+            $deleted = $service->deleteForQuestion($question);
+
+            if (!$deleted) {
+                return $this->notFoundResponse('No visualization found for this question');
+            }
+
+            return $this->noContentResponse('Visualization deleted successfully');
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to delete visualization', $e);
         }
     }
 
@@ -68,9 +109,51 @@ class VisualizationController extends BaseController
             ->get();
 
         $service = new VisualizationService();
-        $results = $service->generateForQuestions($questions);
+        $results = $service->generateForQuestions($questions->all());
 
         return $this->successResponse($results, 'Batch visualization complete');
+    }
+
+    public function generateForExam(int $examId, Request $request): JsonResponse
+    {
+        $async = $request->boolean('async', true);
+
+        $service = new VisualizationService();
+        $result = $service->generateForExam($examId, $async);
+
+        if ($async) {
+            return $this->acceptedResponse($result, $result['message']);
+        }
+
+        return $this->successResponse($result, 'Exam visualization complete');
+    }
+
+    public function generateForChapter(int $chapterId, Request $request): JsonResponse
+    {
+        $async = $request->boolean('async', true);
+
+        $service = new VisualizationService();
+        $result = $service->generateForChapter($chapterId, $async);
+
+        if ($async) {
+            return $this->acceptedResponse($result, $result['message']);
+        }
+
+        return $this->successResponse($result, 'Chapter visualization complete');
+    }
+
+    public function generateForSubject(int $courseId, Request $request): JsonResponse
+    {
+        $async = $request->boolean('async', true);
+
+        $service = new VisualizationService();
+        $result = $service->generateForSubject($courseId, $async);
+
+        if ($async) {
+            return $this->acceptedResponse($result, $result['message']);
+        }
+
+        return $this->successResponse($result, 'Subject visualization complete');
     }
 
     public function generateForImport(int $documentId): JsonResponse

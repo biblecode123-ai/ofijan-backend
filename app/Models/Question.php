@@ -268,6 +268,14 @@ class Question extends Model
     }
 
     /**
+     * Get the AI-generated visualization for this question.
+     */
+    public function questionVisualization()
+    {
+        return $this->hasOne(QuestionVisualization::class, 'question_id');
+    }
+
+    /**
      * Get the stats for this question.
      */
     public function questionStats()

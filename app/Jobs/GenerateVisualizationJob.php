@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Question;
+use App\Models\QuestionVisualization;
 use App\Services\AIImport\VisualizationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -15,8 +16,8 @@ class GenerateVisualizationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries = 2;
-    public int $timeout = 120;
+    public int $tries = 3;
+    public int $timeout = 180;
     public int $backoff = 30;
 
     public function __construct(
@@ -25,15 +26,29 @@ class GenerateVisualizationJob implements ShouldQueue
 
     public function handle(): void
     {
-        $question = Question::find($this->questionId);
+        $question = Question::with(['options', 'topic', 'chapter', 'course'])->find($this->questionId);
 
         if (!$question) {
             Log::warning("GenerateVisualizationJob: Question {$this->questionId} not found");
             return;
         }
 
-        if ($question->visualization_generated) {
+        $existing = $question->questionVisualization;
+
+        if ($existing && $existing->isCompleted()) {
             return;
+        }
+
+        if ($existing && $existing->isProcessing()) {
+            return;
+        }
+
+        if (!$existing) {
+            QuestionVisualization::create([
+                'question_id' => $question->id,
+                'status' => 'processing',
+                'generation_version' => 1,
+            ]);
         }
 
         $service = new VisualizationService();
@@ -43,5 +58,16 @@ class GenerateVisualizationJob implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::error("GenerateVisualizationJob failed for question {$this->questionId}: " . $exception->getMessage());
+
+        $visualization = QuestionVisualization::where('question_id', $this->questionId)
+            ->where('status', 'processing')
+            ->first();
+
+        if ($visualization) {
+            $visualization->update([
+                'status' => 'failed',
+                'error_message' => $exception->getMessage(),
+            ]);
+        }
     }
 }
