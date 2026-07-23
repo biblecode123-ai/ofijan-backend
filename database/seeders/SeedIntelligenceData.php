@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Competitor;
-use App\Models\CompetitorCategory;
+use App\Models\Intelligence\Competitor;
+use App\Models\Intelligence\CompetitorCategory;
 use Illuminate\Database\Seeder;
 
 class SeedIntelligenceData extends Seeder

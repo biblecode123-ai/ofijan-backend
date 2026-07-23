@@ -31,6 +31,12 @@ class SubscriptionSeeder extends Seeder
             ['id' => 13, 'user_id' => 85, 'plan_id' => 2, 'start_date' => '2026-03-01 20:49:56', 'end_date' => '2027-03-01 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
             ['id' => 14, 'user_id' => 86, 'plan_id' => 2, 'start_date' => '2026-01-27 20:49:56', 'end_date' => '2027-01-27 20:49:56', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:56', 'updated_at' => '2026-04-25 03:49:56', 'deleted_at' => null],
             ['id' => 15, 'user_id' => 87, 'plan_id' => 2, 'start_date' => '2026-04-04 20:49:57', 'end_date' => '2027-04-04 20:49:57', 'status' => 'active', 'source' => 'payment', 'created_by' => null, 'created_at' => '2026-04-25 03:49:57', 'updated_at' => '2026-04-25 03:49:57', 'deleted_at' => null],
+            // Premium test users
+            ['id' => 16, 'user_id' => 17, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
+            ['id' => 17, 'user_id' => 71, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
+            ['id' => 18, 'user_id' => 97, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
+            ['id' => 19, 'user_id' => 126, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
+            ['id' => 20, 'user_id' => 143, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
         ];
 
         DB::table('subscriptions')->insertOrIgnore($data);
