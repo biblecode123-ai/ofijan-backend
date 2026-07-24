@@ -294,6 +294,7 @@ Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
 Route::get('/exams/{id}/full', [ExamController::class, 'full']);
 Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
 Route::get('/exams', [ExamController::class, 'index']);
+Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::get('/questions', [QuestionController::class, 'index']);
@@ -422,7 +423,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
             }
         );
 
-        // ==============================================================
+        // ==============================================================  
         // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
         // ==============================================================
 
@@ -435,6 +436,19 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'getQuestionRules']);
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
                 Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
+
+                // Visualization Routes (backward compatibility)
+                Route::prefix('visualization')->group(function () {
+                    Route::get('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'getByQuestion']);
+                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion']);
+                    Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion']);
+                    Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
+                    Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate']);
+                    Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam']);
+                    Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter']);
+                    Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject']);
+                    Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport']);
+                });
 
                 // Study Plans
                 Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
