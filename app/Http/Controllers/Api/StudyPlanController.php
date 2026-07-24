@@ -28,63 +28,17 @@ class StudyPlanController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
-
-            $user = auth()->user();
+            // Simplified version to isolate the issue
+            $perPage = $request->get('per_page', 15);
             
-            // Check if user has admin role more safely
-            $isAdmin = false;
-            if ($user) {
-                try {
-                    $role = $user->role;
-                    if ($role && $role->name === 'admin') {
-                        $isAdmin = true;
-                    }
-                } catch (\Exception $e) {
-                    // If role relationship fails, treat as non-admin
-                    $isAdmin = false;
-                }
-            }
+            // First try without any relationships
+            $studyPlans = StudyPlan::query()->latest()->paginate($perPage);
             
-            // If user is authenticated and not admin, filter by their student_id
-            if ($user && !$isAdmin) {
-                $query->where('student_id', $user->id);
-            }
-            
-            // If no user authenticated, return empty collection
-            if (!$user) {
-                return StudyPlanResource::collection(new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->get('per_page', 15)));
-            }
-
-            if ($request->has('student_id')) {
-                $query->where('student_id', $request->student_id);
-            }
-
-            if ($request->has('search') && $request->search) {
-                $search = $request->search;
-                $query->where(function ($q) use ($search) {
-                    $q->where('id', 'like', "%{$search}%")
-                      ->orWhere('student_id', 'like', "%{$search}%")
-                      ->orWhereHas('student', function ($sq) use ($search) {
-                          $sq->where('name', 'like', "%{$search}%");
-                      });
-                });
-            }
-
-            if ($request->has('purpose')) {
-                $query->where('purpose', $request->purpose);
-            }
-            if ($request->has('status')) {
-                $query->where('status', $request->status);
-            }
-
-            $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
             return StudyPlanResource::collection($studyPlans);
             
         } catch (\Exception $e) {
             \Log::error('StudyPlan index error: ' . $e->getMessage(), [
                 'request' => $request->all(),
-                'user' => auth()->user() ? auth()->user()->id : null,
                 'trace' => $e->getTraceAsString(),
             ]);
             return response()->json([
