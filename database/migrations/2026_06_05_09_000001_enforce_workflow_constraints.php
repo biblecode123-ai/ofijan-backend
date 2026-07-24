@@ -13,9 +13,6 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Cleanup orphaned questions
-        // Delete questions without a valid topic or exam to ensure migration succeeds
-        DB::table("questions")->whereNull("topic_id")->delete();
-        
         // If exam_id column exists, delete questions with null exam_id
         if (Schema::hasColumn("questions", "exam_id")) {
             DB::table("questions")->whereNull("exam_id")->delete();
@@ -23,7 +20,6 @@ return new class extends Migration
 
         // 2. Adjust Questions table constraints
         // Use raw SQL to avoid Doctrine DBAL enum type issues
-        \DB::statement("ALTER TABLE questions MODIFY COLUMN topic_id BIGINT UNSIGNED NOT NULL");
         \DB::statement("ALTER TABLE questions MODIFY COLUMN exam_id BIGINT UNSIGNED NOT NULL");
 
         // 3. Adjust Exam Attempts table
@@ -41,7 +37,6 @@ return new class extends Migration
     public function down(): void
     {
         // Use raw SQL to avoid Doctrine DBAL enum type issues
-        \DB::statement("ALTER TABLE questions MODIFY COLUMN topic_id BIGINT UNSIGNED NULL");
         \DB::statement("ALTER TABLE questions MODIFY COLUMN exam_id BIGINT UNSIGNED NULL");
         \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN student_id BIGINT UNSIGNED NULL");
     }

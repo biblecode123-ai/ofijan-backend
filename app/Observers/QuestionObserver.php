@@ -11,22 +11,10 @@ class QuestionObserver
 {
     /**
      * Handle the Question "creating" event.
-     * Validates that each question belongs to both a topic and an exam.
      */
     public function creating(Question $question): void
     {
-        // exam_id validation removed - associations are now managed via Many-to-Many pivot table
-        // and created after the question is saved.
-
-        // Validate that topic_id is provided
-        if (empty($question->topic_id)) {
-            throw ValidationException::withMessages([
-                'topic_id' => 'Each question must belong to a topic.',
-            ]);
-        }
-
-        // Validate that the topic exists
-        if (!Topic::where('id', $question->topic_id)->exists()) {
+        if ($question->topic_id && !Topic::where('id', $question->topic_id)->exists()) {
             throw ValidationException::withMessages([
                 'topic_id' => 'The specified topic does not exist.',
             ]);

@@ -27,7 +27,7 @@ class UserController extends BaseController
      */
     public function user(Request $request): UserResource
     {
-        return new UserResource($request->user());
+        return new UserResource($request->user()->loadMissing('university'));
     }
 
     /**

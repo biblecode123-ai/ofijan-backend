@@ -11,10 +11,44 @@ class PrimaryLevelSeeder extends Seeder
     {
         $this->command->info('Seeding Primary Level...');
 
+        $this->cleanupDuplicates();
         $this->seedRegions();
         $this->seedCollegeAndCourses();
 
         $this->command->info('Primary Level seeded successfully.');
+    }
+
+    private function cleanupDuplicates(): void
+    {
+        $this->command->info('Cleaning up duplicate courses...');
+        
+        $duplicates = DB::select("
+            SELECT slug, MIN(id) as keep_id, COUNT(*) as cnt
+            FROM courses
+            WHERE slug IS NOT NULL
+            GROUP BY slug
+            HAVING COUNT(*) > 1
+        ");
+
+        foreach ($duplicates as $dup) {
+            $keepId = $dup->keep_id;
+            $removeIds = DB::table('courses')
+                ->where('slug', $dup->slug)
+                ->where('id', '!=', $keepId)
+                ->pluck('id');
+
+            DB::table('course_department')
+                ->whereIn('course_id', $removeIds)
+                ->delete();
+
+            DB::table('courses')
+                ->whereIn('id', $removeIds)
+                ->delete();
+
+            $this->command->info("  Removed " . count($removeIds) . " duplicate(s) for slug: {$dup->slug}");
+        }
+
+        $this->command->info('Cleanup complete.');
     }
 
     private function seedRegions(): void
@@ -42,7 +76,8 @@ class PrimaryLevelSeeder extends Seeder
 
     private function seedCollegeAndCourses(): void
     {
-        $college = DB::table('colleges')->insertGetId([
+        $existingCollege = DB::table('colleges')->where('abbreviation', 'PRI')->first();
+        $college = $existingCollege ? $existingCollege->id : DB::table('colleges')->insertGetId([
             'name'         => 'College of Primary Level',
             'abbreviation' => 'PRI',
             'created_at'   => now(),
@@ -53,7 +88,12 @@ class PrimaryLevelSeeder extends Seeder
         // Shared departments (Grade 6, 7, 8)
         $departments = [];
         foreach (['Grade 6', 'Grade 7', 'Grade 8'] as $gradeName) {
-            $departments[$gradeName] = DB::table('departments')->insertGetId([
+            $existingDept = DB::table('departments')
+                ->where('name', $gradeName)
+                ->where('college_id', $college)
+                ->first();
+            
+            $departments[$gradeName] = $existingDept ? $existingDept->id : DB::table('departments')->insertGetId([
                 'name'       => $gradeName,
                 'college_id' => $college,
                 'created_at' => now(),
@@ -86,23 +126,36 @@ class PrimaryLevelSeeder extends Seeder
                     $slug = strtolower(str_replace([' ', '(', ')'], ['-', '', ''], $displayName))
                          . '-' . strtolower(str_replace(' ', '', $gradeName));
 
-                    $courseId = DB::table('courses')->insertGetId([
-                        'name'        => $displayName,
-                        'code'        => strtoupper($subjectCode) . ($gradeIndex + 1),
-                        'slug'        => $slug,
-                        'description' => $displayName . ' for ' . $gradeName,
-                        'credit_hours'=> 1,
-                        'region_id'   => $regionId,
-                        'created_at'  => now(),
-                        'updated_at'  => now(),
-                    ]);
+                    $existingCourse = DB::table('courses')->where('slug', $slug)->first();
 
-                    DB::table('course_department')->insert([
-                        'course_id'     => $courseId,
-                        'department_id' => $deptId,
-                        'created_at'    => now(),
-                        'updated_at'    => now(),
-                    ]);
+                    if ($existingCourse) {
+                        $courseId = $existingCourse->id;
+                    } else {
+                        $courseId = DB::table('courses')->insertGetId([
+                            'name'        => $displayName,
+                            'code'        => strtoupper($subjectCode) . ($gradeIndex + 1),
+                            'slug'        => $slug,
+                            'description' => $displayName . ' for ' . $gradeName,
+                            'credit_hours'=> 1,
+                            'region_id'   => $regionId,
+                            'created_at'  => now(),
+                            'updated_at'  => now(),
+                        ]);
+                    }
+
+                    $existingPivot = DB::table('course_department')
+                        ->where('course_id', $courseId)
+                        ->where('department_id', $deptId)
+                        ->first();
+
+                    if (!$existingPivot) {
+                        DB::table('course_department')->insert([
+                            'course_id'     => $courseId,
+                            'department_id' => $deptId,
+                            'created_at'    => now(),
+                            'updated_at'    => now(),
+                        ]);
+                    }
                 }
                 $this->command->info("    -> {$gradeName}: " . count($gradeCourses) . " courses");
             }

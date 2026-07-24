@@ -50,7 +50,7 @@ class AIProviderManager
                     $parsed = json_decode($response, true);
                 }
 
-                if (json_last_error() !== JSON_ERROR_NONE || !isset($parsed['questions'])) {
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($parsed)) {
                     throw new \RuntimeException('Invalid JSON response from AI provider');
                 }
 
@@ -180,7 +180,7 @@ class AIProviderManager
         if (preg_match('/```\s*([\s\S]*?)\s*```/', $text, $matches)) {
             return $matches[1];
         }
-        if (preg_match('/\{[\s\S]*"questions"[\s\S]*\}/', $text, $matches)) {
+        if (preg_match('/\{[\s\S]*\}/', $text, $matches)) {
             return $matches[0];
         }
         return $text;
@@ -194,5 +194,37 @@ class AIProviderManager
     public function getModelName(): string
     {
         return $this->model;
+    }
+
+    public function generateResponse(string $systemPrompt, string $userPrompt): array
+    {
+        $lastException = null;
+
+        for ($attempt = 1; $attempt <= $this->retryCount; $attempt++) {
+            try {
+                $response = $this->callApi($systemPrompt, $userPrompt);
+                $parsed = json_decode($response, true);
+
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    $response = $this->extractJsonFromResponse($response);
+                    $parsed = json_decode($response, true);
+                }
+
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($parsed)) {
+                    throw new \RuntimeException('Invalid JSON response from AI provider');
+                }
+
+                return $parsed;
+            } catch (\Throwable $e) {
+                $lastException = $e;
+                Log::warning("AI provider attempt {$attempt}/{$this->retryCount} failed: " . $e->getMessage());
+
+                if ($attempt < $this->retryCount) {
+                    sleep(min(2 * $attempt, 10));
+                }
+            }
+        }
+
+        throw new \RuntimeException("AI provider failed after {$this->retryCount} attempts: " . ($lastException?->getMessage() ?? 'Unknown error'));
     }
 }

@@ -238,6 +238,7 @@ class DatabaseSeeder extends Seeder
             System\QuizSystemSeeder::class,
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
+            SeedIntelligenceData::class,
         ]);
     }
 
@@ -271,6 +272,7 @@ class DatabaseSeeder extends Seeder
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
+            Activity\LeaderboardSeeder::class,
         ]);
     }
 
