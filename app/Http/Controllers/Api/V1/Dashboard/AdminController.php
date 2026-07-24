@@ -37,6 +37,9 @@ class AdminController extends BaseController
             'recent_activity' => [],
             'exams_by_category' => [],
             'monthly_submissions' => [],
+            'user_growth' => [],
+            'revenue_by_month' => [],
+            'exam_attempts_by_month' => [],
         ];
 
         try {
@@ -53,6 +56,9 @@ class AdminController extends BaseController
             $recentActivity = [];
             $examsByCategory = [];
             $monthlySubmissions = [];
+            $userGrowth = [];
+            $revenueByMonth = [];
+            $examAttemptsByMonth = [];
 
             try {
                 $totalUsers = User::whereHas('role', function ($q) {
@@ -195,6 +201,69 @@ class AdminController extends BaseController
                 Log::warning('AdminController::dashboard - Monthly submissions failed: ' . $e->getMessage());
             }
 
+            // User Growth (last 6 months)
+            try {
+                $now = Carbon::now();
+                for ($i = 5; $i >= 0; $i--) {
+                    $date = $now->copy()->subMonths($i);
+                    $count = User::whereHas('role', function ($q) {
+                            $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                        })
+                        ->whereYear('created_at', $date->year)
+                        ->whereMonth('created_at', $date->month)
+                        ->count();
+                    
+                    $userGrowth[] = [
+                        'month' => $date->format('M'),
+                        'year' => $date->format('Y'),
+                        'count' => $count,
+                    ];
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - User growth failed: ' . $e->getMessage());
+            }
+
+            // Revenue by Month (last 12 months)
+            try {
+                if ($this->safeSchemaCheck('subscription_payments')) {
+                    $now = Carbon::now();
+                    for ($i = 11; $i >= 0; $i--) {
+                        $date = $now->copy()->subMonths($i);
+                        $revenue = SubscriptionPayment::where('status', 'approved')
+                            ->whereYear('created_at', $date->year)
+                            ->whereMonth('created_at', $date->month)
+                            ->sum('amount') ?? 0;
+                        
+                        $revenueByMonth[] = [
+                            'month' => $date->format('M'),
+                            'year' => $date->format('Y'),
+                            'amount' => round($revenue, 2),
+                        ];
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Revenue by month failed: ' . $e->getMessage());
+            }
+
+            // Exam Attempts by Month (last 12 months)
+            try {
+                $now = Carbon::now();
+                for ($i = 11; $i >= 0; $i--) {
+                    $date = $now->copy()->subMonths($i);
+                    $attempts = ExamAttempt::whereYear('created_at', $date->year)
+                        ->whereMonth('created_at', $date->month)
+                        ->count();
+                    
+                    $examAttemptsByMonth[] = [
+                        'month' => $date->format('M'),
+                        'year' => $date->format('Y'),
+                        'count' => $attempts,
+                    ];
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Exam attempts by month failed: ' . $e->getMessage());
+            }
+
             return $this->successResponse([
                 'total_users' => $totalUsers,
                 'total_students' => $totalStudents ?? 0,
@@ -214,6 +283,9 @@ class AdminController extends BaseController
                 'recent_activity' => $recentActivity,
                 'exams_by_category' => $examsByCategory,
                 'monthly_submissions' => $monthlySubmissions,
+                'user_growth' => $userGrowth,
+                'revenue_by_month' => $revenueByMonth,
+                'exam_attempts_by_month' => $examAttemptsByMonth,
             ]);
 
         } catch (\Exception $e) {
