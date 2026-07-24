@@ -49,3 +49,4 @@ require __DIR__ . '/v1/study-plan.php';
 require __DIR__ . '/v1/ai-import.php';
 require __DIR__ . '/v1/visualization.php';
 require __DIR__ . '/v1/intelligence.php';
+require __DIR__ . '/v1/market-intelligence.php';
