@@ -25,44 +25,61 @@ class StudyPlanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request)
     {
-        $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
-
-        $user = auth()->user();
-        if ($user && $user->role && $user->role->name !== 'admin') {
-            $query->where('student_id', $user->id);
-        }
-
-        if ($request->has('student_id')) {
-            $query->where('student_id', $request->student_id);
-        }
-
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('id', 'like', "%{$search}%")
-                  ->orWhere('student_id', 'like', "%{$search}%")
-                  ->orWhereHas('student', function ($sq) use ($search) {
-                      $sq->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->has('purpose')) {
-            $query->where('purpose', $request->purpose);
-        }
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
-
         try {
+            $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
+
+            $user = auth()->user();
+            
+            // Check if user has admin role more safely
+            $isAdmin = false;
+            if ($user) {
+                try {
+                    $role = $user->role;
+                    if ($role && $role->name === 'admin') {
+                        $isAdmin = true;
+                    }
+                } catch (\Exception $e) {
+                    // If role relationship fails, treat as non-admin
+                    $isAdmin = false;
+                }
+            }
+            
+            if ($user && !$isAdmin) {
+                $query->where('student_id', $user->id);
+            }
+
+            if ($request->has('student_id')) {
+                $query->where('student_id', $request->student_id);
+            }
+
+            if ($request->has('search') && $request->search) {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('id', 'like', "%{$search}%")
+                      ->orWhere('student_id', 'like', "%{$search}%")
+                      ->orWhereHas('student', function ($sq) use ($search) {
+                          $sq->where('name', 'like', "%{$search}%");
+                      });
+                });
+            }
+
+            if ($request->has('purpose')) {
+                $query->where('purpose', $request->purpose);
+            }
+            if ($request->has('status')) {
+                $query->where('status', $request->status);
+            }
+
             $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
             return StudyPlanResource::collection($studyPlans);
+            
         } catch (\Exception $e) {
             \Log::error('StudyPlan index error: ' . $e->getMessage(), [
                 'request' => $request->all(),
-                'user' => $user ? $user->id : null,
+                'user' => auth()->user() ? auth()->user()->id : null,
+                'trace' => $e->getTraceAsString(),
             ]);
             return response()->json([
                 'success' => false,
