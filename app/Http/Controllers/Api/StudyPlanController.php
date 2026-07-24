@@ -329,13 +329,15 @@ class StudyPlanController extends Controller
         $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
         $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
 
+        $completionRate = $totalPlans > 0 ? round(($completedPlans / $totalPlans) * 100, 2) : 0;
+
         return response()->json([
             'success' => true,
             'data' => [
                 'active_plans' => $activePlans,
                 'completed_plans' => $completedPlans,
                 'students_studying' => $activePlans,
-                'average_completion_rate' => 0,
+                'average_completion_rate' => $completionRate,
                 'average_daily_study_time' => 0,
                 'most_studied_courses' => [],
                 'most_skipped_topics' => [],
