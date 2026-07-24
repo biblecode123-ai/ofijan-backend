@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Public statistics endpoint (no auth required)
+// Public endpoints (no auth required)
 Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
+Route::get('study-plans', [StudyPlanController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Study Plans - index can be called with or without auth (controller handles it)
-    Route::get('study-plans', [StudyPlanController::class, 'index']);
+    // Study Plans - protected routes
     Route::get('study-plans/{id}', [StudyPlanController::class, 'show']);
     Route::post('study-plans', [StudyPlanController::class, 'store']);
     Route::put('study-plans/{id}', [StudyPlanController::class, 'update']);

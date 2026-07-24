@@ -46,9 +46,13 @@ class StudyPlanController extends Controller
                 }
             }
             
-            // If no user or not admin, return empty collection (don't filter by student_id)
-            if (!$user || !$isAdmin) {
-                // For non-authenticated or non-admin users, return empty
+            // If user is authenticated and not admin, filter by their student_id
+            if ($user && !$isAdmin) {
+                $query->where('student_id', $user->id);
+            }
+            
+            // If no user authenticated, return empty collection
+            if (!$user) {
                 return StudyPlanResource::collection(new \Illuminate\Pagination\LengthAwarePaginator([], 0, $request->get('per_page', 15)));
             }
 
