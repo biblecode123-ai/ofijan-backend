@@ -17,13 +17,14 @@ class StudyPlanResource extends JsonResource
             'stream' => $this->stream,
             'exam_date' => $this->exam_date ? $this->exam_date->format('Y-m-d') : null,
             'status' => $this->status,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null,
+            'updated_at' => $this->updated_at ? $this->updated_at->toIso8601String() : null,
             
             // Relationships
             'targets' => StudyPlanTargetResource::collection($this->whenLoaded('targets')),
             'availabilities' => StudyPlanAvailabilityResource::collection($this->whenLoaded('availabilities')),
             'department' => $this->whenLoaded('department'),
+            'student' => $this->whenLoaded('student'),
         ];
     }
 }

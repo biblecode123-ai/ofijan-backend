@@ -56,9 +56,20 @@ class StudyPlanController extends Controller
             $query->where('status', $request->status);
         }
 
-        $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
-
-        return StudyPlanResource::collection($studyPlans);
+        try {
+            $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
+            return StudyPlanResource::collection($studyPlans);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan index error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'user' => $user ? $user->id : null,
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plans',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 
     /**
