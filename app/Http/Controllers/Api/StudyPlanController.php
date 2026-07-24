@@ -338,31 +338,56 @@ class StudyPlanController extends Controller
 
     public function statistics(): JsonResponse
     {
-        $totalPlans = \App\Models\StudyPlan::count();
-        $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
-        $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
+        try {
+            $totalPlans = \App\Models\StudyPlan::count();
+            $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
+            $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
+            $pausedPlans = \App\Models\StudyPlan::where('status', 'paused')->count();
+            $cancelledPlans = \App\Models\StudyPlan::where('status', 'cancelled')->count();
 
-        $completionRate = $totalPlans > 0 ? round(($completedPlans / $totalPlans) * 100, 2) : 0;
+            $completionRate = $totalPlans > 0 ? round(($completedPlans / $totalPlans) * 100, 2) : 0;
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'active_plans' => $activePlans,
-                'completed_plans' => $completedPlans,
-                'students_studying' => $activePlans,
-                'average_completion_rate' => $completionRate,
-                'average_daily_study_time' => 0,
-                'most_studied_courses' => [],
-                'most_skipped_topics' => [],
-                'topics_missing_content' => 0,
-                'total_topics' => 0,
-                'topics_with_study_notes' => 0,
-                'topics_missing_study_notes' => 0,
-                'topics_without_questions' => 0,
-                'total_study_materials' => 0,
-                'total_questions' => 0,
-                'average_questions_per_topic' => 0,
-            ],
-        ]);
+            // Get unique students studying (active plans)
+            $studentsStudying = \App\Models\StudyPlan::where('status', 'active')
+                ->distinct('student_id')
+                ->count('student_id');
+
+            // Get total tasks and completed tasks for more accurate completion rate
+            $totalTasks = \App\Models\StudyPlanTask::count();
+            $completedTasks = \App\Models\StudyPlanTask::where('status', 'completed')->count();
+            $taskCompletionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 2) : 0;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'active_plans' => $activePlans,
+                    'completed_plans' => $completedPlans,
+                    'paused_plans' => $pausedPlans,
+                    'cancelled_plans' => $cancelledPlans,
+                    'total_plans' => $totalPlans,
+                    'students_studying' => $studentsStudying,
+                    'average_completion_rate' => $completionRate,
+                    'task_completion_rate' => $taskCompletionRate,
+                    'average_daily_study_time' => 0,
+                    'most_studied_courses' => [],
+                    'most_skipped_topics' => [],
+                    'topics_missing_content' => 0,
+                    'total_topics' => 0,
+                    'topics_with_study_notes' => 0,
+                    'topics_missing_study_notes' => 0,
+                    'topics_without_questions' => 0,
+                    'total_study_materials' => 0,
+                    'total_questions' => 0,
+                    'average_questions_per_topic' => 0,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan statistics error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch study plan statistics',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 }
