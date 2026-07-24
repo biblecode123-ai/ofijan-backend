@@ -106,7 +106,11 @@ class StudyPlanController extends Controller
      */
     public function show(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        $user = auth()->user();
+
+        // Allow admins, encoders, and teachers to view any study plan
+        // Students can only view their own plans
+        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -123,7 +127,8 @@ class StudyPlanController extends Controller
      */
     public function update(UpdateStudyPlanRequest $request, StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        $user = auth()->user();
+        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -153,9 +158,21 @@ class StudyPlanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    private function canAccess(StudyPlan $studyPlan): bool
+    {
+        $user = auth()->user();
+        if ($user->hasAnyRole(['admin', 'encoder', 'teacher'])) {
+            return true;
+        }
+        return $studyPlan->student_id === $user->id;
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -172,7 +189,7 @@ class StudyPlanController extends Controller
      */
     public function tasks(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -210,7 +227,7 @@ class StudyPlanController extends Controller
      */
     public function progress(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -242,7 +259,7 @@ class StudyPlanController extends Controller
      */
     public function regenerateTasks(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -262,7 +279,7 @@ class StudyPlanController extends Controller
      */
     public function pause(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
