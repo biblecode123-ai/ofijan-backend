@@ -20,6 +20,27 @@ use Illuminate\Support\Facades\Cache;
 class ExamController extends Controller
 {
     /**
+     * Get all exams for a specific topic.
+     */
+
+    public function getallexams(Request $request)
+    {
+        try {
+            // Fetch all records directly from the exam table
+            $exams = Exam::all();
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::index error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exams',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
+    }
+
+    /**
      * Get topic details with questions for exam creation.
      */
     public function getTopicWithQuestions(int $topicId): \Illuminate\Http\JsonResponse

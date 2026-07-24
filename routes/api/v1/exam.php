@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 | Exam Routes - V1
 |--------------------------------------------------------------------------
 */
+// get all exams
+Route::get('/allexams', [ExamController::class, 'getallexams']);
 
 // ---------- PUBLIC EXAMS ----------
 Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
