@@ -15,10 +15,17 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Public statistics endpoint (no auth required)
+Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
+
 Route::middleware('auth:sanctum')->group(function () {
-    // Study Plans
-    Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
-    Route::apiResource('study-plans', StudyPlanController::class);
+    // Study Plans - index can be called with or without auth (controller handles it)
+    Route::get('study-plans', [StudyPlanController::class, 'index']);
+    Route::get('study-plans/{id}', [StudyPlanController::class, 'show']);
+    Route::post('study-plans', [StudyPlanController::class, 'store']);
+    Route::put('study-plans/{id}', [StudyPlanController::class, 'update']);
+    Route::delete('study-plans/{id}', [StudyPlanController::class, 'destroy']);
+    
     Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
     Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);
