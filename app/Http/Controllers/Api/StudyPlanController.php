@@ -28,11 +28,12 @@ class StudyPlanController extends Controller
     public function index(Request $request)
     {
         try {
-            // Simplified version to isolate the issue
             $perPage = $request->get('per_page', 15);
             
-            // First try without any relationships
-            $studyPlans = StudyPlan::query()->latest()->paginate($perPage);
+            // Load relationships needed for the resource
+            $studyPlans = StudyPlan::with(['department', 'student', 'tasks'])
+                ->latest()
+                ->paginate($perPage);
             
             return StudyPlanResource::collection($studyPlans);
             

@@ -28,14 +28,14 @@ class StudyPlanSeeder extends Seeder
             return;
         }
 
-        $students = User::where('role_id', function ($q) {
-            $q->select('id')->from('roles')->where('name', 'student');
-        })->get();
+        // Only use premium students for study plans
+        $students = User::where('is_premium', true)
+            ->where('role_id', function ($q) {
+                $q->select('id')->from('roles')->where('name', 'student');
+            })->get();
+        
         if ($students->isEmpty()) {
-            $students = User::take(5)->get();
-        }
-        if ($students->isEmpty()) {
-            $this->command->warn('No users found. Skipping StudyPlanSeeder.');
+            $this->command->warn('No premium students found. Skipping StudyPlanSeeder.');
             return;
         }
 

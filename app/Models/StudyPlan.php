@@ -47,8 +47,6 @@ class StudyPlan extends Model
      */
     protected static function booted()
     {
-        // Temporarily disabled to debug 500 error
-        /*
         static::saving(function ($studyPlan) {
             // Validate purpose enum
             if ($studyPlan->purpose && !in_array($studyPlan->purpose, self::getPurposeValues())) {
@@ -60,7 +58,6 @@ class StudyPlan extends Model
                 throw new \InvalidArgumentException("Invalid status value. Allowed values: " . implode(', ', self::getStatusValues()));
             }
         });
-        */
     }
 
     public function student(): BelongsTo
