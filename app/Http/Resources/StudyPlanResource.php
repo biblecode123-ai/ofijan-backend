@@ -12,6 +12,8 @@ class StudyPlanResource extends JsonResource
         $student = $this->whenLoaded('student');
         $department = $this->whenLoaded('department');
         $tasks = $this->whenLoaded('tasks');
+        $targets = $this->whenLoaded('targets');
+        $availabilities = $this->whenLoaded('availabilities');
         
         // Calculate progress
         $totalTasks = $tasks ? $tasks->count() : 0;
@@ -57,6 +59,9 @@ class StudyPlanResource extends JsonResource
             'last_activity' => $lastActivity ? $lastActivity->format('Y-m-d H:i:s') : null,
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
+            'targets' => $targets ? StudyPlanTargetResource::collection($targets) : [],
+            'availabilities' => $availabilities ? StudyPlanAvailabilityResource::collection($availabilities) : [],
+            'tasks' => $tasks ? StudyPlanTaskResource::collection($tasks) : [],
         ];
     }
     

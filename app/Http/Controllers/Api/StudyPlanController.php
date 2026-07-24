@@ -104,22 +104,40 @@ class StudyPlanController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(StudyPlan $studyPlan): JsonResponse
+    public function show($id): JsonResponse
     {
-        $user = auth()->user();
+        try {
+            $studyPlan = StudyPlan::with(['department', 'student', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities', 'tasks'])
+                ->findOrFail($id);
 
-        // Allow admins, encoders, and teachers to view any study plan
-        // Students can only view their own plans
-        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            $user = auth()->user();
+
+            // Allow admins, encoders, and teachers to view any study plan
+            // Students can only view their own plans
+            if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => new StudyPlanResource($studyPlan),
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Study plan not found',
+            ], 404);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan show error: ' . $e->getMessage(), [
+                'id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
         }
-
-        $studyPlan->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
-
-        return response()->json([
-            'success' => true,
-            'data'    => new StudyPlanResource($studyPlan),
-        ]);
     }
 
     /**
