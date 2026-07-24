@@ -19,3 +19,6 @@ Route::prefix('market-intelligence')->group(function () {
     Route::get('/settings', [IntelligenceController::class, 'settings']);
     Route::post('/settings', [IntelligenceController::class, 'updateSettings']);
 });
+
+// Direct route for backward compatibility with frontend
+Route::apiResource('competitors', CompetitorController::class);
