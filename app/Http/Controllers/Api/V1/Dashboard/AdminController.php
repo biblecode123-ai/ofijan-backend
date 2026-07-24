@@ -35,6 +35,8 @@ class AdminController extends BaseController
             'total_revenue' => 0,
             'active_subscriptions' => 0,
             'recent_activity' => [],
+            'exams_by_category' => [],
+            'monthly_submissions' => [],
         ];
 
         try {
@@ -49,6 +51,8 @@ class AdminController extends BaseController
             $totalRevenue = 0;
             $activeSubscriptions = 0;
             $recentActivity = [];
+            $examsByCategory = [];
+            $monthlySubmissions = [];
 
             try {
                 $totalUsers = User::whereHas('role', function ($q) {
@@ -154,6 +158,43 @@ class AdminController extends BaseController
                 Log::warning('AdminController::dashboard - Active subscriptions count failed: ' . $e->getMessage());
             }
 
+            // Exams by Category
+            try {
+                $examsByCategory = Exam::select('exam_categories.name as category_name', DB::raw('count(exams.id) as count'))
+                    ->leftJoin('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                    ->whereNull('exams.deleted_at')
+                    ->groupBy('exam_categories.id', 'exam_categories.name')
+                    ->orderByDesc('count')
+                    ->get()
+                    ->map(function ($item) {
+                        return [
+                            'category' => $item->category_name ?? 'Uncategorized',
+                            'count' => $item->count ?? 0,
+                        ];
+                    })->toArray();
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Exams by category failed: ' . $e->getMessage());
+            }
+
+            // Monthly Submissions (Question submissions over last 12 months)
+            try {
+                $now = Carbon::now();
+                for ($i = 11; $i >= 0; $i--) {
+                    $date = $now->copy()->subMonths($i);
+                    $count = Question::whereYear('created_at', $date->year)
+                        ->whereMonth('created_at', $date->month)
+                        ->count();
+                    
+                    $monthlySubmissions[] = [
+                        'month' => $date->format('M'),
+                        'year' => $date->format('Y'),
+                        'count' => $count,
+                    ];
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Monthly submissions failed: ' . $e->getMessage());
+            }
+
             return $this->successResponse([
                 'total_users' => $totalUsers,
                 'total_students' => $totalStudents ?? 0,
@@ -171,6 +212,8 @@ class AdminController extends BaseController
                 'total_revenue' => round($totalRevenue, 2),
                 'active_subscriptions' => $activeSubscriptions,
                 'recent_activity' => $recentActivity,
+                'exams_by_category' => $examsByCategory,
+                'monthly_submissions' => $monthlySubmissions,
             ]);
 
         } catch (\Exception $e) {
