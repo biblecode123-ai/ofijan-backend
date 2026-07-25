@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+// Note: Exam::with(), orderBy(), and paginate() are used via the model instance
 
 class ExamController extends Controller
 {
@@ -26,12 +27,14 @@ class ExamController extends Controller
     public function getallexams(Request $request)
     {
         try {
-            // Fetch all records directly from the exam table
-            $exams = Exam::all();
+            $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
+            $exams = Exam::with(['category', 'creator', 'department'])
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage);
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {
-            \Log::error('ExamController::index error: ' . $e->getMessage());
+            \Log::error('ExamController::getallexams error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve exams',

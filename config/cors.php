@@ -18,13 +18,15 @@ return [
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => [
+    'allowed_origins' => array_values(array_filter([
         'http://localhost:3000',
         'http://localhost:3001',
         'https://ofijan-cms.vercel.app',
         'https://ofijan-cms.barakaagroplc.com',
-        env('FRONTEND_URL', '*'),
-    ],
+        'https://ofijan.com',
+        'https://www.ofijan.com',
+        env('FRONTEND_URL'), // optional — set in .env for custom domains; never default to '*'
+    ], fn($origin) => !empty($origin))),
 
     'allowed_origins_patterns' => [
         '/^https:\/\/.*\.vercel\.app$/',

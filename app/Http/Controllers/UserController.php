@@ -310,7 +310,7 @@ class UserController extends Controller
                 $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
             }
 
-            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $userData['role']]);
+            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role_id' => $userData['role_id']]);
 
             // Create the user
             $user = User::create($userData);

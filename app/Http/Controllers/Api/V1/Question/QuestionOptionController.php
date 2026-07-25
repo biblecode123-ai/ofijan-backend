@@ -14,10 +14,11 @@ class QuestionOptionController extends BaseController
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $options = QuestionOption::with(['question'])->get();
-        return $this->successResponse(QuestionOptionResource::collection($options), 'Options retrieved successfully');
+        $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
+        $options = QuestionOption::with(['question'])->paginate($perPage);
+        return $this->paginatedResponse($options, 'Options retrieved successfully');
     }
 
     /**
@@ -198,12 +199,13 @@ class QuestionOptionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $options = QuestionOption::where('option_text', 'like', '%' . $request->query . '%')
             ->with(['question'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage);
 
-        return $this->successResponse(QuestionOptionResource::collection($options), 'Search results retrieved successfully');
+        return $this->paginatedResponse($options, 'Search results retrieved successfully');
     }
 
     /**
@@ -391,14 +393,15 @@ class QuestionOptionController extends BaseController
     /**
      * Get options with images.
      */
-    public function getWithImages(): JsonResponse
+    public function getWithImages(Request $request): JsonResponse
     {
+        $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $options = QuestionOption::whereNotNull('option_image')
             ->where('option_image', '!=', '')
             ->with(['question'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage);
 
-        return $this->successResponse(QuestionOptionResource::collection($options), 'Options with images retrieved successfully');
+        return $this->paginatedResponse($options, 'Options with images retrieved successfully');
     }
 }
