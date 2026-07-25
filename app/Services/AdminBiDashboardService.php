@@ -192,34 +192,22 @@ class AdminBiDashboardService
                 })
                 ->toArray();
 
-            // User growth over last 6 months (or available data range)
-            $userGrowth = [];
-            
-            // Get the oldest student creation date to determine the starting point
-            $oldestStudent = User::whereIn('id', $studentIds)
-                ->orderBy('created_at', 'asc')
-                ->first(['created_at']);
-            
-            $startDate = $oldestStudent ? Carbon::parse($oldestStudent->created_at) : Carbon::now()->subMonths(5);
-            $startDate = $startDate->startOfMonth();
-            
-            // Calculate the number of months to show (up to 12 months)
-            $now = Carbon::now()->startOfMonth();
-            $monthsDiff = $startDate->diffInMonths($now);
-            $monthsToShow = min($monthsDiff + 1, 12); // Show up to 12 months
-            
-            for ($i = $monthsToShow - 1; $i >= 0; $i--) {
-                $date = $now->copy()->subMonths($i);
-                $count = User::whereIn('id', $studentIds)
-                    ->whereYear('created_at', $date->year)
-                    ->whereMonth('created_at', $date->month)
-                    ->count();
-                $userGrowth[] = [
-                    'month' => $date->format('Y-m'),
-                    'label' => $date->format('M Y'),
-                    'count' => $count,
-                ];
-            }
+            // User growth - get actual data from database grouped by month
+            $userGrowth = User::whereIn('id', $studentIds)
+                ->select(DB::raw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count'))
+                ->groupBy('year', 'month')
+                ->orderBy('year', 'asc')
+                ->orderBy('month', 'asc')
+                ->get()
+                ->map(function ($row) {
+                    return [
+                        'month' => $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT),
+                        'label' => Carbon::create($row->year, $row->month, 1)->format('M Y'),
+                        'count' => (int) $row->count,
+                    ];
+                })
+                ->values()
+                ->toArray();
 
             return [
                 'by_department' => $byDepartment,
