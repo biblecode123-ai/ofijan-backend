@@ -291,6 +291,38 @@ class User extends Authenticatable
     }
 
     /**
+     * Get tutor application for this user.
+     */
+    public function tutorApplication()
+    {
+        return $this->hasOne(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id')
+            ->latest('id');
+    }
+
+    /**
+     * Get all tutor applications for this user.
+     */
+    public function tutorApplications()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id');
+    }
+
+    /**
+     * Get tutor assignments where this user's tutor profile is assigned.
+     */
+    public function tutorAssignments()
+    {
+        return $this->hasManyThrough(
+            \App\Models\TutorMarketplace\TutorAssignment::class,
+            TutorProfile::class,
+            'user_id',
+            'tutor_profile_id',
+            'id',
+            'id'
+        );
+    }
+
+    /**
      * Get showcased student record for this user.
      */
     public function showcasedStudent()

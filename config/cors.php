@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie', '*'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
@@ -29,7 +29,8 @@ return [
     ], fn($origin) => !empty($origin))),
 
     'allowed_origins_patterns' => [
-        '/^https:\/\/.*\.vercel\.app$/',
+        // Restrict to ofijan-cms previews only — NOT any *.vercel.app
+        '/^https:\/\/ofijan-cms-.*\.vercel\.app$/',
         '/^http:\/\/localhost:\d+$/',
     ],
 
