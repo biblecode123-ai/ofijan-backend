@@ -37,36 +37,50 @@ class IntelligenceController extends Controller
 
     /**
      * GET /market-intelligence/social
-     * Returns social accounts across all competitors with channel names and metrics.
+     * Returns paginated social accounts across all competitors.
+     * Query params: page, per_page (max 100), sort_by (followers|created_at|last_checked), sort_order (asc|desc)
      */
-    public function social(): JsonResponse
+    public function social(Request $request): JsonResponse
     {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by'), ['followers', 'created_at', 'last_checked']) ? $request->input('sort_by') : 'created_at';
+        $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
+
         $accounts = CompetitorSocialAccount::with([
             'competitor:id,name',
             'channel:id,name,type',
             'metrics' => fn($q) => $q->latest('recorded_at')->limit(1),
         ])
-            ->get()
-            ->map(fn($account) => [
-                'id' => $account->id,
-                'competitor_id' => $account->competitor_id,
-                'competitor_name' => $account->competitor?->name,
-                'platform' => $account->channel?->name ?? 'Unknown',
-                'channel_type' => $account->channel?->type,
-                'handle' => $account->username ?? $account->account_name,
-                'url' => $account->url,
-                'followers' => (int) ($account->followers ?? 0),
-                'following' => (int) ($account->following ?? 0),
-                'verified' => (bool) ($account->verified ?? false),
-                'engagement_rate' => $account->metrics->first()?->engagement_rate,
-                'last_checked' => $account->last_checked?->toIso8601String(),
-                'status' => $account->status,
-            ]);
+            ->orderBy($sortBy, $sortOrder)
+            ->paginate($perPage);
+
+        $totalFollowers = (int) CompetitorSocialAccount::sum('followers');
+
+        $accounts->getCollection()->transform(fn($account) => [
+            'id' => $account->id,
+            'competitor_id' => $account->competitor_id,
+            'competitor_name' => $account->competitor?->name,
+            'platform' => $account->channel?->name ?? 'Unknown',
+            'channel_type' => $account->channel?->type,
+            'handle' => $account->username ?? $account->account_name,
+            'url' => $account->url,
+            'followers' => (int) ($account->followers ?? 0),
+            'following' => (int) ($account->following ?? 0),
+            'verified' => (bool) ($account->verified ?? false),
+            'engagement_rate' => $account->metrics->first()?->engagement_rate,
+            'last_checked' => $account->last_checked?->toIso8601String(),
+            'status' => $account->status,
+        ]);
 
         return response()->json([
-            'data' => $accounts,
-            'total' => $accounts->count(),
-            'total_followers' => $accounts->sum('followers'),
+            'data' => $accounts->values(),
+            'meta' => [
+                'current_page' => $accounts->currentPage(),
+                'per_page' => $accounts->perPage(),
+                'total' => $accounts->total(),
+                'last_page' => $accounts->lastPage(),
+            ],
+            'total_followers' => $totalFollowers,
         ]);
     }
 
@@ -147,28 +161,38 @@ class IntelligenceController extends Controller
 
     /**
      * GET /market-intelligence/insights
-     * Returns all AI-generated insights with competitor context.
+     * Returns paginated AI-generated insights with competitor context.
+     * Query params: page, per_page (max 100), sort_by (created_at|confidence_score), sort_order (asc|desc)
      */
-    public function insights(): JsonResponse
+    public function insights(Request $request): JsonResponse
     {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by'), ['created_at', 'confidence_score', 'ai_confidence_score']) ? $request->input('sort_by') : 'created_at';
+        $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
+
         $insights = AIInsight::with('competitor:id,name')
-            ->latest()
-            ->limit(100)
-            ->get()
-            ->map(fn($insight) => [
-                'id' => $insight->id,
-                'competitor_id' => $insight->competitor_id,
-                'competitor_name' => $insight->competitor?->name,
-                'insight' => $insight->insight,
-                'category' => $insight->category ?? 'General',
-                'confidence_score' => $insight->confidence_score ?? $insight->ai_confidence_score ?? null,
-                'source' => $insight->source ?? 'AI Engine',
-                'created_at' => $insight->created_at?->toIso8601String(),
-            ]);
+            ->orderBy($sortBy, $sortOrder)
+            ->paginate($perPage);
+
+        $insights->getCollection()->transform(fn($insight) => [
+            'id' => $insight->id,
+            'competitor_id' => $insight->competitor_id,
+            'competitor_name' => $insight->competitor?->name,
+            'insight' => $insight->insight,
+            'category' => $insight->category ?? 'General',
+            'confidence_score' => $insight->confidence_score ?? $insight->ai_confidence_score ?? null,
+            'source' => $insight->source ?? 'AI Engine',
+            'created_at' => $insight->created_at?->toIso8601String(),
+        ]);
 
         return response()->json([
-            'data' => $insights,
-            'total' => $insights->count(),
+            'data' => $insights->values(),
+            'meta' => [
+                'current_page' => $insights->currentPage(),
+                'per_page' => $insights->perPage(),
+                'total' => $insights->total(),
+                'last_page' => $insights->lastPage(),
+            ],
         ]);
     }
 
@@ -199,27 +223,39 @@ class IntelligenceController extends Controller
 
     /**
      * GET /market-intelligence/alerts
-     * Returns intelligence alerts.
+     * Returns paginated intelligence alerts.
+     * Query params: page, per_page (max 100), sort_by (created_at|severity), sort_order (asc|desc)
      */
-    public function alerts(): JsonResponse
+    public function alerts(Request $request): JsonResponse
     {
-        $alerts = IntelligenceAlert::latest()
-            ->limit(100)
-            ->get()
-            ->map(fn($alert) => [
-                'id' => $alert->id,
-                'competitor_id' => $alert->competitor_id ?? null,
-                'message' => $alert->message,
-                'severity' => $alert->severity ?? 'medium',
-                'category' => $alert->category ?? 'general',
-                'is_read' => (bool) ($alert->is_read ?? false),
-                'created_at' => $alert->created_at?->toIso8601String(),
-            ]);
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by'), ['created_at', 'severity']) ? $request->input('sort_by') : 'created_at';
+        $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
+
+        $alerts = IntelligenceAlert::orderBy($sortBy, $sortOrder)
+            ->paginate($perPage);
+
+        $unreadCount = (int) IntelligenceAlert::where('is_read', false)->count();
+
+        $alerts->getCollection()->transform(fn($alert) => [
+            'id' => $alert->id,
+            'competitor_id' => $alert->competitor_id ?? null,
+            'message' => $alert->message,
+            'severity' => $alert->severity ?? 'medium',
+            'category' => $alert->category ?? 'general',
+            'is_read' => (bool) ($alert->is_read ?? false),
+            'created_at' => $alert->created_at?->toIso8601String(),
+        ]);
 
         return response()->json([
-            'data' => $alerts,
-            'total' => $alerts->count(),
-            'unread_count' => $alerts->where('is_read', false)->count(),
+            'data' => $alerts->values(),
+            'meta' => [
+                'current_page' => $alerts->currentPage(),
+                'per_page' => $alerts->perPage(),
+                'total' => $alerts->total(),
+                'last_page' => $alerts->lastPage(),
+            ],
+            'unread_count' => $unreadCount,
         ]);
     }
 
