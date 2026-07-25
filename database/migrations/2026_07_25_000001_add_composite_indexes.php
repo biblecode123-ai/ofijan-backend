@@ -33,7 +33,12 @@ return new class extends Migration
         // Student answers - queries by attempt + question
         if (Schema::hasTable('student_answers')) {
             Schema::table('student_answers', function (Blueprint $table) {
-                $table->index(['exam_attempt_id', 'question_id'], 'idx_student_answers_attempt_question');
+                // Check if exam_attempt_id column exists, otherwise use attempt_id
+                if (Schema::hasColumn('student_answers', 'exam_attempt_id')) {
+                    $table->index(['exam_attempt_id', 'question_id'], 'idx_student_answers_attempt_question');
+                } elseif (Schema::hasColumn('student_answers', 'attempt_id')) {
+                    $table->index(['attempt_id', 'question_id'], 'idx_student_answers_attempt_question');
+                }
             });
         }
 
