@@ -269,6 +269,7 @@ class UserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,encoder,student,teacher,promoter',
+            'commission_rate' => 'nullable|numeric|min:0|max:100',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -335,7 +336,7 @@ class UserController extends Controller
                 try {
                     $user->promoterProfile()->create([
                         'promoter_code' => strtoupper(Str::random(8)),
-                        'commission_rate' => 10.00,
+                        'commission_rate' => $request->commission_rate ?? 10.00,
                         'status' => 'active',
                     ]);
                     \Log::info('Promoter profile created for user', ['user_id' => $user->id]);
