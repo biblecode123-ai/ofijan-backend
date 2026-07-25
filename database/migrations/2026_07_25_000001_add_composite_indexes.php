@@ -92,7 +92,7 @@ return new class extends Migration
                 if (!in_array('idx_study_tasks_plan_status_date', $indexes)) {
                     $table->index(['study_plan_id', 'status', 'scheduled_date'], 'idx_study_tasks_plan_status_date');
                 }
-                if (!in_array('idx_study_tasks_plan_target', $indexes)) {
+                if (!in_array('idx_study_tasks_plan_target', $indexes) && Schema::hasColumn('study_plan_tasks', 'target_id')) {
                     $table->index(['study_plan_id', 'target_id'], 'idx_study_tasks_plan_target');
                 }
             });
