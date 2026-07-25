@@ -192,10 +192,24 @@ class AdminBiDashboardService
                 })
                 ->toArray();
 
-            // User growth over last 6 months
+            // User growth over last 6 months (or available data range)
             $userGrowth = [];
-            for ($i = 5; $i >= 0; $i--) {
-                $date = Carbon::now()->subMonths($i);
+            
+            // Get the oldest student creation date to determine the starting point
+            $oldestStudent = User::whereIn('id', $studentIds)
+                ->orderBy('created_at', 'asc')
+                ->first(['created_at']);
+            
+            $startDate = $oldestStudent ? Carbon::parse($oldestStudent->created_at) : Carbon::now()->subMonths(5);
+            $startDate = $startDate->startOfMonth();
+            
+            // Calculate the number of months to show (up to 12 months)
+            $now = Carbon::now()->startOfMonth();
+            $monthsDiff = $startDate->diffInMonths($now);
+            $monthsToShow = min($monthsDiff + 1, 12); // Show up to 12 months
+            
+            for ($i = $monthsToShow - 1; $i >= 0; $i--) {
+                $date = $now->copy()->subMonths($i);
                 $count = User::whereIn('id', $studentIds)
                     ->whereYear('created_at', $date->year)
                     ->whereMonth('created_at', $date->month)
