@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -123,13 +122,13 @@ class DatabaseHealthController extends Controller
                 UPPER(OBJECT_NAME) AS table_name,
                 INDEX_NAME AS index_name,
                 COUNT_STAR AS total_waits,
-                ROUND(SUM_TIMER_WAIT / 1000000000000, 4) AS total_wait_ms,
+                ROUND(SUM_TIMER_WAIT / 1000000000, 4) AS total_wait_ms,
                 COUNT_READ AS read_waits,
-                ROUND(SUM_TIMER_READ / 1000000000000, 4) AS read_wait_ms,
+                ROUND(SUM_TIMER_READ / 1000000000, 4) AS read_wait_ms,
                 COUNT_WRITE AS write_waits,
-                ROUND(SUM_TIMER_WRITE / 1000000000000, 4) AS write_wait_ms,
+                ROUND(SUM_TIMER_WRITE / 1000000000, 4) AS write_wait_ms,
                 COUNT_FETCH AS fetch_waits,
-                ROUND(SUM_TIMER_FETCH / 1000000000000, 4) AS fetch_wait_ms,
+                ROUND(SUM_TIMER_FETCH / 1000000000, 4) AS fetch_wait_ms,
                 COUNT_INSERT AS insert_waits,
                 COUNT_UPDATE AS update_waits,
                 COUNT_DELETE AS delete_waits
@@ -166,13 +165,13 @@ class DatabaseHealthController extends Controller
             SELECT
                 UPPER(OBJECT_NAME) AS table_name,
                 COUNT_STAR AS total_waits,
-                ROUND(SUM_TIMER_WAIT / 1000000000000, 4) AS total_wait_ms,
+                ROUND(SUM_TIMER_WAIT / 1000000000, 4) AS total_wait_ms,
                 COUNT_READ AS read_waits,
-                ROUND(SUM_TIMER_READ / 1000000000000, 4) AS read_wait_ms,
+                ROUND(SUM_TIMER_READ / 1000000000, 4) AS read_wait_ms,
                 COUNT_WRITE AS write_waits,
-                ROUND(SUM_TIMER_WRITE / 1000000000000, 4) AS write_wait_ms,
+                ROUND(SUM_TIMER_WRITE / 1000000000, 4) AS write_wait_ms,
                 COUNT_FETCH AS fetch_waits,
-                ROUND(SUM_TIMER_FETCH / 1000000000000, 4) AS fetch_wait_ms,
+                ROUND(SUM_TIMER_FETCH / 1000000000, 4) AS fetch_wait_ms,
                 COUNT_INSERT AS insert_waits,
                 COUNT_UPDATE AS update_waits,
                 COUNT_DELETE AS delete_waits
@@ -209,7 +208,7 @@ class DatabaseHealthController extends Controller
                 SELECT
                     UPPER(t.OBJECT_NAME) AS table_name,
                     t.COUNT_READ AS total_reads,
-                    ROUND(t.SUM_TIMER_READ / 1000000000000, 4) AS read_wait_ms,
+                    ROUND(t.SUM_TIMER_READ / 1000000000, 4) AS read_wait_ms,
                     ROUND((SELECT MAX(s.COUNT_READ)
                            FROM performance_schema.table_io_waits_summary_by_index_usage s
                            WHERE s.OBJECT_SCHEMA = t.OBJECT_SCHEMA
@@ -337,7 +336,7 @@ class DatabaseHealthController extends Controller
                     s.INDEX_TYPE,
                     t.TABLE_ROWS AS estimated_table_rows,
                     ROUND(t.DATA_LENGTH / 1024 / 1024, 2) AS data_size_mb,
-                    ROUND(t.INDEX_LENGTH / 1024 / 1024, 2) AS index_size_mb
+                    ROUND(t.INDEX_LENGTH / 1024 / 1024, 2) AS table_total_index_size_mb -- sum of ALL indexes on this table
                 FROM information_schema.STATISTICS s
                 JOIN information_schema.TABLES t
                     ON t.TABLE_SCHEMA = s.TABLE_SCHEMA
@@ -362,7 +361,7 @@ class DatabaseHealthController extends Controller
                         'cardinality'  => (int) $row->cardinality,
                         'est_rows'     => (int) $row->estimated_table_rows,
                         'data_size_mb' => (float) $row->data_size_mb,
-                        'index_size_mb' => (float) $row->index_size_mb,
+                        'table_total_index_size_mb' => (float) $row->table_total_index_size_mb,
                         'columns_count'=> 0,
                     ];
                 }
@@ -438,11 +437,11 @@ class DatabaseHealthController extends Controller
      */
     private function calculateUsageRatio(object $row): string
     {
-        $total = (int) $row->count_write + (int) $row->count_read;
+        $total = (int) $row->write_waits + (int) $row->read_waits;
         if ($total === 0) {
             return '0% (unused)';
         }
-        $pct = round(((int) $row->count_read / max($total, 1)) * 100, 1);
+        $pct = round(((int) $row->read_waits / max($total, 1)) * 100, 1);
         return "{$pct}% reads / " . (100 - $pct) . "% writes";
     }
 }
