@@ -19,6 +19,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Study Plans
     Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
     Route::apiResource('study-plans', StudyPlanController::class);
+
+    // Student plans alias (for frontend routing)
+    Route::get('student-plans', [StudyPlanController::class, 'index']);
     Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
     Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);

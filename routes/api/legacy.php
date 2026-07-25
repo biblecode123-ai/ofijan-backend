@@ -439,6 +439,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Study Plans
                 Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
+
+                // Student plans alias (for frontend routing)
+                Route::get('student-plans', [\App\Http\Controllers\Api\StudyPlanController::class, 'index']);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
                 Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
                 Route::post('study-plans/{studyPlan}/pause', [\App\Http\Controllers\Api\StudyPlanController::class, 'pause']);
@@ -707,6 +710,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
                 Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
                 Route::get('/admin/revenue', [SubscriptionController::class, 'revenue']);
+
+                // Admin study plans (alias for frontend)
+                Route::get('/admin/study-plans', [\App\Http\Controllers\Api\StudyAdminController::class, 'plans']);
 
                 // --- ADDED MISSING ADMIN ROUTES ---
                 Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);

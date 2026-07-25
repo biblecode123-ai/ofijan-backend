@@ -55,7 +55,8 @@ class AuthController extends BaseController
             ]);
 
             try {
-                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+                $roleName = is_string($user->role) ? $user->role : ($user->role->name ?? 'Student');
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . $roleName);
             } catch (\Exception $e) {
                 \Log::warning('Telegram notification failed: ' . $e->getMessage());
             }

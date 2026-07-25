@@ -33,9 +33,14 @@ class OpenAIService implements AIProviderInterface
             }
         }
 
-        $singleKey = (string) SystemSetting::get('ai_api_key', config('services.openai.key', env('OPENAI_API_KEY', '')));
+        $singleKey = SystemSetting::get('ai_api_key');
         if (!empty($singleKey)) {
-            return [$singleKey];
+            return [(string) $singleKey];
+        }
+
+        $configKey = config('services.openai.key', env('OPENAI_API_KEY', ''));
+        if (!empty($configKey)) {
+            return [$configKey];
         }
 
         return [];
