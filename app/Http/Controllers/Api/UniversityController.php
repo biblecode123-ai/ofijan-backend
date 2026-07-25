@@ -9,22 +9,34 @@ use Illuminate\Http\Request;
 
 class UniversityController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $query = University::with(['campuses', 'travelRoute', 'socialMediaHandles']);
 
-        if (request()->has('type')) {
-            $type = request('type');
+        if ($request->has('type')) {
+            $type = $request->query('type');
             if (in_array($type, ['Public', 'Private'])) {
                 $query->where('institution_type', $type);
             }
         }
 
-        $universities = $query->withCount('reviews')->withAvg('reviews', 'rating')->get();
+        $universities = $query->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->orderBy('name_en')
+            ->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
-            'data' => $universities,
+            'data' => $universities->items(),
+            'meta' => [
+                'pagination' => [
+                    'current_page' => $universities->currentPage(),
+                    'per_page' => $universities->perPage(),
+                    'total' => $universities->total(),
+                    'total_pages' => $universities->lastPage(),
+                ],
+            ],
         ]);
     }
 

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
 use App\Services\GeminiService;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -182,7 +183,7 @@ class UserController extends Controller
             }
 
             // Filter by role if requested
-            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
+            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
                 $roleSlug = $request->input('role');
                 $query->whereHas('role', function ($q) use ($roleSlug) {
                     $q->where('slug', $roleSlug);
@@ -267,7 +268,8 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,encoder,student,teacher',
+            'role' => 'required|in:admin,encoder,student,teacher,promoter',
+            'commission_rate' => 'nullable|numeric|min:0|max:100',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -308,7 +310,7 @@ class UserController extends Controller
                 $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
             }
 
-            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $userData['role']]);
+            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role_id' => $userData['role_id']]);
 
             // Create the user
             $user = User::create($userData);
@@ -327,6 +329,23 @@ class UserController extends Controller
                     'email' => $request->email
                 ]);
                 return response()->json(['error' => 'User was not saved to database. Please check server logs.'], 500);
+            }
+
+            // If promoter role, auto-create promoter profile with generated code
+            if ($request->role === 'promoter') {
+                try {
+                    $user->promoterProfile()->create([
+                        'promoter_code' => strtoupper(Str::random(8)),
+                        'commission_rate' => $request->commission_rate ?? 10.00,
+                        'status' => 'active',
+                    ]);
+                    \Log::info('Promoter profile created for user', ['user_id' => $user->id]);
+                } catch (\Exception $profileErr) {
+                    \Log::warning('Failed to create promoter profile after user creation', [
+                        'user_id' => $user->id,
+                        'error' => $profileErr->getMessage(),
+                    ]);
+                }
             }
 
             \Log::info('User created successfully', ['user_id' => $user->id, 'email' => $user->email]);
@@ -407,7 +426,7 @@ class UserController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
             'password' => 'sometimes|required|string|min:8',
-            'role' => 'sometimes|required|in:admin,encoder,student,teacher',
+            'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);

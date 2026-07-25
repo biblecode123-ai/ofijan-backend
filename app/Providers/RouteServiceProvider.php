@@ -47,10 +47,40 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    /**
+     * Configure the rate limiters for the application.
+     *
+     * SECURITY: Enables sensible rate limits for all API endpoints.
+     * Per-minute limits per IP/user:
+     * - api:       120 requests/minute (general API)
+     * - auth:      5  requests/minute (login)
+     * - register:  3  requests/minute (registration)
+     * - password:  3  requests/minute (password reset)
+     *
+     * @return void
+     */
     protected function configureRateLimiting()
     {
+        // Global API rate limit: 120 requests per minute per IP
         RateLimiter::for('api', function (Request $request) {
-            return Limit::none();
+            return Limit::perMinute(120)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Stricter limits for sensitive auth endpoints
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(5)
+                ->by($request->input('email') ?: $request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(3)
+                ->by($request->ip());
+        });
+
+        RateLimiter::for('password', function (Request $request) {
+            return Limit::perMinute(3)
+                ->by($request->input('email') ?: $request->ip());
         });
     }
 }

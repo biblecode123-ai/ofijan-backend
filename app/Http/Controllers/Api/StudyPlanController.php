@@ -25,40 +25,29 @@ class StudyPlanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request)
     {
-        $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
-
-        $user = auth()->user();
-        if ($user && $user->role && $user->role->name !== 'admin') {
-            $query->where('student_id', $user->id);
+        try {
+            $perPage = $request->get('per_page', 15);
+            
+            // Load relationships needed for the resource
+            $studyPlans = StudyPlan::with(['department', 'student', 'tasks'])
+                ->latest()
+                ->paginate($perPage);
+            
+            return StudyPlanResource::collection($studyPlans);
+            
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan index error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plans',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
         }
-
-        if ($request->has('student_id')) {
-            $query->where('student_id', $request->student_id);
-        }
-
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('id', 'like', "%{$search}%")
-                  ->orWhere('student_id', 'like', "%{$search}%")
-                  ->orWhereHas('student', function ($sq) use ($search) {
-                      $sq->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->has('purpose')) {
-            $query->where('purpose', $request->purpose);
-        }
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $studyPlans = $query->latest()->paginate($request->get('per_page', 15));
-
-        return StudyPlanResource::collection($studyPlans);
     }
 
     /**
@@ -115,18 +104,40 @@ class StudyPlanController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(StudyPlan $studyPlan): JsonResponse
+    public function show($id): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        try {
+            $studyPlan = StudyPlan::with(['department', 'student', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities', 'tasks'])
+                ->findOrFail($id);
+
+            $user = auth()->user();
+
+            // Allow admins, encoders, and teachers to view any study plan
+            // Students can only view their own plans
+            if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => new StudyPlanResource($studyPlan),
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Study plan not found',
+            ], 404);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan show error: ' . $e->getMessage(), [
+                'id' => $id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
         }
-
-        $studyPlan->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
-
-        return response()->json([
-            'success' => true,
-            'data'    => new StudyPlanResource($studyPlan),
-        ]);
     }
 
     /**
@@ -134,7 +145,8 @@ class StudyPlanController extends Controller
      */
     public function update(UpdateStudyPlanRequest $request, StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        $user = auth()->user();
+        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -164,9 +176,21 @@ class StudyPlanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    private function canAccess(StudyPlan $studyPlan): bool
+    {
+        $user = auth()->user();
+        if ($user->hasAnyRole(['admin', 'encoder', 'teacher'])) {
+            return true;
+        }
+        return $studyPlan->student_id === $user->id;
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -183,7 +207,7 @@ class StudyPlanController extends Controller
      */
     public function tasks(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -221,7 +245,7 @@ class StudyPlanController extends Controller
      */
     public function progress(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -253,7 +277,7 @@ class StudyPlanController extends Controller
      */
     public function regenerateTasks(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -273,7 +297,7 @@ class StudyPlanController extends Controller
      */
     public function pause(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -314,29 +338,56 @@ class StudyPlanController extends Controller
 
     public function statistics(): JsonResponse
     {
-        $totalPlans = \App\Models\StudyPlan::count();
-        $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
-        $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
+        try {
+            $totalPlans = \App\Models\StudyPlan::count();
+            $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
+            $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
+            $pausedPlans = \App\Models\StudyPlan::where('status', 'paused')->count();
+            $cancelledPlans = \App\Models\StudyPlan::where('status', 'cancelled')->count();
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'active_plans' => $activePlans,
-                'completed_plans' => $completedPlans,
-                'students_studying' => $activePlans,
-                'average_completion_rate' => 0,
-                'average_daily_study_time' => 0,
-                'most_studied_courses' => [],
-                'most_skipped_topics' => [],
-                'topics_missing_content' => 0,
-                'total_topics' => 0,
-                'topics_with_study_notes' => 0,
-                'topics_missing_study_notes' => 0,
-                'topics_without_questions' => 0,
-                'total_study_materials' => 0,
-                'total_questions' => 0,
-                'average_questions_per_topic' => 0,
-            ],
-        ]);
+            $completionRate = $totalPlans > 0 ? round(($completedPlans / $totalPlans) * 100, 2) : 0;
+
+            // Get unique students studying (active plans)
+            $studentsStudying = \App\Models\StudyPlan::where('status', 'active')
+                ->distinct('student_id')
+                ->count('student_id');
+
+            // Get total tasks and completed tasks for more accurate completion rate
+            $totalTasks = \App\Models\StudyPlanTask::count();
+            $completedTasks = \App\Models\StudyPlanTask::where('status', 'completed')->count();
+            $taskCompletionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 2) : 0;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'active_plans' => $activePlans,
+                    'completed_plans' => $completedPlans,
+                    'paused_plans' => $pausedPlans,
+                    'cancelled_plans' => $cancelledPlans,
+                    'total_plans' => $totalPlans,
+                    'students_studying' => $studentsStudying,
+                    'average_completion_rate' => $completionRate,
+                    'task_completion_rate' => $taskCompletionRate,
+                    'average_daily_study_time' => 0,
+                    'most_studied_courses' => [],
+                    'most_skipped_topics' => [],
+                    'topics_missing_content' => 0,
+                    'total_topics' => 0,
+                    'topics_with_study_notes' => 0,
+                    'topics_missing_study_notes' => 0,
+                    'topics_without_questions' => 0,
+                    'total_study_materials' => 0,
+                    'total_questions' => 0,
+                    'average_questions_per_topic' => 0,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan statistics error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch study plan statistics',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
     }
 }

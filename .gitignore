@@ -30,3 +30,4 @@ database/seeders/Finance/PaymentAccountSeeder.php
 server.err
 server.log
 _probe.php
+.freebuff/

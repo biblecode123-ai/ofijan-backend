@@ -59,6 +59,7 @@ class DatabaseSeeder extends Seeder
             Refactored\RolesSeeder::class,
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
+            Auth\PromoterRolePermissionSeeder::class,
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,

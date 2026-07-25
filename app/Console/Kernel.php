@@ -14,26 +14,49 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // Run hourly to check and expire subscriptions
-        $schedule->call(function () {
-            // Find users whose premium has expired
-            $expiredUsers = \App\Models\User::where('is_premium', true)
-                ->where('premium_expires_at', '<', now())
-                ->get();
+        // --- SUBSCRIPTION & PREMIUM ---
+        // Run hourly to check and expire subscriptions (dedicated command)
+        $schedule->command('subscriptions:expire')->hourly();
 
-            foreach ($expiredUsers as $user) {
-                $user->update(['is_premium' => false]);
-            }
-
-            // Update expired subscriptions
-            \App\Models\Subscription::where('status', 'active')
-                ->where('end_date', '<', now())
-                ->update(['status' => 'expired']);
-        })->hourly();
-
-        // Study Plan Notifications
+        // --- STUDY PLAN NOTIFICATIONS ---
         $schedule->command('studyplan:reminders')->everyFifteenMinutes();
         $schedule->command('studyplan:missed-tasks')->hourly();
+
+        // --- DATABASE BACKUP ---
+        // Daily backup at 2:00 AM UTC
+        $schedule->command('db:backup --disk=s3')->dailyAt('02:00');
+
+        // --- CLEANUP ---
+        // Daily cleanup of expired password reset tokens (Laravel 9)
+        $schedule->command('auth:clear-resets')->daily();
+
+        // --- STATISTICS SYNC ---
+        $schedule->command('sync:statistics')->hourly();
+
+        // --- AFFILIATE MARKETING SCHEDULED TASKS ---
+        // Aggregate daily engagement every hour during active hours
+        $schedule->job(new \App\Jobs\Affiliate\AggregateDailyEngagement())->hourly();
+
+        // Calculate daily ad revenue (runs at midnight for previous day)
+        $schedule->job(new \App\Jobs\Affiliate\CalculateDailyAdRevenue())->dailyAt('01:00');
+
+        // Update wallet balances daily
+        $schedule->job(new \App\Jobs\Affiliate\UpdateWalletBalances())->dailyAt('02:00');
+
+        // Fraud detection scan daily
+        $schedule->job(new \App\Jobs\Affiliate\DetectFraud())->dailyAt('03:00');
+
+        // Release pending commissions that passed holding period
+        $schedule->job(new \App\Jobs\Affiliate\ReleasePendingCommissions())->dailyAt('04:00');
+
+        // Expire old referral cookies beyond cookie lifetime
+        $schedule->job(new \App\Jobs\Affiliate\ExpireReferralCookies())->dailyAt('05:00');
+
+        // Generate weekly affiliate reports
+        $schedule->job(new \App\Jobs\Affiliate\GenerateAffiliateReports('weekly'))->weekly()->sundays()->at('06:00');
+
+        // Generate monthly affiliate reports
+        $schedule->job(new \App\Jobs\Affiliate\GenerateAffiliateReports('monthly'))->monthlyOn(1, '06:00');
     }
 
     /**

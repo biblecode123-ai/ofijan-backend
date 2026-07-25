@@ -53,7 +53,9 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\NotificationController;
 
-Route::get('/debug/sanitize-db', function () {
+// SECURITY: Debug routes only accessible when APP_DEBUG is true
+if (config('app.debug')) {
+    Route::get('/debug/sanitize-db', function () {
     $tables = [
         'exams' => ['created_at', 'updated_at'],
         'questions' => ['created_at', 'updated_at'],
@@ -84,7 +86,8 @@ Route::get('/debug/sanitize-db', function () {
         }
     }
     return response()->json(['success' => true, 'sanitized' => $results]);
-});
+    });
+}
 
 
 /* |-------------------------------------------------------------------------- | API ROUTES - ORGANIZED BY ACCESS LEVEL |-------------------------------------------------------------------------- | | This file organizes API endpoints by their access permissions: | 1. PUBLIC - No authentication required | 2. AUTHENTICATED - All logged in users | 3. STUDENT - Student role only | 4. ENCODER - Encoder role only | 5. ADMIN - Admin role only | 6. MULTI-ROLE - Accessible by multiple roles | | SECURITY: Rate limiting applied to sensitive endpoints | Middleware: ['sanctum', 'auth:api'] for stateful + token auth | */
@@ -93,61 +96,9 @@ Route::get('/debug/sanitize-db', function () {
 // 1. PUBLIC ROUTES - No Authentication Required
 // ==============================================================
 
-// ---------- CORS PREFLIGHT ----------
-// Handle OPTIONS preflight requests for CORS
-Route::options('{any}', function () {
-    return response('', 200)
-        ->header('Access-Control-Allow-Origin', env('FRONTEND_URL', 'http://localhost:3000'))
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Access-Control-Request-Method, Access-Control-Request-Headers')
-        ->header('Access-Control-Max-Age', '86400');
-})->where('any', '.*');
-
-// ---------- HEALTH CHECK (Always accessible - no middleware) ----------
-Route::get('/health', function () {
-    $startTime = microtime(true);
-
-    try {
-        // Check database connection using health service
-        $dbHealth = app('db.health')->getHealthStatus();
-
-        $responseTime = round((microtime(true) - $startTime) * 1000, 2);
-
-        $response = [
-            'status' => $dbHealth['connected'] ? 'ok' : 'degraded',
-            'timestamp' => now()->toIso8601String(),
-            'response_time_ms' => $responseTime,
-            'database' => [
-                'connected' => $dbHealth['connected'],
-                'connection' => $dbHealth['connection'],
-            ],
-            'services' => [
-                'api' => 'running',
-                'database' => $dbHealth['connected'] ? 'connected' : 'disconnected',
-            ],
-        ];
-
-        // Add detailed metrics if database is connected
-        if ($dbHealth['connected']) {
-            $response['database']['tables_count'] = $dbHealth['tables_count'] ?? null;
-            $response['database']['version'] = $dbHealth['metrics']['version'] ?? null;
-            $response['database']['uptime'] = $dbHealth['metrics']['uptime'] ?? null;
-        }
-
-        $statusCode = $dbHealth['connected'] ? 200 : 503;
-
-        return response()->json($response, $statusCode);
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\Log::error('Health check failed: ' . $e->getMessage());
-
-        return response()->json([
-            'status' => 'error',
-            'timestamp' => now()->toIso8601String(),
-            'message' => 'Health check failed',
-            'error' => config('app.debug') ? $e->getMessage() : 'Internal error',
-        ], 500);
-    }
-});
+// NOTE: Health check is handled in routes/api.php (single source of truth)
+// Duplicate health endpoint removed to avoid route conflicts.
+// CORS preflight is handled by Laravel's built-in HandleCors middleware.
 
 Route::get('/general/info', [UserController::class, 'generalInfo']);
 
@@ -241,38 +192,42 @@ Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController:
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handleWebhook']);
 Route::get('/telegram/set-webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'setWebhook']);
 
-Route::get('/debug/tables', function () {
-    try {
-        return response()->json([
-            'status' => 'ok',
-            'table_counts' => [
-                'users' => DB::table('users')->count(),
-                'exam_categories' => DB::table('exam_categories')->count(),
-                'exams' => DB::table('exams')->count(),
-                'questions' => DB::table('questions')->count(),
-                'student_activity_logs' => DB::table('student_activity_logs')->count(),
-                'exam_attempts' => DB::table('exam_attempts')->count(),
-            ],
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-        ], 500);
-    }
-});
+// SECURITY: Debug route only accessible when APP_DEBUG is true
+if (config('app.debug')) {
+    Route::get('/debug/tables', function () {
+        try {
+            return response()->json([
+                'status' => 'ok',
+                'table_counts' => [
+                    'users' => DB::table('users')->count(),
+                    'exam_categories' => DB::table('exam_categories')->count(),
+                    'exams' => DB::table('exams')->count(),
+                    'questions' => DB::table('questions')->count(),
+                    'student_activity_logs' => DB::table('student_activity_logs')->count(),
+                    'exam_attempts' => DB::table('exam_attempts')->count(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    });
+}
 
 // ---------- AUTHENTICATION (Public) ----------
 // SECURITY: Enhanced rate limiting to prevent brute force attacks
+// Uses named rate limiters defined in RouteServiceProvider
 Route::post('/register', [AuthController::class, 'register'])
-    ->middleware('throttle:3,1'); // 3 attempts per minute
+    ->middleware('throttle:register');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:5,1'); // 5 attempts per minute - prevent brute force
+    ->middleware('throttle:login');
 
 // Password reset (enhanced rate limiting)
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1'); // 3 attempts per hour
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1'); // 5 attempts per hour
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password');
 
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
@@ -294,6 +249,7 @@ Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
 Route::get('/exams/{id}/full', [ExamController::class, 'full']);
 Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
 Route::get('/exams', [ExamController::class, 'index']);
+Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::get('/questions', [QuestionController::class, 'index']);
@@ -422,7 +378,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
             }
         );
 
-        // ==============================================================
+        // ==============================================================  
         // 8. ALL AUTHENTICATED USERS (admin, encoder, student, teacher)
         // ==============================================================
 
@@ -435,6 +391,22 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'getQuestionRules']);
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
                 Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
+
+                // Visualization Routes (backward compatibility)
+                Route::prefix('visualization')->group(function () {
+                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion']);
+                });
+
+                Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
+                    Route::get('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'getByQuestion']);
+                    Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion']);
+                    Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
+                    Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate']);
+                    Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam']);
+                    Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter']);
+                    Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject']);
+                    Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport']);
+                });
 
                 // Study Plans
                 Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
@@ -853,7 +825,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
             }
         );
     
-    Route::get('/fix-topics-seeder', function () {
+    // SECURITY: One-time fix route only accessible when APP_DEBUG is true
+    if (config('app.debug')) {
+        Route::get('/fix-topics-seeder', function () {
         // Scaffold Categories
         $catMaths = \App\Models\ExamCategory::firstOrCreate(['name' => 'Mathematics'], ['description' => 'Math', 'is_active' => true]);
         $catScience = \App\Models\ExamCategory::firstOrCreate(['name' => 'Science'], ['description' => 'Scientific subjects', 'is_active' => true]);
@@ -907,6 +881,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
         return response()->json(['message' => 'Seeded Hierarchy Successfully!']);
     });
+}
 
     // SaaS Routes
     Route::get('/categories/current', [ExamCategoryController::class, 'current']);

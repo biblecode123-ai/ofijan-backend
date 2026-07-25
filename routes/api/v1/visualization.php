@@ -3,9 +3,12 @@
 use App\Http\Controllers\Api\V1\Visualization\VisualizationController;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('visualization')->group(function () {
+    Route::post('/question/{id}/generate', [VisualizationController::class, 'generateForQuestion']);
+});
+
 Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
     Route::get('/question/{id}', [VisualizationController::class, 'getByQuestion']);
-    Route::post('/question/{id}/generate', [VisualizationController::class, 'generateForQuestion']);
     Route::post('/question/{id}/regenerate', [VisualizationController::class, 'regenerateForQuestion']);
     Route::delete('/question/{id}', [VisualizationController::class, 'deleteForQuestion']);
 

@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class StudyPlanTaskResource extends JsonResource
 {
-    public function toArray(Request $request): array
+    public function toArray($request): array
     {
         return [
             'id' => $this->id,
@@ -15,16 +15,16 @@ class StudyPlanTaskResource extends JsonResource
             'study_plan_target_id' => $this->study_plan_target_id,
             'title' => $this->title,
             'description' => $this->description,
-            'scheduled_date' => $this->scheduled_date?->toDateString(),
+            'scheduled_date' => $this->scheduled_date ? $this->scheduled_date->toDateString() : null,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
             'status' => $this->status,
             'sort_order' => $this->sort_order,
-            'completed_at' => $this->completed_at?->toIso8601String(),
+            'completed_at' => $this->completed_at ? $this->completed_at->toIso8601String() : null,
             'planned_minutes' => $this->planned_minutes,
-            'target' => new StudyPlanTargetResource($this->whenLoaded('target')),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'target' => $this->whenLoaded('target') ? new StudyPlanTargetResource($this->target) : null,
+            'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null,
+            'updated_at' => $this->updated_at ? $this->updated_at->toIso8601String() : null,
         ];
     }
 }

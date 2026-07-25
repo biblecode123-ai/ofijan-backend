@@ -21,6 +21,15 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->bind(AIProviderInterface::class, OpenAIService::class);
+
+        // 🔒 PRODUCTION SAFETY: Force APP_DEBUG=false in production (hard fail)
+        // This runs before config is consumed, preventing debug output entirely
+        if ($this->app->environment('production') && config('app.debug')) {
+            throw new \RuntimeException(
+                'APP_DEBUG is enabled in production. This is a security risk. ' .
+                'Set APP_DEBUG=false in your .env file immediately.'
+            );
+        }
     }
 
     /**
@@ -31,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Schema::defaultStringLength(191);
+
         // Register observers to enforce database relationship constraints
         Topic::observe(TopicObserver::class);
         Question::observe(QuestionObserver::class);
