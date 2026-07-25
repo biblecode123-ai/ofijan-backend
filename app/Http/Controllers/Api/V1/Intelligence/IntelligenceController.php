@@ -3,39 +3,98 @@
 namespace App\Http\Controllers\Api\V1\Intelligence;
 
 use App\Http\Controllers\Controller;
+use App\Services\Intelligence\IntelligenceService;
 use App\Services\IntelligenceEngineService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class IntelligenceController extends Controller
 {
-    protected $service;
+    public function __construct(
+        protected IntelligenceService $service,
+        protected IntelligenceEngineService $engineService
+    ) {}
 
-    public function __construct(IntelligenceEngineService $service)
+    /**
+     * GET /intelligence/dashboard
+     * GET /market-intelligence/dashboard
+     */
+    public function dashboard(): JsonResponse
     {
-        $this->service = $service;
+        return response()->json($this->service->getDashboardData());
     }
 
-    public function dashboard()
+    /**
+     * GET /market-intelligence/social
+     */
+    public function social(): JsonResponse
     {
-        // Return metrics for the dashboard
-        return response()->json(['data' => 'Dashboard metrics']);
+        return response()->json(['data' => 'Social monitoring']);
     }
 
-    public function social() { return response()->json(['data' => 'Social monitoring']); }
-    public function websites() { return response()->json(['data' => 'Website monitoring']); }
-    
-    public function crawlers() { return response()->json(['data' => 'Crawlers status']); }
-    
-    public function triggerCrawler(Request $request) 
+    /**
+     * GET /market-intelligence/websites
+     */
+    public function websites(): JsonResponse
+    {
+        return response()->json(['data' => 'Website monitoring']);
+    }
+
+    /**
+     * GET /market-intelligence/crawlers
+     */
+    public function crawlers(): JsonResponse
+    {
+        return response()->json(['data' => 'Crawlers status']);
+    }
+
+    /**
+     * POST /market-intelligence/crawlers/trigger
+     */
+    public function triggerCrawler(Request $request): JsonResponse
     {
         $competitorId = $request->input('competitor_id');
-        $this->service->triggerCrawler($competitorId);
+        $this->engineService->triggerCrawler($competitorId);
         return response()->json(['message' => 'Crawler triggered']);
     }
 
-    public function insights() { return response()->json(['data' => 'AI insights']); }
-    public function reports() { return response()->json(['data' => 'Reports']); }
-    public function alerts() { return response()->json(['data' => 'Alerts']); }
-    public function settings() { return response()->json(['data' => 'Settings']); }
-    public function updateSettings(Request $request) { return response()->json(['message' => 'Settings updated']); }
+    /**
+     * GET /market-intelligence/insights
+     */
+    public function insights(): JsonResponse
+    {
+        return response()->json(['data' => 'AI insights']);
+    }
+
+    /**
+     * GET /market-intelligence/reports
+     */
+    public function reports(): JsonResponse
+    {
+        return response()->json(['data' => 'Reports']);
+    }
+
+    /**
+     * GET /market-intelligence/alerts
+     */
+    public function alerts(): JsonResponse
+    {
+        return response()->json(['data' => 'Alerts']);
+    }
+
+    /**
+     * GET /market-intelligence/settings
+     */
+    public function settings(): JsonResponse
+    {
+        return response()->json(['data' => 'Settings']);
+    }
+
+    /**
+     * POST /market-intelligence/settings
+     */
+    public function updateSettings(Request $request): JsonResponse
+    {
+        return response()->json(['message' => 'Settings updated']);
+    }
 }

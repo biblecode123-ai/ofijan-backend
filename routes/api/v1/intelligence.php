@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\CompetitorController;
-use App\Http\Controllers\Api\IntelligenceController;
+use App\Http\Controllers\Api\V1\Intelligence\CompetitorController;
+use App\Http\Controllers\Api\V1\Intelligence\IntelligenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {

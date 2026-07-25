@@ -70,6 +70,11 @@ Route::middleware('auth:sanctum')->group(function () {
 // ==============================================================
 
 Route::middleware('auth:sanctum')->prefix('promoter')->group(function () {
+    // Promoter Registration (backward compatibility)
+    Route::post('/affiliate/apply', [PromoterRegistrationController::class, 'apply']);
+    Route::get('/affiliate/application-status', [PromoterRegistrationController::class, 'applicationStatus']);
+    Route::post('/affiliate/withdraw-application', [PromoterRegistrationController::class, 'withdrawApplication']);
+
     // Profile & Dashboard
     Route::get('/affiliate/dashboard', [PromoterAffiliateController::class, 'dashboard']);
     Route::get('/affiliate/profile', [PromoterAffiliateController::class, 'profile']);

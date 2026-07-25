@@ -329,12 +329,34 @@ class AdminBiDashboardService
             $now = Carbon::now();
             $totalStudents = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->count();
             $premiumUsers = User::where('is_premium', true)->count();
+            $payingSubscribers = User::where('is_premium', true)
+                ->where(function ($q) {
+                    $q->whereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('subscription_payments')
+                            ->whereColumn('subscription_payments.user_id', 'users.id')
+                            ->where('subscription_payments.status', 'approved');
+                    })->orWhereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('user_rewards')
+                            ->whereColumn('user_rewards.user_id', 'users.id')
+                            ->where('user_rewards.status', 'active')
+                            ->where('user_rewards.reward_type', 'like', 'premium_%')
+                            ->where('user_rewards.end_date', '>', now());
+                    });
+                })->count();
             $freeUsers = $totalStudents - $premiumUsers;
 
-            // Current revenue from approved payments
-            $currentRevenue = (float) SubscriptionPayment::where('status', 'approved')->sum('amount');
+            // Lifetime revenue (total cumulative approved payments)
+            $lifetimeRevenue = (float) SubscriptionPayment::where('status', 'approved')->sum('amount');
 
-            // Monthly revenue for last 12 months
+            // Monthly Recurring Revenue — this month's approved payments
+            $currentMrr = (float) SubscriptionPayment::where('status', 'approved')
+                ->whereYear('created_at', $now->year)
+                ->whereMonth('created_at', $now->month)
+                ->sum('amount');
+
+            // Monthly revenue for last 12 months (MRR trend)
             $monthlyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
@@ -349,12 +371,23 @@ class AdminBiDashboardService
                 ];
             }
 
-            // Average subscription price
-            $avgPrice = DB::table('plans')->avg('price') ?? 0;
+            // Average actual paid amount from approved payments (reflects real revenue, not catalog price)
+            // Uses subscription_payments.amount (may include discounts/promotions) not plans.price
+            $avgPaidAmount = (float) SubscriptionPayment::where('status', 'approved')
+                ->where('amount', '>', 0)
+                ->avg('amount') ?? 0;
 
-            // Projected revenue: Current Premium Users × Subscription Price × Growth Rate
+            // Projected revenue: last 3 months average × growth rate
+            // More realistic than premiumUsers × avgPrice since it reflects actual payments
             $growthRate = 1.1; // 10% expected growth
-            $projectedNextMonth = round($premiumUsers * $avgPrice * $growthRate, 2);
+            $last3MonthsRevenue = (float) SubscriptionPayment::where('status', 'approved')
+                ->where('created_at', '>=', $now->copy()->subMonths(3)->startOfMonth())
+                ->sum('amount');
+            $projectedNextMonth = round(($last3MonthsRevenue / 3) * $growthRate, 2);
+            // Fallback if no payment history yet
+            if ($projectedNextMonth <= 0 && $premiumUsers > 0) {
+                $projectedNextMonth = round($premiumUsers * $avgPaidAmount, 2);
+            }
 
             // Revenue by plan
             $revenueByPlan = SubscriptionPayment::where('status', 'approved')
@@ -373,14 +406,16 @@ class AdminBiDashboardService
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')->sum('amount');
 
             return [
-                'current_revenue' => round($currentRevenue, 2),
+                'current_mrr' => round($currentMrr, 2),
+                'lifetime_revenue' => round($lifetimeRevenue, 2),
                 'pending_revenue' => round($pendingPayments, 2),
                 'monthly_revenue' => $monthlyRevenue,
                 'total_students' => $totalStudents,
                 'free_users' => $freeUsers,
                 'premium_users' => $premiumUsers,
+                'active_premium_subscribers' => $payingSubscribers,
                 'conversion_rate' => $totalStudents > 0 ? round(($premiumUsers / $totalStudents) * 100, 1) : 0,
-                'avg_subscription_price' => round((float) $avgPrice, 2),
+                'avg_subscription_price' => round((float) $avgPaidAmount, 2),
                 'projected_next_month' => $projectedNextMonth,
                 'revenue_by_plan' => $revenueByPlan,
             ];

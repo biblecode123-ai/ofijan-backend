@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Run hourly to check and expire subscriptions (dedicated command)
         $schedule->command('subscriptions:expire')->hourly();
 
+        // Auto-renew points-unlocked premium every 4 hours (catches rewards expiring overnight)
+        $schedule->command('premium:auto-renew')->everyFourHours();
+
         // --- STUDY PLAN NOTIFICATIONS ---
         $schedule->command('studyplan:reminders')->everyFifteenMinutes();
         $schedule->command('studyplan:missed-tasks')->hourly();
