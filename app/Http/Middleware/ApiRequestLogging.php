@@ -20,6 +20,9 @@ class ApiRequestLogging
     {
         $startTime = microtime(true);
         
+        // Set log context with request metadata for structured logging
+        $this->setLogContext($request);
+        
         // Log incoming request
         $this->logRequest($request);
         
@@ -33,16 +36,29 @@ class ApiRequestLogging
     }
 
     /**
+     * Set base log context for the entire request lifecycle.
+     */
+    protected function setLogContext(Request $request): void
+    {
+        $context = [
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'ip' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'user_id' => auth()->id(),
+            'request_id' => $request->attributes->get('request_id'),
+        ];
+
+        Log::withContext($context);
+    }
+
+    /**
      * Log the incoming request.
      */
     protected function logRequest(Request $request): void
     {
         $context = [
-            'method' => $request->method(),
             'url' => $request->fullUrl(),
-            'ip' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'user_id' => auth()->id(),
         ];
 
         // Log request body for non-GET requests (excluding sensitive data)
@@ -65,11 +81,8 @@ class ApiRequestLogging
         $statusCode = $response->getStatusCode();
         
         $context = [
-            'method' => $request->method(),
-            'url' => $request->fullUrl(),
             'status_code' => $statusCode,
             'duration_ms' => $duration,
-            'user_id' => auth()->id(),
         ];
 
         // Log based on status code

@@ -18,6 +18,43 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+
+        // ==============================================================
+        // AFFILIATE MARKETING & REFERRAL SYSTEM EVENTS
+        // ==============================================================
+        \App\Events\Affiliate\ReferralClicked::class => [
+            \App\Listeners\Affiliate\HandleReferralClicked::class,
+        ],
+        \App\Events\Affiliate\VisitorCreated::class => [
+            \App\Listeners\Affiliate\HandleVisitorCreated::class,
+        ],
+        \App\Events\Affiliate\UserAttributed::class => [
+            \App\Listeners\Affiliate\HandleUserAttributed::class,
+        ],
+        \App\Events\Affiliate\EngagementUpdated::class => [
+            \App\Listeners\Affiliate\HandleEngagementUpdated::class,
+        ],
+        \App\Events\Affiliate\AdRevenueCalculated::class => [
+            \App\Listeners\Affiliate\HandleAdRevenueCalculated::class,
+        ],
+        \App\Events\Affiliate\PremiumCommissionCreated::class => [
+            \App\Listeners\Affiliate\HandlePremiumCommissionCreated::class,
+        ],
+        \App\Events\Affiliate\CommissionCreated::class => [
+            \App\Listeners\Affiliate\HandleCommissionCreated::class,
+        ],
+        \App\Events\Affiliate\WalletUpdated::class => [
+            \App\Listeners\Affiliate\HandleWalletUpdated::class,
+        ],
+        \App\Events\Affiliate\WithdrawalRequested::class => [
+            \App\Listeners\Affiliate\HandleWithdrawalRequested::class,
+        ],
+        \App\Events\Affiliate\WithdrawalApproved::class => [
+            \App\Listeners\Affiliate\HandleWithdrawalApproved::class,
+        ],
+        \App\Events\Affiliate\FraudDetected::class => [
+            \App\Listeners\Affiliate\HandleFraudDetected::class,
+        ],
     ];
 
     /**

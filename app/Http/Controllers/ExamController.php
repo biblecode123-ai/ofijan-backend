@@ -16,9 +16,33 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+// Note: Exam::with(), orderBy(), and paginate() are used via the model instance
 
 class ExamController extends Controller
 {
+    /**
+     * Get all exams for a specific topic.
+     */
+
+    public function getallexams(Request $request)
+    {
+        try {
+            $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
+            $exams = Exam::with(['category', 'creator', 'department'])
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage);
+
+            return ExamResource::collection($exams);
+        } catch (\Exception $e) {
+            \Log::error('ExamController::getallexams error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve exams',
+                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
+            ], 500);
+        }
+    }
+
     /**
      * Get topic details with questions for exam creation.
      */

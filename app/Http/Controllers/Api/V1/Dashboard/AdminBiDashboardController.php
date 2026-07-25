@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Services\AdminBiDashboardService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class AdminBiDashboardController extends Controller
+{
+    public function __construct(
+        private AdminBiDashboardService $dashboardService
+    ) {}
+
+    /**
+     * GET /admin/bi/dashboard/summary
+     */
+    public function summary(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getSummary(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Dashboard summary error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Failed to load dashboard summary'], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/top-exams
+     */
+    public function topExams(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getTopExams(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Top exams error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/top-categories
+     */
+    public function topCategories(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getTopExamCategories(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Top categories error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/top-departments
+     */
+    public function topDepartments(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getTopDepartments(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Top departments error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/users/distribution
+     */
+    public function userDistribution(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getUserDistribution(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI User distribution error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/users/universities
+     */
+    public function universityStatistics(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getUniversityStatistics(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI University stats error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/revenue
+     */
+    public function revenue(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getRevenueAnalytics(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Revenue error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/marketing
+     */
+    public function marketing(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getMarketingAnalytics(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Marketing error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/users/directory
+     */
+    public function userDirectory(Request $request): JsonResponse
+    {
+        try {
+            $filters = $request->only(['q', 'university_id', 'university', 'department', 'date_from', 'date_to', 'subscription', 'registration_source']);
+            $page = (int) $request->get('page', 1);
+            $perPage = (int) $request->get('per_page', 20);
+
+            $result = $this->dashboardService->getUserDirectory($filters, $page, $perPage);
+
+            // current_page + data at top level so fetchApi passes through full paginated object
+            return response()->json([
+                'success' => true,
+                'data' => $result['data'],
+                'current_page' => $result['current_page'],
+                'per_page' => $result['per_page'],
+                'total' => $result['total'],
+                'last_page' => $result['last_page'],
+                'meta' => $result['meta'],
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI User directory error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => [], 'meta' => ['total' => 0, 'last_page' => 1, 'current_page' => 1, 'per_page' => 20]], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/all
+     * Returns all metrics in a single call for the main dashboard page.
+     */
+    public function allMetrics(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getAllMetrics(),
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI All metrics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+}

@@ -1,5 +1,31 @@
-# CORS is handled by Laravel HandleCors middleware - do NOT set CORS headers here
-# (Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true is invalid)
+# ====================================================================
+# CORS NOTE
+# Laravel's HandleCors middleware handles CORS headers for normal requests.
+# However, in LiteSpeed/cPanel environments, the web server often intercepts
+# OPTIONS preflight requests before they reach PHP. The block below adds
+# web-server-level CORS headers as a safety net for that case.
+# The config/cors.php file controls the allowed origins (no wildcard with
+# credentials enabled — that was the root cause of the CORS failures).
+# ====================================================================
+
+# ====================================================================
+# CORS PREFLIGHT HANDLER (LiteSpeed/cPanel)
+# In some hosting environments (LiteSpeed, cPanel) the web server intercepts
+# OPTIONS requests before they reach Laravel's HandleCors middleware.
+# This sets the Origin env var and adds CORS headers at the web-server level.
+# ====================================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} ^OPTIONS$
+    RewriteRule .* - [L,E=HTTP_ORIGIN:%{HTTP:Origin}]
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "expr=%{env:HTTP_ORIGIN}" env=HTTP_ORIGIN
+    Header always set Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" env=HTTP_ORIGIN
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN, Accept, Origin, X-Auth-Token, Access-Control-Request-Method, Access-Control-Request-Headers, X-API-Key" env=HTTP_ORIGIN
+    Header always set Access-Control-Allow-Credentials "true" env=HTTP_ORIGIN
+    Header always set Access-Control-Max-Age "86400" env=HTTP_ORIGIN
+</IfModule>
 
 # Disable LiteSpeed Bot Protection for API endpoints
 <IfModule Litespeed>
@@ -9,12 +35,9 @@
 </IfModule>
 
 # Disable LiteSpeed Bot Protection - SetEnvIf fallback
-SetEnvIf Request_URI "^/api/" LSBOT=off
-
-# LiteSpeed: Pass Authorization header
-RewriteEngine On
-RewriteCond %{HTTP:Authorization} .
-RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/api/" LSBOT=off
+</IfModule>
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
@@ -36,4 +59,13 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# ====================================================================
+# FALLBACK: CORS headers for non-preflight requests
+# Laravel's HandleCors middleware covers this, but we add it here
+# as a safety net for cached/edge responses.
+# ====================================================================
+<IfModule mod_headers.c>
+    Header always set Vary "Origin"
 </IfModule>

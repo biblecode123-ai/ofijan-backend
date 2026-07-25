@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\StudyPlanTargetController;
 use App\Http\Controllers\Api\StudyPlanTaskController;
 use App\Http\Controllers\Api\DocumentPlanController;
 use App\Http\Controllers\Api\StudyQuizController;
+use App\Http\Controllers\Api\StudyAdminController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,13 +16,24 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Public endpoints (no auth required)
+Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
+Route::get('study-plans', [StudyPlanController::class, 'index']);
+
+// Admin study plans endpoints (with auth)
+Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+    Route::get('admin/study/plans', [StudyAdminController::class, 'plans']);
+    Route::get('admin/study/plans/{id}', [StudyAdminController::class, 'planDetail']);
+    Route::get('admin/study/analytics', [StudyAdminController::class, 'analytics']);
+});
+
 Route::middleware('auth:sanctum')->group(function () {
     // Study Plans
-    Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
     Route::apiResource('study-plans', StudyPlanController::class);
 
     // Student plans alias (for frontend routing)
     Route::get('student-plans', [StudyPlanController::class, 'index']);
+
     Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
     Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);

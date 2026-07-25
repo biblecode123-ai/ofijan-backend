@@ -191,15 +191,10 @@ class ExamCategoryController extends BaseController
      */
     public function destroy($id): JsonResponse
     {
-        $category = ExamCategory::withCount('exams')->findOrFail($id);
+        $category = ExamCategory::findOrFail($id);
 
-        if ($category->exams_count > 0) {
-            return response()->json([
-                'success' => false,
-                'message' => "Cannot delete category '{$category->name}' because it has {$category->exams_count} associated exams. Please delete or reassign the exams first."
-            ], 422);
-        }
-
+        // Cascade delete: exams with this category_id will be auto-deleted
+        // due to cascadeOnDelete() foreign key constraint
         $category->delete();
 
         return response()->json(['message' => 'Exam category deleted successfully']);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
+use App\Jobs\Affiliate\ProcessPremiumCommission;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -166,6 +167,9 @@ class PaymentController extends BaseController
             'is_premium' => true,
             'premium_expires_at' => $endDate,
         ]);
+
+        // Dispatch premium commission for affiliate promoters
+        ProcessPremiumCommission::dispatch($payment->id);
 
         try {
             $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));

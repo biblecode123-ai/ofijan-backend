@@ -536,6 +536,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the promoter profile for this user.
+     */
+    public function promoterProfile()
+    {
+        return $this->hasOne(PromoterProfile::class);
+    }
+
+    /**
+     * Check if user has promoter role.
+     */
+    public function isPromoter(): bool
+    {
+        return $this->hasRole('promoter');
+    }
+
+    /**
      * Get the user who referred this user.
      */
     public function referrer()

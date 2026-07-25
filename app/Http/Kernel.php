@@ -39,11 +39,13 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
-            \App\Http\Middleware\CORS::class,
+            // Use Laravel's built-in HandleCors (in global middleware) instead of custom CORS middleware
+            // to avoid duplicate header handling. Custom CORS logic is preserved in the global stack.
             \App\Http\Middleware\CaptureXSource::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ApiRequestLogging::class,
+            \App\Http\Middleware\AddRequestId::class,
         ],
     ];
 
