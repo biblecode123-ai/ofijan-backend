@@ -17,11 +17,11 @@ class AIProviderManager
 
     public function __construct(?string $provider = null, ?string $model = null)
     {
-        $this->provider = $provider ?? (string) SystemSetting::get('ai_import_provider', config('services.ai_import.provider', 'openrouter')));
-        $this->model = $model ?? (string) SystemSetting::get('ai_import_model', config('services.ai_import.model', 'openai/gpt-4o-mini')));
-        $this->temperature = (float) SystemSetting::get('ai_import_temperature', config('services.ai_import.temperature', 0.3)));
-        $this->maxTokens = (int) SystemSetting::get('ai_import_max_tokens', config('services.ai_import.max_tokens', 4000)));
-        $this->retryCount = (int) SystemSetting::get('ai_import_retry_count', config('services.ai_import.retry_count', 3)));
+        $this->provider = $provider ?? (string) SystemSetting::get('ai_import_provider', config('services.ai_import.provider', 'openrouter'));
+        $this->model = $model ?? (string) SystemSetting::get('ai_import_model', config('services.ai_import.model', 'openai/gpt-4o-mini'));
+        $this->temperature = (float) SystemSetting::get('ai_import_temperature', config('services.ai_import.temperature', 0.3));
+        $this->maxTokens = (int) SystemSetting::get('ai_import_max_tokens', config('services.ai_import.max_tokens', 4000));
+        $this->retryCount = (int) SystemSetting::get('ai_import_retry_count', config('services.ai_import.retry_count', 3));
         $this->apiKey = $this->resolveApiKey();
     }
 

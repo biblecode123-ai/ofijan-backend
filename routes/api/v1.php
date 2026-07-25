@@ -50,3 +50,6 @@ require __DIR__ . '/v1/ai-import.php';
 require __DIR__ . '/v1/visualization.php';
 require __DIR__ . '/v1/intelligence.php';
 require __DIR__ . '/v1/market-intelligence.php';
+require __DIR__ . '/v1/affiliate.php';
+require __DIR__ . '/v1/admin-bi-dashboard.php';
+require __DIR__ . '/v1/promoter-dashboard.php';

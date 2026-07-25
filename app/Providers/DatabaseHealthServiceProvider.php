@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseHealthServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,10 @@ class DatabaseHealthServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton('app.health', function () {
+            return $this;
+        });
+        
         $this->app->singleton('db.health', function () {
             return $this;
         });
@@ -115,6 +122,130 @@ class DatabaseHealthServiceProvider extends ServiceProvider
         }
 
         return $status;
+    }
+
+    /**
+     * Get comprehensive application health status.
+     */
+    public function getHealth(): array
+    {
+        $startTime = microtime(true);
+        
+        // Check database
+        $database = $this->getHealthStatus();
+        
+        // Check cache
+        $cache = $this->checkCache();
+        
+        // Check queue
+        $queue = $this->checkQueue();
+        
+        // Check storage
+        $storage = $this->checkStorage();
+        
+        $responseTime = round((microtime(true) - $startTime) * 1000, 2);
+        
+        $allConnected = $database['connected'] && $cache['connected'];
+        
+        return [
+            'status' => $allConnected ? 'ok' : 'degraded',
+            'timestamp' => now()->toIso8601String(),
+            'response_time_ms' => $responseTime,
+            'services' => [
+                'api' => 'running',
+                'database' => $database['connected'] ? 'connected' : 'disconnected',
+                'cache' => $cache['connected'] ? 'connected' : 'disconnected',
+                'queue' => $queue['connected'] ? 'connected' : $queue['status'],
+                'storage' => $storage['writable'] ? 'writable' : 'readonly',
+            ],
+            'database' => $database,
+            'cache' => $cache,
+            'queue' => $queue,
+            'storage' => $storage,
+        ];
+    }
+
+    /**
+     * Check cache connectivity.
+     */
+    protected function checkCache(): array
+    {
+        $driver = config('cache.default');
+        $result = [
+            'connected' => false,
+            'driver' => $driver,
+        ];
+
+        try {
+            Cache::put('health_check', 'ok', 1);
+            $result['connected'] = Cache::get('health_check') === 'ok';
+            Cache::forget('health_check');
+        } catch (\Exception $e) {
+            $result['error'] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Check queue connectivity.
+     */
+    protected function checkQueue(): array
+    {
+        $driver = config('queue.default');
+        $result = [
+            'connected' => false,
+            'driver' => $driver,
+            'status' => 'unknown',
+        ];
+
+        try {
+            if ($driver === 'sync') {
+                $result['connected'] = true;
+                $result['status'] = 'sync';
+            } elseif ($driver === 'redis' || $driver === 'database') {
+                $size = Queue::size();
+                $result['connected'] = true;
+                $result['status'] = 'available';
+                $result['size'] = $size;
+            }
+        } catch (\Exception $e) {
+            $result['connected'] = false;
+            $result['status'] = 'error';
+            $result['error'] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Check storage connectivity.
+     */
+    protected function checkStorage(): array
+    {
+        $result = [
+            'writable' => false,
+            'disk' => config('filesystems.default'),
+        ];
+
+        try {
+            // Check if we can write to the default disk
+            $testFile = 'health_check_' . time() . '.tmp';
+            Storage::disk('local')->put($testFile, 'ok');
+            $result['writable'] = Storage::disk('local')->exists($testFile);
+            Storage::disk('local')->delete($testFile);
+            
+            // Check free disk space
+            $freeSpace = disk_free_space(storage_path());
+            if ($freeSpace !== false) {
+                $result['free_space'] = $this->formatBytes($freeSpace);
+                $result['free_space_bytes'] = $freeSpace;
+            }
+        } catch (\Exception $e) {
+            $result['error'] = $e->getMessage();
+        }
+
+        return $result;
     }
 
     /**
