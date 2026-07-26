@@ -115,7 +115,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->with('role')->first();
 
         // Check if user account is active
         if (! $user->is_active) {

@@ -109,7 +109,7 @@ class AuthController extends BaseController
             return $this->errorResponse('Invalid login credentials', 401);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->with('role')->first();
 
         if (! $user->is_active) {
             \Log::warning('Inactive user attempted login', [
