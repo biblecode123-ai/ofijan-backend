@@ -13,125 +13,132 @@ return new class extends Migration
         }
     }
 
+    protected function safeIndex(Blueprint $table, $columns, string $name): void
+    {
+        if (!Schema::hasIndex($table->getTable(), $name)) {
+            $table->index($columns, $name);
+        }
+    }
+
     public function up(): void
     {
         $this->addIndexIfTableExists('notifications', function (Blueprint $table) {
-            $table->index(['user_id', 'is_read'], 'idx_notifications_user_read');
-            $table->index(['user_id', 'created_at'], 'idx_notifications_user_date');
-            $table->index('type', 'idx_notifications_type');
+            $this->safeIndex($table, ['user_id', 'is_read'], 'idx_notifications_user_read');
+            $this->safeIndex($table, ['user_id', 'created_at'], 'idx_notifications_user_date');
+            $this->safeIndex($table, 'type', 'idx_notifications_type');
         });
 
         $this->addIndexIfTableExists('user_activity_logs', function (Blueprint $table) {
-            $table->index('user_id', 'idx_user_activity_logs_user_id');
-            $table->index(['user_id', 'created_at'], 'idx_user_activity_logs_user_date');
-            $table->index('activity_type', 'idx_user_activity_logs_type');
-            $table->index('session_id', 'idx_user_activity_logs_session_id');
+            $this->safeIndex($table, 'user_id', 'idx_user_activity_logs_user_id');
+            $this->safeIndex($table, ['user_id', 'created_at'], 'idx_user_activity_logs_user_date');
+            $this->safeIndex($table, 'activity_type', 'idx_user_activity_logs_type');
+            $this->safeIndex($table, 'session_id', 'idx_user_activity_logs_session_id');
         });
 
         $this->addIndexIfTableExists('leaderboards', function (Blueprint $table) {
-            $table->index('leaderboard_type', 'idx_leaderboards_type');
-            $table->index(['student_id', 'leaderboard_type'], 'idx_leaderboards_student_type');
-            $table->index(['leaderboard_type', 'score'], 'idx_leaderboards_type_score');
-            $table->index('category_id', 'idx_leaderboards_category_id');
+            $this->safeIndex($table, 'leaderboard_type', 'idx_leaderboards_type');
+            $this->safeIndex($table, ['student_id', 'leaderboard_type'], 'idx_leaderboards_student_type');
+            $this->safeIndex($table, ['leaderboard_type', 'score'], 'idx_leaderboards_type_score');
+            $this->safeIndex($table, 'category_id', 'idx_leaderboards_category_id');
         });
 
         $this->addIndexIfTableExists('tutor_messages', function (Blueprint $table) {
-            $table->index(['sender_id', 'receiver_id'], 'idx_tutor_messages_sender_receiver');
-            $table->index('is_read', 'idx_tutor_messages_is_read');
-            $table->index('created_at', 'idx_tutor_messages_created_at');
+            $this->safeIndex($table, ['sender_id', 'receiver_id'], 'idx_tutor_messages_sender_receiver');
+            $this->safeIndex($table, 'is_read', 'idx_tutor_messages_is_read');
+            $this->safeIndex($table, 'created_at', 'idx_tutor_messages_created_at');
         });
 
         $this->addIndexIfTableExists('study_materials', function (Blueprint $table) {
-            $table->index('topic_id', 'idx_study_materials_topic_id');
-            $table->index('sub_topic_id', 'idx_study_materials_sub_topic_id');
-            $table->index('is_active', 'idx_study_materials_is_active');
-            $table->index('type', 'idx_study_materials_type');
+            $this->safeIndex($table, 'topic_id', 'idx_study_materials_topic_id');
+            $this->safeIndex($table, 'sub_topic_id', 'idx_study_materials_sub_topic_id');
+            $this->safeIndex($table, 'is_active', 'idx_study_materials_is_active');
+            $this->safeIndex($table, 'type', 'idx_study_materials_type');
         });
 
         $this->addIndexIfTableExists('user_exams', function (Blueprint $table) {
-            $table->index('exam_id', 'idx_user_exams_exam_id');
-            $table->index('user_id', 'idx_user_exams_user_id');
-            $table->index(['exam_id', 'is_active'], 'idx_user_exams_active');
+            $this->safeIndex($table, 'exam_id', 'idx_user_exams_exam_id');
+            $this->safeIndex($table, 'user_id', 'idx_user_exams_user_id');
+            $this->safeIndex($table, ['exam_id', 'is_active'], 'idx_user_exams_active');
         });
 
         $this->addIndexIfTableExists('question_images', function (Blueprint $table) {
-            $table->index('question_id', 'idx_question_images_question_id');
+            $this->safeIndex($table, 'question_id', 'idx_question_images_question_id');
         });
 
         $this->addIndexIfTableExists('study_sessions', function (Blueprint $table) {
-            $table->index('study_plan_task_id', 'idx_study_sessions_task_id');
+            $this->safeIndex($table, 'study_plan_task_id', 'idx_study_sessions_task_id');
         });
 
         $this->addIndexIfTableExists('study_quizzes', function (Blueprint $table) {
-            $table->index('student_id', 'idx_study_quizzes_student_id');
-            $table->index('study_plan_task_id', 'idx_study_quizzes_task_id');
+            $this->safeIndex($table, 'student_id', 'idx_study_quizzes_student_id');
+            $this->safeIndex($table, 'study_plan_task_id', 'idx_study_quizzes_task_id');
         });
 
         $this->addIndexIfTableExists('study_quiz_answers', function (Blueprint $table) {
-            $table->index('study_quiz_id', 'idx_study_quiz_answers_quiz_id');
-            $table->index('question_id', 'idx_study_quiz_answers_question_id');
+            $this->safeIndex($table, 'study_quiz_id', 'idx_study_quiz_answers_quiz_id');
+            $this->safeIndex($table, 'question_id', 'idx_study_quiz_answers_question_id');
         });
 
         $this->addIndexIfTableExists('study_plan_notifications', function (Blueprint $table) {
-            $table->index(['user_id', 'is_read'], 'idx_study_plan_notifications_user_read');
-            $table->index(['user_id', 'created_at'], 'idx_study_plan_notifications_user_date');
-            $table->index('study_plan_id', 'idx_study_plan_notifications_plan_id');
+            $this->safeIndex($table, ['user_id', 'is_read'], 'idx_study_plan_notifications_user_read');
+            $this->safeIndex($table, ['user_id', 'created_at'], 'idx_study_plan_notifications_user_date');
+            $this->safeIndex($table, 'study_plan_id', 'idx_study_plan_notifications_plan_id');
         });
 
         $this->addIndexIfTableExists('student_exam_preferences', function (Blueprint $table) {
-            $table->index(['student_id', 'category_id'], 'idx_student_exam_preferences_student_category');
+            $this->safeIndex($table, ['student_id', 'category_id'], 'idx_student_exam_preferences_student_category');
         });
 
         $this->addIndexIfTableExists('ads', function (Blueprint $table) {
-            $table->index('placement', 'idx_ads_placement');
-            $table->index(['is_active', 'start_date', 'expiration_date'], 'idx_ads_active_dates');
+            $this->safeIndex($table, 'placement', 'idx_ads_placement');
+            $this->safeIndex($table, ['is_active', 'start_date', 'expiration_date'], 'idx_ads_active_dates');
         });
 
         $this->addIndexIfTableExists('student_testimonials', function (Blueprint $table) {
-            $table->index(['is_approved', 'is_featured'], 'idx_testimonials_approved_featured');
-            $table->index('student_id', 'idx_testimonials_student_id');
+            $this->safeIndex($table, ['is_approved', 'is_featured'], 'idx_testimonials_approved_featured');
+            $this->safeIndex($table, 'student_id', 'idx_testimonials_student_id');
         });
 
         $this->addIndexIfTableExists('questions', function (Blueprint $table) {
-            $table->index('course_id', 'idx_questions_course_id');
-            $table->index('chapter_id', 'idx_questions_chapter_id');
-            $table->index(['approved', 'question_type'], 'idx_questions_approved_type');
+            $this->safeIndex($table, 'course_id', 'idx_questions_course_id');
+            $this->safeIndex($table, 'chapter_id', 'idx_questions_chapter_id');
+            $this->safeIndex($table, ['approved', 'question_type'], 'idx_questions_approved_type');
         });
 
         $this->addIndexIfTableExists('exams', function (Blueprint $table) {
-            $table->index('is_daily_quiz', 'idx_exams_is_daily_quiz');
+            $this->safeIndex($table, 'is_daily_quiz', 'idx_exams_is_daily_quiz');
         });
 
         $this->addIndexIfTableExists('subscriptions', function (Blueprint $table) {
-            $table->index('end_date', 'idx_subscriptions_end_date');
+            $this->safeIndex($table, 'end_date', 'idx_subscriptions_end_date');
         });
 
         $this->addIndexIfTableExists('plans', function (Blueprint $table) {
-            $table->index('is_active', 'idx_plans_is_active');
+            $this->safeIndex($table, 'is_active', 'idx_plans_is_active');
         });
 
         $this->addIndexIfTableExists('role_user', function (Blueprint $table) {
-            $table->index('role_id', 'idx_role_user_role_id');
-            $table->index('user_id', 'idx_role_user_user_id');
+            $this->safeIndex($table, 'role_id', 'idx_role_user_role_id');
+            $this->safeIndex($table, 'user_id', 'idx_role_user_user_id');
         });
 
         $this->addIndexIfTableExists('showcased_students', function (Blueprint $table) {
-            $table->index('student_id', 'idx_showcased_students_student_id');
-            $table->index('status', 'idx_showcased_students_status');
+            $this->safeIndex($table, 'student_id', 'idx_showcased_students_student_id');
+            $this->safeIndex($table, 'status', 'idx_showcased_students_status');
         });
 
         $this->addIndexIfTableExists('universities', function (Blueprint $table) {
-            $table->index('name_en', 'idx_universities_name_en');
-            $table->index('institution_type', 'idx_universities_institution_type');
+            $this->safeIndex($table, 'name_en', 'idx_universities_name_en');
+            $this->safeIndex($table, 'institution_type', 'idx_universities_institution_type');
         });
 
         $this->addIndexIfTableExists('campuses', function (Blueprint $table) {
-            $table->index('city', 'idx_campuses_city');
+            $this->safeIndex($table, 'city', 'idx_campuses_city');
         });
 
         $this->addIndexIfTableExists('question_feedback', function (Blueprint $table) {
-            $table->index('question_id', 'idx_question_feedback_question_id');
-            $table->index('feedback_type', 'idx_question_feedback_type');
+            $this->safeIndex($table, 'question_id', 'idx_question_feedback_question_id');
+            $this->safeIndex($table, 'feedback_type', 'idx_question_feedback_type');
         });
     }
 
@@ -167,7 +174,9 @@ return new class extends Migration
             if (Schema::hasTable($table)) {
                 Schema::table($table, function (Blueprint $table) use ($indexes) {
                     foreach ($indexes as $index) {
-                        $table->dropIndex($index);
+                        if (Schema::hasIndex($table->getTable(), $index)) {
+                            $table->dropIndex($index);
+                        }
                     }
                 });
             }
