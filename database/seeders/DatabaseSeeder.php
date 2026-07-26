@@ -241,6 +241,7 @@ class DatabaseSeeder extends Seeder
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
+            AIProviderSeeder::class,
         ]);
     }
 
