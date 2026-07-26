@@ -50,7 +50,7 @@ class AIApiKeyController extends BaseController
             $key = AIApiKey::create([
                 'provider_id' => $provider->id,
                 'name' => $request->name,
-                'encrypted_api_key' => encrypt($request->api_key),
+                'encrypted_api_key' => $request->api_key, // encrypted cast handles encryption
                 'priority' => $request->input('priority', 0),
                 'daily_limit' => $request->daily_limit,
                 'monthly_limit' => $request->monthly_limit,
@@ -88,7 +88,7 @@ class AIApiKeyController extends BaseController
 
             $data = $request->except('api_key');
             if ($request->filled('api_key')) {
-                $data['encrypted_api_key'] = encrypt($request->api_key);
+                $data['encrypted_api_key'] = $request->api_key; // encrypted cast handles encryption
             }
 
             $key->update($data);
@@ -137,7 +137,7 @@ class AIApiKeyController extends BaseController
                 return $this->errorResponse('Provider not found', 404);
             }
 
-            $decryptedKey = decrypt($key->encrypted_api_key);
+            $decryptedKey = $key->encrypted_api_key; // encrypted cast auto-decrypts
             $baseUrl = rtrim($key->provider->base_url ?? '', '/');
 
             $response = \Illuminate\Support\Facades\Http::timeout(10)
@@ -194,13 +194,12 @@ class AIApiKeyController extends BaseController
     /**
      * Mask an API key for display, showing only last 4 chars.
      */
-    private function maskKey(string $encryptedKey): string
+    private function maskKey(string $plaintextKey): string
     {
         try {
-            $decrypted = decrypt($encryptedKey);
-            $len = strlen($decrypted);
-            if ($len <= 8) return str_repeat('*', $len - 4) . substr($decrypted, -4);
-            return substr($decrypted, 0, 4) . str_repeat('*', $len - 8) . substr($decrypted, -4);
+            $len = strlen($plaintextKey);
+            if ($len <= 8) return str_repeat('*', $len - 4) . substr($plaintextKey, -4);
+            return substr($plaintextKey, 0, 4) . str_repeat('*', $len - 8) . substr($plaintextKey, -4);
         } catch (\Exception $e) {
             return '****';
         }

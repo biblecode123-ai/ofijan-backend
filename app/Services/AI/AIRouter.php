@@ -272,7 +272,7 @@ class AIRouter
         float $topP,
     ): array {
         $baseUrl = rtrim($provider->base_url ?? '', '/');
-        $decryptedKey = decrypt($apiKey->encrypted_api_key);
+        $decryptedKey = $apiKey->encrypted_api_key; // encrypted cast auto-decrypts
 
         // Gemini uses a different API structure
         if ($provider->slug === 'gemini') {

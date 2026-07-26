@@ -44,7 +44,7 @@ class AIHealthMonitor
                 $status = 'no_keys';
                 $error = 'No active API keys configured';
             } else {
-                $decryptedKey = decrypt($key->encrypted_api_key);
+                $decryptedKey = $key->encrypted_api_key; // encrypted cast auto-decrypts
                 $baseUrl = rtrim($provider->base_url ?? '', '/');
 
                 // Use a minimal test request
