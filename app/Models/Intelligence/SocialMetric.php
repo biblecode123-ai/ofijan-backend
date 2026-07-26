@@ -11,7 +11,7 @@ class SocialMetric extends BaseModel
 
     protected $casts = [
         'recorded_at' => 'datetime',
-        'engagement_rate' => 'decimal:4',
+        'engagement_rate' => 'decimal:2',
     ];
 
     public function account(): BelongsTo

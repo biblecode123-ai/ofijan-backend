@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContentTopic extends BaseModel
 {
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'content_id'];
 
     public function content(): BelongsTo
     {

@@ -10,6 +10,7 @@ Route::prefix('market-intelligence')->group(function () {
     Route::apiResource('competitors', CompetitorController::class);
     
     Route::get('/social', [IntelligenceController::class, 'social']);
+    Route::get('/social/{id}/metrics', [IntelligenceController::class, 'socialMetrics']);
     Route::get('/websites', [IntelligenceController::class, 'websites']);
     Route::get('/crawlers', [IntelligenceController::class, 'crawlers']);
     Route::post('/crawlers/trigger', [IntelligenceController::class, 'triggerCrawler']);

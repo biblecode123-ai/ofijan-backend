@@ -10,7 +10,7 @@ class FeatureChange extends BaseModel
     protected $fillable = ['feature_id', 'change_type', 'description', 'change_date'];
 
     protected $casts = [
-        'change_date' => 'datetime',
+        'change_date' => 'date:Y-m-d',
     ];
 
     public function feature(): BelongsTo

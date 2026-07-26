@@ -18,6 +18,7 @@ use App\Models\Intelligence\MarketingCampaign;
 use App\Models\Intelligence\IntelligenceAlert;
 use App\Services\Intelligence\CompetitorService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
 
@@ -88,9 +89,13 @@ class CompetitorController extends Controller
         return response()->json(AIInsight::where('competitor_id', $id)->get());
     }
 
-    public function allInsights(): JsonResponse
+    public function allInsights(Request $request): JsonResponse
     {
-        $insights = AIInsight::all()->map(function ($insight) {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by', 'created_at'), ['created_at', 'confidence_score']) ? $request->input('sort_by', 'created_at') : 'created_at';
+        $sortOrder = $request->input('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
+
+        $paginated = AIInsight::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($insight) {
             return [
                 'id' => $insight->id,
                 'competitor_id' => $insight->competitor_id,
@@ -102,7 +107,7 @@ class CompetitorController extends Controller
             ];
         });
 
-        return response()->json($insights);
+        return response()->json($paginated);
     }
 
     public function reviews(string $id): JsonResponse
@@ -120,9 +125,13 @@ class CompetitorController extends Controller
         return response()->json(CompetitorSocialAccount::where('competitor_id', $id)->get());
     }
 
-    public function allSocialAccounts(): JsonResponse
+    public function allSocialAccounts(Request $request): JsonResponse
     {
-        $accounts = CompetitorSocialAccount::all()->map(function ($account) {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by', 'followers'), ['followers', 'created_at', 'username']) ? $request->input('sort_by', 'followers') : 'followers';
+        $sortOrder = $request->input('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
+
+        $paginated = CompetitorSocialAccount::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($account) {
             return [
                 'id' => $account->id,
                 'competitor_id' => $account->competitor_id,
@@ -134,7 +143,7 @@ class CompetitorController extends Controller
             ];
         });
 
-        return response()->json($accounts);
+        return response()->json($paginated);
     }
 
     public function contentItems(string $id): JsonResponse
@@ -157,9 +166,27 @@ class CompetitorController extends Controller
         return response()->json(MarketingCampaign::all());
     }
 
-    public function alerts(): JsonResponse
+    public function alerts(Request $request): JsonResponse
     {
-        $alerts = IntelligenceAlert::all()->map(function ($alert) {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by', 'created_at'), ['created_at', 'severity']) ? $request->input('sort_by', 'created_at') : 'created_at';
+        $sortOrder = $request->input('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
+
+        // Parse filter[severity] — comma-separated, e.g. "high,medium"
+        $severityFilter = $request->input('filter.severity');
+        $severities = $severityFilter ? array_map('trim', explode(',', $severityFilter)) : [];
+        $validSeverities = ['low', 'medium', 'high', 'critical'];
+        $severities = array_intersect($severities, $validSeverities);
+
+        $query = IntelligenceAlert::query();
+
+        if (!empty($severities)) {
+            $query->whereIn('severity', $severities);
+        }
+
+        $unreadCount = (int) IntelligenceAlert::where('is_read', false)->count();
+
+        $paginated = $query->orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($alert) {
             return [
                 'id' => $alert->id,
                 'competitor_id' => null,
@@ -172,6 +199,13 @@ class CompetitorController extends Controller
             ];
         });
 
-        return response()->json($alerts);
+        return response()->json([
+            'data' => $paginated->items(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'per_page' => $paginated->perPage(),
+            'total' => $paginated->total(),
+            'unread_count' => $unreadCount,
+        ]);
     }
 }

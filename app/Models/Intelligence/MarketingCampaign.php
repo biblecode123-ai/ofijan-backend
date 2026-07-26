@@ -3,6 +3,7 @@
 namespace App\Models\Intelligence;
 
 use App\Models\BaseModel;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MarketingCampaign extends BaseModel
 {
@@ -12,4 +13,9 @@ class MarketingCampaign extends BaseModel
         'start_date' => 'datetime',
         'end_date' => 'datetime',
     ];
+
+    public function competitor(): BelongsTo
+    {
+        return $this->belongsTo(Competitor::class, 'competitor_id');
+    }
 }

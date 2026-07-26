@@ -150,6 +150,43 @@ class IntelligenceController extends Controller
     }
 
     /**
+     * GET /market-intelligence/social/{id}/metrics
+     * Returns the full SocialMetric history for a given social account.
+     * Chart-friendly format: [{ date, followers, engagement_rate }]
+     */
+    public function socialMetrics(string $id): JsonResponse
+    {
+        $account = CompetitorSocialAccount::with('channel:id,name')
+            ->find($id);
+
+        if (!$account) {
+            return response()->json(['error' => 'Social account not found'], 404);
+        }
+
+        $metrics = SocialMetric::where('account_id', $id)
+            ->orWhere(function ($q) use ($account) {
+                $q->where('competitor_id', $account->competitor_id)
+                  ->where('platform', $account->channel?->name);
+            })
+            ->orderBy('recorded_at', 'asc')
+            ->get()
+            ->map(fn($m) => [
+                'date' => $m->recorded_at?->toIso8601String(),
+                'followers' => (int) ($m->followers_count ?? 0),
+                'engagement_rate' => (float) ($m->engagement_rate ?? 0),
+                'platform' => $m->platform,
+            ]);
+
+        return response()->json([
+            'account_id' => $id,
+            'account_handle' => $account->username ?? $account->account_name,
+            'platform' => $account->channel?->name ?? 'Unknown',
+            'metrics' => $metrics,
+            'total' => $metrics->count(),
+        ]);
+    }
+
+    /**
      * POST /market-intelligence/crawlers/trigger
      */
     public function triggerCrawler(Request $request): JsonResponse
@@ -198,26 +235,36 @@ class IntelligenceController extends Controller
 
     /**
      * GET /market-intelligence/reports
-     * Returns generated intelligence reports.
+     * Returns paginated intelligence reports.
+     * Query params: page, per_page (max 100), sort_by (created_at|generated_at), sort_order (asc|desc)
      */
-    public function reports(): JsonResponse
+    public function reports(Request $request): JsonResponse
     {
-        $reports = IntelligenceReport::latest('generated_at')
-            ->limit(50)
-            ->get()
-            ->map(fn($report) => [
-                'id' => $report->id,
-                'title' => $report->title,
-                'summary' => $report->summary,
-                'generated_at' => $report->generated_at instanceof \Carbon\Carbon
-                    ? $report->generated_at->toIso8601String()
-                    : $report->generated_at,
-                'created_at' => $report->created_at?->toIso8601String(),
-            ]);
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $sortBy = in_array($request->input('sort_by'), ['created_at', 'generated_at']) ? $request->input('sort_by') : 'generated_at';
+        $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
+
+        $paginated = IntelligenceReport::orderBy($sortBy, $sortOrder)
+            ->paginate($perPage);
+
+        $paginated->getCollection()->transform(fn($report) => [
+            'id' => $report->id,
+            'title' => $report->title,
+            'summary' => $report->summary,
+            'generated_at' => $report->generated_at instanceof \Carbon\Carbon
+                ? $report->generated_at->toIso8601String()
+                : $report->generated_at,
+            'created_at' => $report->created_at?->toIso8601String(),
+        ]);
 
         return response()->json([
-            'data' => $reports,
-            'total' => $reports->count(),
+            'data' => $paginated->values(),
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+            ],
         ]);
     }
 
@@ -232,10 +279,22 @@ class IntelligenceController extends Controller
         $sortBy = in_array($request->input('sort_by'), ['created_at', 'severity']) ? $request->input('sort_by') : 'created_at';
         $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
 
-        $alerts = IntelligenceAlert::orderBy($sortBy, $sortOrder)
-            ->paginate($perPage);
+        // Parse filter[severity] — comma-separated, e.g. "high,medium,low"
+        $severityFilter = $request->input('filter.severity');
+        $severities = $severityFilter ? array_map('trim', explode(',', $severityFilter)) : [];
+        $validSeverities = ['low', 'medium', 'high', 'critical'];
+        $severities = array_intersect($severities, $validSeverities);
+
+        $query = IntelligenceAlert::query();
+
+        if (!empty($severities)) {
+            $query->whereIn('severity', $severities);
+        }
 
         $unreadCount = (int) IntelligenceAlert::where('is_read', false)->count();
+
+        $alerts = $query->orderBy($sortBy, $sortOrder)
+            ->paginate($perPage);
 
         $alerts->getCollection()->transform(fn($alert) => [
             'id' => $alert->id,
