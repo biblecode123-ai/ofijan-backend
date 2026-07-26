@@ -17,30 +17,34 @@ class OpenAIService implements AIProviderInterface
 
     public function __construct()
     {
+        $this->model = (string) env('OPENAI_MODEL', config('services.openai.model', 'deepseek/deepseek-chat-v3-0324:free'));
+        $this->baseUrl = (string) env('OPENAI_BASE_URL', config('services.openai.base_url', 'https://openrouter.ai/api/v1'));
+        $this->timeout = (int) env('OPENAI_TIMEOUT', 60);
         $this->apiKeys = $this->loadApiKeys();
-        $this->model = (string) SystemSetting::get('ai_model', config('services.openai.model', env('OPENAI_MODEL', 'deepseek/deepseek-chat-v3-0324:free')));
-        $this->baseUrl = (string) SystemSetting::get('ai_base_url', config('services.openai.base_url', env('OPENAI_BASE_URL', 'https://openrouter.ai/api/v1')));
-        $this->timeout = (int) SystemSetting::get('ai_timeout', env('OPENAI_TIMEOUT', 60));
     }
 
     private function loadApiKeys(): array
     {
-        $keysJson = SystemSetting::get('ai_api_keys', '');
-        if (!empty($keysJson)) {
-            $decoded = json_decode($keysJson, true);
-            if (is_array($decoded) && count($decoded) > 0) {
-                return array_values(array_filter(array_map('strval', $decoded)));
-            }
-        }
-
-        $singleKey = SystemSetting::get('ai_api_key');
-        if (!empty($singleKey)) {
-            return [(string) $singleKey];
-        }
-
-        $configKey = config('services.openai.key', env('OPENAI_API_KEY', ''));
+        $configKey = env('OPENAI_API_KEY', config('services.openai.key', ''));
         if (!empty($configKey)) {
             return [$configKey];
+        }
+
+        try {
+            $keysJson = SystemSetting::get('ai_api_keys', '');
+            if (!empty($keysJson)) {
+                $decoded = json_decode($keysJson, true);
+                if (is_array($decoded) && count($decoded) > 0) {
+                    return array_values(array_filter(array_map('strval', $decoded)));
+                }
+            }
+
+            $singleKey = SystemSetting::get('ai_api_key');
+            if (!empty($singleKey)) {
+                return [(string) $singleKey];
+            }
+        } catch (\Exception $e) {
+            Log::warning('Failed to load AI API keys from database: ' . $e->getMessage());
         }
 
         return [];
