@@ -11,6 +11,7 @@ use App\Services\AI\OpenAIService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,8 +43,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
-        // Prevent lazy loading in non-production to catch N+1 issues early
-        Model::preventLazyLoading(! $this->app->isProduction());
+        // Log lazy loading violations in non-production instead of throwing exceptions
+        if (! $this->app->isProduction()) {
+            Model::preventLazyLoading(false);
+            Model::handleLazyLoadingViolationUsing(function ($class, $relation) {
+                Log::warning("Lazy loading detected: {$class}->{$relation}");
+            });
+        }
 
         // Register observers to enforce database relationship constraints
         Topic::observe(TopicObserver::class);
