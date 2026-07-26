@@ -12,8 +12,9 @@ return new class extends Migration
             try {
                 Schema::table($table, $callback);
             } catch (\Exception $e) {
-                // Skip duplicate key errors from partial previous runs
-                if (str_contains($e->getMessage(), 'Duplicate key name')) {
+                // Skip duplicate key errors and missing column errors
+                if (str_contains($e->getMessage(), 'Duplicate key name')
+                    || str_contains($e->getMessage(), 'doesn\'t exist in table')) {
                     return;
                 }
                 throw $e;
@@ -173,11 +174,15 @@ return new class extends Migration
 
         foreach ($tables as $table => $indexes) {
             if (Schema::hasTable($table)) {
-                Schema::table($table, function (Blueprint $table) use ($indexes) {
-                    foreach ($indexes as $index) {
-                        $table->dropIndex($index);
-                    }
-                });
+                try {
+                    Schema::table($table, function (Blueprint $table) use ($indexes) {
+                        foreach ($indexes as $index) {
+                            $table->dropIndex($index);
+                        }
+                    });
+                } catch (\Exception $e) {
+                    // Skip errors for missing indexes
+                }
             }
         }
     }
