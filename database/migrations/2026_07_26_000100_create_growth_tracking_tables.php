@@ -12,7 +12,6 @@ return new class extends Migration
             return;
         }
 
-        // Drop partially-created tables from failed previous runs
         Schema::dropIfExists('revenue_estimates');
         Schema::dropIfExists('competitor_rankings');
         Schema::dropIfExists('competitor_scores');
@@ -20,7 +19,7 @@ return new class extends Migration
 
         Schema::create('growth_metrics', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('competitor_id')->constrained('competitors')->cascadeOnDelete();
+            $table->unsignedBigInteger('competitor_id');
             $table->string('metric_type');
             $table->string('source');
             $table->decimal('current_value', 18, 4)->default(0);
@@ -39,7 +38,7 @@ return new class extends Migration
 
         Schema::create('competitor_scores', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('competitor_id')->constrained('competitors')->cascadeOnDelete();
+            $table->unsignedBigInteger('competitor_id');
             $table->string('category');
             $table->decimal('score', 8, 2)->default(0);
             $table->decimal('weight', 5, 2)->default(1.00);
@@ -54,7 +53,7 @@ return new class extends Migration
 
         Schema::create('competitor_rankings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('competitor_id')->constrained('competitors')->cascadeOnDelete();
+            $table->unsignedBigInteger('competitor_id');
             $table->decimal('overall_score', 8, 2)->default(0);
             $table->integer('overall_rank');
             $table->json('category_breakdown')->nullable();
@@ -67,7 +66,7 @@ return new class extends Migration
 
         Schema::create('revenue_estimates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('competitor_id')->constrained('competitors')->cascadeOnDelete();
+            $table->unsignedBigInteger('competitor_id');
             $table->decimal('estimated_min', 18, 2)->nullable();
             $table->decimal('estimated_max', 18, 2)->nullable();
             $table->decimal('estimated_mid', 18, 2)->nullable();
