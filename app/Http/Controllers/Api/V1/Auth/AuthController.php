@@ -227,6 +227,73 @@ class AuthController extends BaseController
     }
 
     /**
+     * Register a new promoter account.
+     *
+     * Auto-assigns the 'promoter' role (no approval needed).
+     * Creates a Sanctum token for immediate authentication.
+     *
+     * @param  RegisterRequest  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function registerPromoter(RegisterRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $promoterRole = Role::where('slug', 'promoter')->first();
+
+        if (!$promoterRole) {
+            return $this->serverErrorResponse('Promoter role is not configured. Please contact the administrator.');
+        }
+
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => $promoterRole->id,
+                'is_active' => true,
+                'must_change_password' => true,
+                'telegram_username' => $request->telegram_username ?? null,
+                'telegram_chat_id' => $request->telegram_chat_id ?? null,
+                'phone_number' => $request->phone_number ?? null,
+            ]);
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            \Log::info('Promoter registered successfully', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => $request->ip(),
+            ]);
+
+            try {
+                \App\Models\UserActivityLog::create([
+                    'user_id' => $user->id,
+                    'activity_type' => 'promoter_registration',
+                    'description' => 'User registered as an affiliate promoter',
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+            }
+
+            return $this->createdResponse([
+                'user' => new UserResource($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'role' => 'promoter',
+            ], 'Promoter account created successfully. Please change your password on first login.');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Promoter Registration Database Error: ' . $e->getMessage());
+            return $this->serverErrorResponse(
+                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+            );
+        } catch (\Exception $e) {
+            \Log::error('Promoter Registration Error: ' . $e->getMessage());
+            return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
+        }
+    }
+
+    /**
      * Change user password.
      *
      * @param  \Illuminate\Http\Request  $request

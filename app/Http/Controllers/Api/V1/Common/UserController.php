@@ -179,7 +179,7 @@ class UserController extends BaseController
             }
 
             // Filter by role if requested
-            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
+            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
                 $roleSlug = $request->input('role');
                 $query->whereHas('role', function ($q) use ($roleSlug) {
                     $q->where('slug', $roleSlug);
@@ -264,7 +264,7 @@ class UserController extends BaseController
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,encoder,student,teacher',
+            'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -278,7 +278,7 @@ class UserController extends BaseController
             $password = $request->password;
             $mustChange = false;
 
-            if (in_array($request->role, ['admin', 'encoder', 'teacher'])) {
+            if (in_array($request->role, ['admin', 'encoder', 'teacher', 'promoter'])) {
                 $mustChange = true;
             }
 
@@ -406,7 +406,7 @@ class UserController extends BaseController
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
             'password' => 'sometimes|required|string|min:8',
-            'role' => 'sometimes|required|in:admin,encoder,student,teacher',
+            'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
