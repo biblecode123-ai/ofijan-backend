@@ -169,11 +169,11 @@ class UserController extends BaseController
 
             // Get optional relationships to load
             $relationships = explode(',', $request->input('with', ''));
-            $allowedRelationships = ['questions', 'exams', 'examAttempts'];
+            $allowedRelationships = ['questions', 'exams', 'examAttempts', 'studentExamPreferences'];
             $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
-            // Build query with optional eager loading
-            $query = User::query();
+            // Always eager load university, department, and role for display
+            $query = User::with(['university', 'departmentRelation', 'role', 'studentExamPreferences.category', 'studentExamPreferences.department']);
             if (!empty($relationshipsToLoad)) {
                 $query->with($relationshipsToLoad);
             }
@@ -364,7 +364,9 @@ class UserController extends BaseController
             'exams',
             'examAttempts',
             'studentExamPreferences',
-            'UserActivityLogs'
+            'UserActivityLogs',
+            'university',
+            'departmentRelation',
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 

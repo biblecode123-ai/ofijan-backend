@@ -33,7 +33,7 @@ class StudentExamPreference extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
+        'student_id',
         'category_id',
         'department_id',
         'preferred_difficulty',
@@ -49,7 +49,12 @@ class StudentExamPreference extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
     }
 
     public function category()

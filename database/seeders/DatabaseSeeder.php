@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             $this->seedDataIntegrity();
             
             $this->seedUniversities();
+            $this->call([UserUniversityDepartmentSeeder::class]);
 
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"

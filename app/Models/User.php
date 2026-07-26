@@ -121,6 +121,7 @@ class User extends Authenticatable
         'university_id',
         'gender',
         'department',
+        'department_id',
         'referral_code',
         'referred_by',
     ];
@@ -557,6 +558,14 @@ class User extends Authenticatable
     public function university()
     {
         return $this->belongsTo(University::class);
+    }
+
+    /**
+     * Get the department this user belongs to.
+     */
+    public function departmentRelation()
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**

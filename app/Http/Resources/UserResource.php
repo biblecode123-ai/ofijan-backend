@@ -37,7 +37,17 @@ class UserResource extends JsonResource
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
-            'department' => $this->department,
+            'department' => $this->when(
+                $this->relationLoaded('departmentRelation') && $this->departmentRelation,
+                fn() => $this->departmentRelation->name,
+                fn() => $this->department
+            ),
+            'department_id' => $this->department_id,
+            'department_detail' => $this->when($this->relationLoaded('departmentRelation') && $this->departmentRelation, fn() => [
+                'id' => $this->departmentRelation->id,
+                'name' => $this->departmentRelation->name,
+                'abbreviation' => $this->departmentRelation->abbreviation,
+            ]),
             'university_id' => $this->university_id,
             'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
                 'id' => $this->university->id,
@@ -89,6 +99,10 @@ class UserResource extends JsonResource
                 return $this->studentExamPreferences->map(function ($preference) {
                     return [
                         'id' => $preference->id,
+                        'category_id' => $preference->category_id,
+                        'category_name' => $preference->category?->name,
+                        'department_id' => $preference->department_id,
+                        'department_name' => $preference->department?->name,
                         'preferred_difficulty' => $preference->preferred_difficulty,
                         'preferred_topics' => $preference->preferred_topics,
                         'preferred_time_limit' => $preference->preferred_time_limit,
