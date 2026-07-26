@@ -12,6 +12,12 @@ return new class extends Migration
             return;
         }
 
+        // Drop partially-created tables from failed previous runs
+        Schema::dropIfExists('revenue_estimates');
+        Schema::dropIfExists('competitor_rankings');
+        Schema::dropIfExists('competitor_scores');
+        Schema::dropIfExists('growth_metrics');
+
         Schema::create('growth_metrics', function (Blueprint $table) {
             $table->id();
             $table->foreignId('competitor_id')->constrained('competitors')->cascadeOnDelete();
