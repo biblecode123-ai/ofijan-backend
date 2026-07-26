@@ -107,14 +107,15 @@ class SubscriptionPaymentService
      * Get user's payment history.
      *
      * @param  User  $user
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  int  $perPage
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function getUserPaymentHistory(User $user)
+    public function getUserPaymentHistory(User $user, int $perPage = 15)
     {
         return SubscriptionPayment::with('plan', 'admin')
             ->where('user_id', $user->id)
             ->latest()
-            ->get();
+            ->paginate($perPage);
     }
 
     /**

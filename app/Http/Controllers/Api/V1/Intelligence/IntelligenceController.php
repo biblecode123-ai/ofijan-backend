@@ -18,6 +18,7 @@ use App\Services\Intelligence\IntelligenceService;
 use App\Services\IntelligenceEngineService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class IntelligenceController extends Controller
 {
@@ -54,7 +55,9 @@ class IntelligenceController extends Controller
             ->orderBy($sortBy, $sortOrder)
             ->paginate($perPage);
 
-        $totalFollowers = (int) CompetitorSocialAccount::sum('followers');
+        $totalFollowers = (int) Cache::remember('competitor_total_followers', 300, function () {
+            return CompetitorSocialAccount::sum('followers');
+        });
 
         $accounts->getCollection()->transform(fn($account) => [
             'id' => $account->id,
@@ -88,24 +91,33 @@ class IntelligenceController extends Controller
      * GET /market-intelligence/websites
      * Returns competitor website information and tracking metadata.
      */
-    public function websites(): JsonResponse
+    public function websites(Request $request): JsonResponse
     {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+
         $competitors = Competitor::select(['id', 'name', 'slug', 'website', 'country', 'city', 'status'])
             ->whereNotNull('website')
-            ->get()
-            ->map(fn($c) => [
-                'id' => $c->id,
-                'name' => $c->name,
-                'slug' => $c->slug,
-                'website' => $c->website,
-                'country' => $c->country,
-                'city' => $c->city,
-                'status' => $c->status,
-            ]);
+            ->orderBy('name', 'asc')
+            ->paginate($perPage);
+
+        $competitors->getCollection()->transform(fn($c) => [
+            'id' => $c->id,
+            'name' => $c->name,
+            'slug' => $c->slug,
+            'website' => $c->website,
+            'country' => $c->country,
+            'city' => $c->city,
+            'status' => $c->status,
+        ]);
 
         return response()->json([
-            'data' => $competitors,
-            'total' => $competitors->count(),
+            'data' => $competitors->values(),
+            'meta' => [
+                'current_page' => $competitors->currentPage(),
+                'per_page' => $competitors->perPage(),
+                'total' => $competitors->total(),
+                'last_page' => $competitors->lastPage(),
+            ],
         ]);
     }
 
@@ -113,10 +125,13 @@ class IntelligenceController extends Controller
      * GET /market-intelligence/crawlers
      * Returns crawler source status and recent crawl results.
      */
-    public function crawlers(): JsonResponse
+    public function crawlers(Request $request): JsonResponse
     {
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+
         $sources = CrawlerSource::withCount(['results'])
             ->with(['results' => fn($q) => $q->latest('crawled_at')->limit(1)])
+            ->orderBy('name', 'asc')
             ->get()
             ->map(fn($source) => [
                 'id' => $source->id,
@@ -129,21 +144,26 @@ class IntelligenceController extends Controller
                 'last_result' => $source->results->first()?->data,
             ]);
 
-        // Recent crawl results across all sources
         $recentCrawls = CrawlResult::with('source:id,name')
             ->latest('crawled_at')
-            ->limit(20)
-            ->get()
-            ->map(fn($r) => [
-                'id' => $r->id,
-                'source_name' => $r->source?->name,
-                'crawled_at' => $r->crawled_at?->toIso8601String(),
-                'data_summary' => is_array($r->data) ? array_keys($r->data) : null,
-            ]);
+            ->paginate($perPage);
+
+        $recentCrawls->getCollection()->transform(fn($r) => [
+            'id' => $r->id,
+            'source_name' => $r->source?->name,
+            'crawled_at' => $r->crawled_at?->toIso8601String(),
+            'data_summary' => is_array($r->data) ? array_keys($r->data) : null,
+        ]);
 
         return response()->json([
             'sources' => $sources,
-            'recent_crawls' => $recentCrawls,
+            'recent_crawls' => $recentCrawls->values(),
+            'recent_crawls_meta' => [
+                'current_page' => $recentCrawls->currentPage(),
+                'per_page' => $recentCrawls->perPage(),
+                'total' => $recentCrawls->total(),
+                'last_page' => $recentCrawls->lastPage(),
+            ],
             'active_sources' => $sources->where('is_active', true)->count(),
             'total_sources' => $sources->count(),
         ]);
@@ -324,32 +344,35 @@ class IntelligenceController extends Controller
      */
     public function settings(): JsonResponse
     {
-        $intelligenceSettings = PointsSetting::active()
-            ->where(function ($q) {
-                $q->where('group', 'intelligence')
-                  ->orWhere('key', 'like', 'intelligence_%');
-            })
-            ->get()
-            ->map(fn($s) => [
-                'key' => $s->key,
-                'value' => $s->value,
-                'group' => $s->group,
-                'description' => $s->description,
-            ]);
+        $data = Cache::remember('intelligence_settings', 300, function () {
+            $intelligenceSettings = PointsSetting::active()
+                ->where(function ($q) {
+                    $q->where('group', 'intelligence')
+                      ->orWhere('key', 'like', 'intelligence_%');
+                })
+                ->get()
+                ->map(fn($s) => [
+                    'key' => $s->key,
+                    'value' => $s->value,
+                    'group' => $s->group,
+                    'description' => $s->description,
+                ]);
 
-        // Include crawl engine connection status
-        $connection = IntelligenceConnection::where('status', 'ACTIVE')->first();
+            $connection = IntelligenceConnection::where('status', 'ACTIVE')->first();
 
-        return response()->json([
-            'settings' => $intelligenceSettings,
-            'connection' => $connection ? [
-                'id' => $connection->id,
-                'name' => $connection->name,
-                'api_url' => $connection->api_url,
-                'status' => $connection->status,
-                'connected_at' => $connection->last_synced_at?->toIso8601String(),
-            ] : null,
-        ]);
+            return [
+                'settings' => $intelligenceSettings,
+                'connection' => $connection ? [
+                    'id' => $connection->id,
+                    'name' => $connection->name,
+                    'api_url' => $connection->api_url,
+                    'status' => $connection->status,
+                    'connected_at' => $connection->last_synced_at?->toIso8601String(),
+                ] : null,
+            ];
+        });
+
+        return response()->json($data);
     }
 
     /**
@@ -373,6 +396,8 @@ class IntelligenceController extends Controller
                 'is_active' => true,
             ]
         );
+
+        Cache::forget('intelligence_settings');
 
         return response()->json(['message' => 'Setting saved']);
     }

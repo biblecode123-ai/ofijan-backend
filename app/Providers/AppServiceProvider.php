@@ -8,6 +8,7 @@ use App\Observers\TopicObserver;
 use App\Observers\QuestionObserver;
 use App\Services\AI\AIProviderInterface;
 use App\Services\AI\OpenAIService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 
@@ -40,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Schema::defaultStringLength(191);
+
+        // Prevent lazy loading in non-production to catch N+1 issues early
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         // Register observers to enforce database relationship constraints
         Topic::observe(TopicObserver::class);

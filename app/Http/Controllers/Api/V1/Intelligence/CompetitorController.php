@@ -8,6 +8,7 @@ use App\Http\Requests\Intelligence\UpdateCompetitorRequest;
 use App\Http\Resources\CompetitorResource;
 use App\Models\Intelligence\AIInsight;
 use App\Models\Intelligence\AppReview;
+use App\Models\Intelligence\Competitor;
 use App\Models\Intelligence\CompetitorCategory;
 use App\Models\Intelligence\CompetitorContent;
 use App\Models\Intelligence\CompetitorFeature;
@@ -28,9 +29,11 @@ class CompetitorController extends Controller
         protected CompetitorService $service
     ) {}
 
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return CompetitorResource::collection($this->service->getAll());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        $competitors = Competitor::orderBy('created_at', 'desc')->paginate($perPage);
+        return CompetitorResource::collection($competitors);
     }
 
     public function show(string $id): CompetitorResource
@@ -64,9 +67,10 @@ class CompetitorController extends Controller
         return response()->json(CompetitorFeature::where('competitor_id', $id)->get());
     }
 
-    public function allFeatures(): JsonResponse
+    public function allFeatures(Request $request): JsonResponse
     {
-        return response()->json(CompetitorFeature::all());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        return response()->json(CompetitorFeature::orderBy('created_at', 'desc')->paginate($perPage));
     }
 
     public function pricing(string $id): JsonResponse
@@ -74,9 +78,10 @@ class CompetitorController extends Controller
         return response()->json(CompetitorPricing::where('competitor_id', $id)->get());
     }
 
-    public function allPricing(): JsonResponse
+    public function allPricing(Request $request): JsonResponse
     {
-        return response()->json(CompetitorPricing::all());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        return response()->json(CompetitorPricing::orderBy('created_at', 'desc')->paginate($perPage));
     }
 
     public function products(string $id): JsonResponse
@@ -115,9 +120,10 @@ class CompetitorController extends Controller
         return response()->json(AppReview::whereHas('app', fn($q) => $q->where('competitor_id', $id))->get());
     }
 
-    public function allReviews(): JsonResponse
+    public function allReviews(Request $request): JsonResponse
     {
-        return response()->json(AppReview::with('app')->get());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        return response()->json(AppReview::with('app')->orderBy('created_at', 'desc')->paginate($perPage));
     }
 
     public function socialAccounts(string $id): JsonResponse
@@ -151,9 +157,10 @@ class CompetitorController extends Controller
         return response()->json(CompetitorContent::where('competitor_id', $id)->get());
     }
 
-    public function allContentItems(): JsonResponse
+    public function allContentItems(Request $request): JsonResponse
     {
-        return response()->json(CompetitorContent::all());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        return response()->json(CompetitorContent::orderBy('created_at', 'desc')->paginate($perPage));
     }
 
     public function campaigns(string $id): JsonResponse
@@ -161,9 +168,10 @@ class CompetitorController extends Controller
         return response()->json(MarketingCampaign::all());
     }
 
-    public function allCampaigns(): JsonResponse
+    public function allCampaigns(Request $request): JsonResponse
     {
-        return response()->json(MarketingCampaign::all());
+        $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+        return response()->json(MarketingCampaign::orderBy('created_at', 'desc')->paginate($perPage));
     }
 
     public function alerts(Request $request): JsonResponse

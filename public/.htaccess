@@ -1,71 +1,69 @@
-# ====================================================================
-# CORS NOTE
-# Laravel's HandleCors middleware handles CORS headers for normal requests.
-# However, in LiteSpeed/cPanel environments, the web server often intercepts
-# OPTIONS preflight requests before they reach PHP. The block below adds
-# web-server-level CORS headers as a safety net for that case.
-# The config/cors.php file controls the allowed origins (no wildcard with
-# credentials enabled — that was the root cause of the CORS failures).
-# ====================================================================
-
-# ====================================================================
-# CORS PREFLIGHT HANDLER (LiteSpeed/cPanel)
-# In some hosting environments (LiteSpeed, cPanel) the web server intercepts
-# OPTIONS requests before they reach Laravel's HandleCors middleware.
-# This sets the Origin env var and adds CORS headers at the web-server level.
-# ====================================================================
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{REQUEST_METHOD} ^OPTIONS$
-    RewriteRule .* - [L,E=HTTP_ORIGIN:%{HTTP:Origin}]
+    RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/atom+xml
+    AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE image/x-icon
+</IfModule>
+
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html
+    AddOutputFilterByType BROTLI_COMPRESS text/css
+    AddOutputFilterByType BROTLI_COMPRESS text/javascript
+    AddOutputFilterByType BROTLI_COMPRESS text/xml
+    AddOutputFilterByType BROTLI_COMPRESS text/plain
+    AddOutputFilterByType BROTLI_COMPRESS application/javascript
+    AddOutputFilterByType BROTLI_COMPRESS application/x-javascript
+    AddOutputFilterByType BROTLI_COMPRESS application/json
+    AddOutputFilterByType BROTLI_COMPRESS application/xml
+    AddOutputFilterByType BROTLI_COMPRESS application/rss+xml
+    AddOutputFilterByType BROTLI_COMPRESS application/atom+xml
+    AddOutputFilterByType BROTLI_COMPRESS font/ttf
+    AddOutputFilterByType BROTLI_COMPRESS font/woff
+    AddOutputFilterByType BROTLI_COMPRESS font/woff2
+    AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 1 minute"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
 <IfModule mod_headers.c>
-    Header always set Access-Control-Allow-Origin "expr=%{env:HTTP_ORIGIN}" env=HTTP_ORIGIN
-    Header always set Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" env=HTTP_ORIGIN
-    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN, Accept, Origin, X-Auth-Token, Access-Control-Request-Method, Access-Control-Request-Headers, X-API-Key" env=HTTP_ORIGIN
-    Header always set Access-Control-Allow-Credentials "true" env=HTTP_ORIGIN
-    Header always set Access-Control-Max-Age "86400" env=HTTP_ORIGIN
-</IfModule>
-
-# Disable LiteSpeed Bot Protection for API endpoints
-<IfModule Litespeed>
-    RewriteEngine On
-    RewriteCond %{REQUEST_URI} ^/api/ [NC]
-    RewriteRule .* - [E=verifybot:off,noabort]
-</IfModule>
-
-# Disable LiteSpeed Bot Protection - SetEnvIf fallback
-<IfModule mod_setenvif.c>
-    SetEnvIf Request_URI "^/api/" LSBOT=off
-</IfModule>
-
-<IfModule mod_rewrite.c>
-    <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
-    </IfModule>
-
-    RewriteEngine On
-
-    # Handle Authorization Header
-    RewriteCond %{HTTP:Authorization} .
-    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
-
-    # Send Requests To Front Controller (including OPTIONS preflight)...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^ index.php [L]
-</IfModule>
-
-# ====================================================================
-# FALLBACK: CORS headers for non-preflight requests
-# Laravel's HandleCors middleware covers this, but we add it here
-# as a safety net for cached/edge responses.
-# ====================================================================
-<IfModule mod_headers.c>
-    Header always set Vary "Origin"
+    <FilesMatch "\.(css|js|woff|woff2|ttf|eot|svg|png|jpe?g|gif|webp|ico)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(json|xml)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
 </IfModule>

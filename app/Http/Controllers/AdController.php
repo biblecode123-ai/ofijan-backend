@@ -7,6 +7,7 @@ use App\Models\Ad;
 use App\Models\AdMedia;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class AdController extends Controller
@@ -158,12 +159,14 @@ class AdController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $ads = Ad::where('placement', $placement)
-            ->where('is_active', true)
-            ->where('start_date', '<=', now())
-            ->where('expiration_date', '>=', now())
-            ->with(['createdBy'])
-            ->paginate(10);
+        $ads = Cache::remember("active_ads_{$placement}", 300, function () use ($placement) {
+            return Ad::where('placement', $placement)
+                ->where('is_active', true)
+                ->where('start_date', '<=', now())
+                ->where('expiration_date', '>=', now())
+                ->with(['createdBy', 'media'])
+                ->paginate(10);
+        });
 
         return AdResource::collection($ads);
     }
@@ -190,26 +193,30 @@ class AdController extends Controller
      */
     public function statistics()
     {
-        $totalAds = Ad::count();
-        $activeAds = Ad::where('is_active', true)->count();
-        $expiredAds = Ad::where('expiration_date', '<', now())->count();
-        
-        $adsByType = Ad::select('ad_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('ad_type')
-            ->get();
+        $stats = Cache::remember('ad_statistics', 300, function () {
+            $totalAds = Ad::count();
+            $activeAds = Ad::where('is_active', true)->count();
+            $expiredAds = Ad::where('expiration_date', '<', now())->count();
 
-        $adsByPlacement = Ad::select('placement')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('placement')
-            ->get();
+            $adsByType = Ad::select('ad_type')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('ad_type')
+                ->get();
 
-        return response()->json([
-            'total_ads' => $totalAds,
-            'active_ads' => $activeAds,
-            'expired_ads' => $expiredAds,
-            'ads_by_type' => $adsByType,
-            'ads_by_placement' => $adsByPlacement,
-        ]);
+            $adsByPlacement = Ad::select('placement')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('placement')
+                ->get();
+
+            return [
+                'total_ads' => $totalAds,
+                'active_ads' => $activeAds,
+                'expired_ads' => $expiredAds,
+                'ads_by_type' => $adsByType,
+                'ads_by_placement' => $adsByPlacement,
+            ];
+        });
+
+        return response()->json($stats);
     }
 }

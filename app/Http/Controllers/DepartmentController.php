@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 use App\Models\Department;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ class DepartmentController extends Controller
     public function listAll(): JsonResponse
     {
         try {
-            $departments = Department::orderBy('name', 'asc')->get();
+            $departments = Cache::rememberDepartments();
             return response()->json([
                 'success' => true,
                 'data' => $departments

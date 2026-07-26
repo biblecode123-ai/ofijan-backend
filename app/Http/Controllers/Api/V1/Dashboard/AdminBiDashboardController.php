@@ -170,6 +170,27 @@ class AdminBiDashboardController extends Controller
     }
 
     /**
+     * GET /admin/bi/dashboard/marketing/student-list
+     * Returns a downloadable student list for marketing campaigns.
+     */
+    public function marketingStudentList(Request $request): JsonResponse
+    {
+        try {
+            $filters = $request->only(['university_id', 'department', 'subscription']);
+            $result = $this->dashboardService->getMarketingStudentList($filters);
+
+            return response()->json([
+                'success' => true,
+                'data' => $result['data'],
+                'total' => $result['total'],
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI Marketing student list error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => [], 'total' => 0], 500);
+        }
+    }
+
+    /**
      * GET /admin/bi/dashboard/all
      * Returns all metrics in a single call for the main dashboard page.
      */

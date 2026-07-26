@@ -426,6 +426,57 @@ class AdminBiDashboardService
     //  SECTION 6: MARKETING ANALYTICS
     // ────────────────────────────────────────────────────────────
 
+    /**
+     * Get a downloadable student list for marketing campaigns,
+     * grouped by university and department.
+     */
+    public function getMarketingStudentList(array $filters = []): array
+    {
+        $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+            ->with(['university', 'departmentRelation'])
+            ->whereNotNull('phone_number')
+            ->where('phone_number', '!=', '');
+
+        // Filter by university
+        if (!empty($filters['university_id'])) {
+            $query->where('university_id', $filters['university_id']);
+        }
+
+        // Filter by department
+        if (!empty($filters['department'])) {
+            $query->where('department', 'like', "%{$filters['department']}%");
+        }
+
+        // Filter by subscription type
+        if (!empty($filters['subscription'])) {
+            if ($filters['subscription'] === 'premium') {
+                $query->where('is_premium', true);
+            } elseif ($filters['subscription'] === 'free') {
+                $query->where('is_premium', false);
+            }
+        }
+
+        $students = $query->orderBy('university_id')->orderBy('department')->get();
+
+        $result = $students->map(function ($user) {
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone_number,
+                'department' => $user->departmentRelation?->name ?? $user->department,
+                'university' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
+                'subscription_status' => $user->is_premium ? 'premium' : 'free',
+                'registration_date' => $user->created_at?->toDateString(),
+            ];
+        });
+
+        return [
+            'total' => $result->count(),
+            'data' => $result->toArray(),
+        ];
+    }
+
     public function getMarketingAnalytics(): array
     {
         $cacheKey = 'bi_marketing_analytics';
@@ -484,7 +535,7 @@ class AdminBiDashboardService
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
         $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-            ->with('university');
+            ->with(['university', 'departmentRelation', 'subscriptions.plan', 'studentExamPreferences.category']);
 
         // Search by name or phone
         if (!empty($filters['q'])) {
@@ -553,22 +604,52 @@ class AdminBiDashboardService
             $lastAttempt = ExamAttempt::where('user_id', $user->id)
                 ->latest()->first();
 
+            // Get active subscription with plan details
+            $activeSub = $user->subscriptions
+                ->where('status', 'active')
+                ->where('end_date', '>', now())
+                ->first();
+
+            // Compute days left if premium
+            $daysLeft = null;
+            if ($activeSub && $activeSub->end_date) {
+                $daysLeft = max(0, (int) now()->diffInDays($activeSub->end_date, false));
+            } elseif ($user->premium_expires_at && $user->is_premium) {
+                $daysLeft = max(0, (int) now()->diffInDays($user->premium_expires_at, false));
+            }
+
+            // Get exam preferences with category names
+            $preferences = $user->studentExamPreferences->map(function ($pref) {
+                return [
+                    'category_id' => $pref->category_id,
+                    'category_name' => $pref->category?->name ?? $pref->category?->category_name ?? 'Unknown',
+                    'preferred_difficulty' => $pref->preferred_difficulty,
+                    'preferred_topics' => $pref->preferred_topics,
+                ];
+            })->values()->toArray();
+
             return [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
                 'department' => $user->department,
+                'department_name' => $user->departmentRelation?->name ?? $user->department,
                 'university' => $user->university,
                 'university_name' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
                 'registration_date' => $user->created_at?->toISOString(),
                 'subscription_status' => $user->is_premium ? 'premium' : 'free',
+                'subscription_plan_name' => $activeSub?->plan?->name ?? ($user->is_premium ? 'Premium' : null),
+                'subscription_start_date' => $activeSub?->start_date?->toISOString(),
+                'subscription_expiry_date' => $activeSub?->end_date?->toISOString() ?? $user->premium_expires_at?->toISOString(),
+                'subscription_days_left' => $daysLeft,
                 'premium_expires_at' => $user->premium_expires_at?->toISOString(),
                 'is_active' => $user->is_active,
                 'registration_source' => $user->registration_source,
                 'last_activity_at' => $lastActivity,
                 'last_attempt_at' => $lastAttempt?->created_at?->toISOString(),
                 'total_attempts' => ExamAttempt::where('user_id', $user->id)->count(),
+                'exam_preferences' => $preferences,
             ];
         });
 

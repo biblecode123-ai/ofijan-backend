@@ -23,7 +23,7 @@ return new class extends Migration
             ->get();
 
         if ($departments->isEmpty()) {
-            $this->command->warn('No departments found in the database. Skipping backfill.');
+            echo "[2026_07_26_000002] No departments found in the database. Skipping backfill.\n";
             return;
         }
 
@@ -51,9 +51,9 @@ return new class extends Migration
             });
 
         if ($updatedCount > 0) {
-            $this->command->info("Backfilled department_id for {$updatedCount} users.");
+            echo "[2026_07_26_000002] Backfilled department_id for {$updatedCount} users.\n";
         } else {
-            $this->command->info('No users needed department_id backfilling.');
+            echo "[2026_07_26_000002] No users needed department_id backfilling.\n";
         }
     }
 
@@ -133,14 +133,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $this->command->warn('Backfill migration (2026_07_26_000002) down() is a destructive operation.');
-        $this->command->warn('This will clear department_id for ALL users with a non-empty department string.');
-        $this->command->warn('Any manual or post-migration assignments will be lost.');
-
-        if (!$this->command->confirm('Are you sure you want to proceed?', false)) {
-            $this->command->info('Rollback cancelled.');
-            return;
-        }
+        echo "[2026_07_26_000002] WARNING: Rolling back this data migration is destructive.\n";
+        echo "[2026_07_26_000002] This will clear department_id for ALL users with a non-empty department string.\n";
+        echo "[2026_07_26_000002] Any manual or post-migration assignments will be lost.\n";
 
         $count = DB::table('users')
             ->whereNotNull('department')
@@ -154,6 +149,6 @@ return new class extends Migration
             ->whereNotNull('department_id')
             ->update(['department_id' => null]);
 
-        $this->command->warn("Cleared department_id for {$count} users.");
+        echo "[2026_07_26_000002] Cleared department_id for {$count} users.\n";
     }
 };

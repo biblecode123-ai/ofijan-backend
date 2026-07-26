@@ -33,6 +33,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/bi/dashboard')-
 
     // ─── SECTION 5: MARKETING ANALYTICS ───────────────────────
     Route::get('/marketing', [AdminBiDashboardController::class, 'marketing']);
+    Route::get('/marketing/student-list', [AdminBiDashboardController::class, 'marketingStudentList']);
 
     // ─── ALL METRICS (single call) ────────────────────────────
     Route::get('/all', [AdminBiDashboardController::class, 'allMetrics']);

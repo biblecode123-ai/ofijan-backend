@@ -350,9 +350,15 @@ class UserActivityLogController extends Controller
 
         $student = User::findOrFail($studentId);
         
-        $totalActivities = UserActivityLog::where('user_id', $studentId)->count();
-        
-        $activitiesByType = UserActivityLog::where('user_id', $studentId)
+        $baseQuery = UserActivityLog::where('user_id', $studentId);
+
+        $aggregate = (clone $baseQuery)->selectRaw('
+            COUNT(*) as total_activities,
+            AVG(CASE WHEN duration_seconds IS NOT NULL THEN duration_seconds END) as average_duration,
+            COALESCE(SUM(CASE WHEN duration_seconds IS NOT NULL THEN duration_seconds END), 0) as total_duration
+        ')->first();
+
+        $activitiesByType = (clone $baseQuery)
             ->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
@@ -364,13 +370,9 @@ class UserActivityLogController extends Controller
             ->take(10)
             ->get();
 
-        $averageDuration = UserActivityLog::where('user_id', $studentId)
-            ->whereNotNull('duration_seconds')
-            ->avg('duration_seconds');
-
-        $totalDuration = UserActivityLog::where('user_id', $studentId)
-            ->whereNotNull('duration_seconds')
-            ->sum('duration_seconds');
+        $totalActivities = $aggregate->total_activities;
+        $averageDuration = $aggregate->average_duration;
+        $totalDuration = $aggregate->total_duration;
 
         return response()->json([
             'student' => [
@@ -402,9 +404,15 @@ class UserActivityLogController extends Controller
         $user = $request->user();
         
         try {
-            $totalActivities = UserActivityLog::where('user_id', $user->id)->count();
+            $baseQuery = UserActivityLog::where('user_id', $user->id);
 
-            $activitiesByType = UserActivityLog::where('user_id', $user->id)
+            $aggregate = (clone $baseQuery)->selectRaw('
+                COUNT(*) as total_activities,
+                AVG(CASE WHEN duration_seconds IS NOT NULL THEN duration_seconds END) as average_duration,
+                COALESCE(SUM(CASE WHEN duration_seconds IS NOT NULL THEN duration_seconds END), 0) as total_duration
+            ')->first();
+
+            $activitiesByType = (clone $baseQuery)
                 ->select('activity_type')
                 ->selectRaw('COUNT(*) as count')
                 ->groupBy('activity_type')
@@ -416,13 +424,9 @@ class UserActivityLogController extends Controller
                 ->take(10)
                 ->get();
 
-            $averageDuration = UserActivityLog::where('user_id', $user->id)
-                ->whereNotNull('duration_seconds')
-                ->avg('duration_seconds');
-
-            $totalDuration = UserActivityLog::where('user_id', $user->id)
-                ->whereNotNull('duration_seconds')
-                ->sum('duration_seconds');
+            $totalActivities = $aggregate->total_activities;
+            $averageDuration = $aggregate->average_duration;
+            $totalDuration = $aggregate->total_duration;
 
             return response()->json([
                 'success' => true,

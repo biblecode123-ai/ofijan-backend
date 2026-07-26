@@ -60,6 +60,16 @@ class Kernel extends ConsoleKernel
 
         // Generate monthly affiliate reports
         $schedule->job(new \App\Jobs\Affiliate\GenerateAffiliateReports('monthly'))->monthlyOn(1, '06:00');
+
+        // --- INTELLIGENCE AUTOMATION ---
+        // Calculate competitor scores and rankings daily
+        $schedule->command('intelligence:automate --action=scores')->dailyAt('03:00');
+
+        // Track social media growth metrics daily
+        $schedule->command('intelligence:automate --action=growth --period=monthly')->dailyAt('04:00');
+
+        // Estimate competitor revenue weekly
+        $schedule->command('intelligence:automate --action=revenue')->weekly()->sundays()->at('05:00');
     }
 
     /**

@@ -14,9 +14,10 @@ class TopicController extends Controller
     /**
      * Get topics grouped (e.g., by difficulty or category).
      */
-    public function getGrouped()
+    public function getGrouped(Request $request)
     {
-        $topics = Topic::all()->groupBy('difficulty_level');
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
+        $topics = Topic::orderBy('topic_name', 'asc')->paginate($perPage)->getCollection()->groupBy('difficulty_level');
         return response()->json([
             'success' => true,
             'data' => $topics
@@ -123,7 +124,7 @@ class TopicController extends Controller
      */
     public function show($id): TopicResource
     {
-        $topic = Topic::with('questions')->findOrFail($id);
+        $topic = Topic::with('questions.options')->findOrFail($id);
 
         return new TopicResource($topic);
     }
@@ -418,11 +419,12 @@ class TopicController extends Controller
      * Only includes topics that have questions.
      * Sorted by questions_count DESC.
      */
-    public function withQuestionCount(): \Illuminate\Http\JsonResponse
+    public function withQuestionCount(Request $request): \Illuminate\Http\JsonResponse
     {
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
         $topics = Topic::withCount('questions')
             ->orderBy('questions_count', 'desc')
-            ->get()
+            ->paginate($perPage)
             ->map(function($topic) {
                 return [
                     'id' => $topic->id,
