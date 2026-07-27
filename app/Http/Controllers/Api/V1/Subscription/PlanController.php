@@ -96,7 +96,7 @@ class PlanController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $plan->update($request->all());
+        $plan->update($validator->validated());
 
         return $this->successResponse($plan, 'Plan updated successfully');
     }

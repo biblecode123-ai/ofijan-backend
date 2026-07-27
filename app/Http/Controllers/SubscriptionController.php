@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Subscription;
 use App\Models\User;
-use App\Models\SubscriptionPlan;
+use App\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
@@ -53,14 +53,16 @@ class SubscriptionController extends Controller
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365; // Strictly yearly as per business rule
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
+
+        $plan = Plan::where('name', 'Premium')->first();
 
         // Create subscription
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2, // Assuming 2 is the Premium plan ID
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -137,14 +139,16 @@ class SubscriptionController extends Controller
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365; // Strictly yearly as per business rule
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
+
+        $plan = Plan::where('name', 'Premium')->first();
 
         // Create subscription with giveaway source
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2, // Assuming 2 is the Premium plan ID
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -266,7 +270,7 @@ class SubscriptionController extends Controller
                 'success' => true,
                 'data' => [
                     'monthly' => round($monthlyRevenue, 2),
-                    'yearly' => round($totalRevenue, 2), 
+                    'lifetime' => round($totalRevenue, 2), 
                     'total' => round($totalRevenue, 2),
                     'currency' => 'ETB',
                     'total_premium_subscribers' => $totalPremiumCount,

@@ -16,10 +16,7 @@ Route::get('/payment-accounts/{id}', [PaymentAccountController::class, 'show']);
 
 // ---------- USER PAYMENT ----------
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
-    Route::get('/user/payments', [PaymentController::class, 'userPayments']);
     Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
-    Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
     Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
     Route::get('/payments/my', [PaymentController::class, 'myPayments']);
 });

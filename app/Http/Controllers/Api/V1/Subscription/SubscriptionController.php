@@ -37,13 +37,15 @@ class SubscriptionController extends BaseController
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365;
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -99,13 +101,15 @@ class SubscriptionController extends BaseController
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365;
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -201,7 +205,7 @@ class SubscriptionController extends BaseController
 
             return $this->successResponse([
                 'monthly' => round($monthlyRevenue, 2),
-                'yearly' => round($totalRevenue, 2),
+                'lifetime' => round($totalRevenue, 2),
                 'total' => round($totalRevenue, 2),
                 'currency' => 'ETB',
                 'total_premium_subscribers' => $totalPremiumCount,

@@ -145,6 +145,7 @@ class PaymentController extends BaseController
         $payment->update([
             'status' => 'approved',
             'admin_id' => $admin->id,
+            'approved_at' => now(),
         ]);
 
         $plan = $payment->plan;

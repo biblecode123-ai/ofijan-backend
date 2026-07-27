@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SubscriptionPayment;
+use App\Models\Subscription;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -54,8 +55,23 @@ class SubscriptionPaymentService
                 'approved_at' => now(),
             ]);
 
-            // Activate premium for the user
-            $payment->user->activatePremium($payment->plan->duration_days);
+            $plan = $payment->plan;
+            $user = $payment->user;
+
+            $startDate = now();
+            $endDate = now()->addDays($plan->duration_days);
+
+            Subscription::create([
+                'user_id' => $user->id,
+                'plan_id' => $plan->id,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'status' => 'active',
+                'source' => 'payment',
+                'created_by' => $admin->id,
+            ]);
+
+            $user->activatePremium($plan->duration_days);
 
             DB::commit();
 
