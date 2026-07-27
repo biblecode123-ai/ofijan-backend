@@ -39,8 +39,20 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
         Route::get('/competitor/{id}', [GrowthController::class, 'competitorGrowth']);
     });
 
+    // Intelligence-prefixed growth aliases (frontend expects /intelligence/growth/*)
+    Route::prefix('intelligence/growth')->group(function () {
+        Route::get('/dashboard', [GrowthController::class, 'growthDashboard']);
+        Route::get('/competitor/{id}', [GrowthController::class, 'competitorGrowth']);
+    });
+
     // ─── COMPETITOR RANKINGS ────────────────────────────
     Route::prefix('rankings')->group(function () {
+        Route::get('/', [GrowthController::class, 'rankingDashboard']);
+        Route::post('/recalculate', [GrowthController::class, 'recalculateScores']);
+    });
+
+    // Intelligence-prefixed ranking aliases (frontend expects /intelligence/rankings/*)
+    Route::prefix('intelligence/rankings')->group(function () {
         Route::get('/', [GrowthController::class, 'rankingDashboard']);
         Route::post('/recalculate', [GrowthController::class, 'recalculateScores']);
     });

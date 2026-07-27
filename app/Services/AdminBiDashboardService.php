@@ -24,6 +24,22 @@ class AdminBiDashboardService
      */
     private const CACHE_TTL = 300;
 
+    /**
+     * Helper to query users by role(s) safely whether role is string column or role_id relation.
+     */
+    private function userRoleQuery(array $roles)
+    {
+        return User::where(function ($q) use ($roles) {
+            $q->whereIn('role', $roles)
+              ->orWhereHas('role', fn($r) => $r->whereIn('slug', $roles));
+        });
+    }
+
+    private function studentQuery()
+    {
+        return $this->userRoleQuery(['student']);
+    }
+
     // ────────────────────────────────────────────────────────────
     //  SECTION 1: SYSTEM OVERVIEW
     // ────────────────────────────────────────────────────────────
@@ -35,9 +51,9 @@ class AdminBiDashboardService
             $now = Carbon::now();
             $startOfMonth = $now->copy()->startOfMonth();
 
-            $totalUsers = User::whereHas('role', fn($r) => $r->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']))->count();
+            $totalUsers = $this->userRoleQuery(['student', 'admin', 'encoder', 'teacher'])->count();
 
-            $totalStudents = User::whereHas('role', fn($r) => $r->where('slug', 'student'))->count();
+            $totalStudents = $this->studentQuery()->count();
 
             $totalExams = Exam::count();
             $totalQuestions = Question::count();
@@ -52,7 +68,7 @@ class AdminBiDashboardService
             $pendingQuestions = Question::where('approved', false)->count();
 
             // Monthly new users
-            $monthlyNewUsers = User::whereHas('role', fn($r) => $r->where('slug', 'student'))->where('created_at', '>=', $startOfMonth)->count();
+            $monthlyNewUsers = $this->studentQuery()->where('created_at', '>=', $startOfMonth)->count();
 
             // Monthly attempts
             $monthlyAttempts = ExamAttempt::where('created_at', '>=', $startOfMonth)->count();
@@ -144,7 +160,7 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_user_distribution';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            $studentIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->pluck('id');
+            $studentIds = $this->studentQuery()->pluck('id');
 
             // Users by department (from users.department_id FK)
             $byDepartment = [];
@@ -239,7 +255,7 @@ class AdminBiDashboardService
             // Guard: users table uses 'department' string column, not FK
             if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
                 // Fall back to string-based department grouping
-                $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+                $departments = $this->studentQuery()
                     ->select('department', DB::raw('COUNT(*) as total_students'))
                     ->whereNotNull('department')
                     ->where('department', '!=', '')
@@ -250,7 +266,7 @@ class AdminBiDashboardService
 
                 $result = [];
                 foreach ($departments as $dept) {
-                    $userIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+                    $userIds = $this->studentQuery()
                         ->where('department', $dept->department)
                         ->pluck('id');
 
@@ -271,7 +287,7 @@ class AdminBiDashboardService
             }
 
             // FK-based (departments table join)
-            $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+            $departments = $this->studentQuery()
                 ->join('departments', 'users.department_id', '=', 'departments.id')
                 ->select('departments.id as dept_id', 'departments.name as department_name', DB::raw('COUNT(*) as total_students'))
                 ->whereNotNull('users.department_id')
@@ -282,7 +298,7 @@ class AdminBiDashboardService
 
             $result = [];
             foreach ($departments as $dept) {
-                $userIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+                $userIds = $this->studentQuery()
                     ->where('department_id', $dept->dept_id)
                     ->pluck('id');
 
@@ -312,7 +328,7 @@ class AdminBiDashboardService
         $cacheKey = 'bi_university_stats';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
             // Get from users.university string field (works on all deployments)
-            $stringUniversities = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+            $stringUniversities = $this->studentQuery()
                 ->select('university', DB::raw('COUNT(*) as total'))
                 ->whereNotNull('university')
                 ->where('university', '!=', '')
@@ -331,16 +347,20 @@ class AdminBiDashboardService
             // FK-based university stats (only if university_id column exists)
             $universities = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
-                $universities = University::withCount(['users' => function ($q) {
-                    $q->whereHas('role', fn($r) => $r->where('slug', 'student'));
+                $self = $this;
+                $universities = University::withCount(['users' => function ($q) use ($self) {
+                    $q->where(function ($r) {
+                        $r->whereIn('role', ['student'])
+                          ->orWhereHas('role', fn($s) => $s->where('slug', 'student'));
+                    });
                 }])
                     ->having('users_count', '>', 0)
                     ->orderByDesc('users_count')
                     ->limit(30)
                     ->get()
                     ->map(function ($uni) {
-                        $userIds = User::where('university_id', $uni->id)
-                            ->whereHas('role', fn($q) => $q->where('slug', 'student'))
+                        $userIds = $this->studentQuery()
+                            ->where('university_id', $uni->id)
                             ->pluck('id');
 
                         $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
@@ -378,24 +398,28 @@ class AdminBiDashboardService
         $cacheKey = 'bi_revenue_analytics';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
             $now = Carbon::now();
-            $totalStudents = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->count();
+            $totalStudents = $this->studentQuery()->count();
             $premiumUsers = User::where('is_premium', true)->count();
             $payingSubscribers = User::where('is_premium', true)
-                ->where(function ($q) {
-                    $q->whereExists(function ($sub) {
-                        $sub->select(DB::raw(1))
-                            ->from('subscription_payments')
-                            ->whereColumn('subscription_payments.user_id', 'users.id')
-                            ->where('subscription_payments.status', 'approved');
-                    })->orWhereExists(function ($sub) {
+                ->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('subscription_payments')
+                        ->whereColumn('subscription_payments.user_id', 'users.id')
+                        ->where('subscription_payments.status', 'approved');
+                })->count();
+            // Add reward-based premium subscribers if user_rewards table exists
+            if (\Illuminate\Support\Facades\Schema::hasTable('user_rewards')) {
+                $rewardSubscribers = User::where('is_premium', true)
+                    ->whereExists(function ($sub) {
                         $sub->select(DB::raw(1))
                             ->from('user_rewards')
                             ->whereColumn('user_rewards.user_id', 'users.id')
                             ->where('user_rewards.status', 'active')
                             ->where('user_rewards.reward_type', 'like', 'premium_%')
                             ->where('user_rewards.end_date', '>', now());
-                    });
-                })->count();
+                    })->count();
+                $payingSubscribers = max($payingSubscribers, $rewardSubscribers);
+            }
             $freeUsers = $totalStudents - $premiumUsers;
 
             // Lifetime revenue (total cumulative approved payments)
@@ -483,7 +507,7 @@ class AdminBiDashboardService
      */
     public function getMarketingStudentList(array $filters = []): array
     {
-        $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+        $query = $this->studentQuery()
             ->whereNotNull('phone_number')
             ->where('phone_number', '!=', '');
 
@@ -537,7 +561,7 @@ class AdminBiDashboardService
                 return $this->getMockMarketingData();
             }
 
-            $sources = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+            $sources = $this->studentQuery()
                 ->select('registration_source',
                     DB::raw('COUNT(*) as total_users'),
                     DB::raw('SUM(CASE WHEN is_premium = 1 THEN 1 ELSE 0 END) as premium_users'))
@@ -586,7 +610,7 @@ class AdminBiDashboardService
 
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
-        $query = User::whereHas('role', fn($r) => $r->where('slug', 'student'));
+        $query = $this->studentQuery();
 
         // Eager load only relationships whose FK columns exist
         $eagerLoads = ['subscriptions.plan', 'studentExamPreferences'];
