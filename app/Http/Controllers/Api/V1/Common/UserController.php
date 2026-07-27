@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
-use App\Services\GeminiService;
 
 class UserController extends BaseController
 {
@@ -305,7 +304,7 @@ class UserController extends BaseController
                 $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
             }
 
-            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $userData['role']]);
+            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $role->slug]);
 
             // Create the user
             $user = User::create($userData);
