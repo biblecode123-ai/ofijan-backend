@@ -12,6 +12,7 @@ class PlanController extends BaseController
     public function index()
     {
         $plans = Plan::where('is_active', true)
+            ->where('price', '>', 0)
             ->orderBy('price')
             ->get()
             ->map(function ($plan) {
@@ -22,7 +23,7 @@ class PlanController extends BaseController
                     'currency' => 'ETB',
                     'duration_days' => $plan->duration_days,
                     'billing_cycle' => 'yearly',
-                    'is_premium' => $plan->price > 0,
+                    'is_premium' => true,
                     'description' => $plan->description,
                     'is_active' => $plan->is_active,
                     'features' => $plan->feature_limits ?? [],

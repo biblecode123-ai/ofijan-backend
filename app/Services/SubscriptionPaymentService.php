@@ -45,6 +45,12 @@ class SubscriptionPaymentService
                 throw new \Exception('Payment can only be approved if status is pending.');
             }
 
+            // Block approval for zero-amount payments (covers snapshot, stored amount, and live plan price)
+            $checkAmount = $payment->plan_price ?? $payment->amount ?? $payment->plan->price ?? 0;
+            if ((float) $checkAmount <= 0) {
+                throw new \Exception('Cannot approve payment for a free plan.');
+            }
+
             $payment->update([
                 'status' => 'approved',
                 'admin_id' => $admin->id,

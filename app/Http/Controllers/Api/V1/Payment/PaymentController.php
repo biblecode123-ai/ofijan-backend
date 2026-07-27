@@ -35,6 +35,12 @@ class PaymentController extends BaseController
         }
 
         $plan = Plan::findOrFail($request->plan_id);
+
+        // Block payment initiation for free/zero-cost plans
+        if ((float) $plan->price <= 0) {
+            return $this->errorResponse('Cannot initiate payment for a free plan', 400);
+        }
+
         $user = $request->user();
 
         $payment = $this->paymentService->createPayment($user, [
