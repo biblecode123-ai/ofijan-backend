@@ -51,5 +51,31 @@ class UserUniversityDepartmentSeeder extends Seeder
         }
 
         $this->command->info("Assigned university and department to " . count($updates) . " students.");
+
+        $backfilled = DB::table('student_exam_preferences')
+            ->join('users', 'users.id', '=', 'student_exam_preferences.student_id')
+            ->whereNull('student_exam_preferences.department_id')
+            ->whereNotNull('users.department_id')
+            ->update(['student_exam_preferences.department_id' => DB::raw('users.department_id')]);
+
+        $this->command->info("Backfilled department_id on {$backfilled} student_exam_preferences records.");
+
+        if (!empty($departmentIds)) {
+            $deptOnlyStudents = DB::table('users')
+                ->where('role_id', $studentRole->id)
+                ->whereNotNull('university_id')
+                ->whereNull('department_id')
+                ->pluck('id');
+
+            foreach ($deptOnlyStudents as $studentId) {
+                DB::table('users')
+                    ->where('id', $studentId)
+                    ->update(['department_id' => $departmentIds[array_rand($departmentIds)]]);
+            }
+
+            if ($deptOnlyStudents->isNotEmpty()) {
+                $this->command->info("Assigned department_id to " . $deptOnlyStudents->count() . " students who had university but no department.");
+            }
+        }
     }
 }
