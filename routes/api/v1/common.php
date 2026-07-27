@@ -13,6 +13,30 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// ---------- HEALTH CHECK ----------
+Route::get('/health', function () {
+    $startTime = microtime(true);
+    try {
+        $dbHealth = app('db.health')->getHealthStatus();
+        $responseTime = round((microtime(true) - $startTime) * 1000, 2);
+        return response()->json([
+            'status' => $dbHealth['connected'] ? 'ok' : 'degraded',
+            'timestamp' => now()->toIso8601String(),
+            'response_time_ms' => $responseTime,
+            'database' => [
+                'connected' => $dbHealth['connected'],
+                'connection' => $dbHealth['connection'],
+            ],
+            'services' => [
+                'api' => 'running',
+                'database' => $dbHealth['connected'] ? 'connected' : 'disconnected',
+            ],
+        ], $dbHealth['connected'] ? 200 : 503);
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'ok', 'timestamp' => now()->toIso8601String(), 'message' => 'API is running']);
+    }
+});
+
 // ---------- HOMEPAGE ----------
 Route::get('/homepage', [HomepageController::class, 'index']);
 

@@ -35,15 +35,9 @@ class AdminBiDashboardService
             $now = Carbon::now();
             $startOfMonth = $now->copy()->startOfMonth();
 
-            $totalUsers = User::where(function ($q) {
-                $q->whereIn('role', ['student', 'admin', 'encoder', 'teacher'])
-                  ->orWhereHas('role', fn($r) => $r->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']));
-            })->count();
+            $totalUsers = User::whereHas('role', fn($r) => $r->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']))->count();
 
-            $totalStudents = User::where(function ($q) {
-                $q->where('role', 'student')
-                  ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
-            })->count();
+            $totalStudents = User::whereHas('role', fn($r) => $r->where('slug', 'student'))->count();
 
             $totalExams = Exam::count();
             $totalQuestions = Question::count();
@@ -58,10 +52,7 @@ class AdminBiDashboardService
             $pendingQuestions = Question::where('approved', false)->count();
 
             // Monthly new users
-            $monthlyNewUsers = User::where(function ($q) {
-                $q->where('role', 'student')
-                  ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
-            })->where('created_at', '>=', $startOfMonth)->count();
+            $monthlyNewUsers = User::whereHas('role', fn($r) => $r->where('slug', 'student'))->where('created_at', '>=', $startOfMonth)->count();
 
             // Monthly attempts
             $monthlyAttempts = ExamAttempt::where('created_at', '>=', $startOfMonth)->count();
@@ -245,6 +236,41 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_departments';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+            // Guard: users table uses 'department' string column, not FK
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
+                // Fall back to string-based department grouping
+                $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+                    ->select('department', DB::raw('COUNT(*) as total_students'))
+                    ->whereNotNull('department')
+                    ->where('department', '!=', '')
+                    ->groupBy('department')
+                    ->orderByDesc('total_students')
+                    ->limit(20)
+                    ->get();
+
+                $result = [];
+                foreach ($departments as $dept) {
+                    $userIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+                        ->where('department', $dept->department)
+                        ->pluck('id');
+
+                    $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
+                    $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
+                    $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
+
+                    $result[] = [
+                        'department' => $dept->department,
+                        'total_students' => (int) $dept->total_students,
+                        'total_attempts' => $attempts,
+                        'active_users' => $activeUsers,
+                        'premium_users' => $premiumUsers,
+                    ];
+                }
+
+                return $result;
+            }
+
+            // FK-based (departments table join)
             $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
                 ->join('departments', 'users.department_id', '=', 'departments.id')
                 ->select('departments.id as dept_id', 'departments.name as department_name', DB::raw('COUNT(*) as total_students'))
@@ -285,39 +311,7 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_university_stats';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            $studentIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'));
-
-            $universities = University::withCount(['users' => function ($q) {
-                $q->whereHas('role', fn($r) => $r->where('slug', 'student'));
-            }])
-                ->having('users_count', '>', 0)
-                ->orderByDesc('users_count')
-                ->limit(30)
-                ->get()
-                ->map(function ($uni) {
-                    $userIds = User::where('university_id', $uni->id)
-                        ->whereHas('role', fn($q) => $q->where('slug', 'student'))
-                        ->pluck('id');
-
-                    $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
-                    $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
-                    $phoneAvailable = User::whereIn('id', $userIds)->whereNotNull('phone_number')->count();
-                    $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
-
-                    return [
-                        'university_id' => $uni->id,
-                        'name' => $uni->name_en ?? $uni->name ?? 'Unknown',
-                        'type' => $uni->institution_type,
-                        'total_users' => $uni->users_count,
-                        'active_users' => $activeUsers,
-                        'premium_users' => $premiumUsers,
-                        'phone_available' => $phoneAvailable,
-                        'total_attempts' => $attempts,
-                    ];
-                })
-                ->toArray();
-
-            // Also get from users.university string field
+            // Get from users.university string field (works on all deployments)
             $stringUniversities = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
                 ->select('university', DB::raw('COUNT(*) as total'))
                 ->whereNotNull('university')
@@ -326,11 +320,47 @@ class AdminBiDashboardService
                 ->orderByDesc('total')
                 ->limit(30)
                 ->get()
-                ->map(fn($row) => [
-                    'name' => $row->university,
-                    'total_users' => (int) $row->total,
-                ])
+                ->map(function ($row) {
+                    return [
+                        'name' => $row->university,
+                        'total_users' => (int) $row->total,
+                    ];
+                })
                 ->toArray();
+
+            // FK-based university stats (only if university_id column exists)
+            $universities = [];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
+                $universities = University::withCount(['users' => function ($q) {
+                    $q->whereHas('role', fn($r) => $r->where('slug', 'student'));
+                }])
+                    ->having('users_count', '>', 0)
+                    ->orderByDesc('users_count')
+                    ->limit(30)
+                    ->get()
+                    ->map(function ($uni) {
+                        $userIds = User::where('university_id', $uni->id)
+                            ->whereHas('role', fn($q) => $q->where('slug', 'student'))
+                            ->pluck('id');
+
+                        $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
+                        $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
+                        $phoneAvailable = User::whereIn('id', $userIds)->whereNotNull('phone_number')->count();
+                        $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
+
+                        return [
+                            'university_id' => $uni->id,
+                            'name' => $uni->name_en ?? $uni->name ?? 'Unknown',
+                            'type' => $uni->institution_type,
+                            'total_users' => $uni->users_count,
+                            'active_users' => $activeUsers,
+                            'premium_users' => $premiumUsers,
+                            'phone_available' => $phoneAvailable,
+                            'total_attempts' => $attempts,
+                        ];
+                    })
+                    ->toArray();
+            }
 
             return [
                 'by_relation' => $universities,
@@ -454,17 +484,16 @@ class AdminBiDashboardService
     public function getMarketingStudentList(array $filters = []): array
     {
         $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-            ->with(['university', 'department'])
             ->whereNotNull('phone_number')
             ->where('phone_number', '!=', '');
 
-        // Filter by university
-        if (!empty($filters['university_id'])) {
+        // Filter by university (FK guard)
+        if (!empty($filters['university_id']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
             $query->where('university_id', $filters['university_id']);
         }
 
-        // Filter by department
-        if (!empty($filters['department_id'])) {
+        // Filter by department (FK guard)
+        if (!empty($filters['department_id']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
             $query->where('department_id', $filters['department_id']);
         }
 
@@ -477,7 +506,9 @@ class AdminBiDashboardService
             }
         }
 
-        $students = $query->orderBy('university_id')->orderBy('department_id')->get();
+        $orderByUniversity = \Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id') ? 'university_id' : 'university';
+        $orderByDepartment = \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id') ? 'department_id' : 'department';
+        $students = $query->orderBy($orderByUniversity)->orderBy($orderByDepartment)->get();
 
         $result = $students->map(function ($user) {
             return [
@@ -555,11 +586,17 @@ class AdminBiDashboardService
 
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
-        $query = User::where(function ($q) {
-            $q->where('role', 'student')
-              ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
-        })
-            ->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences']);
+        $query = User::whereHas('role', fn($r) => $r->where('slug', 'student'));
+
+        // Eager load only relationships whose FK columns exist
+        $eagerLoads = ['subscriptions.plan', 'studentExamPreferences'];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
+            $eagerLoads[] = 'university';
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
+            $eagerLoads[] = 'department';
+        }
+        $query->with($eagerLoads);
 
         // Search by name or phone
         if (!empty($filters['q'])) {
@@ -572,19 +609,19 @@ class AdminBiDashboardService
         }
 
         // Optimization: Eager load necessary relations and counts
-        $query->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences.category', 'latestExamAttempt', 'latestActivityLog'])
+        $query->with(array_merge($eagerLoads, ['subscriptions.plan', 'studentExamPreferences.category', 'latestExamAttempt', 'latestActivityLog']))
               ->withCount('examAttempts');
 
-        // Filter by university
-        if (!empty($filters['university_id'])) {
+        // Filter by university (FK or string)
+        if (!empty($filters['university_id']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
             $query->where('university_id', $filters['university_id']);
         }
         if (!empty($filters['university'])) {
             $query->where('university', 'like', "%{$filters['university']}%");
         }
 
-        // Filter by department
-        if (!empty($filters['department_id'])) {
+        // Filter by department (FK or string)
+        if (!empty($filters['department_id']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
             $query->where('department_id', $filters['department_id']);
         }
 
@@ -606,7 +643,7 @@ class AdminBiDashboardService
         }
 
         // Filter by registration source (marketing)
-        if (!empty($filters['registration_source'])) {
+        if (!empty($filters['registration_source']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'registration_source')) {
             $query->where('registration_source', $filters['registration_source']);
         }
 

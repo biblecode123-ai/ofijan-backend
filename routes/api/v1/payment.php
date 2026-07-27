@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // ---------- ADMIN PAYMENT ----------
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/subscription-payments', [PaymentController::class, 'index']);
     Route::get('/admin/payments', [PaymentController::class, 'index']);
     Route::get('/admin/payments/pending', [PaymentController::class, 'pending']);
     Route::get('/admin/payments/{id}/details', [PaymentController::class, 'details']);
