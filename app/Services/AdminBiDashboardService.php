@@ -558,6 +558,10 @@ class AdminBiDashboardService
             });
         }
 
+        // Optimization: Eager load necessary relations and counts
+        $query->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences.category', 'latestExamAttempt', 'latestActivityLog'])
+              ->withCount('examAttempts');
+
         // Filter by university
         if (!empty($filters['university_id'])) {
             $query->where('university_id', $filters['university_id']);
@@ -601,19 +605,8 @@ class AdminBiDashboardService
 
         $result = $users->map(function ($user) {
             // Get last activity
-            $lastActivity = null;
-            try {
-                if (\Illuminate\Support\Facades\Schema::hasTable('student_activity_logs')) {
-                    $log = UserActivityLog::where('student_id', $user->id)
-                        ->latest()->first();
-                    $lastActivity = $log?->created_at?->toISOString();
-                }
-            } catch (\Exception $e) {
-                // Ignore
-            }
-
-            $lastAttempt = ExamAttempt::where('user_id', $user->id)
-                ->latest()->first();
+            $lastActivity = $user->latestActivityLog?->created_at?->toISOString();
+            $lastAttempt = $user->latestExamAttempt;
 
             // Get active subscription with plan details
             $activeSub = $user->subscriptions
@@ -659,7 +652,7 @@ class AdminBiDashboardService
                 'registration_source' => $user->registration_source,
                 'last_activity_at' => $lastActivity,
                 'last_attempt_at' => $lastAttempt?->created_at?->toISOString(),
-                'total_attempts' => ExamAttempt::where('user_id', $user->id)->count(),
+                'total_attempts' => $user->exam_attempts_count,
                 'exam_preferences' => $preferences,
             ];
         });

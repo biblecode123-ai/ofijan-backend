@@ -266,6 +266,16 @@ class User extends Authenticatable
         return $this->hasMany(ExamAttempt::class, 'user_id');
     }
 
+    public function latestExamAttempt()
+    {
+        return $this->hasOne(ExamAttempt::class, 'user_id')->latestOfMany();
+    }
+
+    public function latestActivityLog()
+    {
+        return $this->hasOne(UserActivityLog::class, 'student_id')->latestOfMany();
+    }
+
     public function studentExamPreferences()
     {
         return $this->hasMany(StudentExamPreference::class, 'student_id');
