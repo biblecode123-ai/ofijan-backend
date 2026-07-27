@@ -262,4 +262,37 @@ class SubscriptionController extends BaseController
             return $this->serverErrorResponse('Failed to fetch premium users', $e);
         }
     }
+
+    public function extendPremium(Request $request, int $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'days' => 'required|integer|min:1|max:3650',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user = User::findOrFail($id);
+        $admin = $request->user();
+
+        $service = new \App\Services\Subscription\SubscriptionService();
+        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin);
+
+        return $this->successResponse([
+            'message' => 'Subscription extended successfully',
+            'subscription' => $result['subscription'],
+            'premium_expires_at' => $result['premium_expires_at'],
+        ]);
+    }
+
+    public function cancelSubscription(int $id)
+    {
+        $user = User::findOrFail($id);
+
+        $service = new \App\Services\Subscription\SubscriptionService();
+        $service->cancelSubscription($user);
+
+        return $this->successResponse(null, 'Subscription cancelled successfully');
+    }
 }
