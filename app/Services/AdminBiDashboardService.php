@@ -164,19 +164,23 @@ class AdminBiDashboardService
             }
 
             // Users by university (from users.university string field)
-            $byUniversity = User::whereIn('id', $studentIds)
-                ->select('university', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('university')
-                ->where('university', '!=', '')
-                ->groupBy('university')
-                ->orderByDesc('total')
-                ->limit(20)
-                ->get()
-                ->map(fn($row) => [
-                    'university' => $row->university,
-                    'total_students' => (int) $row->total,
-                ])
-                ->toArray();
+            // Guarded by hasColumn check since this column may not exist on all deployments
+            $byUniversity = [];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university')) {
+                $byUniversity = User::whereIn('id', $studentIds)
+                    ->select('university', DB::raw('COUNT(*) as total'))
+                    ->whereNotNull('university')
+                    ->where('university', '!=', '')
+                    ->groupBy('university')
+                    ->orderByDesc('total')
+                    ->limit(20)
+                    ->get()
+                    ->map(fn($row) => [
+                        'university' => $row->university,
+                        'total_students' => (int) $row->total,
+                    ])
+                    ->toArray();
+            }
 
             // Users by university_id FK
             $byUniversityFk = [];
@@ -200,11 +204,12 @@ class AdminBiDashboardService
             }
 
             // User growth - get actual data from database grouped by month
+            // Uses DB::raw() for groupBy to avoid MySQL ONLY_FULL_GROUP_BY alias resolution errors
             $userGrowth = User::whereIn('id', $studentIds)
                 ->select(DB::raw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count'))
-                ->groupBy('year', 'month')
-                ->orderBy('year', 'asc')
-                ->orderBy('month', 'asc')
+                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
+                ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
+                ->orderBy(DB::raw('MONTH(created_at)'), 'asc')
                 ->get()
                 ->map(function ($row) {
                     return [
@@ -541,7 +546,7 @@ class AdminBiDashboardService
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
         $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-            ->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences.category']);
+            ->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences']);
 
         // Search by name or phone
         if (!empty($filters['q'])) {
