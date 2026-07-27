@@ -26,12 +26,20 @@ class AdminBiDashboardService
 
     /**
      * Helper to query users by role(s) safely whether role is string column or role_id relation.
+     * Uses users.role (fully qualified) to avoid ambiguous column errors in JOIN queries.
      */
     private function userRoleQuery(array $roles)
     {
         return User::where(function ($q) use ($roles) {
-            $q->whereIn('role', $roles)
-              ->orWhereHas('role', fn($r) => $r->whereIn('slug', $roles));
+            // Check string column first (fully qualified to avoid ambiguous column in JOINs)
+            $q->whereIn('users.role', $roles)
+              ->orWhereExists(function ($sub) use ($roles) {
+                  // Subquery: check via role_id FK -> roles table
+                  $sub->select(DB::raw(1))
+                      ->from('roles')
+                      ->whereColumn('roles.id', 'users.role_id')
+                      ->whereIn('roles.slug', $roles);
+              });
         });
     }
 
@@ -350,8 +358,13 @@ class AdminBiDashboardService
                 $self = $this;
                 $universities = University::withCount(['users' => function ($q) use ($self) {
                     $q->where(function ($r) {
-                        $r->whereIn('role', ['student'])
-                          ->orWhereHas('role', fn($s) => $s->where('slug', 'student'));
+                        $r->whereIn('users.role', ['student'])
+                          ->orWhereExists(function ($sub) {
+                              $sub->select(DB::raw(1))
+                                  ->from('roles')
+                                  ->whereColumn('roles.id', 'users.role_id')
+                                  ->where('roles.slug', 'student');
+                          });
                     });
                 }])
                     ->having('users_count', '>', 0)
