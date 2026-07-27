@@ -281,6 +281,8 @@ class DatabaseSeeder extends Seeder
             Activity\TutorSessionSeeder::class,
             Activity\TutorPaymentSeeder::class,
             Activity\TutorReviewSeeder::class,
+            StudentTestimonialSeeder::class,
+            QuestionFeedbackSeeder::class,
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
@@ -308,6 +310,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UniversitySeeder::class,       // 45 public universities (truncates + inserts)
             PrivateUniversitySeeder::class, // 30 private universities (inserts only)
+            UniversityReviewSeeder::class,  // User reviews of universities
         ]);
     }
 }
