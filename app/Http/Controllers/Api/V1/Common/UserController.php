@@ -19,6 +19,7 @@ use Illuminate\Database\QueryException;
 
 class UserController extends BaseController
 {
+    use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get current authenticated user info.
      *
@@ -159,18 +160,16 @@ class UserController extends BaseController
     {
         try {
             // Get pagination parameters with validation
-            $page = (int) $request->input('page', 1);
             $perPage = (int) $request->input('per_page', 10);
             
             // Ensure valid pagination values
-            $page = max(1, $page);
             $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
 
-            // Core eager loads for display — basic BelongsTo relations, very safe
-            // Nested eager loads (e.g. studentExamPreferences.category) are deferred to
-            // the $with parameter to avoid 500s if the nested tables have issues.
-            // Manually test each before adding to the default list.
-            $query = User::with(['university', 'department', 'role']);
+            // Core eager loads: only role_id FK exists on users table.
+            // university and department use string columns, not FK, so eager loading
+            // those belongsTo relations would produce pointless WHERE id IN (NULL) subqueries.
+            // The UserResource already uses relationLoaded() guards so absent relations are safe.
+            $query = User::with(['role']);
 
             // Optionally load extra relationships when explicitly requested
             $relationships = explode(',', $request->input('with', ''));
@@ -227,8 +226,8 @@ class UserController extends BaseController
                 }
             }
 
-            // Paginate results
-            $users = $query->paginate($perPage, ['*'], 'page', $page);
+            // Paginate results (hybrid cursor/offset for deep-page performance)
+            $users = $this->paginateWithCursor($query, $request, $perPage);
 
             return UserResource::collection($users);
         } catch (\Exception $e) {

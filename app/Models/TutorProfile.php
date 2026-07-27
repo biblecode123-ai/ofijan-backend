@@ -84,6 +84,16 @@ class TutorProfile extends Model
         return $this->hasMany(\App\Models\TutorMarketplace\TutorAvailability::class, 'tutor_profile_id');
     }
 
+    public function documents()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorDocument::class, 'tutor_profile_id');
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorReview::class, 'tutor_profile_id');
+    }
+
     /**
      * Check if tutor is active.
      */

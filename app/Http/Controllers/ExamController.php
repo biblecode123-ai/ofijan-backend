@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
+    use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get all exams for a specific topic.
      */
@@ -187,7 +188,7 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
+            $exams = $this->paginateWithCursor($query, $request, $perPage);
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {
