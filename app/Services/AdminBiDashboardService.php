@@ -146,19 +146,22 @@ class AdminBiDashboardService
             $studentIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->pluck('id');
 
             // Users by department (from users.department_id FK)
-            $byDepartment = User::whereIn('id', $studentIds)
-                ->join('departments', 'users.department_id', '=', 'departments.id')
-                ->select('departments.name as department_name', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('users.department_id')
-                ->groupBy('departments.id', 'departments.name')
-                ->orderByDesc('total')
-                ->limit(20)
-                ->get()
-                ->map(fn($row) => [
-                    'department' => $row->department_name,
-                    'total_students' => (int) $row->total,
-                ])
-                ->toArray();
+            $byDepartment = [];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
+                $byDepartment = User::whereIn('id', $studentIds)
+                    ->join('departments', 'users.department_id', '=', 'departments.id')
+                    ->select('departments.name as department_name', DB::raw('COUNT(*) as total'))
+                    ->whereNotNull('users.department_id')
+                    ->groupBy('departments.id', 'departments.name')
+                    ->orderByDesc('total')
+                    ->limit(20)
+                    ->get()
+                    ->map(fn($row) => [
+                        'department' => $row->department_name,
+                        'total_students' => (int) $row->total,
+                    ])
+                    ->toArray();
+            }
 
             // Users by university (from users.university string field)
             $byUniversity = User::whereIn('id', $studentIds)
@@ -176,22 +179,25 @@ class AdminBiDashboardService
                 ->toArray();
 
             // Users by university_id FK
-            $byUniversityFk = User::whereIn('id', $studentIds)
-                ->whereNotNull('university_id')
-                ->select('university_id', DB::raw('COUNT(*) as total'))
-                ->groupBy('university_id')
-                ->orderByDesc('total')
-                ->limit(20)
-                ->get()
-                ->map(function ($row) {
-                    $uni = University::find($row->university_id);
-                    return [
-                        'university_id' => $row->university_id,
-                        'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
-                        'total_students' => (int) $row->total,
-                    ];
-                })
-                ->toArray();
+            $byUniversityFk = [];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
+                $byUniversityFk = User::whereIn('id', $studentIds)
+                    ->whereNotNull('university_id')
+                    ->select('university_id', DB::raw('COUNT(*) as total'))
+                    ->groupBy('university_id')
+                    ->orderByDesc('total')
+                    ->limit(20)
+                    ->get()
+                    ->map(function ($row) {
+                        $uni = University::find($row->university_id);
+                        return [
+                            'university_id' => $row->university_id,
+                            'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
+                            'total_students' => (int) $row->total,
+                        ];
+                    })
+                    ->toArray();
+            }
 
             // User growth - get actual data from database grouped by month
             $userGrowth = User::whereIn('id', $studentIds)
