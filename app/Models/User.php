@@ -273,7 +273,7 @@ class User extends Authenticatable
 
     public function latestActivityLog()
     {
-        return $this->hasOne(UserActivityLog::class, 'student_id')->latestOfMany();
+        return $this->hasOne(UserActivityLog::class, 'user_id')->latestOfMany();
     }
 
     public function studentExamPreferences()
@@ -283,7 +283,7 @@ class User extends Authenticatable
 
     public function UserActivityLogs()
     {
-        return $this->hasMany(UserActivityLog::class, 'student_id');
+        return $this->hasMany(UserActivityLog::class, 'user_id');
     }
 
     /**

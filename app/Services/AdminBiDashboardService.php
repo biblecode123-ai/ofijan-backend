@@ -35,8 +35,16 @@ class AdminBiDashboardService
             $now = Carbon::now();
             $startOfMonth = $now->copy()->startOfMonth();
 
-            $totalUsers = User::whereHas('role', fn($q) => $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']))->count();
-            $totalStudents = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->count();
+            $totalUsers = User::where(function ($q) {
+                $q->whereIn('role', ['student', 'admin', 'encoder', 'teacher'])
+                  ->orWhereHas('role', fn($r) => $r->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']));
+            })->count();
+
+            $totalStudents = User::where(function ($q) {
+                $q->where('role', 'student')
+                  ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
+            })->count();
+
             $totalExams = Exam::count();
             $totalQuestions = Question::count();
             $totalAttempts = ExamAttempt::count();
@@ -50,8 +58,10 @@ class AdminBiDashboardService
             $pendingQuestions = Question::where('approved', false)->count();
 
             // Monthly new users
-            $monthlyNewUsers = User::whereHas('role', fn($q) => $q->whereIn('slug', ['student'])) 
-                ->where('created_at', '>=', $startOfMonth)->count();
+            $monthlyNewUsers = User::where(function ($q) {
+                $q->where('role', 'student')
+                  ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
+            })->where('created_at', '>=', $startOfMonth)->count();
 
             // Monthly attempts
             $monthlyAttempts = ExamAttempt::where('created_at', '>=', $startOfMonth)->count();
@@ -545,7 +555,10 @@ class AdminBiDashboardService
 
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
-        $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
+        $query = User::where(function ($q) {
+            $q->where('role', 'student')
+              ->orWhereHas('role', fn($r) => $r->where('slug', 'student'));
+        })
             ->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences']);
 
         // Search by name or phone
@@ -632,6 +645,10 @@ class AdminBiDashboardService
                 ];
             })->values()->toArray();
 
+            $universityName = is_string($user->university) 
+                ? $user->university 
+                : ($user->university?->name_en ?? $user->university?->name ?? null);
+
             return [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -639,8 +656,8 @@ class AdminBiDashboardService
                 'phone' => $user->phone_number,
                 'department' => $user->department?->name,
                 'department_name' => $user->department?->name,
-                'university' => $user->university,
-                'university_name' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
+                'university' => $universityName,
+                'university_name' => $universityName,
                 'registration_date' => $user->created_at?->toISOString(),
                 'subscription_status' => $user->is_premium ? 'premium' : 'free',
                 'subscription_plan_name' => $activeSub?->plan?->name ?? ($user->is_premium ? 'Premium' : null),
