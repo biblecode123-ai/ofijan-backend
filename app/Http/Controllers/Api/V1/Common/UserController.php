@@ -173,7 +173,7 @@ class UserController extends BaseController
             $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
             // Always eager load university, department, and role for display
-            $query = User::with(['university', 'departmentRelation', 'role', 'studentExamPreferences.category', 'studentExamPreferences.department']);
+            $query = User::with(['university', 'department', 'role', 'studentExamPreferences.category', 'studentExamPreferences.department']);
             if (!empty($relationshipsToLoad)) {
                 $query->with($relationshipsToLoad);
             }
@@ -366,7 +366,7 @@ class UserController extends BaseController
             'studentExamPreferences',
             'UserActivityLogs',
             'university',
-            'departmentRelation',
+            'department',
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
@@ -144,17 +145,17 @@ class AdminBiDashboardService
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
             $studentIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->pluck('id');
 
-            // Users by department (from users.department string field)
+            // Users by department (from users.department_id FK)
             $byDepartment = User::whereIn('id', $studentIds)
-                ->select('department', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('department')
-                ->where('department', '!=', '')
-                ->groupBy('department')
+                ->join('departments', 'users.department_id', '=', 'departments.id')
+                ->select('departments.name as department_name', DB::raw('COUNT(*) as total'))
+                ->whereNotNull('users.department_id')
+                ->groupBy('departments.id', 'departments.name')
                 ->orderByDesc('total')
                 ->limit(20)
                 ->get()
                 ->map(fn($row) => [
-                    'department' => $row->department,
+                    'department' => $row->department_name,
                     'total_students' => (int) $row->total,
                 ])
                 ->toArray();
@@ -223,12 +224,11 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_departments';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // Get departments from users table
             $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-                ->select('department', DB::raw('COUNT(*) as total_students'))
-                ->whereNotNull('department')
-                ->where('department', '!=', '')
-                ->groupBy('department')
+                ->join('departments', 'users.department_id', '=', 'departments.id')
+                ->select('departments.id as dept_id', 'departments.name as department_name', DB::raw('COUNT(*) as total_students'))
+                ->whereNotNull('users.department_id')
+                ->groupBy('departments.id', 'departments.name')
                 ->orderByDesc('total_students')
                 ->limit(20)
                 ->get();
@@ -236,7 +236,7 @@ class AdminBiDashboardService
             $result = [];
             foreach ($departments as $dept) {
                 $userIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-                    ->where('department', $dept->department)
+                    ->where('department_id', $dept->dept_id)
                     ->pluck('id');
 
                 $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
@@ -244,7 +244,7 @@ class AdminBiDashboardService
                 $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
 
                 $result[] = [
-                    'department' => $dept->department,
+                    'department' => $dept->department_name,
                     'total_students' => (int) $dept->total_students,
                     'total_attempts' => $attempts,
                     'active_users' => $activeUsers,
@@ -433,7 +433,7 @@ class AdminBiDashboardService
     public function getMarketingStudentList(array $filters = []): array
     {
         $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-            ->with(['university', 'departmentRelation'])
+            ->with(['university', 'department'])
             ->whereNotNull('phone_number')
             ->where('phone_number', '!=', '');
 
@@ -443,8 +443,8 @@ class AdminBiDashboardService
         }
 
         // Filter by department
-        if (!empty($filters['department'])) {
-            $query->where('department', 'like', "%{$filters['department']}%");
+        if (!empty($filters['department_id'])) {
+            $query->where('department_id', $filters['department_id']);
         }
 
         // Filter by subscription type
@@ -456,7 +456,7 @@ class AdminBiDashboardService
             }
         }
 
-        $students = $query->orderBy('university_id')->orderBy('department')->get();
+        $students = $query->orderBy('university_id')->orderBy('department_id')->get();
 
         $result = $students->map(function ($user) {
             return [
@@ -464,7 +464,7 @@ class AdminBiDashboardService
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
-                'department' => $user->departmentRelation?->name ?? $user->department,
+                'department' => $user->department?->name,
                 'university' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
                 'subscription_status' => $user->is_premium ? 'premium' : 'free',
                 'registration_date' => $user->created_at?->toDateString(),
@@ -535,7 +535,7 @@ class AdminBiDashboardService
     public function getUserDirectory(array $filters = [], int $page = 1, int $perPage = 20): array
     {
         $query = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-            ->with(['university', 'departmentRelation', 'subscriptions.plan', 'studentExamPreferences.category']);
+            ->with(['university', 'department', 'subscriptions.plan', 'studentExamPreferences.category']);
 
         // Search by name or phone
         if (!empty($filters['q'])) {
@@ -556,8 +556,8 @@ class AdminBiDashboardService
         }
 
         // Filter by department
-        if (!empty($filters['department'])) {
-            $query->where('department', 'like', "%{$filters['department']}%");
+        if (!empty($filters['department_id'])) {
+            $query->where('department_id', $filters['department_id']);
         }
 
         // Filter by registration date range
@@ -633,8 +633,8 @@ class AdminBiDashboardService
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
-                'department' => $user->department,
-                'department_name' => $user->departmentRelation?->name ?? $user->department,
+                'department' => $user->department?->name,
+                'department_name' => $user->department?->name,
                 'university' => $user->university,
                 'university_name' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
                 'registration_date' => $user->created_at?->toISOString(),

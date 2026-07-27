@@ -533,7 +533,7 @@ class StudyAdminController extends Controller
     {
         $score = 0;
         
-        if ($student->department && $student->studyPlans->count() > 0) $score += 20;
+        if ($student->department_id && $student->studyPlans->count() > 0) $score += 20;
         $completionRate = $student->total_tasks > 0 ? ($student->completed_tasks / $student->total_tasks) * 100 : 0;
         $score += min($completionRate, 40);
         
@@ -615,7 +615,7 @@ class StudyAdminController extends Controller
             if (!isset($departments[$student->department_id])) {
                 $deptStudents = $students->where('department_id', $student->department_id);
                 $departments[$student->department_id] = [
-                    'name' => $student->department->name ?? 'Unknown',
+                    'name' => $student->department?->name ?? 'Unknown',
                     'average_score' => round($deptStudents->avg('ready_score') ?? 0, 1),
                     'total_students' => $deptStudents->count(),
                     'ready_percentage' => $deptStudents->where('ready_score', '>=', 70)->count(),

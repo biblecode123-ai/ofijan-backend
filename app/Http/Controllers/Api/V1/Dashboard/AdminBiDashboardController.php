@@ -147,7 +147,7 @@ class AdminBiDashboardController extends Controller
     public function userDirectory(Request $request): JsonResponse
     {
         try {
-            $filters = $request->only(['q', 'university_id', 'university', 'department', 'date_from', 'date_to', 'subscription', 'registration_source']);
+            $filters = $request->only(['q', 'university_id', 'university', 'department_id', 'date_from', 'date_to', 'subscription', 'registration_source']);
             $page = (int) $request->get('page', 1);
             $perPage = (int) $request->get('per_page', 20);
 
@@ -176,7 +176,7 @@ class AdminBiDashboardController extends Controller
     public function marketingStudentList(Request $request): JsonResponse
     {
         try {
-            $filters = $request->only(['university_id', 'department', 'subscription']);
+            $filters = $request->only(['university_id', 'department_id', 'subscription']);
             $result = $this->dashboardService->getMarketingStudentList($filters);
 
             return response()->json([

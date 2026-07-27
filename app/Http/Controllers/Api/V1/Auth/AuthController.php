@@ -109,7 +109,7 @@ class AuthController extends BaseController
             return $this->errorResponse('Invalid login credentials', 401);
         }
 
-        $user = User::where('email', $request->email)->with('role')->first();
+        $user = User::where('email', $request->email)->with(['role', 'department'])->first();
 
         if (! $user->is_active) {
             \Log::warning('Inactive user attempted login', [
@@ -171,6 +171,7 @@ class AuthController extends BaseController
                     'studentExamPreferences',
                     'userActivityLogs',
                     'university',
+                    'department',
                 ]);
             } catch (\Exception $e) {
                 \Log::warning('Failed to load user relationships: ' . $e->getMessage());
@@ -206,7 +207,7 @@ class AuthController extends BaseController
             'telegram_chat_id' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
-            'department' => 'nullable|string|max:255',
+            'department_id' => 'nullable|integer|exists:departments,id',
             'university_id' => 'nullable|integer|exists:universities,id',
         ]);
 
@@ -216,10 +217,10 @@ class AuthController extends BaseController
 
         $user->update($request->only([
             'name', 'email', 'telegram_username', 'telegram_chat_id',
-            'phone_number', 'gender', 'department', 'university_id',
+            'phone_number', 'gender', 'department_id', 'university_id',
         ]));
 
-        $user->load('university');
+        $user->load('university', 'department');
 
         return $this->successResponse([
             'user' => new UserResource($user),
