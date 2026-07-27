@@ -92,9 +92,6 @@ class DepartmentsSeeder extends Seeder
             ['id' => 138, 'name' => 'Job', 'college_id' => 13, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
         DB::table('departments')->insertOrIgnore($data);
-
-        DB::table('departments')->where('id', 57)->update(['exam_category_id' => 7]);
-        DB::table('departments')->where('id', 138)->update(['exam_category_id' => 6]);
     }
 
 }

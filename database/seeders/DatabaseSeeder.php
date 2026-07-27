@@ -131,6 +131,7 @@ class DatabaseSeeder extends Seeder
             Academic\FlenTopicSeeder::class,
             Academic\FlenSubTopicSeeder::class,
             Academic\ExamCategorySeeder::class,
+            Academic\DeptExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
             Refactored\HolisticMarketingQuestionsSeeder::class,
