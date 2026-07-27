@@ -27,7 +27,7 @@ class StudyAdminController extends Controller
                 'targets.topic:id,name',
                 'availabilities',
                 'tasks' => function ($q) {
-                    $q->orderBy('scheduled_date', 'desc')->limit(5);
+                    $q->orderBy('scheduled_date', 'desc');
                 },
             ]);
 
