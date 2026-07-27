@@ -20,11 +20,11 @@ class StudyAdminController extends Controller
     {
         try {
             $query = StudyPlan::with([
-                'student:id,name,email,gender,university',
+                'student:id,name,email,gender',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
-                'targets.topic:id,name',
+                'targets.topic:id,topic_name',
                 'availabilities',
                 'tasks' => function ($q) {
                     $q->orderBy('scheduled_date', 'desc');
@@ -79,16 +79,16 @@ class StudyAdminController extends Controller
     {
         try {
             $plan = StudyPlan::with([
-                'student:id,name,email,gender,university',
+                'student:id,name,email,gender',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
-                'targets.topic:id,name',
+                'targets.topic:id,topic_name',
                 'targets.subTopic:id,name',
                 'availabilities',
                 'tasks.target.course:id,name',
                 'tasks.target.chapter:id,name',
-                'tasks.target.topic:id,name',
+                'tasks.target.topic:id,topic_name',
             ])->findOrFail($id);
 
             return response()->json($plan);
@@ -107,7 +107,7 @@ class StudyAdminController extends Controller
                 'studyPlan.department:id,name',
                 'target.course:id,name',
                 'target.chapter:id,name',
-                'target.topic:id,name',
+                'target.topic:id,topic_name',
             ]);
 
             if ($request->filled('department_id')) {
@@ -154,7 +154,7 @@ class StudyAdminController extends Controller
                 'studyPlan.department:id,name',
                 'target.course:id,name',
                 'target.chapter:id,name',
-                'target.topic:id,name',
+                'target.topic:id,topic_name',
             ])->findOrFail($id);
 
             $task->load('studyPlan.availabilities');
@@ -470,6 +470,47 @@ class StudyAdminController extends Controller
         $score += ($student->created_at && now()->diffInDays($student->created_at) > 30) ? 10 : 0;
         
         return round(min($score, 100));
+    }
+
+    public function progress(Request $request)
+    {
+        try {
+            $query = StudyPlan::with([
+                'student:id,name,email',
+                'department:id,name',
+            ])->select(['id', 'student_id', 'department_id', 'purpose', 'status', 'created_at', 'updated_at']);
+
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
+            }
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+            if ($request->filled('student_id')) {
+                $query->where('student_id', $request->student_id);
+            }
+
+            $perPage = min(max((int) $request->get('per_page', 15), 1), 100);
+            $plans = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+            $plans->getCollection()->transform(function ($plan) {
+                $plan->task_count = StudyPlanTask::where('study_plan_id', $plan->id)->count();
+                $plan->completed_tasks = StudyPlanTask::where('study_plan_id', $plan->id)->where('status', 'completed')->count();
+                $plan->missed_tasks = StudyPlanTask::where('study_plan_id', $plan->id)->where('status', 'missed')->count();
+                $plan->completion_rate = $plan->task_count > 0
+                    ? round(($plan->completed_tasks / $plan->task_count) * 100, 1)
+                    : 0;
+                $plan->avg_quiz_score = StudyQuiz::whereHas('task', function ($q) use ($plan) {
+                    $q->where('study_plan_id', $plan->id);
+                })->where('status', 'completed')->avg('score') ?? 0;
+                return $plan;
+            });
+
+            return response()->json($plans);
+        } catch (\Exception $e) {
+            Log::error('StudyAdmin::progress error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to fetch study progress'], 500);
+        }
     }
 
     public function getBlueprintReadiness(Request $request)

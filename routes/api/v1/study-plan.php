@@ -24,6 +24,13 @@ Route::get('study-plans', [StudyPlanController::class, 'index']);
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('admin/study/plans', [StudyAdminController::class, 'plans']);
     Route::get('admin/study/plans/{id}', [StudyAdminController::class, 'planDetail']);
+    Route::get('admin/study/tasks', [StudyAdminController::class, 'tasks']);
+    Route::get('admin/study/tasks/{id}', [StudyAdminController::class, 'taskDetail']);
+    Route::get('admin/study/sessions', [StudyAdminController::class, 'sessions']);
+    Route::get('admin/study/quizzes', [StudyAdminController::class, 'quizzes']);
+    Route::get('admin/study/quizzes/{id}', [StudyAdminController::class, 'quizDetail']);
+    Route::get('admin/study/progress', [StudyAdminController::class, 'progress']);
+    Route::get('admin/study/at-risk', [StudyAdminController::class, 'atRiskStudents']);
     Route::get('admin/study/analytics', [StudyAdminController::class, 'analytics']);
 });
 
