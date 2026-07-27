@@ -74,6 +74,16 @@ class TutorProfile extends Model
         return $this->hasMany(TutorMessage::class, 'receiver_id');
     }
 
+    public function subjects()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorSubject::class, 'tutor_profile_id');
+    }
+
+    public function availability()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorAvailability::class, 'tutor_profile_id');
+    }
+
     /**
      * Check if tutor is active.
      */
