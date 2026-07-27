@@ -31,6 +31,9 @@ class StudyAdminController extends Controller
                 },
             ]);
 
+            // Debug: log the query parameters
+            Log::info('StudyAdmin::plans request params:', $request->all());
+
             if ($request->filled('department_id')) {
                 $query->where('department_id', $request->department_id);
             }
