@@ -20,3 +20,7 @@ Route::get('/', function () {
 Route::get('/posts/enhance', function () {
     return view('posts.enhance');
 })->middleware(['auth', 'roles:admin,encoder']);
+
+Route::fallback(function () {
+    return view('welcome');
+});
