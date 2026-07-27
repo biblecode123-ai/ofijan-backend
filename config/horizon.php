@@ -53,7 +53,7 @@ return [
     |
     */
 
-    'prefix' => env('HORIZON_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_') . '_horizon_'),
+    'prefix' => env('HORIZON_PREFIX', \Illuminate\Support\Str::slug(env('APP_NAME', 'laravel'), '_') . '_horizon_'),
 
     'environments' => [
         'production' => [
