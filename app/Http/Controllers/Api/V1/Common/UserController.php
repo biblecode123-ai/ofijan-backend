@@ -166,13 +166,16 @@ class UserController extends BaseController
             $page = max(1, $page);
             $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
 
-            // Get optional relationships to load
-            $relationships = explode(',', $request->input('with', ''));
-            $allowedRelationships = ['questions', 'exams', 'examAttempts', 'studentExamPreferences'];
-            $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
+            // Core eager loads for display — basic BelongsTo relations, very safe
+            // Nested eager loads (e.g. studentExamPreferences.category) are deferred to
+            // the $with parameter to avoid 500s if the nested tables have issues.
+            // Manually test each before adding to the default list.
+            $query = User::with(['university', 'department', 'role']);
 
-            // Always eager load university, department, and role for display
-            $query = User::with(['university', 'department', 'role', 'studentExamPreferences.category', 'studentExamPreferences.department']);
+            // Optionally load extra relationships when explicitly requested
+            $relationships = explode(',', $request->input('with', ''));
+            $allowedRelationships = ['questions', 'exams', 'examAttempts', 'studentExamPreferences', 'UserActivityLogs'];
+            $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
             if (!empty($relationshipsToLoad)) {
                 $query->with($relationshipsToLoad);
             }
