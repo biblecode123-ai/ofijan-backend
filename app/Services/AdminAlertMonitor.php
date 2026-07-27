@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AdminBiAlert;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\Carbon;
@@ -112,7 +111,7 @@ class AdminAlertMonitor
      * @param  array|null  $overrides  Optional threshold overrides [{key, value, operator, ...}]
      * @return array  Results summary
      */
-    public function run(?array $overrides = []): array
+    public function run(array $overrides = []): array
     {
         $thresholds = $this->resolveThresholds($overrides);
         $snapshot   = $this->captureMetricsSnapshot();
@@ -145,8 +144,7 @@ class AdminAlertMonitor
             }
         }
 
-        // Cleanup old cooldown cache entries
-        $this->garbageCollectCooldowns(array_keys($thresholds));
+    
 
         return [
             'checked'      => count($results),
@@ -220,9 +218,9 @@ class AdminAlertMonitor
         };
     }
 
-    private function isOnCooldown(string $key, int $minutes): bool
+    private function isOnCooldown(string $key, int $cooldownMinutes): bool
     {
-        if ($minutes <= 0) return false;
+        if ($cooldownMinutes <= 0) return false;
         return Cache::has("alert_cooldown:{$key}");
     }
 
@@ -230,11 +228,6 @@ class AdminAlertMonitor
     {
         $ttl = self::DEFAULT_THRESHOLDS[$key]['cooldown'] ?? 15;
         Cache::put("alert_cooldown:{$key}", true, now()->addMinutes($ttl));
-    }
-
-    private function garbageCollectCooldowns(array $keys): void
-    {
-        // Cache entries expire naturally via TTL — nothing to do here
     }
 
     private function getRecentErrorRate(): float
