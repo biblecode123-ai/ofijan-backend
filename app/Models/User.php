@@ -216,11 +216,7 @@ class User extends Authenticatable
 
     public function role()
     {
-        // If role_id FK exists, use it. Otherwise, fallback to the old 'role' string column.
-        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role_id')) {
-            return $this->belongsTo(\App\Models\Role::class, 'role_id');
-        }
-        return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
+        return $this->belongsTo(\App\Models\Role::class, 'role_id');
     }
 
     /**

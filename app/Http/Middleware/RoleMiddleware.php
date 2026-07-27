@@ -29,32 +29,16 @@ class RoleMiddleware
             // Split comma-separated roles into an array
             $allowedRoles = array_map('trim', explode(',', $roles));
 
-            // Support both legacy role column and new roles relationship
             $hasRequiredRole = false;
             $userRoleName = null;
 
-            // Check new roles relationship first
             if (method_exists($user, 'hasAnyRole')) {
                 $hasRequiredRole = $user->hasAnyRole($allowedRoles);
             }
 
-            // Fallback to legacy role column if relationship returns false
             if (! $hasRequiredRole) {
-                $userRole = $user->getAttribute('role') ?? $user->role;
-                
-                // Extract the role name/slug from the user object
-                if (is_object($userRole) && isset($userRole->slug)) {
-                    $userRoleName = $userRole->slug;
-                    $hasRequiredRole = in_array($userRole->slug, $allowedRoles);
-                } elseif (is_string($userRole)) {
-                    $userRoleName = $userRole;
-                    $hasRequiredRole = in_array($userRole, $allowedRoles);
-                } else {
-                    $userRoleName = is_object($userRole) ? get_class($userRole) : gettype($userRole);
-                }
-            }
-
-            if (! $hasRequiredRole) {
+                $role = $user->role;
+                $userRoleName = $role?->slug ?? 'unknown';
                 return response()->json([
                     'message' => 'Unauthorized. You do not have permission to access this resource.',
                     'required_roles' => $allowedRoles,

@@ -172,8 +172,8 @@ class ExamController extends Controller
     public function index(Request $request)
     {
         try {
-            $perPage = $request->query('per_page', 10);
-            $query = Exam::with(['category', 'creator', 'department']);
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+            $query = Exam::with(['category', 'creator', 'department'])->withCount('questions');
 
             // Only return active exams for students, unless an admin or specific 'all' flag is provided
             $user = $request->user();

@@ -1105,14 +1105,10 @@ class AdminController extends Controller
                 });
             }
 
-            // Filter by role — use column if it exists, otherwise join via role_id
+            // Filter by role — use role_id FK
             if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
-                    $query->where('role', $role);
-                } else {
-                    $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
-                    $query->where('role_id', $roleIds[$role] ?? 0);
-                }
+                $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
+                $query->where('role_id', $roleIds[$role] ?? 0);
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
