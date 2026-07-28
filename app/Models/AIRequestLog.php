@@ -11,6 +11,8 @@ class AIRequestLog extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_request_logs';
+
     protected $fillable = [
         'user_id',
         'feature',

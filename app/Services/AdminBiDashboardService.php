@@ -107,7 +107,9 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_exams_' . $limit;
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($limit) {
+            $recentCutoff = now()->subDays(90);
             return ExamAttempt::select('exam_id', DB::raw('COUNT(*) as total_attempts'))
+                ->where('created_at', '>=', $recentCutoff)
                 ->with('exam.category', 'exam')
                 ->groupBy('exam_id')
                 ->orderByDesc('total_attempts')
@@ -133,24 +135,33 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_categories';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            return ExamCategory::withCount(['exams' => function ($q) {
-                $q->withCount('examAttempts');
-            }])
+            $recentCutoff = now()->subDays(90);
+            return ExamCategory::leftJoin('exams', 'exams.category_id', '=', 'exam_categories.id')
+                ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
+                    $join->on('exam_attempts.exam_id', '=', 'exams.id')
+                        ->where('exam_attempts.created_at', '>=', $recentCutoff);
+                })
+                ->select([
+                    'exam_categories.id',
+                    'exam_categories.slug',
+                    DB::raw('COALESCE(exam_categories.name, exam_categories.category_name) as category_name'),
+                    DB::raw('COUNT(DISTINCT exams.id) as total_exams'),
+                    DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
+                    DB::raw('COUNT(DISTINCT exam_attempts.user_id) as unique_students'),
+                ])
+                ->groupBy('exam_categories.id', 'exam_categories.slug', 'exam_categories.name', 'exam_categories.category_name')
+                ->orderByDesc('total_attempts')
                 ->get()
                 ->map(function ($cat) {
-                    $attempts = ExamAttempt::whereHas('exam', fn($q) => $q->where('category_id', $cat->id))->count();
-                    $students = ExamAttempt::whereHas('exam', fn($q) => $q->where('category_id', $cat->id))
-                        ->distinct('user_id')->count('user_id');
                     return [
                         'id' => $cat->id,
-                        'name' => $cat->name ?? $cat->category_name ?? 'Unknown',
+                        'name' => $cat->category_name ?? 'Unknown',
                         'slug' => $cat->slug,
-                        'total_exams' => $cat->exams_count ?? 0,
-                        'total_attempts' => $attempts,
-                        'unique_students' => $students,
+                        'total_exams' => (int) $cat->total_exams,
+                        'total_attempts' => (int) $cat->total_attempts,
+                        'unique_students' => (int) $cat->unique_students,
                     ];
                 })
-                ->sortByDesc('total_attempts')
                 ->values()
                 ->toArray();
         });
@@ -164,13 +175,22 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_user_distribution';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            $studentIds = $this->studentQuery()->pluck('id');
+            // Instead of plucking ALL student IDs into memory, use a shared subquery
+            // that applies the role check directly on each aggregation query.
+            $studentSub = function ($q) {
+                $q->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                });
+            };
 
             // Users by department (via dept_id FK -> departments table)
-            $byDepartment = User::whereIn('id', $studentIds)
-                ->join('departments', 'users.dept_id', '=', 'departments.id')
+            $byDepartment = User::join('departments', 'users.dept_id', '=', 'departments.id')
                 ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total'))
                 ->whereNotNull('users.dept_id')
+                ->where($studentSub)
                 ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total')
                 ->limit(20)
@@ -183,13 +203,12 @@ class AdminBiDashboardService
                 ->toArray();
 
             // Users by university (from users.university string field)
-            // Guarded by hasColumn check since this column may not exist on all deployments
             $byUniversity = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university')) {
-                $byUniversity = User::whereIn('id', $studentIds)
-                    ->select('university', DB::raw('COUNT(*) as total'))
+                $byUniversity = User::select('university', DB::raw('COUNT(*) as total'))
                     ->whereNotNull('university')
                     ->where('university', '!=', '')
+                    ->where($studentSub)
                     ->groupBy('university')
                     ->orderByDesc('total')
                     ->limit(20)
@@ -204,27 +223,32 @@ class AdminBiDashboardService
             // Users by university_id FK
             $byUniversityFk = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
-                $byUniversityFk = User::whereIn('id', $studentIds)
+                // Fetch university names separately (just the top ones, small batch)
+                $uniIds = User::select('university_id', DB::raw('COUNT(*) as total'))
                     ->whereNotNull('university_id')
-                    ->select('university_id', DB::raw('COUNT(*) as total'))
+                    ->where($studentSub)
                     ->groupBy('university_id')
                     ->orderByDesc('total')
                     ->limit(20)
+                    ->pluck('total', 'university_id');
+
+                $universities = University::whereIn('id', array_keys($uniIds->toArray()))
                     ->get()
-                    ->map(function ($row) {
-                        $uni = University::find($row->university_id);
-                        return [
-                            'university_id' => $row->university_id,
-                            'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
-                            'total_students' => (int) $row->total,
-                        ];
-                    })
-                    ->toArray();
+                    ->keyBy('id');
+
+                foreach ($uniIds as $id => $total) {
+                    $uni = $universities->get($id);
+                    $byUniversityFk[] = [
+                        'university_id' => (int) $id,
+                        'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
+                        'total_students' => (int) $total,
+                    ];
+                }
             }
 
-            // User growth - get actual data from database grouped by month
-            // Uses DB::raw() for groupBy to avoid MySQL ONLY_FULL_GROUP_BY alias resolution errors
-            $userGrowth = User::whereIn('id', $studentIds)
+            // User growth - last 24 months only
+            $userGrowth = User::where($studentSub)
+                ->where('created_at', '>=', now()->subMonths(24))
                 ->select(DB::raw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count'))
                 ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
                 ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
@@ -240,12 +264,15 @@ class AdminBiDashboardService
                 ->values()
                 ->toArray();
 
+            // Get a cheap student count without plucking IDs
+            $totalStudents = User::where($studentSub)->count();
+
             return [
                 'by_department' => $byDepartment,
                 'by_university' => $byUniversity,
                 'by_university_fk' => $byUniversityFk,
                 'user_growth' => $userGrowth,
-                'total_students' => count($studentIds),
+                'total_students' => $totalStudents,
             ];
         });
     }
@@ -254,37 +281,56 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_departments';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // Get departments from departments table via dept_id FK
-            $departments = $this->studentQuery()
-                ->join('departments', 'users.dept_id', '=', 'departments.id')
-                ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total_students'))
-                ->whereNotNull('users.dept_id')
+            // Single batched query against departments table — replaces N+1 loop
+            $studentSub = function ($q) {
+                $q->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                });
+            };
+
+            $recentCutoff = now()->subDays(90);
+
+            return Department::leftJoin('users', function ($join) {
+                    $join->on('users.dept_id', '=', 'departments.id')
+                        ->whereNotNull('users.dept_id');
+                })
+                ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
+                    $join->on('exam_attempts.user_id', '=', 'users.id')
+                        ->where('exam_attempts.created_at', '>=', $recentCutoff);
+                })
+                ->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                })
+                ->select([
+                    'departments.id as dept_id',
+                    'departments.name as department_name',
+                    'departments.abbreviation',
+                    DB::raw('COUNT(DISTINCT users.id) as total_students'),
+                    DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN users.is_active = 1 THEN users.id END) as active_users'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN users.is_premium = 1 THEN users.id END) as premium_users'),
+                ])
                 ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total_students')
                 ->limit(20)
-                ->get();
-
-            $result = [];
-            foreach ($departments as $dept) {
-                $userIds = $this->studentQuery()
-                    ->where('dept_id', $dept->dept_id)
-                    ->pluck('id');
-
-                $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
-                $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
-                $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
-
-                $result[] = [
-                    'dept_id' => (int) $dept->dept_id,
-                    'department' => $dept->department_name,
-                    'total_students' => (int) $dept->total_students,
-                    'total_attempts' => $attempts,
-                    'active_users' => $activeUsers,
-                    'premium_users' => $premiumUsers,
-                ];
-            }
-
-            return $result;
+                ->get()
+                ->map(function ($dept) {
+                    return [
+                        'dept_id' => (int) $dept->dept_id,
+                        'department' => $dept->department_name,
+                        'total_students' => (int) $dept->total_students,
+                        'total_attempts' => (int) $dept->total_attempts,
+                        'active_users' => (int) $dept->active_users,
+                        'premium_users' => (int) $dept->premium_users,
+                    ];
+                })
+                ->toArray();
         });
     }
 
@@ -296,11 +342,22 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_university_stats';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+            $studentSub = function ($q) {
+                $q->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                });
+            };
+
+            $recentCutoff = now()->subDays(90);
+
             // Get from users.university string field (works on all deployments)
-            $stringUniversities = $this->studentQuery()
-                ->select('university', DB::raw('COUNT(*) as total'))
+            $stringUniversities = User::select('university', DB::raw('COUNT(*) as total'))
                 ->whereNotNull('university')
                 ->where('university', '!=', '')
+                ->where($studentSub)
                 ->groupBy('university')
                 ->orderByDesc('total')
                 ->limit(30)
@@ -313,40 +370,45 @@ class AdminBiDashboardService
                 })
                 ->toArray();
 
-            // FK-based university stats (only if university_id column exists)
+            // FK-based university stats — single batched query replaces N+1 loop
             $universities = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
-                $universities = University::withCount(['users' => function ($q) {
-                    $q->whereExists(function ($sub) {
+                $universities = University::leftJoin('users', 'users.university_id', '=', 'universities.id')
+                    ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
+                        $join->on('exam_attempts.user_id', '=', 'users.id')
+                            ->where('exam_attempts.created_at', '>=', $recentCutoff);
+                    })
+                    ->whereExists(function ($sub) {
                         $sub->select(DB::raw(1))
                             ->from('roles')
                             ->whereColumn('roles.id', 'users.role_id')
                             ->where('roles.slug', 'student');
-                    });
-                }])
-                    ->having('users_count', '>', 0)
-                    ->orderByDesc('users_count')
+                    })
+                    ->select([
+                        'universities.id as university_id',
+                        DB::raw('COALESCE(universities.name_en, universities.name) as name'),
+                        'universities.institution_type',
+                        DB::raw('COUNT(DISTINCT users.id) as total_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN users.is_active = 1 THEN users.id END) as active_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN users.is_premium = 1 THEN users.id END) as premium_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN users.phone_number IS NOT NULL THEN users.id END) as phone_available'),
+                        DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
+                    ])
+                    ->groupBy('universities.id', 'universities.name_en', 'universities.name', 'universities.institution_type')
+                    ->having('total_users', '>', 0)
+                    ->orderByDesc('total_users')
                     ->limit(30)
                     ->get()
                     ->map(function ($uni) {
-                        $userIds = $this->studentQuery()
-                            ->where('university_id', $uni->id)
-                            ->pluck('id');
-
-                        $activeUsers = User::whereIn('id', $userIds)->where('is_active', true)->count();
-                        $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
-                        $phoneAvailable = User::whereIn('id', $userIds)->whereNotNull('phone_number')->count();
-                        $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
-
                         return [
-                            'university_id' => $uni->id,
-                            'name' => $uni->name_en ?? $uni->name ?? 'Unknown',
+                            'university_id' => (int) $uni->university_id,
+                            'name' => $uni->name ?? 'Unknown',
                             'type' => $uni->institution_type,
-                            'total_users' => $uni->users_count,
-                            'active_users' => $activeUsers,
-                            'premium_users' => $premiumUsers,
-                            'phone_available' => $phoneAvailable,
-                            'total_attempts' => $attempts,
+                            'total_users' => (int) $uni->total_users,
+                            'active_users' => (int) $uni->active_users,
+                            'premium_users' => (int) $uni->premium_users,
+                            'phone_available' => (int) $uni->phone_available,
+                            'total_attempts' => (int) $uni->total_attempts,
                         ];
                     })
                     ->toArray();
@@ -401,18 +463,29 @@ class AdminBiDashboardService
                 ->whereMonth('created_at', $now->month)
                 ->sum('amount');
 
-            // Monthly revenue for last 12 months (MRR trend)
+            // Monthly revenue for last 12 months (MRR trend) — single GROUP BY replaces 12 separate queries
+            $monthlyData = SubscriptionPayment::where('status', 'approved')
+                ->where('created_at', '>=', $now->copy()->subMonths(11)->startOfMonth())
+                ->select(
+                    DB::raw('YEAR(created_at) as year'),
+                    DB::raw('MONTH(created_at) as month'),
+                    DB::raw('SUM(amount) as revenue')
+                )
+                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
+                ->orderBy('year')
+                ->orderBy('month')
+                ->get()
+                ->keyBy(fn($row) => $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT));
+
             $monthlyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
-                $revenue = (float) SubscriptionPayment::where('status', 'approved')
-                    ->whereYear('created_at', $date->year)
-                    ->whereMonth('created_at', $date->month)
-                    ->sum('amount');
+                $key = $date->format('Y-m');
+                $row = $monthlyData->get($key);
                 $monthlyRevenue[] = [
-                    'month' => $date->format('Y-m'),
+                    'month' => $key,
                     'label' => $date->format('M Y'),
-                    'revenue' => $revenue,
+                    'revenue' => (float) ($row->revenue ?? 0),
                 ];
             }
 

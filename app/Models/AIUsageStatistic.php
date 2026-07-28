@@ -11,6 +11,8 @@ class AIUsageStatistic extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_usage_statistics';
+
     protected $fillable = [
         'provider_id',
         'feature',

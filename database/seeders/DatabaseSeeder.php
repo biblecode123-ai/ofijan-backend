@@ -282,6 +282,7 @@ class DatabaseSeeder extends Seeder
             Activity\TutorPaymentSeeder::class,
             Activity\TutorReviewSeeder::class,
             StudentTestimonialSeeder::class,
+            Activity\ShowcasedStudentSeeder::class,
             QuestionFeedbackSeeder::class,
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,

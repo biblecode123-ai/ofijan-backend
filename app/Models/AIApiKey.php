@@ -12,6 +12,8 @@ class AIApiKey extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_api_keys';
+
     protected $fillable = [
         'provider_id',
         'name',
