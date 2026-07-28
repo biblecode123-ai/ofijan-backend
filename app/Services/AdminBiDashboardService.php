@@ -486,9 +486,13 @@ class AdminBiDashboardService
             $query->where('university_id', $filters['university_id']);
         }
 
-        // Filter by department (FK guard)
-        if (!empty($filters['department_id']) && \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
-            $query->where('department_id', $filters['department_id']);
+        // Filter by department (dept_id FK)
+        if (!empty($filters['department_id'])) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'dept_id')) {
+                $query->where('dept_id', $filters['department_id']);
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
+                $query->where('department_id', $filters['department_id']);
+            }
         }
 
         // Filter by subscription type
@@ -501,7 +505,7 @@ class AdminBiDashboardService
         }
 
         $orderByUniversity = \Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id') ? 'university_id' : 'university';
-        $orderByDepartment = \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id') ? 'department_id' : 'department';
+        $orderByDepartment = \Illuminate\Support\Facades\Schema::hasColumn('users', 'dept_id') ? 'dept_id' : (\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id') ? 'department_id' : 'department');
         $students = $query->orderBy($orderByUniversity)->orderBy($orderByDepartment)->get();
 
         $result = $students->map(function ($user) {
@@ -510,7 +514,7 @@ class AdminBiDashboardService
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
-                'department' => $user->department?->name,
+                'department' => $user->dept?->name ?? $user->department?->name ?? $user->department,
                 'university' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
                 'subscription_status' => $user->is_premium ? 'premium' : 'free',
                 'registration_date' => $user->created_at?->toDateString(),
@@ -589,6 +593,9 @@ class AdminBiDashboardService
         }
         if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id')) {
             $eagerLoads[] = 'department';
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'dept_id')) {
+            $eagerLoads[] = 'dept';
         }
         $query->with($eagerLoads);
 
@@ -687,10 +694,7 @@ class AdminBiDashboardService
                 ? $user->university 
                 : ($user->university?->name_en ?? $user->university?->name ?? null);
 
-            // Load dept relationship if not already loaded
-            if (!$user->relationLoaded('dept')) {
-                $user->load('dept');
-            }
+            // dept relationship is already eager-loaded above
 
             return [
                 'id' => $user->id,
