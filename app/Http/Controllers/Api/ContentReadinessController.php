@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\AIQuestionAnalysisJob;
-use App\Models\AISuggestion;
 use App\Models\Question;
 use App\Services\AI\AIQuestionAnalyzer;
 use App\Services\AI\OpenAIService;

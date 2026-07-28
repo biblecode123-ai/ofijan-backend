@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Run hourly to check and expire subscriptions (dedicated command)
         $schedule->command('subscriptions:expire')->hourly();
 
+        // Auto-renew points-unlocked premium every 4 hours (catches rewards expiring overnight)
+        $schedule->command('premium:auto-renew')->everyFourHours();
+
         // --- STUDY PLAN NOTIFICATIONS ---
         $schedule->command('studyplan:reminders')->everyFifteenMinutes();
         $schedule->command('studyplan:missed-tasks')->hourly();
@@ -57,6 +60,16 @@ class Kernel extends ConsoleKernel
 
         // Generate monthly affiliate reports
         $schedule->job(new \App\Jobs\Affiliate\GenerateAffiliateReports('monthly'))->monthlyOn(1, '06:00');
+
+        // --- INTELLIGENCE AUTOMATION ---
+        // Calculate competitor scores and rankings daily
+        $schedule->command('intelligence:automate --action=scores')->dailyAt('03:00');
+
+        // Track social media growth metrics daily
+        $schedule->command('intelligence:automate --action=growth --period=monthly')->dailyAt('04:00');
+
+        // Estimate competitor revenue weekly
+        $schedule->command('intelligence:automate --action=revenue')->weekly()->sundays()->at('05:00');
     }
 
     /**

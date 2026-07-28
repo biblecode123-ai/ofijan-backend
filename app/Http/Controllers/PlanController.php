@@ -135,7 +135,7 @@ class PlanController extends Controller
             ], 422);
         }
 
-        $plan->update($request->all());
+        $plan->update($validator->validated());
 
         return response()->json([
             'success' => true,

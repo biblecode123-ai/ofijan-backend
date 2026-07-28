@@ -18,7 +18,8 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'university_id' => $this->university_id,
-            'department' => $this->department,
+            'dept_id' => $this->dept_id,
+            'department_id' => $this->department_id,
         ];
 
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
@@ -29,7 +30,9 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'role' => $this->role_id ? ($this->role?->slug ?? 'student') : 'student',
+            'role' => $this->role_id
+                ? ($this->relationLoaded('role') ? ($this->role?->slug ?? 'student') : 'student')
+                : 'student',
             'is_active' => (bool) $this->is_active,
             'is_premium' => (bool) $this->is_premium,
             'premium_expires_at' => $this->premium_expires_at,
@@ -37,7 +40,19 @@ class UserResource extends JsonResource
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
-            'department' => $this->department,
+            'dept_id' => $this->dept_id,
+            'department' => $this->dept?->name ?? $this->department,
+            'dept' => $this->when($this->relationLoaded('dept') && $this->dept, fn() => [
+                'id' => $this->dept->id,
+                'name' => $this->dept->name,
+                'abbreviation' => $this->dept->abbreviation,
+            ]),
+            'department_id' => $this->department_id,
+            'department_detail' => $this->when($this->relationLoaded('department') && $this->department, fn() => [
+                'id' => $this->department->id,
+                'name' => $this->department->name,
+                'abbreviation' => $this->department->abbreviation,
+            ]),
             'university_id' => $this->university_id,
             'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
                 'id' => $this->university->id,
@@ -89,6 +104,10 @@ class UserResource extends JsonResource
                 return $this->studentExamPreferences->map(function ($preference) {
                     return [
                         'id' => $preference->id,
+                        'category_id' => $preference->category_id,
+                        'category_name' => $preference->category?->name,
+                        'department_id' => $preference->department_id,
+                        'department_name' => $preference->department?->name,
                         'preferred_difficulty' => $preference->preferred_difficulty,
                         'preferred_topics' => $preference->preferred_topics,
                         'preferred_time_limit' => $preference->preferred_time_limit,

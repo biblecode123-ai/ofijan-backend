@@ -101,7 +101,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
         'role_id',
         'telegram_user_id',
         'telegram_username',
@@ -121,6 +120,8 @@ class User extends Authenticatable
         'university_id',
         'gender',
         'department',
+        'dept_id',
+        'department_id',
         'referral_code',
         'referred_by',
     ];
@@ -217,12 +218,7 @@ class User extends Authenticatable
 
     public function role()
     {
-        // Check if 'role' column exists, otherwise use 'role_id'
-        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
-            return $this->belongsTo(\App\Models\Role::class, 'role', 'slug');
-        } else {
-            return $this->belongsTo(\App\Models\Role::class, 'role_id');
-        }
+        return $this->belongsTo(\App\Models\Role::class, 'role_id');
     }
 
     /**
@@ -272,6 +268,21 @@ class User extends Authenticatable
         return $this->hasMany(ExamAttempt::class, 'user_id');
     }
 
+    public function dept()
+    {
+        return $this->belongsTo(Department::class, 'dept_id');
+    }
+
+    public function latestExamAttempt()
+    {
+        return $this->hasOne(ExamAttempt::class, 'user_id')->latestOfMany();
+    }
+
+    public function latestActivityLog()
+    {
+        return $this->hasOne(UserActivityLog::class, 'user_id')->latestOfMany();
+    }
+
     public function studentExamPreferences()
     {
         return $this->hasMany(StudentExamPreference::class, 'student_id');
@@ -279,7 +290,7 @@ class User extends Authenticatable
 
     public function UserActivityLogs()
     {
-        return $this->hasMany(UserActivityLog::class, 'student_id');
+        return $this->hasMany(UserActivityLog::class, 'user_id');
     }
 
     /**
@@ -288,6 +299,38 @@ class User extends Authenticatable
     public function tutorProfile()
     {
         return $this->hasOne(TutorProfile::class, 'user_id');
+    }
+
+    /**
+     * Get tutor application for this user.
+     */
+    public function tutorApplication()
+    {
+        return $this->hasOne(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id')
+            ->latest('id');
+    }
+
+    /**
+     * Get all tutor applications for this user.
+     */
+    public function tutorApplications()
+    {
+        return $this->hasMany(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id');
+    }
+
+    /**
+     * Get tutor assignments where this user's tutor profile is assigned.
+     */
+    public function tutorAssignments()
+    {
+        return $this->hasManyThrough(
+            \App\Models\TutorMarketplace\TutorAssignment::class,
+            TutorProfile::class,
+            'user_id',
+            'tutor_profile_id',
+            'id',
+            'id'
+        );
     }
 
     /**
@@ -525,6 +568,14 @@ class User extends Authenticatable
     public function university()
     {
         return $this->belongsTo(University::class);
+    }
+
+    /**
+     * Get the department this user belongs to.
+     */
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Http\Resources\V1\Affiliate\PromoterResource;
 use App\Http\Resources\V1\Affiliate\SettingResource;
 use App\Http\Resources\V1\Affiliate\WithdrawalResource;
 use App\Models\Affiliate\AffiliatePromoter;
+use App\Models\Affiliate\AffiliateReferralLink;
 use App\Models\Affiliate\AffiliateWallet;
 use App\Models\PromoterProfile;
 use App\Models\Role;
@@ -28,6 +29,7 @@ use App\Services\Affiliate\SettingsService;
 use App\Services\Affiliate\WithdrawalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -432,9 +434,11 @@ class AdminAffiliateController extends BaseController
      */
     public function referralLinks(Request $request): JsonResponse
     {
-        $links = AffiliatePromoter::with(['referralLinks'])->get()
-            ->flatMap(fn ($p) => $p->referralLinks);
-        return $this->successResponse($links);
+        $perPage = $request->input('per_page', 15);
+        $links = AffiliateReferralLink::with(['promoter.user'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+        return $this->paginatedResponse($links);
     }
 
     // ========== ATTRIBUTIONS ==========
@@ -717,7 +721,9 @@ class AdminAffiliateController extends BaseController
      */
     public function settings(): JsonResponse
     {
-        $settings = \App\Models\Affiliate\AffiliateSetting::active()->get();
+        $settings = Cache::remember('affiliate_settings_list', 300, function () {
+            return \App\Models\Affiliate\AffiliateSetting::active()->get();
+        });
         return $this->resourceCollectionResponse(SettingResource::collection($settings));
     }
 
@@ -746,6 +752,7 @@ class AdminAffiliateController extends BaseController
             $request->value,
             $request->type
         );
+        Cache::forget('affiliate_settings_list');
         return $this->successResponse(new SettingResource($setting), 'Setting updated');
     }
 

@@ -241,6 +241,96 @@ class StudentExamPreferenceController extends BaseController
     }
 
     /**
+     * Store preference for the current authenticated user.
+     * Auto-sets student_id from the authenticated user to prevent IDOR.
+     */
+    public function storeMyPreference(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'preferred_difficulty' => 'nullable|in:easy,medium,hard',
+            'preferred_topics' => 'nullable|array',
+            'preferred_topics.*' => 'integer|exists:topics,id',
+            'preferred_time_limit' => 'nullable|integer|min:1|max:300',
+            'notification_settings' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $userId = $request->user()->id;
+
+        // Check if preference already exists for this student
+        $existingPreference = StudentExamPreference::where('student_id', $userId)->first();
+
+        if ($existingPreference) {
+            return $this->errorResponse('You already have an exam preference set. Use PUT to update it.', 422, [
+                'existing_preference' => new StudentExamPreferenceResource($existingPreference),
+            ]);
+        }
+
+        $data = $request->all();
+        $data['student_id'] = $userId;
+
+        $examPreference = StudentExamPreference::create($data);
+
+        return $this->createdResponse(new StudentExamPreferenceResource($examPreference), 'Your exam preference created successfully');
+    }
+
+    /**
+     * Update current authenticated user's preference.
+     * Scopes to the authenticated user to prevent IDOR.
+     */
+    public function updateMyPreference(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'category_id' => 'nullable|exists:exam_categories,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'preferred_difficulty' => 'nullable|in:easy,medium,hard',
+            'preferred_topics' => 'nullable|array',
+            'preferred_topics.*' => 'integer|exists:topics,id',
+            'preferred_time_limit' => 'nullable|integer|min:1|max:300',
+            'notification_settings' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $examPreference = StudentExamPreference::where('student_id', $request->user()->id)->first();
+
+        if (!$examPreference) {
+            return $this->notFoundResponse('No exam preference found for your account. Create one first using POST.');
+        }
+
+        // Filter out student_id to prevent privilege escalation via IDOR
+        $data = $request->all();
+        unset($data['student_id']);
+        $examPreference->update($data);
+
+        return $this->successResponse(new StudentExamPreferenceResource($examPreference), 'Your exam preference updated successfully');
+    }
+
+    /**
+     * Delete current authenticated user's preference.
+     * Scopes to the authenticated user to prevent IDOR.
+     */
+    public function destroyMyPreference(Request $request): JsonResponse
+    {
+        $examPreference = StudentExamPreference::where('student_id', $request->user()->id)->first();
+
+        if (!$examPreference) {
+            return $this->notFoundResponse('No exam preference found for your account.');
+        }
+
+        $examPreference->delete();
+
+        return $this->noContentResponse('Your exam preference deleted successfully');
+    }
+
+    /**
      * Get current authenticated user's preference summary.
      */
     public function getMySummary(Request $request): JsonResponse

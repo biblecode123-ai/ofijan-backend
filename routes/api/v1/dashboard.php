@@ -37,6 +37,17 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
     // Reports
     Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
+
+    // Admin routes for exam preference management
+    Route::get('/admin/exam-preferences', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'index']);
+    Route::post('/admin/exam-preferences', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'store']);
+    Route::get('/admin/exam-preferences/search', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'search']);
+    Route::get('/admin/exam-preferences/statistics', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'getStatistics']);
+    Route::get('/admin/exam-preferences/dashboard', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'getDashboardOverview']);
+    Route::get('/admin/exam-preferences/difficulty/{difficulty}', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'getByDifficulty']);
+    Route::get('/admin/exam-preferences/student/{studentId}', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'getStudentPreferences']);
+    Route::get('/admin/exam-preferences/student/{studentId}/summary', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'getStudentSummary']);
+    Route::get('/admin/exam-preferences/{id}', [\App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController::class, 'show']);
 });
 
 // ---------- ENCODER DASHBOARD ----------

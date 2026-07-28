@@ -55,7 +55,8 @@ class AuthController extends BaseController
             ]);
 
             try {
-                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+                $roleName = is_string($user->role) ? $user->role : ($user->role->name ?? 'Student');
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . $roleName);
             } catch (\Exception $e) {
                 \Log::warning('Telegram notification failed: ' . $e->getMessage());
             }
@@ -108,7 +109,7 @@ class AuthController extends BaseController
             return $this->errorResponse('Invalid login credentials', 401);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->with(['role', 'department'])->first();
 
         if (! $user->is_active) {
             \Log::warning('Inactive user attempted login', [
@@ -170,6 +171,7 @@ class AuthController extends BaseController
                     'studentExamPreferences',
                     'userActivityLogs',
                     'university',
+                    'department',
                 ]);
             } catch (\Exception $e) {
                 \Log::warning('Failed to load user relationships: ' . $e->getMessage());
@@ -205,7 +207,7 @@ class AuthController extends BaseController
             'telegram_chat_id' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
-            'department' => 'nullable|string|max:255',
+            'department_id' => 'nullable|integer|exists:departments,id',
             'university_id' => 'nullable|integer|exists:universities,id',
         ]);
 
@@ -215,14 +217,81 @@ class AuthController extends BaseController
 
         $user->update($request->only([
             'name', 'email', 'telegram_username', 'telegram_chat_id',
-            'phone_number', 'gender', 'department', 'university_id',
+            'phone_number', 'gender', 'department_id', 'university_id',
         ]));
 
-        $user->load('university');
+        $user->load('university', 'department');
 
         return $this->successResponse([
             'user' => new UserResource($user),
         ], 'Profile updated successfully');
+    }
+
+    /**
+     * Register a new promoter account.
+     *
+     * Auto-assigns the 'promoter' role (no approval needed).
+     * Creates a Sanctum token for immediate authentication.
+     *
+     * @param  RegisterRequest  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function registerPromoter(RegisterRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $promoterRole = Role::where('slug', 'promoter')->first();
+
+        if (!$promoterRole) {
+            return $this->serverErrorResponse('Promoter role is not configured. Please contact the administrator.');
+        }
+
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => $promoterRole->id,
+                'is_active' => true,
+                'must_change_password' => true,
+                'telegram_username' => $request->telegram_username ?? null,
+                'telegram_chat_id' => $request->telegram_chat_id ?? null,
+                'phone_number' => $request->phone_number ?? null,
+            ]);
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            \Log::info('Promoter registered successfully', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => $request->ip(),
+            ]);
+
+            try {
+                \App\Models\UserActivityLog::create([
+                    'user_id' => $user->id,
+                    'activity_type' => 'promoter_registration',
+                    'description' => 'User registered as an affiliate promoter',
+                ]);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+            }
+
+            return $this->createdResponse([
+                'user' => new UserResource($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'role' => 'promoter',
+            ], 'Promoter account created successfully. Please change your password on first login.');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Promoter Registration Database Error: ' . $e->getMessage());
+            return $this->serverErrorResponse(
+                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+            );
+        } catch (\Exception $e) {
+            \Log::error('Promoter Registration Error: ' . $e->getMessage());
+            return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
+        }
     }
 
     /**

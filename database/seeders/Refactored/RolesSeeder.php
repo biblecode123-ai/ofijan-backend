@@ -38,6 +38,7 @@ class RolesSeeder extends Seeder
             ['id' => 2, 'name' => 'Student', 'slug' => 'student', 'description' => 'Student'],
             ['id' => 3, 'name' => 'Teacher', 'slug' => 'teacher', 'description' => 'Teacher'],
             ['id' => 4, 'name' => 'Encoder', 'slug' => 'encoder', 'description' => 'Data Encoder'],
+            ['id' => 5, 'name' => 'Promoter', 'slug' => 'promoter', 'description' => 'Affiliate marketing promoter who can earn commissions by referring users'],
         ];
         DB::table('roles')->insertOrIgnore($data);
     }

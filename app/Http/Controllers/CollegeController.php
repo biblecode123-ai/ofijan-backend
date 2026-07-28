@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 use App\Models\College;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ class CollegeController extends Controller
     public function listAll(): JsonResponse
     {
         try {
-            $colleges = College::orderBy('name', 'asc')->get();
+            $colleges = Cache::rememberColleges();
             return response()->json($colleges);
         } catch (\Exception $e) {
             return response()->json([
@@ -35,7 +36,7 @@ class CollegeController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $colleges
-            ]);
+            ])->header('Cache-Control', 'private, max-age=60');
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

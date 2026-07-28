@@ -444,6 +444,8 @@ class LeaderboardController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
+
         $query = Leaderboard::with(['student'])
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
@@ -456,9 +458,10 @@ class LeaderboardController extends Controller
 
         $leaderboard = $query->orderBy('score', 'desc')
             ->orderBy('time_taken', 'asc')
-            ->get()
-            ->map(function ($entry, $index) {
-            $entry->rank = $index + 1;
+            ->paginate($perPage);
+
+        $leaderboard->getCollection()->transform(function ($entry, $index) use ($leaderboard, $perPage) {
+            $entry->rank = ($leaderboard->currentPage() - 1) * $perPage + $index + 1;
             return $entry;
         });
 
@@ -682,22 +685,31 @@ class LeaderboardController extends Controller
 
         $type = $request->input('leaderboard_type');
 
-        $query = Leaderboard::whereHas('student', function ($query) {
+        $baseQuery = Leaderboard::whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             });
 
         if ($type) {
-            $query->where('leaderboard_type', $type);
+            $baseQuery->where('leaderboard_type', $type);
         }
 
-        // Basic statistics
+        // Single aggregate query for all basic statistics
+        $aggregate = (clone $baseQuery)->selectRaw('
+            COUNT(*) as total_entries,
+            AVG(score) as average_score,
+            AVG(time_taken) as average_time,
+            MAX(score) as highest_score,
+            MIN(score) as lowest_score,
+            AVG(accuracy_rate) as average_accuracy
+        ')->first();
+
         $stats = [
-            'total_entries' => $query->count(),
-            'average_score' => round($query->avg('score') ?? 0, 2),
-            'average_time' => round($query->avg('time_taken') ?? 0, 0),
-            'highest_score' => $query->max('score') ?? 0,
-            'lowest_score' => $query->min('score') ?? 0,
-            'average_accuracy' => round($query->avg('accuracy_rate') ?? 0, 2),
+            'total_entries' => $aggregate->total_entries,
+            'average_score' => round($aggregate->average_score ?? 0, 2),
+            'average_time' => round($aggregate->average_time ?? 0, 0),
+            'highest_score' => $aggregate->highest_score ?? 0,
+            'lowest_score' => $aggregate->lowest_score ?? 0,
+            'average_accuracy' => round($aggregate->average_accuracy ?? 0, 2),
         ];
 
         // Entries by type
@@ -895,12 +907,19 @@ class LeaderboardController extends Controller
             $leaderboardEntries[] = $entry;
         }
 
-        // Sort by score and assign ranks
+        // Sort by score and assign ranks using bulk update
         $sortedEntries = collect($leaderboardEntries)->sortByDesc('score');
+        $caseParts = [];
         $rank = 1;
+        $sortedIds = [];
         foreach ($sortedEntries as $entry) {
-            Leaderboard::where('id', $entry->id)->update(['rank' => $rank]);
+            $caseParts[] = "WHEN id = {$entry->id} THEN {$rank}";
+            $sortedIds[] = $entry->id;
             $rank++;
+        }
+        if (!empty($sortedIds)) {
+            $caseExpr = DB::raw('CASE ' . implode(' ', $caseParts) . ' END');
+            Leaderboard::whereIn('id', $sortedIds)->update(['rank' => $caseExpr]);
         }
 
         return response()->json([
@@ -1017,21 +1036,25 @@ class LeaderboardController extends Controller
                 $query->whereBetween('created_at', [$startDate, $endDate]);
             }
 
-            $attempts = $query->get();
-            $totalParticipants = $attempts->pluck('student_id')->unique()->count();
-            $totalQuizzes = $attempts->count();
-            $totalCorrect = $attempts->sum('correct_answers');
-            $totalWrong = $attempts->sum('wrong_answers');
-            $totalQuestions = $attempts->sum('total_questions');
+            $stats = (clone $query)->selectRaw('
+                COUNT(*) as total_quizzes,
+                COUNT(DISTINCT student_id) as total_participants,
+                COALESCE(SUM(correct_answers), 0) as total_correct,
+                COALESCE(SUM(wrong_answers), 0) as total_wrong,
+                COALESCE(SUM(total_questions), 0) as total_questions
+            ')->first();
+
+            $totalQuestions = $stats->total_questions;
+            $totalCorrect = $stats->total_correct;
             $accuracyRate = $totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0;
 
             $summaries[$type] = [
                 'period_start' => $type !== 'lifetime' ? $startDate->toDateString() : null,
                 'period_end' => $type !== 'lifetime' ? $endDate->toDateString() : null,
-                'total_quizzes_participated' => $totalQuizzes,
-                'total_participants' => $totalParticipants,
+                'total_quizzes_participated' => $stats->total_quizzes,
+                'total_participants' => $stats->total_participants,
                 'total_correct_answers' => $totalCorrect,
-                'total_wrong_answers' => $totalWrong,
+                'total_wrong_answers' => $stats->total_wrong,
                 'total_questions_answered' => $totalQuestions,
                 'accuracy_rate' => round($accuracyRate, 2),
             ];

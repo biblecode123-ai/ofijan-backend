@@ -59,9 +59,9 @@ return [
             'strict' => true,
             'engine' => null,
             'dump' => [
-                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''), // Path to mysqldump binary
+                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''),
                 'use_single_transaction' => true,
-                'timeout' => 60 * 5, // 5 minute timeout for backups
+                'timeout' => 60 * 5,
             ],
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
@@ -69,9 +69,6 @@ return [
             ]) : [
                 PDO::ATTR_EMULATE_PREPARES => false,
             ],
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
         ],
 
         'pgsql' => [

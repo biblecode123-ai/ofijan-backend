@@ -12,7 +12,7 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'university_id' => $this->university_id,
-            'department' => $this->department,
+            'department_id' => $this->department_id,
         ];
 
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
@@ -31,7 +31,11 @@ class UserResource extends JsonResource
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
-            'department' => $this->department,
+            'department_id' => $this->department_id,
+            'department' => $this->when($this->relationLoaded('department') && $this->department, fn() => [
+                'id' => $this->department->id,
+                'name' => $this->department->name,
+            ]),
             'university_id' => $this->university_id,
             'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
                 'id' => $this->university->id,

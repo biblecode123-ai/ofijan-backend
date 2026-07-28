@@ -14,7 +14,8 @@ class Competitor extends BaseModel
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'website', 'logo', 'country', 'city',
         'founded_year', 'target_market', 'business_model', 'company_size', 'threat_score',
-        'threat_level', 'ai_discovered', 'ai_confidence_score', 'status', 'notes'
+        'threat_level', 'ai_discovered', 'ai_confidence_score', 'status', 'notes',
+        'funding_stage', 'total_funding', 'key_investors'
     ];
 
     public function category(): BelongsTo

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\AISuggestion;
+use App\Models\AIContentSuggestion;
 use App\Models\Question;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class AISuggestionController extends Controller
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
 
-        $query = AISuggestion::with(['question']);
+        $query = AIContentSuggestion::with(['question']);
 
         if (! empty($validated['question_id'])) {
             $query->where('question_id', $validated['question_id']);
@@ -59,7 +59,7 @@ class AISuggestionController extends Controller
 
     public function approve(Request $request, int $id): JsonResponse
     {
-        $suggestion = AISuggestion::find($id);
+        $suggestion = AIContentSuggestion::find($id);
 
         if (! $suggestion) {
             return response()->json(['success' => false, 'message' => 'Suggestion not found'], 404);
@@ -120,7 +120,7 @@ class AISuggestionController extends Controller
 
     public function reject(Request $request, int $id): JsonResponse
     {
-        $suggestion = AISuggestion::find($id);
+        $suggestion = AIContentSuggestion::find($id);
 
         if (! $suggestion) {
             return response()->json(['success' => false, 'message' => 'Suggestion not found'], 404);
@@ -160,7 +160,7 @@ class AISuggestionController extends Controller
 
         try {
             foreach ($validated['ids'] as $id) {
-                $suggestion = AISuggestion::find($id);
+                $suggestion = AIContentSuggestion::find($id);
 
                 if (! $suggestion || $suggestion->status !== 'pending') {
                     continue;
@@ -209,16 +209,16 @@ class AISuggestionController extends Controller
 
     public function stats(): JsonResponse
     {
-        $stats = AISuggestion::selectRaw('
+        $stats = AIContentSuggestion::selectRaw('
             status,
             type,
             COUNT(*) as count,
             AVG(confidence_score) as avg_confidence
         ')->groupBy('status', 'type')->get();
 
-        $pendingCount = AISuggestion::where('status', 'pending')->count();
-        $approvedCount = AISuggestion::where('status', 'approved')->count();
-        $rejectedCount = AISuggestion::where('status', 'rejected')->count();
+        $pendingCount = AIContentSuggestion::where('status', 'pending')->count();
+        $approvedCount = AIContentSuggestion::where('status', 'approved')->count();
+        $rejectedCount = AIContentSuggestion::where('status', 'rejected')->count();
 
         return response()->json([
             'success' => true,

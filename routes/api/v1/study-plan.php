@@ -24,16 +24,23 @@ Route::get('study-plans', [StudyPlanController::class, 'index']);
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('admin/study/plans', [StudyAdminController::class, 'plans']);
     Route::get('admin/study/plans/{id}', [StudyAdminController::class, 'planDetail']);
+    Route::get('admin/study/tasks', [StudyAdminController::class, 'tasks']);
+    Route::get('admin/study/tasks/{id}', [StudyAdminController::class, 'taskDetail']);
+    Route::get('admin/study/sessions', [StudyAdminController::class, 'sessions']);
+    Route::get('admin/study/quizzes', [StudyAdminController::class, 'quizzes']);
+    Route::get('admin/study/quizzes/{id}', [StudyAdminController::class, 'quizDetail']);
+    Route::get('admin/study/progress', [StudyAdminController::class, 'progress']);
+    Route::get('admin/study/at-risk', [StudyAdminController::class, 'atRiskStudents']);
     Route::get('admin/study/analytics', [StudyAdminController::class, 'analytics']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Study Plans - protected routes
-    Route::get('study-plans/{id}', [StudyPlanController::class, 'show']);
-    Route::post('study-plans', [StudyPlanController::class, 'store']);
-    Route::put('study-plans/{id}', [StudyPlanController::class, 'update']);
-    Route::delete('study-plans/{id}', [StudyPlanController::class, 'destroy']);
-    
+    // Study Plans
+    Route::apiResource('study-plans', StudyPlanController::class);
+
+    // Student plans alias (for frontend routing)
+    Route::get('student-plans', [StudyPlanController::class, 'index']);
+
     Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
     Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);

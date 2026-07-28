@@ -23,4 +23,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/admin/users/{id}/make-premium', [SubscriptionController::class, 'makePremium']);
     Route::post('/admin/users/{id}/remove-premium', [SubscriptionController::class, 'removePremium']);
     Route::post('/admin/users/{id}/giveaway', [SubscriptionController::class, 'giveaway']);
+    Route::post('/admin/users/{id}/extend-premium', [SubscriptionController::class, 'extendPremium']);
+    Route::post('/admin/users/{id}/cancel-subscription', [SubscriptionController::class, 'cancelSubscription']);
 });

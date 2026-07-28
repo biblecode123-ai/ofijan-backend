@@ -13,10 +13,10 @@ class MultiRoleMiddleware
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @param  string  ...$roles
+     * @param  string  $roles  Comma-separated list of allowed role slugs (e.g. "admin,encoder")
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    public function handle(Request $request, Closure $next, ...$roles)
+    public function handle(Request $request, Closure $next, $roles = '')
     {
         try {
             // Prevent recursive calls by checking if role check was already done
@@ -31,6 +31,9 @@ class MultiRoleMiddleware
                 ], 401);
             }
 
+            // Split comma-separated roles into an array
+            $allowedRoles = array_map('trim', explode(',', $roles));
+
             // Get user with minimal attributes to avoid triggering relationships
             $user = Auth::user();
             
@@ -39,19 +42,26 @@ class MultiRoleMiddleware
 
             // Check if user has any of the required roles
             $hasAccess = false;
+            $userRoleName = null;
+
             if (method_exists($user, 'hasAnyRole')) {
-                $hasAccess = $user->hasAnyRole($roles);
+                $hasAccess = $user->hasAnyRole($allowedRoles);
             } else {
                 // Manual fallback check
-                $userRoleSlug = is_object($userRole) && isset($userRole->slug) ? $userRole->slug : (string)$userRole;
-                $hasAccess = in_array($userRoleSlug, $roles);
+                if (is_object($userRole) && isset($userRole->slug)) {
+                    $userRoleName = $userRole->slug;
+                    $hasAccess = in_array($userRole->slug, $allowedRoles);
+                } else {
+                    $userRoleName = (string)$userRole;
+                    $hasAccess = in_array((string)$userRole, $allowedRoles);
+                }
             }
 
             if (!$hasAccess) {
                 return response()->json([
                     'message' => 'Unauthorized. You do not have permission to access this resource.',
-                    'required_roles' => $roles,
-                    'your_role' => is_object($userRole) && isset($userRole->slug) ? $userRole->slug : $userRole
+                    'required_roles' => $allowedRoles,
+                    'your_role' => $userRoleName,
                 ], 403);
             }
 

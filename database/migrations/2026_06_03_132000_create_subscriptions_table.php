@@ -21,6 +21,7 @@ return new class extends Migration
             $table->enum('source', ['payment', 'admin', 'giveaway']);
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
