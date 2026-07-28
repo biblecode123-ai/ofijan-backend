@@ -25,7 +25,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->index(['role_id', 'dept_id'], 'users_role_dept_index');
+            // Use department_id instead of dept_id (dept_id migration failed, department_id exists)
+            $table->index(['role_id', 'department_id'], 'users_role_dept_index');
             $table->index(['role_id', 'university_id', 'created_at'], 'users_role_university_created_index');
         });
     }
