@@ -9,11 +9,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Master Switch
     |--------------------------------------------------------------------------
-    |
-    | This option may be used to disable all Telescope watchers regardless
-    | of their individual configuration, which simply provides a single
-    | and convenient way to enable or disable Telescope data storage.
-    |
     */
 
     'enabled' => env('TELESCOPE_ENABLED', true),
@@ -22,11 +17,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Domain
     |--------------------------------------------------------------------------
-    |
-    | This is the subdomain where Telescope will be accessible from. If the
-    | setting is null, Telescope will reside under the same domain as the
-    | application. Otherwise, this value will be used as the subdomain.
-    |
     */
 
     'domain' => env('TELESCOPE_DOMAIN'),
@@ -35,11 +25,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Path
     |--------------------------------------------------------------------------
-    |
-    | This is the URI path where Telescope will be accessible from. Feel free
-    | to change this path to anything you like. Note that the URI will not
-    | affect the paths of its internal API that aren't exposed to users.
-    |
     */
 
     'path' => env('TELESCOPE_PATH', 'telescope'),
@@ -48,11 +33,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Storage Driver
     |--------------------------------------------------------------------------
-    |
-    | This configuration options determines the storage driver that will
-    | be used to store Telescope's data. In addition, you may set any
-    | custom options as needed by the particular driver you choose.
-    |
     */
 
     'driver' => env('TELESCOPE_DRIVER', 'database'),
@@ -68,11 +48,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Queue
     |--------------------------------------------------------------------------
-    |
-    | This configuration options determines the queue connection and queue
-    | which will be used to process ProcessPendingUpdate jobs. This can
-    | be changed if you would prefer to use a non-default connection.
-    |
     */
 
     'queue' => [
@@ -85,11 +60,6 @@ return [
     |--------------------------------------------------------------------------
     | Telescope Route Middleware
     |--------------------------------------------------------------------------
-    |
-    | These middleware will be assigned to every Telescope route, giving you
-    | the chance to add your own middleware to this list or change any of
-    | the existing middleware. Or, you can simply stick with this list.
-    |
     */
 
     'middleware' => [
@@ -102,14 +72,13 @@ return [
     | Allowed / Ignored Paths & Commands
     |--------------------------------------------------------------------------
     |
-    | The following array lists the URI paths and Artisan commands that will
-    | not be watched by Telescope. In addition to this list, some Laravel
-    | commands, like migrations and queue commands, are always ignored.
-    |
+    | Restrict to API routes only — this is a query-monitoring tool in this
+    | project, not a general dev dashboard. The 'only_paths' filter prevents
+    | Telescope from recording horizon, health-check, and other noise.
     */
 
     'only_paths' => [
-        // 'api/*'
+        'api/*',
     ],
 
     'ignore_paths' => [
@@ -121,7 +90,7 @@ return [
     ],
 
     'ignore_commands' => [
-        //
+        'telescope:prune',
     ],
 
     /*
@@ -129,66 +98,64 @@ return [
     | Telescope Watchers
     |--------------------------------------------------------------------------
     |
-    | The following array lists the "watchers" that will be registered with
-    | Telescope. The watchers gather the application's profile data when
-    | a request or task is executed. Feel free to customize this list.
+    | Only the watchers relevant to slow-query monitoring are enabled:
+    |   - QueryWatcher   → captures SQL with timing; 'slow' = 100 ms threshold
+    |   - RequestWatcher → shows which endpoint triggered the slow query
+    |   - ExceptionWatcher → captures 500s that might be caused by slow queries
+    |   - LogWatcher      → captures error-level logs only
     |
+    | All other watchers (Cache, Mail, Notification, Job, etc.) are disabled
+    | to avoid bloating the telescope_entries table with irrelevant data.
     */
 
     'watchers' => [
-        Watchers\BatchWatcher::class => env('TELESCOPE_BATCH_WATCHER', true),
+        Watchers\BatchWatcher::class => env('TELESCOPE_BATCH_WATCHER', false),
 
         Watchers\CacheWatcher::class => [
-            'enabled' => env('TELESCOPE_CACHE_WATCHER', true),
+            'enabled' => env('TELESCOPE_CACHE_WATCHER', false),
             'hidden' => [],
             'ignore' => [],
         ],
 
         Watchers\ClientRequestWatcher::class => [
-            'enabled' => env('TELESCOPE_CLIENT_REQUEST_WATCHER', true),
-            'ignore_hosts' => [],
+            'enabled' => env('TELESCOPE_CLIENT_REQUEST_WATCHER', false),
         ],
 
         Watchers\CommandWatcher::class => [
-            'enabled' => env('TELESCOPE_COMMAND_WATCHER', true),
+            'enabled' => env('TELESCOPE_COMMAND_WATCHER', false),
             'ignore' => [],
         ],
 
         Watchers\DumpWatcher::class => [
-            'enabled' => env('TELESCOPE_DUMP_WATCHER', true),
+            'enabled' => env('TELESCOPE_DUMP_WATCHER', false),
             'always' => env('TELESCOPE_DUMP_WATCHER_ALWAYS', false),
         ],
 
         Watchers\EventWatcher::class => [
-            'enabled' => env('TELESCOPE_EVENT_WATCHER', true),
+            'enabled' => env('TELESCOPE_EVENT_WATCHER', false),
             'ignore' => [],
         ],
 
         Watchers\ExceptionWatcher::class => env('TELESCOPE_EXCEPTION_WATCHER', true),
 
         Watchers\GateWatcher::class => [
-            'enabled' => env('TELESCOPE_GATE_WATCHER', true),
-            'ignore_abilities' => [],
-            'ignore_packages' => true,
-            'ignore_paths' => [],
+            'enabled' => env('TELESCOPE_GATE_WATCHER', false),
         ],
 
-        Watchers\JobWatcher::class => env('TELESCOPE_JOB_WATCHER', true),
+        Watchers\JobWatcher::class => env('TELESCOPE_JOB_WATCHER', false),
 
         Watchers\LogWatcher::class => [
             'enabled' => env('TELESCOPE_LOG_WATCHER', true),
             'level' => 'error',
         ],
 
-        Watchers\MailWatcher::class => env('TELESCOPE_MAIL_WATCHER', true),
+        Watchers\MailWatcher::class => env('TELESCOPE_MAIL_WATCHER', false),
 
         Watchers\ModelWatcher::class => [
-            'enabled' => env('TELESCOPE_MODEL_WATCHER', true),
-            'events' => ['eloquent.*'],
-            'hydrations' => true,
+            'enabled' => env('TELESCOPE_MODEL_WATCHER', false),
         ],
 
-        Watchers\NotificationWatcher::class => env('TELESCOPE_NOTIFICATION_WATCHER', true),
+        Watchers\NotificationWatcher::class => env('TELESCOPE_NOTIFICATION_WATCHER', false),
 
         Watchers\QueryWatcher::class => [
             'enabled' => env('TELESCOPE_QUERY_WATCHER', true),
@@ -197,16 +164,18 @@ return [
             'slow' => 100,
         ],
 
-        Watchers\RedisWatcher::class => env('TELESCOPE_REDIS_WATCHER', true),
+        Watchers\RedisWatcher::class => env('TELESCOPE_REDIS_WATCHER', false),
 
         Watchers\RequestWatcher::class => [
             'enabled' => env('TELESCOPE_REQUEST_WATCHER', true),
             'size_limit' => env('TELESCOPE_RESPONSE_SIZE_LIMIT', 64),
-            'ignore_http_methods' => [],
-            'ignore_status_codes' => [],
+
+            // Ignore health-check and non-API requests for cleaner data
+            'ignore_http_methods' => ['OPTIONS'],
+            'ignore_status_codes' => [404],
         ],
 
-        Watchers\ScheduleWatcher::class => env('TELESCOPE_SCHEDULE_WATCHER', true),
-        Watchers\ViewWatcher::class => env('TELESCOPE_VIEW_WATCHER', true),
+        Watchers\ScheduleWatcher::class => env('TELESCOPE_SCHEDULE_WATCHER', false),
+        Watchers\ViewWatcher::class => env('TELESCOPE_VIEW_WATCHER', false),
     ],
 ];
