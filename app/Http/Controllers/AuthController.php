@@ -51,7 +51,8 @@ class AuthController extends Controller
 
             // Notify admins via Telegram
             try {
-                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . ($user->role->name ?? 'Student'));
+                $roleName = is_string($user->role) ? $user->role : ($user->role->name ?? 'Student');
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . $roleName);
             } catch (\Exception $e) {
                 \Log::warning('Telegram notification failed: ' . $e->getMessage());
             }
@@ -114,7 +115,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->with('role')->first();
 
         // Check if user account is active
         if (! $user->is_active) {
@@ -216,6 +217,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,'.$user->id,
+            'phone_number' => 'nullable|string|max:20',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);

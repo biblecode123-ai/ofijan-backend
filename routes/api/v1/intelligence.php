@@ -1,10 +1,12 @@
 <?php
 
-use App\Http\Controllers\Api\CompetitorController;
-use App\Http\Controllers\Api\IntelligenceController;
+use App\Http\Controllers\Api\V1\Intelligence\CompetitorController;
+use App\Http\Controllers\Api\V1\Intelligence\GrowthController;
+use App\Http\Controllers\Api\V1\Intelligence\IntelligenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+    // Competitor endpoints
     Route::get('/competitors', [CompetitorController::class, 'index']);
     Route::get('/competitors/categories', [CompetitorController::class, 'categories']);
     Route::get('/competitors/alerts', [CompetitorController::class, 'alerts']);
@@ -28,5 +30,47 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('/competitors/{id}/content', [CompetitorController::class, 'contentItems']);
     Route::get('/competitors/{id}/campaigns', [CompetitorController::class, 'campaigns']);
 
+    // Intelligence dashboard
     Route::get('/intelligence/dashboard', [IntelligenceController::class, 'dashboard']);
+
+    // ─── GROWTH TRACKING ────────────────────────────────
+    Route::prefix('growth')->group(function () {
+        Route::get('/dashboard', [GrowthController::class, 'growthDashboard']);
+        Route::get('/competitor/{id}', [GrowthController::class, 'competitorGrowth']);
+    });
+
+    // Intelligence-prefixed growth aliases (frontend expects /intelligence/growth/*)
+    Route::prefix('intelligence/growth')->group(function () {
+        Route::get('/dashboard', [GrowthController::class, 'growthDashboard']);
+        Route::get('/competitor/{id}', [GrowthController::class, 'competitorGrowth']);
+    });
+
+    // ─── COMPETITOR RANKINGS ────────────────────────────
+    Route::prefix('rankings')->group(function () {
+        Route::get('/', [GrowthController::class, 'rankingDashboard']);
+        Route::post('/recalculate', [GrowthController::class, 'recalculateScores']);
+    });
+
+    // Intelligence-prefixed ranking aliases (frontend expects /intelligence/rankings/*)
+    Route::prefix('intelligence/rankings')->group(function () {
+        Route::get('/', [GrowthController::class, 'rankingDashboard']);
+        Route::post('/recalculate', [GrowthController::class, 'recalculateScores']);
+    });
+
+    // ─── REVENUE INTELLIGENCE ───────────────────────────
+    Route::prefix('revenue')->group(function () {
+        Route::get('/estimates', [GrowthController::class, 'revenueEstimates']);
+        Route::post('/estimate/{id}', [GrowthController::class, 'estimateCompetitorRevenue']);
+    });
+
+    // ─── AI ANALYSIS ────────────────────────────────────
+    Route::prefix('ai-analysis')->group(function () {
+        Route::post('/weekly-summary', [GrowthController::class, 'weeklySummary']);
+        Route::get('/swot/{id}', [GrowthController::class, 'swotAnalysis']);
+        Route::post('/growth-analysis', [GrowthController::class, 'growthAnalysis']);
+        Route::post('/opportunities', [GrowthController::class, 'marketOpportunities']);
+        Route::post('/threats', [GrowthController::class, 'threatDetection']);
+        Route::post('/recommendations', [GrowthController::class, 'strategicRecommendations']);
+        Route::post('/pain-points', [GrowthController::class, 'customerPainPoints']);
+    });
 });

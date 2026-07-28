@@ -16,6 +16,9 @@ class PlanResource extends JsonResource
             'duration_days' => $this->duration_days,
             'description' => $this->description,
             'is_active' => $this->is_active,
+            'trial_type' => $this->trial_type,
+            'feature_limits' => $this->feature_limits,
+            'has_unlimited_access' => (bool) $this->has_unlimited_access,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

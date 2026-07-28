@@ -110,30 +110,32 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
-    return response()->json(\App\Models\Department::orderBy('name')->with(['college', 'exams.category'])->get());
+    $departments = \Illuminate\Support\Facades\Cache::remember(
+        'ofijan_' . config('app.env', 'production') . '_dept_list',
+        3600,
+        fn () => \App\Models\Department::orderBy('name')
+            ->with(['college', 'exams.category'])
+            ->get()
+    );
+
+    return response()->json($departments)
+        ->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
 });
 Route::get('/departments/public', function () {
     try {
-        // Try without college relationship first to avoid foreign key issues
-        $departments = \App\Models\Department::orderBy('name')
-            ->withCount('exams')
-            ->get();
-        
-        // Then try to load college for each department individually
-        foreach ($departments as $dept) {
-            try {
-                $dept->load('college');
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::warning('Failed to load college for department ' . $dept->id);
-            }
-        }
-        
-        \Illuminate\Support\Facades\Log::info('Departments fetched', ['count' => $departments->count()]);
-        
+        $departments = \Illuminate\Support\Facades\Cache::remember(
+            'ofijan_' . config('app.env', 'production') . '_departments_public',
+            3600,
+            fn () => \App\Models\Department::orderBy('name')
+                ->with(['college'])
+                ->withCount('exams')
+                ->get()
+        );
+
         return response()->json([
             'success' => true,
             'data' => $departments
-        ]);
+        ])->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
     } catch (\Exception $e) {
         \Illuminate\Support\Facades\Log::error('Failed to fetch departments: ' . $e->getMessage());
         return response()->json([
@@ -411,6 +413,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Study Plans
                 Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
+
+                // Student plans alias (for frontend routing)
+                Route::get('student-plans', [\App\Http\Controllers\Api\StudyPlanController::class, 'index']);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
                 Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
                 Route::post('study-plans/{studyPlan}/pause', [\App\Http\Controllers\Api\StudyPlanController::class, 'pause']);
@@ -679,6 +684,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/admin/subscriptions', [SubscriptionController::class, 'index']);
                 Route::get('/admin/users/{id}/subscriptions', [SubscriptionController::class, 'userSubscriptions']);
                 Route::get('/admin/revenue', [SubscriptionController::class, 'revenue']);
+
+                // Admin study plans (alias for frontend)
+                Route::get('/admin/study-plans', [\App\Http\Controllers\Api\StudyAdminController::class, 'plans']);
 
                 // --- ADDED MISSING ADMIN ROUTES ---
                 Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);

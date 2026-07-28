@@ -26,9 +26,11 @@ class SubscriptionService
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -66,14 +68,58 @@ class SubscriptionService
         ]);
     }
 
+    public function extendSubscription(User $user, int $days, User $admin): array
+    {
+        $currentExpiration = $user->premium_expires_at && $user->premium_expires_at->isFuture()
+            ? $user->premium_expires_at
+            : now();
+
+        $newExpiration = $currentExpiration->addDays($days);
+
+        $subscription = Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => Subscription::where('user_id', $user->id)->latest('start_date')->value('plan_id'),
+            'start_date' => $currentExpiration,
+            'end_date' => $newExpiration,
+            'status' => 'active',
+            'source' => 'admin',
+            'created_by' => $admin->id,
+        ]);
+
+        $user->update([
+            'is_premium' => true,
+            'premium_expires_at' => $newExpiration,
+        ]);
+
+        return [
+            'subscription' => $subscription,
+            'premium_expires_at' => $newExpiration,
+        ];
+    }
+
+    public function cancelSubscription(User $user): void
+    {
+        Subscription::where('user_id', $user->id)
+            ->where('status', 'active')
+            ->update(['status' => 'cancelled']);
+
+        $user->update([
+            'is_premium' => false,
+            'premium_started_at' => null,
+            'premium_expires_at' => null,
+        ]);
+    }
+
     public function giveaway(User $user, User $admin, int $durationDays = 365): array
     {
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -162,7 +208,7 @@ class SubscriptionService
 
             return [
                 'monthly' => round($monthlyRevenue, 2),
-                'yearly' => round($totalRevenue, 2),
+                'lifetime' => round($totalRevenue, 2),
                 'total' => round($totalRevenue, 2),
                 'currency' => 'ETB',
                 'total_premium_subscribers' => $totalPremiumCount,

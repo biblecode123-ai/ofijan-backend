@@ -40,42 +40,23 @@ class DatabaseHealthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Test database connection on startup
-        $this->testConnection();
+        // Do NOT test DB connection on every request - causes 15s delay when DB is down
+        // Connection health is checked on-demand via health endpoint
     }
 
     /**
-     * Test database connection with retry logic.
+     * Test database connection (call on-demand, not on boot).
      */
     public function testConnection(): bool
     {
-        $attempt = 1;
-        
-        while ($attempt <= $this->maxRetries) {
-            try {
-                DB::connection()->getPdo();
-                DB::connection()->select('SELECT 1');
-                
-                if ($attempt > 1) {
-                    Log::info("Database connection successful after {$attempt} attempts");
-                }
-                
-                return true;
-            } catch (\Exception $e) {
-                $delay = $this->baseDelay * pow(2, $attempt - 1);
-                
-                Log::warning("Database connection attempt {$attempt} failed: {$e->getMessage()}. Retrying in {$delay}ms...");
-                
-                if ($attempt < $this->maxRetries) {
-                    usleep($delay * 1000); // Convert to microseconds
-                }
-                
-                $attempt++;
-            }
+        try {
+            DB::connection()->getPdo();
+            DB::connection()->select('SELECT 1');
+            return true;
+        } catch (\Exception $e) {
+            Log::warning("Database connection failed: {$e->getMessage()}");
+            return false;
         }
-        
-        Log::error("Database connection failed after {$this->maxRetries} attempts");
-        return false;
     }
 
     /**
@@ -331,5 +312,15 @@ class DatabaseHealthServiceProvider extends ServiceProvider
         if ($secs > 0 || empty($parts)) $parts[] = "{$secs}s";
 
         return implode(' ', $parts);
+    }
+
+    /**
+     * Format bytes to human readable size.
+     */
+    protected function formatBytes(int $bytes, int $precision = 2): string
+    {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $factor = floor((strlen((string) $bytes) - 1) / 3);
+        return sprintf("%.{$precision}f", $bytes / (1024 ** $factor)) . ' ' . $units[$factor];
     }
 }

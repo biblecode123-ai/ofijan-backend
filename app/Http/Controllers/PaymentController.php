@@ -175,6 +175,7 @@ class PaymentController extends Controller
         $payment->update([
             'status' => 'approved',
             'admin_id' => $admin->id,
+            'approved_at' => now(),
         ]);
 
         $plan = $payment->plan;
@@ -201,6 +202,13 @@ class PaymentController extends Controller
             'premium_expires_at' => $endDate,
         ]);
 
+        // Notify admins of the success
+        try {
+            $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
+        } catch (\Exception $e) {
+            \Log::error("Telegram notification failed: " . $e->getMessage());
+        }
+
         return response()->json([
             'message' => 'Payment approved successfully',
             'payment' => $payment->fresh(),
@@ -209,9 +217,6 @@ class PaymentController extends Controller
                 'end_date' => $endDate,
             ],
         ]);
-
-        // Notify admins of the success
-        $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
     }
 
     /**

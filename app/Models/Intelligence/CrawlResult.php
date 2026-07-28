@@ -11,6 +11,7 @@ class CrawlResult extends BaseModel
 
     protected $casts = [
         'data' => 'array',
+        'crawled_at' => 'datetime',
     ];
 
     public function source(): BelongsTo

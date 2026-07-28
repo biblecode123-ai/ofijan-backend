@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\StudentExamPreference
@@ -14,7 +13,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $category_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\ExamCategory $category
  * @property-read \App\Models\User $student
  * @property-read \App\Models\Topic|null $topic
@@ -30,10 +28,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class StudentExamPreference extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
-        'user_id',
+        'student_id',
         'category_id',
         'department_id',
         'preferred_difficulty',
@@ -49,7 +47,12 @@ class StudentExamPreference extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
     }
 
     public function category()

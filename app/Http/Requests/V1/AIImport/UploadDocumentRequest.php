@@ -13,8 +13,8 @@ class UploadDocumentRequest extends FormRequest
         if (!$this->user()) {
             return false;
         }
-        $role = $this->user()->getAttribute('role');
-        $roleSlug = is_object($role) && isset($role->slug) ? $role->slug : (string) ($role ?? '');
+        $role = $this->user()->role;
+        $roleSlug = $role?->slug ?? '';
         return in_array($roleSlug, ['admin', 'encoder']);
     }
 

@@ -108,7 +108,7 @@ trait ApiResponseTrait
     }
 
     /**
-     * Wrap paginated data in a consistent format.
+     * Wrap paginated data in a consistent format with meta and links.
      *
      * @param mixed $paginatedData
      * @param string $message
@@ -116,16 +116,60 @@ trait ApiResponseTrait
      */
     protected function paginatedResponse($paginatedData, string $message = 'Success')
     {
+        $currentPage = $paginatedData->currentPage();
+        $lastPage = $paginatedData->lastPage();
+        $baseUrl = request()->url();
+
         return response()->json([
             'success' => true,
             'message' => $message,
             'data' => $paginatedData->items(),
-            'pagination' => [
-                'current_page' => $paginatedData->currentPage(),
+            'meta' => [
+                'current_page' => $currentPage,
                 'per_page' => $paginatedData->perPage(),
                 'total' => $paginatedData->total(),
-                'total_pages' => $paginatedData->lastPage(),
+                'total_pages' => $lastPage,
+                'from' => $paginatedData->firstItem(),
+                'to' => $paginatedData->lastItem(),
+            ],
+            'links' => [
+                'self' => $baseUrl . '?' . http_build_query(array_merge(request()->query(), ['page' => $currentPage])),
+                'first' => $baseUrl . '?' . http_build_query(array_merge(request()->query(), ['page' => 1])),
+                'last' => $baseUrl . '?' . http_build_query(array_merge(request()->query(), ['page' => $lastPage])),
+                'prev' => $currentPage > 1
+                    ? $baseUrl . '?' . http_build_query(array_merge(request()->query(), ['page' => $currentPage - 1]))
+                    : null,
+                'next' => $currentPage < $lastPage
+                    ? $baseUrl . '?' . http_build_query(array_merge(request()->query(), ['page' => $currentPage + 1]))
+                    : null,
             ],
         ]);
+    }
+
+    /**
+     * Return a success response with optional meta data.
+     *
+     * @param mixed $data
+     * @param string $message
+     * @param array $meta
+     * @param int $statusCode
+     * @return \Illuminate\Http\JsonResponse
+     */
+    protected function successWithMeta($data = null, string $message = 'Success', array $meta = [], int $statusCode = 200)
+    {
+        $response = [
+            'success' => true,
+            'message' => $message,
+        ];
+
+        if ($data !== null) {
+            $response['data'] = $data;
+        }
+
+        if (!empty($meta)) {
+            $response['meta'] = $meta;
+        }
+
+        return response()->json($response, $statusCode);
     }
 }

@@ -40,10 +40,10 @@ class Grade9to11Seeder extends Seeder
     private function seedDepartments(): void
     {
         $departments = [
-            ['id' => 134, 'name' => 'Grade 9',                 'abbreviation' => 'G9',    'college_id' => 20, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => 135, 'name' => 'Grade 10',                'abbreviation' => 'G10',   'college_id' => 21, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => 136, 'name' => 'Grade 11 Natural Science','abbreviation' => 'G11N',  'college_id' => 22, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
-            ['id' => 137, 'name' => 'Grade 11 Social Science', 'abbreviation' => 'G11S',  'college_id' => 22, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 134, 'name' => 'Grade 9',                 'abbreviation' => 'G9',    'college_id' => 20, 'exam_category_id' => 5, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 135, 'name' => 'Grade 10',                'abbreviation' => 'G10',   'college_id' => 21, 'exam_category_id' => 5, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 136, 'name' => 'Grade 11 Natural Science','abbreviation' => 'G11N',  'college_id' => 22, 'exam_category_id' => 5, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
+            ['id' => 137, 'name' => 'Grade 11 Social Science', 'abbreviation' => 'G11S',  'college_id' => 22, 'exam_category_id' => 5, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
         ];
 
         DB::table('departments')->insertOrIgnore($departments);

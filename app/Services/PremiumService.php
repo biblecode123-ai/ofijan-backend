@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\UserReward;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PremiumService
 {
@@ -32,6 +33,17 @@ class PremiumService
             return false;
         }
 
+        // Check max unlocks per user limit (graceful — don't throw in eligibility check)
+        try {
+            $this->enforceMaxUnlocks($user);
+        } catch (\Exception $e) {
+            Log::warning('Premium unlock blocked by max_unlocks limit', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+            return false;
+        }
+
         // Get premium thresholds from settings
         $thresholds = [
             'premium_7_days' => (int) $this->pointService->getSetting('premium_threshold_7_days', 300),
@@ -52,9 +64,14 @@ class PremiumService
 
     /**
      * Unlock premium for a user.
+     *
+     * @param bool $autoRenew When true, the system will automatically deduct points
+     *                        at the end of the unlock period to extend premium.
      */
-    public function unlockPremium(User $user, string $rewardType): UserReward
+    public function unlockPremium(User $user, string $rewardType, bool $autoRenew = false): UserReward
     {
+        // Enforce max unlocks limit (skipped for auto-renewals since they use processAutoRenewals)
+        $this->enforceMaxUnlocks($user);
         $durationDays = match($rewardType) {
             'premium_7_days' => 7,
             'premium_30_days' => 30,
@@ -92,6 +109,13 @@ class PremiumService
                 'is_premium' => true,
                 'premium_expires_at' => now()->addDays($durationDays),
             ]);
+
+            // If auto-renew is enabled, set the flag in meta
+            if ($autoRenew) {
+                $meta = $reward->meta;
+                $meta['auto_renew'] = true;
+                $reward->update(['meta' => $meta]);
+            }
 
             DB::commit();
             return $reward;
@@ -193,6 +217,162 @@ class PremiumService
                     'premium_expires_at' => null,
                 ]);
             }
+        }
+    }
+
+    /**
+     * Process auto-renewals for rewards about to expire.
+     * Checks active premium rewards with auto_renew enabled that expire within next 24 hours.
+     * If user has sufficient points, deducts the cost and extends premium.
+     */
+    public function processAutoRenewals(): array
+    {
+        $results = [
+            'checked' => 0,
+            'renewed' => 0,
+            'insufficient_points' => 0,
+            'failed' => 0,
+            'errors' => [],
+        ];
+
+        // Find premium rewards with auto_renew enabled expiring within 24 hours
+        // Uses native JSON column query; includes a 6-hour grace window for rewards
+        // that recently expired but were missed by a previous run
+        $expiringRewards = UserReward::where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>=', now()->subHours(6))
+            ->where('end_date', '<=', now()->addHours(24))
+            ->where('reward_type', 'like', 'premium_%')
+            ->where('source', 'points_redemption')
+            ->where('meta->auto_renew', 'true')
+            ->get();
+
+        foreach ($expiringRewards as $reward) {
+            $results['checked']++;
+
+            try {
+                $user = $reward->user;
+                $meta = $reward->meta ?? [];
+                $durationDays = $meta['duration_days'] ?? 7;
+                $pointsCost = (int) $this->pointService->getSetting("premium_cost_{$reward->reward_type}", 0);
+
+                if ($pointsCost <= 0) {
+                    $results['failed']++;
+                    continue;
+                }
+
+                // Check if user has enough points
+                $userPoints = $this->pointService->getUserPoints($user);
+
+                if ($userPoints < $pointsCost) {
+                    $results['insufficient_points']++;
+                    // Mark as expired — will be caught by checkExpiredPremium()
+                    Log::warning('Auto-renew skipped: insufficient points', [
+                        'user_id' => $user->id,
+                        'reward_id' => $reward->id,
+                        'user_points' => $userPoints,
+                        'required_points' => $pointsCost,
+                    ]);
+                    continue;
+                }
+
+                DB::beginTransaction();
+                try {
+                    // Deduct points
+                    $this->pointService->deductPoints(
+                        $user,
+                        $pointsCost,
+                        'premium_unlock',
+                        null,
+                        [
+                            'reward_type' => $reward->reward_type,
+                            'auto_renewal' => true,
+                            'previous_reward_id' => $reward->id,
+                        ]
+                    );
+
+                    // Create new reward extending from previous end date
+                    $newEndDate = $reward->end_date->copy()->addDays($durationDays);
+
+                    $newReward = UserReward::create([
+                        'user_id' => $user->id,
+                        'reward_type' => $reward->reward_type,
+                        'status' => 'active',
+                        'start_date' => $reward->end_date,
+                        'end_date' => $newEndDate,
+                        'source' => 'points_redemption',
+                        'meta' => [
+                            'duration_days' => $durationDays,
+                            'points_cost' => $pointsCost,
+                            'auto_renew' => true,
+                            'auto_renewal_of' => $reward->id,
+                        ],
+                    ]);
+
+                    // Expire the old reward
+                    $reward->update(['status' => 'renewed']);
+
+                    // Update user's premium expiry
+                    $user->update([
+                        'is_premium' => true,
+                        'premium_expires_at' => $newEndDate,
+                    ]);
+
+                    DB::commit();
+                    $results['renewed']++;
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    throw $e;
+                }
+            } catch (\Exception $e) {
+                $results['failed']++;
+                $results['errors'][] = [
+                    'reward_id' => $reward->id,
+                    'user_id' => $reward->user_id,
+                    'error' => $e->getMessage(),
+                ];
+                Log::error('Auto-renew failed', [
+                    'reward_id' => $reward->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * Count how many times a user has unlocked premium via points redemption.
+     * Counts all statuses (active, expired, renewed, revoked) to enforce a lifetime limit.
+     */
+    public function getPremiumUnlockCount(User $user): int
+    {
+        return UserReward::where('user_id', $user->id)
+            ->where('source', 'points_redemption')
+            ->where('reward_type', 'like', 'premium_%')
+            ->count();
+    }
+
+    /**
+     * Enforce the max_unlocks_per_user setting.
+     * Throws an exception if the user has reached or exceeded the limit.
+     * A value of 0 means unlimited.
+     */
+    public function enforceMaxUnlocks(User $user): void
+    {
+        $maxUnlocks = (int) $this->pointService->getSetting('max_unlocks_per_user', 0);
+
+        if ($maxUnlocks <= 0) {
+            return; // Unlimited
+        }
+
+        $currentCount = $this->getPremiumUnlockCount($user);
+
+        if ($currentCount >= $maxUnlocks) {
+            throw new \Exception(
+                "Premium unlock limit reached. Maximum {$maxUnlocks} unlock(s) allowed. " .
+                "User #{$user->id} has already used {$currentCount} unlock(s)."
+            );
         }
     }
 

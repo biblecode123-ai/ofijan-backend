@@ -9,6 +9,10 @@ class CrawlerSource extends BaseModel
 {
     protected $fillable = ['name', 'url', 'crawl_frequency', 'is_active'];
 
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
     public function results(): HasMany
     {
         return $this->hasMany(CrawlResult::class, 'source_id');

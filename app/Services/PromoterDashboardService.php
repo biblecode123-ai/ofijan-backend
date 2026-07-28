@@ -145,7 +145,7 @@ class PromoterDashboardService
         $promoter = $this->getPromoter();
         $query = AffiliateUserAttribution::where('promoter_id', $promoter->id)
             ->with(['user' => function ($q) {
-                $q->with('university');
+                $q->with('university', 'department');
             }, 'referralLink']);
 
         // Search by user name or phone
@@ -186,7 +186,7 @@ class PromoterDashboardService
                 'university' => $user->getAttribute('university'),
                 'university_name' => optional($user->university)->name_en ?? optional($user->university)->name ?? $user->getAttribute('university'),
                 'dept_id' => $user->dept_id,
-                'department' => $user->dept?->name,
+                'department' => $user->dept?->name ?? $user->department,
                 'registration_date' => $attribution->attributed_at?->toISOString(),
                 'subscription_status' => $user->is_premium ? 'premium' : 'free',
                 'is_active' => $user->is_active,

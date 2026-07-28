@@ -8,6 +8,7 @@ use App\Http\Resources\SubscriptionPaymentResource;
 use App\Models\SubscriptionPayment;
 use App\Services\SubscriptionPaymentService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class SubscriptionPaymentController extends Controller
@@ -42,13 +43,20 @@ class SubscriptionPaymentController extends Controller
     /**
      * Get authenticated user's payment history.
      */
-    public function myPayments(): JsonResponse
+    public function myPayments(Request $request): JsonResponse
     {
-        $payments = $this->paymentService->getUserPaymentHistory(auth()->user());
+        $perPage = $request->get('per_page', 15);
+        $payments = $this->paymentService->getUserPaymentHistory(auth()->user(), $perPage);
 
         return response()->json([
             'success' => true,
             'data' => SubscriptionPaymentResource::collection($payments),
+            'meta' => [
+                'current_page' => $payments->currentPage(),
+                'per_page' => $payments->perPage(),
+                'total' => $payments->total(),
+                'last_page' => $payments->lastPage(),
+            ],
         ]);
     }
 }

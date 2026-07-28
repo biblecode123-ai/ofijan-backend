@@ -29,14 +29,18 @@ class StudyPlanController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 15);
-            
-            // Load relationships needed for the resource
-            $studyPlans = StudyPlan::with(['department', 'student', 'tasks'])
-                ->latest()
-                ->paginate($perPage);
-            
+
+            $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
+
+            $user = auth()->user();
+            if ($user && $user->role !== 'admin') {
+                $query->where('student_id', $user->id);
+            }
+
+            $studyPlans = $query->latest()->paginate($perPage);
+
             return StudyPlanResource::collection($studyPlans);
-            
+
         } catch (\Exception $e) {
             \Log::error('StudyPlan index error: ' . $e->getMessage(), [
                 'request' => $request->all(),
@@ -339,22 +343,33 @@ class StudyPlanController extends Controller
     public function statistics(): JsonResponse
     {
         try {
-            $totalPlans = \App\Models\StudyPlan::count();
-            $activePlans = \App\Models\StudyPlan::where('status', 'active')->count();
-            $completedPlans = \App\Models\StudyPlan::where('status', 'completed')->count();
-            $pausedPlans = \App\Models\StudyPlan::where('status', 'paused')->count();
-            $cancelledPlans = \App\Models\StudyPlan::where('status', 'cancelled')->count();
+            // Single query for all plan status counts
+            $statusCounts = \App\Models\StudyPlan::selectRaw('
+                COUNT(*) as total,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as completed,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as paused,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as cancelled,
+                COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as students_studying
+            ', ['active', 'completed', 'paused', 'cancelled', 'active'])->first();
+
+            $totalPlans = (int) $statusCounts->total;
+            $activePlans = (int) ($statusCounts->active ?? 0);
+            $completedPlans = (int) ($statusCounts->completed ?? 0);
+            $pausedPlans = (int) ($statusCounts->paused ?? 0);
+            $cancelledPlans = (int) ($statusCounts->cancelled ?? 0);
+            $studentsStudying = (int) ($statusCounts->students_studying ?? 0);
 
             $completionRate = $totalPlans > 0 ? round(($completedPlans / $totalPlans) * 100, 2) : 0;
 
-            // Get unique students studying (active plans)
-            $studentsStudying = \App\Models\StudyPlan::where('status', 'active')
-                ->distinct('student_id')
-                ->count('student_id');
+            // Single query for task stats
+            $taskStats = \App\Models\StudyPlanTask::selectRaw('
+                COUNT(*) as total,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as completed
+            ', ['completed'])->first();
 
-            // Get total tasks and completed tasks for more accurate completion rate
-            $totalTasks = \App\Models\StudyPlanTask::count();
-            $completedTasks = \App\Models\StudyPlanTask::where('status', 'completed')->count();
+            $totalTasks = (int) $taskStats->total;
+            $completedTasks = (int) ($taskStats->completed ?? 0);
             $taskCompletionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 2) : 0;
 
             return response()->json([

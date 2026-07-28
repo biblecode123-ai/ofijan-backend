@@ -100,6 +100,7 @@ class AnalyticsService
             ->sum('amount');
 
         $topPromoters = AffiliatePromoter::with(['user', 'wallet'])
+            ->withCount('attributions')
             ->where('status', 'active')
             ->get()
             ->sortByDesc(fn ($p) => $p->wallet?->lifetime_earnings ?? 0)
@@ -109,7 +110,7 @@ class AnalyticsService
                 'id' => $p->id,
                 'name' => $p->user->name,
                 'code' => $p->promoter_code,
-                'referrals' => $p->attributions()->count(),
+                'referrals' => $p->attributions_count,
                 'lifetime_earnings' => (float) ($p->wallet?->lifetime_earnings ?? 0),
             ]);
 

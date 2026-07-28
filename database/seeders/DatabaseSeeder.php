@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             $this->seedDataIntegrity();
             
             $this->seedUniversities();
+            $this->call([UserUniversityDepartmentSeeder::class]);
 
             // Legacy/Migration (Optional)
             // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
@@ -130,6 +131,7 @@ class DatabaseSeeder extends Seeder
             Academic\FlenTopicSeeder::class,
             Academic\FlenSubTopicSeeder::class,
             Academic\ExamCategorySeeder::class,
+            Academic\DeptExamCategorySeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
             Refactored\HolisticMarketingQuestionsSeeder::class,
@@ -240,6 +242,7 @@ class DatabaseSeeder extends Seeder
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
+            AIProviderSeeder::class,
         ]);
     }
 
@@ -269,7 +272,17 @@ class DatabaseSeeder extends Seeder
             Activity\StudentExamPreferenceSeeder::class,
             Activity\TutorProfileSeeder::class,
             Activity\TutorGradeSeeder::class,
+            Activity\TutorApplicationSeeder::class,
+            Activity\TutorAvailabilitySeeder::class,
+            Activity\TutorSubjectSeeder::class,
             Activity\TutorMessageSeeder::class,
+            Activity\TutorRequestSeeder::class,
+            Activity\TutorAssignmentSeeder::class,
+            Activity\TutorSessionSeeder::class,
+            Activity\TutorPaymentSeeder::class,
+            Activity\TutorReviewSeeder::class,
+            StudentTestimonialSeeder::class,
+            QuestionFeedbackSeeder::class,
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
@@ -297,6 +310,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UniversitySeeder::class,       // 45 public universities (truncates + inserts)
             PrivateUniversitySeeder::class, // 30 private universities (inserts only)
+            UniversityReviewSeeder::class,  // User reviews of universities
         ]);
     }
 }

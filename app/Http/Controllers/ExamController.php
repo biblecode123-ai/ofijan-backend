@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
+    use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get all exams for a specific topic.
      */
@@ -172,8 +173,8 @@ class ExamController extends Controller
     public function index(Request $request)
     {
         try {
-            $perPage = $request->query('per_page', 10);
-            $query = Exam::with(['category', 'creator', 'department']);
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+            $query = Exam::with(['category', 'creator', 'department'])->withCount('questions');
 
             // Only return active exams for students, unless an admin or specific 'all' flag is provided
             $user = $request->user();
@@ -187,7 +188,7 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            $exams = $query->orderBy('created_at', 'desc')->paginate($perPage);
+            $exams = $this->paginateWithCursor($query, $request, $perPage);
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {

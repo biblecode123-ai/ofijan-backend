@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Notification;
 use App\Http\Resources\NotificationResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class NotificationController extends Controller
@@ -32,9 +33,12 @@ class NotificationController extends Controller
      */
     public function unreadCount(Request $request)
     {
-        $count = Notification::where('user_id', $request->user()->id)
-            ->where('is_read', false)
-            ->count();
+        $userId = $request->user()->id;
+        $count = Cache::remember("ofijan_" . config('app.env', 'production') . "_unread_count:{$userId}", 30, function () use ($userId) {
+            return Notification::where('user_id', $userId)
+                ->where('is_read', false)
+                ->count();
+        });
 
         return response()->json(['unread_count' => $count]);
     }
@@ -55,6 +59,7 @@ class NotificationController extends Controller
         }
 
         $notification->update(['is_read' => true]);
+        Cache::forget("ofijan_" . config('app.env', 'production') . "_unread_count:{$notification->user_id}");
 
         return response()->json(['message' => 'Notification marked as read']);
     }
@@ -70,6 +75,7 @@ class NotificationController extends Controller
         Notification::where('user_id', $request->user()->id)
             ->where('is_read', false)
             ->update(['is_read' => true]);
+        Cache::forget("ofijan_" . config('app.env', 'production') . "_unread_count:{$request->user()->id}");
 
         return response()->json(['message' => 'All notifications marked as read']);
     }
@@ -90,6 +96,7 @@ class NotificationController extends Controller
         }
 
         $notification->delete();
+        Cache::forget("ofijan_" . config('app.env', 'production') . "_unread_count:{$notification->user_id}");
 
         return response()->json(['message' => 'Notification deleted']);
     }

@@ -44,6 +44,8 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\CaptureXSource::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\CacheResponseHeaders::class,
+            \App\Http\Middleware\PerformanceMonitor::class,
             \App\Http\Middleware\ApiRequestLogging::class,
             \App\Http\Middleware\AddRequestId::class,
         ],

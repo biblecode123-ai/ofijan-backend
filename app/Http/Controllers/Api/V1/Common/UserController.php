@@ -16,10 +16,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
-use App\Services\GeminiService;
 
 class UserController extends BaseController
 {
+    use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get current authenticated user info.
      *
@@ -160,26 +160,27 @@ class UserController extends BaseController
     {
         try {
             // Get pagination parameters with validation
-            $page = (int) $request->input('page', 1);
             $perPage = (int) $request->input('per_page', 10);
             
             // Ensure valid pagination values
-            $page = max(1, $page);
             $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
 
-            // Get optional relationships to load
-            $relationships = explode(',', $request->input('with', ''));
-            $allowedRelationships = ['questions', 'exams', 'examAttempts'];
-            $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
+            // Core eager loads: only role_id FK exists on users table.
+            // university and department use string columns, not FK, so eager loading
+            // those belongsTo relations would produce pointless WHERE id IN (NULL) subqueries.
+            // The UserResource already uses relationLoaded() guards so absent relations are safe.
+            $query = User::with(['role']);
 
-            // Build query with optional eager loading
-            $query = User::query();
+            // Optionally load extra relationships when explicitly requested
+            $relationships = explode(',', $request->input('with', ''));
+            $allowedRelationships = ['questions', 'exams', 'examAttempts', 'studentExamPreferences', 'UserActivityLogs'];
+            $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
             if (!empty($relationshipsToLoad)) {
                 $query->with($relationshipsToLoad);
             }
 
             // Filter by role if requested
-            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher'])) {
+            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
                 $roleSlug = $request->input('role');
                 $query->whereHas('role', function ($q) use ($roleSlug) {
                     $q->where('slug', $roleSlug);
@@ -225,8 +226,8 @@ class UserController extends BaseController
                 }
             }
 
-            // Paginate results
-            $users = $query->paginate($perPage, ['*'], 'page', $page);
+            // Paginate results (hybrid cursor/offset for deep-page performance)
+            $users = $this->paginateWithCursor($query, $request, $perPage);
 
             return UserResource::collection($users);
         } catch (\Exception $e) {
@@ -264,7 +265,7 @@ class UserController extends BaseController
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,encoder,student,teacher',
+            'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);
@@ -278,7 +279,7 @@ class UserController extends BaseController
             $password = $request->password;
             $mustChange = false;
 
-            if (in_array($request->role, ['admin', 'encoder', 'teacher'])) {
+            if (in_array($request->role, ['admin', 'encoder', 'teacher', 'promoter'])) {
                 $mustChange = true;
             }
 
@@ -305,7 +306,7 @@ class UserController extends BaseController
                 $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
             }
 
-            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $userData['role']]);
+            \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $role->slug]);
 
             // Create the user
             $user = User::create($userData);
@@ -364,7 +365,9 @@ class UserController extends BaseController
             'exams',
             'examAttempts',
             'studentExamPreferences',
-            'UserActivityLogs'
+            'UserActivityLogs',
+            'university',
+            'department',
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
@@ -404,7 +407,7 @@ class UserController extends BaseController
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
             'password' => 'sometimes|required|string|min:8',
-            'role' => 'sometimes|required|in:admin,encoder,student,teacher',
+            'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
             'telegram_chat_id' => 'nullable|string|max:255',
         ]);

@@ -37,13 +37,15 @@ class SubscriptionController extends BaseController
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365;
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -99,13 +101,15 @@ class SubscriptionController extends BaseController
         $user = User::findOrFail($id);
         $admin = $request->user();
 
-        $durationDays = 365;
+        $durationDays = (int) $request->input('duration_days', 365);
         $startDate = now();
         $endDate = now()->addDays($durationDays);
 
+        $plan = \App\Models\Plan::where('name', 'Premium')->first();
+
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => 2,
+            'plan_id' => $plan?->id,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -201,7 +205,7 @@ class SubscriptionController extends BaseController
 
             return $this->successResponse([
                 'monthly' => round($monthlyRevenue, 2),
-                'yearly' => round($totalRevenue, 2),
+                'lifetime' => round($totalRevenue, 2),
                 'total' => round($totalRevenue, 2),
                 'currency' => 'ETB',
                 'total_premium_subscribers' => $totalPremiumCount,
@@ -257,5 +261,38 @@ class SubscriptionController extends BaseController
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to fetch premium users', $e);
         }
+    }
+
+    public function extendPremium(Request $request, int $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'days' => 'required|integer|min:1|max:3650',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user = User::findOrFail($id);
+        $admin = $request->user();
+
+        $service = new \App\Services\Subscription\SubscriptionService();
+        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin);
+
+        return $this->successResponse([
+            'message' => 'Subscription extended successfully',
+            'subscription' => $result['subscription'],
+            'premium_expires_at' => $result['premium_expires_at'],
+        ]);
+    }
+
+    public function cancelSubscription(int $id)
+    {
+        $user = User::findOrFail($id);
+
+        $service = new \App\Services\Subscription\SubscriptionService();
+        $service->cancelSubscription($user);
+
+        return $this->successResponse(null, 'Subscription cancelled successfully');
     }
 }

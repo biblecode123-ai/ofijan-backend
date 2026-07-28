@@ -7,26 +7,31 @@ use App\Models\ExamAttempt;
 use App\Models\StudentTestimonial;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 
 class PlatformStatsController extends Controller
 {
     public function index(): JsonResponse
     {
-        $activeStudents = User::count();
+        $stats = Cache::remember(
+            'ofijan_' . config('app.env', 'production') . '_platform_stats',
+            300,
+            function () {
+                $activeStudents = User::count();
+                $avgScore = ExamAttempt::whereNotNull('score')->avg('score');
+                $examsAvailable = Exam::where('is_active', true)->count();
+                $avgRating = StudentTestimonial::where('is_approved', true)->avg('rating');
 
-        $avgScore = ExamAttempt::whereNotNull('score')->avg('score');
-        $successRate = $avgScore ? round($avgScore, 1) . '%' : '95%';
+                return [
+                    'active_students' => $activeStudents,
+                    'success_rate' => $avgScore ? round($avgScore, 1) . '%' : '95%',
+                    'exams_available' => $examsAvailable,
+                    'student_rating' => $avgRating ? number_format($avgRating, 1) : '4.9',
+                ];
+            }
+        );
 
-        $examsAvailable = Exam::where('is_active', true)->count();
-
-        $avgRating = StudentTestimonial::where('is_approved', true)->avg('rating');
-        $studentRating = $avgRating ? number_format($avgRating, 1) : '4.9';
-
-        return response()->json([
-            'active_students' => $activeStudents,
-            'success_rate' => $successRate,
-            'exams_available' => $examsAvailable,
-            'student_rating' => $studentRating,
-        ]);
+        return response()->json($stats)
+            ->header('Cache-Control', 'public, max-age=300, s-maxage=300');
     }
 }

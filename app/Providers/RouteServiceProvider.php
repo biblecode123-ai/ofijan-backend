@@ -82,5 +82,31 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(3)
                 ->by($request->input('email') ?: $request->ip());
         });
+
+        // Per-endpoint rate limits for heavy/abuse-prone routes
+        RateLimiter::for('analytics', function (Request $request) {
+            return Limit::perMinute(30)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('upload', function (Request $request) {
+            return Limit::perMinute(10)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('ai', function (Request $request) {
+            return Limit::perMinute(10)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('search', function (Request $request) {
+            return Limit::perMinute(60)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('premium', function (Request $request) {
+            return Limit::perMinute(200)
+                ->by($request->user()?->id ?: $request->ip());
+        });
     }
 }
