@@ -33,6 +33,11 @@ class SystemSettingSeeder extends Seeder
             ['id' => 15, 'setting_key' => 'leaderboard_enabled', 'setting_value' => 'true', 'description' => 'Enable/disable the public leaderboard', 'created_at' => '2026-04-25 03:50:03', 'updated_at' => '2026-04-25 03:50:03', 'deleted_at' => null],
             ['id' => 16, 'setting_key' => 'telegram_bot_enabled', 'setting_value' => 'true', 'description' => 'Enable Telegram bot notifications', 'created_at' => '2026-04-25 03:50:03', 'updated_at' => '2026-04-25 03:50:03', 'deleted_at' => null],
             ['id' => 17, 'setting_key' => 'telegram_channel', 'setting_value' => '@ofijan_official', 'description' => 'Official Telegram channel handle', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
+            ['id' => 18, 'setting_key' => 'ai_enabled', 'setting_value' => 'true', 'description' => 'Enable AI features', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
+            ['id' => 19, 'setting_key' => 'ai_default_provider', 'setting_value' => 'gemini', 'description' => 'Default AI provider slug', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
+            ['id' => 20, 'setting_key' => 'ai_default_model', 'setting_value' => 'gemini-2.0-flash', 'description' => 'Default AI model name', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
+            ['id' => 21, 'setting_key' => 'ai_import_provider', 'setting_value' => 'gemini', 'description' => 'AI import provider slug', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
+            ['id' => 22, 'setting_key' => 'ai_import_model', 'setting_value' => 'gemini-2.0-flash', 'description' => 'AI import model name', 'created_at' => '2026-04-25 03:50:04', 'updated_at' => '2026-04-25 03:50:04', 'deleted_at' => null],
         ];
 
         DB::table('system_settings')->insertOrIgnore($data);
