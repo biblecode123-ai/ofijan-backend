@@ -31,4 +31,17 @@ class AIContentSuggestion extends Model
     {
         return $this->belongsTo(Question::class);
     }
+
+    public function approve(): void
+    {
+        $this->update(['status' => 'approved']);
+    }
+
+    public function reject(?string $reason = null): void
+    {
+        $this->update([
+            'status' => 'rejected',
+            'rejection_reason' => $reason,
+        ]);
+    }
 }

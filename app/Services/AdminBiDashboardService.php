@@ -144,12 +144,12 @@ class AdminBiDashboardService
                 ->select([
                     'exam_categories.id',
                     'exam_categories.slug',
-                    DB::raw('COALESCE(exam_categories.name, exam_categories.category_name) as category_name'),
+                    DB::raw('exam_categories.name as category_name'),
                     DB::raw('COUNT(DISTINCT exams.id) as total_exams'),
                     DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
                     DB::raw('COUNT(DISTINCT exam_attempts.user_id) as unique_students'),
                 ])
-                ->groupBy('exam_categories.id', 'exam_categories.slug', 'exam_categories.name', 'exam_categories.category_name')
+                ->groupBy('exam_categories.id', 'exam_categories.slug', 'exam_categories.name')
                 ->orderByDesc('total_attempts')
                 ->get()
                 ->map(function ($cat) {
@@ -386,7 +386,7 @@ class AdminBiDashboardService
                     })
                     ->select([
                         'universities.id as university_id',
-                        DB::raw('COALESCE(universities.name_en, universities.name) as name'),
+                        DB::raw('COALESCE(universities.name_en, universities.name_am) as name'),
                         'universities.institution_type',
                         DB::raw('COUNT(DISTINCT users.id) as total_users'),
                         DB::raw('COUNT(DISTINCT CASE WHEN users.is_active = 1 THEN users.id END) as active_users'),
@@ -394,7 +394,7 @@ class AdminBiDashboardService
                         DB::raw('COUNT(DISTINCT CASE WHEN users.phone_number IS NOT NULL THEN users.id END) as phone_available'),
                         DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
                     ])
-                    ->groupBy('universities.id', 'universities.name_en', 'universities.name', 'universities.institution_type')
+                    ->groupBy('universities.id', 'universities.name_en', 'universities.name_am', 'universities.institution_type')
                     ->having('total_users', '>', 0)
                     ->orderByDesc('total_users')
                     ->limit(30)

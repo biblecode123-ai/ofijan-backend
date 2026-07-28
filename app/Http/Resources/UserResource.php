@@ -20,6 +20,7 @@ class UserResource extends JsonResource
             'university_id' => $this->university_id,
             'dept_id' => $this->dept_id,
             'department_id' => $this->department_id,
+        ];
 
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
         $totalFields = count($profileFields);
