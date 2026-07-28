@@ -11,6 +11,8 @@ class AIFeatureRoute extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_feature_routes';
+
     protected $fillable = [
         'feature',
         'primary_provider_id',

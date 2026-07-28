@@ -10,6 +10,8 @@ class AIPromptTemplate extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_prompt_templates';
+
     protected $fillable = [
         'feature',
         'title',

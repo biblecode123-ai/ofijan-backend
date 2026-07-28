@@ -12,6 +12,8 @@ class AIProvider extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'ai_providers';
+
     protected $fillable = [
         'name',
         'slug',
