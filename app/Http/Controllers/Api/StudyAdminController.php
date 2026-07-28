@@ -20,7 +20,8 @@ class StudyAdminController extends Controller
     {
         try {
             $query = StudyPlan::with([
-                'student:id,name,email,gender',
+                'student.department:id,name',
+                'student.university:id,name',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
@@ -68,6 +69,10 @@ class StudyAdminController extends Controller
             $perPage = min(max((int) ($request->get('per_page') ?? $request->get('limit', 15)), 1), 100);
             $plans = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
+            $plans->getCollection()->transform(function ($plan) {
+                return (new \App\Http\Resources\StudyPlanResource($plan))->toArray(request());
+            });
+
             return response()->json($plans);
         } catch (\Exception $e) {
             Log::error('StudyAdmin::plans error: ' . $e->getMessage());
@@ -79,7 +84,8 @@ class StudyAdminController extends Controller
     {
         try {
             $plan = StudyPlan::with([
-                'student:id,name,email,gender',
+                'student.department:id,name',
+                'student.university:id,name',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
@@ -91,7 +97,7 @@ class StudyAdminController extends Controller
                 'tasks.target.topic:id,topic_name',
             ])->findOrFail($id);
 
-            return response()->json($plan);
+            return response()->json(new \App\Http\Resources\StudyPlanResource($plan));
         } catch (\Exception $e) {
             Log::error('StudyAdmin::planDetail error: ' . $e->getMessage());
             return response()->json(['message' => 'Study plan not found'], 404);
