@@ -144,17 +144,18 @@ class AdminBiDashboardService
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
             $studentIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))->pluck('id');
 
-            // Users by department (from users.department string field)
+            // Users by department (via dept_id FK -> departments table)
             $byDepartment = User::whereIn('id', $studentIds)
-                ->select('department', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('department')
-                ->where('department', '!=', '')
-                ->groupBy('department')
+                ->join('departments', 'users.dept_id', '=', 'departments.id')
+                ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total'))
+                ->whereNotNull('users.dept_id')
+                ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total')
                 ->limit(20)
                 ->get()
                 ->map(fn($row) => [
-                    'department' => $row->department,
+                    'dept_id' => (int) $row->dept_id,
+                    'department' => $row->department_name,
                     'total_students' => (int) $row->total,
                 ])
                 ->toArray();
@@ -223,12 +224,12 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_departments';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // Get departments from users table
+            // Get departments from departments table via dept_id FK
             $departments = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-                ->select('department', DB::raw('COUNT(*) as total_students'))
-                ->whereNotNull('department')
-                ->where('department', '!=', '')
-                ->groupBy('department')
+                ->join('departments', 'users.dept_id', '=', 'departments.id')
+                ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total_students'))
+                ->whereNotNull('users.dept_id')
+                ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total_students')
                 ->limit(20)
                 ->get();
@@ -236,7 +237,7 @@ class AdminBiDashboardService
             $result = [];
             foreach ($departments as $dept) {
                 $userIds = User::whereHas('role', fn($q) => $q->where('slug', 'student'))
-                    ->where('department', $dept->department)
+                    ->where('dept_id', $dept->dept_id)
                     ->pluck('id');
 
                 $attempts = ExamAttempt::whereIn('user_id', $userIds)->count();
@@ -244,7 +245,8 @@ class AdminBiDashboardService
                 $premiumUsers = User::whereIn('id', $userIds)->where('is_premium', true)->count();
 
                 $result[] = [
-                    'department' => $dept->department,
+                    'dept_id' => (int) $dept->dept_id,
+                    'department' => $dept->department_name,
                     'total_students' => (int) $dept->total_students,
                     'total_attempts' => $attempts,
                     'active_users' => $activeUsers,
@@ -469,9 +471,12 @@ class AdminBiDashboardService
             $query->where('university', 'like', "%{$filters['university']}%");
         }
 
-        // Filter by department
+        // Filter by department (via dept_id FK)
         if (!empty($filters['department'])) {
-            $query->where('department', 'like', "%{$filters['department']}%");
+            $query->whereHas('dept', function ($q) use ($filters) {
+                $q->where('name', 'like', "%{$filters['department']}%")
+                  ->orWhere('abbreviation', 'like', "%{$filters['department']}%");
+            });
         }
 
         // Filter by registration date range
@@ -518,12 +523,18 @@ class AdminBiDashboardService
             $lastAttempt = ExamAttempt::where('user_id', $user->id)
                 ->latest()->first();
 
+            // Load dept relationship if not already loaded
+            if (!$user->relationLoaded('dept')) {
+                $user->load('dept');
+            }
+
             return [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
-                'department' => $user->department,
+                'dept_id' => $user->dept_id,
+                'department' => $user->dept?->name,
                 'university' => $user->university,
                 'university_name' => $user->university?->name_en ?? $user->university?->name ?? $user->university,
                 'registration_date' => $user->created_at?->toISOString(),

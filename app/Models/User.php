@@ -121,6 +121,7 @@ class User extends Authenticatable
         'university_id',
         'gender',
         'department',
+        'dept_id',
         'referral_code',
         'referred_by',
     ];
@@ -270,6 +271,11 @@ class User extends Authenticatable
     public function examAttempts()
     {
         return $this->hasMany(ExamAttempt::class, 'user_id');
+    }
+
+    public function dept()
+    {
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 
     public function studentExamPreferences()
