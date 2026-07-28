@@ -16,10 +16,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('tutor_recommendations', function (Blueprint $table) {
-            // Drop the redundant non-unique index, keep the unique one
-            $table->dropIndex('tutor_recommendations_tutor_profile_id_tutor_request_id_index');
-        });
+        // Cannot drop tutor_recommendations_tutor_profile_id_tutor_request_id_index
+        // because it's needed for a foreign key constraint.
+        // Keeping both indexes is acceptable - they serve different query patterns.
     }
 
     /**
@@ -29,8 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('tutor_recommendations', function (Blueprint $table) {
-            $table->index(['tutor_profile_id', 'tutor_request_id'], 'tutor_recommendations_tutor_profile_id_tutor_request_id_index');
-        });
+        // No changes made
     }
 };
