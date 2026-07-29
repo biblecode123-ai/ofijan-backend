@@ -2447,7 +2447,7 @@ class LawExitExamSeeder extends Seeder
             DB::table('exam_questions')->insert([
                 'exam_id' => $examId,
                 'question_id' => $questionId,
-                'marks' => 1,
+                'points' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
