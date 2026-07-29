@@ -55,10 +55,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. money measurement concept',
                 'explanation' => 'The money measurement concept states that only transactions measurable in monetary terms are recorded in accounting.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'business entity concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'going concern concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'money measurement concept', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'accounting period concept', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'business entity concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'going concern concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'money measurement concept', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'accounting period concept', 'is_correct' => 0],
                 ]
             ],
             [
@@ -66,10 +66,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. accounting period concept',
                 'explanation' => 'The accounting period concept requires dividing the life of a business into periods, and expenditure is classified as capital or revenue accordingly.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'business entity concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'going concern concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'money measurement concept', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'accounting period concept', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'business entity concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'going concern concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'money measurement concept', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'accounting period concept', 'is_correct' => 1],
                 ]
             ],
             [
@@ -77,10 +77,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Conservatism',
                 'explanation' => 'Conservatism concept dictates that while valuing assets, the lowest price should be recorded to anticipate losses.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'business entity concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Conservatism', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'cost concept', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'money measurement concept', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'business entity concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Conservatism', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'cost concept', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'money measurement concept', 'is_correct' => 0],
                 ]
             ],
             [
@@ -88,10 +88,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. personal account',
                 'explanation' => 'Co-operative societies are artificial persons recognized by law, hence their account is a personal account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'representative personal account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'representative personal account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -99,10 +99,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. representative personal account',
                 'explanation' => 'Outstanding salary represents salary due but not paid, and is a representative personal account as it represents a person or entity.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'natural personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'artificial personal account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'representative personal account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'natural personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'artificial personal account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'representative personal account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'real account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -110,10 +110,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. nominal account',
                 'explanation' => 'Interest earned is an income, and all incomes are classified as nominal accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'representative personal account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'representative personal account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -121,10 +121,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. nominal account',
                 'explanation' => 'Commission paid is an expense, and all expenses are classified as nominal accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'representative personal account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'representative personal account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -132,10 +132,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. nominal account',
                 'explanation' => 'Trading account is a nominal account as it is used to calculate gross profit or loss.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'representative personal account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'representative personal account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -143,10 +143,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. nominal account',
                 'explanation' => 'Profit and loss account is a nominal account as it summarizes revenues and expenses.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'representative personal account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'representative personal account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -154,10 +154,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. profit and loss account',
                 'explanation' => 'All revenue incomes are ultimately credited to the profit and loss account to compute net profit or loss.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'manufacturing account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'trading account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'profit and loss account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'manufacturing account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'trading account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'profit and loss account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'balance sheet', 'is_correct' => 0],
                 ]
             ],
             [
@@ -165,10 +165,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. net profit',
                 'explanation' => 'When total credits (incomes) exceed total debits (expenses), the difference is net profit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'net profit', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'net loss', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'gross profit', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'gross loss', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'net profit', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'net loss', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'gross profit', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'gross loss', 'is_correct' => 0],
                 ]
             ],
             [
@@ -176,10 +176,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. book keeping',
                 'explanation' => 'Book keeping involves the systematic recording of financial transactions up to the preparation of the trial balance.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'book keeping', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Classifying', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Summarizing', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Analyzing', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'book keeping', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Classifying', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Summarizing', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Analyzing', 'is_correct' => 0],
                 ]
             ],
             [
@@ -187,10 +187,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. periodicity, accrual, matching',
                 'explanation' => 'Periodicity, accrual, and matching concepts work together for income measurement and recognition of assets and liabilities.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'periodicity, accrual, matching', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'cost, accrual, matching', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'going concern, cost, realization', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'going concern, periodicity, reliability', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'periodicity, accrual, matching', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'cost, accrual, matching', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'going concern, cost, realization', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'going concern, periodicity, reliability', 'is_correct' => 0],
                 ]
             ],
             [
@@ -198,10 +198,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. explanation of meaning and significance of the data in financial statements.',
                 'explanation' => 'Interpretation involves explaining the meaning and significance of financial data.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'explanation of meaning and significance of the data in financial statements.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'concerned with preparation and presentation of classified data', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'systematic analysis of recorded data', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'methodical classification of data given in financial statements.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'explanation of meaning and significance of the data in financial statements.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'concerned with preparation and presentation of classified data', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'systematic analysis of recorded data', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'methodical classification of data given in financial statements.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -209,10 +209,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. rent is a personal account, outstanding rent is nominal account',
                 'explanation' => 'Rent is a nominal account (expense), and outstanding rent is a representative personal account (liability).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'all real and personal accounts are transferred to balance sheet', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'nominal accounts are transferred to p & l account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'each account is opened separately in ledger', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rent is a personal account, outstanding rent is nominal account', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'all real and personal accounts are transferred to balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'nominal accounts are transferred to p & l account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'each account is opened separately in ledger', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rent is a personal account, outstanding rent is nominal account', 'is_correct' => 1],
                 ]
             ],
             [
@@ -220,10 +220,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. stewardship accounting',
                 'explanation' => 'Stewardship accounting, which involves managing resources on behalf of others, is the root cause for financial accounting.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stewardship accounting', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'social accounting', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'management accounting', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'human resource accounting', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'stewardship accounting', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'social accounting', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'management accounting', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'human resource accounting', 'is_correct' => 0],
                 ]
             ],
             [
@@ -231,10 +231,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Entity',
                 'explanation' => 'The entity concept treats the business as separate from its owner, so capital introduced by the proprietor is treated as a liability.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'money measurement', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Cost', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Entity', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'dual aspect', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'money measurement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Cost', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Entity', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'dual aspect', 'is_correct' => 0],
                 ]
             ],
             [
@@ -242,10 +242,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. generating revenue',
                 'explanation' => 'Fixed assets are acquired for long-term use in the business to generate revenue, not for resale.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'converting into cash', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'generating revenue', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Resale', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'converting into cash', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'generating revenue', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Resale', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -253,10 +253,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Matching',
                 'explanation' => 'The matching concept requires matching revenues with the expenses incurred to generate them, and closing stock is credited to the trading account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Cost', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Realization', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'going concern', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Matching', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Cost', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Realization', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'going concern', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Matching', 'is_correct' => 1],
                 ]
             ],
             [
@@ -264,10 +264,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Capital',
                 'explanation' => 'Expenditure that increases earning capacity provides benefits over multiple periods and is classified as capital expenditure.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Capital', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Revenue', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'deferred revenue', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'capital loss', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Capital', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Revenue', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'deferred revenue', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'capital loss', 'is_correct' => 0],
                 ]
             ],
             [
@@ -275,10 +275,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. money measurement concept',
                 'explanation' => 'Human resources cannot be measured in monetary terms reliably, so they are not recorded in the balance sheet according to the money measurement concept.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Accrual', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'going concern', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'money measurement concept', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Accrual', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'going concern', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'money measurement concept', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -286,10 +286,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. after deducting provision for doubtful debts.',
                 'explanation' => 'Provision for discount on debtors is calculated after deducting the provision for doubtful debts from the total debtors.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'before deducting provision for doubtful debts.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'after deducting provision for doubtful debts.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'before deducting actual debts and provision for doubtful debts.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'after adding actual bad and doubtful debts.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'before deducting provision for doubtful debts.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'after deducting provision for doubtful debts.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'before deducting actual debts and provision for doubtful debts.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'after adding actual bad and doubtful debts.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -297,10 +297,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. outstanding rent a/c',
                 'explanation' => 'Outstanding rent is a representative personal account, not a real account as it represents a liability.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'investments a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'outstanding rent a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'purchases a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'cash a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'investments a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'outstanding rent a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'purchases a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -308,10 +308,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. purchases a/c',
                 'explanation' => 'Goods withdrawn for personal use are drawings and are credited to purchases account to reduce the cost of goods available for sale.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'capital a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sales a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'drawings a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'purchases a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'sales a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'drawings a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'purchases a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -319,10 +319,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. outstanding expenses – current asset',
                 'explanation' => 'Outstanding expenses are current liabilities, not current assets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'good will – intangible asset', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sundry debtors – current asset', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'loose tools - tangible fixed asset', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'outstanding expenses – current asset', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'good will – intangible asset', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'sundry debtors – current asset', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'loose tools - tangible fixed asset', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'outstanding expenses – current asset', 'is_correct' => 1],
                 ]
             ],
             [
@@ -330,10 +330,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. purchases a/c',
                 'explanation' => 'A stationery mart dealing in stationery will debit purchases account for stationery purchased for resale.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'purchases a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'general expenses a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'stationery a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'purchases a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'general expenses a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'stationery a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -341,10 +341,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Materiality',
                 'explanation' => 'The materiality concept allows writing off small items immediately rather than capitalizing them, as their value is immaterial.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Materiality', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Consistency', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Conservatism', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Realization', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Materiality', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Consistency', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Conservatism', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Realization', 'is_correct' => 0],
                 ]
             ],
             [
@@ -352,10 +352,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. entity concept',
                 'explanation' => 'The entity concept treats the business as a separate legal entity distinct from its owners.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'money measurement concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'matching concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'entity concept', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'dual aspect concept', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'money measurement concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'matching concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'entity concept', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'dual aspect concept', 'is_correct' => 0],
                 ]
             ],
             [
@@ -363,10 +363,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Conservatism',
                 'explanation' => 'Conservatism concept dictates that profits should not be anticipated but all possible losses should be provided for.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Consistency', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Disclosure', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Conservatism', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Matching', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Consistency', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Disclosure', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Conservatism', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Matching', 'is_correct' => 0],
                 ]
             ],
             [
@@ -374,10 +374,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. entity concept',
                 'explanation' => 'According to the entity concept, the business is separate from its owner, so interest on drawings is charged to the proprietor.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'accrual concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'conservatism concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'entity concept', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'dual aspect concept', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'accrual concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'conservatism concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'entity concept', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'dual aspect concept', 'is_correct' => 0],
                 ]
             ],
             [
@@ -385,10 +385,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. historical cost',
                 'explanation' => 'The cost concept states that assets should be recorded at their historical cost (original purchase price).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fair market value', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'historical cost', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'realizable value', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'replacement cost', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'fair market value', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'historical cost', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'realizable value', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'replacement cost', 'is_correct' => 0],
                 ]
             ],
             [
@@ -396,10 +396,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. marketable value',
                 'explanation' => 'As per conservatism, inventory is valued at cost or market value whichever is lower.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'marketable value', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'fair market value', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Both', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'marketable value', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'fair market value', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Both', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -407,10 +407,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Realization',
                 'explanation' => 'The realization concept determines when revenue should be recognized, which is key when market prices decline.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Materiality', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'going concern concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Realization', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Consistency', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Materiality', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'going concern concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Realization', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Consistency', 'is_correct' => 0],
                 ]
             ],
             [
@@ -418,10 +418,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. 1,00,000',
                 'explanation' => 'Current assets = 3,00,000. Fixed assets = 2 × 3,00,000 = 6,00,000. Capital = 2 × 6,00,000 = 12,00,000. Total assets = 3,00,000 + 6,00,000 + 4,00,000 = 13,00,000. By accounting equation: Capital + Liabilities = Assets. 12,00,000 + CL = 13,00,000. CL = 1,00,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => '2,00,000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '1,00,000', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => '3,00,000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '4,00,000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '2,00,000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '1,00,000', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '3,00,000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '4,00,000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -429,10 +429,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. accounting standards',
                 'explanation' => 'Accounting standards provide a framework and uniform policies to ensure comparability of financial statements across enterprises.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'business standards', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'accounting standards', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'market standards', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'business standards', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'accounting standards', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'market standards', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -440,10 +440,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Accountancy',
                 'explanation' => 'Prudence, substance over form, and materiality are considered when selecting accounting policies, but accountancy is not a factor.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Prudence', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'substance over form', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Accountancy', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Materiality', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Prudence', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'substance over form', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Accountancy', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Materiality', 'is_correct' => 0],
                 ]
             ],
             [
@@ -451,10 +451,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Personal',
                 'explanation' => 'The rule "Debit the receiver, credit the giver" applies to personal accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Personal', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Real', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Nominal', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Personal', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Real', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Nominal', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'all the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -462,10 +462,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. real a/c',
                 'explanation' => 'Cash account is a real account because it represents an asset of the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'real a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Nominal', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Personal', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'real a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Nominal', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Personal', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -473,10 +473,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. sales + gross profit = revenue',
                 'explanation' => 'Sales plus gross profit does not equal revenue. Gross profit is derived from revenue minus cost of goods sold.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'revenue – expenditure = profit', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'revenue – profit = expenditure', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sales + gross profit = revenue', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'revenue = profit + expenditure', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'revenue – expenditure = profit', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'revenue – profit = expenditure', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'sales + gross profit = revenue', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'revenue = profit + expenditure', 'is_correct' => 0],
                 ]
             ],
             [
@@ -484,10 +484,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. symbolic delivery',
                 'explanation' => 'When goods are sold but kept by the seller at the request of the buyer, it is known as symbolic delivery.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'symbolic delivery', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'actual delivery', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'constructive delivery', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'symbolic delivery', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'actual delivery', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'constructive delivery', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -495,10 +495,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. they have not been followed',
                 'explanation' => 'If no mention is made about accounting assumptions, it is presumed they have not been followed.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'they have been followed', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'they have not been followed', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'they are followed to some extent', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'they have been followed', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'they have not been followed', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'they are followed to some extent', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -506,10 +506,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Personal',
                 'explanation' => 'Capital account is a personal account as it represents the owner\'s interest in the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Personal', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Real', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Nominal', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Personal', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Real', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Nominal', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -517,10 +517,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Real',
                 'explanation' => 'Cash account is a real account as it represents an asset of the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Personal', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Real', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Nominal', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Personal', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Real', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Nominal', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -528,10 +528,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. personal a/c',
                 'explanation' => 'The rule "Debit the receiver, credit the giver" applies to personal accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'real a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -539,10 +539,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. building a/c',
                 'explanation' => 'Building account is a real account as it represents a tangible asset.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'building a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'capital a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'shyam a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rent a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'building a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'shyam a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rent a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -550,10 +550,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. net realizable value',
                 'explanation' => 'Stock is valued at cost or net realizable value, whichever is lower, as per the conservatism principle.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'market price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'average price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'net realizable value', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'market price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'average price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'net realizable value', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -561,10 +561,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. outstanding salaries account',
                 'explanation' => 'Outstanding salaries account is a representative personal account, not a nominal account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'outstanding salaries account', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'salaries account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'interest paid', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'commission received', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'outstanding salaries account', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'salaries account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'interest paid', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'commission received', 'is_correct' => 0],
                 ]
             ],
             [
@@ -572,10 +572,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. dual aspect concept',
                 'explanation' => 'The dual aspect concept states that every transaction has two aspects: debit and credit of equal amounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'matching concept', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cost concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'money measurement concept', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'dual aspect concept', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'matching concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cost concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'money measurement concept', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'dual aspect concept', 'is_correct' => 1],
                 ]
             ],
             [
@@ -583,10 +583,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. original cost',
                 'explanation' => 'The historical cost concept requires assets to be recorded at their original cost of acquisition.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'original cost', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'replacement value', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'net realizable value', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'market value', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'original cost', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'replacement value', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'net realizable value', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'market value', 'is_correct' => 0],
                 ]
             ],
             [
@@ -594,10 +594,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Consistency',
                 'explanation' => 'Consistency concept requires using the same accounting methods from year to year, enabling comparison of financial statements.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'going concern', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Accrual', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Consistency', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Materiality', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'going concern', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Accrual', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Consistency', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Materiality', 'is_correct' => 0],
                 ]
             ],
             [
@@ -605,10 +605,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Summarizing',
                 'explanation' => 'Profit and loss is determined at the summarizing stage when financial statements are prepared.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Recording', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Posting', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Classifying', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Summarizing', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Recording', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Posting', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Classifying', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Summarizing', 'is_correct' => 1],
                 ]
             ],
             [
@@ -616,10 +616,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. solving tax disputes with tax authorities',
                 'explanation' => 'Solving tax disputes is not a main objective of accounting; it involves systematic recording, ascertaining profit/loss, and financial position.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'systematic recording of transactions', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'ascertaining profit or loss', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'ascertainment of financial position', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'solving tax disputes with tax authorities', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'systematic recording of transactions', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'ascertaining profit or loss', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'ascertainment of financial position', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'solving tax disputes with tax authorities', 'is_correct' => 1],
                 ]
             ],
             [
@@ -627,10 +627,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. nominal accounts',
                 'explanation' => 'The rule "debit all expenses and losses, credit all incomes and gains" applies to nominal accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal accounts', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'All', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal accounts', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'All', 'is_correct' => 0],
                 ]
             ],
             [
@@ -638,10 +638,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. expenses should be matched with the revenue of the period. branch accounts',
                 'explanation' => 'The matching concept requires that expenses incurred to generate revenue should be matched with the revenue of the same period.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'assets = capital + liabilities', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'transactions recorded at accrual concept', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'anticipate no profit but recognize all losses', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'expenses should be matched with the revenue of the period. branch accounts', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'assets = capital + liabilities', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'transactions recorded at accrual concept', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'anticipate no profit but recognize all losses', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'expenses should be matched with the revenue of the period. branch accounts', 'is_correct' => 1],
                 ]
             ],
             [
@@ -649,10 +649,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. h.o. a/c is debited',
                 'explanation' => 'When branch pays expenses on behalf of head office, the head office account is debited in the branch books.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'expenses is debited', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'h.o. a/c is debited', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'branch is debited', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'expenses is debited', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'h.o. a/c is debited', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'branch is debited', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -660,10 +660,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. real a/c',
                 'explanation' => 'Under the stock and debtor system, the Branch Account is treated as a real account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'joint a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'nominal a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'personal a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'real a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'joint a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'nominal a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'personal a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'real a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -671,10 +671,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. rs 10000',
                 'explanation' => 'Loading = 20/120 × 60,000 = 10,000. Stock reserve = loading on closing stock = 10,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 10000', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'rs 12000', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 6000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs 12600', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs 10000', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'rs 12000', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 6000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs 12600', 'is_correct' => 0],
                 ]
             ],
             [
@@ -682,10 +682,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. 25%',
                 'explanation' => 'If profit is 20% on invoice price, then cost = 80% of invoice price. Profit on cost = 20/80 = 25%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '15%', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '25%', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => '33.33%', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '20%', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '15%', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '25%', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '33.33%', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '20%', 'is_correct' => 0],
                 ]
             ],
             [
@@ -693,10 +693,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 20%',
                 'explanation' => 'If cost = 100, invoice price = 125. Profit on invoice price = 25/125 = 20%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '33.33%', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '40%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '20%', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => '25%', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '33.33%', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '40%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '20%', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '25%', 'is_correct' => 0],
                 ]
             ],
             [
@@ -704,10 +704,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. petty cash a/c',
                 'explanation' => 'Sundry expenses paid by branch are tracked through the petty cash account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'computer a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Creditors', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'petty cash a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Debtors', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'computer a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Creditors', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'petty cash a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Debtors', 'is_correct' => 0],
                 ]
             ],
             [
@@ -715,10 +715,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. rs 1200',
                 'explanation' => 'Sundry expenses = Opening balance + Received - Closing balance = 1000 + 700 - 500 = 1200.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 1200', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'rs 800', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 700', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs 500', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs 1200', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'rs 800', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 700', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs 500', 'is_correct' => 0],
                 ]
             ],
             [
@@ -726,10 +726,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. rs 6000',
                 'explanation' => 'Petty expenses = Opening + Received - Closing = 1400 + 5000 - 400 = 6000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 5000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'rs 6400', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 4600', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs 6000', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'rs 5000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rs 6400', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 4600', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs 6000', 'is_correct' => 1],
                 ]
             ],
             [
@@ -737,10 +737,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. independent branch',
                 'explanation' => 'An independent branch has the authority to maintain its own complete set of books and prepare independent final accounts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'independent branch', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'foreign branch', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'dependent branch', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'independent and foreign branch both', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'independent branch', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'foreign branch', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'dependent branch', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'independent and foreign branch both', 'is_correct' => 0],
                 ]
             ],
             [
@@ -748,10 +748,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. rs 10,24,000',
                 'explanation' => 'Cash collection = Opening debtors + Credit sales - Closing debtors = 1,40,000 + 10,74,000 - 1,90,000 = 10,24,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 10,24,000', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'rs 8,84,000', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 11,52,000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs 8,42,000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs 10,24,000', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'rs 8,84,000', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 11,52,000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs 8,42,000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -759,10 +759,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. head office',
                 'explanation' => 'Goods in transit appear in the balance sheet of the head office as they have not yet reached the branch.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'head office', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Branch', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Both', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'head office', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Branch', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Both', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -770,10 +770,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. rs 48000',
                 'explanation' => 'If invoice price is 125% of cost, loading = 25/125 × 2,40,000 = 48,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 60000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'rs 240000', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 48000', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'rs 160000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs 60000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rs 240000', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 48000', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'rs 160000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -781,10 +781,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. branch adjustment a/c',
                 'explanation' => 'The branch adjustment account is used to adjust the loading (difference between invoice price and cost price).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'balance sheet', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'p & l a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'branch adjustment a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'p & l a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'branch adjustment a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -792,10 +792,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. invoice price',
                 'explanation' => 'The stock and debtors system is used when goods are sent to the branch at invoice price to track loading.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cost price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'invoice price', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Both', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'cost price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'invoice price', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Both', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -803,10 +803,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 33.33%',
                 'explanation' => 'If cost = 100, invoice price = 150. Profit on invoice price = 50/150 = 33.33%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '20%', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '25%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '33.33%', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => '16.67%', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '20%', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '25%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '33.33%', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '16.67%', 'is_correct' => 0],
                 ]
             ],
             [
@@ -814,10 +814,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. branch a/c',
                 'explanation' => 'When goods sent by HO are in transit, goods in transit is debited and branch account is credited.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'h.o. a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'trading a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'branch a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'cash a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'h.o. a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'trading a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'branch a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -825,10 +825,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. rs 100000',
                 'explanation' => 'Credit sales = Closing debtors + Cash received + Bad debts - Opening debtors = 80,000 + 35,000 + 1,000 - 16,000 = 1,00,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs 95000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'rs 105000', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs 100000', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'rs 110000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs 95000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rs 105000', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs 100000', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'rs 110000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -836,10 +836,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. debtors system',
                 'explanation' => 'Small branches typically use the debtors system for simplicity in accounting.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debtors system', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'stock & debtors system', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'wholesale branch system', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'final account system', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'debtors system', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'stock & debtors system', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'wholesale branch system', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'final account system', 'is_correct' => 0],
                 ]
             ],
             [
@@ -847,10 +847,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. cost or invoice price',
                 'explanation' => 'Head office may supply goods to dependent branches either at cost price or at invoice price.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cost price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'invoice price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'market price', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost or invoice price', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'cost price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'invoice price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'market price', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cost or invoice price', 'is_correct' => 1],
                 ]
             ],
             [
@@ -858,10 +858,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. branch account',
                 'explanation' => 'Under the debtors system, the head office prepares a Branch Account to determine each branch\'s profit or loss.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'capital account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'debtors account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'branch account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'branch adjustment account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'capital account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'debtors account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'branch account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'branch adjustment account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -869,10 +869,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. not shown in branch a/c',
                 'explanation' => 'Under the debtors system, depreciation on fixed assets is not shown in the branch account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'credited to branch a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'debited to branch a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'not shown in branch a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'shown in debtors a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'credited to branch a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'debited to branch a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'not shown in branch a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'shown in debtors a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -880,10 +880,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Memorandum',
                 'explanation' => 'The Branch Trading & P&L Account is a memorandum account prepared for internal purposes.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Single', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Memorandum', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Capital', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Double', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Single', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Memorandum', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Capital', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Double', 'is_correct' => 0],
                 ]
             ],
             [
@@ -891,10 +891,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cost & invoice price',
                 'explanation' => 'The final account system prepares the Branch Trading and P&L Account considering both cost price and invoice price.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'invoice price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cost price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost & invoice price', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'market price', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'invoice price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cost price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cost & invoice price', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'market price', 'is_correct' => 0],
                 ]
             ],
             [
@@ -902,10 +902,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. branch trading & profit &loss a/c',
                 'explanation' => 'Under the final account system, the Branch Trading & Profit & Loss Account is used to determine profit or loss.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'branch stock a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'branch debtors a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'branch adjustment a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'branch trading & profit &loss a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'branch stock a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'branch debtors a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'branch adjustment a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'branch trading & profit &loss a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -913,10 +913,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. nominal account',
                 'explanation' => 'The Branch Account under the final account system is treated as a nominal account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'nominal account', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'personal account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'general account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'nominal account', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'personal account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'general account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -924,10 +924,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cash & credit sales',
                 'explanation' => 'Dependent branches can make both cash and credit sales, though credit sales may be limited.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash sales only', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credit sales only', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash & credit sales', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'instalment sales', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'cash sales only', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credit sales only', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash & credit sales', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'instalment sales', 'is_correct' => 0],
                 ]
             ],
             [
@@ -935,10 +935,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. dependent branch',
                 'explanation' => 'In the case of a dependent branch, all expenses such as rent and salary are paid by the Head Office.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'independent branch', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'local branch', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'dependent branch', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'foreign branch', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'independent branch', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'local branch', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'dependent branch', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'foreign branch', 'is_correct' => 0],
                 ]
             ],
             [
@@ -946,10 +946,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. revenue items',
                 'explanation' => 'Branch Trading & P&L Account incorporates all revenue items for the branch.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'revenue items', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'capital items', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'asset items', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'past items', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'revenue items', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'capital items', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'asset items', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'past items', 'is_correct' => 0],
                 ]
             ],
             [
@@ -957,10 +957,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. goods in transit',
                 'explanation' => 'The difference between goods sent by HO and received by branch is called goods in transit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'goods in transit', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'goods in warehouse', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'goods in production', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'goods in go-down', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'goods in transit', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'goods in warehouse', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'goods in production', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'goods in go-down', 'is_correct' => 0],
                 ]
             ],
             [
@@ -968,10 +968,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. not shown',
                 'explanation' => 'Stock reserve for unrealized profit is not directly shown in the HO Profit & Loss Account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Debited', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Credited', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'first credited then debited', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'not shown', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Debited', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Credited', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'first credited then debited', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'not shown', 'is_correct' => 1],
                 ]
             ],
             [
@@ -979,10 +979,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. branch adjustment',
                 'explanation' => 'Branch adjustment account is prepared to adjust the loading in opening and closing stock.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'branch stock', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'branch adjustment', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'stock reserve', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'branch p&l', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'branch stock', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'branch adjustment', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'stock reserve', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'branch p&l', 'is_correct' => 0],
                 ]
             ],
             [
@@ -990,10 +990,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. branch stock',
                 'explanation' => 'Branch stock account shows any shortage or surplus of stock at the branch.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'branch adjustment', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'branch stock', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'goods sent to branch', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'branch p&l', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'branch adjustment', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'branch stock', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'goods sent to branch', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'branch p&l', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1001,10 +1001,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. branch adjustment',
                 'explanation' => 'Profit on surplus or shortage of stock is transferred to the branch adjustment account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'branch stock', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'branch expenses', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'branch adjustment', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'branch p&l', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'branch stock', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'branch expenses', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'branch adjustment', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'branch p&l', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1012,10 +1012,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. branch p&l',
                 'explanation' => 'The balance of branch adjustment account is transferred to the branch profit and loss account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'branch stock', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'branch p&l', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'branch debtors', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'branch expenses', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'branch stock', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'branch p&l', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'branch debtors', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'branch expenses', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1023,10 +1023,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. not more than 20 partners.',
                 'explanation' => 'An ordinary partnership business can have a maximum of 20 partners (10 for banking businesses).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'not more than 50 partners', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'not more than 20 partners.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'any number of partners.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'any number than 2 partners.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'not more than 50 partners', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'not more than 20 partners.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'any number of partners.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'any number than 2 partners.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1034,10 +1034,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Equally',
                 'explanation' => 'In the absence of an agreement, profits and losses are shared equally among partners.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Capital', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Equally', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'time devoted by each partners', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Capital', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Equally', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'time devoted by each partners', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1045,10 +1045,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. 6%',
                 'explanation' => 'In the absence of an agreement, interest on a partner\'s loan to the firm is allowed at 6% per annum.',
                 'options' => [
-                    ['label' => 'a', 'text' => '6%', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => '5%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '12%', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '9%', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '6%', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '5%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '12%', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '9%', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1056,10 +1056,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Fixed',
                 'explanation' => 'Under the fixed capital method, current accounts are maintained to record transactions other than capital.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fluctuating', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Fixed', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'either fixed or fluctuating', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Fluctuating', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Fixed', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'either fixed or fluctuating', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1067,10 +1067,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cash or non - cash assets',
                 'explanation' => 'A partner can invest in a partnership through cash or non-cash assets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Cash', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'none - cash assets', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash or non - cash assets', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Cash', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'none - cash assets', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash or non - cash assets', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1078,10 +1078,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. written or oral',
                 'explanation' => 'A partnership may be formed through a written agreement (partnership deed) or an oral agreement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'written agreement', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'oral agreement', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'written or oral', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'written agreement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'oral agreement', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'written or oral', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1089,10 +1089,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. sleeping partner',
                 'explanation' => 'A sleeping partner contributes capital but does not take an active part in the business operations.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'secret partner', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sleeping partner', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'active partner', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'nominal partner', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'secret partner', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'sleeping partner', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'active partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'nominal partner', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1100,10 +1100,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. partnership deed',
                 'explanation' => 'The written agreement that outlines the terms of a partnership is called a partnership deed.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'partnership deed', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'articles of association', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'memorandum of association', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'certificate of incorporation', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'partnership deed', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'articles of association', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'memorandum of association', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'certificate of incorporation', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1111,10 +1111,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. current a/c',
                 'explanation' => 'Under the fixed capital method, profits are credited to the partner\'s current account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'capital account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Drawings', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'current a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'profit & loss', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'capital account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Drawings', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'current a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'profit & loss', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1122,10 +1122,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Partner',
                 'explanation' => 'Members of a partnership firm are individually known as partners.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Director', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Investor', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Partner', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Manager', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Director', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Investor', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Partner', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Manager', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1133,10 +1133,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. un-limited',
                 'explanation' => 'Partners in a general partnership have unlimited liability for the firm\'s debts.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Limited', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'un-limited', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'limited & unlimited', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Limited', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'un-limited', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'limited & unlimited', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1144,10 +1144,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. by any two above methods',
                 'explanation' => 'Partners\' capital can be maintained either by the fixed capital method or the fluctuating capital method.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed capital method', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'fluctuating capital methods', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'by any two above methods', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of them.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'fixed capital method', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'fluctuating capital methods', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'by any two above methods', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of them.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1155,10 +1155,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. debited to capital a/c',
                 'explanation' => 'Drawings made by partners are debited to the capital account (or current account under the fixed capital method).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debited to profit & loss a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credited to profit & loss a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'credited to capital a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'debited to capital a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'debited to profit & loss a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credited to profit & loss a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'credited to capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'debited to capital a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1166,10 +1166,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. debit partners current a/c',
                 'explanation' => 'Interest on drawings is debited to the partner\'s current account as it reduces the partner\'s claim.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'credit partners capital a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credit partners current a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'debit the partners current a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'debit partners current a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'credit partners capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credit partners current a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'debit the partners current a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'debit partners current a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1177,10 +1177,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. none of above',
                 'explanation' => 'Salary paid to a partner is debited to Profit & Loss Appropriation Account, not to the current account directly.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debited to his current a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credited to his current a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'credited to profit & loss appropriation a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'debited to his current a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credited to his current a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'credited to profit & loss appropriation a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1188,10 +1188,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. debit to profit & loss and credited to partners capital a/c',
                 'explanation' => 'Interest on capital is debited to Profit & Loss Appropriation Account and credited to the partner\'s capital (or current) account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debited to profit & loss a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credit to profit & loss a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'debit to profit & loss and credited to partners capital a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'only credited to partners capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'debited to profit & loss a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credit to profit & loss a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'debit to profit & loss and credited to partners capital a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'only credited to partners capital a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1199,10 +1199,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. dissolved',
                 'explanation' => 'With the admission of a new partner, the old partnership is dissolved and a new partnership comes into existence.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Dissolved', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Continued', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'not effected', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 're-organized', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Dissolved', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Continued', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'not effected', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 're-organized', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1210,10 +1210,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. may or may not pay cash for goodwill',
                 'explanation' => 'An incoming partner may contribute goodwill in cash or may not, depending on the partnership agreement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'in cash', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'does not pay cash', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'may or may not pay cash for goodwill', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'in cash', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'does not pay cash', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'may or may not pay cash for goodwill', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1221,10 +1221,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. rs. 30000',
                 'explanation' => 'Goodwill = Average profit × Years of purchase = 15,000 × 2 = 30,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs. 15000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'rs. 30000', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'rs. 20000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs. 50000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs. 15000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rs. 30000', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'rs. 20000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs. 50000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1232,10 +1232,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. rs. 7500',
                 'explanation' => 'New partner\'s share of goodwill = 30,000 × 1/4 = 7,500.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs. 30000', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'rs. 7500', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'rs. 150000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs. 120000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs. 30000', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rs. 7500', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'rs. 150000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs. 120000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1243,10 +1243,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. rs. 30000',
                 'explanation' => 'When goodwill is raised in the books, the full value of goodwill (30,000) is recorded.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'rs. 30000', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'rs. 7500', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'rs. 120000', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'rs. 7000', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'rs. 30000', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'rs. 7500', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'rs. 120000', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'rs. 7000', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1254,10 +1254,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. according to sacrifice ratio',
                 'explanation' => 'Goodwill brought in by the new partner is distributed among old partners in their sacrificing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'as their old profit ratio', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'according to new ration', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'according to sacrifice ratio', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'as their old profit ratio', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'according to new ration', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'according to sacrifice ratio', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1265,10 +1265,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. credited to capital of old partners',
                 'explanation' => 'General reserve is credited to the capital accounts of the old partners in their profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debited to capital of old partners', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'credited to capital of old partners', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'allowed to remain is balance sheet', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'debited to current account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'debited to capital of old partners', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credited to capital of old partners', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'allowed to remain is balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'debited to current account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1276,10 +1276,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. with the consent of all partners',
                 'explanation' => 'A new partner can be admitted only with the consent of all existing partners.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'with the consent of all partners', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'with the consent of two third of old partners', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'with the consent of any one of the partners', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'without consent of old partners', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'with the consent of all partners', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'with the consent of two third of old partners', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'with the consent of any one of the partners', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'without consent of old partners', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1287,10 +1287,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. belongs only to the old partner who have credited it',
                 'explanation' => 'Goodwill at the time of new partner admission belongs to the old partners who have earned it.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'belongs to all partners, new and old', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'belongs only to the new partners who is going to be admitted', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'belongs only to the old partner who have credited it', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of the above.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'belongs to all partners, new and old', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'belongs only to the new partners who is going to be admitted', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'belongs only to the old partner who have credited it', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of the above.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1298,10 +1298,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. appears on the debit side',
                 'explanation' => 'A decrease in asset value is a loss and appears on the debit side of the revaluation account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'appears on the debit side', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'appears on the credit side', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'appears on the debit side of good will account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'does not appear at all', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'appears on the debit side', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'appears on the credit side', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'appears on the debit side of good will account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'does not appear at all', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1309,10 +1309,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. appears on the credit side',
                 'explanation' => 'An increase in asset value is a gain and appears on the credit side of the revaluation account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'appears on the debit side', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'appears on the credit side', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'appears on the credit side of good will account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'does not appear at all', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'appears on the debit side', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'appears on the credit side', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'appears on the credit side of good will account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'does not appear at all', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1320,10 +1320,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. all of the above',
                 'explanation' => 'A partnership may end due to the death, insolvency of a partner, or by giving notice.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'death of a partner', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'insolvency of partner', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'by giving notice', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all of the above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'death of a partner', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'insolvency of partner', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'by giving notice', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'all of the above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1331,10 +1331,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. all partners',
                 'explanation' => 'On retirement, goodwill is credited to all partners in their old profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'all partners', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'only retiring partner', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'only remaining partner', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'all partners', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'only retiring partner', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'only remaining partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1342,10 +1342,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. all of above',
                 'explanation' => 'Revaluation account is prepared at the time of admission, retirement, or death of a partner.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'admission of a partner', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'retirement of a partner', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'death of a partner', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all of above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'admission of a partner', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'retirement of a partner', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'death of a partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'all of above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1353,10 +1353,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. all of above',
                 'explanation' => 'Partners\' equity is affected at the time of admission, retirement, or death of a partner.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'retirement of a partner', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'admission of a partner', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'death of a partner', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all of above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'retirement of a partner', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'admission of a partner', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'death of a partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'all of above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1364,10 +1364,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. all of above',
                 'explanation' => 'At retirement, assets and liabilities are revalued, goodwill is ascertained, and the amount due to the retiring partner is calculated.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'revaluation of assets and liabilities', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'ascertaining his share of goodwill', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'finding the amount due to him', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all of above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'revaluation of assets and liabilities', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'ascertaining his share of goodwill', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'finding the amount due to him', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'all of above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1375,10 +1375,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Necessary',
                 'explanation' => 'A new partnership agreement is necessary when remaining partners want to continue after a partner\'s retirement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Necessary', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'not necessary', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Optioned', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Necessary', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'not necessary', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Optioned', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1386,10 +1386,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. revaluation account',
                 'explanation' => 'A revaluation account is prepared to ascertain loss or gain at the death of a partner.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'realization account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'revaluation account', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'execution account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'deceased partner a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'realization account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'revaluation account', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'execution account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'deceased partner a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1397,10 +1397,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Loan',
                 'explanation' => 'The amount due to an outgoing partner is shown as a loan in the balance sheet until it is paid.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Liability', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Asset', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Capital', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Loan', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Liability', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Asset', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Capital', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Loan', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1408,10 +1408,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. all partners',
                 'explanation' => 'Revaluation profit or loss at the time of retirement is shared by all partners in their old profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'remaining partners', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'retiring partner', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'all partners', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'remaining partners', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'retiring partner', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'all partners', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1419,10 +1419,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. all partners in the old profit sharing ratio',
                 'explanation' => 'Reserves are transferred to the capital accounts of all partners in their old profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'all partners in the old profit sharing ratio', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'remaining partners in the new profit sharing ratio', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'neither the retiring partner, nor the remaining partner', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'all partners in the old profit sharing ratio', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'remaining partners in the new profit sharing ratio', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'neither the retiring partner, nor the remaining partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1430,10 +1430,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. is dissolution of partnership agreement',
                 'explanation' => 'Retirement or death of a partner results in the dissolution of the existing partnership agreement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'is dissolution of partnership agreement', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'is dissolution of a firm', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'may or may not be a dissolution of partnership agreement', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'is dissolution of partnership agreement', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'is dissolution of a firm', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'may or may not be a dissolution of partnership agreement', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1441,10 +1441,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. dissolution of firm',
                 'explanation' => 'If all partners except one are insolvent, the firm is dissolved.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'dissolution of an agreement', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'dissolution of firm', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'may or may not cause dissolution', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'dissolution of an agreement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'dissolution of firm', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'may or may not cause dissolution', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1452,10 +1452,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. dissolution of firm',
                 'explanation' => 'If all partners except one are solvent... Actually, if all but one are solvent, it may still lead to dissolution of the firm.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'dissolution of partnership agreement', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'dissolution of firm', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'may or may not cause dissolution', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'dissolution of partnership agreement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'dissolution of firm', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'may or may not cause dissolution', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1463,10 +1463,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. non cash assets are transferred to realization a/c',
                 'explanation' => 'At the time of dissolution, all non-cash assets are transferred to the realization account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'all the assets are transferred to realization a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'only current assets are transferred to realization a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'non cash assets are transferred to realization a/c', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'only liquid and current asset are transferred to realization a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'all the assets are transferred to realization a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'only current assets are transferred to realization a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'non cash assets are transferred to realization a/c', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'only liquid and current asset are transferred to realization a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1474,10 +1474,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. book value',
                 'explanation' => 'At the time of dissolution, non-cash assets are credited to the realization account at their book value.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'market value', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'book value', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'as the agreed amount among the partners', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost or market whichever is low', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'market value', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'book value', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'as the agreed amount among the partners', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cost or market whichever is low', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1485,10 +1485,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. will be debited with the amount as agreed',
                 'explanation' => 'If a partner takes over an asset, his capital account is debited with the agreed value.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'will be debited with the amount as agreed', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'will be credited with the market value of the asset', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'will be debited with book value of the asset', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'will be debited with the amount as agreed', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'will be credited with the market value of the asset', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'will be debited with book value of the asset', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1496,10 +1496,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. according to profit and loss ratio',
                 'explanation' => 'Loss on realization is distributed among partners in their profit and loss sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'according to profit and loss ratio', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'according to capital ratio', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'as decided among them', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'according to profit and loss ratio', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'according to capital ratio', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'as decided among them', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1507,10 +1507,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. debited to partners capital a/c',
                 'explanation' => 'Loss on realization is debited to the partners\' capital accounts in their profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'debited to partners capital a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'credited to partners capital a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'debited to realization a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'credited to realization a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'debited to partners capital a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'credited to partners capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'debited to realization a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'credited to realization a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1518,10 +1518,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. paid rate ably',
                 'explanation' => 'When all partners are insolvent, creditors are paid rateably (proportionately) from the available assets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'paid fully', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'paid rate ably', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'taken over by the partners', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'paid by government', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'paid fully', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'paid rate ably', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'taken over by the partners', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'paid by government', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1529,10 +1529,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. realization a/c',
                 'explanation' => 'The persons who have entered into a partnership business are individually called partners, not realization account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'realization a/c', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'partners capital a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sundry debtors', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'provision for bad debts a/c', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'realization a/c', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'partners capital a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'sundry debtors', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'provision for bad debts a/c', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1540,10 +1540,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Partners',
                 'explanation' => 'The persons who have entered into a partnership business are individually called partners.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Vender', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Agents', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Partners', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'a firm', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Vender', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Agents', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Partners', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'a firm', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1551,10 +1551,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. partnership at will',
                 'explanation' => 'A partnership with no fixed duration is called a partnership at will.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'limited partnership', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'partnership at will', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'None', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'particular partnership', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'limited partnership', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'partnership at will', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'particular partnership', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1562,10 +1562,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. sub - partner',
                 'explanation' => 'A person who receives a share of profits from a regular partner is called a sub-partner.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'secret partner', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Quasi', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'partner in profit only', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'sub - partner', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'secret partner', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Quasi', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'partner in profit only', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'sub - partner', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1573,10 +1573,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. partnership deed',
                 'explanation' => 'A partnership deed is the written agreement that sets out the terms of partnership.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'partnership deed', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'partnership at will', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'none of these', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'arbitration clause', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'partnership deed', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'partnership at will', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'arbitration clause', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1584,10 +1584,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Partnership',
                 'explanation' => 'Every partner has the right to be consulted in all matters affecting the partnership business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'sole-tradership', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Partnership', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Jsc', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'both (a) and (b)', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'sole-tradership', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Partnership', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Jsc', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'both (a) and (b)', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1595,10 +1595,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Income',
                 'explanation' => 'Interest on drawings is income for the firm as it charges the partner for drawings made.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Expense', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Income', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Liability', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Expense', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Income', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Liability', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1606,10 +1606,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. part of capital',
                 'explanation' => 'A credit balance on a partner\'s current account is part of the partner\'s capital.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed capital', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'part of capital', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'a current asset', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'long - term liability', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'fixed capital', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'part of capital', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'a current asset', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'long - term liability', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1617,10 +1617,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. sacrificing ratio',
                 'explanation' => 'Sacrificing ratio = Old profit-sharing ratio - New profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'sacrificing ratio', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'ratio of gain', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'capital ratio', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'sacrificing ratio', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'ratio of gain', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'capital ratio', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1628,10 +1628,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. 6 months',
                 'explanation' => 'When drawings are made on the 16th of each month, the average period is 6 months (monthly drawings mid-month).',
                 'options' => [
-                    ['label' => 'a', 'text' => '5 months', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '6 months', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => '7 months', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '12 months', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '5 months', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '6 months', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '7 months', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '12 months', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1639,10 +1639,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Credited',
                 'explanation' => 'A decrease in liability is a gain, so the revaluation account is credited.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Debited', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Credited', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'both (cr.) & (dr.)', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'neither (dr.) & (cr.)', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Debited', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Credited', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'both (cr.) & (dr.)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'neither (dr.) & (cr.)', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1650,10 +1650,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. nominal a/c',
                 'explanation' => 'Revaluation account is a nominal account as it records gains and losses from revaluation.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'real a/c', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'personal a/c', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash a/c', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'nominal a/c', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'real a/c', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'personal a/c', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash a/c', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'nominal a/c', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1661,10 +1661,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. premium method',
                 'explanation' => 'When goodwill is brought in cash by the new partner, it is called the premium method.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'premium method', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'revaluation method', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'memorandum revaluation method', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'premium method', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'revaluation method', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'memorandum revaluation method', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1672,10 +1672,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 6%',
                 'explanation' => 'Section 37 of the Partnership Act provides interest at 6% on the amount left by a retiring or deceased partner.',
                 'options' => [
-                    ['label' => 'a', 'text' => '5%', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '10%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '6%', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'bank rate', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '5%', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '10%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '6%', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'bank rate', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1683,10 +1683,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. full amount of policy',
                 'explanation' => 'When a partner dies, the firm receives the full amount of the joint life insurance policy.',
                 'options' => [
-                    ['label' => 'a', 'text' => '1/2 amount of policy', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '1/4 amount of policy', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '3/4 amount of policy', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'full amount of policy', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => '1/2 amount of policy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '1/4 amount of policy', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '3/4 amount of policy', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'full amount of policy', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1694,10 +1694,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. book value',
                 'explanation' => 'At dissolution, assets are transferred to the realization account at their book values.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'market value', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'book value', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'cost value', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'bale value', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'market value', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'book value', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'cost value', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'bale value', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1705,10 +1705,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. profit sharing ratio',
                 'explanation' => 'The balance of the realization account is transferred to partners\' capital accounts in their profit-sharing ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'capital ratio', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'profit sharing ratio', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'interest ratio', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Equally', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'capital ratio', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'profit sharing ratio', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'interest ratio', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Equally', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1716,10 +1716,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. cash price',
                 'explanation' => 'Under the hire purchase system, the asset account is debited with the cash price (not the hire purchase price).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cash price', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'instalment price', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cash price', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'instalment price', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1727,10 +1727,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Repossession',
                 'explanation' => 'When goods are taken back by the seller due to default in payments, it is called repossession.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Cancellation', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Forfeiture', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Repossession', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Annulment', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Cancellation', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Forfeiture', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Repossession', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Annulment', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1738,10 +1738,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. cost less depreciation to date',
                 'explanation' => 'Assets bought through hire purchase appear at cost less depreciation to date in the balance sheet.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cost less depreciation to date less amount owing on hire purchase less interest owing', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cost less amounts owing on hire purchase', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost less depreciation to date less amount owing on hire purchase', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost less depreciation to date', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'cost less depreciation to date less amount owing on hire purchase less interest owing', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cost less amounts owing on hire purchase', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cost less depreciation to date less amount owing on hire purchase', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cost less depreciation to date', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1749,10 +1749,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. based on the cost price of the asset only',
                 'explanation' => 'Depreciation on hire purchase assets is based on the cash price (cost price) of the asset.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'should be straight line only', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'based on the cost price of the asset only', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'based on the total cost including interest', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'no depreciation should be provide until the final payment is made', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'should be straight line only', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'based on the cost price of the asset only', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'based on the total cost including interest', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'no depreciation should be provide until the final payment is made', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1760,10 +1760,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. the interest charged in that period only should be included',
                 'explanation' => 'Only the interest relating to the current accounting period should be charged to the profit and loss account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'the total interest levied should be divided equally over the total period the for purchase agreement', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'the interest charged in that period only should be included', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'interest should instead be capitalised on the balance sheet', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'interest should be apportioned in proportion to the repayment totals', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'the total interest levied should be divided equally over the total period the for purchase agreement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'the interest charged in that period only should be included', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'interest should instead be capitalised on the balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'interest should be apportioned in proportion to the repayment totals', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1771,10 +1771,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. payment of last instalment',
                 'explanation' => 'Ownership is transferred to the hirer only upon payment of the last installment under a hire purchase agreement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'payment of down payment', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'payment of first instalment', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'payment of last instalment', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'payment of down payment', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'payment of first instalment', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'payment of last instalment', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1782,10 +1782,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. quality of asset purchased',
                 'explanation' => 'The quality of the asset purchased is not a distinguishing factor between hire purchase and normal purchase.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'timing of payment for asset', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'legal ownership of asset', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'quality of asset purchased', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'total cost of asset.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'timing of payment for asset', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'legal ownership of asset', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'quality of asset purchased', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'total cost of asset.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1793,10 +1793,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. hire purchase',
                 'explanation' => 'Hire purchase allows buying an asset by paying in installments over time without full immediate payment.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'finance lease', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'operating lease', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'sale and leaseback', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'finance lease', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'operating lease', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'sale and leaseback', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1804,10 +1804,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. hire vendor account',
                 'explanation' => 'Interest is credited to the hire vendor account by the buyer.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'hire vendor account', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'interest account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cash account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'hire vendor account', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'interest account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cash account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1815,10 +1815,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. cash price',
                 'explanation' => 'Depreciation is charged on the cash price of the asset in the books of the buyer.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'market price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'total instalment amount', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cash price', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'market price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'total instalment amount', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cash price', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1826,10 +1826,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. cash price',
                 'explanation' => 'The hirer charges depreciation on the cash price of the asset.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cash price', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'lower of the two', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cash price', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'lower of the two', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1837,10 +1837,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. possession of asset',
                 'explanation' => 'Under hire purchase, only possession (not ownership) is transferred to the hirer.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'ownership of assets', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'possession of asset', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'ownership and possession of asset', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'ownership of assets', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'possession of asset', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'ownership and possession of asset', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1848,10 +1848,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 1972',
                 'explanation' => 'The Hire Purchase Act was passed in 1972.',
                 'options' => [
-                    ['label' => 'a', 'text' => '1932', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '1956', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '1972', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => '1872', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '1932', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '1956', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '1972', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '1872', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1859,10 +1859,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. credit purchases',
                 'explanation' => 'The Sale of Goods Act is applicable to credit purchases.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'credit purchases', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'cash purchases', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash sales', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'credit purchases', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'cash purchases', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash sales', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1870,10 +1870,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. installment system',
                 'explanation' => 'Under the installment system, ownership is transferred upon payment of the final installment.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'installment system', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'credit system', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'hire purchase system', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cash system', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'installment system', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'credit system', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hire purchase system', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cash system', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1881,10 +1881,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. hire vendor',
                 'explanation' => 'Under hire purchase, the buyer is called the hirer, and the seller is called the hire vendor.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Buyer', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Hirer', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'hire vendor', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'debtor.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Buyer', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hirer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hire vendor', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'debtor.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1892,10 +1892,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. hire vendor',
                 'explanation' => 'The hire vendor (seller) has the right to sell the goods under a hire purchase agreement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Buyer', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Hirer', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'hire vendor', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Debtor', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Buyer', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hirer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hire vendor', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Debtor', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1903,10 +1903,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Terminated',
                 'explanation' => 'A hire purchase agreement can be terminated by the hirer by returning the goods.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Renewed', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Registered', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Terminated', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'endorsed.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Renewed', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Registered', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Terminated', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'endorsed.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1914,10 +1914,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. sale of goods act',
                 'explanation' => 'The installment system is governed by the Sale of Goods Act.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase act', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sale of goods act', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'installment act', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'properties registration act', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase act', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'sale of goods act', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'installment act', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'properties registration act', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1925,10 +1925,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. retail price',
                 'explanation' => 'The retail price of articles under hire purchase is called the retail price.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Mrp', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'wholesale price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'retail price', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Mrp', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'wholesale price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'retail price', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'cash price', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1936,10 +1936,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. down payment',
                 'explanation' => 'The initial advance payment under hire purchase is called the down payment.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'retail price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Interest', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'down payment', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'retail price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Interest', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'down payment', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1947,10 +1947,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. outstanding balance.',
                 'explanation' => 'Under the hire purchase system, interest is calculated on the outstanding balance.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'hire purchase price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Mrp', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'outstanding balance.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'hire purchase price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Mrp', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'outstanding balance.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1958,10 +1958,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Default',
                 'explanation' => 'Failure to make payment of an installment is called default.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Default', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Repossession', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Sale', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Purchase', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Default', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Repossession', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Sale', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Purchase', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1969,10 +1969,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. complete repossession',
                 'explanation' => 'Taking away all goods due to default is called complete repossession.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Repossession', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'partial repossession', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'complete repossession', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'purchase.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Repossession', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'partial repossession', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'complete repossession', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'purchase.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1980,10 +1980,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. partial repossession',
                 'explanation' => 'Taking away only a portion of goods due to default is called partial repossession.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Repossession', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'partial repossession', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'complete repossession', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Purchase', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Repossession', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'partial repossession', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'complete repossession', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Purchase', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1991,10 +1991,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Debited',
                 'explanation' => 'When installment is paid, the hire vendor account is debited in the books of the hirer.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Debited', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Credited', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Rectified', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Reversed', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Debited', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Credited', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Rectified', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Reversed', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2002,10 +2002,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Credited',
                 'explanation' => 'For interest due, the hire vendor account is credited in the books of the hirer.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Debited', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Credited', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Rectified', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Reversed', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Debited', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Credited', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Rectified', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Reversed', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2013,10 +2013,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. p & l account',
                 'explanation' => 'Interest and depreciation accounts are transferred to the profit and loss account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'trading account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'p & l account', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'p & l appropriation account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'trading account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'p & l account', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'p & l appropriation account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'balance sheet', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2024,10 +2024,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. option to buy',
                 'explanation' => 'A hire purchase agreement gives the hirer an option to buy the asset at the end of the term.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'agreement of sale', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'option to transfer', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'option to buy', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'option to sell', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'agreement of sale', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'option to transfer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'option to buy', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'option to sell', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2035,10 +2035,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. hire-purchase price',
                 'explanation' => 'The total sum payable under a hire purchase agreement is called the hire-purchase price.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'net cash price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'net hire-purchase charges', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'hire-purchase price', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'cash price instalment', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'net cash price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'net hire-purchase charges', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hire-purchase price', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'cash price instalment', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2046,10 +2046,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. hp',
                 'explanation' => 'Under the hire purchase (HP) system, ownership is not transferred immediately.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Installment', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Hp', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'installment and hp', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Installment', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hp', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'installment and hp', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2057,10 +2057,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cash price',
                 'explanation' => 'Cash price is the price at which goods can be purchased for immediate cash payment.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hp price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'installment price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash price', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'down payment', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hp price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'installment price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash price', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'down payment', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2068,10 +2068,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. down payment',
                 'explanation' => 'The initial payment made when signing the hire purchase agreement is called the down payment.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hp price', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'installment price', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cash price', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'down payment', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'hp price', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'installment price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'down payment', 'is_correct' => 1],
                 ]
             ],
             [
@@ -2079,10 +2079,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. hire charges',
                 'explanation' => 'The difference between the hire purchase price and cash price represents the hire charges (interest).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire charges', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'cost of the asset', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'installment price', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire charges', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'cost of the asset', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'installment price', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cash price', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2090,10 +2090,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. goods repossessed account',
                 'explanation' => 'The hire vendor operates a Goods Repossessed Account to deal with repossessed goods.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'asset account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'goods account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'goods repossessed account', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'none of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'asset account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'goods account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'goods repossessed account', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'none of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2101,10 +2101,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. cash price + total interest',
                 'explanation' => 'Hire purchase price = Cash price + Total interest (hire charges).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'cash price + down payment', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cash price + total interest', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'cash price', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'sum of total instalments', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'cash price + down payment', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cash price + total interest', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'cash price', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'sum of total instalments', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2112,10 +2112,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. hire purchase price - total interest',
                 'explanation' => 'Cash price = Hire purchase price - Total interest.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hire purchase price - total interest', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'down payment in cash', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'down payment + interest', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'hire purchase price - total interest', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'down payment in cash', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'down payment + interest', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2123,10 +2123,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. a shareholder is the agent of the company',
                 'explanation' => 'A shareholder is not an agent of the company; they are owners of the company.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'a company is a legal entity quite distinct from its members', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'a company can buy its own share', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'a shareholder is the agent of the company', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'same person can agent and creditor of the company', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'a company is a legal entity quite distinct from its members', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'a company can buy its own share', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'a shareholder is the agent of the company', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'same person can agent and creditor of the company', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2134,10 +2134,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. a company is a separate body can sue and be sued in its own name',
                 'explanation' => 'A company is a separate legal entity that can sue and be sued in its own name.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'liability of the members is limited up to the face value of shares held by them', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'it is a voluntary association of persons', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'a company is a separate body can sue and be sued in its own name', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'perpetual succession', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'liability of the members is limited up to the face value of shares held by them', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'it is a voluntary association of persons', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'a company is a separate body can sue and be sued in its own name', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'perpetual succession', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2145,10 +2145,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. personal account',
                 'explanation' => 'Share application and allotment account is a personal account as it represents amounts due from/to applicants.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'personal account', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real account', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'nominal account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'personal account', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'real account', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'nominal account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2156,10 +2156,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. reserves and surplus',
                 'explanation' => 'Securities premium account is shown under Reserves and Surplus on the liabilities side of the balance sheet.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'share capital', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'reserves and surplus', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'current liabilities', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'non-current liabilities', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'share capital', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'reserves and surplus', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'current liabilities', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'non-current liabilities', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2167,10 +2167,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. reserve capital',
                 'explanation' => 'Reserve capital is the portion of authorized capital that can only be called up on liquidation.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'authorized capital', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'reserve capital', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'issued capital', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'called up capital', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'authorized capital', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'reserve capital', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'issued capital', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'called up capital', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2178,10 +2178,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. shares can be partly paid up',
                 'explanation' => 'Shares cannot be partly paid up when buying back; this statement is false in the context of buy-back rules.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'buy back must be authorized by articles of company', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'a special resolution must be passed for buy back', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'shares can be partly paid up', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'the ratio of debt owed by the company is not more than twice the capital and its', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'buy back must be authorized by articles of company', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'a special resolution must be passed for buy back', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'shares can be partly paid up', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'the ratio of debt owed by the company is not more than twice the capital and its', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2189,10 +2189,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. capital redemption reserve account (crr)',
                 'explanation' => 'When shares are bought back out of free reserves, an amount equal to the nominal value is transferred to Capital Redemption Reserve Account.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'capital reserve account', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'capital redemption reserve account (crr)', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'general reserve account', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'statutory reserve account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'capital reserve account', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'capital redemption reserve account (crr)', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'general reserve account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'statutory reserve account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2200,10 +2200,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. 25%',
                 'explanation' => 'The maximum buy-back limit in any financial year is 25% of total paid-up equity capital and free reserves.',
                 'options' => [
-                    ['label' => 'a', 'text' => '25%', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => '10%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '20%', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'no limit', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => '25%', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '10%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '20%', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'no limit', 'is_correct' => 0],
                 ]
             ],
             [
@@ -2211,10 +2211,10 @@ class FinancialAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. bonus shares can be issued out revaluation profit',
                 'explanation' => 'Bonus shares cannot be issued out of revaluation profits; this statement is false.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'bonus issue is made out of free reserves or securities premium collected in cash only', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'bonus shares can be issued out revaluation profit', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'no bonus issue shall be made within 12 months of any public or right issue', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'company can issue bonus shares in any ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'bonus issue is made out of free reserves or securities premium collected in cash only', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'bonus shares can be issued out revaluation profit', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'no bonus issue shall be made within 12 months of any public or right issue', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'company can issue bonus shares in any ratio.', 'is_correct' => 0],
                 ]
             ],
         ];
@@ -2235,8 +2235,8 @@ class FinancialAccountingExitExamSeeder extends Seeder
             foreach ($q['options'] as $option) {
                 DB::table('question_options')->insert([
                     'question_id' => $questionId,
-                    'label' => $option['label'],
-                    'text' => $option['text'],
+                    'option_label' => $option['option_label'],
+                    'option_text' => $option['option_text'],
                     'is_correct' => $option['is_correct'],
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -2247,7 +2247,7 @@ class FinancialAccountingExitExamSeeder extends Seeder
             DB::table('exam_questions')->insert([
                 'exam_id' => $examId,
                 'question_id' => $questionId,
-                'marks' => 1,
+                'points' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
