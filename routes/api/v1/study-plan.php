@@ -35,14 +35,16 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Study Plans
-    Route::apiResource('study-plans', StudyPlanController::class);
+    // Study Plans — literal routes must come BEFORE the resource route
+    // to prevent 'dashboard', 'statistics' etc. from matching {studyPlan}.
+    Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
 
     // Student plans alias (for frontend routing)
     Route::get('student-plans', [StudyPlanController::class, 'index']);
 
     Route::get('study-plans/{id}/progress', [StudyPlanController::class, 'progress']);
-    Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
+
+    Route::apiResource('study-plans', StudyPlanController::class);
     Route::post('study-plans/{studyPlan}/pause', [StudyPlanController::class, 'pause']);
     Route::post('study-plans/{studyPlan}/resume', [StudyPlanController::class, 'resume']);
 

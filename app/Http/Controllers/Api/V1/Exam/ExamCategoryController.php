@@ -330,22 +330,29 @@ class ExamCategoryController extends BaseController
      */
     public function getDashboardOverview(): JsonResponse
     {
-        $totalCategories = ExamCategory::count();
-        $categoriesWithTopics = ExamCategory::has('topics')->count();
-        $categoriesWithExams = ExamCategory::has('exams')->count();
-        
-        $categories = ExamCategory::select('id', 'name', 'description')
-            ->withCount(['topics', 'exams'])
-            ->orderBy('exams_count', 'desc')
-            ->limit(10)
-            ->get();
+        try {
+            $totalCategories = ExamCategory::count();
+            $categoriesWithExams = ExamCategory::has('exams')->count();
+            
+            $categories = ExamCategory::select('id', 'name', 'description')
+                ->withCount('exams')
+                ->orderBy('exams_count', 'desc')
+                ->limit(10)
+                ->get();
 
-        return response()->json([
-            'total_categories' => $totalCategories,
-            'categories_with_topics' => $categoriesWithTopics,
-            'categories_with_exams' => $categoriesWithExams,
-            'top_categories' => $categories,
-        ]);
+            return response()->json([
+                'total_categories' => $totalCategories,
+                'categories_with_exams' => $categoriesWithExams,
+                'top_categories' => $categories,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('ExamCategoryController::getDashboardOverview error: ' . $e->getMessage());
+            return response()->json([
+                'total_categories' => 0,
+                'categories_with_exams' => 0,
+                'top_categories' => [],
+            ]);
+        }
     }
 
     /**

@@ -15,7 +15,11 @@ class SubscriptionController extends BaseController
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->activeSubscription()->with('plan')->first();
+        $subscription = $user->subscriptions()
+            ->with('plan')
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->first();
 
         return $this->successResponse([
             'subscription' => $subscription,

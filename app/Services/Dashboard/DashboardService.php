@@ -233,23 +233,45 @@ class DashboardService
             }
 
             try {
-                $categories = ExamCategory::all();
+                $categories = ExamCategory::all(['id', 'name']);
                 $categoryStats = [];
 
+                // Batch: exams per category
+                $examsByCategory = DB::table('exams')
+                    ->select('category_id', DB::raw('COUNT(*) as count'))
+                    ->groupBy('category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: questions per category (via exam_questions pivot)
+                $questionsByCategory = DB::table('exam_questions')
+                    ->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(DISTINCT exam_questions.question_id) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: attempts per category
+                $attemptsByCategory = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(*) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: unique students per category
+                $studentsByCategory = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(DISTINCT exam_attempts.user_id) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
                 foreach ($categories as $category) {
-                    try {
-                        $categoryStats[] = $this->getCategoryStats($category);
-                    } catch (\Exception $e) {
-                        Log::warning("DashboardService - Category {$category->id} stats failed: " . $e->getMessage());
-                        $categoryStats[] = [
-                            'id' => $category->id ?? 0,
-                            'name' => $category->category_name ?? 'Unknown',
-                            'exam_count' => 0,
-                            'question_count' => 0,
-                            'student_engagement' => 0,
-                            'total_attempts' => 0,
-                        ];
-                    }
+                    $categoryStats[] = [
+                        'id' => $category->id,
+                        'name' => $category->name ?? 'Unknown',
+                        'exam_count' => (int) ($examsByCategory->get($category->id) ?? 0),
+                        'question_count' => (int) ($questionsByCategory->get($category->id) ?? 0),
+                        'student_engagement' => (int) ($studentsByCategory->get($category->id) ?? 0),
+                        'total_attempts' => (int) ($attemptsByCategory->get($category->id) ?? 0),
+                    ];
                 }
 
                 $stats['categories'] = $categoryStats;
@@ -391,55 +413,6 @@ class DashboardService
             Log::warning('Count query failed: ' . $e->getMessage());
             return 0;
         }
-    }
-
-    private function getCategoryStats(ExamCategory $category): array
-    {
-        if (!$category || !isset($category->id)) {
-            return ['id' => 0, 'name' => 'Unknown', 'exam_count' => 0, 'question_count' => 0, 'student_engagement' => 0, 'total_attempts' => 0];
-        }
-
-        $categoryId = $category->id;
-        $categoryName = $category->category_name ?? 'Unknown';
-        $examCount = 0;
-        $questionCount = 0;
-        $uniqueStudents = 0;
-        $totalAttempts = 0;
-
-        try { $examCount = DB::table('exams')->where('category_id', $categoryId)->count(); } catch (\Exception $e) { Log::warning("DashboardService - Exam count failed for category {$categoryId}: " . $e->getMessage()); }
-
-        try {
-            if ($this->safeSchemaCheck('topics') && $this->safeSchemaCheck('topics', 'category_id')) {
-                $questionCount = DB::table('questions')
-                    ->join('topics', 'questions.topic_id', '=', 'topics.id')
-                    ->where('topics.category_id', $categoryId)
-                    ->distinct('questions.id')->count('questions.id');
-            } elseif ($this->safeSchemaCheck('exam_questions')) {
-                $examIds = DB::table('exams')->where('category_id', $categoryId)->pluck('id');
-                if ($examIds && $examIds->isNotEmpty()) {
-                    $questionCount = DB::table('exam_questions')
-                        ->whereIn('exam_id', $examIds)
-                        ->distinct('question_id')->count('question_id');
-                }
-            }
-        } catch (\Exception $e) { Log::warning("DashboardService - Question count failed for category {$categoryId}: " . $e->getMessage()); }
-
-        try {
-            $examIds = DB::table('exams')->where('category_id', $categoryId)->pluck('id');
-            if ($examIds && $examIds->isNotEmpty()) {
-                try { $uniqueStudents = DB::table('exam_attempts')->whereIn('exam_id', $examIds)->distinct('user_id')->count('user_id'); } catch (\Exception $e) { Log::warning("DashboardService - Student count failed for category {$categoryId}: " . $e->getMessage()); }
-                try { $totalAttempts = DB::table('exam_attempts')->whereIn('exam_id', $examIds)->count(); } catch (\Exception $e) { Log::warning("DashboardService - Attempt count failed for category {$categoryId}: " . $e->getMessage()); }
-            }
-        } catch (\Exception $e) { Log::warning("DashboardService - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage()); }
-
-        return [
-            'id' => $categoryId,
-            'name' => $categoryName,
-            'exam_count' => $examCount ?? 0,
-            'question_count' => $questionCount ?? 0,
-            'student_engagement' => $uniqueStudents ?? 0,
-            'total_attempts' => $totalAttempts ?? 0,
-        ];
     }
 
     private function safeSchemaCheck(string $table, ?string $column = null): bool

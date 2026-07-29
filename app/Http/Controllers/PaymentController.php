@@ -25,6 +25,15 @@ class PaymentController extends Controller
     }
 
     /**
+     * Alias for myPayments — used by the legacy /user/payments route.
+     * GET /api/user/payments
+     */
+    public function userPayments(Request $request)
+    {
+        return $this->myPayments($request);
+    }
+
+    /**
      * Initiate a payment.
      * POST /api/payments/initiate
      */

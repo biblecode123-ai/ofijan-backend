@@ -267,13 +267,25 @@ class StudyPlanController extends Controller
      */
     public function dashboard(): JsonResponse
     {
-        $service = new \App\Services\StudyPlanService();
-        $summary = $service->getDashboardSummary(auth()->id() ?? 1);
+        try {
+            $service = app(\App\Services\StudyPlanService::class);
+            $summary = $service->getDashboardSummary(auth()->id() ?? 1);
 
-        return response()->json([
-            'success' => true,
-            'data' => $summary,
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $summary,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan dashboard error: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan dashboard',
+                'error' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred',
+            ], 500);
+        }
     }
 
     /**

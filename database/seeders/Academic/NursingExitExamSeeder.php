@@ -11335,6 +11335,11 @@ class NursingExitExamSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            if (!$questionId) {
+                $this->command->error("Failed to insert question: " . $q['question_text']);
+                continue;
+            }
             foreach ($q['options'] as $option) {
                 DB::table('question_options')->insert([
                     'question_id' => $questionId,

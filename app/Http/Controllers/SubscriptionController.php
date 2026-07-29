@@ -19,7 +19,11 @@ class SubscriptionController extends Controller
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->activeSubscription()->with('plan')->first();
+        $subscription = $user->subscriptions()
+            ->with('plan')
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->first();
 
         return response()->json([
             'success' => true,

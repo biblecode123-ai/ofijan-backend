@@ -1681,6 +1681,11 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'updated_at' => now(),
             ]);
 
+            if (!$questionId) {
+                $this->command->error("Failed to insert question: " . $q['question_text']);
+                continue;
+            }
+
             // Insert options
             foreach ($q['options'] as $option) {
                 DB::table('question_options')->insert([

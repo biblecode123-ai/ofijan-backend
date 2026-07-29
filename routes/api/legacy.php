@@ -411,13 +411,15 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 });
 
                 // Study Plans
+                // IMPORTANT: Literal routes must come BEFORE apiResource to prevent
+                // 'dashboard', 'statistics', etc. from matching {studyPlan}.
                 Route::get('study-plans/statistics', [\App\Http\Controllers\Api\StudyPlanController::class, 'statistics']);
+                Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
                 Route::apiResource('study-plans', \App\Http\Controllers\Api\StudyPlanController::class);
 
                 // Student plans alias (for frontend routing)
                 Route::get('student-plans', [\App\Http\Controllers\Api\StudyPlanController::class, 'index']);
                 Route::get('study-plans/{id}/progress', [\App\Http\Controllers\Api\StudyPlanController::class, 'progress']);
-                Route::get('study-plans/dashboard', [\App\Http\Controllers\Api\StudyPlanController::class, 'dashboard']);
                 Route::post('study-plans/{studyPlan}/pause', [\App\Http\Controllers\Api\StudyPlanController::class, 'pause']);
                 Route::post('study-plans/{studyPlan}/resume', [\App\Http\Controllers\Api\StudyPlanController::class, 'resume']);
                 
