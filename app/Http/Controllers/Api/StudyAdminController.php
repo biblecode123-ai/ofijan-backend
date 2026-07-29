@@ -410,7 +410,7 @@ class StudyAdminController extends Controller
     public function atRiskStudents(Request $request)
     {
         try {
-            $query = User::with(['department:id,name'])->where('role', 'student');
+            $query = User::with(['department:id,name'])->whereHas('role', function ($q) { $q->where('slug', 'student'); });
 
             if ($request->filled('department_id')) {
                 $query->where('department_id', $request->department_id);
@@ -523,7 +523,7 @@ class StudyAdminController extends Controller
     {
         try {
             $query = User::with(['department:id,name', 'studyPlans.department:id,name'])
-                ->where('role', 'student');
+                ->whereHas('role', function ($q) { $q->where('slug', 'student'); });
 
             if ($request->filled('department_id')) {
                 $query->where('department_id', $request->department_id);

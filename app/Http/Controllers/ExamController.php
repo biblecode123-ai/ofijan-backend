@@ -502,7 +502,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
         
         // Basic ownership check for non-admins
-        if ($request->user() && !in_array($request->user()->role, ['admin', 'encoder']) && $exam->created_by !== $request->user()->id) {
+        if ($request->user() && !in_array($request->user()->role()?->first()?->slug, ['admin', 'encoder']) && $exam->created_by !== $request->user()->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

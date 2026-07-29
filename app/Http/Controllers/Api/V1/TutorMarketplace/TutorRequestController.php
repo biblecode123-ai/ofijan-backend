@@ -63,7 +63,7 @@ class TutorRequestController extends BaseController
 
         // Notify all admin users about the new request
         try {
-            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            $admins = User::whereHas('role', function ($q) { $q->whereIn('slug', ['admin', 'super_admin']); })->get();
             foreach ($admins as $admin) {
                 $admin->notify(new NewTutorRequestNotification($tutorRequest));
             }

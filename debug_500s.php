@@ -10,6 +10,7 @@ $baseUrl = 'http://127.0.0.1:8000/api';
 
 // Test endpoints that returned 500 and get the actual error
 $endpoints = [
+    'admin/users',
     'study-plans',
     'study-plans/dashboard',
     'study-plan-notifications',

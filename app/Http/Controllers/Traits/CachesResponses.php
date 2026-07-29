@@ -86,7 +86,7 @@ trait CachesResponses
                 'total_questions' => \App\Models\Question::count(),
                 'total_exams' => \App\Models\Exam::count(),
                 'total_categories' => \App\Models\ExamCategory::count(),
-                'active_students' => \App\Models\User::where('role', 'student')->count(),
+                'active_students' => \App\Models\User::whereHas('role', function ($q) { $q->where('slug', 'student'); })->count(),
                 'active_questions' => \App\Models\Question::where('approved', true)->count(),
                 'pending_questions' => \App\Models\Question::where('approved', false)->count(),
                 'total_exam_attempts' => \App\Models\ExamAttempt::count(),

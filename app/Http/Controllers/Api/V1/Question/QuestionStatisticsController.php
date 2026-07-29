@@ -219,7 +219,7 @@ class QuestionStatisticsController extends BaseController
             return $this->notFoundResponse('Exam not found');
         }
 
-        if ($user->role === 'teacher' && $exam->created_by !== $user->id) {
+        if ($user->role()?->first()?->slug === 'teacher' && $exam->created_by !== $user->id) {
             return $this->forbiddenResponse('Unauthorized access');
         }
 

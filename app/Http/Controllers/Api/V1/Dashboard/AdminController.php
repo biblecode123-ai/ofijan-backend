@@ -605,7 +605,7 @@ class AdminController extends BaseController
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query();
+            $query = User::query()->with('role');
 
             if ($search) {
                 $query->where(function ($q) use ($search) {
@@ -615,26 +615,49 @@ class AdminController extends BaseController
             }
 
             if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                $query->where('role', $role);
+                $roleModel = \App\Models\Role::where('slug', $role)->first();
+                if ($roleModel) {
+                    $query->where('role_id', $roleModel->id);
+                }
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
             $users = $paginator->getCollection();
 
-            $counts = [
-                'all' => User::count(),
-                'student' => User::where('role', 'student')->count(),
-                'admin' => User::where('role', 'admin')->count(),
-                'encoder' => User::where('role', 'encoder')->count(),
-                'teacher' => User::where('role', 'teacher')->count(),
-            ];
+            // Single grouped query for role counts
+            try {
+                $allCount = User::count();
+                $roleCounts = \Illuminate\Support\Facades\DB::table('users')
+                    ->join('roles', 'users.role_id', '=', 'roles.id')
+                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher'])
+                    ->select('roles.slug', \Illuminate\Support\Facades\DB::raw('COUNT(*) as count'))
+                    ->groupBy('roles.slug')
+                    ->pluck('count', 'slug');
+
+                $counts = [
+                    'all' => $allCount,
+                    'student' => (int) $roleCounts->get('student', 0),
+                    'admin' => (int) $roleCounts->get('admin', 0),
+                    'encoder' => (int) $roleCounts->get('encoder', 0),
+                    'teacher' => (int) $roleCounts->get('teacher', 0),
+                ];
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning('AdminController::getAllUsers - Role count failed: ' . $e->getMessage());
+                $counts = [
+                    'all' => 0,
+                    'student' => 0,
+                    'admin' => 0,
+                    'encoder' => 0,
+                    'teacher' => 0,
+                ];
+            }
 
             $formattedUsers = $users->map(function ($user) {
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role,
+                    'role' => $user->getRelationValue('role')?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),

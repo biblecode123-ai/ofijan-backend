@@ -335,7 +335,7 @@ class StudentAnswerController extends BaseController
         }
 
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             return $this->forbiddenResponse('Unauthorized');
         }
 
