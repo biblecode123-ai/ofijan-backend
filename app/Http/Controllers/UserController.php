@@ -350,6 +350,9 @@ class UserController extends Controller
 
             \Log::info('User created successfully', ['user_id' => $user->id, 'email' => $user->email]);
 
+            // Load role relationship so UserResource returns the correct slug
+            $user->load('role');
+
             return new UserResource($user);
         }
         catch (\Illuminate\Database\QueryException $e) {

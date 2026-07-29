@@ -37,7 +37,7 @@ class AdminController extends Controller
             $total = User::count();
 
             $roleCounts = User::whereHas('role', function ($q) {
-                $q->whereIn('slug', ['student', 'teacher', 'admin', 'encoder']);
+                $q->whereIn('slug', ['student', 'teacher', 'admin', 'encoder', 'promoter']);
             })
                 ->join('roles', 'users.role_id', '=', 'roles.id')
                 ->select('roles.slug', DB::raw('COUNT(*) as count'))
@@ -48,6 +48,7 @@ class AdminController extends Controller
             $teachers = $roleCounts->get('teacher', 0);
             $admins = $roleCounts->get('admin', 0);
             $encoders = $roleCounts->get('encoder', 0);
+            $promoters = $roleCounts->get('promoter', 0);
             $premium = User::where('is_premium', true)->count();
             
             return response()->json([
@@ -59,6 +60,7 @@ class AdminController extends Controller
                         'teacher' => $teachers,
                         'admin' => $admins,
                         'encoder' => $encoders,
+                        'promoter' => $promoters,
                     ],
                     'premium' => $premium
                 ]
@@ -1095,7 +1097,7 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query();
+            $query = User::query()->with('role');
 
             // Search by name or email
             if ($search) {
@@ -1106,9 +1108,11 @@ class AdminController extends Controller
             }
 
             // Filter by role — use role_id FK
-            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
-                $query->where('role_id', $roleIds[$role] ?? 0);
+            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
+                $roleModel = \App\Models\Role::where('slug', $role)->first();
+                if ($roleModel) {
+                    $query->where('role_id', $roleModel->id);
+                }
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
@@ -1119,7 +1123,7 @@ class AdminController extends Controller
                 $allCount = User::count();
                 $roleCounts = DB::table('users')
                     ->join('roles', 'users.role_id', '=', 'roles.id')
-                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher'])
+                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher', 'promoter'])
                     ->select('roles.slug', DB::raw('COUNT(*) as count'))
                     ->groupBy('roles.slug')
                     ->pluck('count', 'slug');
@@ -1130,26 +1134,27 @@ class AdminController extends Controller
                     'admin' => (int) $roleCounts->get('admin', 0),
                     'encoder' => (int) $roleCounts->get('encoder', 0),
                     'teacher' => (int) $roleCounts->get('teacher', 0),
+                    'promoter' => (int) $roleCounts->get('promoter', 0),
                 ];
             } catch (\Exception $e) {
                 Log::warning('AdminController::getAllUsers - Role count failed: ' . $e->getMessage());
                 $counts = [
-                    'all' => User::count(),
+                    'all' => 0,
                     'student' => 0,
                     'admin' => 0,
                     'encoder' => 0,
                     'teacher' => 0,
+                    'promoter' => 0,
                 ];
             }
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
-                $roleValue = $user->getRawOriginal('role') ?? $user->role?->slug;
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $roleValue,
+                    'role' => $user->role?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
