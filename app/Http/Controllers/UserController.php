@@ -394,8 +394,9 @@ class UserController extends Controller
         ];
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
-        // Build query with optional eager loading
-        $query = User::query();
+        // Build query with optional eager loading.
+        // Always eager-load role to avoid attribute vs. relationship ambiguity.
+        $query = User::query()->with('role');
         if (!empty($relationshipsToLoad)) {
             $query->with($relationshipsToLoad);
         }
@@ -424,7 +425,7 @@ class UserController extends Controller
      */
     public function update(Request $request, $id): UserResource|\Illuminate\Http\JsonResponse
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
@@ -479,7 +480,7 @@ class UserController extends Controller
      */
     public function activate($id): UserResource
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
         $user->update(['is_active' => true]);
 
         return new UserResource($user);
@@ -493,7 +494,7 @@ class UserController extends Controller
      */
     public function deactivate($id): UserResource
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
         $user->update(['is_active' => false]);
 
         return new UserResource($user);

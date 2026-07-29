@@ -39,6 +39,9 @@ class AuthController extends Controller
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
+            // Load the role relationship so UserResource returns the correct slug
+            $user->load('role');
+
             // Create token for the user
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -184,7 +187,8 @@ class AuthController extends Controller
             try {
                 $user->load([
                     'studentExamPreferences',
-                    'userActivityLogs' // Fixed: lowercase 'u' to match standard Laravel naming
+                    'userActivityLogs',
+                    'role',
                 ]);
             } catch (\Exception $e) {
                 \Log::warning('Failed to load user relationships: ' . $e->getMessage());
@@ -227,6 +231,9 @@ class AuthController extends Controller
         }
 
         $user->update($request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']));
+
+        // Reload role to ensure UserResource returns the correct slug
+        $user->load('role');
 
         return response()->json([
             'user' => new UserResource($user),

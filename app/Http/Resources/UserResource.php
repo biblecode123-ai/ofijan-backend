@@ -31,7 +31,9 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role_id
-                ? ($this->role?->slug ?? 'student')
+                ? ($this->relationLoaded('role')
+                    ? ($this->getRelationValue('role')?->slug ?? 'student')
+                    : ($this->role()->first()?->slug ?? 'student'))
                 : 'student',
             'is_active' => (bool) $this->is_active,
             'is_premium' => (bool) $this->is_premium,

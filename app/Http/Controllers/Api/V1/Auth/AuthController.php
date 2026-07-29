@@ -46,6 +46,9 @@ class AuthController extends BaseController
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
+            // Load the role relationship so UserResource returns the correct slug
+            $user->load('role');
+
             $token = $user->createToken('auth_token')->plainTextToken;
 
             \Log::info('User registered successfully', [
@@ -172,6 +175,7 @@ class AuthController extends BaseController
                     'userActivityLogs',
                     'university',
                     'department',
+                    'role',
                 ]);
             } catch (\Exception $e) {
                 \Log::warning('Failed to load user relationships: ' . $e->getMessage());
@@ -220,7 +224,7 @@ class AuthController extends BaseController
             'phone_number', 'gender', 'department_id', 'university_id',
         ]));
 
-        $user->load('university', 'department');
+        $user->load('university', 'department', 'role');
 
         return $this->successResponse([
             'user' => new UserResource($user),
@@ -257,6 +261,9 @@ class AuthController extends BaseController
                 'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
+
+            // Load the role relationship so UserResource returns the correct slug
+            $user->load('role');
 
             $token = $user->createToken('auth_token')->plainTextToken;
 

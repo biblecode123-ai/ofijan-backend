@@ -26,7 +26,7 @@ class SchemaVerificationTest extends TestCase
      * Expected tables mapped to their expected minimum column count.
      * (column_count = 0 means just verify the table exists)
      */
-    private array $expectedTables = [
+    public $expectedTables = [
         // Core system
         'users'                      => 25,
         'roles'                      => 4,
@@ -95,7 +95,7 @@ class SchemaVerificationTest extends TestCase
      * Critical FK columns that MUST exist on each table.
      * Format: [table => [column => referenced_table]]
      */
-    private array $criticalForeignKeys = [
+    public $criticalForeignKeys = [
         'users'                      => [],
         'departments'                => ['college_id' => 'colleges'],
         'courses'                    => ['department_id' => 'departments'],
@@ -129,7 +129,7 @@ class SchemaVerificationTest extends TestCase
      * Index names follow Laravel conventions: {table}_{column}_index
      * and custom names from the migration files.
      */
-    private array $criticalIndexes = [
+    public $criticalIndexes = [
         'users'                => ['users_role_index', 'users_email_unique'],
         'exams'                => ['exams_category_id_index', 'exams_created_by_index'],
         'questions'            => ['questions_exam_id_index', 'questions_topic_id_index', 'questions_created_by_index'],

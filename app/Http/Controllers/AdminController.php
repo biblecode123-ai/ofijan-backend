@@ -1154,7 +1154,7 @@ class AdminController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->role?->slug ?? 'student',
+                    'role' => $user->getRelationValue('role')?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
