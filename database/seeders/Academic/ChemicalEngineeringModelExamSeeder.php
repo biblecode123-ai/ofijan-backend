@@ -12,10 +12,10 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
         $this->command->info('Seeding Chemical Engineering Model Examination...');
 
         $exam = DB::table('exams')->updateOrInsert(
-            ['title' => 'Chemical Engineering Model Examination'],
+            ['exam_title' => 'Chemical Engineering Model Examination'],
             ['description' => '100% Model Examination', 'created_at' => now(), 'updated_at' => now()]
         );
-        $examId = DB::table('exams')->where('title', 'Chemical Engineering Model Examination')->value('id');
+        $examId = DB::table('exams')->where('exam_title', 'Chemical Engineering Model Examination')->value('id');
 
         $questions = require(base_path('questions_array.php'));
 
