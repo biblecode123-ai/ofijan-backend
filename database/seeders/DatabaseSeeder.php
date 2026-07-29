@@ -29,7 +29,6 @@ class DatabaseSeeder extends Seeder
             $this->seedSystem();
             $this->seedStudyFeatures();
             $this->seedActivity();
-            $this->seedDataIntegrity();
             
             $this->seedUniversities();
             $this->call([UserUniversityDepartmentSeeder::class]);
@@ -288,17 +287,6 @@ class DatabaseSeeder extends Seeder
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
             Activity\LeaderboardSeeder::class,
-        ]);
-    }
-
-    /**
-     * Phase 7: Data Integrity Checks
-     */
-    private function seedDataIntegrity()
-    {
-        $this->command->info('[Phase 7] Enforcing Data Integrity...');
-        $this->call([
-            Academic\DataIntegritySeeder::class,
         ]);
     }
 
