@@ -11,11 +11,17 @@ class LawExitExamSeeder extends Seeder
     {
         $examId = 10020;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $lawDeptId = DB::table('departments')->where('name', 'LLB Law')->value('id');
-
+        // Create or get Law department
+        $lawDeptId = DB::table('departments')->where('name', 'Law')->value('id');
         if (!$lawDeptId) {
-            $this->command->error('LLB Law department not found!');
-            return;
+            $lawDeptId = DB::table('departments')->insertGetId([
+                'name' => 'Law',
+                'college_id' => 1,
+                'exam_category_id' => $categoryId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->command->info('Created Law department.');
         }
 
         DB::table('courses')->insertOrIgnore([

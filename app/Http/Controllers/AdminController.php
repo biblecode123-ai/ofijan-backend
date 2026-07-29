@@ -218,7 +218,7 @@ class AdminController extends Controller
                 // Single query for all role counts
                 $roleCounts = DB::table('users')
                     ->join('roles', 'users.role_id', '=', 'roles.id')
-                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher'])
+                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher', 'promoter'])
                     ->select('roles.slug', DB::raw('COUNT(*) as count'))
                     ->groupBy('roles.slug')
                     ->pluck('count', 'slug');
@@ -1150,11 +1150,13 @@ class AdminController extends Controller
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
+                $role = $user->getRelationValue('role');
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $user->getRelationValue('role')?->slug ?? 'student',
+                    'role' => $role?->name ?? $role?->slug ?? 'Student',
+                    'role_slug' => $role?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
