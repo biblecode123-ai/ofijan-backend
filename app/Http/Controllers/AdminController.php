@@ -195,6 +195,8 @@ class AdminController extends Controller
             'total_exam_attempts' => 0,
             'completed_attempts' => 0,
             'total_revenue' => 0,
+            'lifetime_revenue' => 0,
+            'revenue_by_month' => [],
             'active_subscriptions' => 0,
             'recent_activity' => [],
         ];
@@ -316,6 +318,42 @@ class AdminController extends Controller
                 Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
             }
 
+            // Revenue by Month (12-month trend)
+            $revenueByMonth = [];
+            try {
+                if ($this->safeSchemaCheck('subscription_payments')) {
+                    $now = Carbon::now();
+                    $rawRevenue = SubscriptionPayment::select(
+                        DB::raw('YEAR(created_at) as yr'),
+                        DB::raw('MONTH(created_at) as mo'),
+                        DB::raw('COALESCE(SUM(amount), 0) as amt')
+                    )
+                        ->where('status', 'approved')
+                        ->where('created_at', '>=', $now->copy()->subMonths(11)->startOfMonth())
+                        ->groupBy('yr', 'mo')
+                        ->orderBy('yr')
+                        ->orderBy('mo')
+                        ->get()
+                        ->keyBy(fn ($r) => $r->yr . '-' . str_pad($r->mo, 2, '0', STR_PAD_LEFT));
+
+                    for ($i = 11; $i >= 0; $i--) {
+                        $date = $now->copy()->subMonths($i);
+                        $key = $date->format('Y-m');
+                        $row = $rawRevenue->get($key);
+                        $revenueByMonth[] = [
+                            'month' => $date->format('M'),
+                            'year' => $date->format('Y'),
+                            'amount' => round($row ? (float) $row->amt : 0, 2),
+                        ];
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Revenue by month failed: ' . $e->getMessage());
+            }
+
+            // Lifetime revenue (all-time approved payments)
+            $lifetimeRevenue = $totalRevenue;
+
             // Count active subscriptions with safety
             try {
                 if ($this->safeSchemaCheck('subscriptions')) {
@@ -344,6 +382,8 @@ class AdminController extends Controller
                     'total_exam_attempts' => $totalAttempts,
                     'completed_attempts' => $completedAttempts,
                     'total_revenue' => round($totalRevenue, 2),
+                    'lifetime_revenue' => round($lifetimeRevenue, 2),
+                    'revenue_by_month' => $revenueByMonth,
                     'active_subscriptions' => $activeSubscriptions,
                     'recent_activity' => $recentActivity,
                 ]
@@ -526,6 +566,8 @@ class AdminController extends Controller
             $safeFallback = [
                 'total_users' => 0,
                 'total_revenue' => 0,
+                'lifetime_revenue' => 0,
+                'revenue_by_month' => [],
                 'total_exams' => 0,
                 'active_subscriptions' => 0,
                 'exam_distribution' => [],
@@ -652,6 +694,8 @@ class AdminController extends Controller
                 'data' => [
                     'total_users' => 0,
                     'total_revenue' => 0,
+                    'lifetime_revenue' => 0,
+                    'revenue_by_month' => [],
                     'total_exams' => 0,
                     'active_subscriptions' => 0,
                     'exam_distribution' => [],

@@ -253,13 +253,25 @@ class StudyPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
-        $service = new \App\Services\StudyPlanService();
-        $progress = $service->getProgress($studyPlan);
+        try {
+            $service = app(\App\Services\StudyPlanService::class);
+            $progress = $service->getProgress($studyPlan);
 
-        return response()->json([
-            'success' => true,
-            'data' => $progress,
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $progress,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan progress error: ' . $e->getMessage(), [
+                'study_plan_id' => $studyPlan->id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan progress',
+                'error' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred',
+            ], 500);
+        }
     }
 
     /**

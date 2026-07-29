@@ -34,6 +34,7 @@ class AdminController extends BaseController
             'completed_attempts' => 0,
             'total_promoters' => 0,
             'total_revenue' => 0,
+            'lifetime_revenue' => 0,
             'active_subscriptions' => 0,
             'recent_activity' => [],
             'exams_by_category' => [],
@@ -53,6 +54,7 @@ class AdminController extends BaseController
             $totalAttempts = 0;
             $completedAttempts = 0;
             $totalRevenue = 0;
+            $lifetimeRevenue = 0;
             $activeSubscriptions = 0;
             $recentActivity = [];
             $examsByCategory = [];
@@ -151,6 +153,7 @@ class AdminController extends BaseController
                 if ($this->safeSchemaCheck('subscription_payments')) {
                     $totalRevenue = SubscriptionPayment::where('status', 'approved')
                         ->sum('amount') ?? 0;
+                    $lifetimeRevenue = $totalRevenue;
                 }
             } catch (\Exception $e) {
                 Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
@@ -320,6 +323,7 @@ class AdminController extends BaseController
                 'total_exam_attempts' => $totalAttempts,
                 'completed_attempts' => $completedAttempts,
                 'total_revenue' => round($totalRevenue, 2),
+                'lifetime_revenue' => round($lifetimeRevenue, 2),
                 'active_subscriptions' => $activeSubscriptions,
                 'recent_activity' => $recentActivity,
                 'exams_by_category' => $examsByCategory,
@@ -580,6 +584,8 @@ class AdminController extends BaseController
             return $this->successResponse([
                 'total_users' => 0,
                 'total_revenue' => 0,
+                'lifetime_revenue' => 0,
+                'revenue_by_month' => [],
                 'total_exams' => 0,
                 'active_subscriptions' => 0,
                 'exam_distribution' => [],

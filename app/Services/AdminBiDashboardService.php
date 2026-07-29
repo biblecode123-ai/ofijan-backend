@@ -530,6 +530,39 @@ class AdminBiDashboardService
             // Pending payments (not yet approved)
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')->sum('amount');
 
+            // ── ARPU (Average Revenue Per User) ────────────────
+            $monthlyArpu = $premiumUsers > 0 ? round($currentMrr / $premiumUsers, 2) : 0;
+            $lifetimeArpu = $totalStudents > 0 ? round($lifetimeRevenue / $totalStudents, 2) : 0;
+            $payingArpu = $payingSubscribers > 0 ? round($lifetimeRevenue / $payingSubscribers, 2) : 0;
+
+            // ── Churn Rate (monthly) ────────────────────────────
+            // Churned = subscriptions that expired or were cancelled in the last 30 days
+            $thirtyDaysAgo = $now->copy()->subDays(30);
+            $churnedCount = Subscription::whereIn('status', ['expired', 'cancelled'])
+                ->where('updated_at', '>=', $thirtyDaysAgo)
+                ->count();
+            // Currently active subscriptions
+            $activeSubscriptionCount = Subscription::where('status', 'active')
+                ->where('end_date', '>', $now)
+                ->count();
+            // Active at start of period = current active + recently churned
+            $activeAtStart = max(1, $activeSubscriptionCount + $churnedCount);
+            $monthlyChurnRate = round(($churnedCount / $activeAtStart) * 100, 2);
+
+            // ── Projected Annual Revenue ────────────────────────
+            $projectedAnnualRevenue = round($projectedNextMonth * 12, 2);
+            // Alternative: annual run rate based on last 3 months × 4
+            $annualRunRate = $totalStudents > 0 ? round($lifetimeRevenue / max(1, $now->diffInMonths(
+                SubscriptionPayment::where('status', 'approved')
+                    ->orderBy('created_at')
+                    ->value('created_at') ?? $now
+            )) * 12, 2) : 0;
+
+            // ── Customer Lifetime Value (CLV) ────────────────────
+            $customerLifetimeValue = $payingSubscribers > 0
+                ? round($lifetimeRevenue / $payingSubscribers, 2)
+                : 0;
+
             return [
                 'current_mrr' => round($currentMrr, 2),
                 'lifetime_revenue' => round($lifetimeRevenue, 2),
@@ -543,6 +576,23 @@ class AdminBiDashboardService
                 'avg_subscription_price' => round((float) $avgPaidAmount, 2),
                 'projected_next_month' => $projectedNextMonth,
                 'revenue_by_plan' => $revenueByPlan,
+                // New KPIs
+                'arpu' => [
+                    'monthly' => $monthlyArpu,
+                    'lifetime' => $lifetimeArpu,
+                    'per_paying_user' => $payingArpu,
+                ],
+                'churn' => [
+                    'monthly_rate_percent' => $monthlyChurnRate,
+                    'churned_last_30_days' => $churnedCount,
+                    'active_subscriptions' => $activeSubscriptionCount,
+                ],
+                'projected' => [
+                    'next_month' => $projectedNextMonth,
+                    'annual_run_rate' => $annualRunRate,
+                    'projected_annual_revenue' => $projectedAnnualRevenue,
+                ],
+                'customer_lifetime_value' => $customerLifetimeValue,
             ];
         });
     }
