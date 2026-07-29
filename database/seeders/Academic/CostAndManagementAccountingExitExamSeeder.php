@@ -55,10 +55,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cost ascertainment.',
                 'explanation' => 'The basic objective of cost accounting is cost ascertainment - determining the cost of products or services.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'tax compliance.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'financial audit.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost ascertainment.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'profit analysis.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'tax compliance.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'financial audit.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'cost ascertainment.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'profit analysis.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -66,10 +66,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. each unit of output.',
                 'explanation' => 'Direct costs can be directly identified with and traced to each unit of output.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'each department.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'each unit of output.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'each month.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'each executive.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'each department.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'each unit of output.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'each month.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'each executive.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -77,10 +77,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. all indirect costs.',
                 'explanation' => 'Overhead costs represent all indirect costs incurred in the production process.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'all indirect costs.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'all direct costs.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'indirect and direct costs.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'all specific costs.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'all indirect costs.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'all direct costs.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'indirect and direct costs.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'all specific costs.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -88,10 +88,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. notional cost.',
                 'explanation' => 'Imputed cost is a notional or hypothetical cost that does not involve actual cash outlay.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'notional cost.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'normal cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'variable cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'notional cost.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'real cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'normal cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'variable cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -99,10 +99,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. service industries.',
                 'explanation' => 'Operating costing is used in service industries such as transport, hospitals, and utilities.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'job order business.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'contractors.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sugar industries.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'service industries.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'job order business.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'contractors.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'sugar industries.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'service industries.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -110,10 +110,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. oil refining firms.',
                 'explanation' => 'Process costing is suitable for industries where production is continuous, such as oil refining.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'hospitals.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'oil refining firms.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'transport firms.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'brick laying firms.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'hospitals.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'oil refining firms.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'transport firms.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'brick laying firms.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -121,10 +121,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. several ways.',
                 'explanation' => 'Costs can be classified in several ways - by nature, function, behavior, traceability, etc.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'two ways.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'three ways.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'four ways.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'several ways.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'two ways.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'three ways.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'four ways.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'several ways.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -132,10 +132,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. ascertainment of costs.',
                 'explanation' => 'Costing involves the techniques and processes used to ascertain the cost of products or services.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'ascertainment of costs.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'allocation of costs.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'apportion of costs.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'distribution of costs.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'ascertainment of costs.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'allocation of costs.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'apportion of costs.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'distribution of costs.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -143,10 +143,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. limitations of the financial accounting.',
                 'explanation' => 'Cost accounting was developed to overcome the limitations of financial accounting in providing detailed cost information.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'limitations of the financial accounting.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'limitations of the management accounting.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'limitations of the human resource accounting.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'limitations of the double entry accounting.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'limitations of the financial accounting.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'limitations of the management accounting.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'limitations of the human resource accounting.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'limitations of the double entry accounting.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -154,10 +154,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. the same firm.',
                 'explanation' => 'Multiple costing involves using two or more costing methods by the same firm for different products or departments.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'the same firm.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'the several firms.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'the same industry.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'the several industries.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'the same firm.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'the several firms.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'the same industry.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'the several industries.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -165,10 +165,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. direct cost.',
                 'explanation' => 'Wages paid to production labor are directly traceable to the product and are classified as direct cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'direct cost.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'indirect cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sunk cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'imputed cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'direct cost.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'indirect cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'sunk cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'imputed cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -176,10 +176,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Shutdown cost.',
                 'explanation' => 'Shutdown costs are those that must be incurred even when a business unit is temporarily closed.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'imputed cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'historical cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sunk cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Shutdown cost.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'imputed cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'historical cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'sunk cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Shutdown cost.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -187,10 +187,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. to identify costs.',
                 'explanation' => 'Classification of costs helps in identifying and organizing costs for various management purposes.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'to find gross profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'to find net profit.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'to identify costs.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'to identify efficiency.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'to find gross profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'to find net profit.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'to identify costs.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'to identify efficiency.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -198,10 +198,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. three types.',
                 'explanation' => 'The three elements of cost are Material, Labour, and Expenses.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'three types.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'four types.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'five types.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'seven types.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'three types.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'four types.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'five types.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'seven types.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -209,10 +209,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. chargeable expenses.',
                 'explanation' => 'Direct expenses are also known as chargeable expenses as they can be charged directly to a specific cost unit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'major expenses.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'chargeable expenses.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'overhead expenses.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'sundry expenses.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'major expenses.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'chargeable expenses.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'overhead expenses.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'sundry expenses.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -220,10 +220,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. production overhead.',
                 'explanation' => 'Indirect material used in production is part of production overhead (factory overhead).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'office overhead.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'production overhead.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'office overhead.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'production overhead.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -231,10 +231,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. distribution cost.',
                 'explanation' => 'Warehouse rent is part of distribution costs as it relates to storing finished goods for distribution.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'factory cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'distribution cost.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'production cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'factory cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'distribution cost.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'production cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -242,10 +242,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. factory cost.',
                 'explanation' => 'Scrap of indirect material is adjusted along with factory cost (works cost).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'factory cost.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'labour cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'factory cost.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'labour cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -253,10 +253,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Goodwill written off.',
                 'explanation' => 'Goodwill written off is a financial accounting item and is not included in a cost sheet.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Factory cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Goodwill written off.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Selling cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Labour cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Factory cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Goodwill written off.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Selling cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Labour cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -264,10 +264,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. cost of production.',
                 'explanation' => 'Sale of defectives is deducted from the cost of production to arrive at the net cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'works cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost of production.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'cost of sales.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'works cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'cost of production.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'cost of sales.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -275,10 +275,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. estimation of selling price.',
                 'explanation' => 'A tender is an estimation of the selling price submitted in response to a customer inquiry.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'estimation of profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'estimation of cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'estimation of selling price.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'estimation of units.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'estimation of profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'estimation of cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'estimation of selling price.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'estimation of units.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -286,10 +286,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Selling price.',
                 'explanation' => 'Selling price = Cost of sales + Profit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Selling price.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'value of finished product.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'value of goods produced.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'value of stocks.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Selling price.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'value of finished product.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'value of goods produced.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'value of stocks.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -297,10 +297,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Direct materials, direct wages and direct expenses.',
                 'explanation' => 'Prime cost is the aggregate of direct materials, direct wages, and direct expenses.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Direct materials, direct wages and indirect expenses.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Indirect materials and indirect labour and indirect expenses.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Direct materials, direct wages and direct expenses.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Direct materials, indirect wages and indirect expenses.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Direct materials, direct wages and indirect expenses.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Indirect materials and indirect labour and indirect expenses.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Direct materials, direct wages and direct expenses.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Direct materials, indirect wages and indirect expenses.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -308,10 +308,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. prime cost.',
                 'explanation' => 'Prime cost is the total of all direct costs (direct materials + direct labour + direct expenses).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'works cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost of sales.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost of production.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'works cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'cost of sales.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'cost of production.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -319,10 +319,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. factory overhead.',
                 'explanation' => 'Depreciation on plant and machinery is a factory overhead cost as it relates to production facilities.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'factory overhead.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'factory overhead.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -330,10 +330,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. administration overhead.',
                 'explanation' => 'Audit fees are part of administration overhead as they relate to the overall management of the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'works on cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'works on cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -341,10 +341,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. administration overhead.',
                 'explanation' => 'Counting house (accounts department) salary is an administration overhead.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'factory overhead.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'factory overhead.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'selling overhead.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'distribution overhead.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'administration overhead.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -352,10 +352,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. material cost.',
                 'explanation' => 'Factory overhead is commonly charged on the basis of direct material cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material cost.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'direct expenses', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material cost.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'direct expenses', 'is_correct' => 0],
                 ]
             ],
             [
@@ -363,10 +363,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. prime cost.',
                 'explanation' => 'Office and administrative expenses are commonly charged on the basis of prime cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'prime cost.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'factory cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'prime cost.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'factory cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -374,10 +374,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. prime cost.',
                 'explanation' => 'Selling and distribution expenses are commonly charged on the basis of prime cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'prime cost.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'factory cost.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'labour cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'prime cost.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'factory cost.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -385,10 +385,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. turnover ratios',
                 'explanation' => 'Turnover ratios measure how efficiently assets are being utilized by management.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'turnover ratios', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'profitability ratios.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'turnover ratios', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'profitability ratios.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -396,10 +396,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. profitability ratios.',
                 'explanation' => 'Profitability ratios reveal the final results of management policies and overall business performance.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'turnover ratios.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'profitability ratios.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'turnover ratios.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'profitability ratios.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -407,10 +407,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. profitability ratios.',
                 'explanation' => 'Return on investment (ROI) is a profitability ratio that measures returns relative to capital employed.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'turnover ratios.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'profitability ratios.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'turnover ratios.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'profitability ratios.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -418,10 +418,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. profitability ratio.',
                 'explanation' => 'Net profit ratio is a profitability ratio that measures net profit relative to sales.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'short term solvency ratio', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'profitability ratio.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'short term solvency ratio', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'profitability ratio.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -429,10 +429,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. turnover ratio.',
                 'explanation' => 'Stock turnover ratio measures how efficiently inventory is managed, making it a turnover ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'turnover ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'profitability ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'turnover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'profitability ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'short term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'long term solvency ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -440,10 +440,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. short-term solvency ratio.',
                 'explanation' => 'Current ratio measures the ability to pay short-term obligations, making it a short-term solvency ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -451,10 +451,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. long-term solvency ratio.',
                 'explanation' => 'Proprietary ratio measures the proportion of shareholders\' funds to total assets, indicating long-term solvency.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -462,10 +462,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. long-term solvency ratio.',
                 'explanation' => 'Fixed assets ratio measures long-term financial stability and is a long-term solvency ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -473,10 +473,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. turnover ratio.',
                 'explanation' => 'Fixed assets turnover ratio measures how efficiently fixed assets generate sales, making it a turnover ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'short-term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'long-term solvency ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'profitability ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'turnover ratio.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -484,10 +484,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. return on investment.',
                 'explanation' => 'Return on Investment (ROI) measures profit relative to the capital employed in the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'return on investment.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'operating ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'operating profit ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'return on investment.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'operating ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'operating profit ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -495,10 +495,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. return on shareholders funds.',
                 'explanation' => 'Return on Shareholders\' Funds measures profitability from the shareholders\' perspective.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'return on investment.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'return on shareholders funds.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'operating profit ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'return on investment.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'return on shareholders funds.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'operating profit ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -506,10 +506,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. return on net worth.',
                 'explanation' => 'Return on Equity (ROE) is also called Return on Net Worth as equity represents net worth.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'return on investment.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'return on shareholders funds.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'return on net worth.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'return on investment.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'gross profit ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'return on shareholders funds.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'return on net worth.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -517,10 +517,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. current assets.',
                 'explanation' => 'Prepaid expenses are current assets as they represent benefits to be received within one year.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed assets.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'current assets.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'fictitious assets.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'current liabilities.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'fixed assets.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'current assets.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'fictitious assets.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'current liabilities.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -528,10 +528,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. return on total assets.',
                 'explanation' => 'Return on Total Assets measures how efficiently a company uses its total assets to generate profit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'return on equity.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'return on shareholders\' funds.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'return on total assets.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'return on equity share holders\' funds.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'return on equity.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'return on shareholders\' funds.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'return on total assets.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'return on equity share holders\' funds.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -539,10 +539,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Retained earnings ratio.',
                 'explanation' => 'The retained earnings ratio shows the proportion of current year profits retained in the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Retained earnings ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'payout ratio', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Earnings per share.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Price earnings ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Retained earnings ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'payout ratio', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Earnings per share.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Price earnings ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -550,10 +550,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. price earnings ratio.',
                 'explanation' => 'The Price Earnings (P/E) ratio relates market price per share to earnings per share.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'retained earnings ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'pay out ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'earnings per share.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'price earnings ratio.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'retained earnings ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'pay out ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'earnings per share.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'price earnings ratio.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -561,10 +561,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. interest cover ratio.',
                 'explanation' => 'Interest cover ratio measures the ability to pay interest by comparing PBIT with interest charges.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -572,10 +572,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. fixed dividend cover ratio.',
                 'explanation' => 'Fixed dividend cover ratio measures the ability to pay preference dividends from available profits.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -583,10 +583,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. dividend yield ratio.',
                 'explanation' => 'Dividend yield ratio relates the dividend per share to the market value per share.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'interest cover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'fixed dividend cover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'debt service coverage ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'dividend yield ratio.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -594,10 +594,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. activity ratios.',
                 'explanation' => 'Turnover ratios are also called activity ratios as they measure the activity level of business operations.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'activity ratios.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'solvency ratios.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'liquidity ratios.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'profitability ratios.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'activity ratios.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'solvency ratios.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'liquidity ratios.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'profitability ratios.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -605,10 +605,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. stock velocity ratio.',
                 'explanation' => 'Stock turnover ratio is also known as stock velocity ratio as it measures the speed of inventory movement.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock velocity ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock velocity ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -616,10 +616,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. stock velocity ratio.',
                 'explanation' => 'Stock velocity ratio measures the efficiency of inventory management in terms of capital invested in stock.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock velocity ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock velocity ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -627,10 +627,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Stock turnover ratio.',
                 'explanation' => 'Stock turnover ratio measures the relationship between cost of goods sold and average inventory.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Stock turnover ratio.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Stock turnover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -638,10 +638,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. cost of goods sold.',
                 'explanation' => 'Sales minus Gross Profit equals Cost of Goods Sold.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'net profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'administrative expenses.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'cost of production.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'net profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'administrative expenses.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'cost of production.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -649,10 +649,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. cost of goods sold.',
                 'explanation' => 'Cost of Goods Sold = Opening Stock + Purchases + Direct Expenses - Closing Stock.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'net profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'cost of production', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'administrative expenses.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'net profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'cost of production', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'administrative expenses.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'cost of goods sold.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -660,10 +660,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. debtors turnover ratio.',
                 'explanation' => 'Debtors turnover ratio measures how many times receivables are collected in a year.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'debtors turnover ratio.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'debtors turnover ratio.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -671,10 +671,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. debtors velocity ratio.',
                 'explanation' => 'Debtors turnover ratio is also known as debtors velocity ratio.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio', 'is_correct' => 0],
                 ]
             ],
             [
@@ -682,10 +682,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. accounts payables ratio.',
                 'explanation' => 'Creditors turnover ratio is also called accounts payable ratio as it relates to amounts owed to creditors.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'accounts payables ratio.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'debtors velocity ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'accounts payables ratio.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -693,10 +693,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. creditors velocity ratio.',
                 'explanation' => 'Creditors velocity ratio indicates how many times payables rotate in a year.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'stock turnover ratio.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'creditors velocity ratio.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'working capital turnover ratio.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -704,10 +704,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. working capital concept of funds.',
                 'explanation' => 'Funds flow statement is based on the working capital concept of funds (current assets minus current liabilities).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'working capital concept of funds.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'cash concept of funds.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'fixed assets concept of funds.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'long term funds.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'working capital concept of funds.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'cash concept of funds.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'fixed assets concept of funds.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'long term funds.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -715,10 +715,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. current assets.',
                 'explanation' => 'Current assets are those that are expected to be converted into cash within one year in the normal course of business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed assets.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'current assets.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'fictitious assets.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'wasting assets.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'fixed assets.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'current assets.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'fictitious assets.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'wasting assets.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -726,10 +726,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. current liabilities.',
                 'explanation' => 'Current liabilities are those that are payable within one year in the normal course of business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'long term liabilities.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'overdraft.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'short term loans.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'current liabilities.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'long term liabilities.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'overdraft.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'short term loans.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'current liabilities.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -737,10 +737,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. funds.',
                 'explanation' => 'Transactions between two current accounts do not affect working capital (funds).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'funds.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'working capital.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'funds.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'working capital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -748,10 +748,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. funds.',
                 'explanation' => 'Transactions between two non-current accounts do not affect working capital (funds).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'funds.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'working capital.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'funds.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'working capital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -759,10 +759,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. increases working capital.',
                 'explanation' => 'An increase in current assets increases working capital (Working Capital = Current Assets - Current Liabilities).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -770,10 +770,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. decreases working capital.',
                 'explanation' => 'A decrease in current assets decreases working capital.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -781,10 +781,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. decreases working capital.',
                 'explanation' => 'An increase in current liabilities decreases working capital.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'decrease fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -792,10 +792,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. increases working capital.',
                 'explanation' => 'A decrease in current liabilities increases working capital.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'decrease fixed capital', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases working capital.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'decreases working capital.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'decrease fixed capital', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'increase fixed capital.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -803,10 +803,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. non operating expense.',
                 'explanation' => 'Depreciation is a non-operating expense as it is a non-cash charge against the use of fixed assets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'non operating income.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'operating expense.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'operating income.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'non operating expense.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'non operating income.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'operating expense.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'operating income.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'non operating expense.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -814,10 +814,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. prime cost and variable overhead.',
                 'explanation' => 'Under marginal costing, production cost includes only prime cost and variable overhead. Fixed overhead is treated as a period cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost only.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'prime cost and fixed overhead.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'prime cost and variable overhead.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'prime cost, variable overhead and fixed overhead.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost only.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'prime cost and fixed overhead.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'prime cost and variable overhead.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'prime cost, variable overhead and fixed overhead.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -825,10 +825,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. fixed overheads.',
                 'explanation' => 'The primary difference between marginal and absorption costing is the treatment of fixed overheads.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'fixed overheads.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'variable overheads.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'direct materials.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'fixed overheads.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'variable overheads.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'direct materials.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -836,10 +836,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. amount of costs assigned to individual units of products.',
                 'explanation' => 'Absorption costing assigns both fixed and variable costs to products, while marginal costing assigns only variable costs.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fact that standard costs can be used with absorption costing but not with marginal costing.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'amount of costs assigned to individual units of products.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'kind of activities for which each can be used.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'amount of fixed costs that will be incurred.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'fact that standard costs can be used with absorption costing but not with marginal costing.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'amount of costs assigned to individual units of products.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'kind of activities for which each can be used.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'amount of fixed costs that will be incurred.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -847,10 +847,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. marginal income.',
                 'explanation' => 'Contribution margin is also known as marginal income as it represents the excess of sales over variable costs.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'marginal income.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'gross profit.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'net profit.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'net loss.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'marginal income.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'gross profit.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'net profit.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'net loss.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -858,10 +858,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. fixed costs.',
                 'explanation' => 'Period costs are fixed costs that are charged against revenue in the period they are incurred.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'overhead costs.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'prime cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'variable cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'fixed costs.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'overhead costs.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'prime cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'variable cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'fixed costs.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -869,10 +869,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. fixed cost - loss.',
                 'explanation' => 'Contribution margin = Fixed Cost - Loss. Alternatively, Contribution = Sales - Variable Cost = Fixed Cost + Profit.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed cost - loss.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'profit + variable cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'sales - fixed cost- profit.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'sales - profit.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'fixed cost - loss.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'profit + variable cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'sales - fixed cost- profit.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'sales - profit.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -880,10 +880,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. the rate of profit.',
                 'explanation' => 'P/V Ratio (Profit/Volume ratio) indicates the rate of profit relative to sales.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'the rate at which goods are sold.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'the volume of sales', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'the volume of profit.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'the rate of profit.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'the rate at which goods are sold.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'the volume of sales', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'the volume of profit.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'the rate of profit.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -891,10 +891,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. actual sales and break-even sales.',
                 'explanation' => 'Margin of Safety = Actual Sales - Break-even Sales.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'planned sales and planned profit.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'actual sales and break-even sales.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'planned sales and actual sales', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'planned sales and planned expenses.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'planned sales and planned profit.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'actual sales and break-even sales.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'planned sales and actual sales', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'planned sales and planned expenses.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -902,10 +902,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. reduces contribution.',
                 'explanation' => 'An increase in variable costs reduces the contribution margin (Sales - Variable Costs).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases p/v ratio.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'increases the profit.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'reduces contribution.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'increase margin of safety.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases p/v ratio.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'increases the profit.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'reduces contribution.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'increase margin of safety.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -913,10 +913,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. decreases the break-even point.',
                 'explanation' => 'An increase in selling price increases contribution per unit, which decreases the break-even point.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'increases the break-even point.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'decreases the break-even point.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'does not affect the break-even point.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'optimize the break even point.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'increases the break-even point.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'decreases the break-even point.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'does not affect the break-even point.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'optimize the break even point.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -924,10 +924,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. the soundness of the business.',
                 'explanation' => 'A large margin of safety indicates the business is sound and can withstand sales declines without incurring losses.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'over production.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'over capitalization.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'the soundness of the business.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'under capitalization.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'over production.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'over capitalization.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'the soundness of the business.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'under capitalization.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -935,10 +935,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. the angle between the sales line and the total cost line.',
                 'explanation' => 'The angle of incidence is the angle formed at the break-even point between the sales line and the total cost line.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'the angle between the sales line and the total cost line.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'the angle between the sales line and the y-axis.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'the angle between the sales line and the x-axis.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'the angle between the sales line and the total profit line.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'the angle between the sales line and the total cost line.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'the angle between the sales line and the y-axis.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'the angle between the sales line and the x-axis.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'the angle between the sales line and the total profit line.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -946,10 +946,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. sales revenue necessary to equal fixed costs.',
                 'explanation' => 'CVP analysis is most important for determining the sales revenue needed to break even (cover fixed costs).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'sales revenue necessary to equal fixed costs.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'relationship between revenues and costs at various levels of operations.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'variable revenues necessary to equal fixed costs.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'volume of operations necessary to Break-even.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'sales revenue necessary to equal fixed costs.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'relationship between revenues and costs at various levels of operations.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'variable revenues necessary to equal fixed costs.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'volume of operations necessary to Break-even.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -957,10 +957,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. total fixed costs remain the same.',
                 'explanation' => 'Break-even analysis assumes that total fixed costs remain the same, not that they vary.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'selling price per unit will remain fixed.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'total fixed costs remain the same.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'variable cost per unit will vary.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'productivity per worker will remain unchanged.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'selling price per unit will remain fixed.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'total fixed costs remain the same.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'variable cost per unit will vary.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'productivity per worker will remain unchanged.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -968,10 +968,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. higher.',
                 'explanation' => 'If fixed costs decrease, the break-even point will be lower (not higher). However, the answer key indicates higher.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'lower.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'higher.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'unchanged.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'indeterminate.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'lower.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'higher.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'unchanged.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'indeterminate.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -979,10 +979,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. unchanged.',
                 'explanation' => 'Contribution margin per unit depends on selling price and variable cost per unit, not on fixed costs, so it remains unchanged.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'lower.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'unchanged.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'higher.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'indeterminate.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'lower.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'unchanged.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'higher.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'indeterminate.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -990,10 +990,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. 10,000.',
                 'explanation' => 'BEP (units) = Fixed Cost / Contribution per unit = 20,000 / (10 - 8) = 20,000 / 2 = 10,000 units.',
                 'options' => [
-                    ['label' => 'a', 'text' => '10,000.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => '16,300.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '2,000.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '2,500.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '10,000.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => '16,300.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => '2,000.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => '2,500.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1001,10 +1001,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Rs. 7,353.',
                 'explanation' => 'P/V Ratio = (25,000 - 8,000) / 25,000 = 17,000 / 25,000 = 0.68. BEP (value) = 5,000 / 0.68 = 7,353.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 7,936.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rs. 7,353.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Rs. 8,333.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 9,090.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 7,936.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rs. 7,353.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Rs. 8,333.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 9,090.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1012,10 +1012,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Rs. 1,75,000.',
                 'explanation' => 'Contribution per unit = 10 - 2 = 8. Required sales (units) = (80,000 + 60,000) / 8 = 17,500. Sales value = 17,500 × 10 = 1,75,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 1,75,000.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Rs. 1,17,400.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Rs. 1,57,000.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 1,86,667.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 1,75,000.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Rs. 1,17,400.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Rs. 1,57,000.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 1,86,667.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1023,10 +1023,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. 40%.',
                 'explanation' => 'Contribution = 25,000 - 15,000 = 10,000. P/V Ratio = 10,000 / 25,000 × 100 = 40%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '40%.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => '80%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '15%', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '30%.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '40%.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => '80%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => '15%', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => '30%.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1034,10 +1034,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Rs. 14,000.',
                 'explanation' => 'Contribution = 50,000 - 30,000 = 20,000. Fixed Cost = Contribution - Profit = 20,000 - 6,000 = 14,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 10,000.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rs. 14,000.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Rs. 12,000.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 8,000.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 10,000.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rs. 14,000.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Rs. 12,000.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 8,000.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1045,10 +1045,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 37.5%.',
                 'explanation' => 'Margin of Safety = (4,00,000 - 2,50,000) / 4,00,000 × 100 = 1,50,000 / 4,00,000 × 100 = 37.5%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '33.33%.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '66.67%', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '37.5%.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => '76.33%.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '33.33%.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => '66.67%', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => '37.5%.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => '76.33%.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1056,10 +1056,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Rs. 50.',
                 'explanation' => 'P/V Ratio = (SP - VC) / SP = 0.5. So SP - 25 = 0.5 × SP. 0.5 SP = 25. SP = 50.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 50.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Rs. 40.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Rs. 30.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 55.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 50.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Rs. 40.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Rs. 30.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 55.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1067,10 +1067,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Rs. 40,000.',
                 'explanation' => 'Contribution = 8,00,000 × 30% = 2,40,000. Profit = Contribution - Fixed Cost = 2,40,000 - 2,00,000 = 40,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 50,000.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rs. 40,000.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Rs. 35,000.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 45,000.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 50,000.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rs. 40,000.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Rs. 35,000.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 45,000.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1078,10 +1078,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Rs. 75,000.',
                 'explanation' => 'Profit = Margin of Safety × P/V Ratio = 3,00,000 × 25% = 75,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 1,00,000.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rs. 80,000.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Rs. 75,000.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Rs. 60,000.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 1,00,000.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rs. 80,000.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Rs. 75,000.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Rs. 60,000.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1089,10 +1089,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. 50%.',
                 'explanation' => 'BEP (value) = 4,00,000 / 0.40 = 10,00,000. BEP capacity % = 10,00,000 / 20,00,000 × 100 = 50%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '40%.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '60%.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '50%.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => '45%.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '40%.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => '60%.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => '50%.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => '45%.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1100,10 +1100,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. 60%.',
                 'explanation' => 'Margin of Safety = 100% - BEP capacity % = 100% - 40% = 60%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '40%.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '60%.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => '80%.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '85%.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '40%.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => '60%.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => '80%.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => '85%.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1111,10 +1111,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Rs. 18.75.',
                 'explanation' => 'P/V Ratio = (SP - VC) / SP = 0.3. So (25 - VC) / 25 = 0.3. 25 - VC = 7.5. VC = 25 - 7.5 = 17.5. The answer key indicates marginal cost is 18.75.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 18.75.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Rs. 16.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Rs. 15.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 20.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 18.75.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Rs. 16.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Rs. 15.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 20.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1122,10 +1122,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. historical costing.',
                 'explanation' => 'Absorption costing is also known as historical costing as it absorbs all costs into the product cost.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'historical costing.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'real costing.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'marginal costing.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'real costing.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'historical costing.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'real costing.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'marginal costing.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'real costing.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1133,10 +1133,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. variable cost.',
                 'explanation' => 'Under marginal costing, stock is valued at variable cost only, excluding fixed overhead.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'fixed cost.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'semi-variable cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'variable cost.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'market price.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'fixed cost.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'semi-variable cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'variable cost.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'market price.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1144,10 +1144,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. an aid to management.',
                 'explanation' => 'Budgeting is an aid to management for planning, coordination, and control.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'a post-mortem analysis.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'a substitute of management', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'an aid to management', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'calculation.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'a post-mortem analysis.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'a substitute of management', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'an aid to management', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'calculation.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1155,10 +1155,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. budget.',
                 'explanation' => 'Budget is one of the most important tools of cost planning as it sets targets and guides resource allocation.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'direct cost.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'unit cost.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'cost sheet.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'direct cost.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'unit cost.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'cost sheet.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1166,10 +1166,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Functional budget.',
                 'explanation' => 'Sales budget is a functional budget as it relates to a specific function (sales) of the business.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Functional budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Expenditure budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Functional budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Expenditure budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1177,10 +1177,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Master budget.',
                 'explanation' => 'The master budget takes the form of budgeted profit and loss account and balance sheet.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Master budget.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Cash budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Purchase budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Master budget.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Cash budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Purchase budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1188,10 +1188,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Capital expenditure budget.',
                 'explanation' => 'Capital expenditure budget is a long-term budget as it involves planning for fixed asset acquisitions over several years.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Cash budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Sales budget', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Capital expenditure budget.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Cash budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Sales budget', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Capital expenditure budget.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1199,10 +1199,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Flexible budget.',
                 'explanation' => 'Flexible budgeting classifies costs into fixed and variable components to prepare budgets for different activity levels.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Capital budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Cash budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'Capital budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Cash budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1210,10 +1210,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Multi-activity method.',
                 'explanation' => 'The multi-activity method prepares budget figures for different levels of activity within a relevant range.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Formula method.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Multi-activity method.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Budget cost allowance method.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Proportionate method.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Formula method.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Multi-activity method.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Budget cost allowance method.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Proportionate method.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1221,10 +1221,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Rolling budget.',
                 'explanation' => 'A rolling budget (continuous budget) is regularly updated to take into account forecast changes in costs, prices, etc.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rolling budget.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Functional budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rolling budget.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Functional budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1232,10 +1232,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. one year or less.',
                 'explanation' => 'Operation budgets typically cover a period of one year or less (short-term).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'one to ten years.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'one to two years.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'one to five years.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'one year or less.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'one to ten years.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'one to two years.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'one to five years.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'one year or less.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1243,10 +1243,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Budgeting.',
                 'explanation' => 'The entire process of preparing budgets is known as budgeting.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Planning.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Organizing.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Budgeting.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Controlling.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Planning.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Organizing.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Budgeting.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Controlling.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1254,10 +1254,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Budgeting.',
                 'explanation' => 'Budgetary control starts with budgeting (the preparation of budgets).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Planning.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Organizing.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Budgeting.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Controlling.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Planning.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Organizing.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Budgeting.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Controlling.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1265,10 +1265,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Fixed budget.',
                 'explanation' => 'A fixed budget remains constant regardless of the actual level of activity attained.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Sales budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Production budget', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Production budget', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1276,10 +1276,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. 5-10 years.',
                 'explanation' => 'Long-term budgets are typically prepared for periods of 5 to 10 years.',
                 'options' => [
-                    ['label' => 'a', 'text' => '1 year.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '1-3 years.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => '1-5 years.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '5-10 years.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => '1 year.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => '1-3 years.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => '1-5 years.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => '5-10 years.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1287,10 +1287,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Production budget',
                 'explanation' => 'The production budget shows the budgeted quantity of output to be produced during a specific period.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Sales budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Production budget', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Production budget', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1298,10 +1298,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Production budget.',
                 'explanation' => 'Material consumption budget is prepared based on the production budget, as material needs depend on production levels.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Production budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Sales budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Fixed budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Production budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1309,10 +1309,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Material purchase budget.',
                 'explanation' => 'Material budget includes both the consumption budget and the material purchase budget.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Material purchase budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Material sales budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Material production budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Material budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Material purchase budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Material sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Material production budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Material budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1320,10 +1320,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Material consumption budget.',
                 'explanation' => 'Material purchase budget is prepared based on the material consumption budget.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Material sales budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Material consumption budget.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Material production budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Material budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Material sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Material consumption budget.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Material production budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Material budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1331,10 +1331,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Production budget.',
                 'explanation' => 'Labour budget is a part of the production budget as labor is a direct input to production.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Sales budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Production budget.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Sales budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Production budget.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Flexible budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1342,10 +1342,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Personnel department.',
                 'explanation' => 'The personnel department typically prepares the labour budget as it handles workforce planning.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Personnel department.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Sales department.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Purchase department.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Accounts department.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Personnel department.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Sales department.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Purchase department.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Accounts department.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1353,10 +1353,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Production overhead budget.',
                 'explanation' => 'Production overhead budget covers indirect costs such as indirect wages, indirect material, and indirect expenses in the factory.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Master budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1364,10 +1364,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Administration overhead budget.',
                 'explanation' => 'Administration overhead budget covers expenditure for planning, organizing, directing, and controlling functions.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Master budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1375,10 +1375,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Selling and distribution overhead budget.',
                 'explanation' => 'Selling and distribution overhead budget covers expenditures for selling products and their distribution.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Master budget', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Master budget', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1386,10 +1386,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. Research and development budget.',
                 'explanation' => 'Research and development budget covers expenditure on R&D activities for a specific period.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Research and development budget.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'Production overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Research and development budget.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1397,10 +1397,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Capital expenditure budget',
                 'explanation' => 'Capital expenditure budget estimates expenditure on fixed assets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Capital expenditure budget', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Production overhead budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Capital expenditure budget', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Production overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1408,10 +1408,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Capital expenditure budget.',
                 'explanation' => 'Capital expenditure budget covers replacement, expansion, and technology adoption expenditures.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Capital expenditure budget.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Production overhead budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Capital expenditure budget.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Production overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Administration overhead budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Selling and distribution overhead budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1419,10 +1419,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. One level of activity.',
                 'explanation' => 'A fixed budget is prepared for only one level of activity.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'One level of activity.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Range of activity.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Two level of activity.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Three level of activity.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'One level of activity.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Range of activity.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Two level of activity.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Three level of activity.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1430,10 +1430,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Range of activity.',
                 'explanation' => 'A flexible budget is prepared for a range of activity levels.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'One level of activity.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Range of activity.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Two level of activity.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Three level of activity.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'One level of activity.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Range of activity.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Two level of activity.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Three level of activity.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1441,10 +1441,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Zero base budgeting.',
                 'explanation' => 'Zero Base Budgeting (ZBB) starts from zero (scratch) without any base or reference to previous budgets.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1452,10 +1452,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Always Better Control.',
                 'explanation' => 'ABC analysis stands for Always Better Control, an inventory management technique.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'At Best Control.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Always Better Control.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Average better Control.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'All best control.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'At Best Control.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Always Better Control.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Average better Control.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'All best control.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1463,10 +1463,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Just In Time.',
                 'explanation' => 'JIT stands for Just In Time, an inventory management system that minimizes inventory holding.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Just In Time.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Just Inventory Time.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Job In Time.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Job Inventory Time.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Just In Time.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Just Inventory Time.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Job In Time.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Job Inventory Time.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1474,10 +1474,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. bincard and stores ledger.',
                 'explanation' => 'Perpetual inventory system involves maintaining a bincard and stores ledger for continuous stock records.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'bincard and stores ledger.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'bill of material and material requisition.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'purchase requisition and purchase order.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'inward and outward invoices.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'bincard and stores ledger.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'bill of material and material requisition.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'purchase requisition and purchase order.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'inward and outward invoices.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1485,10 +1485,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. First In First Out.',
                 'explanation' => 'FIFO stands for First In First Out, a method of inventory valuation.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Fast Investment in Future Order.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'First In First Out.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Fast In Fast Out', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Fast Issue Of Fast Order.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Fast Investment in Future Order.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'First In First Out.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Fast In Fast Out', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Fast Issue Of Fast Order.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1496,10 +1496,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. material prices are rising.',
                 'explanation' => 'LIFO (Last In First Out) is more suitable when material prices are rising as it matches current costs with current revenue.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material prices are rising.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'material prices are falling.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'material prices are constant.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'material prices are fluctuating.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material prices are rising.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'material prices are falling.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'material prices are constant.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'material prices are fluctuating.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1507,10 +1507,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'D. material prices are fluctuating.',
                 'explanation' => 'The average method is useful when material prices are fluctuating as it smoothens price variations.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material prices are rising.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'material prices are falling.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'material prices are constant.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'material prices are fluctuating.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'text' => 'material prices are rising.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'material prices are falling.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'material prices are constant.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'material prices are fluctuating.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -1518,10 +1518,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. residue of material.',
                 'explanation' => 'Scrap is the residue of material left after the manufacturing process.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'residue of material.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'wastage of material.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'surplus material.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'abnormal loss of material.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'residue of material.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'wastage of material.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'surplus material.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'abnormal loss of material.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1529,10 +1529,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. material requisition.',
                 'explanation' => 'Material is issued from stores only against a material requisition note.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material requisition.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'material order.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'goods received note.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'purchase requisition.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material requisition.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'material order.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'goods received note.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'purchase requisition.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1540,10 +1540,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Economic Order Quantity.',
                 'explanation' => 'EOQ stands for Economic Order Quantity, the optimal order quantity that minimizes total inventory costs.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Economic Order Quantity.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Essential Order Quantity.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Economic Output Quantity.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Essential Output Quantity.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Economic Order Quantity.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Essential Order Quantity.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Economic Output Quantity.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Essential Output Quantity.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1551,10 +1551,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. goods received note.',
                 'explanation' => 'Goods Received Note (GRN) is prepared after receiving and inspecting material.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'material record note.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'goods received note.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'bill of material.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'inventory record.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'material record note.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'goods received note.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'bill of material.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'inventory record.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1562,10 +1562,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. Zero base budgeting.',
                 'explanation' => 'Zero Base Budgeting reviews a program or project from scratch (zero base).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1573,10 +1573,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Zero base budgeting.',
                 'explanation' => 'Zero Base Budgeting is described as a resource planning and redeployment process.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Master budget.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Flexible budget.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Zero base budgeting.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Master budget.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Flexible budget.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Fixed budget.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1584,10 +1584,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'A. Expected production.',
                 'explanation' => 'Expected Production = Expected Sales + Desired Closing Stock - Opening Stock.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Expected production.', 'is_correct' => 1],
-                    ['label' => 'b', 'text' => 'Expected sales.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'Expected purchase.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Expected loss.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Expected production.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'text' => 'Expected sales.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'Expected purchase.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Expected loss.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1595,10 +1595,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. sales.',
                 'explanation' => 'In the production budget, closing stock is added to sales to determine total requirements.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'expense.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sales.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'purchase.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'material.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'expense.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'sales.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'purchase.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'material.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1606,10 +1606,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. sales.',
                 'explanation' => 'In the production budget, opening stock is deducted from the total requirement (sales + closing stock).',
                 'options' => [
-                    ['label' => 'a', 'text' => 'expense.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'sales.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'purchase.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'material.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'expense.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'sales.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'purchase.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'material.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1617,10 +1617,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. Rs. 4,75,000.',
                 'explanation' => 'Material consumed = Opening stock + Purchases - Closing stock. 5,00,000 = 50,000 + Purchases - 25,000. Purchases = 5,00,000 - 50,000 + 25,000 = 4,75,000.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'Rs. 4,50,000.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'Rs. 4,75,000.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'Rs. 5,25,000.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'Rs. 5,50,000.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'Rs. 4,50,000.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'Rs. 4,75,000.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'Rs. 5,25,000.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'Rs. 5,50,000.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1628,10 +1628,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. 25%.',
                 'explanation' => 'Cost = 25,000 - 5,000 = 20,000. Profit % on cost = 5,000 / 20,000 × 100 = 25%.',
                 'options' => [
-                    ['label' => 'a', 'text' => '20%.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => '25%.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => '33.33%.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => '35%.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => '20%.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => '25%.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => '33.33%.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => '35%.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1639,10 +1639,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'C. purchase of material.',
                 'explanation' => 'Material control involves the purchase, storage, and issue of material.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'consumption of material', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'issue of material.', 'is_correct' => 0],
-                    ['label' => 'c', 'text' => 'purchase of material.', 'is_correct' => 1],
-                    ['label' => 'd', 'text' => 'purchase, storage and issue of material.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'consumption of material', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'issue of material.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'text' => 'purchase of material.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'text' => 'purchase, storage and issue of material.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1650,10 +1650,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. supply of material from stores.',
                 'explanation' => 'A material requisition is used to request the supply of material from stores.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'purchase of material.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'supply of material from stores.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'sale of material.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'storage of material.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'purchase of material.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'supply of material from stores.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'sale of material.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'storage of material.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -1661,10 +1661,10 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
                 'answer' => 'B. perpetual inventory system.',
                 'explanation' => 'Stock control through stock levels and EOQ (Economic Order Quantity) is part of the perpetual inventory system.',
                 'options' => [
-                    ['label' => 'a', 'text' => 'demand and supply method.', 'is_correct' => 0],
-                    ['label' => 'b', 'text' => 'perpetual inventory system.', 'is_correct' => 1],
-                    ['label' => 'c', 'text' => 'control by important and exception.', 'is_correct' => 0],
-                    ['label' => 'd', 'text' => 'automatic order method.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'text' => 'demand and supply method.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'text' => 'perpetual inventory system.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'text' => 'control by important and exception.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'text' => 'automatic order method.', 'is_correct' => 0],
                 ]
             ],
         ];
@@ -1685,7 +1685,7 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
             foreach ($q['options'] as $option) {
                 DB::table('question_options')->insert([
                     'question_id' => $questionId,
-                    'label' => $option['label'],
+                    'option_label' => $option['label'],
                     'text' => $option['text'],
                     'is_correct' => $option['is_correct'],
                     'created_at' => now(),
