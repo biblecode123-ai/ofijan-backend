@@ -11,19 +11,20 @@ class LeaderboardSeeder extends Seeder
 
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('leaderboards')->truncate();
-        DB::table('leaderboard_snapshots')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
         DB::beginTransaction();
         try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('leaderboards')->delete();
+            DB::table('leaderboard_snapshots')->delete();
+
             $this->seedLeaderboards();
             $this->seedSnapshots();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
 

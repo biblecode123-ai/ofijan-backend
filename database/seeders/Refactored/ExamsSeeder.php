@@ -9,12 +9,22 @@ class ExamsSeeder extends Seeder
 {
             public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('exams')->truncate();
-        $this->seedPart1();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('exams')->delete();
+
+            $this->seedPart1();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
+
+        // Run seedPart2 outside transaction (it uses subprocesses)
         $this->seedPart2();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         // Fix missing category_id by assigning to Exit Exam category (ID 5)
         DB::table('exams')->whereNull('category_id')->update(['category_id' => 5]);

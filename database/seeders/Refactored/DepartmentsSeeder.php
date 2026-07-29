@@ -9,11 +9,11 @@ class DepartmentsSeeder extends Seeder
 {
             public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('departments')->truncate();
-
         DB::beginTransaction();
         try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('departments')->delete();
+
             $this->seedPart1();
             DB::commit();
         } catch (\Exception $e) {

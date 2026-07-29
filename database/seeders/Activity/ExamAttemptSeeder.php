@@ -12,10 +12,10 @@ class ExamAttemptSeeder extends Seeder
      */
     public function run(): void
     {
-        // Ensure a clean state for fresh seeding
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('exam_attempts')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('exam_attempts')->delete();
 
         // Ensure exam_modes exist first
         $examModeExists = DB::table('exam_modes')->where('id', 1)->exists();
@@ -44,5 +44,13 @@ class ExamAttemptSeeder extends Seeder
                 'end_time' => null,
             ],
         ]);
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
     }
 }

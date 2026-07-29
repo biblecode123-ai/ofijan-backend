@@ -9,24 +9,34 @@ class QuestionsOptionsSeederPart1 extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('question_options')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        $this->seedPart1();
-        $this->seedPart2();
-        $this->seedPart3();
-        $this->seedPart4();
-        $this->seedPart5();
-        $this->seedPart6();
-        $this->seedPart7();
-        $this->seedPart8();
-        $this->seedPart9();
-        $this->seedPart10();
-        $this->seedPart11();
-        $this->seedPart12();
-        $this->seedPart13();
-        $this->seedPart14();
-        $this->seedPart15();
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('question_options')->delete();
+
+            $this->seedPart1();
+            $this->seedPart2();
+            $this->seedPart3();
+            $this->seedPart4();
+            $this->seedPart5();
+            $this->seedPart6();
+            $this->seedPart7();
+            $this->seedPart8();
+            $this->seedPart9();
+            $this->seedPart10();
+            $this->seedPart11();
+            $this->seedPart12();
+            $this->seedPart13();
+            $this->seedPart14();
+            $this->seedPart15();
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
         $this->seedPart16();
         $this->seedPart17();
         $this->seedPart18();

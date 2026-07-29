@@ -17,15 +17,23 @@ class RestoreRealOptionsSeeder extends Seeder
         $this->command->info('Starting restoration of real question options...');
 
         // 1. Clear existing options to avoid conflicts and remove placeholders
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('question_options')->truncate();
-        $this->command->info('Table truncated successfully.');
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('question_options')->delete();
+            $this->command->info('Table cleared successfully.');
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
 
         // 2. Run the proper SQL migration seeder
         $this->command->info('Running SqlQuestionsOptionsSeeder...');
         $this->call(SqlQuestionsOptionsSeeder::class);
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->command->info('Restoration complete!');
     }
 }

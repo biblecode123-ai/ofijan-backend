@@ -9,8 +9,15 @@ class SystemSettingSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('system_settings')->truncate();
-        $this->seedPart1();
+        DB::beginTransaction();
+        try {
+            DB::table('system_settings')->delete();
+            $this->seedPart1();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     private function seedPart1(): void

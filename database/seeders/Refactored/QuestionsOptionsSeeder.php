@@ -9,9 +9,17 @@ class QuestionsOptionsSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('question_options')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('question_options')->delete();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
 
         // Run large seeder parts in separate PHP subprocesses with raised memory
         $php = defined('PHP_BINARY') ? PHP_BINARY : 'php';

@@ -9,8 +9,15 @@ class SubscriptionSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('subscriptions')->truncate();
-        $this->seedPart1();
+        DB::beginTransaction();
+        try {
+            DB::table('subscriptions')->delete();
+            $this->seedPart1();
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     private function seedPart1(): void
