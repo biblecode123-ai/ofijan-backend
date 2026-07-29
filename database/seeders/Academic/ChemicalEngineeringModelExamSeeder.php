@@ -10,10 +10,21 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
     public function run(): void
     {
         $this->command->info('Seeding Chemical Engineering Model Examination...');
+        
+        // Ensure a category exists
+        $categoryId = DB::table('exam_categories')->where('slug', 'model-exam')->value('id') 
+                      ?? DB::table('exam_categories')->insertGetId(['name' => 'Model Exam', 'slug' => 'model-exam', 'created_at' => now(), 'updated_at' => now()]);
 
         $exam = DB::table('exams')->updateOrInsert(
             ['exam_title' => 'Chemical Engineering Model Examination'],
-            ['description' => '100% Model Examination', 'created_at' => now(), 'updated_at' => now()]
+            [
+                'description' => '100% Model Examination', 
+                'category_id' => $categoryId,
+                'created_by' => 1, // Assuming admin ID is 1
+                'total_time' => 1440, // Default
+                'created_at' => now(), 
+                'updated_at' => now()
+            ]
         );
         $examId = DB::table('exams')->where('exam_title', 'Chemical Engineering Model Examination')->value('id');
 
