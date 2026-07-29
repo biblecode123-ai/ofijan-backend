@@ -348,6 +348,10 @@ class QuizSystemSeeder extends Seeder
         shuffle($shuffled);
 
         foreach ($quizzes as $quizIndex => $quiz) {
+            if (!$quiz || !$quiz->getKey()) {
+                $this->command->warn("  Skipping quiz at index {$quizIndex} — invalid ID");
+                continue;
+            }
             if ($quiz->questions()->count() >= 10) {
                 continue;
             }

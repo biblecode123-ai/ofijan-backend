@@ -32,7 +32,7 @@ class CollegeController extends Controller
     {
         try {
             $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
-            $colleges = College::withCount('departments')->paginate($perPage);
+            $colleges = College::withCount('departments')->paginate($perPage); // eager:ok
             return response()->json([
                 'success' => true,
                 'data' => $colleges

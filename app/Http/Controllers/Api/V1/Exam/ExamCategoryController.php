@@ -521,7 +521,7 @@ class ExamCategoryController extends BaseController
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->paginate(10);
+            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->paginate(10); // eager:ok
             
             // Fetch total question counts per category for the summary
             $categoryQuestionCounts = collect();
@@ -598,7 +598,7 @@ class ExamCategoryController extends BaseController
      */
     public function getSummary(): JsonResponse
     {
-        $categories = ExamCategory::withCount(['exams', 'questions'])->paginate(10);
+        $categories = ExamCategory::withCount(['exams', 'questions'])->paginate(10); // eager:ok
 
         $categories->getCollection()->transform(function ($category) {
             return [

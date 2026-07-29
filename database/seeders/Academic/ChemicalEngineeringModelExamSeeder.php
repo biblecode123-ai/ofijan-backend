@@ -41,7 +41,8 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
         );
         $examId = DB::table('exams')->where('exam_title', 'Chemical Engineering Model Examination')->value('id');
 
-        $questions = require(base_path('questions_array.php'));
+        $jsonContent = file_get_contents(base_path('parsed_questions.json'));
+        $questions = json_decode($jsonContent, true);
 
         // Seeding the questions
         if (is_array($questions)) {
@@ -51,9 +52,6 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
                 $qId = DB::table('questions')->insertGetId([
                     'question_text' => $q['text'] ?? 'No text',
                     'question_type' => 'multiple_choice',
-                    'answer' => $q['answer'] ?? null,
-                    'explanation' => $q['explanation'] ?? null,
-                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -67,11 +65,15 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
 
                 if (isset($q['options']) && is_array($q['options'])) {
                     foreach ($q['options'] as $index => $option) {
+                        $optionText = is_array($option) ? ($option['text'] ?? 'No option text') : $option;
+                        // For this specific JSON structure, is_correct might not be available, default to 0
+                        $isCorrect = is_array($option) ? ($option['is_correct'] ?? 0) : 0;
+                        
                         DB::table('question_options')->insert([
                             'question_id' => $qId,
-                            'option_text' => $option['text'] ?? 'No option text',
+                            'option_text' => $optionText,
                             'option_label' => chr(65 + $index),
-                            'is_correct' => $option['is_correct'] ?? 0,
+                            'is_correct' => $isCorrect,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -81,6 +83,7 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
             $this->command->info('Seeded ' . count($questions) . ' questions for Chemical Engineering Model Examination.');
         } else {
             $this->command->error('Questions data is not an array.');
+            $this->command->error('JSON decode error: ' . json_last_error_msg());
         }
     }
 }

@@ -33,7 +33,7 @@ class StudyPlanController extends Controller
             $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
 
             $user = auth()->user();
-            if ($user && $user->role !== 'admin') {
+            if ($user && $user->role()?->first()?->slug !== 'admin') {
                 $query->where('student_id', $user->id);
             }
 

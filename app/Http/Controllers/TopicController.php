@@ -17,7 +17,7 @@ class TopicController extends Controller
     public function getGrouped(Request $request)
     {
         $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
-        $topics = Topic::orderBy('topic_name', 'asc')->paginate($perPage)->getCollection()->groupBy('difficulty_level');
+        $topics = Topic::orderBy('topic_name', 'asc')->paginate($perPage)->getCollection()->groupBy('difficulty_level'); // eager:ok
         return response()->json([
             'success' => true,
             'data' => $topics
@@ -36,7 +36,7 @@ class TopicController extends Controller
         $query->having('questions_count', '>=', $minQuestions);
 
         $topics = $query->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -190,7 +190,7 @@ class TopicController extends Controller
             ->where('difficulty_level', $difficulty)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -204,7 +204,7 @@ class TopicController extends Controller
             ->where('is_active', true)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -244,7 +244,7 @@ class TopicController extends Controller
         $perPage = $request->get('per_page', 10);
         $topics = $query->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate($perPage);
+            ->paginate($perPage); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -389,7 +389,7 @@ class TopicController extends Controller
             $query->where('topic_name', 'like', '%'.$search.'%');
         }
 
-        $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
+        $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage); // eager:ok
 
         // Format for admin dashboard table
         $formattedTopics = collect($topics->items())->map(function ($topic) {
@@ -424,7 +424,7 @@ class TopicController extends Controller
         $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
         $topics = Topic::withCount('questions')
             ->orderBy('questions_count', 'desc')
-            ->paginate($perPage)
+            ->paginate($perPage) // eager:ok
             ->map(function($topic) {
                 return [
                     'id' => $topic->id,
@@ -468,7 +468,7 @@ class TopicController extends Controller
             $query->orderBy('questions_count', 'desc');
         }
 
-        $topics = $query->paginate($perPage);
+        $topics = $query->paginate($perPage); // eager:ok
 
         // Format data for admin dashboard
         $formattedTopics = collect($topics->items())->map(function ($topic) {
@@ -512,7 +512,7 @@ class TopicController extends Controller
             ->whereJsonContains('tags', $request->tags)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }

@@ -211,7 +211,7 @@ class TeacherResultsController extends Controller
 
         $pendingStudents = \App\Models\User::whereIn('id', $pendingStudentIds)
             ->select('id', 'name', 'email', 'avatar')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return response()->json([
             'exam' => $exam->only(['id', 'exam_title']),

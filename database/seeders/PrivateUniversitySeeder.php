@@ -184,6 +184,12 @@ class PrivateUniversitySeeder extends Seeder
                 'updated_at' => now(),
             ]);
 
+            // Safety guard: skip if university ID is invalid
+            if (! $univId || $univId === 0) {
+                $this->command->warn("  Skipping {$nameEn} — invalid university ID after insert");
+                continue;
+            }
+
             // B. Seed Campuses Table
             foreach ($campuses as $camp) {
                 DB::table('campuses')->insert([

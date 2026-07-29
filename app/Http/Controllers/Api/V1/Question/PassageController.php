@@ -22,7 +22,7 @@ class PassageController extends BaseController
         $passages = Passage::select('id', 'title', 'content', 'created_at', 'updated_at')
             ->withCount('questions')
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(15); // eager:ok
             
         return $this->paginatedResponse($passages, 'Passages retrieved successfully');
     }

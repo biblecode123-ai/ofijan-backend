@@ -16,6 +16,11 @@ class LawCourseSeeder extends Seeder
 
         $college = College::firstOrCreate(['name' => 'Law College']);
 
+        if (!$college || !$college->getKey()) {
+            $this->command->error('Failed to create/find Law College. Skipping LawCourseSeeder.');
+            return;
+        }
+
         $dept = Department::updateOrCreate(
             ['name' => 'LLB Law'],
             ['abbreviation' => 'Law', 'college_id' => $college->id]

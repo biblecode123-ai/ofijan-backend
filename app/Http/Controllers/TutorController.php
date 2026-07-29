@@ -36,7 +36,7 @@ class TutorController extends Controller
 
         // Verify the user is a student
         $user = User::find($request->student_id);
-        if (!$user || $user->role !== 'student') {
+        if (!$user || $user->role()?->first()?->slug !== 'student') {
             return response()->json([
                 'message' => 'Only students can become tutors'
             ], 422);

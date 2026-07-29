@@ -26,7 +26,7 @@ class QuestionStatisticsController extends BaseController
             return $this->notFoundResponse('Question not found');
         }
 
-        if ($user->role === 'teacher') {
+        if ($user->role()?->first()?->slug === 'teacher') {
             $hasAccess = Exam::where('created_by', $user->id)
                 ->whereHas('questions', function ($q) use ($questionId) {
                     $q->where('id', $questionId);
@@ -119,7 +119,7 @@ class QuestionStatisticsController extends BaseController
             return $this->notFoundResponse('Exam not found');
         }
 
-        if ($user->role === 'teacher' && $exam->created_by !== $user->id) {
+        if ($user->role()?->first()?->slug === 'teacher' && $exam->created_by !== $user->id) {
             return $this->forbiddenResponse('Unauthorized access');
         }
 

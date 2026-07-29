@@ -86,17 +86,17 @@ class ExamQuestionController extends Controller
         }
 
         // Admin can manage all exams
-        if ($user->role === 'admin') {
+        if ($user->role()?->first()?->slug === 'admin') {
             return true;
         }
 
         // Encoder can manage all exams
-        if ($user->role === 'encoder') {
+        if ($user->role()?->first()?->slug === 'encoder') {
             return true;
         }
 
         // Teacher can manage their own exams
-        if ($user->role === 'teacher' && $exam->created_by === $user->id) {
+        if ($user->role()?->first()?->slug === 'teacher' && $exam->created_by === $user->id) {
             return true;
         }
 

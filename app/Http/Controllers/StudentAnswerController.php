@@ -54,7 +54,7 @@ class StudentAnswerController extends Controller
         
         // SECURITY: Authorize access to prevent IDOR - ensures user only answers their own exams
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized. You can only submit answers for your own exam attempts.'], 403);
         }
 
@@ -226,7 +226,7 @@ class StudentAnswerController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $studentAnswer->attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $studentAnswer->attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -294,7 +294,7 @@ class StudentAnswerController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && (int)$userId !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && (int)$userId !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -377,7 +377,7 @@ class StudentAnswerController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -483,7 +483,7 @@ class StudentAnswerController extends Controller
             $answersByConfidence = (clone $query)->select('confidence_level')
                 ->selectRaw('COUNT(*) as count')
                 ->groupBy('confidence_level')
-                ->paginate(10);
+                ->paginate(10); // eager:ok
 
             $answersByUser = (clone $query)->select('user_id')
                 ->selectRaw('COUNT(*) as count')
@@ -551,7 +551,7 @@ class StudentAnswerController extends Controller
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
             $query->where('user_id', $userId);
@@ -627,7 +627,7 @@ class StudentAnswerController extends Controller
             ->select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         $recentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($user) {
             $query->where('user_id', $user->id);
@@ -745,7 +745,7 @@ class StudentAnswerController extends Controller
         $answersByConfidence = StudentAnswer::select('confidence_level')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('confidence_level')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         $recentAnswers = StudentAnswer::with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')

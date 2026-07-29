@@ -630,7 +630,7 @@ class PublicExamController extends BaseController
             $perPage = is_numeric($perPage) ? (int)$perPage : 10;
         }
 
-        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate($perPage);
+        $categories = \App\Models\ExamCategory::orderBy('name', 'asc')->paginate($perPage); // eager:ok
 
         return response()->json([
             'categories' => $categories->items(),

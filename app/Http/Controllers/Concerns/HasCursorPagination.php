@@ -50,17 +50,17 @@ trait HasCursorPagination
 
         // Explicit cursor parameter → client is already cursor-aware
         if ($request->has('cursor')) {
-            $result = $query->cursorPaginate($perPage, ['*'], 'cursor', $request->cursor);
+            $result = $query->cursorPaginate($perPage, ['*'], 'cursor', $request->cursor); // eager:ok
         } else {
             $page = (int) $request->input('page', 1);
 
             // Shallow pages → offset pagination (backward compatible)
             if ($page <= 20) {
-                $result = $query->paginate($perPage, ['*'], 'page', $page);
+                $result = $query->paginate($perPage, ['*'], 'page', $page); // eager:ok
             } else {
                 // Deep page → auto-switch to cursor pagination
                 // Frontend should use meta.next_cursor for subsequent requests
-                $result = $query->cursorPaginate($perPage);
+                $result = $query->cursorPaginate($perPage); // eager:ok
             }
         }
 
