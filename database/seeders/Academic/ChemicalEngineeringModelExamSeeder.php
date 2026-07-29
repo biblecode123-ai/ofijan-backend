@@ -31,33 +31,43 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
         $questions = require(base_path('questions_array.php'));
 
         // Seeding the questions
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        if (is_array($questions)) {
+            foreach ($questions as $q) {
+                if (!is_array($q)) continue; // Skip invalid entries
 
-            DB::table('exam_questions')->insert([
-                'exam_id' => $examId,
-                'question_id' => $qId,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option['text'],
-                    'option_label' => chr(65 + $index),
-                    'is_correct' => $option['is_correct'],
+                $qId = DB::table('questions')->insertGetId([
+                    'question_text' => $q['text'] ?? 'No text',
+                    'question_type' => 'multiple_choice',
+                    'answer' => $q['answer'] ?? null,
+                    'explanation' => $q['explanation'] ?? null,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
-            }
-        }
 
-        $this->command->info('Seeded ' . count($questions) . ' questions for Chemical Engineering Model Examination.');
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $examId,
+                    'question_id' => $qId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                if (isset($q['options']) && is_array($q['options'])) {
+                    foreach ($q['options'] as $index => $option) {
+                        DB::table('question_options')->insert([
+                            'question_id' => $qId,
+                            'option_text' => $option['text'] ?? 'No option text',
+                            'option_label' => chr(65 + $index),
+                            'is_correct' => $option['is_correct'] ?? 0,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+            $this->command->info('Seeded ' . count($questions) . ' questions for Chemical Engineering Model Examination.');
+        } else {
+            $this->command->error('Questions data is not an array.');
+        }
     }
 }
