@@ -40,7 +40,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
     Route::put('/questions/{id}/reject', [QuestionController::class, 'reject']);
-    Route::post('/questions/{id}/improve', [QuestionController::class, 'improve']);
+    // AI-powered question improvement — strict rate limit (10 req/min)
+    Route::post('/questions/{id}/improve', [QuestionController::class, 'improve'])
+        ->middleware('throttle:ai');
 
     Route::get('/content/questions', [QuestionController::class, 'index']);
     Route::apiResource('questions', QuestionController::class)->only(['show']);

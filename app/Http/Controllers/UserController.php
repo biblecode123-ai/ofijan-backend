@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
@@ -230,8 +231,11 @@ class UserController extends Controller
                 }
             }
 
-            // Paginate results
-            $users = $query->paginate($perPage, ['*'], 'page', $page);
+            // Cache paginated results (120s TTL) to reduce DB load at high offsets
+            $cacheKey = "users_list_page_{$page}_per_{$perPage}_" . md5(serialize($request->only(['role', 'is_premium', 'is_active', 'has_telegram'])));
+            $users = Cache::remember($cacheKey, 120, function () use ($query, $perPage, $page) {
+                return $query->paginate($perPage, ['*'], 'page', $page);
+            });
 
             return UserResource::collection($users);
         } catch (\Exception $e) {

@@ -16,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
-// Note: Exam::with(), orderBy(), and paginate() are used via the model instance
 
 class ExamController extends Controller
 {
@@ -29,9 +28,14 @@ class ExamController extends Controller
     {
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
-            $exams = Exam::with(['category', 'creator', 'department'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+            $page = (int) $request->query('page', 1);
+            $cacheKey = "exams_all_p{$page}_pp{$perPage}";
+
+            $exams = Cache::remember($cacheKey, 120, function () use ($perPage) {
+                return Exam::with(['category', 'creator', 'department'])
+                    ->orderBy('created_at', 'desc')
+                    ->paginate($perPage);
+            });
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {

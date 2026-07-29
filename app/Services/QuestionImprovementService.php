@@ -22,6 +22,15 @@ class QuestionImprovementService
 
     public function improveQuestion(int $questionId): array
     {
+        // Fail fast if no API key configured — prevents PHP-FPM worker blocking
+        if (empty($this->apiKey)) {
+            Log::error('QuestionImprovementService: OPENAI_API_KEY is not configured.');
+            return [
+                'success' => false,
+                'message' => 'AI service is not configured. Please set the OPENAI_API_KEY environment variable.',
+            ];
+        }
+
         $question = Question::with('options')->findOrFail($questionId);
 
         if ($question->question_type !== 'mcq') {
@@ -100,7 +109,7 @@ Return ONLY valid JSON:
 PROMPT;
 
         try {
-            $response = Http::timeout(30)
+            $response = Http::timeout(10)
                 ->withHeaders([
                     'Authorization' => "Bearer {$this->apiKey}",
                     'Content-Type' => 'application/json',
@@ -116,7 +125,14 @@ PROMPT;
                 ]);
 
             if (!$response->successful()) {
-                Log::error('QuestionImprovementService API error: ' . $response->body());
+                $status = $response->status();
+                $body = $response->body();
+                Log::error("QuestionImprovementService API error ({$status}): {$body}");
+
+                if ($status === 401 || $status === 403) {
+                    return ['success' => false, 'message' => 'AI service authentication failed. Check the API key.'];
+                }
+
                 return ['success' => false, 'message' => 'AI service temporarily unavailable.'];
             }
 
