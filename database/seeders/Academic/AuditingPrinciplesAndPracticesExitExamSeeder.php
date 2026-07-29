@@ -50,10 +50,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. an error of omission',
                 'explanation' => 'When goods are purchased but not recorded, it is an error of omission.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'an error of omission', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'to reduce profits', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'an error of commission', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'affect on agreement of trial balance', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'an error of omission', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'to reduce profits', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'an error of commission', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'affect on agreement of trial balance', 'is_correct' => 0],
                 ]
             ],
             [
@@ -61,10 +61,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. auditor',
                 'explanation' => 'Working papers are the property of the auditor.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'client and auditor', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'auditor', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'client', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'equity shareholders', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'client and auditor', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'auditor', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'client', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'equity shareholders', 'is_correct' => 0],
                 ]
             ],
             [
@@ -72,10 +72,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. sales department attendance record',
                 'explanation' => 'The sales department attendance record is not relevant for vouching sales.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'daily cash sales summary', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'credit memos', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'delivery challans', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'sales department attendance record', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'daily cash sales summary', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'credit memos', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'delivery challans', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'sales department attendance record', 'is_correct' => 1],
                 ]
             ],
             [
@@ -83,10 +83,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. expression of an opinion on true and fair view of accounts',
                 'explanation' => 'The main objective of an audit is to express an opinion on whether financial statements give a true and fair view.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'to ensure that final accounts are prepared', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'expression of an opinion on true and fair view of accounts', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'to ensure the future viability of the enterprise', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'detection and prevention of frauds and errors', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'to ensure that final accounts are prepared', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'expression of an opinion on true and fair view of accounts', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'to ensure the future viability of the enterprise', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'detection and prevention of frauds and errors', 'is_correct' => 0],
                 ]
             ],
             [
@@ -94,10 +94,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. before commencement of an audit',
                 'explanation' => 'An audit programme must be prepared before the commencement of the audit.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'before commencement of an audit', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'after completion of an audit', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'after submission of an audit report', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'during the conduct of an audit', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'before commencement of an audit', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'after completion of an audit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'after submission of an audit report', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'during the conduct of an audit', 'is_correct' => 0],
                 ]
             ],
             [
@@ -105,10 +105,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. an audit technique',
                 'explanation' => 'Analytical review is an audit technique used to evaluate financial information.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'an audit technique', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'audit in depth', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'a compliance procedure', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'reporting requirement', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'an audit technique', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'audit in depth', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'a compliance procedure', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'reporting requirement', 'is_correct' => 0],
                 ]
             ],
             [
@@ -116,10 +116,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. detailed examination of selected transactions',
                 'explanation' => 'Audit in depth means detailed examination of selected transactions.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'none of the above', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'detailed examination of all transactions', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'investigation of all transactions', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'detailed examination of selected transactions', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'detailed examination of all transactions', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'investigation of all transactions', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'detailed examination of selected transactions', 'is_correct' => 1],
                 ]
             ],
             [
@@ -127,10 +127,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. flexible',
                 'explanation' => 'An audit programme should be flexible to accommodate changes in circumstances.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'flexible', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'rigid', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'oral and flexible', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'oral', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'flexible', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'rigid', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'oral and flexible', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'oral', 'is_correct' => 0],
                 ]
             ],
             [
@@ -138,10 +138,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. internal control',
                 'explanation' => 'Internal control incorporates both accounting and administrative controls.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'internal control', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'internal check', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'statutory audit', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'internal audit', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'internal control', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'internal check', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'statutory audit', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'internal audit', 'is_correct' => 0],
                 ]
             ],
             [
@@ -149,10 +149,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. book value',
                 'explanation' => 'Debtors are valued at book value (the amount receivable).',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'realizable value', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'as per articles of association', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'book value', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'decided by the customer', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'realizable value', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'as per articles of association', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'book value', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'decided by the customer', 'is_correct' => 0],
                 ]
             ],
             [
@@ -160,10 +160,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. to mislead investors',
                 'explanation' => 'Window dressing is done to mislead investors by presenting a more favorable financial position.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'increase liability', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'to mislead investors', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'to reduce tax liability', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'to understate profits', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'increase liability', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'to mislead investors', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'to reduce tax liability', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'to understate profits', 'is_correct' => 0],
                 ]
             ],
             [
@@ -171,10 +171,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. attendance record of cashier',
                 'explanation' => 'The attendance record of the cashier is not relevant for vouching cash purchases.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'purchase order', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'goods inward register', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'purchase invoice', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'attendance record of cashier', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'purchase order', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'goods inward register', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'purchase invoice', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'attendance record of cashier', 'is_correct' => 1],
                 ]
             ],
             [
@@ -182,10 +182,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. all the above',
                 'explanation' => 'To select a sample, the auditor should consider the size of the sample, volume of transactions, and adequacy of internal control.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'all the above', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'the size of the sample', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'the volume of transactions', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'adequacy of internal control system', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'all the above', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'the size of the sample', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'the volume of transactions', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'adequacy of internal control system', 'is_correct' => 0],
                 ]
             ],
             [
@@ -193,10 +193,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. none of the above',
                 'explanation' => 'Secret reserves are not shown on the balance sheet as they are hidden.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'assets side of balance sheet', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'none of the above', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'liabilities side of balance sheet', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'credit side of trading account', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'assets side of balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'none of the above', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'liabilities side of balance sheet', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'credit side of trading account', 'is_correct' => 0],
                 ]
             ],
             [
@@ -204,10 +204,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. cost of realizable value whichever is lower',
                 'explanation' => 'Stock on consignment should be valued at cost or net realizable value, whichever is lower.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'none of the above', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'invoice price', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'cost of realizable value whichever is lower', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'cost price', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'invoice price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cost of realizable value whichever is lower', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'cost price', 'is_correct' => 0],
                 ]
             ],
             [
@@ -215,10 +215,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. compensating error',
                 'explanation' => 'A compensating error is not an error of commission.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'mathematical error', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'compensating error', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'posting error', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'mathematical error', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'compensating error', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'posting error', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -226,10 +226,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. telephone bill',
                 'explanation' => 'Telephone charges should be vouched with the help of the telephone bill.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'cash memo', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'telephone bill', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'all the above', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'agreement with telephone department', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'cash memo', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'telephone bill', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'all the above', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'agreement with telephone department', 'is_correct' => 0],
                 ]
             ],
             [
@@ -237,10 +237,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. sales outside the country',
                 'explanation' => 'A Bill of Lading is examined when vouching sales outside the country (export sales).',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'sales within the state', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'all the above', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'sales outside the state', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'sales outside the country', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'sales within the state', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'all the above', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'sales outside the state', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'sales outside the country', 'is_correct' => 1],
                 ]
             ],
             [
@@ -248,10 +248,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. debtors',
                 'explanation' => 'Debtors are not subject to physical verification as they are amounts receivable.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'stock', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'cash', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'furniture', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'debtors', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'stock', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cash', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'furniture', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'debtors', 'is_correct' => 1],
                 ]
             ],
             [
@@ -259,10 +259,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. an error of commission',
                 'explanation' => 'Goods sold but not recorded in the sales register is an error of commission.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'compensating error', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'an error of commission', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'an error of omission', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'compensating error', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'an error of commission', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'an error of omission', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -270,10 +270,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. client\'s business',
                 'explanation' => 'The audit plan should be based on knowledge of the client\'s business.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'client\'s reputation', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'client\'s family', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'client\'s share capital', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'client\'s business', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'client\'s reputation', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'client\'s family', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'client\'s share capital', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'client\'s business', 'is_correct' => 1],
                 ]
             ],
             [
@@ -281,10 +281,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. an audit technique',
                 'explanation' => 'Confirmation is an audit technique used to verify account balances.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'a compliance procedure', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'an audit technique', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'a principle of audit', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'none of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'a compliance procedure', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'an audit technique', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'a principle of audit', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'none of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -292,10 +292,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. all the above',
                 'explanation' => 'The auditor should check charges/liens, possession, and ownership during verification of machinery.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'all the above', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'charge/liens', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'the possession', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'ownership', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'all the above', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'charge/liens', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'the possession', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'ownership', 'is_correct' => 0],
                 ]
             ],
             [
@@ -303,10 +303,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. consignor',
                 'explanation' => 'Closing stock with the consignee is shown as an asset of the consignor.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'consignee', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'customer', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'all the above', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'consignor', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'consignee', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'customer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'all the above', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'consignor', 'is_correct' => 1],
                 ]
             ],
             [
@@ -314,10 +314,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Watch dog',
                 'explanation' => 'An auditor is like a watch dog, not a bloodhound.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Blood hound', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Watch dog', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'May both according to situation', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Blood hound', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Watch dog', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'May both according to situation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -325,10 +325,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. To hear',
                 'explanation' => 'The term audit is derived from the Latin word "audire" which means "to hear".',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'To inspect', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'To examine', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'To hear', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'To investigate', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'To inspect', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'To examine', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'To hear', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'To investigate', 'is_correct' => 0],
                 ]
             ],
             [
@@ -336,10 +336,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Vouching',
                 'explanation' => 'The process of verifying documentary evidence of transactions is known as vouching.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Auditing', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Testing', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Vouching', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Verification', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Auditing', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Testing', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Vouching', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Verification', 'is_correct' => 0],
                 ]
             ],
             [
@@ -347,10 +347,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Joint stock Companies',
                 'explanation' => 'Auditing is compulsory for joint stock companies under the Companies Act.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Small scale business', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Partnership firms', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Joint stock Companies', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Proprietary Concerns', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Small scale business', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Partnership firms', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Joint stock Companies', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Proprietary Concerns', 'is_correct' => 0],
                 ]
             ],
             [
@@ -358,10 +358,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Depends on the type of audit.',
                 'explanation' => 'The main objective of an audit depends on the type of audit being conducted.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Expression of expert opinion', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Detection and Prevention of fraud and error', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Both (a) and (b)', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Depends on the type of audit.', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Expression of expert opinion', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Detection and Prevention of fraud and error', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Both (a) and (b)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Depends on the type of audit.', 'is_correct' => 1],
                 ]
             ],
             [
@@ -369,10 +369,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Lapping',
                 'explanation' => 'Lapping is the concealment of cash shortage by delaying the recording of cash receipts.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Embezzlement', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Misappropriation', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Lapping', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'None of these', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Embezzlement', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Misappropriation', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Lapping', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'None of these', 'is_correct' => 0],
                 ]
             ],
             [
@@ -380,10 +380,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Teeming and lading',
                 'explanation' => 'Lapping is also known as teeming and lading.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Teeming and lading', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Embezzlement', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Looping', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Hacking', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Teeming and lading', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Embezzlement', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Looping', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hacking', 'is_correct' => 0],
                 ]
             ],
             [
@@ -391,10 +391,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. He is responsible for detection and prevention of frauds and errors in financial statements',
                 'explanation' => 'The auditor is not primarily responsible for detection and prevention of frauds and errors.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The auditor should express an opinion on financial statements.', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'His opinion is no guarantee to future viability of business', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'He is responsible for detection and prevention of frauds and errors in financial statements', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'He should examine whether recognised accounting principle have been consistently', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'The auditor should express an opinion on financial statements.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'His opinion is no guarantee to future viability of business', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'He is responsible for detection and prevention of frauds and errors in financial statements', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'He should examine whether recognised accounting principle have been consistently', 'is_correct' => 0],
                 ]
             ],
             [
@@ -402,10 +402,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Error of commission',
                 'explanation' => 'Recording a transaction in the wrong account is an error of commission.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Error of omission', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Error of commission', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Compensating error', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Error of principle', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Error of omission', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Error of commission', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Compensating error', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Error of principle', 'is_correct' => 0],
                 ]
             ],
             [
@@ -413,10 +413,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Error of principle',
                 'explanation' => 'Recording goods sent on approval as credit sales is an error of principle.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Error of principle', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Error of commission', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Error of omission', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Error of duplication', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Error of principle', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Error of commission', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Error of omission', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Error of duplication', 'is_correct' => 0],
                 ]
             ],
             [
@@ -424,10 +424,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Internal control system reduces the possibility of occurrence of employee fraud and management fraud',
                 'explanation' => 'Internal control may reduce employee fraud but management fraud can override controls.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Management fraud is more difficult to detect than employee fraud', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Internal control system reduces the possibility of occurrence of employee fraud and management fraud', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'The auditor\'s responsibility for detection and prevention of errors and frauds is similar.', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'All statements are correct.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Management fraud is more difficult to detect than employee fraud', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Internal control system reduces the possibility of occurrence of employee fraud and management fraud', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'The auditor\'s responsibility for detection and prevention of errors and frauds is similar.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'All statements are correct.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -435,10 +435,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Both (b) and (c)',
                 'explanation' => 'If an auditor detects an error, they should communicate it to management if material and ensure financial statements are adjusted.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'He should inform the management.', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'He should communicate it to the management if it is material', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The auditor should ensure financial statements are adjusted for detected errors.', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Both (b) and (c)', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'He should inform the management.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'He should communicate it to the management if it is material', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The auditor should ensure financial statements are adjusted for detected errors.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Both (b) and (c)', 'is_correct' => 1],
                 ]
             ],
             [
@@ -446,10 +446,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Objectivity of auditor\'s judgment',
                 'explanation' => 'Objectivity is not a limitation but a requirement of audit.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Objectivity of auditor\'s judgment', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Selective testing', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Persuasiveness of evidence', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Limitations of internal control system.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Objectivity of auditor\'s judgment', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Selective testing', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Persuasiveness of evidence', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Limitations of internal control system.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -457,10 +457,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. By a person appointed by the management',
                 'explanation' => 'Internal audit is carried out by a person appointed by the management.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'By independent auditor', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Statutorily appointed auditor', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'By a person appointed by the management', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'By a government auditor', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'By independent auditor', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Statutorily appointed auditor', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'By a person appointed by the management', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'By a government auditor', 'is_correct' => 0],
                 ]
             ],
             [
@@ -468,10 +468,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Management',
                 'explanation' => 'The scope of internal audit is decided by management.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Shareholders', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Management', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Government', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Law', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Shareholders', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Management', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Government', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Law', 'is_correct' => 0],
                 ]
             ],
             [
@@ -479,10 +479,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. All of the above',
                 'explanation' => 'Bank audit can be statutory audit, balance sheet audit, and concurrent audit.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Statutory audit', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Balance sheet audit', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Concurrent audit', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'All of the above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Statutory audit', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Balance sheet audit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Concurrent audit', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'All of the above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -490,10 +490,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Internal audit system',
                 'explanation' => 'Concurrent audit is a part of the internal audit system.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Internal check system', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Continuous audit', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Internal audit system', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'None', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Internal check system', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Continuous audit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Internal audit system', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'None', 'is_correct' => 0],
                 ]
             ],
             [
@@ -501,10 +501,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Detailed audit',
                 'explanation' => 'Audit in depth is synonymous with detailed audit.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Complete audit', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Completed audit', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Final audit', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Detailed audit', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Complete audit', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Completed audit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Final audit', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Detailed audit', 'is_correct' => 1],
                 ]
             ],
             [
@@ -512,10 +512,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. It is needed when the organization has a good internal control system',
                 'explanation' => 'Continuous audit is needed when internal control is weak, not when it is good.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'It is conducted at regular interval', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'It may be carried out on daily basis', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'It is needed when the organization has a good internal control system', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'It is expensive', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'It is conducted at regular interval', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'It may be carried out on daily basis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'It is needed when the organization has a good internal control system', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'It is expensive', 'is_correct' => 0],
                 ]
             ],
             [
@@ -523,10 +523,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Members of the staff',
                 'explanation' => 'Internal check is carried out by members of the staff themselves.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Staff specially appointed for the purpose', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Internal auditor', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Supervisor of the staff', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Members of the staff', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Staff specially appointed for the purpose', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Internal auditor', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Supervisor of the staff', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Members of the staff', 'is_correct' => 1],
                 ]
             ],
             [
@@ -534,10 +534,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Technical errors',
                 'explanation' => 'Errors of omission are technical errors.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Technical errors', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Errors of principle', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Compensating errors', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Technical errors', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Errors of principle', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Compensating errors', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -545,10 +545,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Over Valuation of assets',
                 'explanation' => 'Window dressing involves over-valuation of assets to present a better financial position.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Curtailment of expenses', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Checking of Wastages', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Under valuation of assets', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Over Valuation of assets', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Curtailment of expenses', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Checking of Wastages', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Under valuation of assets', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Over Valuation of assets', 'is_correct' => 1],
                 ]
             ],
             [
@@ -556,10 +556,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Checking of selected number of transactions',
                 'explanation' => 'Test checking refers to checking a selected number of transactions rather than all.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Testing of accounts and records', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Checking of selected number of transactions', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Examination of adjusting and closing entries', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Checking of all transactions recorded', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Testing of accounts and records', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Checking of selected number of transactions', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Examination of adjusting and closing entries', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Checking of all transactions recorded', 'is_correct' => 0],
                 ]
             ],
             [
@@ -567,10 +567,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. At the planning state, the auditor considers materiality at the financial statement level only',
                 'explanation' => 'At the planning stage, materiality is considered at both the financial statement level and individual account level.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Materiality is a relative concept', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Materiality judgments involve both quantitative and qualitative judgments', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Auditor\'s consideration of materiality is influenced by the auditor\'s perception of the needs of an informed decision maker', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'At the planning state, the auditor considers materiality at the financial statement level only', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Materiality is a relative concept', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Materiality judgments involve both quantitative and qualitative judgments', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Auditor\'s consideration of materiality is influenced by the auditor\'s perception of the needs of an informed decision maker', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'At the planning state, the auditor considers materiality at the financial statement level only', 'is_correct' => 1],
                 ]
             ],
             [
@@ -578,10 +578,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Lower, Higher, Lower',
                 'explanation' => 'Lower audit risk means higher materiality and lower audit effort.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Lower, Higher, Lower', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Lower, Lower, Higher', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Higher, Lower, Lower', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Lower, Higher, Higher', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Lower, Higher, Lower', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Lower, Lower, Higher', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Higher, Lower, Lower', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lower, Higher, Higher', 'is_correct' => 0],
                 ]
             ],
             [
@@ -589,10 +589,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Estimate of the total likely misstatement is more than materially level',
                 'explanation' => 'For an unqualified opinion, the auditor should be satisfied that the total likely misstatement is less than materiality level.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Amount of known misstatement is documented in working papers', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Estimates of the total likely misstatement is less than materiality level', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Estimate of the total likely misstatement is more than materially level', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Estimates of the total likely misstatement cannot be made', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Amount of known misstatement is documented in working papers', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Estimates of the total likely misstatement is less than materiality level', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Estimate of the total likely misstatement is more than materially level', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Estimates of the total likely misstatement cannot be made', 'is_correct' => 0],
                 ]
             ],
             [
@@ -600,10 +600,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. The auditor\'s remuneration',
                 'explanation' => 'The auditor\'s remuneration should not be considered when determining materiality.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Prior year\'s errors', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'The auditor\'s remuneration', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Adjusted interim financial statements', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Prior year\'s financial statements', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Prior year\'s errors', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The auditor\'s remuneration', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Adjusted interim financial statements', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Prior year\'s financial statements', 'is_correct' => 0],
                 ]
             ],
             [
@@ -611,10 +611,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. All of the above',
                 'explanation' => 'Analytical procedures in planning help determine the nature, timing, and extent of other procedures; direct attention to risk areas; and indicate important aspects of the business.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Helps to determine the nature, timing and extent of other audit procedures', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Directs attention to potential risk areas', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Indicates important aspects of business', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'All of the above', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Helps to determine the nature, timing and extent of other audit procedures', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Directs attention to potential risk areas', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Indicates important aspects of business', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'All of the above', 'is_correct' => 1],
                 ]
             ],
             [
@@ -622,10 +622,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. It helps to accumulate evidence supporting the validity of a specific account balance',
                 'explanation' => 'At the substantive stage, analytical procedures help accumulate evidence supporting specific account balances.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'It helps to study relationship among balance sheet accounts', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'It helps to discover material misstatements in the financial statements', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'It helps to identify possible oversights', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'It helps to accumulate evidence supporting the validity of a specific account balance', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'It helps to study relationship among balance sheet accounts', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'It helps to discover material misstatements in the financial statements', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'It helps to identify possible oversights', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'It helps to accumulate evidence supporting the validity of a specific account balance', 'is_correct' => 1],
                 ]
             ],
             [
@@ -633,10 +633,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Substantive testing',
                 'explanation' => 'The use of analytical procedures is at the auditor\'s discretion during substantive testing.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Substantive testing', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Planning stage', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Overall review stage', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'All of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Substantive testing', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Planning stage', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Overall review stage', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'All of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -644,10 +644,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Examining the physical existence and valuation of assets.',
                 'explanation' => 'Verification involves examining the physical existence and valuation of assets.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Examining the physical existence and valuation of assets.', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Examining the journal and ledger', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Examination of vouchers related to assets.', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of the above.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Examining the physical existence and valuation of assets.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Examining the journal and ledger', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Examination of vouchers related to assets.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of the above.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -655,10 +655,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Cost or Market price whichever is lower.',
                 'explanation' => 'Stock is valued at cost or market price, whichever is lower.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Cost', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Market price', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Cost or Market price whichever is lower.', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Cost less depreciation.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Cost', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Market price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Cost or Market price whichever is lower.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Cost less depreciation.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -666,10 +666,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Kingston Cotton Mills case',
                 'explanation' => 'The statement "Auditor is not a valuer" was established in the Kingston Cotton Mills case.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Kingston Cotton Mills case', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'London Oil Storage Co. Case', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'London and General Bank case', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Kingston Cotton Mills case', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'London Oil Storage Co. Case', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'London and General Bank case', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -677,10 +677,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Cost or market price whichever is lower',
                 'explanation' => 'Floating assets (current assets) are valued at cost or market price, whichever is lower.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Cost', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Market price', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Cost or market price whichever is lower', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Cost less depreciation', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Cost', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Market price', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Cost or market price whichever is lower', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Cost less depreciation', 'is_correct' => 0],
                 ]
             ],
             [
@@ -688,10 +688,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Be included in the stock',
                 'explanation' => 'Goods sent on a sales or return basis should be included in the stock of the seller until accepted by the buyer.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Be included in the stock', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Not be included in the stock', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Not be checked by auditor', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Be included in the stock', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Not be included in the stock', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Not be checked by auditor', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -699,10 +699,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Carbon copies of sales invoices inspected by the auditor',
                 'explanation' => 'Carbon copies of sales invoices are less persuasive as they are internal documents that can be manipulated.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Bank statements obtained from the client', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Documents obtained by auditor from third parties directly.', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Carbon copies of sales invoices inspected by the auditor', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Computations made by the auditor', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Bank statements obtained from the client', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Documents obtained by auditor from third parties directly.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Carbon copies of sales invoices inspected by the auditor', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Computations made by the auditor', 'is_correct' => 0],
                 ]
             ],
             [
@@ -710,10 +710,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Effective internal control system provides reliable audit evidence',
                 'explanation' => 'An effective internal control system provides more reliable audit evidence.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'To be reliable, evidence should conclusive rather than persuasive', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Effective internal control system provides reliable audit evidence', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Evidence obtained from outside sources routed through the client', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'All are correct.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'To be reliable, evidence should conclusive rather than persuasive', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Effective internal control system provides reliable audit evidence', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Evidence obtained from outside sources routed through the client', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'All are correct.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -721,10 +721,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. May be test of transactions, test of balance and analytical procedures',
                 'explanation' => 'Substantive tests may include tests of transactions, tests of balances, and analytical procedures.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'May be eliminated for an account balance under certain conditions', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Are designed to discover significant subsequent events', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Will increase proportionately when the auditor decreases the assessed level of control risk', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'May be test of transactions, test of balance and analytical procedures', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'May be eliminated for an account balance under certain conditions', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Are designed to discover significant subsequent events', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Will increase proportionately when the auditor decreases the assessed level of control risk', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'May be test of transactions, test of balance and analytical procedures', 'is_correct' => 1],
                 ]
             ],
             [
@@ -732,10 +732,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Directly',
                 'explanation' => 'The nature, timing, and extent of substantive procedures are directly related to the assessed level of control risk.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Randomly', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Disproportionately', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Directly', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Inversely', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Randomly', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Disproportionately', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Directly', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Inversely', 'is_correct' => 0],
                 ]
             ],
             [
@@ -743,10 +743,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. The reliability of audit evidence and its relevance in meeting the audit objective',
                 'explanation' => 'The reliability and relevance of audit evidence are most important in determining its appropriateness.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The reliability of audit evidence and its relevance in meeting the audit objective', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'The objectivity and integrity of the auditor', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The quantity of audit evidence', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'The independence of the source of evidence', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'The reliability of audit evidence and its relevance in meeting the audit objective', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The objectivity and integrity of the auditor', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The quantity of audit evidence', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The independence of the source of evidence', 'is_correct' => 0],
                 ]
             ],
             [
@@ -754,10 +754,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. When it is enough to provide a basis for giving reasonable assurance regarding truthfulness',
                 'explanation' => 'Evidence is sufficient when it provides a basis for reasonable assurance regarding the truthfulness of financial statements.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'When it constitutes entire population', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'When it is enough to provide a basis for giving reasonable assurance regarding truthfulness', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'When it is objective and relevant', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'When auditor collects and evaluates it independently', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'When it constitutes entire population', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'When it is enough to provide a basis for giving reasonable assurance regarding truthfulness', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'When it is objective and relevant', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'When auditor collects and evaluates it independently', 'is_correct' => 0],
                 ]
             ],
             [
@@ -765,10 +765,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Worksheet supporting consolidated financial statements',
                 'explanation' => 'A worksheet supporting consolidated financial statements is not corroborative evidence.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Minutes of meetings', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Confirmations from debtors', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Information gathered by auditor through observation', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Worksheet supporting consolidated financial statements', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Minutes of meetings', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Confirmations from debtors', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Information gathered by auditor through observation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Worksheet supporting consolidated financial statements', 'is_correct' => 1],
                 ]
             ],
             [
@@ -776,10 +776,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. It should always be in working',
                 'explanation' => 'Management representations should always be in writing (not "in working").',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Authenticated copy of relevant minutes of meetings may be regarded as management representation', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'It should always be in working', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'It may be dated prior to the report date', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'It should be addressed to the auditor', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Authenticated copy of relevant minutes of meetings may be regarded as management representation', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'It should always be in working', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'It may be dated prior to the report date', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'It should be addressed to the auditor', 'is_correct' => 0],
                 ]
             ],
             [
@@ -787,10 +787,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. The auditor concludes that the balance is materially misstated when in actual fact it not',
                 'explanation' => 'Risk of incorrect rejection is when the auditor concludes a balance is materially misstated when it is not.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The auditor concludes balance is materially correct when in actual fact it is not', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'The auditor concludes that the balance is materially misstated when in actual fact it not', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'The auditor has rejected an item for sample which was material', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'None of the above', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'The auditor concludes balance is materially correct when in actual fact it is not', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The auditor concludes that the balance is materially misstated when in actual fact it not', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'The auditor has rejected an item for sample which was material', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None of the above', 'is_correct' => 0],
                 ]
             ],
             [
@@ -798,10 +798,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. Both (a) and (c)',
                 'explanation' => 'Both the risk of over-reliance and the risk of incorrect acceptance affect audit effectiveness.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Risk of over reliance', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Risk of incorrect rejection', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Risk of incorrect acceptance', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Both (a) and (c)', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'Risk of over reliance', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Risk of incorrect rejection', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Risk of incorrect acceptance', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Both (a) and (c)', 'is_correct' => 1],
                 ]
             ],
             [
@@ -809,10 +809,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. The auditor has ascertained that the balance is materially correct when in actual fact it is not',
                 'explanation' => 'Risk of incorrect acceptance is when the auditor concludes a balance is correct when it is materially misstated.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The auditor has ascertained that the balance is materially correct when in actual fact it is not', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'The auditor concludes the balance is materially misstated when in actual fact is not', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The auditor has rejected an item from sample which was not supported by documentary evidence', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'He applies random sampling on data which is inaccurate and inconsistent', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'The auditor has ascertained that the balance is materially correct when in actual fact it is not', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The auditor concludes the balance is materially misstated when in actual fact is not', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The auditor has rejected an item from sample which was not supported by documentary evidence', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'He applies random sampling on data which is inaccurate and inconsistent', 'is_correct' => 0],
                 ]
             ],
             [
@@ -820,10 +820,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. AAS8',
                 'explanation' => 'AAS8 deals with Audit Planning.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'AAS7', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'AAS8', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'AAS9', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'AAS3', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'AAS7', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'AAS8', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'AAS9', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'AAS3', 'is_correct' => 0],
                 ]
             ],
             [
@@ -831,10 +831,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. The auditor and his audit assistants',
                 'explanation' => 'The audit programme is prepared by the auditor and their audit assistants.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The auditor', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'The client', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The audit assistants', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'The auditor and his audit assistants', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'The auditor', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The audit assistants', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The auditor and his audit assistants', 'is_correct' => 1],
                 ]
             ],
             [
@@ -842,10 +842,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. Owned by the auditor',
                 'explanation' => 'Working papers prepared by the auditor are owned by the auditor.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Evidence for audit conclusions', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Owned by the client', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Owned by the auditor', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Retained in auditor\'s office until a change in auditors', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Evidence for audit conclusions', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Owned by the client', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Owned by the auditor', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Retained in auditor\'s office until a change in auditors', 'is_correct' => 0],
                 ]
             ],
             [
@@ -853,10 +853,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Auditor\'s experience and professional judgment',
                 'explanation' => 'The quantity of working papers is most affected by the auditor\'s experience and professional judgment.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Management\'s integrity', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Auditor\'s experience and professional judgment', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Auditor\'s qualification', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Control risk', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Management\'s integrity', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Auditor\'s experience and professional judgment', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Auditor\'s qualification', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Control risk', 'is_correct' => 0],
                 ]
             ],
             [
@@ -864,10 +864,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. To gather sufficient appropriate evidence',
                 'explanation' => 'The primary purpose of an audit programme is to gather sufficient appropriate evidence.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'To detect errors or fraud.', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'To comply with GAAP', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'To gather sufficient appropriate evidence', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'To assess audit risk', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'To detect errors or fraud.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'To comply with GAAP', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'To gather sufficient appropriate evidence', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'To assess audit risk', 'is_correct' => 0],
                 ]
             ],
             [
@@ -875,10 +875,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. To provide a guide for advising another client on similar issues',
                 'explanation' => 'Working papers should not be used as a guide for advising other clients due to confidentiality.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'To provide a basis for review of audit work', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'To provide a basis for subsequent audits', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'To ensure audit work is being carried out as per programme', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'To provide a guide for advising another client on similar issues', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'To provide a basis for review of audit work', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'To provide a basis for subsequent audits', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'To ensure audit work is being carried out as per programme', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'To provide a guide for advising another client on similar issues', 'is_correct' => 1],
                 ]
             ],
             [
@@ -886,10 +886,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Extracts from client\'s bank statements',
                 'explanation' => 'Bank statements are current file items, not permanent file items.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Extracts from client\'s bank statements', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Past year\'s financial statements', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Attorney\'s letters', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Debt agreements', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Extracts from client\'s bank statements', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Past year\'s financial statements', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Attorney\'s letters', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Debt agreements', 'is_correct' => 0],
                 ]
             ],
             [
@@ -897,10 +897,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. For a period auditor opines them to be useful in servicing the client',
                 'explanation' => 'Working papers should be retained as long as they are useful in servicing the client.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'For the time period the entity remains a client of the audit firm.', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'For a period of ten years', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'For a period auditor opines them to be useful in servicing the client', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'For the period the audit firm is in existence.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'For the time period the entity remains a client of the audit firm.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'For a period of ten years', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'For a period auditor opines them to be useful in servicing the client', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'For the period the audit firm is in existence.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -908,10 +908,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'D. The content of management representation letter',
                 'explanation' => 'The content of the management representation letter least affects the quantity and content of working papers.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The assessed level of control risk', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'The possibility of peer review', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The nature of auditor\'s report', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'The content of management representation letter', 'is_correct' => 1],
+                    ['option_label' => 'a', 'option_text' => 'The assessed level of control risk', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The possibility of peer review', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The nature of auditor\'s report', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The content of management representation letter', 'is_correct' => 1],
                 ]
             ],
             [
@@ -919,10 +919,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. They should be considered as the principle support for the auditor\'s report',
                 'explanation' => 'Working papers are the principal support for the auditor\'s report.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'They document the level of independence maintained by the auditor', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'They should be considered as the principle support for the auditor\'s report', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'They should not contain details regarding weaknesses in the internal control system', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'They help the auditor to monitor the effectiveness of the audit firm\'s quality control', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'They document the level of independence maintained by the auditor', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'They should be considered as the principle support for the auditor\'s report', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'They should not contain details regarding weaknesses in the internal control system', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'They help the auditor to monitor the effectiveness of the audit firm\'s quality control', 'is_correct' => 0],
                 ]
             ],
             [
@@ -930,10 +930,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. The working papers may be obtained by third parties when they appear to be relevant to issues raised in litigation',
                 'explanation' => 'Working papers may be obtained by third parties when relevant to litigation issues.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'The working papers may be obtained by third parties when they appear to be relevant to issues raised in litigation', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'The safe custody of working papers is the responsibility of client, if kept at his premises', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'The working papers must be retained by an audit firm for a period of 10 years', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Successor auditors may have access to working papers of the predecessor auditors. The approval of client is not required.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'The working papers may be obtained by third parties when they appear to be relevant to issues raised in litigation', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The safe custody of working papers is the responsibility of client, if kept at his premises', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The working papers must be retained by an audit firm for a period of 10 years', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Successor auditors may have access to working papers of the predecessor auditors. The approval of client is not required.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -941,10 +941,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'C. A copy of financial statements',
                 'explanation' => 'The current file of working papers should include a copy of the current year\'s financial statements.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'A flowchart of the internal controls', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Organisation charts', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'A copy of financial statements', 'is_correct' => 1],
-                    ['option_label' => 'd', 'text' => 'Copies of bond and debentures', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'A flowchart of the internal controls', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Organisation charts', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A copy of financial statements', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Copies of bond and debentures', 'is_correct' => 0],
                 ]
             ],
             [
@@ -952,10 +952,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Reduce inherent risk',
                 'explanation' => 'Knowledge of the business helps identify, not reduce, inherent risk.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Reduce inherent risk', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Identify problem areas', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Evaluate reasonableness of estimates', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Evaluate appropriateness of GAAP.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Reduce inherent risk', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Identify problem areas', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Evaluate reasonableness of estimates', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Evaluate appropriateness of GAAP.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -963,10 +963,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Wage sheets',
                 'explanation' => 'Wage payments should be vouched with the help of wage sheets.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Piece Work Statement.', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Wage sheets', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Minutes book', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Bank pass book.', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Piece Work Statement.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Wage sheets', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Minutes book', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Bank pass book.', 'is_correct' => 0],
                 ]
             ],
             [
@@ -974,10 +974,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'A. Title Deed',
                 'explanation' => 'Payment for building purchase should be vouched with the help of the title deed.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Title Deed', 'is_correct' => 1],
-                    ['option_label' => 'b', 'text' => 'Correspondence with the brokers', 'is_correct' => 0],
-                    ['option_label' => 'c', 'text' => 'Building Account', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Cash book', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Title Deed', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Correspondence with the brokers', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Building Account', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Cash book', 'is_correct' => 0],
                 ]
             ],
             [
@@ -985,10 +985,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Credit notes',
                 'explanation' => 'Purchase returns are vouched with the help of credit notes received from suppliers.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Bought notes', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Credit notes', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Goods inward book', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Cash book', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Bought notes', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Credit notes', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Goods inward book', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Cash book', 'is_correct' => 0],
                 ]
             ],
             [
@@ -996,10 +996,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
                 'answer' => 'B. Brokers Sold notes',
                 'explanation' => 'Receipts from sale of investments should be vouched with brokers\' sold notes.',
                 'options' => [
-                    ['option_label' => 'a', 'text' => 'Brokers bought notes', 'is_correct' => 0],
-                    ['option_label' => 'b', 'text' => 'Brokers Sold notes', 'is_correct' => 1],
-                    ['option_label' => 'c', 'text' => 'Minutes book', 'is_correct' => 0],
-                    ['option_label' => 'd', 'text' => 'Inventory of investment', 'is_correct' => 0],
+                    ['option_label' => 'a', 'option_text' => 'Brokers bought notes', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Brokers Sold notes', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Minutes book', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Inventory of investment', 'is_correct' => 0],
                 ]
             ],
         ];
@@ -1017,8 +1017,8 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
             foreach ($q['options'] as $option) {
                 DB::table('question_options')->insert([
                     'question_id' => $questionId,
-                    'option_label' => $option['label'],
-                    'text' => $option['text'],
+                    'option_label' => $option['option_label'],
+                    'option_text' => $option['option_text'],
                     'is_correct' => $option['is_correct'],
                     'created_at' => now(),
                     'updated_at' => now(),
