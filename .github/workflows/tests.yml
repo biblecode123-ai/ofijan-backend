@@ -72,6 +72,9 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ""
 
+      - name: Run eager-loading audit
+        run: composer check:eager
+
       - name: Run model-table name audit
         run: composer check:tables
         env:
