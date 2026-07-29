@@ -2,7 +2,7 @@
 <?php
 
 use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Console\Kernel;
+use Illuminate\Contracts\Console\Kernel;
 
 define('LARAVEL_START', microtime(true));
 
