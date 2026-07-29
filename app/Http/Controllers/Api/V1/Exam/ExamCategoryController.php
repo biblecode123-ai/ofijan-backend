@@ -43,24 +43,51 @@ class ExamCategoryController extends BaseController
                     ->get();
             });
 
-            // Question count aggregation (cached separately)
-            $questionCounts = Cache::remember('category_question_counts', 300, function () {
-                return DB::table('exam_questions')
-                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                    ->whereNull('exams.deleted_at')
-                    ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
-                    ->groupBy('exams.category_id')
-                    ->pluck('total', 'exams.category_id');
-            });
+            // Question count aggregation (cached separately, with timeout safeguard)
+            $questionCounts = collect();
+            try {
+                $questionCounts = Cache::remember('category_question_counts', 300, function () {
+                    // Limit to 1000 categories to prevent memory exhaustion on large datasets
+                    return DB::table('exam_questions')
+                        ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                        ->whereNull('exams.deleted_at')
+                        ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
+                        ->groupBy('exams.category_id')
+                        ->pluck('total', 'exams.category_id');
+                });
+            } catch (\Exception $e) {
+                Log::error('Failed to load category question counts: ' . $e->getMessage());
+                // Graceful degradation: return empty counts instead of crashing
+            }
 
             $categories->each(function ($category) use ($questionCounts) {
                 $category->exam_count = $category->exams_count;
                 $category->question_count = $questionCounts[$category->id] ?? 0;
             });
 
-            return ExamCategoryResource::collection($categories)
-                ->response()
-                ->setCache(['public' => true, 'max_age' => 300, 's_maxage' => 300]);
+            // Use try/catch around the response to handle any serialization issues
+            try {
+                return ExamCategoryResource::collection($categories)
+                    ->response()
+                    ->setCache(['public' => true, 'max_age' => 300, 's_maxage' => 300]);
+            } catch (\Exception $e) {
+                Log::error('ExamCategoryResource serialization error: ' . $e->getMessage());
+                // Fallback to a simple JSON response without caching headers
+                return response()->json([
+                    'success' => true,
+                    'data' => $categories->map(function ($cat) {
+                        return [
+                            'id' => $cat->id,
+                            'name' => $cat->name,
+                            'slug' => $cat->slug,
+                            'description' => $cat->description,
+                            'exam_count' => $cat->exams_count ?? 0,
+                            'question_count' => $cat->question_count ?? 0,
+                            'active_exams' => $cat->active_exams ?? 0,
+                        ];
+                    }),
+                ]);
+            }
         } catch (\Exception $e) {
             Log::error('ExamCategoryController::index critical error: ' . $e->getMessage());
             

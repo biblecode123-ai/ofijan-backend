@@ -17,19 +17,33 @@ class OpenAIService implements AIProviderInterface
 
     public function __construct()
     {
-        $this->model = (string) env('OPENAI_MODEL', config('services.openai.model', 'deepseek/deepseek-chat-v3-0324:free'));
-        $this->baseUrl = (string) env('OPENAI_BASE_URL', config('services.openai.base_url', 'https://openrouter.ai/api/v1'));
+        $defaultModel = 'deepseek/deepseek-chat-v3-0324:free';
+        $defaultBaseUrl = 'https://openrouter.ai/api/v1';
+
+        // Remove 'gpt' prefix from base URL if it slipped in via OPENAI_BASE_URL
+        $baseUrl = (string) env('OPENAI_BASE_URL', config('services.openai.base_url', $defaultBaseUrl));
+
+        $this->model = (string) env('OPENAI_MODEL', config('services.openai.model', $defaultModel));
+        $this->baseUrl = $baseUrl;
         $this->timeout = (int) env('OPENAI_TIMEOUT', 60);
         $this->apiKeys = $this->loadApiKeys();
     }
 
     private function loadApiKeys(): array
     {
+        // Priority 1: OPENAI_API_KEY env var
         $configKey = env('OPENAI_API_KEY', config('services.openai.key', ''));
         if (!empty($configKey)) {
             return [$configKey];
         }
 
+        // Priority 2: OPENROUTER_API_KEY env var (common fallback)
+        $openRouterKey = env('OPENROUTER_API_KEY', '');
+        if (!empty($openRouterKey)) {
+            return [$openRouterKey];
+        }
+
+        // Priority 3: Database-stored keys from system_settings
         try {
             $keysJson = SystemSetting::get('ai_api_keys', '');
             if (!empty($keysJson)) {

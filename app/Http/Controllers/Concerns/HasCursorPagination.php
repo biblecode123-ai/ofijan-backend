@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 trait HasCursorPagination
 {
@@ -39,22 +40,41 @@ trait HasCursorPagination
         string $orderColumn = 'created_at',
         string $orderDirection = 'desc'
     ) {
+        // Clamp per_page to prevent excessively large queries that could cause 502 errors
+        $perPage = min(max($perPage, 1), 100);
+
+        // Add a safety timeout for slow queries — log a warning if query takes too long
+        $startTime = microtime(true);
+
         $query->orderBy($orderColumn, $orderDirection);
 
         // Explicit cursor parameter → client is already cursor-aware
         if ($request->has('cursor')) {
-            return $query->cursorPaginate($perPage, ['*'], 'cursor', $request->cursor);
+            $result = $query->cursorPaginate($perPage, ['*'], 'cursor', $request->cursor);
+        } else {
+            $page = (int) $request->input('page', 1);
+
+            // Shallow pages → offset pagination (backward compatible)
+            if ($page <= 20) {
+                $result = $query->paginate($perPage, ['*'], 'page', $page);
+            } else {
+                // Deep page → auto-switch to cursor pagination
+                // Frontend should use meta.next_cursor for subsequent requests
+                $result = $query->cursorPaginate($perPage);
+            }
         }
 
-        $page = (int) $request->input('page', 1);
-
-        // Shallow pages → offset pagination (backward compatible)
-        if ($page <= 20) {
-            return $query->paginate($perPage, ['*'], 'page', $page);
+        $elapsed = (microtime(true) - $startTime) * 1000;
+        if ($elapsed > 1000) {
+            Log::warning('Slow paginated query detected', [
+                'elapsed_ms' => round($elapsed, 0),
+                'per_page' => $perPage,
+                'order_column' => $orderColumn,
+                'order_direction' => $orderDirection,
+                'url' => $request->fullUrl(),
+            ]);
         }
 
-        // Deep page → auto-switch to cursor pagination
-        // Frontend should use meta.next_cursor for subsequent requests
-        return $query->cursorPaginate($perPage);
+        return $result;
     }
 }
