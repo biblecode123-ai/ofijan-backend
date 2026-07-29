@@ -11,9 +11,22 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
     {
         $this->command->info('Seeding Chemical Engineering Model Examination...');
         
-        // Ensure a category exists
-        $categoryId = DB::table('exam_categories')->where('slug', 'model-exam')->value('id') 
-                      ?? DB::table('exam_categories')->insertGetId(['name' => 'Model Exam', 'slug' => 'model-exam', 'created_at' => now(), 'updated_at' => now()]);
+        // Ensure a category exists with a valid positive ID
+        $category = DB::table('exam_categories')->where('slug', 'model-exam')->first();
+        if ($category && $category->id > 0) {
+            $categoryId = (int) $category->id;
+        } else {
+            // Also delete any stale row with id=0 or invalid values
+            if ($category && $category->id <= 0) {
+                DB::table('exam_categories')->where('id', $category->id)->delete();
+            }
+            $categoryId = DB::table('exam_categories')->insertGetId([
+                'name' => 'Model Exam',
+                'slug' => 'model-exam',
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+        }
 
         $exam = DB::table('exams')->updateOrInsert(
             ['exam_title' => 'Chemical Engineering Model Examination'],

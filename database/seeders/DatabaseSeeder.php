@@ -199,6 +199,7 @@ class DatabaseSeeder extends Seeder
             Academic\PsychologyChapter3Seeder::class,
             Academic\PsychologyChapter4Seeder::class,
             Academic\ChemicalEngineeringModelExamSeeder::class,
+            Academic\ManagementMockExamSeeder::class,
             Academic\EnglishPassageSeeder::class,
             Academic\GATExamSeeder::class,
             Academic\GATQuantitativeExamSeeder::class,

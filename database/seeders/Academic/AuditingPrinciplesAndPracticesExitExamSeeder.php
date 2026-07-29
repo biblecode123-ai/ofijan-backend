@@ -1007,8 +1007,10 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
         foreach ($questions as $q) {
             $questionId = DB::table('questions')->insertGetId([
                 'question_text' => $q['question_text'],
+                'question_type' => 'multiple_choice',
                 'answer' => $q['answer'],
                 'explanation' => $q['explanation'],
+                'created_by' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
