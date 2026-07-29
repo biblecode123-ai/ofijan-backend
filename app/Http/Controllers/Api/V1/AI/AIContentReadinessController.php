@@ -49,6 +49,9 @@ class AIContentReadinessController extends BaseController
             return $this->notFoundResponse('Question not found');
         }
 
+        // Set user context for AI request logging
+        $this->analyzer->setUserContext($request->user()?->id);
+
         try {
             $analysis = $this->analyzer->analyzeContentGaps($question);
 

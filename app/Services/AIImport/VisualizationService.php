@@ -10,10 +10,22 @@ use Illuminate\Support\Facades\Log;
 class VisualizationService
 {
     private AIProviderManager $aiManager;
+    private ?int $userId = null;
 
     public function __construct()
     {
-        $this->aiManager = new AIProviderManager();
+        $this->aiManager = (new AIProviderManager())
+            ->setFeature('visualization');
+    }
+
+    /**
+     * Set the authenticated user ID for request logging.
+     */
+    public function setUserContext(?int $userId): self
+    {
+        $this->userId = $userId;
+        $this->aiManager->setUserId($userId);
+        return $this;
     }
 
     public function generateForQuestion(Question $question, bool $force = false): array

@@ -14,6 +14,17 @@ class AIQuestionAnalyzer
         $this->ai = $ai;
     }
 
+    /**
+     * Set the authenticated user ID for request logging (passthrough to provider).
+     */
+    public function setUserContext(?int $userId): self
+    {
+        if ($this->ai instanceof \App\Services\AI\OpenAIService) {
+            $this->ai->setUserContext($userId);
+        }
+        return $this;
+    }
+
     public function analyzeContentGaps(Question $question): array
     {
         $question->load(['options', 'topic.chapter.course', 'subTopic']);

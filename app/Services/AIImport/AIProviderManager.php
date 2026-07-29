@@ -3,7 +3,9 @@
 namespace App\Services\AIImport;
 
 use App\Models\AIApiKey;
+use App\Models\AIFeatureRoute;
 use App\Models\AIProvider;
+use App\Models\AIRequestLog;
 use App\Models\SystemSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -24,6 +26,13 @@ class AIProviderManager
     private string $lastUsedProvider = '';
     private string $lastUsedModel = '';
 
+    // Logging context — set by the caller before calling generate*()
+    private ?string $feature = null;
+    private ?int $userId = null;
+
+    // Resolved feature route (if one exists for $this->feature)
+    private ?AIFeatureRoute $activeRoute = null;
+
     private const RETRYABLE_HTTP_STATUSES = [402, 429, 500, 502, 503, 504];
 
     public function __construct(?string $provider = null, ?string $model = null)
@@ -40,6 +49,9 @@ class AIProviderManager
     /**
      * Build a priority-ordered failover chain from the database.
      * Falls back to the legacy SystemSetting-based config if DB tables are empty.
+     *
+     * If a feature route is configured for the current feature, the chain is
+     * filtered to only include the route's primary and fallback providers.
      */
     private function buildFailoverChain(): array
     {
@@ -90,7 +102,80 @@ class AIProviderManager
             }
         }
 
+        // Apply feature routing: if a route exists for this feature, filter the
+        // chain to only include the route's primary and fallback providers.
+        $chain = $this->applyFeatureRoute($chain);
+
         return $chain;
+    }
+
+    /**
+     * If a feature route is configured for the current feature, filter the
+     * chain to only include the route's primary and fallback providers.
+     */
+    private function applyFeatureRoute(array $chain): array
+    {
+        if ($this->feature === null) {
+            return $chain;
+        }
+
+        try {
+            $route = AIFeatureRoute::where('feature', $this->feature)
+                ->where('enabled', true)
+                ->first();
+
+            if (!$route) {
+                return $chain;
+            }
+
+            $this->activeRoute = $route;
+
+            $allowedIds = collect([
+                $route->primary_provider_id,
+                $route->fallback_provider_id,
+            ])->filter()->unique()->values()->all();
+
+            if (empty($allowedIds)) {
+                // Route exists but has no providers defined — use full chain as fallback
+                return $chain;
+            }
+
+            $filtered = array_filter($chain, function ($entry) use ($allowedIds) {
+                $providerId = $entry['provider']?->id;
+                return $providerId !== null && in_array($providerId, $allowedIds, true);
+            });
+
+            $filtered = array_values($filtered);
+
+            if (empty($filtered)) {
+                // Route providers exist but have no active keys — log a warning
+                Log::warning("AI feature route '{$this->feature}' has providers but no active keys available. Falling back to full chain.");
+                return $chain;
+            }
+
+            // Reorder: primary first, fallback second
+            usort($filtered, function ($a, $b) use ($route) {
+                $aIsPrimary = $a['provider']?->id === $route->primary_provider_id;
+                $bIsPrimary = $b['provider']?->id === $route->primary_provider_id;
+                return $bIsPrimary <=> $aIsPrimary; // true first
+            });
+
+            Log::info("AI feature route '{$this->feature}' active: " .
+                count($filtered) . " provider(s) in chain");
+
+            return $filtered;
+        } catch (\Throwable $e) {
+            Log::warning('AIProviderManager: Failed to apply feature route: ' . $e->getMessage());
+            return $chain;
+        }
+    }
+
+    /**
+     * Get the active feature route (if one was resolved during chain building).
+     */
+    public function getActiveRoute(): ?AIFeatureRoute
+    {
+        return $this->activeRoute;
     }
 
     /**
@@ -181,6 +266,27 @@ class AIProviderManager
     // ── Public API ──────────────────────────────────────────────────────
 
     /**
+     * Set the feature name for request logging (e.g. 'visualization', 'explanation').
+     * Rebuilds the failover chain so feature-route filtering is applied.
+     */
+    public function setFeature(string $feature): self
+    {
+        $this->feature = $feature;
+        // Rebuild chain so applyFeatureRoute() uses the correct feature name
+        $this->failoverChain = $this->buildFailoverChain();
+        return $this;
+    }
+
+    /**
+     * Set the user ID for request logging.
+     */
+    public function setUserId(?int $userId): self
+    {
+        $this->userId = $userId;
+        return $this;
+    }
+
+    /**
      * Check if at least one provider/key is configured.
      */
     public function isConfigured(): bool
@@ -239,6 +345,16 @@ class AIProviderManager
         return $this->generateStructuredResponse($systemPrompt, $userPrompt);
     }
 
+    /**
+     * Generate a raw text response (no JSON parsing).
+     * Used by services that need freeform text like explanations.
+     */
+    public function generateText(string $systemPrompt, string $userPrompt): string
+    {
+        $result = $this->callWithFailover($systemPrompt, $userPrompt, false);
+        return $result['content'] ?? '';
+    }
+
     // ── Core failover logic ────────────────────────────────────────────
 
     /**
@@ -248,31 +364,37 @@ class AIProviderManager
     private function callWithFailover(string $systemPrompt, string $userPrompt, bool $parseJson = false): array
     {
         if (empty($this->failoverChain)) {
+            $this->writeRequestLog(null, null, 'failed', 'No AI providers or API keys configured', 0);
             throw new \RuntimeException('No AI providers or API keys configured. Add a key in Admin > Settings > AI.');
         }
 
+        $startTime = microtime(true);
         $lastException = null;
 
         foreach ($this->failoverChain as $index => $entry) {
+            $attemptStart = microtime(true);
+
             try {
                 $response = $this->callSingleProvider($entry, $systemPrompt, $userPrompt);
+                $elapsedMs = (int) round((microtime(true) - $attemptStart) * 1000);
                 $rawContent = $this->extractContent($response);
 
                 if ($parseJson) {
                     $parsed = $this->parseJsonResponse($rawContent);
-                    // Record success
-                    $this->recordSuccess($entry);
+                    // Record success with timing
+                    $this->recordSuccess($entry, $elapsedMs);
                     $this->lastUsedProvider = $entry['slug'] ?? $entry['provider']?->slug ?? 'unknown';
                     $this->lastUsedModel = $entry['model'] ?? $entry['provider']?->default_model ?? 'unknown';
                     return $parsed;
                 }
 
-                $this->recordSuccess($entry);
+                $this->recordSuccess($entry, $elapsedMs);
                 return ['content' => $rawContent];
 
             } catch (\Throwable $e) {
+                $elapsedMs = (int) round((microtime(true) - $attemptStart) * 1000);
                 $lastException = $e;
-                $this->recordFailure($entry, $e);
+                $this->recordFailure($entry, $e, $elapsedMs);
 
                 $slug = $entry['slug'] ?? $entry['provider']?->slug ?? 'unknown';
                 Log::warning("AI failover: {$slug} failed — trying next. Error: " . $e->getMessage());
@@ -288,6 +410,15 @@ class AIProviderManager
                 continue; // Try next provider/key
             }
         }
+
+        $totalElapsed = (int) round((microtime(true) - $startTime) * 1000);
+        $this->writeRequestLog(
+            null,
+            null,
+            'failed',
+            'All AI providers exhausted: ' . ($lastException?->getMessage() ?? 'Unknown'),
+            $totalElapsed
+        );
 
         throw new \RuntimeException(
             'All AI providers exhausted. Last error: ' . ($lastException?->getMessage() ?? 'Unknown')
@@ -459,24 +590,69 @@ class AIProviderManager
     /**
      * Record a successful API call against a provider/key.
      */
-    private function recordSuccess(array $entry): void
+    private function recordSuccess(array $entry, int $elapsedMs): void
     {
-        if (isset($entry['key']) && $entry['key'] !== null) {
+        $provider = $entry['provider'] ?? null;
+        $key = $entry['key'] ?? null;
+
+        if ($key !== null) {
             try {
-                $entry['key']->increment('used_today');
-                $entry['key']->increment('used_this_month');
-                $entry['key']->update(['last_used_at' => now()]);
+                $key->increment('used_today');
+                $key->increment('used_this_month');
+                $key->update(['last_used_at' => now()]);
             } catch (\Throwable $e) {
                 // Non-critical logging failure
             }
+        }
+
+        $this->writeRequestLog($provider, $key, 'success', null, $elapsedMs);
+    }
+
+    /**
+     * Write a row to the ai_request_logs table.
+     */
+    private function writeRequestLog(
+        ?AIProvider $provider,
+        ?AIApiKey $apiKey,
+        string $status,
+        ?string $errorMessage,
+        int $latencyMs
+    ): void {
+        try {
+            $model = $provider?->default_model
+                ?? $apiKey?->provider?->default_model
+                ?? $this->model;
+
+            AIRequestLog::create([
+                'user_id'         => $this->userId,
+                'feature'         => $this->feature,
+                'provider_id'     => $provider?->id ?? $apiKey?->provider_id,
+                'api_key_id'      => $apiKey?->id,
+                'model'           => $model,
+                'request_tokens'  => 0,   // We don't count tokens for now; could extract from API response
+                'response_tokens' => 0,
+                'total_tokens'    => 0,
+                'latency_ms'      => $latencyMs,
+                'status'          => $status,
+                'error_message'   => $errorMessage,
+                'cached'          => false,
+                'estimated_cost'  => 0,   // Could compute from token count * rate
+            ]);
+        } catch (\Throwable $e) {
+            // Non-critical — logging should never break AI generation
+            Log::warning('Failed to write AIRequestLog: ' . $e->getMessage());
         }
     }
 
     /**
      * Record a failure against a provider/key.
      * Applies exponential cooldown so the key is skipped for future requests.
+     *
+     * Does NOT write an AIRequestLog entry — intermediate provider attempts in
+     * the failover chain are internal retries. Only the final "all exhausted"
+     * error writes a log row, so dashboard counts aren't inflated by failover.
      */
-    private function recordFailure(array $entry, \Throwable $exception): void
+    private function recordFailure(array $entry, \Throwable $exception, int $elapsedMs): void
     {
         if (isset($entry['key']) && $entry['key'] !== null) {
             try {

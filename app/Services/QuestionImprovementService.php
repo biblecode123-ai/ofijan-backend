@@ -4,30 +4,39 @@ namespace App\Services;
 
 use App\Models\Question;
 use App\Models\QuestionOption;
-use Illuminate\Support\Facades\Http;
+use App\Services\AIImport\AIProviderManager;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class QuestionImprovementService
 {
-    protected string $apiKey;
-    protected string $model;
-    protected string $baseUrl = 'https://api.openai.com/v1/chat/completions';
+    private AIProviderManager $aiManager;
+    private ?int $userId = null;
 
     public function __construct()
     {
-        $this->apiKey = env('OPENAI_API_KEY') ?? config('services.openai.key') ?? '';
-        $this->model = env('OPENAI_MODEL', 'gpt-4.1-mini');
+        $this->aiManager = (new AIProviderManager())
+            ->setFeature('question.improve');
+    }
+
+    /**
+     * Set the authenticated user ID for request logging.
+     */
+    public function setUserContext(?int $userId): self
+    {
+        $this->userId = $userId;
+        $this->aiManager->setUserId($userId);
+        return $this;
     }
 
     public function improveQuestion(int $questionId): array
     {
-        // Fail fast if no API key configured — prevents PHP-FPM worker blocking
-        if (empty($this->apiKey)) {
-            Log::error('QuestionImprovementService: OPENAI_API_KEY is not configured.');
+        // Fail fast if no AI provider is configured
+        if (!$this->aiManager->isConfigured()) {
+            Log::error('QuestionImprovementService: AI provider is not configured.');
             return [
                 'success' => false,
-                'message' => 'AI service is not configured. Please set the OPENAI_API_KEY environment variable.',
+                'message' => 'AI service is not configured. Add a key in Admin > Settings > AI.',
             ];
         }
 
@@ -109,57 +118,16 @@ Return ONLY valid JSON:
 PROMPT;
 
         try {
-            $response = Http::timeout(10)
-                ->withHeaders([
-                    'Authorization' => "Bearer {$this->apiKey}",
-                    'Content-Type' => 'application/json',
-                ])
-                ->post($this->baseUrl, [
-                    'model' => $this->model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => json_encode($input)],
-                    ],
-                    'temperature' => 0.3,
-                    'max_tokens' => 2048,
-                ]);
+            $result = $this->aiManager->generateStructuredResponse($systemPrompt, json_encode($input));
 
-            if (!$response->successful()) {
-                $status = $response->status();
-                $body = $response->body();
-                Log::error("QuestionImprovementService API error ({$status}): {$body}");
-
-                if ($status === 401 || $status === 403) {
-                    return ['success' => false, 'message' => 'AI service authentication failed. Check the API key.'];
-                }
-
-                return ['success' => false, 'message' => 'AI service temporarily unavailable.'];
-            }
-
-            $data = $response->json();
-            $content = $data['choices'][0]['message']['content'] ?? null;
-
-            if (!$content) {
-                return ['success' => false, 'message' => 'Empty AI response.'];
-            }
-
-            $content = trim($content);
-            // Strip markdown code fences if present
-            if (str_starts_with($content, '```')) {
-                $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
-                $content = preg_replace('/\s*```$/', '', $content);
-            }
-
-            $parsed = json_decode($content, true);
-
-            if (!$parsed || !isset($parsed['options'], $parsed['correctAnswer'], $parsed['explanation'])) {
-                Log::error('QuestionImprovementService: invalid JSON from AI', ['raw' => $content]);
+            if (!isset($result['options'], $result['correctAnswer'], $result['explanation'])) {
+                Log::error('QuestionImprovementService: invalid JSON from AI', ['raw' => $result]);
                 return ['success' => false, 'message' => 'Invalid AI response format.'];
             }
 
-            $newOptions = $parsed['options'];
-            $newCorrectAnswer = strtoupper(trim($parsed['correctAnswer']));
-            $newExplanation = $parsed['explanation'];
+            $newOptions = $result['options'];
+            $newCorrectAnswer = strtoupper(trim($result['correctAnswer']));
+            $newExplanation = $result['explanation'];
 
             // Save to database inside a transaction
             DB::transaction(function () use ($question, $newOptions, $newCorrectAnswer, $newExplanation) {
@@ -202,9 +170,9 @@ PROMPT;
                     'explanation' => $question->explanation,
                 ],
             ];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('QuestionImprovementService Exception: ' . $e->getMessage());
-            return ['success' => false, 'message' => 'Internal error.'];
+            return ['success' => false, 'message' => 'AI service error: ' . $e->getMessage()];
         }
     }
 }
