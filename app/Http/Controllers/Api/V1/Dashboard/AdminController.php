@@ -686,7 +686,7 @@ class AdminController extends BaseController
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query()->with('role');
+            $query = User::query()->with(['role', 'dept', 'university']);
 
             if ($search) {
                 $query->where(function ($q) use ($search) {
@@ -736,16 +736,23 @@ class AdminController extends BaseController
 
             $formattedUsers = $users->map(function ($user) {
                 $role = $user->getRelationValue('role');
+                $dept = $user->getRelationValue('dept');
+                $university = $user->getRelationValue('university');
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'phone' => $user->phone_number,
                     'role' => $role?->name ?? $role?->slug ?? 'Student',
                     'role_slug' => $role?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
                     'created_at' => $user->created_at,
+                    'dept_id' => $user->dept_id,
+                    'department' => $dept?->name,
+                    'university_id' => $user->university_id,
+                    'university' => $university?->name ?? $university?->name_en ?? $user->university,
                 ];
             });
 

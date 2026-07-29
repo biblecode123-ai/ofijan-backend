@@ -32,6 +32,11 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role_id
                 ? ($this->relationLoaded('role')
+                    ? ($this->getRelationValue('role')?->name ?? $this->getRelationValue('role')?->slug ?? 'Student')
+                    : ($this->role()->first()?->name ?? $this->role()->first()?->slug ?? 'Student'))
+                : 'Student',
+            'role_slug' => $this->role_id
+                ? ($this->relationLoaded('role')
                     ? ($this->getRelationValue('role')?->slug ?? 'student')
                     : ($this->role()->first()?->slug ?? 'student'))
                 : 'student',
