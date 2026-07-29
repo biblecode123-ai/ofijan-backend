@@ -177,7 +177,8 @@ class UserController extends Controller
             $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
             // Build query with optional eager loading
-            $query = User::query();
+            // Always eager-load role to avoid N+1 when UserResource resolves the slug
+            $query = User::query()->with('role');
             if (!empty($relationshipsToLoad)) {
                 $query->with($relationshipsToLoad);
             }
