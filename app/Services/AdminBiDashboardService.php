@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
+use App\Models\Plan;
 use App\Models\Question;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
@@ -17,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class AdminBiDashboardService
 {
@@ -24,6 +26,125 @@ class AdminBiDashboardService
      * Cache dashboard analytics for 5 minutes to reduce DB load.
      */
     private const CACHE_TTL = 300;
+
+    /**
+     * Try-cache or compute directly.
+     *
+     * On serverless deployments (Laravel Vapor / AWS Lambda), the file-based
+     * cache driver may fail because the filesystem is read-only. This wrapper
+     * catches cache errors and falls back to computing the data directly.
+     */
+    private function cacheOrCompute(string $key, int $ttl, callable $callback): mixed
+    {
+        // Try cache read first (may throw on Lambda read-only filesystem)
+        try {
+            $cached = Cache::get($key);
+            if ($cached !== null) {
+                return $cached;
+            }
+        } catch (\Exception $e) {
+            // Cache unavailable — will compute below
+        }
+
+        // Compute the value (always happens exactly once)
+        $value = $callback();
+
+        // Best-effort cache write — failures (e.g. Lambda) are silently caught
+        try {
+            Cache::put($key, $value, $ttl);
+        } catch (\Exception $e) {
+            Log::warning("BI cache store failed for '{$key}': " . $e->getMessage());
+        }
+
+        return $value;
+    }
+
+    /**
+     * Check if the approved_payments table exists (migration may not be run yet).
+     * The result is cached in memory for the duration of the request.
+     */
+    private function hasApprovedPaymentsTable(): bool
+    {
+        static $exists = null;
+        if ($exists === null) {
+            $exists = Schema::hasTable('approved_payments');
+        }
+        return $exists;
+    }
+
+    /**
+     * Get the approved payment amount sum, with fallback to the old
+     * subscription_payments table if the migration hasn't been run yet.
+     */
+    private function getApprovedRevenue(string $column = 'amount'): float
+    {
+        if ($this->hasApprovedPaymentsTable()) {
+            return (float) ApprovedPayment::sum($column);
+        }
+        return (float) SubscriptionPayment::where('status', 'approved')->sum($column);
+    }
+
+    /**
+     * Get the approved payment amount sum filtered by date range, with fallback.
+     */
+    private function getApprovedRevenueBetween(\Carbon\Carbon $start, \Carbon\Carbon $end): float
+    {
+        if ($this->hasApprovedPaymentsTable()) {
+            return (float) ApprovedPayment::whereBetween('approved_at', [$start, $end])
+                ->sum('amount');
+        }
+        return (float) SubscriptionPayment::where('status', 'approved')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    /**
+     * Get distinct paying subscriber count from approved_payments, with fallback.
+     */
+    private function getPayingSubscribersCount(): int
+    {
+        if ($this->hasApprovedPaymentsTable()) {
+            return (int) ApprovedPayment::distinct('user_id')->count('user_id');
+        }
+        return (int) User::where('is_premium', true)
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('subscription_payments')
+                    ->whereColumn('subscription_payments.user_id', 'users.id')
+                    ->where('subscription_payments.status', 'approved');
+            })->count();
+    }
+
+    /**
+     * Get revenue by plan breakdown from approved_payments, with fallback.
+     */
+    private function getRevenueByPlan(): array
+    {
+        if ($this->hasApprovedPaymentsTable()) {
+            return ApprovedPayment::select('plan_name', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
+                ->groupBy('plan_name')
+                ->orderByDesc('total')
+                ->get()
+                ->map(fn($row) => [
+                    'plan_name' => $row->plan_name ?? 'Unknown',
+                    'count' => (int) $row->count,
+                    'total' => (float) $row->total,
+                ])
+                ->toArray();
+        }
+        return Subscription::where('status', 'active')
+            ->where('end_date', '>', now())
+            ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
+            ->select('plans.name', DB::raw('COUNT(*) as count'), DB::raw('SUM(plans.price) as total'))
+            ->groupBy('plans.id', 'plans.name')
+            ->get()
+            ->map(fn($row) => [
+                'plan_name' => $row->name,
+                'count' => (int) $row->count,
+                'total' => (float) $row->total,
+            ])
+            ->toArray();
+    }
 
     /**
      * Helper to query users by role(s) safely.
@@ -52,7 +173,7 @@ class AdminBiDashboardService
     public function getSummary(): array
     {
         $cacheKey = 'bi_dashboard_summary';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             $now = Carbon::now();
             $startOfMonth = $now->copy()->startOfMonth();
 
@@ -70,8 +191,8 @@ class AdminBiDashboardService
             $activeSubscriptions = Subscription::where('status', 'active')->where('end_date', '>', $now)->count();
 
             // Lifetime revenue = sum of approved_payments.amount
-            // (single source of truth — created only when a payment is approved)
-            $totalRevenue = (float) ApprovedPayment::sum('amount') ?? 0;
+            // Falls back to old subscription_payments table if migration not yet run.
+            $totalRevenue = $this->getApprovedRevenue();
 
             // Pending revenue = sum of pending subscription_payments.amount
             $pendingRevenue = (float) SubscriptionPayment::where('status', 'pending')
@@ -116,7 +237,7 @@ class AdminBiDashboardService
     public function getTopExams(int $limit = 10): array
     {
         $cacheKey = 'bi_top_exams_' . $limit;
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($limit) {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($limit) {
             $recentCutoff = now()->subDays(90);
             return ExamAttempt::select('exam_id', DB::raw('COUNT(*) as total_attempts'))
                 ->where('created_at', '>=', $recentCutoff)
@@ -144,7 +265,7 @@ class AdminBiDashboardService
     public function getTopExamCategories(): array
     {
         $cacheKey = 'bi_top_categories';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             $recentCutoff = now()->subDays(90);
             return ExamCategory::leftJoin('exams', 'exams.category_id', '=', 'exam_categories.id')
                 ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
@@ -184,7 +305,7 @@ class AdminBiDashboardService
     public function getUserDistribution(): array
     {
         $cacheKey = 'bi_user_distribution';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             // Users by department (via dept_id FK -> departments table)
             // Uses a derived table subquery instead of closure-based whereExists
             // to avoid ambiguous column reference issues in MySQL strict mode
@@ -264,19 +385,17 @@ class AdminBiDashboardService
                 }
             }
 
-            // User growth - last 24 months only
+            // User growth - last 24 months only (optimized JOIN, no correlated subquery)
             $userGrowth = DB::table('users')
-                ->where('created_at', '>=', now()->subMonths(24))
-                ->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
+                ->join('roles', function ($join) {
+                    $join->on('roles.id', '=', 'users.role_id')
+                         ->where('roles.slug', '=', 'student');
                 })
-                ->select(DB::raw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count'))
-                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
-                ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
-                ->orderBy(DB::raw('MONTH(created_at)'), 'asc')
+                ->where('users.created_at', '>=', now()->subMonths(24))
+                ->select(DB::raw('YEAR(users.created_at) as year, MONTH(users.created_at) as month, COUNT(*) as count'))
+                ->groupBy(DB::raw('YEAR(users.created_at)'), DB::raw('MONTH(users.created_at)'))
+                ->orderBy(DB::raw('YEAR(users.created_at)'), 'asc')
+                ->orderBy(DB::raw('MONTH(users.created_at)'), 'asc')
                 ->get()
                 ->map(function ($row) {
                     return [
@@ -311,23 +430,24 @@ class AdminBiDashboardService
     public function getUserGrowth(): array
     {
         $cacheKey = 'bi_user_growth';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
+            // Use JOIN instead of WHERE EXISTS to eliminate the correlated subquery.
+            // With the composite index on (role_id, created_at), this query scans
+            // only the student rows within the 24-month window — no full table scan.
             return DB::table('users')
-                ->where('created_at', '>=', now()->subMonths(24))
-                ->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
+                ->join('roles', function ($join) {
+                    $join->on('roles.id', '=', 'users.role_id')
+                         ->where('roles.slug', '=', 'student');
                 })
+                ->where('users.created_at', '>=', now()->subMonths(24))
                 ->select(
-                    DB::raw('YEAR(created_at) as year'),
-                    DB::raw('MONTH(created_at) as month'),
+                    DB::raw('YEAR(users.created_at) as year'),
+                    DB::raw('MONTH(users.created_at) as month'),
                     DB::raw('COUNT(*) as count')
                 )
-                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
-                ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
-                ->orderBy(DB::raw('MONTH(created_at)'), 'asc')
+                ->groupBy(DB::raw('YEAR(users.created_at)'), DB::raw('MONTH(users.created_at)'))
+                ->orderBy(DB::raw('YEAR(users.created_at)'), 'asc')
+                ->orderBy(DB::raw('MONTH(users.created_at)'), 'asc')
                 ->get()
                 ->map(function ($row) {
                     return [
@@ -344,7 +464,7 @@ class AdminBiDashboardService
     public function getTopDepartments(): array
     {
         $cacheKey = 'bi_top_departments';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             // Use a subquery for the student role check to avoid ambiguous column
             // references when using WHERE EXISTS after LEFT JOINs.
             // Date filtering on exam_attempts is applied via LEFT JOIN's ON clause,
@@ -392,7 +512,7 @@ class AdminBiDashboardService
     public function getUniversityStatistics(): array
     {
         $cacheKey = 'bi_university_stats';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             // Shared whereExists subquery for student role check (used inline to avoid closure ambiguity)
             $whereStudent = function ($sub) {
                 $sub->select(DB::raw(1))
@@ -478,7 +598,7 @@ class AdminBiDashboardService
     public function getRevenueAnalytics(): array
     {
         $cacheKey = 'bi_revenue_analytics';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
             $now = Carbon::now();
             $totalStudents = $this->studentQuery()->count();
             $premiumUsers = User::where('is_premium', true)->count();
@@ -488,20 +608,10 @@ class AdminBiDashboardService
                 ->where('end_date', '>', $now)
                 ->count();
 
-            // ── Premium users with at least one approved payment ──
-            $payingSubscribers = User::where('is_premium', true)
-                ->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('subscription_payments')
-                        ->whereColumn('subscription_payments.user_id', 'users.id')
-                        ->where('subscription_payments.status', 'approved');
-                })->count();
-
             $freeUsers = $totalStudents - $premiumUsers;
 
-            // ── Lifetime revenue: SUM of all approved_payments.amount ──
-            // Single source of truth — records created ONLY when a payment request is approved.
-            $lifetimeRevenue = (float) ApprovedPayment::sum('amount');
+            // ── Lifetime revenue (with table-existence fallback) ──
+            $lifetimeRevenue = $this->getApprovedRevenue();
 
             // ── MRR: SUM of active subscriptions' plan prices ──
             // Committed monthly recurring revenue from currently active subscriptions.
@@ -510,14 +620,13 @@ class AdminBiDashboardService
                 ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
                 ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // ── Daily revenue (last 30 days) from approved_payments ──
+            // ── Daily revenue (last 30 days) with fallback ──
             $dailyRevenue = [];
             for ($i = 29; $i >= 0; $i--) {
                 $date = $now->copy()->subDays($i);
                 $dayStart = $date->copy()->startOfDay();
                 $dayEnd = $date->copy()->endOfDay();
-                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$dayStart, $dayEnd])
-                    ->sum('amount');
+                $revenue = $this->getApprovedRevenueBetween($dayStart, $dayEnd);
                 $dailyRevenue[] = [
                     'date' => $date->format('Y-m-d'),
                     'label' => $date->format('D M d'),
@@ -525,13 +634,12 @@ class AdminBiDashboardService
                 ];
             }
 
-            // ── Weekly revenue (last 12 weeks) from approved_payments ──
+            // ── Weekly revenue (last 12 weeks) with fallback ──
             $weeklyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
                 $weekEnd = $now->copy()->subWeeks($i)->endOfWeek();
-                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$weekStart, $weekEnd])
-                    ->sum('amount');
+                $revenue = $this->getApprovedRevenueBetween($weekStart, $weekEnd);
                 $weeklyRevenue[] = [
                     'week_start' => $weekStart->format('Y-m-d'),
                     'week_end' => $weekEnd->format('Y-m-d'),
@@ -540,14 +648,13 @@ class AdminBiDashboardService
                 ];
             }
 
-            // ── Monthly revenue (last 12 months) from approved_payments ──
+            // ── Monthly revenue (last 12 months) with fallback ──
             $monthlyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
                 $monthStart = $date->copy()->startOfMonth();
                 $monthEnd = $date->copy()->endOfMonth();
-                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$monthStart, $monthEnd])
-                    ->sum('amount');
+                $revenue = $this->getApprovedRevenueBetween($monthStart, $monthEnd);
                 $monthlyRevenue[] = [
                     'month' => $date->format('Y-m'),
                     'label' => $date->format('M Y'),
@@ -562,20 +669,11 @@ class AdminBiDashboardService
             $growthRate = 1.1;
             $projectedNextMonth = round($currentMrr * $growthRate, 2);
 
-            // ── Revenue by plan (from approved_payments, using denormalized plan_name) ───
-            $revenueByPlan = ApprovedPayment::select('plan_name', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
-                ->groupBy('plan_name')
-                ->orderByDesc('total')
-                ->get()
-                ->map(fn($row) => [
-                    'plan_name' => $row->plan_name ?? 'Unknown',
-                    'count' => (int) $row->count,
-                    'total' => (float) $row->total,
-                ])
-                ->toArray();
+            // ── Revenue by plan (with fallback) ───
+            $revenueByPlan = $this->getRevenueByPlan();
 
-            // ── Paying subscribers (unique users with approved payments) ──
-            $payingSubscribers = (int) ApprovedPayment::distinct('user_id')->count('user_id');
+            // ── Paying subscribers (with fallback) ──
+            $payingSubscribers = $this->getPayingSubscribersCount();
 
             // ── Pending payment value (from pending subscription_payments, NOT revenue) ──
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')
@@ -707,8 +805,8 @@ class AdminBiDashboardService
     public function getMarketingAnalytics(): array
     {
         $cacheKey = 'bi_marketing_analytics';
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'registration_source')) {
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () {
+            if (!Schema::hasColumn('users', 'registration_source')) {
                 return $this->getMockMarketingData();
             }
 

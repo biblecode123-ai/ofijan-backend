@@ -236,6 +236,7 @@ class DatabaseSeeder extends Seeder
             Finance\SubscriptionPaymentSeeder::class,
             Finance\PaymentSeeder::class,
             Finance\PaymentAccountSeeder::class,
+            Finance\BackfillApprovedPaymentsSeeder::class,
         ]);
     }
 
