@@ -63,6 +63,9 @@ class RouteServiceProvider extends ServiceProvider
     {
         // Global API rate limit: 120 requests per minute per IP
         RateLimiter::for('api', function (Request $request) {
+            if ($request->user() && $request->user()->hasRole('admin')) {
+                return Limit::perMinute(500);
+            }
             return Limit::perMinute(120)
                 ->by($request->user()?->id ?: $request->ip());
         });
