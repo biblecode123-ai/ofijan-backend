@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ApprovedPayment;
 use App\Models\Notification;
 use App\Models\PaymentAuditLog;
 use App\Models\Plan;
@@ -93,7 +94,7 @@ class SubscriptionPaymentService
             $endDate   = now()->addDays($plan->duration_days);
 
             // Create linked subscription
-            Subscription::create([
+            $subscription = Subscription::create([
                 'user_id'                 => $user->id,
                 'plan_id'                 => $plan->id,
                 'start_date'              => $startDate,
@@ -102,6 +103,21 @@ class SubscriptionPaymentService
                 'source'                  => 'payment',
                 'created_by'              => $admin->id,
                 'subscription_payment_id' => $payment->id,
+            ]);
+
+            // Create approved payment record (single source of truth for revenue)
+            ApprovedPayment::create([
+                'payment_request_id' => $payment->id,
+                'user_id'            => $user->id,
+                'subscription_id'    => $subscription->id,
+                'plan_id'            => $plan->id,
+                'amount'             => $payment->amount ?? $plan->price,
+                'payment_method'     => $payment->payment_method,
+                'transaction_id'     => $payment->transaction_id,
+                'approved_by'        => $admin->id,
+                'approved_at'        => now(),
+                'plan_name'          => $plan->name,
+                'plan_price'         => $plan->price,
             ]);
 
             // Activate premium on user

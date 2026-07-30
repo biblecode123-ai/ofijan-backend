@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ApprovedPayment;
 use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
@@ -68,10 +69,9 @@ class AdminBiDashboardService
             // Active subscriptions = status=active AND not expired
             $activeSubscriptions = Subscription::where('status', 'active')->where('end_date', '>', $now)->count();
 
-            // Lifetime revenue = sum of approved subscription_payments.amount
-            // (money actually received, from the payments table)
-            $totalRevenue = (float) SubscriptionPayment::where('status', 'approved')
-                ->sum('amount') ?? 0;
+            // Lifetime revenue = sum of approved_payments.amount
+            // (single source of truth — created only when a payment is approved)
+            $totalRevenue = (float) ApprovedPayment::sum('amount') ?? 0;
 
             // Pending revenue = sum of pending subscription_payments.amount
             $pendingRevenue = (float) SubscriptionPayment::where('status', 'pending')
@@ -499,10 +499,9 @@ class AdminBiDashboardService
 
             $freeUsers = $totalStudents - $premiumUsers;
 
-            // ── Lifetime revenue: SUM of all approved subscription_payments ──
-            // Money actually received (cleared payments), not committed plan prices.
-            $lifetimeRevenue = (float) SubscriptionPayment::where('status', 'approved')
-                ->sum('amount');
+            // ── Lifetime revenue: SUM of all approved_payments.amount ──
+            // Single source of truth — records created ONLY when a payment request is approved.
+            $lifetimeRevenue = (float) ApprovedPayment::sum('amount');
 
             // ── MRR: SUM of active subscriptions' plan prices ──
             // Committed monthly recurring revenue from currently active subscriptions.
@@ -511,14 +510,13 @@ class AdminBiDashboardService
                 ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
                 ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // ── Daily revenue (last 30 days) from approved payments ──
+            // ── Daily revenue (last 30 days) from approved_payments ──
             $dailyRevenue = [];
             for ($i = 29; $i >= 0; $i--) {
                 $date = $now->copy()->subDays($i);
                 $dayStart = $date->copy()->startOfDay();
                 $dayEnd = $date->copy()->endOfDay();
-                $revenue = (float) SubscriptionPayment::where('status', 'approved')
-                    ->whereBetween('created_at', [$dayStart, $dayEnd])
+                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$dayStart, $dayEnd])
                     ->sum('amount');
                 $dailyRevenue[] = [
                     'date' => $date->format('Y-m-d'),
@@ -527,13 +525,12 @@ class AdminBiDashboardService
                 ];
             }
 
-            // ── Weekly revenue (last 12 weeks) from approved payments ──
+            // ── Weekly revenue (last 12 weeks) from approved_payments ──
             $weeklyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
                 $weekEnd = $now->copy()->subWeeks($i)->endOfWeek();
-                $revenue = (float) SubscriptionPayment::where('status', 'approved')
-                    ->whereBetween('created_at', [$weekStart, $weekEnd])
+                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$weekStart, $weekEnd])
                     ->sum('amount');
                 $weeklyRevenue[] = [
                     'week_start' => $weekStart->format('Y-m-d'),
@@ -543,27 +540,18 @@ class AdminBiDashboardService
                 ];
             }
 
-            // ── Monthly revenue (last 12 months) — from subscriptions ──
-            // Approach: for each month, SUM plan prices of subscriptions active that month.
+            // ── Monthly revenue (last 12 months) from approved_payments ──
             $monthlyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $date = $now->copy()->subMonths($i);
                 $monthStart = $date->copy()->startOfMonth();
                 $monthEnd = $date->copy()->endOfMonth();
-
-                // Count subscriptions that were active during this month
-                $monthSubs = Subscription::where('status', 'active')
-                    ->where('start_date', '<=', $monthEnd)
-                    ->where(function ($q) use ($monthStart) {
-                        $q->whereNull('end_date')->orWhere('end_date', '>=', $monthStart);
-                    })
-                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                    ->sum(DB::raw('COALESCE(plans.price, 0)'));
-
+                $revenue = (float) ApprovedPayment::whereBetween('approved_at', [$monthStart, $monthEnd])
+                    ->sum('amount');
                 $monthlyRevenue[] = [
                     'month' => $date->format('Y-m'),
                     'label' => $date->format('M Y'),
-                    'revenue' => round((float) $monthSubs, 2),
+                    'revenue' => round($revenue, 2),
                 ];
             }
 
@@ -574,21 +562,22 @@ class AdminBiDashboardService
             $growthRate = 1.1;
             $projectedNextMonth = round($currentMrr * $growthRate, 2);
 
-            // ── Revenue by plan (from active subscriptions) ───
-            $revenueByPlan = Subscription::where('status', 'active')
-                ->where('end_date', '>', $now)
-                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                ->select('plans.name', DB::raw('COUNT(*) as count'), DB::raw('SUM(plans.price) as total'))
-                ->groupBy('plans.id', 'plans.name')
+            // ── Revenue by plan (from approved_payments, using denormalized plan_name) ───
+            $revenueByPlan = ApprovedPayment::select('plan_name', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
+                ->groupBy('plan_name')
+                ->orderByDesc('total')
                 ->get()
                 ->map(fn($row) => [
-                    'plan_name' => $row->name,
+                    'plan_name' => $row->plan_name ?? 'Unknown',
                     'count' => (int) $row->count,
                     'total' => (float) $row->total,
                 ])
                 ->toArray();
 
-            // ── Pending revenue (from pending subscription_payments) ──
+            // ── Paying subscribers (unique users with approved payments) ──
+            $payingSubscribers = (int) ApprovedPayment::distinct('user_id')->count('user_id');
+
+            // ── Pending payment value (from pending subscription_payments, NOT revenue) ──
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')
                 ->sum('amount');
 
