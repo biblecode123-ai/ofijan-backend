@@ -694,6 +694,123 @@ class PaymentController extends BaseController
         }
     }
 
+    /**
+     * GET /api/v1/admin/payments/telegram-monthly
+     * Sends a Telegram message with a 4-week stacked bar chart
+     * showing approved vs rejected counts per week.
+     * Designed to be triggered monthly (e.g. 1st of each month cron).
+     */
+    public function monthlySummary(TelegramService $telegramService)
+    {
+        $weeksBack = 4;
+        $starts = [];
+        $ends = [];
+
+        // Build 4 weekly buckets: week -3, -2, -1, 0 (current partial week)
+        $today = now()->endOfDay();
+        for ($i = $weeksBack - 1; $i >= 0; $i--) {
+            $end   = (clone $today)->subWeeks($i)->endOfWeek();
+            $start = (clone $end)->subWeek()->addDay()->startOfDay();
+            // Clamp end to today if it's the current week
+            if ($i === 0) $end = $today;
+            $starts[] = $start;
+            $ends[]   = $end;
+        }
+
+        $rows = [];
+        $totalApproved = 0;
+        $totalRejected = 0;
+        $totalRevenue = 0;
+        $maxCount = 0;
+
+        for ($i = 0; $i < $weeksBack; $i++) {
+            $weekStart = $starts[$i];
+            $weekEnd   = $ends[$i];
+
+            $approvedCount = SubscriptionPayment::approved()
+                ->whereBetween('created_at', [$weekStart, $weekEnd])
+                ->count();
+
+            $rejectedCount = SubscriptionPayment::rejected()
+                ->whereBetween('created_at', [$weekStart, $weekEnd])
+                ->count();
+
+            $revenue = SubscriptionPayment::approved()
+                ->whereBetween('created_at', [$weekStart, $weekEnd])
+                ->sum('amount');
+
+            $label = $weekStart->format('M d') . ' — ' . $weekEnd->format('M d');
+
+            $rows[] = [
+                'label'    => $label,
+                'approved' => (int) $approvedCount,
+                'rejected' => (int) $rejectedCount,
+                'revenue'  => round((float) $revenue, 2),
+            ];
+
+            $totalApproved += $approvedCount;
+            $totalRejected += $rejectedCount;
+            $totalRevenue += $revenue;
+            $maxCount = max($maxCount, $approvedCount + $rejectedCount);
+        }
+
+        $barWidth = 15;
+
+        $message = "📅 <b>Monthly Payment Summary</b>\n" .
+            "Period: {$rows[0]['label']} — {$rows[3]['label']}\n\n" .
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" .
+            "<b>Weekly Breakdown (Approved vs Rejected)</b>\n\n";
+
+        foreach ($rows as $row) {
+            $total = $row['approved'] + $row['rejected'];
+            $approvedLen = $maxCount > 0 ? (int) round(($row['approved'] / max($total, 1)) * $barWidth) : 0;
+            $rejectedLen = $maxCount > 0 ? (int) round(($row['rejected'] / max($total, 1)) * $barWidth) : 0;
+
+            // Ensure at least 1 block when there are counts
+            if ($total > 0 && $approvedLen === 0 && $row['approved'] > 0) $approvedLen = 1;
+            if ($total > 0 && $rejectedLen === 0 && $row['rejected'] > 0) $rejectedLen = 1;
+
+            $approvedBar = str_repeat('🟩', $approvedLen);
+            $rejectedBar = str_repeat('🟥', $rejectedLen);
+
+            $message .= "<b>{$row['label']}</b>\n" .
+                "{$approvedBar} ✅{$row['approved']} {$rejectedBar} ❌{$row['rejected']}\n" .
+                "💰 ETB " . number_format($row['revenue'], 0) . "\n\n";
+        }
+
+        $message .= "━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" .
+            "📊 <b>Totals (4 Weeks)</b>\n" .
+            "✅ Approved: {$totalApproved}\n" .
+            "❌ Rejected: {$totalRejected}\n" .
+            "💰 Revenue: ETB " . number_format($totalRevenue, 2) . "\n" .
+            "📈 Approval Rate: " . (
+                ($totalApproved + $totalRejected) > 0
+                    ? round(($totalApproved / ($totalApproved + $totalRejected)) * 100, 1) . '%'
+                    : 'N/A'
+            );
+
+        try {
+            $telegramService->notifyAdmins($message);
+            return $this->successResponse([
+                'period_start' => $rows[0]['label'],
+                'period_end' => $rows[3]['label'],
+                'weekly_data' => $rows,
+                'totals' => [
+                    'approved' => $totalApproved,
+                    'rejected' => $totalRejected,
+                    'revenue' => round($totalRevenue, 2),
+                    'approval_rate' => ($totalApproved + $totalRejected) > 0
+                        ? round(($totalApproved / ($totalApproved + $totalRejected)) * 100, 1)
+                        : 0,
+                ],
+                'currency' => 'ETB',
+            ], 'Monthly payment summary sent via Telegram.');
+        } catch (\Exception $e) {
+            \Log::error("Telegram monthly summary failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to send Telegram monthly summary: ' . $e->getMessage(), 500);
+        }
+    }
+
     // ──────────────────────────────────────────────────
     // Private Helpers
     // ──────────────────────────────────────────────────

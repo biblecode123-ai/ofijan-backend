@@ -41,6 +41,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     // Telegram summaries (for cron jobs)
     Route::get('/admin/payments/telegram-summary', [PaymentController::class, 'telegramSummary']);
     Route::get('/admin/payments/telegram-weekly', [PaymentController::class, 'weeklySummary']);
+    Route::get('/admin/payments/telegram-monthly', [PaymentController::class, 'monthlySummary']);
 
     // Payment Accounts
     Route::get('/admin/payment-accounts', [PaymentAccountController::class, 'adminIndex']);
