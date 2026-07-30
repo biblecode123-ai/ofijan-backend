@@ -64,9 +64,21 @@ class AdminBiDashboardService
             $totalAttempts = ExamAttempt::count();
             $completedAttempts = ExamAttempt::where('status', 'completed')->count();
             $premiumUsers = User::where('is_premium', true)->count();
+
+            // Active subscriptions = status=active AND not expired
             $activeSubscriptions = Subscription::where('status', 'active')->where('end_date', '>', $now)->count();
-            $totalRevenue = SubscriptionPayment::where('status', 'approved')->sum('amount') ?? 0;
-            $pendingRevenue = SubscriptionPayment::where('status', 'pending')->sum('amount') ?? 0;
+
+            // Lifetime revenue = sum of plan prices for all-time approved subscriptions
+            // (uses subscriptions × plans.price, not subscription_payments.amount)
+            $totalRevenue = (float) Subscription::whereIn('status', ['active', 'expired', 'cancelled'])
+                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                ->sum('plans.price') ?? 0;
+
+            // Pending revenue = sum of plan prices for pending subscription_payments
+            $pendingRevenue = (float) SubscriptionPayment::where('status', 'pending')
+                ->join('plans', 'subscription_payments.plan_id', '=', 'plans.id')
+                ->sum('plans.price') ?? 0;
+
             $totalCategories = ExamCategory::count();
             $activeExams = Exam::where('is_active', true)->count();
             $pendingQuestions = Question::where('approved', false)->count();
@@ -87,8 +99,8 @@ class AdminBiDashboardService
                 'completion_rate' => $totalAttempts > 0 ? round(($completedAttempts / $totalAttempts) * 100, 1) : 0,
                 'premium_users' => $premiumUsers,
                 'active_subscriptions' => $activeSubscriptions,
-                'total_revenue' => round((float) $totalRevenue, 2),
-                'pending_revenue' => round((float) $pendingRevenue, 2),
+                'total_revenue' => round($totalRevenue, 2),
+                'pending_revenue' => round($pendingRevenue, 2),
                 'total_categories' => $totalCategories,
                 'active_exams' => $activeExams,
                 'pending_questions' => $pendingQuestions,
@@ -294,6 +306,10 @@ class AdminBiDashboardService
                 'by_university_fk' => $byUniversityFk,
                 'user_growth' => $userGrowth,
                 'total_students' => $totalStudents,
+            ];
+        });
+    }
+
     public function getUserGrowth(): array
     {
         $cacheKey = 'bi_user_growth';
@@ -324,11 +340,6 @@ class AdminBiDashboardService
                 })
                 ->values()
                 ->toArray();
-        });
-    }
-
-    public function getTopDepartments(): array
-            ];
         });
     }
 
@@ -433,7 +444,7 @@ class AdminBiDashboardService
                         DB::raw('COUNT(DISTINCT CASE WHEN student_users.is_active = 1 THEN student_users.id END) as active_users'),
                         DB::raw('COUNT(DISTINCT CASE WHEN student_users.is_premium = 1 THEN student_users.id END) as premium_users'),
                         DB::raw('COUNT(DISTINCT CASE WHEN student_users.phone_number IS NOT NULL THEN student_users.id END) as phone_available'),
-                        DB::raw('COUNT(DISTINCT recent_attempts.attempt_id) as total_attempts'),
+                        DB::raw('COUNT(DISTINCT recent_attempts.id) as total_attempts'),
                     ])
                     ->groupBy('universities.id', 'universities.name_en', 'universities.name_am', 'universities.institution_type')
                     ->having('total_users', '>', 0)
@@ -473,6 +484,13 @@ class AdminBiDashboardService
             $now = Carbon::now();
             $totalStudents = $this->studentQuery()->count();
             $premiumUsers = User::where('is_premium', true)->count();
+
+            // ── Active subscriptions (currently paying) ────────
+            $activeSubscriptions = Subscription::where('status', 'active')
+                ->where('end_date', '>', $now)
+                ->count();
+
+            // ── Premium users with at least one approved payment ──
             $payingSubscribers = User::where('is_premium', true)
                 ->whereExists(function ($sub) {
                     $sub->select(DB::raw(1))
@@ -480,78 +498,102 @@ class AdminBiDashboardService
                         ->whereColumn('subscription_payments.user_id', 'users.id')
                         ->where('subscription_payments.status', 'approved');
                 })->count();
-            // Add reward-based premium subscribers if user_rewards table exists
-            if (\Illuminate\Support\Facades\Schema::hasTable('user_rewards')) {
-                $rewardSubscribers = User::where('is_premium', true)
-                    ->whereExists(function ($sub) {
-                        $sub->select(DB::raw(1))
-                            ->from('user_rewards')
-                            ->whereColumn('user_rewards.user_id', 'users.id')
-                            ->where('user_rewards.status', 'active')
-                            ->where('user_rewards.reward_type', 'like', 'premium_%')
-                            ->where('user_rewards.end_date', '>', now());
-                    })->count();
-                $payingSubscribers = max($payingSubscribers, $rewardSubscribers);
-            }
+
             $freeUsers = $totalStudents - $premiumUsers;
 
-            // Lifetime revenue (total cumulative approved payments)
-            $lifetimeRevenue = (float) SubscriptionPayment::where('status', 'approved')->sum('amount');
+            // ── Lifetime revenue: SUM of all subscription plan prices ──
+            // Uses subscriptions × plans.price for all-time subs (active, expired, cancelled)
+            // Left join so soft-deleted plans don't break the query
+            $lifetimeRevenue = (float) Subscription::whereIn('status', ['active', 'expired', 'cancelled'])
+                ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // Monthly Recurring Revenue — this month's approved payments
-            $currentMrr = (float) SubscriptionPayment::where('status', 'approved')
-                ->whereYear('created_at', $now->year)
-                ->whereMonth('created_at', $now->month)
-                ->sum('amount');
+            // ── MRR: SUM of active subscriptions' plan prices ──
+            $currentMrr = (float) Subscription::where('status', 'active')
+                ->where('end_date', '>', $now)
+                ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // Monthly revenue for last 12 months (MRR trend) — single GROUP BY replaces 12 separate queries
-            $monthlyData = SubscriptionPayment::where('status', 'approved')
-                ->where('created_at', '>=', $now->copy()->subMonths(11)->startOfMonth())
-                ->select(
-                    DB::raw('YEAR(created_at) as year'),
-                    DB::raw('MONTH(created_at) as month'),
-                    DB::raw('SUM(amount) as revenue')
-                )
-                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
-                ->orderBy('year')
-                ->orderBy('month')
-                ->get()
-                ->keyBy(fn($row) => $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT));
-
-            $monthlyRevenue = [];
-            for ($i = 11; $i >= 0; $i--) {
-                $date = $now->copy()->subMonths($i);
-                $key = $date->format('Y-m');
-                $row = $monthlyData->get($key);
-                $monthlyRevenue[] = [
-                    'month' => $key,
-                    'label' => $date->format('M Y'),
-                    'revenue' => (float) ($row->revenue ?? 0),
+            // ── Daily revenue (last 30 days) ──────────────────
+            $dailyRevenue = [];
+            for ($i = 29; $i >= 0; $i--) {
+                $date = $now->copy()->subDays($i);
+                $dayStart = $date->copy()->startOfDay();
+                $dayEnd = $date->copy()->endOfDay();
+                $revenue = (float) Subscription::where('status', 'active')
+                    ->where('start_date', '<=', $dayEnd)
+                    ->where(function ($q) use ($dayStart) {
+                        $q->whereNull('end_date')->orWhere('end_date', '>=', $dayStart);
+                    })
+                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                    ->sum(DB::raw('COALESCE(plans.price, 0) / GREATEST(
+                        DATEDIFF(COALESCE(subscriptions.end_date, NOW()), subscriptions.start_date), 1
+                    )'));
+                $dailyRevenue[] = [
+                    'date' => $date->format('Y-m-d'),
+                    'label' => $date->format('D M d'),
+                    'revenue' => round($revenue, 2),
                 ];
             }
 
-            // Average actual paid amount from approved payments (reflects real revenue, not catalog price)
-            // Uses subscription_payments.amount (may include discounts/promotions) not plans.price
-            $avgPaidAmount = (float) SubscriptionPayment::where('status', 'approved')
-                ->where('amount', '>', 0)
-                ->avg('amount') ?? 0;
-
-            // Projected revenue: last 3 months average × growth rate
-            // More realistic than premiumUsers × avgPrice since it reflects actual payments
-            $growthRate = 1.1; // 10% expected growth
-            $last3MonthsRevenue = (float) SubscriptionPayment::where('status', 'approved')
-                ->where('created_at', '>=', $now->copy()->subMonths(3)->startOfMonth())
-                ->sum('amount');
-            $projectedNextMonth = round(($last3MonthsRevenue / 3) * $growthRate, 2);
-            // Fallback if no payment history yet
-            if ($projectedNextMonth <= 0 && $premiumUsers > 0) {
-                $projectedNextMonth = round($premiumUsers * $avgPaidAmount, 2);
+            // ── Weekly revenue (last 12 weeks) ────────────────
+            $weeklyRevenue = [];
+            for ($i = 11; $i >= 0; $i--) {
+                $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
+                $weekEnd = $now->copy()->subWeeks($i)->endOfWeek();
+                $revenue = (float) Subscription::where('status', 'active')
+                    ->where('start_date', '<=', $weekEnd)
+                    ->where(function ($q) use ($weekStart) {
+                        $q->whereNull('end_date')->orWhere('end_date', '>=', $weekStart);
+                    })
+                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                    ->sum(DB::raw('COALESCE(plans.price, 0) / GREATEST(
+                        DATEDIFF(COALESCE(subscriptions.end_date, NOW()), subscriptions.start_date), 1
+                    ) * 7'));
+                $weeklyRevenue[] = [
+                    'week_start' => $weekStart->format('Y-m-d'),
+                    'week_end' => $weekEnd->format('Y-m-d'),
+                    'label' => $weekStart->format('M d') . ' — ' . $weekEnd->format('M d'),
+                    'revenue' => round($revenue, 2),
+                ];
             }
 
-            // Revenue by plan
-            $revenueByPlan = SubscriptionPayment::where('status', 'approved')
-                ->join('plans', 'subscription_payments.plan_id', '=', 'plans.id')
-                ->select('plans.name', DB::raw('COUNT(*) as count'), DB::raw('SUM(subscription_payments.amount) as total'))
+            // ── Monthly revenue (last 12 months) — from subscriptions ──
+            // Approach: for each month, SUM plan prices of subscriptions active that month.
+            $monthlyRevenue = [];
+            for ($i = 11; $i >= 0; $i--) {
+                $date = $now->copy()->subMonths($i);
+                $monthStart = $date->copy()->startOfMonth();
+                $monthEnd = $date->copy()->endOfMonth();
+
+                // Count subscriptions that were active during this month
+                $monthSubs = Subscription::where('status', 'active')
+                    ->where('start_date', '<=', $monthEnd)
+                    ->where(function ($q) use ($monthStart) {
+                        $q->whereNull('end_date')->orWhere('end_date', '>=', $monthStart);
+                    })
+                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                    ->sum(DB::raw('COALESCE(plans.price, 0)'));
+
+                $monthlyRevenue[] = [
+                    'month' => $date->format('Y-m'),
+                    'label' => $date->format('M Y'),
+                    'revenue' => round((float) $monthSubs, 2),
+                ];
+            }
+
+            // ── Average plan price ────────────────────────────
+            $avgPlanPrice = (float) Plan::where('is_active', true)->where('price', '>', 0)->avg('price') ?? 0;
+
+            // ── Projected next month: current MRR × growth ────
+            $growthRate = 1.1;
+            $projectedNextMonth = round($currentMrr * $growthRate, 2);
+
+            // ── Revenue by plan (from active subscriptions) ───
+            $revenueByPlan = Subscription::where('status', 'active')
+                ->where('end_date', '>', $now)
+                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
+                ->select('plans.name', DB::raw('COUNT(*) as count'), DB::raw('SUM(plans.price) as total'))
                 ->groupBy('plans.id', 'plans.name')
                 ->get()
                 ->map(fn($row) => [
@@ -561,56 +603,54 @@ class AdminBiDashboardService
                 ])
                 ->toArray();
 
-            // Pending payments (not yet approved)
-            $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')->sum('amount');
+            // ── Pending revenue (from pending subscription_payments) ──
+            $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')
+                ->leftJoin('plans', 'subscription_payments.plan_id', '=', 'plans.id')
+                ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // ── ARPU (Average Revenue Per User) ────────────────
-            $monthlyArpu = $premiumUsers > 0 ? round($currentMrr / $premiumUsers, 2) : 0;
+            // ── ARPU ──────────────────────────────────────────
+            $monthlyArpu = $activeSubscriptions > 0 ? round($currentMrr / $activeSubscriptions, 2) : 0;
             $lifetimeArpu = $totalStudents > 0 ? round($lifetimeRevenue / $totalStudents, 2) : 0;
             $payingArpu = $payingSubscribers > 0 ? round($lifetimeRevenue / $payingSubscribers, 2) : 0;
 
-            // ── Churn Rate (monthly) ────────────────────────────
-            // Churned = subscriptions that expired or were cancelled in the last 30 days
+            // ── Churn ─────────────────────────────────────────
             $thirtyDaysAgo = $now->copy()->subDays(30);
             $churnedCount = Subscription::whereIn('status', ['expired', 'cancelled'])
                 ->where('updated_at', '>=', $thirtyDaysAgo)
                 ->count();
-            // Currently active subscriptions
-            $activeSubscriptionCount = Subscription::where('status', 'active')
-                ->where('end_date', '>', $now)
-                ->count();
-            // Active at start of period = current active + recently churned
-            $activeAtStart = max(1, $activeSubscriptionCount + $churnedCount);
+            $activeAtStart = max(1, $activeSubscriptions + $churnedCount);
             $monthlyChurnRate = round(($churnedCount / $activeAtStart) * 100, 2);
 
-            // ── Projected Annual Revenue ────────────────────────
+            // ── Projected annual ──────────────────────────────
             $projectedAnnualRevenue = round($projectedNextMonth * 12, 2);
-            // Alternative: annual run rate based on last 3 months × 4
-            $annualRunRate = $totalStudents > 0 ? round($lifetimeRevenue / max(1, $now->diffInMonths(
-                SubscriptionPayment::where('status', 'approved')
-                    ->orderBy('created_at')
-                    ->value('created_at') ?? $now
-            )) * 12, 2) : 0;
+            $annualRunRate = $activeSubscriptions > 0 ? round($currentMrr * 12, 2) : 0;
 
-            // ── Customer Lifetime Value (CLV) ────────────────────
+            // ── CLV ───────────────────────────────────────────
             $customerLifetimeValue = $payingSubscribers > 0
                 ? round($lifetimeRevenue / $payingSubscribers, 2)
                 : 0;
 
             return [
+                // KPI card values
                 'current_mrr' => round($currentMrr, 2),
                 'lifetime_revenue' => round($lifetimeRevenue, 2),
                 'pending_revenue' => round($pendingPayments, 2),
-                'monthly_revenue' => $monthlyRevenue,
+                'projected_next_month' => $projectedNextMonth,
+                // User counts
                 'total_students' => $totalStudents,
                 'free_users' => $freeUsers,
                 'premium_users' => $premiumUsers,
-                'active_premium_subscribers' => $payingSubscribers,
+                'active_premium_subscribers' => $activeSubscriptions,
+                'paying_subscribers' => $payingSubscribers,
                 'conversion_rate' => $totalStudents > 0 ? round(($premiumUsers / $totalStudents) * 100, 1) : 0,
-                'avg_subscription_price' => round((float) $avgPaidAmount, 2),
-                'projected_next_month' => $projectedNextMonth,
+                // Revenue breakdowns
+                'daily_revenue' => $dailyRevenue,
+                'weekly_revenue' => $weeklyRevenue,
+                'monthly_revenue' => $monthlyRevenue,
                 'revenue_by_plan' => $revenueByPlan,
-                // New KPIs
+                // Averages
+                'avg_subscription_price' => round($avgPlanPrice, 2),
+                // KPIs
                 'arpu' => [
                     'monthly' => $monthlyArpu,
                     'lifetime' => $lifetimeArpu,
@@ -619,7 +659,7 @@ class AdminBiDashboardService
                 'churn' => [
                     'monthly_rate_percent' => $monthlyChurnRate,
                     'churned_last_30_days' => $churnedCount,
-                    'active_subscriptions' => $activeSubscriptionCount,
+                    'active_subscriptions' => $activeSubscriptions,
                 ],
                 'projected' => [
                     'next_month' => $projectedNextMonth,

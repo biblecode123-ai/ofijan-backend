@@ -5,7 +5,23 @@ $app = require_once __DIR__.'/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
-$token = trim(file_get_contents('C:/Users/k/AppData/Local/Temp/opencode/token.txt'));
+// Try reading the token from a file, or fall back to a generated one
+$tokenFile = __DIR__ . '/storage/debug_token.txt';
+$token = '';
+if (file_exists($tokenFile)) {
+    $token = trim(file_get_contents($tokenFile));
+} else {
+    // Generate a fresh token from an admin user
+    try {
+        $admin = \App\Models\User::whereHas('roles', function ($q) { $q->where('slug', 'admin'); })->first();
+        if ($admin) {
+            $token = $admin->createToken('debug-500s')->plainTextToken;
+            file_put_contents($tokenFile, $token);
+        }
+    } catch (\Throwable $e) {
+        fwrite(STDERR, "Could not generate token: " . $e->getMessage() . "\n");
+    }
+}
 $baseUrl = 'http://127.0.0.1:8000/api';
 
 // Test endpoints that returned 500 and get the actual error
