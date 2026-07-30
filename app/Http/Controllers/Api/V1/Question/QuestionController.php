@@ -963,10 +963,12 @@ class QuestionController extends BaseController
     /**
      * Improve a question using AI.
      */
-    public function improve($id): JsonResponse
+    public function improve(Request $request, $id): JsonResponse
     {
         try {
-            $result = $this->questionImprovementService->improveQuestion((int) $id);
+            $result = $this->questionImprovementService
+                ->setUserContext($request->user()?->id)
+                ->improveQuestion((int) $id);
 
             if (!$result['success']) {
                 return $this->errorResponse($result['message'] ?? 'Failed to improve question', 422);

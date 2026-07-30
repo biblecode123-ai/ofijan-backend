@@ -72,6 +72,7 @@ class AdminBiDashboardController extends Controller
                 'data' => $this->dashboardService->getTopDepartments(),
             ]);
         } catch (\Exception $e) {
+            error_log('BI Top departments error: ' . $e->getMessage());
             \Illuminate\Support\Facades\Log::error('BI Top departments error: ' . $e->getMessage());
             return response()->json(['success' => false, 'data' => []], 500);
         }
@@ -88,6 +89,7 @@ class AdminBiDashboardController extends Controller
                 'data' => $this->dashboardService->getUserDistribution(),
             ]);
         } catch (\Exception $e) {
+            error_log('BI User distribution error: ' . $e->getMessage());
             \Illuminate\Support\Facades\Log::error('BI User distribution error: ' . $e->getMessage());
             return response()->json(['success' => false, 'data' => []], 500);
         }

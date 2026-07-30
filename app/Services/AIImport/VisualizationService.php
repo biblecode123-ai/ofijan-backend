@@ -10,14 +10,32 @@ use Illuminate\Support\Facades\Log;
 class VisualizationService
 {
     private AIProviderManager $aiManager;
+    private ?int $userId = null;
 
     public function __construct()
     {
-        $this->aiManager = new AIProviderManager();
+        $this->aiManager = (new AIProviderManager())
+            ->setFeature('visualization');
+    }
+
+    /**
+     * Set the authenticated user ID for request logging.
+     */
+    public function setUserContext(?int $userId): self
+    {
+        $this->userId = $userId;
+        $this->aiManager->setUserId($userId);
+        return $this;
     }
 
     public function generateForQuestion(Question $question, bool $force = false): array
     {
+        // Fail fast if no AI provider API key is configured
+        if (!$this->aiManager->isConfigured()) {
+            Log::error('VisualizationService: AI provider is not configured. Set the API key in System Settings.');
+            throw new \RuntimeException('AI service is not configured. Please set the API key in System Settings.');
+        }
+
         $existing = $question->questionVisualization;
 
         if ($existing && $existing->isCompleted() && !$force) {
@@ -33,6 +51,11 @@ class VisualizationService
             'status' => 'pending',
             'generation_version' => $existing ? $existing->generation_version + 1 : 1,
         ]);
+
+        // Persist new records first so subsequent update() and fresh() work correctly
+        if (!$visualization->exists) {
+            $visualization->save();
+        }
 
         $visualization->update(['status' => 'processing']);
 

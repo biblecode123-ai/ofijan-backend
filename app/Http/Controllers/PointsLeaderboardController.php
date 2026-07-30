@@ -26,7 +26,7 @@ class PointsLeaderboardController extends Controller
     public function getLeaderboard(Request $request)
     {
         $request->validate([
-            'period' => 'required|string|in:daily,weekly,monthly,all_time',
+            'period' => 'nullable|string|in:daily,weekly,monthly,all_time',
             'limit' => 'nullable|integer|min:1|max:100',
         ]);
 
@@ -50,7 +50,7 @@ class PointsLeaderboardController extends Controller
     public function getUserRank(Request $request)
     {
         $request->validate([
-            'period' => 'required|string|in:daily,weekly,monthly,all_time',
+            'period' => 'nullable|string|in:daily,weekly,monthly,all_time',
         ]);
 
         $user = Auth::user();
@@ -70,7 +70,7 @@ class PointsLeaderboardController extends Controller
     public function getLeaderboardAroundUser(Request $request)
     {
         $request->validate([
-            'period' => 'required|string|in:daily,weekly,monthly,all_time',
+            'period' => 'nullable|string|in:daily,weekly,monthly,all_time',
             'radius' => 'nullable|integer|min:1|max:20',
         ]);
 

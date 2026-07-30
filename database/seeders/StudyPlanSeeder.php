@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Department;
+use App\Models\University;
 use App\Models\User;
 use App\Models\Course;
 use App\Models\Chapter;
@@ -13,6 +14,11 @@ use App\Models\StudyPlanTarget;
 use App\Models\StudyPlanTask;
 use App\Models\StudyPlanAvailability;
 use App\Models\StudyPlanNotification;
+use App\Models\StudySession;
+use App\Models\StudyQuiz;
+use App\Models\StudyQuizAnswer;
+use App\Models\UserActivityLog;
+use App\Models\StudentTopicPerformance;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -20,7 +26,7 @@ class StudyPlanSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('Seeding Study Plans...');
+        $this->command->info('Seeding Study Plans with rich analytics data...');
 
         $departments = Department::whereNull('deleted_at')->get();
         if ($departments->isEmpty()) {
@@ -28,11 +34,39 @@ class StudyPlanSeeder extends Seeder
             return;
         }
 
-        // Only use premium students for study plans
+        $universities = University::all();
+        $defaultUniversity = $universities->isNotEmpty() ? $universities->first() : null;
+
+        // Ensure student "Metasebiya Elemo ali ds" (and other key students) are set as premium with university/department
+        $metasebiya = User::where('name', 'like', '%Metasebiya%')->first();
+        if ($metasebiya) {
+            $metasebiya->update([
+                'is_premium' => true,
+                'premium_started_at' => now()->subMonths(1),
+                'premium_expires_at' => now()->addYear(),
+                'department_id' => $metasebiya->department_id ?? $departments->first()->id,
+                'university_id' => $metasebiya->university_id ?? ($defaultUniversity ? $defaultUniversity->id : null),
+            ]);
+        }
+
+        // Get student role ID
+        $studentRoleId = \DB::table('roles')->where('slug', 'student')->value('id') 
+            ?? \DB::table('roles')->where('name', 'student')->value('id') 
+            ?? 2;
+
+        // Update all student users to have assigned university and department if null
+        $studentUsers = User::where('role_id', $studentRoleId)->get();
+        foreach ($studentUsers->take(50) as $stud) {
+            $stud->update([
+                'is_premium' => true,
+                'department_id' => $stud->department_id ?? $departments->random()->id,
+                'university_id' => $stud->university_id ?? ($defaultUniversity ? $defaultUniversity->id : null),
+            ]);
+        }
+
         $students = User::where('is_premium', true)
-            ->where('role_id', function ($q) {
-                $q->select('id')->from('roles')->where('name', 'student');
-            })->get();
+            ->where('role_id', $studentRoleId)
+            ->get();
         
         if ($students->isEmpty()) {
             $this->command->warn('No premium students found. Skipping StudyPlanSeeder.');
@@ -40,175 +74,246 @@ class StudyPlanSeeder extends Seeder
         }
 
         $purposes = ['exit_exam', 'entrance_exam', 'mid_exam', 'final_exam'];
-        $statuses = ['active', 'active', 'active', 'completed', 'cancelled'];
+        $statuses = ['active', 'active', 'active', 'completed'];
 
         $plansCreated = 0;
         $targetsCreated = 0;
         $tasksCreated = 0;
         $availabilitiesCreated = 0;
         $notificationsCreated = 0;
+        $sessionsCreated = 0;
+        $quizzesCreated = 0;
 
-        foreach ($departments as $dept) {
-            $student = $students->random();
-
-            $courses = Course::whereHas('departments', function ($q) use ($dept) {
-                $q->where('departments.id', $dept->id);
-            })->get();
-            if ($courses->isEmpty()) {
-                $courses = Course::take(3)->get();
-            }
-            if ($courses->isEmpty()) {
-                continue;
+        foreach ($departments->take(10) as $dept) {
+            // Always ensure Metasebiya has plans, plus other random students
+            $deptStudents = $students->where('department_id', $dept->id);
+            if ($deptStudents->isEmpty()) {
+                $deptStudents = collect([$students->random()]);
             }
 
-            foreach ($purposes as $purpose) {
-                $status = $statuses[array_rand($statuses)];
+            foreach ($deptStudents->take(2) as $student) {
+                $courses = Course::whereHas('departments', function ($q) use ($dept) {
+                    $q->where('departments.id', $dept->id);
+                })->get();
 
-                $examDate = match ($purpose) {
-                    'exit_exam' => Carbon::now()->addMonths(2),
-                    'entrance_exam' => Carbon::now()->addMonths(5),
-                    'mid_exam' => Carbon::now()->addWeeks(3),
-                    'final_exam' => Carbon::now()->addMonths(1),
-                };
+                if ($courses->isEmpty()) {
+                    $courses = Course::take(3)->get();
+                }
+                if ($courses->isEmpty()) {
+                    continue;
+                }
 
-                $plan = StudyPlan::create([
-                    'student_id' => $student->id,
-                    'purpose' => $purpose,
-                    'department_id' => $dept->id,
-                    'stream' => $purpose === 'exit_exam' ? 'General' : null,
-                    'exam_date' => $examDate->toDateString(),
-                    'status' => $status,
-                ]);
-                $plansCreated++;
+                foreach ($purposes as $purpose) {
+                    $status = $statuses[array_rand($statuses)];
 
-                $chapterTargets = collect();
-                $taskOrder = 1;
-                $scheduledDate = Carbon::now();
+                    $examDate = match ($purpose) {
+                        'exit_exam' => Carbon::now()->addMonths(2),
+                        'entrance_exam' => Carbon::now()->addMonths(5),
+                        'mid_exam' => Carbon::now()->addWeeks(3),
+                        'final_exam' => Carbon::now()->addMonths(1),
+                    };
 
-                foreach ($courses->take(4) as $course) {
-                    $target = StudyPlanTarget::create([
-                        'study_plan_id' => $plan->id,
-                        'target_type' => 'course',
-                        'course_id' => $course->id,
+                    $plan = StudyPlan::create([
+                        'student_id' => $student->id,
+                        'purpose' => $purpose,
+                        'department_id' => $dept->id,
+                        'stream' => $purpose === 'exit_exam' ? 'General' : null,
+                        'exam_date' => $examDate->toDateString(),
+                        'status' => $status,
+                        'created_at' => Carbon::now()->subDays(rand(10, 30)),
                     ]);
-                    $targetsCreated++;
+                    $plansCreated++;
 
-                    $chapters = Chapter::where('course_id', $course->id)->get();
-                    if ($chapters->isEmpty()) {
-                        $chapters = Chapter::where('course_id', $courses->first()->id)->take(2)->get();
-                    }
+                    $chapterTargets = collect();
+                    $taskOrder = 1;
+                    $scheduledDate = Carbon::now()->subDays(10);
 
-                    foreach ($chapters->take(3) as $chapter) {
-                        $chapterTarget = StudyPlanTarget::create([
+                    foreach ($courses->take(3) as $course) {
+                        $target = StudyPlanTarget::create([
                             'study_plan_id' => $plan->id,
-                            'target_type' => 'chapter',
-                            'chapter_id' => $chapter->id,
+                            'target_type' => 'course',
+                            'course_id' => $course->id,
                         ]);
                         $targetsCreated++;
-                        $chapterTargets->push($chapterTarget);
 
-                        $topics = Topic::where('chapter_id', $chapter->id)->get();
-                        foreach ($topics->take(2) as $topic) {
-                            $topicTarget = StudyPlanTarget::create([
-                                'study_plan_id' => $plan->id,
-                                'target_type' => 'topic',
-                                'topic_id' => $topic->id,
-                            ]);
-                            $targetsCreated++;
-
-                            $subTopics = SubTopic::where('topic_id', $topic->id)->get();
-                            foreach ($subTopics->take(1) as $subTopic) {
-                                StudyPlanTarget::create([
-                                    'study_plan_id' => $plan->id,
-                                    'target_type' => 'sub_topic',
-                                    'sub_topic_id' => $subTopic->id,
-                                ]);
-                                $targetsCreated++;
-                            }
+                        $chapters = Chapter::where('course_id', $course->id)->get();
+                        if ($chapters->isEmpty()) {
+                            $chapters = Chapter::take(2)->get();
                         }
 
-                        $tasksPerChapter = rand(2, 4);
-                        for ($i = 0; $i < $tasksPerChapter; $i++) {
-                            $scheduledDate = $scheduledDate->addDays(rand(1, 3));
-
-                            $timeSlots = [
-                                ['start' => '08:00', 'end' => '10:00'],
-                                ['start' => '10:00', 'end' => '12:00'],
-                                ['start' => '14:00', 'end' => '16:00'],
-                                ['start' => '16:00', 'end' => '18:00'],
-                                ['start' => '19:00', 'end' => '21:00'],
-                            ];
-                            $slot = $timeSlots[array_rand($timeSlots)];
-
-                            $taskStatus = match (true) {
-                                $status === 'completed' => 'completed',
-                                $status === 'paused' => array_rand([0, 1]) ? 'pending' : 'skipped',
-                                default => array_rand([0, 0, 0, 1, 1, 2]) === 0 ? 'completed' : 'pending',
-                            };
-
-                            $task = StudyPlanTask::create([
+                        foreach ($chapters->take(2) as $chapter) {
+                            $chapterTarget = StudyPlanTarget::create([
                                 'study_plan_id' => $plan->id,
-                                'study_plan_target_id' => $chapterTarget->id,
-                                'title' => $this->getTaskTitle($purpose, $i),
-                                'description' => $this->getTaskDescription($purpose, $i),
-                                'scheduled_date' => $scheduledDate->toDateString(),
-                                'start_time' => $slot['start'],
-                                'end_time' => $slot['end'],
-                                'planned_minutes' => 120,
-                                'status' => $taskStatus,
-                                'completed_at' => $taskStatus === 'completed'
-                                    ? $scheduledDate->copy()->addHours(rand(1, 3))
-                                    : null,
-                                'sort_order' => $taskOrder++,
+                                'target_type' => 'chapter',
+                                'chapter_id' => $chapter->id,
                             ]);
-                            $tasksCreated++;
+                            $targetsCreated++;
+                            $chapterTargets->push($chapterTarget);
 
-                            if (in_array($status, ['active', 'paused'])) {
-                                $notiType = (rand(0, 1) === 0) ? 'reminder' : 'suggestion';
-                                StudyPlanNotification::create([
-                                    'user_id' => $student->id,
+                            $topics = Topic::where('chapter_id', $chapter->id)->get();
+                            foreach ($topics->take(2) as $topic) {
+                                $topicTarget = StudyPlanTarget::create([
                                     'study_plan_id' => $plan->id,
-                                    'study_plan_task_id' => $task->id,
-                                    'type' => $notiType,
-                                    'title' => ucfirst($notiType) . ': ' . $task->title,
-                                    'message' => $this->getNotificationMessage($notiType, $task->title),
-                                    'is_read' => rand(0, 1) === 1,
-                                    'data' => [
-                                        'task_id' => $task->id,
-                                        'task_title' => $task->title,
-                                        'scheduled_date' => $task->scheduled_date->toDateString(),
-                                    ],
-                                    'scheduled_date' => $scheduledDate->toDateString(),
-                                    'scheduled_time' => $slot['start'],
+                                    'target_type' => 'topic',
+                                    'topic_id' => $topic->id,
                                 ]);
-                                $notificationsCreated++;
+                                $targetsCreated++;
+
+                                // Seed Topic Performance
+                                StudentTopicPerformance::updateOrCreate(
+                                    [
+                                        'student_id' => $student->id,
+                                        'topic_id' => $topic->id,
+                                    ],
+                                    [
+                                        'total_questions' => rand(15, 30),
+                                        'correct_answers' => rand(12, 25),
+                                        'wrong_answers' => rand(1, 5),
+                                        'mastery_score' => rand(75, 95),
+                                    ]
+                                );
+
+                                $subTopics = SubTopic::where('topic_id', $topic->id)->get();
+                                foreach ($subTopics->take(1) as $subTopic) {
+                                    StudyPlanTarget::create([
+                                        'study_plan_id' => $plan->id,
+                                        'target_type' => 'sub_topic',
+                                        'sub_topic_id' => $subTopic->id,
+                                    ]);
+                                    $targetsCreated++;
+                                }
+                            }
+
+                            $tasksPerChapter = rand(2, 3);
+                            for ($i = 0; $i < $tasksPerChapter; $i++) {
+                                $scheduledDate = $scheduledDate->copy()->addDays(1);
+
+                                $timeSlots = [
+                                    ['start' => '08:00', 'end' => '10:00'],
+                                    ['start' => '10:00', 'end' => '12:00'],
+                                    ['start' => '14:00', 'end' => '16:00'],
+                                    ['start' => '18:00', 'end' => '20:00'],
+                                ];
+                                $slot = $timeSlots[array_rand($timeSlots)];
+
+                                // Schedule past tasks as completed, future tasks as pending
+                                $isPast = $scheduledDate->isPast();
+                                $taskStatus = $isPast ? 'completed' : 'pending';
+
+                                $task = StudyPlanTask::create([
+                                    'study_plan_id' => $plan->id,
+                                    'study_plan_target_id' => $chapterTarget->id,
+                                    'title' => $this->getTaskTitle($purpose, $i),
+                                    'description' => $this->getTaskDescription($purpose, $i),
+                                    'scheduled_date' => $scheduledDate->toDateString(),
+                                    'start_time' => $slot['start'],
+                                    'end_time' => $slot['end'],
+                                    'planned_minutes' => 120,
+                                    'status' => $taskStatus,
+                                    'completed_at' => $taskStatus === 'completed' ? $scheduledDate->copy()->addHours(2) : null,
+                                    'sort_order' => $taskOrder++,
+                                ]);
+                                $tasksCreated++;
+
+                                // Seed Study Sessions for completed tasks
+                                if ($taskStatus === 'completed') {
+                                    $durationSecs = rand(3600, 7200); // 1 to 2 hours
+                                    StudySession::create([
+                                        'user_id' => $student->id,
+                                        'study_plan_task_id' => $task->id,
+                                        'session_type' => 'practice_session',
+                                        'started_at' => $scheduledDate->copy()->setTime(18, 0, 0),
+                                        'ended_at' => $scheduledDate->copy()->setTime(18, 0, 0)->addSeconds($durationSecs),
+                                        'duration_seconds' => $durationSecs,
+                                        'completion_percentage' => 100,
+                                    ]);
+                                    $sessionsCreated++;
+
+                                    // Seed Study Quiz & Answers
+                                    $quizSize = 10;
+                                    $quizScore = rand(8, 10);
+                                    $quiz = StudyQuiz::create([
+                                        'study_plan_task_id' => $task->id,
+                                        'student_id' => $student->id,
+                                        'size' => $quizSize,
+                                        'score' => $quizScore,
+                                        'status' => 'completed',
+                                        'created_at' => $scheduledDate->copy()->addHours(2),
+                                    ]);
+                                    $quizzesCreated++;
+                                }
+
+                                if (in_array($status, ['active', 'paused'])) {
+                                    $notiType = (rand(0, 1) === 0) ? 'reminder' : 'suggestion';
+                                    StudyPlanNotification::create([
+                                        'user_id' => $student->id,
+                                        'study_plan_id' => $plan->id,
+                                        'study_plan_task_id' => $task->id,
+                                        'type' => $notiType,
+                                        'title' => ucfirst($notiType) . ': ' . $task->title,
+                                        'message' => $this->getNotificationMessage($notiType, $task->title),
+                                        'is_read' => rand(0, 1) === 1,
+                                        'data' => [
+                                            'task_id' => $task->id,
+                                            'task_title' => $task->title,
+                                            'scheduled_date' => $task->scheduled_date->toDateString(),
+                                        ],
+                                        'scheduled_date' => $scheduledDate->toDateString(),
+                                        'scheduled_time' => $slot['start'],
+                                    ]);
+                                    $notificationsCreated++;
+                                }
                             }
                         }
                     }
-                }
 
-                $daySchedules = [
-                    [1, 3, 6],
-                    [2, 4, 0],
-                    [1, 5, 6],
-                ];
-                $schedule = $daySchedules[array_rand($daySchedules)];
-                foreach ($schedule as $day) {
-                    $isWeekend = in_array($day, [0, 6]);
-                    StudyPlanAvailability::create([
-                        'study_plan_id' => $plan->id,
-                        'day_of_week' => $day,
-                        'start_time' => $isWeekend ? '09:00' : '18:00',
-                        'end_time' => $isWeekend ? '13:00' : '21:00',
+                    // Availabilities
+                    $daySchedules = [[1, 3, 5], [2, 4, 6], [1, 2, 3, 4, 5]];
+                    $schedule = $daySchedules[array_rand($daySchedules)];
+                    foreach ($schedule as $day) {
+                        $isWeekend = in_array($day, [0, 6]);
+                        StudyPlanAvailability::create([
+                            'study_plan_id' => $plan->id,
+                            'day_of_week' => $day,
+                            'start_time' => $isWeekend ? '09:00' : '18:00',
+                            'end_time' => $isWeekend ? '13:00' : '21:00',
+                        ]);
+                        $availabilitiesCreated++;
+                    }
+
+                    // Create consecutive daily study sessions leading up to today to build an active streak (e.g. 5 days)
+                    for ($d = 0; $d <= 5; $d++) {
+                        $streakDate = Carbon::today()->subDays($d);
+                        StudySession::firstOrCreate(
+                            [
+                                'user_id' => $student->id,
+                                'started_at' => $streakDate->copy()->setTime(19, 0, 0),
+                            ],
+                            [
+                                'study_plan_task_id' => $plan->tasks()->first()?->id,
+                                'session_type' => 'revision_session',
+                                'ended_at' => $streakDate->copy()->setTime(20, 30, 0),
+                                'duration_seconds' => 5400, // 90 mins
+                                'completion_percentage' => 100,
+                            ]
+                        );
+                    }
+
+                    // Seed user activity log for recent login
+                    UserActivityLog::create([
+                        'user_id' => $student->id,
+                        'activity_type' => 'login',
+                        'description' => 'User logged in',
+                        'ip_address' => '127.0.0.1',
+                        'created_at' => Carbon::now()->subMinutes(rand(5, 60)),
                     ]);
-                    $availabilitiesCreated++;
-                }
 
-                $this->command->info("  [{$dept->name}] {$purpose} ({$status}) — {$chapterTargets->count()} targets, " . $plan->tasks()->count() . " tasks");
+                    $this->command->info("  [{$dept->name} / {$student->name}] {$purpose} ({$status}) — {$chapterTargets->count()} targets, " . $plan->tasks()->count() . " tasks");
+                }
             }
         }
 
-        $this->command->info("Study plans seeded: {$plansCreated} plans, {$targetsCreated} targets, {$tasksCreated} tasks, {$availabilitiesCreated} availabilities, {$notificationsCreated} notifications");
+        $this->command->info("Study plans successfully seeded: {$plansCreated} plans, {$targetsCreated} targets, {$tasksCreated} tasks, {$sessionsCreated} sessions, {$quizzesCreated} quizzes.");
     }
 
     private function getTaskTitle(string $purpose, int $index): string

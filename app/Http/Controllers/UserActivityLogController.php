@@ -304,7 +304,7 @@ class UserActivityLogController extends Controller
         $activitiesByType = $query->select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         $activitiesByStudent = $query->select('student_id')
             ->selectRaw('COUNT(*) as count')
@@ -517,7 +517,7 @@ class UserActivityLogController extends Controller
         $activitiesByType = UserActivityLog::select('activity_type')
             ->selectRaw('COUNT(*) as count')
             ->groupBy('activity_type')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         $recentActivities = UserActivityLog::with(['student'])
             ->orderBy('created_at', 'desc')

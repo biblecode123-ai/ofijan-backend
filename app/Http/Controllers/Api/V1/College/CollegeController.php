@@ -32,7 +32,7 @@ class CollegeController extends BaseController
     public function index(): JsonResponse
     {
         try {
-            $colleges = College::withCount('departments')->paginate(10);
+            $colleges = College::withCount('departments')->paginate(10); // eager:ok
             return $this->paginatedResponse($colleges, 'Colleges retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load colleges');

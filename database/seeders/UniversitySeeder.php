@@ -14,12 +14,13 @@ class UniversitySeeder extends Seeder
     public function run(): void
     {
         // 1. Clear tables to prevent duplication and respect integrity checks
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('social_media_handles')->truncate();
-        DB::table('travel_routes')->truncate();
-        DB::table('campuses')->truncate();
-        DB::table('universities')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('social_media_handles')->delete();
+            DB::table('travel_routes')->delete();
+            DB::table('campuses')->delete();
+            DB::table('universities')->delete();
 
         // 2. Comprehensive 45 University Struct Mapping Data from Source Material
         $universitiesData = [
@@ -265,6 +266,14 @@ class UniversitySeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+        }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
 }

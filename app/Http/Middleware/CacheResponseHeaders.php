@@ -10,15 +10,20 @@ class CacheResponseHeaders
 {
     private array $cacheableRoutes = [
         'api/departments' => 3600,
-        'api/departments/public' => 3600,
+        'api/v1/departments' => 3600,
         'api/colleges' => 3600,
+        'api/v1/colleges' => 3600,
         'api/exam-categories' => 1800,
+        'api/v1/exam-categories' => 1800,
         'api/topics' => 1800,
+        'api/v1/topics' => 1800,
+        'api/exams/public' => 300,
+        'api/v1/exams/public' => 300,
         'api/platform-stats' => 300,
         'api/general/info' => 3600,
         'api/homepage' => 60,
-        'api/exams/public' => 300,
         'api/leaderboard' => 300,
+        'api/v1/leaderboard' => 300,
     ];
 
     public function handle(Request $request, Closure $next): Response

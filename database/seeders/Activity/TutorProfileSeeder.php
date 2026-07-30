@@ -55,7 +55,7 @@ class TutorProfileSeeder extends Seeder
             $city = $cities[array_rand($cities)];
 
             $data = [
-                'user_id' => $student->id,
+                'student_id' => $student->id,
                 'bio' => $bios[$index % count($bios)],
                 'status' => $index < 8 ? 'active' : 'inactive',
                 'phone' => '+2519' . str_pad(mt_rand(10000000, 99999999), 8, '0', STR_PAD_LEFT),
@@ -89,7 +89,7 @@ class TutorProfileSeeder extends Seeder
             }
 
             TutorProfile::updateOrCreate(
-                ['user_id' => $student->id],
+                ['student_id' => $student->id],
                 $data
             );
         }

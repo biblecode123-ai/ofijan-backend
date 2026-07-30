@@ -13,7 +13,7 @@ class TutorMessageSeeder extends Seeder
     {
         $tutorProfiles = TutorProfile::where('status', 'active')->get();
         $students = User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
-            ->whereNotIn('id', $tutorProfiles->pluck('user_id'))
+            ->whereNotIn('id', $tutorProfiles->pluck('student_id'))
             ->take(3)
             ->get();
 

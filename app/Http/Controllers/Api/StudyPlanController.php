@@ -33,7 +33,7 @@ class StudyPlanController extends Controller
             $query = StudyPlan::with(['department', 'targets', 'availabilities', 'student']);
 
             $user = auth()->user();
-            if ($user && $user->role !== 'admin') {
+            if ($user && $user->role()?->first()?->slug !== 'admin') {
                 $query->where('student_id', $user->id);
             }
 
@@ -253,13 +253,25 @@ class StudyPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
-        $service = new \App\Services\StudyPlanService();
-        $progress = $service->getProgress($studyPlan);
+        try {
+            $service = app(\App\Services\StudyPlanService::class);
+            $progress = $service->getProgress($studyPlan);
 
-        return response()->json([
-            'success' => true,
-            'data' => $progress,
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $progress,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan progress error: ' . $e->getMessage(), [
+                'study_plan_id' => $studyPlan->id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan progress',
+                'error' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred',
+            ], 500);
+        }
     }
 
     /**
@@ -267,13 +279,25 @@ class StudyPlanController extends Controller
      */
     public function dashboard(): JsonResponse
     {
-        $service = new \App\Services\StudyPlanService();
-        $summary = $service->getDashboardSummary(auth()->id() ?? 1);
+        try {
+            $service = app(\App\Services\StudyPlanService::class);
+            $summary = $service->getDashboardSummary(auth()->id() ?? 1);
 
-        return response()->json([
-            'success' => true,
-            'data' => $summary,
-        ]);
+            return response()->json([
+                'success' => true,
+                'data' => $summary,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('StudyPlan dashboard error: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load study plan dashboard',
+                'error' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred',
+            ], 500);
+        }
     }
 
     /**

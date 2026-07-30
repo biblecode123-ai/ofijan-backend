@@ -4,19 +4,28 @@ namespace App\Services;
 
 use App\Models\Question;
 use App\Models\AIQuestionExplanation;
-use Illuminate\Support\Facades\Http;
+use App\Services\AIImport\AIProviderManager;
 use Illuminate\Support\Facades\Log;
 
 class AIExplanationService
 {
-    protected string $apiKey;
-    protected string $model;
-    protected string $baseUrl = 'https://api.openai.com/v1/chat/completions';
+    private AIProviderManager $aiManager;
+    private ?int $userId = null;
 
     public function __construct()
     {
-        $this->apiKey = env('OPENAI_API_KEY') ?? config('services.openai.key') ?? '';
-        $this->model = env('OPENAI_MODEL', 'gpt-4.1-mini');
+        $this->aiManager = (new AIProviderManager())
+            ->setFeature('explanation');
+    }
+
+    /**
+     * Set the authenticated user ID for request logging.
+     */
+    public function setUserContext(?int $userId): self
+    {
+        $this->userId = $userId;
+        $this->aiManager->setUserId($userId);
+        return $this;
     }
 
     /**
@@ -38,9 +47,9 @@ class AIExplanationService
             return $cached->ai_explanation;
         }
 
-        Log::info("AI Explanation cache MISS for question ID: {$question->id}. Generating via OpenAI...");
+        Log::info("AI Explanation cache MISS for question ID: {$question->id}. Generating via AIProviderManager...");
 
-        // 2. Generate with AI
+        // 2. Generate with AI using the multi-provider failover chain
         $explanation = $this->generateWithAI($question, $studentAnswer);
 
         if ($explanation) {
@@ -60,12 +69,13 @@ class AIExplanationService
     }
 
     /**
-     * Call OpenAI API to generate explanation.
+     * Generate explanation using AIProviderManager's multi-provider failover chain.
      */
     protected function generateWithAI(Question $question, string $studentAnswer): ?string
     {
-        if (empty($this->apiKey)) {
-            Log::error('OpenAI API key is missing in AIExplanationService.');
+        // Fail fast if no AI provider is configured
+        if (!$this->aiManager->isConfigured()) {
+            Log::error('AIExplanationService: AI provider is not configured.');
             return null;
         }
 
@@ -76,7 +86,7 @@ class AIExplanationService
 
         $questionText = $question->question_text;
         $manualExplanation = $question->explanation ?? 'No manual explanation provided.';
-        
+
         // Find correct answer & options context
         $correctAnswer = '';
         $optionsText = '';
@@ -92,7 +102,9 @@ class AIExplanationService
             $correctAnswer = $question->answer ?? 'Not specified';
         }
 
-        $prompt = "You are a premium, supportive, and educational AI Tutor. Explain this question to a student who is studying.\n\n"
+        $systemPrompt = "You are a professional educational tutor designed to help students learn effectively. Return your response in beautifully formatted markdown.";
+
+        $userPrompt = "You are a premium, supportive, and educational AI Tutor. Explain this question to a student who is studying.\n\n"
             . "Question: {$questionText}\n"
             . ($optionsText ? "Options:\n{$optionsText}\n" : "")
             . "Student's Selected Answer: {$studentAnswer}\n"
@@ -108,36 +120,21 @@ class AIExplanationService
             . "Format the response using clean Markdown with headings, bullet points, and key points highlighted in bold.";
 
         try {
-            $response = Http::timeout(30)
-                ->withHeaders([
-                    'Authorization' => "Bearer {$this->apiKey}",
-                    'Content-Type' => 'application/json',
-                ])
-                ->post($this->baseUrl, [
-                    'model' => $this->model,
-                    'messages' => [
-                        [
-                            'role' => 'system',
-                            'content' => 'You are a professional educational tutor designed to help students learn effectively. Return your response in beautifully formatted markdown.'
-                        ],
-                        [
-                            'role' => 'user',
-                            'content' => $prompt
-                        ]
-                    ],
-                    'temperature' => 0.7,
-                    'max_tokens' => 2048,
-                ]);
+            $result = $this->aiManager->generateText($systemPrompt, $userPrompt);
 
-            if ($response->successful()) {
-                $data = $response->json();
-                return $data['choices'][0]['message']['content'] ?? null;
+            if (empty($result)) {
+                Log::error('AIExplanationService: empty response from AI provider');
+                return null;
             }
 
-            Log::error('AIExplanationService API error: ' . $response->body());
-            return null;
+            Log::info("AI Explanation generated for question ID: {$question->id}", [
+                'provider' => $this->aiManager->getProviderName(),
+                'model' => $this->aiManager->getModelName(),
+            ]);
 
-        } catch (\Exception $e) {
+            return $result;
+
+        } catch (\Throwable $e) {
             Log::error('AIExplanationService Exception: ' . $e->getMessage());
             return null;
         }

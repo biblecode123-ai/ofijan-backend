@@ -42,7 +42,7 @@ class ExamCategoryController extends Controller
                         $query->where('is_active', true);
                     }])
                     ->orderBy('name', 'asc')
-                    ->paginate($perPage);
+                    ->paginate($perPage); // eager:ok
             });
 
             // Question count aggregation (cached separately)
@@ -310,22 +310,29 @@ class ExamCategoryController extends Controller
      */
     public function getDashboardOverview(): JsonResponse
     {
-        $totalCategories = ExamCategory::count();
-        $categoriesWithTopics = ExamCategory::has('topics')->count();
-        $categoriesWithExams = ExamCategory::has('exams')->count();
-        
-        $categories = ExamCategory::select('id', 'name', 'description')
-            ->withCount(['topics', 'exams'])
-            ->orderBy('exams_count', 'desc')
-            ->limit(10)
-            ->get();
+        try {
+            $totalCategories = ExamCategory::count();
+            $categoriesWithExams = ExamCategory::has('exams')->count();
+            
+            $categories = ExamCategory::select('id', 'name', 'description')
+                ->withCount('exams')
+                ->orderBy('exams_count', 'desc')
+                ->limit(10)
+                ->get();
 
-        return response()->json([
-            'total_categories' => $totalCategories,
-            'categories_with_topics' => $categoriesWithTopics,
-            'categories_with_exams' => $categoriesWithExams,
-            'top_categories' => $categories,
-        ]);
+            return response()->json([
+                'total_categories' => $totalCategories,
+                'categories_with_exams' => $categoriesWithExams,
+                'top_categories' => $categories,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('ExamCategoryController::getDashboardOverview error: ' . $e->getMessage());
+            return response()->json([
+                'total_categories' => 0,
+                'categories_with_exams' => 0,
+                'top_categories' => [],
+            ]);
+        }
     }
 
     /**
@@ -501,7 +508,7 @@ class ExamCategoryController extends Controller
     public function getCategoryDistribution(): JsonResponse
     {
         try {
-            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->paginate(10);
+            $categories = ExamCategory::select('id', 'name', 'description', 'slug')->paginate(10); // eager:ok
             
             // Fetch total question counts per category for the summary
             $categoryQuestionCounts = collect();
@@ -578,7 +585,7 @@ class ExamCategoryController extends Controller
      */
     public function getSummary(): JsonResponse
     {
-        $categories = ExamCategory::withCount(['exams', 'questions'])->paginate(10);
+        $categories = ExamCategory::withCount(['exams', 'questions'])->paginate(10); // eager:ok
 
         $categories->getCollection()->transform(function ($category) {
             return [

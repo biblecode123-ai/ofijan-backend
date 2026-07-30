@@ -1356,13 +1356,16 @@ class QuestionController extends Controller
     /**
      * Improve a question's options and explanation using AI.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\JsonResponse
      */
-    public function improve($id): JsonResponse
+    public function improve(Request $request, $id): JsonResponse
     {
         try {
-            $result = $this->questionImprovementService->improveQuestion((int) $id);
+            $result = $this->questionImprovementService
+                ->setUserContext($request->user()?->id)
+                ->improveQuestion((int) $id);
 
             if (!$result['success']) {
                 return response()->json($result, 422);

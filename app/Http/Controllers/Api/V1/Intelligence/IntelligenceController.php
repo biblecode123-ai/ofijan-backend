@@ -98,7 +98,7 @@ class IntelligenceController extends Controller
         $competitors = Competitor::select(['id', 'name', 'slug', 'website', 'country', 'city', 'status'])
             ->whereNotNull('website')
             ->orderBy('name', 'asc')
-            ->paginate($perPage);
+            ->paginate($perPage); // eager:ok
 
         $competitors->getCollection()->transform(fn($c) => [
             'id' => $c->id,
@@ -265,7 +265,7 @@ class IntelligenceController extends Controller
         $sortOrder = $request->input('sort_order') === 'asc' ? 'asc' : 'desc';
 
         $paginated = IntelligenceReport::orderBy($sortBy, $sortOrder)
-            ->paginate($perPage);
+            ->paginate($perPage); // eager:ok
 
         $paginated->getCollection()->transform(fn($report) => [
             'id' => $report->id,
@@ -314,7 +314,7 @@ class IntelligenceController extends Controller
         $unreadCount = (int) IntelligenceAlert::where('is_read', false)->count();
 
         $alerts = $query->orderBy($sortBy, $sortOrder)
-            ->paginate($perPage);
+            ->paginate($perPage); // eager:ok
 
         $alerts->getCollection()->transform(fn($alert) => [
             'id' => $alert->id,

@@ -9,14 +9,13 @@ class QuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
         try {
-            echo "Truncating questions & exam_questions tables...\n";
-            DB::table('questions')->truncate();
-            DB::table('exam_questions')->truncate();
-
             DB::beginTransaction();
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+            echo "Clearing questions & exam_questions tables...\n";
+            DB::table('questions')->delete();
+            DB::table('exam_questions')->delete();
             try {
                 echo "Seeding questions...\n";
                 $allPivotData = [];

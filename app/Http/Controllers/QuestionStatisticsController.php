@@ -17,7 +17,7 @@ class QuestionStatisticsController extends Controller
 
         $question = Question::with(['options', 'topic'])->findOrFail($questionId);
 
-        if ($user->role === 'teacher') {
+        if ($user->role()?->first()?->slug === 'teacher') {
             $hasAccess = Exam::where('created_by', $user->id)
                 ->whereHas('questions', function ($q) use ($questionId) {
                     $q->where('id', $questionId);
@@ -103,7 +103,7 @@ class QuestionStatisticsController extends Controller
 
         $exam = Exam::findOrFail($examId);
 
-        if ($user->role === 'teacher' && $exam->created_by !== $user->id) {
+        if ($user->role()?->first()?->slug === 'teacher' && $exam->created_by !== $user->id) {
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 
@@ -193,7 +193,7 @@ class QuestionStatisticsController extends Controller
 
         $exam = Exam::findOrFail($examId);
 
-        if ($user->role === 'teacher' && $exam->created_by !== $user->id) {
+        if ($user->role()?->first()?->slug === 'teacher' && $exam->created_by !== $user->id) {
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 

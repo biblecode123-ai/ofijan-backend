@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * App\Models\TutorProfile
  *
  * @property int $id
- * @property int $user_id
+ * @property int $student_id
  * @property string|null $bio
  * @property string $status
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereStudentId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TutorProfile whereUpdatedAt($value)
  * @mixin \Eloquent
  */
@@ -40,7 +40,7 @@ class TutorProfile extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
+        'student_id',
         'bio',
         'status',
     ];
@@ -51,7 +51,7 @@ class TutorProfile extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'student_id');
     }
 
     public function grades()

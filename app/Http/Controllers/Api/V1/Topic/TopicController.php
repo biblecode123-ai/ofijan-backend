@@ -35,7 +35,7 @@ class TopicController extends BaseController
         $query->having('questions_count', '>=', $minQuestions);
 
         $topics = $query->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -206,7 +206,7 @@ class TopicController extends BaseController
             ->where('difficulty_level', $difficulty)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return $this->successResponse(TopicResource::collection($topics));
     }
@@ -220,7 +220,7 @@ class TopicController extends BaseController
             ->where('is_active', true)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return TopicResource::collection($topics);
     }
@@ -259,7 +259,7 @@ class TopicController extends BaseController
         $perPage = $request->get('per_page', 10);
         $topics = $query->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate($perPage);
+            ->paginate($perPage); // eager:ok
 
         return $this->successResponse(TopicResource::collection($topics));
     }
@@ -398,7 +398,7 @@ class TopicController extends BaseController
             $query->where('topic_name', 'like', '%'.$search.'%');
         }
 
-        $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage);
+        $topics = $query->orderBy('topic_name', 'asc')->paginate($perPage); // eager:ok
 
         $formattedTopics = collect($topics->items())->map(function ($topic) {
             return [
@@ -467,7 +467,7 @@ class TopicController extends BaseController
             $query->orderBy('questions_count', 'desc');
         }
 
-        $topics = $query->paginate($perPage);
+        $topics = $query->paginate($perPage); // eager:ok
 
         $formattedTopics = collect($topics->items())->map(function ($topic) {
             return [
@@ -510,7 +510,7 @@ class TopicController extends BaseController
             ->whereJsonContains('tags', $request->tags)
             ->withCount('questions')
             ->orderBy('topic_name', 'asc')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return $this->successResponse(TopicResource::collection($topics));
     }

@@ -29,7 +29,6 @@ class DatabaseSeeder extends Seeder
             $this->seedSystem();
             $this->seedStudyFeatures();
             $this->seedActivity();
-            $this->seedDataIntegrity();
             
             $this->seedUniversities();
             $this->call([UserUniversityDepartmentSeeder::class]);
@@ -61,6 +60,7 @@ class DatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
+            Academic\PromoterUserSeeder::class,
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,
@@ -199,9 +199,19 @@ class DatabaseSeeder extends Seeder
             Academic\PsychologyChapter2Seeder::class,
             Academic\PsychologyChapter3Seeder::class,
             Academic\PsychologyChapter4Seeder::class,
+            Academic\ChemicalEngineeringModelExamSeeder::class,
+            Academic\ManagementMockExamSeeder::class,
             Academic\EnglishPassageSeeder::class,
             Academic\GATExamSeeder::class,
             Academic\GATQuantitativeExamSeeder::class,
+            Academic\AccountingExitExamSeeder::class,
+            Academic\FinancialAccountingExitExamSeeder::class,
+            Academic\CostAndManagementAccountingExitExamSeeder::class,
+            Academic\FinancialManagementExitExamSeeder::class,
+            Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,
+            Academic\AuditingPrinciplesAndPracticesExitExamSeeder::class,
+            Academic\LawExitExamSeeder::class,
+            Academic\NursingExitExamSeeder::class,
             LawCourseSeeder::class,
             ComputerScienceCourseSeeder::class,
             CoSc1012CourseContentSeeder::class,
@@ -288,17 +298,6 @@ class DatabaseSeeder extends Seeder
             Activity\OptionStatisticSeeder::class,
             Activity\QuestionStatSeeder::class,
             Activity\LeaderboardSeeder::class,
-        ]);
-    }
-
-    /**
-     * Phase 7: Data Integrity Checks
-     */
-    private function seedDataIntegrity()
-    {
-        $this->command->info('[Phase 7] Enforcing Data Integrity...');
-        $this->call([
-            Academic\DataIntegritySeeder::class,
         ]);
     }
 

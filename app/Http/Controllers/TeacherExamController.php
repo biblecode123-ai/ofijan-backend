@@ -283,7 +283,7 @@ class TeacherExamController extends Controller
         $topics = Topic::where('is_active', true)
             ->select('id', 'topic_name')
             ->orderBy('topic_name')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return response()->json(['topics' => $topics]);
     }
@@ -295,7 +295,7 @@ class TeacherExamController extends Controller
     {
         $categories = ExamCategory::select('id', 'name', 'slug')
             ->orderBy('name')
-            ->paginate(10);
+            ->paginate(10); // eager:ok
 
         return response()->json(['categories' => $categories]);
     }

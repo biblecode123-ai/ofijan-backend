@@ -39,6 +39,10 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
+            // Global rate limiter: 120 requests/minute per IP/user
+            // Returns HTTP 429 when exceeded — prevents AI timeout blocks from cascading
+            // into 502/503 across all endpoints by rejecting excess requests early.
+            'throttle:api',
             // Use Laravel's built-in HandleCors (in global middleware) instead of custom CORS middleware
             // to avoid duplicate header handling. Custom CORS logic is preserved in the global stack.
             \App\Http\Middleware\CaptureXSource::class,

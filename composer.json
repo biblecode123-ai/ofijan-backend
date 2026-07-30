@@ -58,7 +58,8 @@
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
         ],
-        "check:tables": "php scripts/check_table_names.php"
+        "check:tables": "php scripts/check_table_names.php",
+        "check:eager": "php scripts/check_eager_loading.php"
     },
     "extra": {
         "laravel": {

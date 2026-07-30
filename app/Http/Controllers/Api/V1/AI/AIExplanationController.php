@@ -33,7 +33,9 @@ class AIExplanationController extends BaseController
             $question = Question::findOrFail($request->question_id);
             $studentAnswer = $request->student_answer;
 
-            $aiExplanation = $this->aiExplanationService->getExplanation($question, $studentAnswer);
+            $aiExplanation = $this->aiExplanationService
+                ->setUserContext($request->user()?->id)
+                ->getExplanation($question, $studentAnswer);
 
             if ($aiExplanation) {
                 return $this->successResponse(['ai_explanation' => $aiExplanation]);

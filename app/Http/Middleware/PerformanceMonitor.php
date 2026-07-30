@@ -20,8 +20,8 @@ class PerformanceMonitor
 
         $duration = (microtime(true) - $this->startTime) * 1000;
 
-        if ($duration > 2000) {
-            Log::warning('Slow API request detected', [
+        if ($duration > 500) {
+            Log::warning('Slow API request detected (>500ms)', [
                 'method' => $request->method(),
                 'path' => $request->path(),
                 'duration_ms' => round($duration, 2),

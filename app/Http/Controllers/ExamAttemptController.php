@@ -69,7 +69,7 @@ class ExamAttemptController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             abort(403, 'Unauthorized access to this exam attempt.');
         }
 
@@ -497,7 +497,7 @@ class ExamAttemptController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -529,7 +529,7 @@ class ExamAttemptController extends Controller
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

@@ -44,7 +44,8 @@ class VisualizationController extends BaseController
             $question = Question::with(['options', 'topic', 'chapter', 'course'])
                 ->findOrFail($id);
 
-            $service = new VisualizationService();
+            $service = (new VisualizationService())
+                ->setUserContext(auth()->id());
             $visualization = $service->generateForQuestion($question);
 
             return $this->successResponse($visualization, 'Visualization generated successfully');
@@ -59,7 +60,8 @@ class VisualizationController extends BaseController
             $question = Question::with(['options', 'topic', 'chapter', 'course'])
                 ->findOrFail($id);
 
-            $service = new VisualizationService();
+            $service = (new VisualizationService())
+                ->setUserContext(auth()->id());
             $visualization = $service->generateForQuestion($question, force: true);
 
             return $this->successResponse($visualization, 'Visualization regenerated successfully');
@@ -108,7 +110,8 @@ class VisualizationController extends BaseController
             ->whereIn('id', $questionIds)
             ->get();
 
-        $service = new VisualizationService();
+        $service = (new VisualizationService())
+            ->setUserContext(auth()->id());
         $results = $service->generateForQuestions($questions->all());
 
         return $this->successResponse($results, 'Batch visualization complete');
@@ -118,7 +121,8 @@ class VisualizationController extends BaseController
     {
         $async = $request->boolean('async', true);
 
-        $service = new VisualizationService();
+        $service = (new VisualizationService())
+            ->setUserContext(auth()->id());
         $result = $service->generateForExam($examId, $async);
 
         if ($async) {
@@ -132,7 +136,8 @@ class VisualizationController extends BaseController
     {
         $async = $request->boolean('async', true);
 
-        $service = new VisualizationService();
+        $service = (new VisualizationService())
+            ->setUserContext(auth()->id());
         $result = $service->generateForChapter($chapterId, $async);
 
         if ($async) {
@@ -146,7 +151,8 @@ class VisualizationController extends BaseController
     {
         $async = $request->boolean('async', true);
 
-        $service = new VisualizationService();
+        $service = (new VisualizationService())
+            ->setUserContext(auth()->id());
         $result = $service->generateForSubject($courseId, $async);
 
         if ($async) {

@@ -9,11 +9,11 @@ class PersonalAccessTokensSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('personal_access_tokens')->truncate();
-
         DB::beginTransaction();
         try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('personal_access_tokens')->delete();
+
             // Find how many chunks there are
             $numChunks = count(glob(database_path('seeders/Refactored/PersonalAccessTokensSeederChunk*.php')));
             

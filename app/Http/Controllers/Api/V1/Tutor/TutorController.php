@@ -31,7 +31,7 @@ class TutorController extends BaseController
         }
 
         $user = User::find($request->student_id);
-        if (!$user || $user->role !== 'student') {
+        if (!$user || $user->role()?->first()?->slug !== 'student') {
             return $this->errorResponse('Only students can become tutors', 422);
         }
 

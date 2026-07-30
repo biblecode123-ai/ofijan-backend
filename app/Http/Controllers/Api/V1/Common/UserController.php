@@ -27,7 +27,7 @@ class UserController extends BaseController
      */
     public function user(Request $request): UserResource
     {
-        return new UserResource($request->user()->loadMissing('university'));
+        return new UserResource($request->user()->loadMissing(['university', 'role']));
     }
 
     /**
@@ -329,6 +329,9 @@ class UserController extends BaseController
 
             \Log::info('User created successfully', ['user_id' => $user->id, 'email' => $user->email]);
 
+            // Load the role relationship so UserResource returns the correct slug
+            $user->load('role');
+
             return new UserResource($user);
         }
         catch (\Illuminate\Database\QueryException $e) {
@@ -372,7 +375,7 @@ class UserController extends BaseController
         $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
 
         // Build query with optional eager loading
-        $query = User::query();
+        $query = User::with('role');
         if (!empty($relationshipsToLoad)) {
             $query->with($relationshipsToLoad);
         }
@@ -401,7 +404,7 @@ class UserController extends BaseController
      */
     public function update(Request $request, $id): UserResource|\Illuminate\Http\JsonResponse
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
@@ -456,7 +459,7 @@ class UserController extends BaseController
      */
     public function activate($id): UserResource
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
         $user->update(['is_active' => true]);
 
         return new UserResource($user);
@@ -470,7 +473,7 @@ class UserController extends BaseController
      */
     public function deactivate($id): UserResource
     {
-        $user = User::findOrFail($id);
+        $user = User::with('role')->findOrFail($id);
         $user->update(['is_active' => false]);
 
         return new UserResource($user);

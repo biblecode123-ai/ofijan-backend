@@ -32,7 +32,7 @@ class CompetitorController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = max(1, min((int) $request->input('per_page', 20), 100));
-        $competitors = Competitor::orderBy('created_at', 'desc')->paginate($perPage);
+        $competitors = Competitor::orderBy('created_at', 'desc')->paginate($perPage); // eager:ok
         return CompetitorResource::collection($competitors);
     }
 
@@ -70,7 +70,7 @@ class CompetitorController extends Controller
     public function allFeatures(Request $request): JsonResponse
     {
         $perPage = max(1, min((int) $request->input('per_page', 20), 100));
-        return response()->json(CompetitorFeature::orderBy('created_at', 'desc')->paginate($perPage));
+        return response()->json(CompetitorFeature::orderBy('created_at', 'desc')->paginate($perPage)); // eager:ok
     }
 
     public function pricing(string $id): JsonResponse
@@ -81,7 +81,7 @@ class CompetitorController extends Controller
     public function allPricing(Request $request): JsonResponse
     {
         $perPage = max(1, min((int) $request->input('per_page', 20), 100));
-        return response()->json(CompetitorPricing::orderBy('created_at', 'desc')->paginate($perPage));
+        return response()->json(CompetitorPricing::orderBy('created_at', 'desc')->paginate($perPage)); // eager:ok
     }
 
     public function products(string $id): JsonResponse
@@ -100,7 +100,7 @@ class CompetitorController extends Controller
         $sortBy = in_array($request->input('sort_by', 'created_at'), ['created_at', 'confidence_score']) ? $request->input('sort_by', 'created_at') : 'created_at';
         $sortOrder = $request->input('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
 
-        $paginated = AIInsight::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($insight) {
+        $paginated = AIInsight::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($insight) { // eager:ok
             return [
                 'id' => $insight->id,
                 'competitor_id' => $insight->competitor_id,
@@ -137,7 +137,7 @@ class CompetitorController extends Controller
         $sortBy = in_array($request->input('sort_by', 'followers'), ['followers', 'created_at', 'username']) ? $request->input('sort_by', 'followers') : 'followers';
         $sortOrder = $request->input('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
 
-        $paginated = CompetitorSocialAccount::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($account) {
+        $paginated = CompetitorSocialAccount::orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($account) { // eager:ok
             return [
                 'id' => $account->id,
                 'competitor_id' => $account->competitor_id,
@@ -160,7 +160,7 @@ class CompetitorController extends Controller
     public function allContentItems(Request $request): JsonResponse
     {
         $perPage = max(1, min((int) $request->input('per_page', 20), 100));
-        return response()->json(CompetitorContent::orderBy('created_at', 'desc')->paginate($perPage));
+        return response()->json(CompetitorContent::orderBy('created_at', 'desc')->paginate($perPage)); // eager:ok
     }
 
     public function campaigns(string $id): JsonResponse
@@ -171,7 +171,7 @@ class CompetitorController extends Controller
     public function allCampaigns(Request $request): JsonResponse
     {
         $perPage = max(1, min((int) $request->input('per_page', 20), 100));
-        return response()->json(MarketingCampaign::orderBy('created_at', 'desc')->paginate($perPage));
+        return response()->json(MarketingCampaign::orderBy('created_at', 'desc')->paginate($perPage)); // eager:ok
     }
 
     public function alerts(Request $request): JsonResponse
@@ -194,7 +194,7 @@ class CompetitorController extends Controller
 
         $unreadCount = (int) IntelligenceAlert::where('is_read', false)->count();
 
-        $paginated = $query->orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($alert) {
+        $paginated = $query->orderBy($sortBy, $sortOrder)->paginate($perPage)->through(function ($alert) { // eager:ok
             return [
                 'id' => $alert->id,
                 'competitor_id' => null,

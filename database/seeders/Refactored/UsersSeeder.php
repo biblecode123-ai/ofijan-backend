@@ -9,11 +9,11 @@ class UsersSeeder extends Seeder
 {
         public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('users')->truncate();
-
         DB::beginTransaction();
         try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('users')->delete();
+
             for ($i = 1; $i <= 11; $i++) {
                 $method = "seedPart{$i}";
                 if (method_exists($this, $method)) {

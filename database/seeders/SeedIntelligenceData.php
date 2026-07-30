@@ -10,22 +10,24 @@ class SeedIntelligenceData extends Seeder
 {
     public function run(): void
     {
-        $category = CompetitorCategory::create([
-            'name' => 'EdTech',
-            'slug' => 'edtech'
-        ]);
+        $category = CompetitorCategory::firstOrCreate(
+            ['slug' => 'edtech'],
+            ['name' => 'EdTech']
+        );
 
         $competitors = [
             'ET EXAM', 'Ethio Matric', 'UniExit', 'Zegju', 'Fetena', 'EthioExit', 'NOViQ'
         ];
 
         foreach ($competitors as $name) {
-            Competitor::create([
-                'category_id' => $category->id,
-                'name' => $name,
-                'slug' => \Illuminate\Support\Str::slug($name),
-                'country' => 'Ethiopia'
-            ]);
+            Competitor::firstOrCreate(
+                ['slug' => \Illuminate\Support\Str::slug($name)],
+                [
+                    'category_id' => $category->id,
+                    'name' => $name,
+                    'country' => 'Ethiopia'
+                ]
+            );
         }
     }
 }

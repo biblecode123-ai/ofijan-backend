@@ -44,7 +44,7 @@ class TutorApplicationSeeder extends Seeder
         $rows = [];
 
         foreach ($tutorProfiles as $index => $profile) {
-            $user = DB::table('users')->where('id', $profile->user_id)->first();
+            $user = DB::table('users')->where('id', $profile->student_id)->first();
             if (!$user) continue;
 
             $subjectIndex = $index % count($subjects);
@@ -62,7 +62,7 @@ class TutorApplicationSeeder extends Seeder
             }
 
             $rows[] = [
-                'user_id' => $profile->user_id,
+                'user_id' => $profile->student_id,
                 'status' => $status,
                 'full_name' => $user->name,
                 'phone' => $profile->phone ?? '+2519' . str_pad(mt_rand(10000000, 99999999), 8, '0', STR_PAD_LEFT),

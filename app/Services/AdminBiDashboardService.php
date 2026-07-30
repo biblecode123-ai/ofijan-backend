@@ -175,22 +175,13 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_user_distribution';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // Instead of plucking ALL student IDs into memory, use a shared subquery
-            // that applies the role check directly on each aggregation query.
-            $studentSub = function ($q) {
-                $q->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
-                });
-            };
-
             // Users by department (via dept_id FK -> departments table)
-            $byDepartment = User::join('departments', 'users.dept_id', '=', 'departments.id')
+            // Uses a derived table subquery instead of closure-based whereExists
+            // to avoid ambiguous column reference issues in MySQL strict mode
+            $byDepartment = DB::table('departments')
+                ->join(DB::raw('(SELECT u2.id, u2.dept_id, u2.university, u2.university_id, u2.is_active, u2.is_premium, u2.created_at FROM users u2 INNER JOIN roles r ON r.id = u2.role_id AND r.slug = "student") as users_only'), 'users_only.dept_id', '=', 'departments.id')
                 ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('users.dept_id')
-                ->where($studentSub)
+                ->whereNotNull('users_only.dept_id')
                 ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total')
                 ->limit(20)
@@ -205,10 +196,16 @@ class AdminBiDashboardService
             // Users by university (from users.university string field)
             $byUniversity = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university')) {
-                $byUniversity = User::select('university', DB::raw('COUNT(*) as total'))
+                $byUniversity = DB::table('users')
+                    ->select('university', DB::raw('COUNT(*) as total'))
                     ->whereNotNull('university')
                     ->where('university', '!=', '')
-                    ->where($studentSub)
+                    ->whereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('roles')
+                            ->whereColumn('roles.id', 'users.role_id')
+                            ->where('roles.slug', 'student');
+                    })
                     ->groupBy('university')
                     ->orderByDesc('total')
                     ->limit(20)
@@ -223,32 +220,49 @@ class AdminBiDashboardService
             // Users by university_id FK
             $byUniversityFk = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
-                // Fetch university names separately (just the top ones, small batch)
-                $uniIds = User::select('university_id', DB::raw('COUNT(*) as total'))
+                // Use raw subquery to avoid ambiguous column issues with closure-based whereExists
+                $studentsOnlyUni = DB::raw('(SELECT u2.id, u2.university_id, u2.is_active, u2.is_premium, u2.created_at FROM users u2 INNER JOIN roles r ON r.id = u2.role_id AND r.slug = "student") as users_only_uni');
+
+                $uniIds = DB::table('users')
+                    ->select('university_id', DB::raw('COUNT(*) as total'))
                     ->whereNotNull('university_id')
-                    ->where($studentSub)
+                    ->whereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('roles')
+                            ->whereColumn('roles.id', 'users.role_id')
+                            ->where('roles.slug', 'student');
+                    })
                     ->groupBy('university_id')
                     ->orderByDesc('total')
                     ->limit(20)
                     ->pluck('total', 'university_id');
 
-                $universities = University::whereIn('id', array_keys($uniIds->toArray()))
-                    ->get()
-                    ->keyBy('id');
+                $uniIdArray = $uniIds->toArray();
+                if (!empty($uniIdArray)) {
+                    $universities = University::whereIn('id', array_keys($uniIdArray))
+                        ->get()
+                        ->keyBy('id');
 
-                foreach ($uniIds as $id => $total) {
-                    $uni = $universities->get($id);
-                    $byUniversityFk[] = [
-                        'university_id' => (int) $id,
-                        'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
-                        'total_students' => (int) $total,
-                    ];
+                    foreach ($uniIds as $id => $total) {
+                        $uni = $universities->get($id);
+                        $byUniversityFk[] = [
+                            'university_id' => (int) $id,
+                            'university_name' => $uni?->name_en ?? $uni?->name ?? 'Unknown',
+                            'total_students' => (int) $total,
+                        ];
+                    }
                 }
             }
 
             // User growth - last 24 months only
-            $userGrowth = User::where($studentSub)
+            $userGrowth = DB::table('users')
                 ->where('created_at', '>=', now()->subMonths(24))
+                ->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                })
                 ->select(DB::raw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count'))
                 ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
                 ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
@@ -265,7 +279,14 @@ class AdminBiDashboardService
                 ->toArray();
 
             // Get a cheap student count without plucking IDs
-            $totalStudents = User::where($studentSub)->count();
+            $totalStudents = DB::table('users')
+                ->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                })
+                ->count();
 
             return [
                 'by_department' => $byDepartment,
@@ -281,41 +302,28 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_top_departments';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // Single batched query against departments table — replaces N+1 loop
-            $studentSub = function ($q) {
-                $q->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
-                });
-            };
-
+            // Use a subquery for the student role check to avoid ambiguous column
+            // references when using WHERE EXISTS after LEFT JOINs.
+            // Date filtering on exam_attempts is applied via LEFT JOIN's ON clause,
+            // not string interpolation into a raw subquery, to keep it safe.
             $recentCutoff = now()->subDays(90);
 
-            return Department::leftJoin('users', function ($join) {
-                    $join->on('users.dept_id', '=', 'departments.id')
-                        ->whereNotNull('users.dept_id');
-                })
-                ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
-                    $join->on('exam_attempts.user_id', '=', 'users.id')
-                        ->where('exam_attempts.created_at', '>=', $recentCutoff);
-                })
-                ->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
-                })
-                ->select([
+            return Department::select([
                     'departments.id as dept_id',
                     'departments.name as department_name',
                     'departments.abbreviation',
-                    DB::raw('COUNT(DISTINCT users.id) as total_students'),
-                    DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
-                    DB::raw('COUNT(DISTINCT CASE WHEN users.is_active = 1 THEN users.id END) as active_users'),
-                    DB::raw('COUNT(DISTINCT CASE WHEN users.is_premium = 1 THEN users.id END) as premium_users'),
+                    DB::raw('COUNT(DISTINCT users_with_role.id) as total_students'),
+                    DB::raw('COUNT(DISTINCT recent_attempts.id) as total_attempts'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN users_with_role.is_active = 1 THEN users_with_role.id END) as active_users'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN users_with_role.is_premium = 1 THEN users_with_role.id END) as premium_users'),
                 ])
+                ->leftJoin(DB::raw('(SELECT u.id, u.dept_id, u.is_active, u.is_premium FROM users u INNER JOIN roles r ON r.id = u.role_id AND r.slug = "student") as users_with_role'), function ($join) {
+                    $join->on('users_with_role.dept_id', '=', 'departments.id');
+                })
+                ->leftJoin('exam_attempts as recent_attempts', function ($join) use ($recentCutoff) {
+                    $join->on('recent_attempts.user_id', '=', 'users_with_role.id')
+                        ->where('recent_attempts.created_at', '>=', $recentCutoff);
+                })
                 ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total_students')
                 ->limit(20)
@@ -342,22 +350,22 @@ class AdminBiDashboardService
     {
         $cacheKey = 'bi_university_stats';
         return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            $studentSub = function ($q) {
-                $q->whereExists(function ($sub) {
-                    $sub->select(DB::raw(1))
-                        ->from('roles')
-                        ->whereColumn('roles.id', 'users.role_id')
-                        ->where('roles.slug', 'student');
-                });
+            // Shared whereExists subquery for student role check (used inline to avoid closure ambiguity)
+            $whereStudent = function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('roles')
+                    ->whereColumn('roles.id', 'users.role_id')
+                    ->where('roles.slug', 'student');
             };
 
             $recentCutoff = now()->subDays(90);
 
             // Get from users.university string field (works on all deployments)
-            $stringUniversities = User::select('university', DB::raw('COUNT(*) as total'))
+            $stringUniversities = DB::table('users')
+                ->select('university', DB::raw('COUNT(*) as total'))
                 ->whereNotNull('university')
                 ->where('university', '!=', '')
-                ->where($studentSub)
+                ->whereExists($whereStudent)
                 ->groupBy('university')
                 ->orderByDesc('total')
                 ->limit(30)
@@ -370,29 +378,28 @@ class AdminBiDashboardService
                 })
                 ->toArray();
 
-            // FK-based university stats — single batched query replaces N+1 loop
+            // FK-based university stats — use a derived table for student-only users
+            // to avoid ambiguous column references in WHERE EXISTS after LEFT JOIN
+            // The date filter on exam_attempts is applied via the LEFT JOIN's ON clause
+            // using parameter binding, not string interpolation.
             $universities = [];
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'university_id')) {
-                $universities = University::leftJoin('users', 'users.university_id', '=', 'universities.id')
-                    ->leftJoin('exam_attempts', function ($join) use ($recentCutoff) {
-                        $join->on('exam_attempts.user_id', '=', 'users.id')
-                            ->where('exam_attempts.created_at', '>=', $recentCutoff);
+                $universities = University::leftJoin(DB::raw('(SELECT u.id, u.university_id, u.is_active, u.is_premium, u.phone_number FROM users u INNER JOIN roles r ON r.id = u.role_id AND r.slug = "student") as student_users'), function ($join) {
+                        $join->on('student_users.university_id', '=', 'universities.id');
                     })
-                    ->whereExists(function ($sub) {
-                        $sub->select(DB::raw(1))
-                            ->from('roles')
-                            ->whereColumn('roles.id', 'users.role_id')
-                            ->where('roles.slug', 'student');
+                    ->leftJoin('exam_attempts as recent_attempts', function ($join) use ($recentCutoff) {
+                        $join->on('recent_attempts.user_id', '=', 'student_users.id')
+                            ->where('recent_attempts.created_at', '>=', $recentCutoff);
                     })
                     ->select([
                         'universities.id as university_id',
                         DB::raw('COALESCE(universities.name_en, universities.name_am) as name'),
                         'universities.institution_type',
-                        DB::raw('COUNT(DISTINCT users.id) as total_users'),
-                        DB::raw('COUNT(DISTINCT CASE WHEN users.is_active = 1 THEN users.id END) as active_users'),
-                        DB::raw('COUNT(DISTINCT CASE WHEN users.is_premium = 1 THEN users.id END) as premium_users'),
-                        DB::raw('COUNT(DISTINCT CASE WHEN users.phone_number IS NOT NULL THEN users.id END) as phone_available'),
-                        DB::raw('COUNT(DISTINCT exam_attempts.id) as total_attempts'),
+                        DB::raw('COUNT(DISTINCT student_users.id) as total_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN student_users.is_active = 1 THEN student_users.id END) as active_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN student_users.is_premium = 1 THEN student_users.id END) as premium_users'),
+                        DB::raw('COUNT(DISTINCT CASE WHEN student_users.phone_number IS NOT NULL THEN student_users.id END) as phone_available'),
+                        DB::raw('COUNT(DISTINCT recent_attempts.attempt_id) as total_attempts'),
                     ])
                     ->groupBy('universities.id', 'universities.name_en', 'universities.name_am', 'universities.institution_type')
                     ->having('total_users', '>', 0)
@@ -523,6 +530,39 @@ class AdminBiDashboardService
             // Pending payments (not yet approved)
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')->sum('amount');
 
+            // ── ARPU (Average Revenue Per User) ────────────────
+            $monthlyArpu = $premiumUsers > 0 ? round($currentMrr / $premiumUsers, 2) : 0;
+            $lifetimeArpu = $totalStudents > 0 ? round($lifetimeRevenue / $totalStudents, 2) : 0;
+            $payingArpu = $payingSubscribers > 0 ? round($lifetimeRevenue / $payingSubscribers, 2) : 0;
+
+            // ── Churn Rate (monthly) ────────────────────────────
+            // Churned = subscriptions that expired or were cancelled in the last 30 days
+            $thirtyDaysAgo = $now->copy()->subDays(30);
+            $churnedCount = Subscription::whereIn('status', ['expired', 'cancelled'])
+                ->where('updated_at', '>=', $thirtyDaysAgo)
+                ->count();
+            // Currently active subscriptions
+            $activeSubscriptionCount = Subscription::where('status', 'active')
+                ->where('end_date', '>', $now)
+                ->count();
+            // Active at start of period = current active + recently churned
+            $activeAtStart = max(1, $activeSubscriptionCount + $churnedCount);
+            $monthlyChurnRate = round(($churnedCount / $activeAtStart) * 100, 2);
+
+            // ── Projected Annual Revenue ────────────────────────
+            $projectedAnnualRevenue = round($projectedNextMonth * 12, 2);
+            // Alternative: annual run rate based on last 3 months × 4
+            $annualRunRate = $totalStudents > 0 ? round($lifetimeRevenue / max(1, $now->diffInMonths(
+                SubscriptionPayment::where('status', 'approved')
+                    ->orderBy('created_at')
+                    ->value('created_at') ?? $now
+            )) * 12, 2) : 0;
+
+            // ── Customer Lifetime Value (CLV) ────────────────────
+            $customerLifetimeValue = $payingSubscribers > 0
+                ? round($lifetimeRevenue / $payingSubscribers, 2)
+                : 0;
+
             return [
                 'current_mrr' => round($currentMrr, 2),
                 'lifetime_revenue' => round($lifetimeRevenue, 2),
@@ -536,6 +576,23 @@ class AdminBiDashboardService
                 'avg_subscription_price' => round((float) $avgPaidAmount, 2),
                 'projected_next_month' => $projectedNextMonth,
                 'revenue_by_plan' => $revenueByPlan,
+                // New KPIs
+                'arpu' => [
+                    'monthly' => $monthlyArpu,
+                    'lifetime' => $lifetimeArpu,
+                    'per_paying_user' => $payingArpu,
+                ],
+                'churn' => [
+                    'monthly_rate_percent' => $monthlyChurnRate,
+                    'churned_last_30_days' => $churnedCount,
+                    'active_subscriptions' => $activeSubscriptionCount,
+                ],
+                'projected' => [
+                    'next_month' => $projectedNextMonth,
+                    'annual_run_rate' => $annualRunRate,
+                    'projected_annual_revenue' => $projectedAnnualRevenue,
+                ],
+                'customer_lifetime_value' => $customerLifetimeValue,
             ];
         });
     }

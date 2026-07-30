@@ -9,9 +9,7 @@ class TutorRequestSeeder extends Seeder
 {
     public function run(): void
     {
-        $students = DB::table('users')
-            ->whereHas('role', fn ($q) => $q->where('slug', 'student'))
-            ->whereNull('deleted_at')
+        $students = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'student'))
             ->take(10)
             ->get();
 

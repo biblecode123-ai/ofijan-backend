@@ -122,8 +122,8 @@ class AnalyzeOrphanedRecords extends Command
         // ===== Tutor / teacher system =====
         ['tutor_messages',                 'sender_id',    'users',                   'id', false],
         ['tutor_messages',                 'receiver_id',  'users',                   'id', false],
-        ['tutor_profiles',                 'user_id',      'users',                   'id', false],
-        ['showcased_students',             'user_id',      'users',                   'id', false],
+        ['tutor_profiles',                 'student_id',   'users',                   'id', false],
+        ['showcased_students',             'student_id',   'users',                   'id', false],
         ['teacher_students',               'teacher_id',   'users',                   'id', false],
         ['teacher_students',               'student_id',   'users',                   'id', false],
         ['exam_students',                  'exam_id',      'exams',                   'id', false],

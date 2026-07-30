@@ -37,7 +37,7 @@ class AdminController extends Controller
             $total = User::count();
 
             $roleCounts = User::whereHas('role', function ($q) {
-                $q->whereIn('slug', ['student', 'teacher', 'admin', 'encoder']);
+                $q->whereIn('slug', ['student', 'teacher', 'admin', 'encoder', 'promoter']);
             })
                 ->join('roles', 'users.role_id', '=', 'roles.id')
                 ->select('roles.slug', DB::raw('COUNT(*) as count'))
@@ -48,6 +48,7 @@ class AdminController extends Controller
             $teachers = $roleCounts->get('teacher', 0);
             $admins = $roleCounts->get('admin', 0);
             $encoders = $roleCounts->get('encoder', 0);
+            $promoters = $roleCounts->get('promoter', 0);
             $premium = User::where('is_premium', true)->count();
             
             return response()->json([
@@ -59,6 +60,7 @@ class AdminController extends Controller
                         'teacher' => $teachers,
                         'admin' => $admins,
                         'encoder' => $encoders,
+                        'promoter' => $promoters,
                     ],
                     'premium' => $premium
                 ]
@@ -193,6 +195,8 @@ class AdminController extends Controller
             'total_exam_attempts' => 0,
             'completed_attempts' => 0,
             'total_revenue' => 0,
+            'lifetime_revenue' => 0,
+            'revenue_by_month' => [],
             'active_subscriptions' => 0,
             'recent_activity' => [],
         ];
@@ -216,7 +220,7 @@ class AdminController extends Controller
                 // Single query for all role counts
                 $roleCounts = DB::table('users')
                     ->join('roles', 'users.role_id', '=', 'roles.id')
-                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher'])
+                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher', 'promoter'])
                     ->select('roles.slug', DB::raw('COUNT(*) as count'))
                     ->groupBy('roles.slug')
                     ->pluck('count', 'slug');
@@ -314,6 +318,42 @@ class AdminController extends Controller
                 Log::warning('AdminController::dashboard - Revenue calculation failed: ' . $e->getMessage());
             }
 
+            // Revenue by Month (12-month trend)
+            $revenueByMonth = [];
+            try {
+                if ($this->safeSchemaCheck('subscription_payments')) {
+                    $now = Carbon::now();
+                    $rawRevenue = SubscriptionPayment::select(
+                        DB::raw('YEAR(created_at) as yr'),
+                        DB::raw('MONTH(created_at) as mo'),
+                        DB::raw('COALESCE(SUM(amount), 0) as amt')
+                    )
+                        ->where('status', 'approved')
+                        ->where('created_at', '>=', $now->copy()->subMonths(11)->startOfMonth())
+                        ->groupBy('yr', 'mo')
+                        ->orderBy('yr')
+                        ->orderBy('mo')
+                        ->get()
+                        ->keyBy(fn ($r) => $r->yr . '-' . str_pad($r->mo, 2, '0', STR_PAD_LEFT));
+
+                    for ($i = 11; $i >= 0; $i--) {
+                        $date = $now->copy()->subMonths($i);
+                        $key = $date->format('Y-m');
+                        $row = $rawRevenue->get($key);
+                        $revenueByMonth[] = [
+                            'month' => $date->format('M'),
+                            'year' => $date->format('Y'),
+                            'amount' => round($row ? (float) $row->amt : 0, 2),
+                        ];
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning('AdminController::dashboard - Revenue by month failed: ' . $e->getMessage());
+            }
+
+            // Lifetime revenue (all-time approved payments)
+            $lifetimeRevenue = $totalRevenue;
+
             // Count active subscriptions with safety
             try {
                 if ($this->safeSchemaCheck('subscriptions')) {
@@ -342,6 +382,8 @@ class AdminController extends Controller
                     'total_exam_attempts' => $totalAttempts,
                     'completed_attempts' => $completedAttempts,
                     'total_revenue' => round($totalRevenue, 2),
+                    'lifetime_revenue' => round($lifetimeRevenue, 2),
+                    'revenue_by_month' => $revenueByMonth,
                     'active_subscriptions' => $activeSubscriptions,
                     'recent_activity' => $recentActivity,
                 ]
@@ -380,10 +422,10 @@ class AdminController extends Controller
 
             // Total Users - include all roles (single query)
             $totalUsers = User::whereHas('role', function ($q) {
-                $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher', 'promoter']);
             })->count();
             $usersLastMonth = User::whereHas('role', function ($q) {
-                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher', 'promoter']);
                 })
                 ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
                 ->count();
@@ -414,7 +456,7 @@ class AdminController extends Controller
             // Additional stats
             $sixMonthsAgo = $now->copy()->subMonths(5)->startOfMonth();
             $recentUserDates = User::whereHas('role', function ($q) {
-                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher']);
+                    $q->whereIn('slug', ['student', 'admin', 'encoder', 'teacher', 'promoter']);
                 })
                 ->where('created_at', '>=', $sixMonthsAgo)
                 ->select('created_at')
@@ -524,6 +566,8 @@ class AdminController extends Controller
             $safeFallback = [
                 'total_users' => 0,
                 'total_revenue' => 0,
+                'lifetime_revenue' => 0,
+                'revenue_by_month' => [],
                 'total_exams' => 0,
                 'active_subscriptions' => 0,
                 'exam_distribution' => [],
@@ -573,32 +617,52 @@ class AdminController extends Controller
                 // Keep fallback values for attempts
             }
 
-            // 2. Category-based Analytics (with comprehensive safety)
+            // 2. Category-based Analytics (batch queries to avoid N+1)
             try {
-                $categories = ExamCategory::all();
+                $categories = ExamCategory::all(['id', 'name']);
                 $categoryStats = [];
-                
+
+                // Batch: exams per category
+                $examsByCategory = DB::table('exams')
+                    ->select('category_id', DB::raw('COUNT(*) as count'))
+                    ->groupBy('category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: questions per category (via exam_questions pivot)
+                $questionsByCategory = DB::table('exam_questions')
+                    ->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(DISTINCT exam_questions.question_id) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: attempts per category
+                $attemptsByCategory = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(*) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
+                // Batch: unique students per category
+                $studentsByCategory = DB::table('exam_attempts')
+                    ->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+                    ->select('exams.category_id', DB::raw('COUNT(DISTINCT exam_attempts.user_id) as count'))
+                    ->groupBy('exams.category_id')
+                    ->pluck('count', 'category_id');
+
                 foreach ($categories as $category) {
-                    try {
-                        $categoryStats[] = $this->getCategoryStats($category);
-                    } catch (\Exception $categoryError) {
-                        Log::warning("AdminController::getDetailedAnalytics - Category {$category->id} stats failed: " . $categoryError->getMessage());
-                        // Add safe fallback for this category
-                        $categoryStats[] = [
-                            'id' => $category->id ?? 0,
-                            'name' => $category->category_name ?? 'Unknown',
-                            'exam_count' => 0,
-                            'question_count' => 0,
-                            'student_engagement' => 0,
-                            'total_attempts' => 0,
-                        ];
-                    }
+                    $categoryStats[] = [
+                        'id' => $category->id,
+                        'name' => $category->name ?? 'Unknown',
+                        'exam_count' => (int) ($examsByCategory->get($category->id) ?? 0),
+                        'question_count' => (int) ($questionsByCategory->get($category->id) ?? 0),
+                        'student_engagement' => (int) ($studentsByCategory->get($category->id) ?? 0),
+                        'total_attempts' => (int) ($attemptsByCategory->get($category->id) ?? 0),
+                    ];
                 }
-                
+
                 $stats['categories'] = $categoryStats;
             } catch (\Exception $categoriesError) {
                 Log::warning('AdminController::getDetailedAnalytics - Categories fetch failed: ' . $categoriesError->getMessage());
-                // Keep empty categories array
             }
             
             // Add computed totals for convenience
@@ -630,6 +694,8 @@ class AdminController extends Controller
                 'data' => [
                     'total_users' => 0,
                     'total_revenue' => 0,
+                    'lifetime_revenue' => 0,
+                    'revenue_by_month' => [],
                     'total_exams' => 0,
                     'active_subscriptions' => 0,
                     'exam_distribution' => [],
@@ -690,111 +756,6 @@ class AdminController extends Controller
         }
     }
 
-    /**
-     * Get statistics for a single category with comprehensive safety checks.
-     *
-     * @param ExamCategory $category
-     * @return array
-     */
-    private function getCategoryStats(ExamCategory $category)
-    {
-        // Validate category object
-        if (!$category || !isset($category->id)) {
-            Log::warning('AdminController::getCategoryStats - Invalid category object');
-            return [
-                'id' => 0,
-                'name' => 'Unknown',
-                'exam_count' => 0,
-                'question_count' => 0,
-                'student_engagement' => 0,
-                'total_attempts' => 0,
-            ];
-        }
-        
-        $categoryId = $category->id;
-        $categoryName = $category->category_name ?? 'Unknown';
-        
-        // Initialize safe defaults
-        $examCount = 0;
-        $questionCount = 0;
-        $uniqueStudents = 0;
-        $totalAttempts = 0;
-        
-        // Count exams in this category (with safety wrapper)
-        try {
-            $examCount = DB::table('exams')
-                ->where('category_id', $categoryId)
-                ->count();
-        } catch (\Exception $e) {
-            Log::warning("AdminController::getCategoryStats - Exam count failed for category {$categoryId}: " . $e->getMessage());
-        }
-        
-        // Count questions - check if topics has category_id column first (with safety)
-        try {
-            if ($this->safeSchemaCheck('topics') && $this->safeSchemaCheck('topics', 'category_id')) {
-                // Topics table has category_id - use join
-                $questionCount = DB::table('questions')
-                    ->join('topics', 'questions.topic_id', '=', 'topics.id')
-                    ->where('topics.category_id', $categoryId)
-                    ->distinct('questions.id')
-                    ->count('questions.id');
-            } elseif ($this->safeSchemaCheck('exam_questions')) {
-                // Count questions through exam_questions pivot for exams in this category
-                $examIds = DB::table('exams')
-                    ->where('category_id', $categoryId)
-                    ->pluck('id');
-                
-                if ($examIds && $examIds->isNotEmpty()) {
-                    $questionCount = DB::table('exam_questions')
-                        ->whereIn('exam_id', $examIds)
-                        ->distinct('question_id')
-                        ->count('question_id');
-                }
-            }
-        } catch (\Exception $e) {
-            Log::warning("AdminController::getCategoryStats - Question count failed for category {$categoryId}: " . $e->getMessage());
-        }
-        
-        // Get exam IDs for this category and count attempts (with safety)
-        try {
-            $examIds = DB::table('exams')
-                ->where('category_id', $categoryId)
-                ->pluck('id');
-            
-            if ($examIds && $examIds->isNotEmpty()) {
-                // Count unique students who attempted exams in this category
-                try {
-                    $uniqueStudents = DB::table('exam_attempts')
-                        ->whereIn('exam_id', $examIds)
-                        ->distinct('user_id')
-                        ->count('user_id');
-                } catch (\Exception $e) {
-                    Log::warning("AdminController::getCategoryStats - Student count failed for category {$categoryId}: " . $e->getMessage());
-                }
-                
-                // Count total attempts
-                try {
-                    $totalAttempts = DB::table('exam_attempts')
-                        ->whereIn('exam_id', $examIds)
-                        ->count();
-                } catch (\Exception $e) {
-                    Log::warning("AdminController::getCategoryStats - Attempt count failed for category {$categoryId}: " . $e->getMessage());
-                }
-            }
-        } catch (\Exception $e) {
-            Log::warning("AdminController::getCategoryStats - Exam IDs fetch failed for category {$categoryId}: " . $e->getMessage());
-        }
-
-        return [
-            'id' => $categoryId,
-            'name' => $categoryName,
-            'exam_count' => $examCount ?? 0,
-            'question_count' => $questionCount ?? 0,
-            'student_engagement' => $uniqueStudents ?? 0,
-            'total_attempts' => $totalAttempts ?? 0,
-        ];
-    }
-    
     /**
      * Safely check if a table or column exists in the database.
      * Wraps Schema calls in try-catch to prevent exceptions.
@@ -1095,7 +1056,7 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query();
+            $query = User::query()->with(['role', 'dept', 'university']);
 
             // Search by name or email
             if ($search) {
@@ -1106,9 +1067,11 @@ class AdminController extends Controller
             }
 
             // Filter by role — use role_id FK
-            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher'])) {
-                $roleIds = \App\Models\Role::whereIn('slug', ['admin', 'encoder', 'student', 'teacher'])->pluck('id', 'slug');
-                $query->where('role_id', $roleIds[$role] ?? 0);
+            if ($role && in_array($role, ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
+                $roleModel = \App\Models\Role::where('slug', $role)->first();
+                if ($roleModel) {
+                    $query->where('role_id', $roleModel->id);
+                }
             }
 
             $paginator = $query->orderBy('created_at', 'desc')->paginate($limit);
@@ -1119,7 +1082,7 @@ class AdminController extends Controller
                 $allCount = User::count();
                 $roleCounts = DB::table('users')
                     ->join('roles', 'users.role_id', '=', 'roles.id')
-                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher'])
+                    ->whereIn('roles.slug', ['student', 'admin', 'encoder', 'teacher', 'promoter'])
                     ->select('roles.slug', DB::raw('COUNT(*) as count'))
                     ->groupBy('roles.slug')
                     ->pluck('count', 'slug');
@@ -1130,30 +1093,40 @@ class AdminController extends Controller
                     'admin' => (int) $roleCounts->get('admin', 0),
                     'encoder' => (int) $roleCounts->get('encoder', 0),
                     'teacher' => (int) $roleCounts->get('teacher', 0),
+                    'promoter' => (int) $roleCounts->get('promoter', 0),
                 ];
             } catch (\Exception $e) {
                 Log::warning('AdminController::getAllUsers - Role count failed: ' . $e->getMessage());
                 $counts = [
-                    'all' => User::count(),
+                    'all' => 0,
                     'student' => 0,
                     'admin' => 0,
                     'encoder' => 0,
                     'teacher' => 0,
+                    'promoter' => 0,
                 ];
             }
 
             // Format for admin dashboard
             $formattedUsers = $users->map(function ($user) {
-                $roleValue = $user->getRawOriginal('role') ?? $user->role?->slug;
+                $role = $user->getRelationValue('role');
+                $dept = $user->getRelationValue('dept');
+                $university = $user->getRelationValue('university');
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'role' => $roleValue,
+                    'phone' => $user->phone_number,
+                    'role' => $role?->name ?? $role?->slug ?? 'Student',
+                    'role_slug' => $role?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
                     'created_at' => $user->created_at,
+                    'dept_id' => $user->dept_id,
+                    'department' => $dept?->name,
+                    'university_id' => $user->university_id,
+                    'university' => $university?->name ?? $university?->name_en ?? $user->university,
                 ];
             });
 

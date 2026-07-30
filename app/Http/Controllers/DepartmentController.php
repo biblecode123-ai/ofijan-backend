@@ -35,7 +35,7 @@ class DepartmentController extends Controller
     {
         try {
             $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
-            $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate($perPage);
+            $departments = Department::where('college_id', $collegeId)->withCount('exams')->paginate($perPage); // eager:ok
             return response()->json($departments);
         } catch (\Exception $e) {
             return response()->json([
