@@ -199,7 +199,7 @@ class PaymentController extends BaseController
     // Phase 10: Student Re-upload
     // ──────────────────────────────────────────────────
 
-    public function reUploadReceipt(Request $request, int $id)
+    public function reUploadReceipt(Request $request, int $id, TelegramService $telegramService)
     {
         $validator = \Validator::make($request->all(), [
             'screenshot'     => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
@@ -223,6 +223,19 @@ class PaymentController extends BaseController
             'payment_date'   => $request->payment_date,
             'notes'          => $request->notes,
         ]);
+
+        try {
+            $telegramService->notifyAdmins(
+                "🔄 <b>Receipt Re-uploaded</b>\n\n" .
+                "User: {$user->name}\n" .
+                "Plan: {$payment->plan_name}\n" .
+                "Amount: {$payment->amount} ETB\n" .
+                "TX ID: {$payment->transaction_id}\n" .
+                "\nPayment is now pending verification again."
+            );
+        } catch (\Exception $e) {
+            \Log::error("Telegram notification failed: " . $e->getMessage());
+        }
 
         return $this->successResponse(
             $this->formatPaymentForStudent($payment),
@@ -404,7 +417,7 @@ class PaymentController extends BaseController
      * POST /api/v1/admin/payments/{id}/reject (Phase 9 Option 2)
      * Now accepts structured rejection_reason enum + admin_note.
      */
-    public function reject(Request $request, $id)
+    public function reject(Request $request, $id, TelegramService $telegramService)
     {
         $validator = \Validator::make($request->all(), [
             'admin_note'       => 'required|string|min:3|max:1000',
@@ -415,12 +428,28 @@ class PaymentController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $admin   = $request->user();
         $payment = $this->paymentService->rejectPayment(
             $id,
-            $request->user(),
+            $admin,
             $request->admin_note,
             $request->rejection_reason
         );
+
+        try {
+            $reasonLabel = $payment->rejection_reason_label ?? 'Manual review';
+            $telegramService->notifyAdmins(
+                "❌ <b>Payment Rejected</b>\n\n" .
+                "User: {$payment->user->name}\n" .
+                "Plan: {$payment->plan->name}\n" .
+                "Amount: {$payment->amount} ETB\n" .
+                "Reason: {$reasonLabel}\n" .
+                "Admin: {$admin->name}\n" .
+                "\nStudent has been notified."
+            );
+        } catch (\Exception $e) {
+            \Log::error("Telegram notification failed: " . $e->getMessage());
+        }
 
         return $this->successResponse($payment, 'Payment rejected. Student has been notified.');
     }
@@ -428,7 +457,7 @@ class PaymentController extends BaseController
     /**
      * POST /api/v1/admin/payments/{id}/request-re-upload (Phase 9 Option 3)
      */
-    public function requestReUpload(Request $request, int $id)
+    public function requestReUpload(Request $request, int $id, TelegramService $telegramService)
     {
         $validator = \Validator::make($request->all(), [
             'admin_note' => 'required|string|min:3|max:1000',
@@ -438,7 +467,22 @@ class PaymentController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $payment = $this->paymentService->requestReUpload($id, $request->user(), $request->admin_note);
+        $admin   = $request->user();
+        $payment = $this->paymentService->requestReUpload($id, $admin, $request->admin_note);
+
+        try {
+            $telegramService->notifyAdmins(
+                "📎 <b>Re-upload Requested</b>\n\n" .
+                "User: {$payment->user->name}\n" .
+                "Plan: {$payment->plan->name}\n" .
+                "Amount: {$payment->amount} ETB\n" .
+                "Reason: {$request->admin_note}\n" .
+                "Admin: {$admin->name}\n" .
+                "\nAwaiting clearer receipt from student."
+            );
+        } catch (\Exception $e) {
+            \Log::error("Telegram notification failed: " . $e->getMessage());
+        }
 
         return $this->successResponse($payment, 'Re-upload requested. Student has been notified.');
     }
