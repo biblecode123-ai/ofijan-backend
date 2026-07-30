@@ -38,6 +38,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/admin/payments/{id}/request-re-upload', [PaymentController::class, 'requestReUpload']);
     Route::get('/admin/reports', [PaymentController::class, 'reports']);
 
+    // Daily Telegram summary (for cron job)
+    Route::get('/admin/payments/telegram-summary', [PaymentController::class, 'telegramSummary']);
+
     // Payment Accounts
     Route::get('/admin/payment-accounts', [PaymentAccountController::class, 'adminIndex']);
     Route::post('/admin/payment-accounts', [PaymentAccountController::class, 'store']);

@@ -498,6 +498,55 @@ class PaymentController extends BaseController
         return $this->successResponse($reports);
     }
 
+    /**
+     * GET /api/v1/admin/payments/telegram-summary
+     * Sends a daily Telegram digest of payment activity from the last 24 hours.
+     * Designed to be triggered by a cron job.
+     */
+    public function telegramSummary(TelegramService $telegramService)
+    {
+        $since = now()->subDay();
+
+        $pending   = SubscriptionPayment::pending()->where('created_at', '>=', $since)->count();
+        $approved  = SubscriptionPayment::approved()->where('created_at', '>=', $since)->count();
+        $rejected  = SubscriptionPayment::rejected()->where('created_at', '>=', $since)->count();
+        $reUpload  = SubscriptionPayment::reUploadRequested()->where('created_at', '>=', $since)->count();
+
+        $totalRevenue = SubscriptionPayment::approved()
+            ->where('created_at', '>=', $since)
+            ->sum('amount');
+
+        $totalRequests = $pending + $approved + $rejected + $reUpload;
+
+        $message = "📊 <b>Daily Payment Summary</b>\n" .
+            "Period: {$since->format('M d, H:i')} — " . now()->format('M d, H:i') . "\n\n" .
+            "━━━━━━━━━━━━━━━━━\n\n" .
+            "⏳ <b>Pending Review:</b> {$pending}\n" .
+            "✅ <b>Approved:</b> {$approved}\n" .
+            "❌ <b>Rejected:</b> {$rejected}\n" .
+            "📎 <b>Re-upload Requested:</b> {$reUpload}\n\n" .
+            "━━━━━━━━━━━━━━━━━\n\n" .
+            "💰 <b>Revenue (24h):</b> ETB " . number_format($totalRevenue, 2) . "\n" .
+            "📦 <b>Total Requests:</b> {$totalRequests}";
+
+        try {
+            $telegramService->notifyAdmins($message);
+            return $this->successResponse([
+                'period_start' => $since->toISOString(),
+                'period_end' => now()->toISOString(),
+                'pending' => $pending,
+                'approved' => $approved,
+                'rejected' => $rejected,
+                're_upload_requested' => $reUpload,
+                'revenue_24h' => round($totalRevenue, 2),
+                'currency' => 'ETB',
+            ], 'Daily payment summary sent via Telegram.');
+        } catch (\Exception $e) {
+            \Log::error("Telegram daily summary failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to send Telegram summary: ' . $e->getMessage(), 500);
+        }
+    }
+
     // ──────────────────────────────────────────────────
     // Private Helpers
     // ──────────────────────────────────────────────────
