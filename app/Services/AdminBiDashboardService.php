@@ -511,21 +511,15 @@ class AdminBiDashboardService
                 ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
                 ->sum(DB::raw('COALESCE(plans.price, 0)'));
 
-            // ── Daily revenue (last 30 days) ──────────────────
+            // ── Daily revenue (last 30 days) from approved payments ──
             $dailyRevenue = [];
             for ($i = 29; $i >= 0; $i--) {
                 $date = $now->copy()->subDays($i);
                 $dayStart = $date->copy()->startOfDay();
                 $dayEnd = $date->copy()->endOfDay();
-                $revenue = (float) Subscription::where('status', 'active')
-                    ->where('start_date', '<=', $dayEnd)
-                    ->where(function ($q) use ($dayStart) {
-                        $q->whereNull('end_date')->orWhere('end_date', '>=', $dayStart);
-                    })
-                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                    ->sum(DB::raw('COALESCE(plans.price, 0) / GREATEST(
-                        DATEDIFF(COALESCE(subscriptions.end_date, NOW()), subscriptions.start_date), 1
-                    )'));
+                $revenue = (float) SubscriptionPayment::where('status', 'approved')
+                    ->whereBetween('created_at', [$dayStart, $dayEnd])
+                    ->sum('amount');
                 $dailyRevenue[] = [
                     'date' => $date->format('Y-m-d'),
                     'label' => $date->format('D M d'),
@@ -533,20 +527,14 @@ class AdminBiDashboardService
                 ];
             }
 
-            // ── Weekly revenue (last 12 weeks) ────────────────
+            // ── Weekly revenue (last 12 weeks) from approved payments ──
             $weeklyRevenue = [];
             for ($i = 11; $i >= 0; $i--) {
                 $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
                 $weekEnd = $now->copy()->subWeeks($i)->endOfWeek();
-                $revenue = (float) Subscription::where('status', 'active')
-                    ->where('start_date', '<=', $weekEnd)
-                    ->where(function ($q) use ($weekStart) {
-                        $q->whereNull('end_date')->orWhere('end_date', '>=', $weekStart);
-                    })
-                    ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                    ->sum(DB::raw('COALESCE(plans.price, 0) / GREATEST(
-                        DATEDIFF(COALESCE(subscriptions.end_date, NOW()), subscriptions.start_date), 1
-                    ) * 7'));
+                $revenue = (float) SubscriptionPayment::where('status', 'approved')
+                    ->whereBetween('created_at', [$weekStart, $weekEnd])
+                    ->sum('amount');
                 $weeklyRevenue[] = [
                     'week_start' => $weekStart->format('Y-m-d'),
                     'week_end' => $weekEnd->format('Y-m-d'),
