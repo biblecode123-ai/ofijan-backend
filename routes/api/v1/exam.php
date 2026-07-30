@@ -87,6 +87,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+    Route::get('/content/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
+    Route::post('/content/daily-quizzes', [ExamController::class, 'store']);
+    Route::put('/content/daily-quizzes/{id}', [ExamController::class, 'update']);
+    Route::delete('/content/daily-quizzes/{id}', [ExamController::class, 'destroy']);
 
 });
 

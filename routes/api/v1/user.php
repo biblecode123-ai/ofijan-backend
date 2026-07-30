@@ -16,15 +16,17 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // ---------- ADMIN USER MANAGEMENT ----------
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    // Admin user endpoints — the frontend's userApi.create() tries /admin/users first
+// Read — encoder needs this for the dashboard
+Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('/admin/users', [UserController::class, 'index']);
-    Route::post('/admin/users', [UserController::class, 'store']);
-
-    // Generic user CRUD (also admin-protected)
     Route::get('/users', [UserController::class, 'index']);
-    Route::post('/users', [UserController::class, 'store']);
     Route::get('/users/{id}', [UserController::class, 'show']);
+});
+
+// Write — admin only (encoder cannot create/edit/delete users)
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::post('/admin/users', [UserController::class, 'store']);
+    Route::post('/users', [UserController::class, 'store']);
     Route::put('/users/{id}', [UserController::class, 'update']);
     Route::delete('/users/{id}', [UserController::class, 'destroy']);
     Route::post('/users/{id}/activate', [UserController::class, 'activate']);
