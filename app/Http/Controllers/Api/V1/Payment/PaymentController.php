@@ -228,7 +228,7 @@ class PaymentController extends BaseController
             $telegramService->notifyAdmins(
                 "🔄 <b>Receipt Re-uploaded</b>\n\n" .
                 "User: {$user->name}\n" .
-                "Plan: {$payment->plan_name}\n" .
+                "Plan: {$payment->plan->name}\n" .
                 "Amount: {$payment->amount} ETB\n" .
                 "TX ID: {$payment->transaction_id}\n" .
                 "\nPayment is now pending verification again."
