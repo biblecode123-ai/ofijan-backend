@@ -547,6 +547,119 @@ class PaymentController extends BaseController
         }
     }
 
+    /**
+     * GET /api/v1/admin/payments/telegram-weekly
+     * Sends a Telegram message with a 7-day payment trend bar chart.
+     * Designed to be triggered weekly (e.g. Monday morning cron).
+     */
+    public function weeklySummary(TelegramService $telegramService)
+    {
+        $since = now()->subDays(6)->startOfDay(); // 7 days including today
+        $today = now()->startOfDay();
+
+        // Get daily approved payment revenue grouped by date
+        $dailyData = SubscriptionPayment::approved()
+            ->where('created_at', '>=', $since)
+            ->selectRaw("DATE(created_at) as date, COUNT(*) as count, SUM(amount) as revenue")
+            ->groupByRaw("DATE(created_at)")
+            ->orderBy('date')
+            ->get()
+            ->keyBy('date');
+
+        // Also get pending/rejected counts per day
+        $dailyPending = SubscriptionPayment::pending()
+            ->where('created_at', '>=', $since)
+            ->selectRaw("DATE(created_at) as date, COUNT(*) as count")
+            ->groupByRaw("DATE(created_at)")
+            ->get()
+            ->keyBy('date');
+
+        $dailyRejected = SubscriptionPayment::rejected()
+            ->where('created_at', '>=', $since)
+            ->selectRaw("DATE(created_at) as date, COUNT(*) as count")
+            ->groupByRaw("DATE(created_at)")
+            ->get()
+            ->keyBy('date');
+
+        // Build 7-day array with formatted dates
+        $rows = [];
+        $maxRevenue = 0;
+        $totalRevenue = 0;
+        $totalApproved = 0;
+        $totalPending = 0;
+        $totalRejected = 0;
+
+        for ($i = 0; $i < 7; $i++) {
+            $date = (clone $today)->subDays(6 - $i);
+            $dateKey = $date->format('Y-m-d');
+            $label = $date->format('D M d');
+
+            $revenue = (float) ($dailyData[$dateKey]->revenue ?? 0);
+            $approved = (int) ($dailyData[$dateKey]->count ?? 0);
+            $pending = (int) ($dailyPending[$dateKey]->count ?? 0);
+            $rejected = (int) ($dailyRejected[$dateKey]->count ?? 0);
+
+            $rows[] = [
+                'label'    => $label,
+                'revenue'  => $revenue,
+                'approved' => $approved,
+                'pending'  => $pending,
+                'rejected' => $rejected,
+            ];
+
+            if ($revenue > $maxRevenue) $maxRevenue = $revenue;
+            $totalRevenue += $revenue;
+            $totalApproved += $approved;
+            $totalPending += $pending;
+            $totalRejected += $rejected;
+        }
+
+        // Build the ASCII bar chart message
+        $barChar = '█'; // Full block
+        $barWidth = 20; // Max bar width
+
+        $message = "📈 <b>Weekly Payment Trend</b>\n" .
+            "Period: {$rows[0]['label']} — {$rows[6]['label']}\n\n" .
+            "━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
+
+        foreach ($rows as $row) {
+            $barLen = $maxRevenue > 0 ? max(1, (int) round(($row['revenue'] / $maxRevenue) * $barWidth)) : 0;
+            $bar = str_repeat($barChar, $barLen);
+            $amount = number_format($row['revenue'], 0);
+
+            $indicators = '';
+            if ($row['pending'] > 0) $indicators .= " ⏳{$row['pending']}";
+            if ($row['rejected'] > 0) $indicators .= " ❌{$row['rejected']}";
+
+            $message .= "<b>{$row['label']}</b> {$bar} ETB {$amount}{$indicators}\n";
+        }
+
+        $message .= "\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n" .
+            "💰 <b>Total Revenue:</b> ETB " . number_format($totalRevenue, 2) . "\n" .
+            "📊 <b>Daily Avg:</b> ETB " . number_format($totalRevenue / 7, 2) . "\n" .
+            "✅ <b>Approved:</b> {$totalApproved}  ⏳ <b>Pending:</b> {$totalPending}  ❌ <b>Rejected:</b> {$totalRejected}";
+
+        try {
+            $telegramService->notifyAdmins($message);
+            return $this->successResponse([
+                'period_start' => $rows[0]['label'],
+                'period_end' => $rows[6]['label'],
+                'daily_data' => $rows,
+                'totals' => [
+                    'revenue' => round($totalRevenue, 2),
+                    'approved' => $totalApproved,
+                    'pending' => $totalPending,
+                    'rejected' => $totalRejected,
+                    'daily_avg' => round($totalRevenue / 7, 2),
+                ],
+                'currency' => 'ETB',
+            ], 'Weekly payment summary sent via Telegram.');
+        } catch (\Exception $e) {
+            \Log::error("Telegram weekly summary failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to send Telegram weekly summary: ' . $e->getMessage(), 500);
+        }
+    }
+
     // ──────────────────────────────────────────────────
     // Private Helpers
     // ──────────────────────────────────────────────────
