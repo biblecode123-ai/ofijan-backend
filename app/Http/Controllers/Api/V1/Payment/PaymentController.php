@@ -179,7 +179,7 @@ class PaymentController extends BaseController
                 "💰 <b>New Manual Payment Proof</b>\n\n" .
                 "User: {$user->name}\n" .
                 "Email: {$user->email}\n" .
-                "Plan: {$plan->name}\n" .
+                "Plan: {$payment->plan->name}\n" .
                 "Amount: {$request->amount} ETB\n" .
                 "Method: {$paymentMethod}\n" .
                 "TX ID: {$transactionId}\n" .
