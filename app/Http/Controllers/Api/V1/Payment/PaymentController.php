@@ -468,7 +468,7 @@ class PaymentController extends BaseController
         }
 
         $admin   = $request->user();
-        $payment = $this->paymentService->requestReUpload($id, $admin, $request->admin_note);
+        $payment = $this->paymentService->requestReUpload($id, $admin, $request->admin_note, $telegramService);
 
         try {
             $telegramService->notifyAdmins(

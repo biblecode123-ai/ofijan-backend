@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Notifications\PaymentApprovedNotification;
+use App\Services\TelegramService;
 use App\Notifications\PaymentRejectedNotification;
 use App\Notifications\PaymentReUploadRequestedNotification;
 use Carbon\Carbon;
@@ -180,7 +181,7 @@ class SubscriptionPaymentService
     // Admin: Request Re-upload
     // ──────────────────────────────────────────────────
 
-    public function requestReUpload(int $paymentId, User $admin, string $reason): SubscriptionPayment
+    public function requestReUpload(int $paymentId, User $admin, string $reason, ?TelegramService $telegramService = null): SubscriptionPayment
     {
         $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
 
@@ -210,6 +211,23 @@ class SubscriptionPaymentService
             $payment->user->notify(new PaymentReUploadRequestedNotification($payment));
         } catch (\Exception $e) {
             Log::error('Failed to send re-upload notification: ' . $e->getMessage());
+        }
+
+        // Telegram notification (belt-and-suspenders with controller-level notification)
+        if ($telegramService) {
+            try {
+                $telegramService->notifyAdmins(
+                    "📎 <b>Re-upload Requested</b>\n\n" .
+                    "User: {$payment->user->name}\n" .
+                    "Plan: {$payment->plan->name}\n" .
+                    "Amount: {$payment->amount} ETB\n" .
+                    "Reason: {$reason}\n" .
+                    "Admin: {$admin->name}\n" .
+                    "\nAwaiting clearer receipt from student."
+                );
+            } catch (\Exception $e) {
+                Log::error("Telegram notification failed (service): " . $e->getMessage());
+            }
         }
 
         return $payment;
