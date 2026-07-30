@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api\V1\Payment;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\PaymentAccount;
 use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
-use App\Jobs\Affiliate\ProcessPremiumCommission;
-use App\Services\TelegramService;
 use App\Services\SubscriptionPaymentService;
+use App\Services\TelegramService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentController extends BaseController
 {
@@ -17,12 +17,84 @@ class PaymentController extends BaseController
         protected SubscriptionPaymentService $paymentService
     ) {}
 
+    // ──────────────────────────────────────────────────
+    // Student: My Payments
+    // ──────────────────────────────────────────────────
+
     public function myPayments(Request $request)
     {
         $payments = $this->paymentService->getUserPaymentHistory($request->user());
 
         return $this->paginatedResponse($payments);
     }
+
+    /**
+     * GET /api/v1/payments/my-pending
+     * Returns the student's latest open (pending / re_upload_requested) payment.
+     * Used by Phase 10 student dashboard.
+     */
+    public function myPendingPayment(Request $request)
+    {
+        $payment = $this->paymentService->getUserPendingPayment($request->user());
+
+        if (!$payment) {
+            return $this->successResponse(null, 'No pending payment request found.');
+        }
+
+        return $this->successResponse($this->formatPaymentForStudent($payment));
+    }
+
+    // ──────────────────────────────────────────────────
+    // Phase 2: Payment Instructions
+    // ──────────────────────────────────────────────────
+
+    /**
+     * GET /api/v1/plans/{planId}/payment-instructions
+     * Returns plan details + all active payment accounts (Telebirr, CBE Birr, etc.)
+     * for the student to know where to send money.
+     */
+    public function getPaymentInstructions(int $planId)
+    {
+        $plan = Plan::where('is_active', true)->findOrFail($planId);
+
+        if ((float) $plan->price <= 0) {
+            return $this->errorResponse('This plan does not require payment.', 400);
+        }
+
+        $paymentAccounts = PaymentAccount::active()->get()->map(function ($account) {
+            return [
+                'id'                  => $account->id,
+                'name'                => $account->name,
+                'account_number'      => $account->account_number,
+                'account_holder_name' => $account->account_holder_name,
+                'bank_name'           => $account->bank_name,
+                'account_type'        => $account->account_type,
+                'qr_code'             => $account->qr_code,
+                'instructions'        => $account->instructions,
+            ];
+        });
+
+        return $this->successResponse([
+            'plan' => [
+                'id'            => $plan->id,
+                'name'          => $plan->name,
+                'price'         => (float) $plan->price,
+                'currency'      => 'ETB',
+                'duration_days' => $plan->duration_days,
+                'description'   => $plan->description,
+            ],
+            'payment_accounts' => $paymentAccounts,
+            'instructions'     => [
+                '1' => "Send exactly ETB {$plan->price} to one of the accounts listed.",
+                '2' => 'Save your payment receipt / screenshot.',
+                '3' => 'Return here and upload the receipt to activate your subscription.',
+            ],
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────
+    // Phase 4: Submit Payment Proof
+    // ──────────────────────────────────────────────────
 
     public function initiate(Request $request)
     {
@@ -36,7 +108,6 @@ class PaymentController extends BaseController
 
         $plan = Plan::findOrFail($request->plan_id);
 
-        // Block payment initiation for free/zero-cost plans
         if ((float) $plan->price <= 0) {
             return $this->errorResponse('Cannot initiate payment for a free plan', 400);
         }
@@ -44,26 +115,27 @@ class PaymentController extends BaseController
         $user = $request->user();
 
         $payment = $this->paymentService->createPayment($user, [
-            'plan_id' => $plan->id,
+            'plan_id'            => $plan->id,
             'payment_account_id' => $request->payment_account_id,
         ]);
 
         return $this->createdResponse([
             'payment' => $payment,
-            'plan' => $plan,
+            'plan'    => $plan,
         ], 'Payment initiated successfully');
     }
 
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
         $validator = \Validator::make($request->all(), [
-            'plan_id' => 'required|exists:plans,id',
-            'amount' => 'required|numeric|min:0',
+            'plan_id'            => 'required|exists:plans,id',
+            'amount'             => 'required|numeric|min:0',
             'payment_account_id' => 'nullable|exists:payment_accounts,id',
-            'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id',
-            'payment_method' => 'nullable|string',
-            'screenshot' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
-            'notes' => 'nullable|string|max:1000',
+            'transaction_id'     => 'nullable|string|unique:subscription_payments,transaction_id',
+            'payment_method'     => 'nullable|string|max:100',
+            'screenshot'         => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'payment_date'       => 'nullable|date|before_or_equal:today',
+            'notes'              => 'nullable|string|max:1000',
         ]);
 
         if ($validator->fails()) {
@@ -80,7 +152,10 @@ class PaymentController extends BaseController
             ->exists();
 
         if ($existingPending) {
-            return $this->errorResponse('You already have a pending payment request for this plan. Please wait for it to be processed.', 409);
+            return $this->errorResponse(
+                'You already have a pending payment request for this plan. Please wait for it to be processed.',
+                409
+            );
         }
 
         $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
@@ -89,13 +164,14 @@ class PaymentController extends BaseController
         $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
         $payment = $this->paymentService->createPayment($user, [
-            'plan_id' => $plan->id,
+            'plan_id'            => $plan->id,
             'payment_account_id' => $request->payment_account_id,
-            'amount' => $request->amount,
-            'transaction_id' => $transactionId,
-            'payment_method' => $paymentMethod,
-            'screenshot' => $path,
-            'notes' => $request->notes,
+            'amount'             => $request->amount,
+            'transaction_id'     => $transactionId,
+            'payment_method'     => $paymentMethod,
+            'screenshot'         => $path,
+            'payment_date'       => $request->payment_date,
+            'notes'              => $request->notes,
         ]);
 
         try {
@@ -106,25 +182,31 @@ class PaymentController extends BaseController
                 "Plan: {$plan->name}\n" .
                 "Amount: {$request->amount} ETB\n" .
                 "Method: {$paymentMethod}\n" .
-                "TX ID: {$transactionId}\n\n" .
-                "Please review in Admin Panel."
+                "TX ID: {$transactionId}\n" .
+                ($request->payment_date ? "Payment Date: {$request->payment_date}\n" : '') .
+                "\nPlease review in Admin Panel."
             );
         } catch (\Exception $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
         return $this->createdResponse([
-            'payment' => $payment,
-        ], 'Payment proof submitted successfully. Our finance team will verify your payment.');
+            'payment' => $this->formatPaymentForStudent($payment),
+        ], 'Payment proof submitted successfully. Our finance team will verify your payment within 24 hours.');
     }
+
+    // ──────────────────────────────────────────────────
+    // Phase 10: Student Re-upload
+    // ──────────────────────────────────────────────────
 
     public function reUploadReceipt(Request $request, int $id)
     {
         $validator = \Validator::make($request->all(), [
-            'screenshot' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'screenshot'     => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
             'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id,' . $id,
-            'payment_method' => 'nullable|string',
-            'notes' => 'nullable|string|max:1000',
+            'payment_method' => 'nullable|string|max:100',
+            'payment_date'   => 'nullable|date|before_or_equal:today',
+            'notes'          => 'nullable|string|max:1000',
         ]);
 
         if ($validator->fails()) {
@@ -135,20 +217,34 @@ class PaymentController extends BaseController
         $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
         $payment = $this->paymentService->reUploadPayment($id, $user, [
-            'screenshot' => $path,
+            'screenshot'     => $path,
             'transaction_id' => $request->transaction_id,
             'payment_method' => $request->payment_method,
-            'notes' => $request->notes,
+            'payment_date'   => $request->payment_date,
+            'notes'          => $request->notes,
         ]);
 
-        return $this->successResponse($payment, 'Receipt re-uploaded successfully. Awaiting verification.');
+        return $this->successResponse(
+            $this->formatPaymentForStudent($payment),
+            'Receipt re-uploaded successfully. Awaiting verification.'
+        );
     }
 
-    public function index()
+    // ──────────────────────────────────────────────────
+    // Admin: List & Details
+    // ──────────────────────────────────────────────────
+
+    public function index(Request $request)
     {
-        $payments = SubscriptionPayment::with(['user', 'plan', 'paymentAccount'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+        $query = SubscriptionPayment::with(['user', 'plan', 'paymentAccount'])
+            ->orderBy('created_at', 'desc');
+
+        // Optional status filter
+        if ($request->has('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        $payments = $query->paginate(15);
 
         return $this->paginatedResponse($payments);
     }
@@ -156,58 +252,182 @@ class PaymentController extends BaseController
     public function pending()
     {
         $payments = SubscriptionPayment::with(['user', 'plan', 'paymentAccount'])
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 're_upload_requested'])
             ->orderBy('created_at', 'asc')
-            ->paginate(10);
+            ->paginate(15);
 
         return $this->paginatedResponse($payments);
     }
 
+    /**
+     * GET /api/v1/admin/payments/{id}/details
+     * Full payment detail view for admin (Phase 7).
+     */
     public function details(int $id)
     {
         $payment = $this->paymentService->getPaymentDetails($id);
 
-        return $this->successResponse($payment);
+        return $this->successResponse([
+            // Student Information
+            'student' => [
+                'id'         => $payment->user->id,
+                'name'       => $payment->user->name,
+                'email'      => $payment->user->email,
+                'department' => $payment->user->department->name ?? $payment->user->department ?? null,
+            ],
+
+            // Subscription / Plan Info
+            'plan' => [
+                'id'            => $payment->plan->id,
+                'name'          => $payment->plan->name,
+                'price'         => (float) $payment->plan->price,
+                'duration_days' => $payment->plan->duration_days,
+                'currency'      => 'ETB',
+            ],
+
+            // Payment Info
+            'payment' => [
+                'id'                   => $payment->id,
+                'status'               => $payment->status,
+                'status_label'         => $payment->status_label,
+                'amount'               => (float) $payment->amount,
+                'payment_method'       => $payment->payment_method,
+                'transaction_id'       => $payment->transaction_id,
+                'payment_date'         => $payment->payment_date?->format('M d, Y'),
+                'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
+                'receipt_uploaded_at'  => $payment->receipt_uploaded_at?->format('M d, Y h:i A'),
+                'notes'                => $payment->notes,
+                'admin_note'           => $payment->admin_note,
+                'rejection_reason'     => $payment->rejection_reason,
+                'rejection_reason_label' => $payment->rejection_reason_label,
+                'payment_account'      => $payment->paymentAccount ? [
+                    'id'             => $payment->paymentAccount->id,
+                    'name'           => $payment->paymentAccount->name,
+                    'account_number' => $payment->paymentAccount->account_number,
+                    'bank_name'      => $payment->paymentAccount->bank_name,
+                ] : null,
+            ],
+
+            // Receipt images (direct public URL — admin never needs to download)
+            'receipt' => [
+                'screenshot_url'          => $payment->screenshot_url,
+                'previous_screenshot_url' => $payment->previous_screenshot_url,
+            ],
+
+            // Admin action metadata
+            'admin_action' => $payment->admin ? [
+                'admin_id'   => $payment->admin->id,
+                'admin_name' => $payment->admin->name,
+                'approved_at' => $payment->approved_at?->format('M d, Y h:i A'),
+            ] : null,
+
+            // Audit trail
+            'audit_log' => $payment->auditLogs->map(fn($log) => [
+                'event'       => $log->event,
+                'event_label' => $log->event_label,
+                'actor_name'  => $log->actor?->name ?? 'System',
+                'actor_type'  => $log->actor_type,
+                'old_status'  => $log->old_status,
+                'new_status'  => $log->new_status,
+                'notes'       => $log->notes,
+                'timestamp'   => $log->created_at?->format('M d, Y h:i A'),
+            ]),
+
+            // Available rejection reasons for admin dropdown
+            'rejection_reasons' => SubscriptionPayment::REJECTION_REASONS,
+        ]);
     }
 
+    /**
+     * GET /api/v1/admin/payments/{id}/audit-log
+     * Returns just the audit log for a payment (lightweight).
+     */
+    public function auditLog(int $id)
+    {
+        $logs = $this->paymentService->getAuditLog($id);
+
+        return $this->successResponse($logs->map(fn($log) => [
+            'event'       => $log->event,
+            'event_label' => $log->event_label,
+            'actor_name'  => $log->actor?->name ?? 'System',
+            'actor_type'  => $log->actor_type,
+            'old_status'  => $log->old_status,
+            'new_status'  => $log->new_status,
+            'notes'       => $log->notes,
+            'metadata'    => $log->metadata,
+            'timestamp'   => $log->created_at?->toISOString(),
+        ]));
+    }
+
+    // ──────────────────────────────────────────────────
+    // Admin: Approve / Reject / Request Re-upload
+    // ──────────────────────────────────────────────────
+
+    /**
+     * POST /api/v1/admin/payments/{id}/approve (Phase 9 Option 1)
+     * Bug-fixed: allows approving both 'pending' AND 're_upload_requested' payments.
+     */
     public function approve(Request $request, $id, TelegramService $telegramService)
     {
         $payment = SubscriptionPayment::findOrFail($id);
 
-        if ($payment->status !== 'pending') {
-            return $this->errorResponse('Payment is not pending', 400);
+        // FIXED: was checking !== 'pending', now uses isActionable()
+        if (!$payment->isActionable()) {
+            return $this->errorResponse(
+                "Payment cannot be approved. Current status: {$payment->status_label}",
+                400
+            );
         }
 
-        $admin = $request->user();
-
+        $admin   = $request->user();
         $payment = $this->paymentService->approvePayment($id, $admin);
 
         try {
-            $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$payment->user->name}\nPremium activated until: " . $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y'));
+            $expiresAt = $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y');
+            $telegramService->notifyAdmins(
+                "✅ <b>Payment Approved!</b>\n\n" .
+                "User: {$payment->user->name}\n" .
+                "Plan: {$payment->plan->name}\n" .
+                "Premium active until: {$expiresAt}"
+            );
         } catch (\Exception $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
         return $this->successResponse([
-            'payment' => $payment,
-        ], 'Payment approved successfully');
+            'payment'       => $payment,
+            'premium_until' => $payment->approved_at->addDays($payment->plan->duration_days)->toISOString(),
+        ], 'Payment approved successfully. Premium subscription activated.');
     }
 
+    /**
+     * POST /api/v1/admin/payments/{id}/reject (Phase 9 Option 2)
+     * Now accepts structured rejection_reason enum + admin_note.
+     */
     public function reject(Request $request, $id)
     {
         $validator = \Validator::make($request->all(), [
-            'admin_note' => 'required|string|min:3|max:1000',
+            'admin_note'       => 'required|string|min:3|max:1000',
+            'rejection_reason' => 'nullable|string|in:' . implode(',', array_keys(SubscriptionPayment::REJECTION_REASONS)),
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $payment = $this->paymentService->rejectPayment($id, $request->user(), $request->admin_note);
+        $payment = $this->paymentService->rejectPayment(
+            $id,
+            $request->user(),
+            $request->admin_note,
+            $request->rejection_reason
+        );
 
-        return $this->successResponse($payment, 'Payment rejected');
+        return $this->successResponse($payment, 'Payment rejected. Student has been notified.');
     }
 
+    /**
+     * POST /api/v1/admin/payments/{id}/request-re-upload (Phase 9 Option 3)
+     */
     public function requestReUpload(Request $request, int $id)
     {
         $validator = \Validator::make($request->all(), [
@@ -220,13 +440,46 @@ class PaymentController extends BaseController
 
         $payment = $this->paymentService->requestReUpload($id, $request->user(), $request->admin_note);
 
-        return $this->successResponse($payment, 'Re-upload requested successfully');
+        return $this->successResponse($payment, 'Re-upload requested. Student has been notified.');
     }
+
+    // ──────────────────────────────────────────────────
+    // Reports
+    // ──────────────────────────────────────────────────
 
     public function reports()
     {
         $reports = $this->paymentService->getReports();
 
         return $this->successResponse($reports);
+    }
+
+    // ──────────────────────────────────────────────────
+    // Private Helpers
+    // ──────────────────────────────────────────────────
+
+    /**
+     * Format a payment for the student-facing response.
+     */
+    private function formatPaymentForStudent(SubscriptionPayment $payment): array
+    {
+        return [
+            'id'                   => $payment->id,
+            'status'               => $payment->status,
+            'status_label'         => $payment->status_label,
+            'amount'               => (float) $payment->amount,
+            'plan_name'            => $payment->plan_name ?? $payment->plan?->name,
+            'payment_method'       => $payment->payment_method,
+            'transaction_id'       => $payment->transaction_id,
+            'payment_date'         => $payment->payment_date?->format('M d, Y'),
+            'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
+            'admin_note'           => $payment->admin_note,
+            'rejection_reason_label' => $payment->rejection_reason_label,
+            'screenshot_url'       => $payment->screenshot_url,
+            // Subscription details (after approval)
+            'premium_until'        => $payment->isApproved() && $payment->approved_at && $payment->plan
+                ? $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y')
+                : null,
+        ];
     }
 }

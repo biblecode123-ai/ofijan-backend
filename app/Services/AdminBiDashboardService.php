@@ -294,6 +294,40 @@ class AdminBiDashboardService
                 'by_university_fk' => $byUniversityFk,
                 'user_growth' => $userGrowth,
                 'total_students' => $totalStudents,
+    public function getUserGrowth(): array
+    {
+        $cacheKey = 'bi_user_growth';
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
+            return DB::table('users')
+                ->where('created_at', '>=', now()->subMonths(24))
+                ->whereExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('roles')
+                        ->whereColumn('roles.id', 'users.role_id')
+                        ->where('roles.slug', 'student');
+                })
+                ->select(
+                    DB::raw('YEAR(created_at) as year'),
+                    DB::raw('MONTH(created_at) as month'),
+                    DB::raw('COUNT(*) as count')
+                )
+                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
+                ->orderBy(DB::raw('YEAR(created_at)'), 'asc')
+                ->orderBy(DB::raw('MONTH(created_at)'), 'asc')
+                ->get()
+                ->map(function ($row) {
+                    return [
+                        'month' => $row->year . '-' . str_pad($row->month, 2, '0', STR_PAD_LEFT),
+                        'label' => Carbon::create($row->year, $row->month, 1)->format('M Y'),
+                        'count' => (int) $row->count,
+                    ];
+                })
+                ->values()
+                ->toArray();
+        });
+    }
+
+    public function getTopDepartments(): array
             ];
         });
     }

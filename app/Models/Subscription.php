@@ -51,6 +51,7 @@ class Subscription extends Model
         'status',
         'source',
         'created_by',
+        'subscription_payment_id',
     ];
 
     protected $casts = [
@@ -80,6 +81,14 @@ class Subscription extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Get the payment request that triggered this subscription.
+     */
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPayment::class, 'subscription_payment_id');
     }
 
     /**

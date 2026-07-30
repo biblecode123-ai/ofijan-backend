@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\SubscriptionPayment;
-use App\Models\Subscription;
+use App\Models\Notification;
+use App\Models\PaymentAuditLog;
 use App\Models\Plan;
+use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Notifications\PaymentApprovedNotification;
 use App\Notifications\PaymentRejectedNotification;
@@ -15,25 +17,48 @@ use Illuminate\Support\Facades\Log;
 
 class SubscriptionPaymentService
 {
+    // ──────────────────────────────────────────────────
+    // Student: Create Payment
+    // ──────────────────────────────────────────────────
+
     public function createPayment(User $user, array $data): SubscriptionPayment
     {
         $plan = Plan::findOrFail($data['plan_id']);
 
-        return SubscriptionPayment::create([
-            'user_id' => $user->id,
-            'plan_id' => $plan->id,
-            'plan_name' => $plan->name,
-            'plan_price' => $plan->price,
-            'payment_account_id' => $data['payment_account_id'] ?? null,
-            'amount' => $data['amount'] ?? $plan->price,
-            'payment_method' => $data['payment_method'] ?? null,
-            'transaction_id' => $data['transaction_id'] ?? null,
-            'screenshot' => $data['screenshot'] ?? null,
-            'notes' => $data['notes'] ?? null,
-            'status' => 'pending',
+        $payment = SubscriptionPayment::create([
+            'user_id'             => $user->id,
+            'plan_id'             => $plan->id,
+            'plan_name'           => $plan->name,
+            'plan_price'          => $plan->price,
+            'payment_account_id'  => $data['payment_account_id'] ?? null,
+            'amount'              => $data['amount'] ?? $plan->price,
+            'payment_method'      => $data['payment_method'] ?? null,
+            'transaction_id'      => $data['transaction_id'] ?? null,
+            'screenshot'          => $data['screenshot'] ?? null,
+            'notes'               => $data['notes'] ?? null,
+            'payment_date'        => $data['payment_date'] ?? null,
+            'status'              => 'pending',
             'receipt_uploaded_at' => now(),
         ]);
+
+        // Write audit log
+        PaymentAuditLog::record($payment, 'submitted', $user, 'student', [
+            'old_status' => null,
+            'new_status' => 'pending',
+            'notes'      => "Payment submitted for plan: {$plan->name} ({$plan->price} ETB)",
+            'plan_id'    => $plan->id,
+            'amount'     => $payment->amount,
+        ]);
+
+        // Notify all admins in-app
+        $this->notifyAdminsInApp($payment, $user);
+
+        return $payment;
     }
+
+    // ──────────────────────────────────────────────────
+    // Admin: Approve Payment
+    // ──────────────────────────────────────────────────
 
     public function approvePayment(int $paymentId, User $admin): SubscriptionPayment
     {
@@ -41,19 +66,22 @@ class SubscriptionPaymentService
         try {
             $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
 
-            if ($payment->status !== 'pending') {
-                throw new \Exception('Payment can only be approved if status is pending.');
+            // Fix: allow approving both pending and re_upload_requested payments
+            if (!$payment->isActionable()) {
+                throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
-            // Block approval for zero-amount payments (covers snapshot, stored amount, and live plan price)
+            // Guard: cannot approve free plans
             $checkAmount = $payment->plan_price ?? $payment->amount ?? $payment->plan->price ?? 0;
             if ((float) $checkAmount <= 0) {
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
 
+            $oldStatus = $payment->status;
+
             $payment->update([
-                'status' => 'approved',
-                'admin_id' => $admin->id,
+                'status'      => 'approved',
+                'admin_id'    => $admin->id,
                 'approved_at' => now(),
             ]);
 
@@ -61,23 +89,36 @@ class SubscriptionPaymentService
             $user = $payment->user;
 
             $startDate = now();
-            $endDate = now()->addDays($plan->duration_days);
+            $endDate   = now()->addDays($plan->duration_days);
 
+            // Create linked subscription
             Subscription::create([
-                'user_id' => $user->id,
-                'plan_id' => $plan->id,
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'status' => 'active',
-                'source' => 'payment',
-                'created_by' => $admin->id,
+                'user_id'                 => $user->id,
+                'plan_id'                 => $plan->id,
+                'start_date'              => $startDate,
+                'end_date'                => $endDate,
+                'status'                  => 'active',
+                'source'                  => 'payment',
+                'created_by'              => $admin->id,
+                'subscription_payment_id' => $payment->id,
             ]);
 
+            // Activate premium on user
             $user->activatePremium($plan->duration_days);
 
             DB::commit();
 
             $payment->load('user', 'plan', 'admin', 'paymentAccount');
+
+            // Audit log
+            PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
+                'old_status'   => $oldStatus,
+                'new_status'   => 'approved',
+                'notes'        => "Approved by {$admin->name}. Premium activated until {$endDate->format('Y-m-d')}.",
+                'plan_id'      => $plan->id,
+                'duration_days' => $plan->duration_days,
+                'premium_until' => $endDate->toISOString(),
+            ]);
 
             // Notify student
             try {
@@ -93,21 +134,37 @@ class SubscriptionPaymentService
         }
     }
 
-    public function rejectPayment(int $paymentId, User $admin, ?string $reason = null): SubscriptionPayment
+    // ──────────────────────────────────────────────────
+    // Admin: Reject Payment
+    // ──────────────────────────────────────────────────
+
+    public function rejectPayment(int $paymentId, User $admin, ?string $reason = null, ?string $rejectionReason = null): SubscriptionPayment
     {
         $payment = SubscriptionPayment::findOrFail($paymentId);
 
-        if (!in_array($payment->status, ['pending', 're_upload_requested'])) {
-            throw new \Exception('Payment can only be rejected if status is pending or re-upload requested.');
+        if (!$payment->isActionable()) {
+            throw new \Exception('Payment can only be rejected when status is pending or re-upload-requested.');
         }
 
+        $oldStatus = $payment->status;
+
         $payment->update([
-            'status' => 'rejected',
-            'admin_id' => $admin->id,
-            'admin_note' => $reason,
+            'status'           => 'rejected',
+            'admin_id'         => $admin->id,
+            'admin_note'       => $reason,
+            'rejection_reason' => $rejectionReason,
         ]);
 
         $payment->load('user', 'plan', 'admin');
+
+        // Audit log
+        PaymentAuditLog::record($payment, 'rejected', $admin, 'admin', [
+            'old_status'       => $oldStatus,
+            'new_status'       => 'rejected',
+            'notes'            => $reason,
+            'rejection_reason' => $rejectionReason,
+            'rejection_label'  => SubscriptionPayment::REJECTION_REASONS[$rejectionReason] ?? null,
+        ]);
 
         // Notify student
         try {
@@ -119,21 +176,34 @@ class SubscriptionPaymentService
         return $payment;
     }
 
+    // ──────────────────────────────────────────────────
+    // Admin: Request Re-upload
+    // ──────────────────────────────────────────────────
+
     public function requestReUpload(int $paymentId, User $admin, string $reason): SubscriptionPayment
     {
         $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
 
-        if (!in_array($payment->status, ['pending', 're_upload_requested'])) {
-            throw new \Exception('Can only request re-upload for pending or previously requested payments.');
+        if (!$payment->isActionable()) {
+            throw new \Exception('Can only request re-upload for pending or previously re-upload-requested payments.');
         }
 
+        $oldStatus = $payment->status;
+
         $payment->update([
-            'status' => 're_upload_requested',
-            'admin_id' => $admin->id,
+            'status'    => 're_upload_requested',
+            'admin_id'  => $admin->id,
             'admin_note' => $reason,
         ]);
 
         $payment->load('user', 'plan', 'admin');
+
+        // Audit log
+        PaymentAuditLog::record($payment, 're_upload_requested', $admin, 'admin', [
+            'old_status' => $oldStatus,
+            'new_status' => 're_upload_requested',
+            'notes'      => $reason,
+        ]);
 
         // Notify student
         try {
@@ -144,6 +214,10 @@ class SubscriptionPaymentService
 
         return $payment;
     }
+
+    // ──────────────────────────────────────────────────
+    // Student: Re-upload Receipt
+    // ──────────────────────────────────────────────────
 
     public function reUploadPayment(int $paymentId, User $user, array $data): SubscriptionPayment
     {
@@ -158,9 +232,11 @@ class SubscriptionPaymentService
         }
 
         $updateData = [
-            'status' => 'pending',
+            'status'              => 'pending',
             'receipt_uploaded_at' => now(),
-            'admin_note' => null,
+            'admin_note'          => null,
+            // Preserve old screenshot for audit
+            'previous_screenshot' => $payment->screenshot,
         ];
 
         if (isset($data['screenshot'])) {
@@ -175,16 +251,29 @@ class SubscriptionPaymentService
         if (isset($data['notes'])) {
             $updateData['notes'] = $data['notes'];
         }
+        if (isset($data['payment_date'])) {
+            $updateData['payment_date'] = $data['payment_date'];
+        }
 
         $payment->update($updateData);
+
+        // Audit log
+        PaymentAuditLog::record($payment, 're_uploaded', $user, 'student', [
+            'old_status'          => 're_upload_requested',
+            'new_status'          => 'pending',
+            'notes'               => 'Student re-uploaded receipt. Now pending verification.',
+            'previous_screenshot' => $payment->previous_screenshot,
+        ]);
+
+        // Notify admins in-app about re-upload
+        $this->notifyAdminsInApp($payment, $user, 'Receipt re-uploaded by student');
 
         return $payment->load('plan', 'paymentAccount');
     }
 
-    public function activatePremium(User $user, Plan $plan): void
-    {
-        $user->activatePremium($plan->duration_days);
-    }
+    // ──────────────────────────────────────────────────
+    // Queries
+    // ──────────────────────────────────────────────────
 
     public function getUserPaymentHistory(User $user, int $perPage = 15)
     {
@@ -192,6 +281,18 @@ class SubscriptionPaymentService
             ->where('user_id', $user->id)
             ->latest()
             ->paginate($perPage);
+    }
+
+    /**
+     * Get the student's latest open (pending or re_upload_requested) payment.
+     */
+    public function getUserPendingPayment(User $user): ?SubscriptionPayment
+    {
+        return SubscriptionPayment::with('plan', 'paymentAccount')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->latest()
+            ->first();
     }
 
     public function getPendingPayments()
@@ -209,20 +310,33 @@ class SubscriptionPaymentService
             'plan',
             'admin',
             'paymentAccount',
+            'auditLogs.actor',
         ])->findOrFail($paymentId);
     }
 
+    public function getAuditLog(int $paymentId): \Illuminate\Database\Eloquent\Collection
+    {
+        return PaymentAuditLog::with('actor')
+            ->forPayment($paymentId)
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+    // ──────────────────────────────────────────────────
+    // Reports
+    // ──────────────────────────────────────────────────
+
     public function getReports(): array
     {
-        $now = now();
-        $startOfMonth = $now->copy()->startOfMonth();
-        $endOfMonth = $now->copy()->endOfMonth();
-        $startOfYear = $now->copy()->startOfYear();
+        $now           = now();
+        $startOfMonth  = $now->copy()->startOfMonth();
+        $endOfMonth    = $now->copy()->endOfMonth();
+        $startOfYear   = $now->copy()->startOfYear();
 
-        $pendingCount = SubscriptionPayment::pending()->count();
-        $approvedCount = SubscriptionPayment::approved()->count();
-        $rejectedCount = SubscriptionPayment::rejected()->count();
-        $reUploadCount = SubscriptionPayment::reUploadRequested()->count();
+        $pendingCount    = SubscriptionPayment::pending()->count();
+        $approvedCount   = SubscriptionPayment::approved()->count();
+        $rejectedCount   = SubscriptionPayment::rejected()->count();
+        $reUploadCount   = SubscriptionPayment::reUploadRequested()->count();
 
         $monthlyRevenue = SubscriptionPayment::approved()
             ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
@@ -237,11 +351,11 @@ class SubscriptionPaymentService
         // Revenue by month (last 6 months)
         $byMonth = [];
         for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::now()->subMonths($i);
+            $month      = Carbon::now()->subMonths($i);
             $monthStart = $month->copy()->startOfMonth();
-            $monthEnd = $month->copy()->endOfMonth();
+            $monthEnd   = $month->copy()->endOfMonth();
 
-            $monthRevenue = SubscriptionPayment::approved()
+            $monthRevenue  = SubscriptionPayment::approved()
                 ->whereBetween('created_at', [$monthStart, $monthEnd])
                 ->sum('amount');
 
@@ -250,9 +364,9 @@ class SubscriptionPaymentService
                 ->count();
 
             $byMonth[] = [
-                'month' => $month->format('M'),
-                'year' => $month->year,
-                'revenue' => round($monthRevenue, 2),
+                'month'          => $month->format('M'),
+                'year'           => $month->year,
+                'revenue'        => round($monthRevenue, 2),
                 'approved_count' => $monthApproved,
             ];
         }
@@ -268,8 +382,8 @@ class SubscriptionPaymentService
             ->orderBy('subscriptions_count', 'desc')
             ->get()
             ->map(fn($plan) => [
-                'id' => $plan->id,
-                'name' => $plan->name,
+                'id'                  => $plan->id,
+                'name'                => $plan->name,
                 'subscriptions_count' => $plan->subscriptions_count,
             ]);
 
@@ -279,19 +393,61 @@ class SubscriptionPaymentService
 
         return [
             'summary' => [
-                'pending_payments' => $pendingCount,
-                'approved_payments' => $approvedCount,
-                'rejected_payments' => $rejectedCount,
+                'pending_payments'   => $pendingCount,
+                'approved_payments'  => $approvedCount,
+                'rejected_payments'  => $rejectedCount,
                 're_upload_requested' => $reUploadCount,
-                'monthly_revenue' => round($monthlyRevenue, 2),
-                'yearly_revenue' => round($yearlyRevenue, 2),
-                'total_revenue' => round($totalRevenue, 2),
-                'approval_rate' => $approvalRate,
-                'currency' => 'ETB',
+                'monthly_revenue'    => round($monthlyRevenue, 2),
+                'yearly_revenue'     => round($yearlyRevenue, 2),
+                'total_revenue'      => round($totalRevenue, 2),
+                'approval_rate'      => $approvalRate,
+                'currency'           => 'ETB',
             ],
-            'by_month' => $byMonth,
+            'by_month'                    => $byMonth,
             'payment_method_distribution' => $paymentMethodDistribution,
-            'popular_plans' => $popularPlans,
+            'popular_plans'               => $popularPlans,
         ];
+    }
+
+    // ──────────────────────────────────────────────────
+    // Internal Helpers
+    // ──────────────────────────────────────────────────
+
+    /**
+     * Send an in-app notification to all admin users when a payment is submitted or re-uploaded.
+     */
+    private function notifyAdminsInApp(SubscriptionPayment $payment, User $student, string $eventLabel = 'New Payment Submitted'): void
+    {
+        try {
+            $admins = User::whereHas('role', fn($q) => $q->where('slug', 'admin'))
+                ->orWhere('role', 'admin')
+                ->get();
+
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title'   => "🔔 {$eventLabel}",
+                    'message' => "Student {$student->name} submitted a payment of {$payment->amount} ETB for the {$payment->plan_name} plan. Payment ID: #{$payment->id}",
+                    'type'    => 'payment_submitted',
+                    'is_read' => false,
+                    'data'    => [
+                        'payment_id'   => $payment->id,
+                        'student_id'   => $student->id,
+                        'student_name' => $student->name,
+                        'amount'       => $payment->amount,
+                        'plan_name'    => $payment->plan_name,
+                        'url'          => "/admin/payments/{$payment->id}",
+                    ],
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to notify admins in-app: ' . $e->getMessage());
+        }
+    }
+
+    // Kept for backward compatibility
+    public function activatePremium(User $user, Plan $plan): void
+    {
+        $user->activatePremium($plan->duration_days);
     }
 }

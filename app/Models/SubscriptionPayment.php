@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class SubscriptionPayment extends Model
 {
@@ -23,20 +25,40 @@ class SubscriptionPayment extends Model
         'transaction_id',
         'payment_method',
         'screenshot',
+        'previous_screenshot',
         'notes',
         'admin_note',
         'status',
+        'rejection_reason',
         'admin_id',
         'approved_at',
         'receipt_uploaded_at',
+        'payment_date',
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
-        'plan_price' => 'decimal:2',
-        'approved_at' => 'datetime',
-        'receipt_uploaded_at' => 'datetime',
+        'amount'               => 'decimal:2',
+        'plan_price'           => 'decimal:2',
+        'approved_at'          => 'datetime',
+        'receipt_uploaded_at'  => 'datetime',
+        'payment_date'         => 'date',
     ];
+
+    // ──────────────────────────────────────────────────
+    // Valid rejection reasons (application-level enum)
+    // ──────────────────────────────────────────────────
+
+    public const REJECTION_REASONS = [
+        'fake_receipt'          => 'Fake Receipt',
+        'incorrect_amount'      => 'Incorrect Amount',
+        'duplicate_transaction' => 'Duplicate Transaction',
+        'payment_not_found'     => 'Payment Not Found',
+        'other'                 => 'Other',
+    ];
+
+    // ──────────────────────────────────────────────────
+    // Relationships
+    // ──────────────────────────────────────────────────
 
     public function user(): BelongsTo
     {
@@ -58,6 +80,15 @@ class SubscriptionPayment extends Model
         return $this->belongsTo(PaymentAccount::class);
     }
 
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(PaymentAuditLog::class, 'payment_id')->orderBy('created_at', 'asc');
+    }
+
+    // ──────────────────────────────────────────────────
+    // Scopes
+    // ──────────────────────────────────────────────────
+
     public function scopePending($query)
     {
         return $query->where('status', 'pending');
@@ -77,6 +108,15 @@ class SubscriptionPayment extends Model
     {
         return $query->where('status', 're_upload_requested');
     }
+
+    public function scopeAwaitingReview($query)
+    {
+        return $query->whereIn('status', ['pending', 're_upload_requested']);
+    }
+
+    // ──────────────────────────────────────────────────
+    // Status helpers
+    // ──────────────────────────────────────────────────
 
     public function isPending(): bool
     {
@@ -98,14 +138,54 @@ class SubscriptionPayment extends Model
         return $this->status === 're_upload_requested';
     }
 
+    /** Returns true if the admin can take action on this payment */
+    public function isActionable(): bool
+    {
+        return in_array($this->status, ['pending', 're_upload_requested']);
+    }
+
+    // ──────────────────────────────────────────────────
+    // Accessors
+    // ──────────────────────────────────────────────────
+
     public function getStatusLabelAttribute(): string
     {
-        return match($this->status) {
-            'pending' => 'Pending Verification',
-            'approved' => 'Approved',
-            'rejected' => 'Rejected',
-            're_upload_requested' => 'Re-upload Requested',
-            default => 'Unknown',
+        return match ($this->status) {
+            'pending'              => 'Pending Verification',
+            'approved'             => 'Approved',
+            'rejected'             => 'Rejected',
+            're_upload_requested'  => 'Re-upload Requested',
+            default                => 'Unknown',
         };
+    }
+
+    public function getRejectionReasonLabelAttribute(): ?string
+    {
+        if (!$this->rejection_reason) {
+            return null;
+        }
+        return self::REJECTION_REASONS[$this->rejection_reason] ?? ucfirst(str_replace('_', ' ', $this->rejection_reason));
+    }
+
+    /**
+     * Returns a publicly accessible URL for the receipt screenshot.
+     */
+    public function getScreenshotUrlAttribute(): ?string
+    {
+        if (!$this->screenshot) {
+            return null;
+        }
+        return Storage::disk('public')->url($this->screenshot);
+    }
+
+    /**
+     * Returns the URL of the old screenshot (preserved on re-upload).
+     */
+    public function getPreviousScreenshotUrlAttribute(): ?string
+    {
+        if (!$this->previous_screenshot) {
+            return null;
+        }
+        return Storage::disk('public')->url($this->previous_screenshot);
     }
 }

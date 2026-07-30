@@ -88,6 +88,24 @@ class AdminBiDashboardController extends Controller
                 'success' => true,
                 'data' => $this->dashboardService->getUserDistribution(),
             ]);
+    /**
+     * GET /admin/bi/dashboard/users/growth
+     * Dedicated lightweight endpoint for user growth data.
+     * Returns monthly registration counts for the last 24 months via single SQL GROUP BY.
+     */
+    public function userGrowth(): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getUserGrowth(),
+            ]);
+        } catch (Exception $e) {
+            IlluminateSupportFacadesLog::error('BI User growth error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
         } catch (\Exception $e) {
             error_log('BI User distribution error: ' . $e->getMessage());
             \Illuminate\Support\Facades\Log::error('BI User distribution error: ' . $e->getMessage());

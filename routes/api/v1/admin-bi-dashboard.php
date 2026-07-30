@@ -27,6 +27,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/bi/dashboard')-
     Route::get('/users/distribution', [AdminBiDashboardController::class, 'userDistribution']);
     Route::get('/users/universities', [AdminBiDashboardController::class, 'universityStatistics']);
     Route::get('/users/directory', [AdminBiDashboardController::class, 'userDirectory']);
+    Route::get('/users/growth', [AdminBiDashboardController::class, 'userGrowth']);
 
     // ─── SECTION 4: REVENUE INTELLIGENCE ──────────────────────
     Route::get('/revenue', [AdminBiDashboardController::class, 'revenue']);
