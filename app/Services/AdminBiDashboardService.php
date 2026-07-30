@@ -68,16 +68,14 @@ class AdminBiDashboardService
             // Active subscriptions = status=active AND not expired
             $activeSubscriptions = Subscription::where('status', 'active')->where('end_date', '>', $now)->count();
 
-            // Lifetime revenue = sum of plan prices for all-time approved subscriptions
-            // (uses subscriptions × plans.price, not subscription_payments.amount)
-            $totalRevenue = (float) Subscription::whereIn('status', ['active', 'expired', 'cancelled'])
-                ->join('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                ->sum('plans.price') ?? 0;
+            // Lifetime revenue = sum of approved subscription_payments.amount
+            // (money actually received, from the payments table)
+            $totalRevenue = (float) SubscriptionPayment::where('status', 'approved')
+                ->sum('amount') ?? 0;
 
-            // Pending revenue = sum of plan prices for pending subscription_payments
+            // Pending revenue = sum of pending subscription_payments.amount
             $pendingRevenue = (float) SubscriptionPayment::where('status', 'pending')
-                ->join('plans', 'subscription_payments.plan_id', '=', 'plans.id')
-                ->sum('plans.price') ?? 0;
+                ->sum('amount') ?? 0;
 
             $totalCategories = ExamCategory::count();
             $activeExams = Exam::where('is_active', true)->count();
@@ -501,14 +499,13 @@ class AdminBiDashboardService
 
             $freeUsers = $totalStudents - $premiumUsers;
 
-            // ── Lifetime revenue: SUM of all subscription plan prices ──
-            // Uses subscriptions × plans.price for all-time subs (active, expired, cancelled)
-            // Left join so soft-deleted plans don't break the query
-            $lifetimeRevenue = (float) Subscription::whereIn('status', ['active', 'expired', 'cancelled'])
-                ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
-                ->sum(DB::raw('COALESCE(plans.price, 0)'));
+            // ── Lifetime revenue: SUM of all approved subscription_payments ──
+            // Money actually received (cleared payments), not committed plan prices.
+            $lifetimeRevenue = (float) SubscriptionPayment::where('status', 'approved')
+                ->sum('amount');
 
             // ── MRR: SUM of active subscriptions' plan prices ──
+            // Committed monthly recurring revenue from currently active subscriptions.
             $currentMrr = (float) Subscription::where('status', 'active')
                 ->where('end_date', '>', $now)
                 ->leftJoin('plans', 'subscriptions.plan_id', '=', 'plans.id')
@@ -605,8 +602,7 @@ class AdminBiDashboardService
 
             // ── Pending revenue (from pending subscription_payments) ──
             $pendingPayments = (float) SubscriptionPayment::where('status', 'pending')
-                ->leftJoin('plans', 'subscription_payments.plan_id', '=', 'plans.id')
-                ->sum(DB::raw('COALESCE(plans.price, 0)'));
+                ->sum('amount');
 
             // ── ARPU ──────────────────────────────────────────
             $monthlyArpu = $activeSubscriptions > 0 ? round($currentMrr / $activeSubscriptions, 2) : 0;
