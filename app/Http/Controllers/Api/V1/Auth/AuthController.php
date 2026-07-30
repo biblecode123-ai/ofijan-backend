@@ -130,7 +130,7 @@ class AuthController extends BaseController
             'exams:attempt',
             'read:questions',
             'submit:answers',
-        ], now()->addHours(2))->plainTextToken;
+        ])->plainTextToken;
 
         \Log::info('User logged in successfully', [
             'user_id' => $user->id,
