@@ -17,6 +17,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // ---------- ADMIN USER MANAGEMENT ----------
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    // Admin user endpoints — the frontend's userApi.create() tries /admin/users first
+    Route::get('/admin/users', [UserController::class, 'index']);
+    Route::post('/admin/users', [UserController::class, 'store']);
+
+    // Generic user CRUD (also admin-protected)
     Route::get('/users', [UserController::class, 'index']);
     Route::post('/users', [UserController::class, 'store']);
     Route::get('/users/{id}', [UserController::class, 'show']);
