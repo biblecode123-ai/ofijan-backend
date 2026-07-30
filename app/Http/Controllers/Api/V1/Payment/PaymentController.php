@@ -518,28 +518,62 @@ class PaymentController extends BaseController
 
         $totalRequests = $pending + $approved + $rejected + $reUpload;
 
+        // ── Audit log counts (actions taken in the last 24h) ──
+        $auditSubmits     = \App\Models\PaymentAuditLog::where('event', 'submitted')->where('created_at', '>=', $since)->count();
+        $auditApproves    = \App\Models\PaymentAuditLog::where('event', 'approved')->where('created_at', '>=', $since)->count();
+        $auditRejects     = \App\Models\PaymentAuditLog::where('event', 'rejected')->where('created_at', '>=', $since)->count();
+        $auditReUploadReq = \App\Models\PaymentAuditLog::where('event', 're_upload_requested')->where('created_at', '>=', $since)->count();
+        $auditReUploads   = \App\Models\PaymentAuditLog::where('event', 're_uploaded')->where('created_at', '>=', $since)->count();
+
+        $totalActions = $auditSubmits + $auditApproves + $auditRejects + $auditReUploadReq + $auditReUploads;
+
         $message = "📊 <b>Daily Payment Summary</b>\n" .
             "Period: {$since->format('M d, H:i')} — " . now()->format('M d, H:i') . "\n\n" .
             "━━━━━━━━━━━━━━━━━\n\n" .
-            "⏳ <b>Pending Review:</b> {$pending}\n" .
-            "✅ <b>Approved:</b> {$approved}\n" .
-            "❌ <b>Rejected:</b> {$rejected}\n" .
-            "📎 <b>Re-upload Requested:</b> {$reUpload}\n\n" .
+            "<b>Payment Status</b>\n" .
+            "⏳ Pending: {$pending}\n" .
+            "✅ Approved: {$approved}\n" .
+            "❌ Rejected: {$rejected}\n" .
+            "📎 Re-upload Req: {$reUpload}\n\n" .
             "━━━━━━━━━━━━━━━━━\n\n" .
             "💰 <b>Revenue (24h):</b> ETB " . number_format($totalRevenue, 2) . "\n" .
-            "📦 <b>Total Requests:</b> {$totalRequests}";
+            "📦 <b>Total Requests:</b> {$totalRequests}\n\n" .
+            "━━━━━━━━━━━━━━━━━\n\n" .
+            "<b>Audit Log (24h Actions)</b>\n" .
+            "📥 Submissions: {$auditSubmits}\n" .
+            "✅ Approvals: {$auditApproves}\n" .
+            "❌ Rejections: {$auditRejects}\n" .
+            "📎 Re-upload Req: {$auditReUploadReq}\n" .
+            "🔄 Re-uploads: {$auditReUploads}\n" .
+            "📋 <b>Total Actions:</b> {$totalActions}";
 
         try {
             $telegramService->notifyAdmins($message);
             return $this->successResponse([
                 'period_start' => $since->toISOString(),
                 'period_end' => now()->toISOString(),
+                // Flat fields (backward-compatible with existing consumers)
                 'pending' => $pending,
                 'approved' => $approved,
                 'rejected' => $rejected,
                 're_upload_requested' => $reUpload,
                 'revenue_24h' => round($totalRevenue, 2),
                 'currency' => 'ETB',
+                // Grouped fields (new)
+                'payment_status' => [
+                    'pending' => $pending,
+                    'approved' => $approved,
+                    'rejected' => $rejected,
+                    're_upload_requested' => $reUpload,
+                ],
+                'audit_log' => [
+                    'submissions' => $auditSubmits,
+                    'approvals' => $auditApproves,
+                    'rejections' => $auditRejects,
+                    're_upload_requests' => $auditReUploadReq,
+                    're_uploads' => $auditReUploads,
+                    'total_actions' => $totalActions,
+                ],
             ], 'Daily payment summary sent via Telegram.');
         } catch (\Exception $e) {
             \Log::error("Telegram daily summary failed: " . $e->getMessage());
