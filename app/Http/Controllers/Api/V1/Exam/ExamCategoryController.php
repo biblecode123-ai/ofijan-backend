@@ -218,13 +218,20 @@ class ExamCategoryController extends BaseController
      */
     public function destroy($id): JsonResponse
     {
-        $category = ExamCategory::findOrFail($id);
+        try {
+            $category = ExamCategory::findOrFail($id);
 
-        // Cascade delete: exams with this category_id will be auto-deleted
-        // due to cascadeOnDelete() foreign key constraint
-        $category->delete();
+            // Cascade delete: exams with this category_id will be auto-deleted
+            // due to cascadeOnDelete() foreign key constraint
+            $category->delete();
 
-        return response()->json(['message' => 'Exam category deleted successfully']);
+            return response()->json(['message' => 'Exam category deleted successfully']);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete category: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
