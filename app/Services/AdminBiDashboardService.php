@@ -79,9 +79,13 @@ class AdminBiDashboardService
     private function getApprovedRevenue(string $column = 'amount'): float
     {
         if ($this->hasApprovedPaymentsTable()) {
-            return (float) ApprovedPayment::sum($column);
+            $sum = (float) ApprovedPayment::sum($column);
+            Log::info("BI Revenue Debug: ApprovedPayments sum: " . $sum);
+            return $sum;
         }
-        return (float) SubscriptionPayment::where('status', 'approved')->sum($column);
+        $sum = (float) SubscriptionPayment::where('status', 'approved')->sum($column);
+        Log::info("BI Revenue Debug: SubscriptionPayment fallback sum: " . $sum);
+        return $sum;
     }
 
     /**
@@ -104,15 +108,19 @@ class AdminBiDashboardService
     private function getPayingSubscribersCount(): int
     {
         if ($this->hasApprovedPaymentsTable()) {
-            return (int) ApprovedPayment::distinct('user_id')->count('user_id');
+            $count = (int) ApprovedPayment::distinct('user_id')->count('user_id');
+            Log::info("BI Revenue Debug: ApprovedPayments count: " . $count);
+            return $count;
         }
-        return (int) User::where('is_premium', true)
+        $count = (int) User::where('is_premium', true)
             ->whereExists(function ($sub) {
                 $sub->select(DB::raw(1))
                     ->from('subscription_payments')
                     ->whereColumn('subscription_payments.user_id', 'users.id')
                     ->where('subscription_payments.status', 'approved');
             })->count();
+        Log::info("BI Revenue Debug: SubscriptionPayment fallback count: " . $count);
+        return $count;
     }
 
     /**
