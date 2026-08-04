@@ -85,7 +85,7 @@ class BlueprintStudyPlanGeneratorService
         return StudyPlanTask::where('study_plan_id', $studyPlan->id)
             ->orderBy('scheduled_date')
             ->orderBy('start_time')
-            ->orderBy('order')
+            ->orderBy('sort_order')
             ->get();
     }
 
@@ -96,7 +96,6 @@ class BlueprintStudyPlanGeneratorService
     public function generateForExitExam(StudyPlan $studyPlan): Collection
     {
         $blueprint = Blueprint::where('department_id', $studyPlan->department_id)
-            ->where('is_active', true)
             ->first();
 
         // Load all courses for the department
@@ -147,7 +146,7 @@ class BlueprintStudyPlanGeneratorService
         return StudyPlanTask::where('study_plan_id', $studyPlan->id)
             ->orderBy('scheduled_date')
             ->orderBy('start_time')
-            ->orderBy('order')
+            ->orderBy('sort_order')
             ->get();
     }
 
@@ -341,7 +340,7 @@ class BlueprintStudyPlanGeneratorService
                 'start_time'           => $slot['start_time'],
                 'end_time'             => $slot['end_time'],
                 'status'               => 'pending',
-                'order'                => $slotOrders[$slotIndex],
+                'sort_order'            => $slotOrders[$slotIndex],
                 'created_at'           => $now,
                 'updated_at'           => $now,
             ];

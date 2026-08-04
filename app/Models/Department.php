@@ -38,4 +38,9 @@ class Department extends Model
     {
         return $this->hasMany(Exam::class);
     }
+
+    public function blueprints()
+    {
+        return $this->hasMany(Blueprint::class);
+    }
 }

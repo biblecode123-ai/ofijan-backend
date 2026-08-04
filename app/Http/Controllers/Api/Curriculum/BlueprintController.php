@@ -35,6 +35,7 @@ class BlueprintController extends Controller
     {
         $validated = $request->validate([
             'department_id' => 'required|exists:departments,id',
+            'name' => 'nullable|string|max:255',
             'academic_year_ec' => 'required|string|max:255',
             'published_date' => 'nullable|string|max:255',
             'compiled_by' => 'nullable|string',
@@ -53,6 +54,7 @@ class BlueprintController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
             'academic_year_ec' => 'sometimes|string|max:255',
             'published_date' => 'nullable|string|max:255',
             'compiled_by' => 'nullable|string',
@@ -143,7 +145,7 @@ class BlueprintController extends Controller
     {
         $validated = $request->validate([
             'cognitive_items' => 'required|integer|min:0',
-            'attitude_items' => 'required|integer|min:0',
+            'affective_items' => 'required|integer|min:0',
             'psychomotor_items' => 'required|integer|min:0',
             'total_items' => 'required|integer|min:0',
         ]);

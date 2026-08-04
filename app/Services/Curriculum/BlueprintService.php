@@ -40,7 +40,7 @@ class BlueprintService
     public function getBlueprint(int $id): Blueprint
     {
         return Blueprint::with(['themes.courses' => function ($q) {
-            $q->with(['course', 'itemDistribution', 'outcomes']);
+            $q->with(['course', 'itemDistribution', 'outcomes.chapter', 'outcomes.topic', 'outcomes.subtopic']);
         }])->findOrFail($id);
     }
 
@@ -109,7 +109,12 @@ class BlueprintService
 
     public function getBlueprintCoverage(int $blueprintId): array
     {
-        $blueprint = Blueprint::with(['themes.courses.itemDistribution', 'themes.courses.outcomes'])->findOrFail($blueprintId);
+        $blueprint = Blueprint::with([
+            'themes.courses.itemDistribution',
+            'themes.courses.outcomes',
+        ])->withCount([
+            'themes.courses.outcomes as outcomes_count',
+        ])->findOrFail($blueprintId);
 
         $totalItems = 0;
         $themeCoverage = [];
@@ -129,9 +134,9 @@ class BlueprintService
                     'weight_percentage' => $bc->weight_percentage,
                     'total_items' => $courseItems,
                     'cognitive_items' => $dist->cognitive_items ?? 0,
-                    'attitude_items' => $dist->attitude_items ?? 0,
+                    'affective_items' => $dist->affective_items ?? 0,
                     'psychomotor_items' => $dist->psychomotor_items ?? 0,
-                    'outcomes_count' => $bc->outcomes()->count(),
+                    'outcomes_count' => $bc->outcomes_count ?? $bc->outcomes()->count(),
                 ];
             }
 
@@ -146,7 +151,7 @@ class BlueprintService
         }
 
         return [
-            'blueprint' => $blueprint->only(['id', 'academic_year_ec', 'published_date', 'compiled_by']),
+            'blueprint' => $blueprint->only(['id', 'name', 'academic_year_ec', 'published_date', 'compiled_by']),
             'total_items' => $totalItems,
             'themes' => $themeCoverage,
         ];

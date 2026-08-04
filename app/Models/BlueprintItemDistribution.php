@@ -13,7 +13,7 @@ class BlueprintItemDistribution extends Model
     protected $fillable = [
         'blueprint_course_id',
         'cognitive_items',
-        'attitude_items',
+        'affective_items',
         'psychomotor_items',
         'total_items',
     ];
