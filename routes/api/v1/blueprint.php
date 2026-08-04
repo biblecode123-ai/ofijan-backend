@@ -8,7 +8,6 @@ Route::group(['prefix' => 'blueprints'], function () {
         Route::get('/tree/{departmentId}', [BlueprintController::class, 'tree']);
         Route::get('/{id}', [BlueprintController::class, 'show']);
         Route::get('/{id}/coverage', [BlueprintController::class, 'coverage']);
-    });
 });
 
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
