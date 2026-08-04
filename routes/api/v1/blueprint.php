@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\BlueprintController;
 
-Route::middleware(['auth:sanctum', 'roles:admin,encoder,student'])->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('blueprints')->group(function () {
         Route::get('/department/{departmentId}', [BlueprintController::class, 'index']);
         Route::get('/tree/{departmentId}', [BlueprintController::class, 'tree']);
