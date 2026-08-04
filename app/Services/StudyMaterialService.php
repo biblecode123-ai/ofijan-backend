@@ -306,6 +306,11 @@ class StudyMaterialService
             ->where('is_active', true);
 
         // Apply hierarchy filters
+        if (isset($filters['department_id'])) {
+            $query->whereHas('course.departments', function ($q) use ($filters) {
+                $q->where('departments.id', $filters['department_id']);
+            });
+        }
         if (isset($filters['sub_topic_id'])) {
             $query->where('sub_topic_id', $filters['sub_topic_id']);
         }

@@ -16,6 +16,7 @@ class BlueprintController extends Controller
 
     public function index(int $departmentId): JsonResponse
     {
+        // dd(auth()->user()->role->slug);
         $blueprints = Blueprint::where('department_id', $departmentId)
             ->withCount('themes')
             ->get();

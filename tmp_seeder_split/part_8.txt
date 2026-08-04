@@ -1,0 +1,1128 @@
+                'explanation' => 'Phototherapy involves exposing a neonate\'s bare skin to intense fluorescent light in the treatment of hyperbilirubinemia and jaundice. Watery stools result from excretion of bilirubin.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Kernicterus', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Watery stools', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Positive Coombs\' test', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Polyuria', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A girl delivered at 38 weeks\' gestation, who weighs 2324.7 g, is having difficulty maintaining body temperature. Her mother had pregnancy-induced hypertension (PIH). The neonate develops acrocyanosis of the extremities on the evening of her birth. The nurse should know that this isn\'t a dangerous sign for which of the following reasons?',
+                'answer' => 'A. This condition may be related to the neonate\'s temperature instability.',
+                'explanation' => 'Cold stress commonly increases acrocyanosis in neonates. Acrocyanosis in the neonate is transient.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'This condition may be related to the neonate\'s temperature instability.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Blue extremities may reflect a lower level of Hb present in neonates of mothers with PIH.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Vasomotor instability causes venous blood to move readily through the circulatory system.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Acrocyanosis is usual for neonates and may last up to 6 months.', 'is_correct' => 0],
+                ]
+            ],
+[
+                'question_text' => 'A 26-year-old patient with type 1 diabetes mellitus who is in her second trimester of pregnancy has been hospitalized for diabetes management. She performs blood glucose testing at 6 a.m., 11 a.m., 4 p.m., and 9 p.m. At 8 a.m. the client receives NPH and regular insulins subcutaneously. A dextrose paste is kept at bedside, and the client has been instructed to report symptoms of hypoglycemia. At 4 p.m. the client obtains a blood glucose reading of 45 mg/dl. As instructed, she notifies the nurse. What\'s the nurse\'s first response?',
+                'answer' => 'C. Provide the client with a glass of skim milk.',
+                'explanation' => 'A blood glucose level of 45 mg/dl indicates hypoglycemia. Skim milk will increase the blood glucose level. Administering additional insulin would further decrease the blood glucose level.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Administer insulin.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Notify the physician.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Provide the client with a glass of skim milk.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'No nursing action is warranted at this time.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A woman in her 8th month of pregnancy is having dinner with her husband at their favorite restaurant. The woman suddenly chokes on a piece of chicken and appears to lose consciousness. What would be the best action by a nurse sitting at the next table?',
+                'answer' => 'B. Apply chest thrust.',
+                'explanation' => 'Because it prevents fetal injury, a chest thrust is the best way to force air through the throat and dislodge the obstruction. Abdominal thrust might cause fetal injury.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Apply abdominal thrust.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Apply chest thrust.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Begin cardiopulmonary resuscitation (CPR).', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Reposition the client on her side.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client in labor has received an epidural of bupivacaine (Sensorcaine) and epinephrine. Which of the following conditions would take highest priority in a nursing assessment?',
+                'answer' => 'B. Hypotension',
+                'explanation' => 'An epidural block acts similarly to spinal anesthesia. Both can produce hypotension by blocking the sympathetic division of the autonomic nervous system.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hypertension', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hypotension', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Polyuria', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Oliguria', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with type 1 diabetes mellitus in the second trimester of pregnancy is consuming a 2,400-calorie American Diabetes Association diet divided into three meals and several snacks. Her breakfast meal plan consists of these exchanges: 3 breads, 1 meat, 1 fruit, 1 milk, and 2 fats. Which of the following menus would best comply with the meal plan?',
+                'answer' => 'A. One English muffin, 1/2 cup cooked grits, 1 egg, banana, 1 cup skim milk, and 2 tsp margarine',
+                'explanation' => 'This menu includes the following exchanges: 3 breads (two halves of the English muffin plus 1/2 cup cooked grits), 1 meat (1 egg), 1 fruit (banana), 1 milk (1 cup skim milk), and 2 fats (2 tsp margarine).',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'English muffin, 1/2 cup grits, 1 egg, banana, 1 cup skim milk, 2 tsp margarine', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Two bagels, 1 cup grits, 3 eggs, 1 banana, 1 cup whole milk, 3 tsp margarine', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Four breadsticks, 1 oz ham, 1 small apple, 2 slices bacon, 1 cup low-fat yogurt', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Three breadsticks, 2 oz ham, 30 grapes, 2 tsp fat', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primigravida client with acquired immunodeficiency syndrome (AIDS) is in labor at term. In preparing her nursing care plan, the nurse should include which of the following nursing diagnoses?',
+                'answer' => 'B. Risk for infection related to suppressed immune status',
+                'explanation' => 'Infection at any time is a problem for the client with AIDS because the immune system is depressed. Invasive procedures, which always increase the risk of infection, are numerous during labor and delivery.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Risk for fetal or maternal injury related to the crisis of childbearing', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Risk for infection related to suppressed immune status', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Risk for deficient fluid volume related to dehydration', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Risk for fetal injury related to uteroplacental insufficiency', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with type 1 diabetes mellitus is pregnant for the second time. Her previous pregnancy ended in spontaneous abortion at 18 weeks\' gestation. She\'s now at 22 weeks\' gestation. The nurse is responsible for teaching the client about exercise during her pregnancy. Which of the following statements indicates that the client has an appropriate understanding of her exercise needs?',
+                'answer' => 'A. "I know I need to walk with a friend or family member."',
+                'explanation' => 'A client with type 1 diabetes mellitus may become hypoglycemic while exercising. Someone must accompany her for her safety.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I know I need to walk with a friend or family member."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"I know I need to vary the times of day when I exercise."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I know I need to exercise before meals."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I know I need to drink fluids while I walk."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 23-year-old primigravida delivers a healthy 3090.1-g boy by vaginal delivery. During an assessment the next day, the nurse is examining her lower extremities for signs and symptoms of thrombophlebitis. Which of the following signs should be assessed?',
+                'answer' => 'C. Homans\' sign',
+                'explanation' => 'Assessment of Homans\' sign is accomplished by asking the client to stretch her legs out with her knees slightly flexed. The nurse grasps and dorsiflexes the foot. Pain or discomfort at the back of the knee or calf suggests thrombophlebitis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Chadwick\'s sign', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hegar\'s sign', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Homans\' sign', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Goodell\'s sign', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 17-year-old gravida 2, para 1 at 38 weeks\' gestation presents with a headache. She has had leg edema for the past 3 weeks. Her blood pressure is 150/100 mm Hg. The client is admitted for treatment of pregnancy-induced hypertension, and magnesium sulfate I.V. therapy is initiated. The client says she feels "doped and sleepy" and "doesn\'t like feeling this way." What\'s the nurse\'s best response?',
+                'answer' => 'D. "This is one side effect of magnesium sulfate therapy; the feeling will go away when the medication is discontinued."',
+                'explanation' => 'Magnesium sulfate acts as a central nervous system depressant, so lethargy is a common adverse effect.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"That just means the medicine is doing what it\'s supposed to be doing."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Don\'t worry; everybody feels like this after taking magnesium sulfate."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"That doesn\'t seem right. I will call the physician."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"This is one side effect; the feeling will go away when the medication is discontinued."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 38-year-old gravida 4, para 3 at 36 weeks\' gestation is admitted with thrombophlebitis. An I.V. heparin drip has been started. The client is on strict bed rest. The client is concerned about the effect the drug might have on her baby. She states, "If it makes my blood thinner, then won\'t it make my baby\'s blood change?" What\'s the nurse\'s most appropriate response?',
+                'answer' => 'C. "Heparin doesn\'t cross the placenta, so it can\'t get into the baby\'s blood system."',
+                'explanation' => 'Because its molecular weight is too high, heparin doesn\'t cross the placenta and thus wouldn\'t affect fetal blood.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Your doctor can answer this for you. Wait until he comes tomorrow."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"It\'s impossible for this drug to change your baby\'s blood."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Heparin doesn\'t cross the placenta, so it can\'t get into the baby\'s blood."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"The heparin molecule is too large to get to the baby, so it can\'t damage the baby."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A pregnant client is receiving heparin. Which of the following should be a part of nursing assessment on every shift?',
+                'answer' => 'C. Any signs of preterm labor and bleeding from an orifice',
+                'explanation' => 'Potential complications of heparin therapy are preterm labor and maternal hemorrhage.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Change in fetal activity and position', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Increase in blood pressure and temperature', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Any signs of preterm labor and bleeding from an orifice', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Homans\' sign or periorbital edema', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 15-year-old primigravida gave birth 2 days ago. She tells the nurse that having her own little baby will be wonderful. Which nursing response would best evaluate the accuracy of the client\'s expectations?',
+                'answer' => 'A. "Tell me what your day will be like after you take your baby home."',
+                'explanation' => 'Teenage lifestyles and support systems can vary immensely. This open-ended question will best help the health team gather data about the teen mother\'s feelings and expectations.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Tell me what your day will be like after you take your baby home."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"Will anyone be available to help you at home with the baby?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Have you had any experience taking care of babies?"', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"What are you planning to do with your baby when you return to school?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client notices that her neonate\'s eyes appear to be crossed. She anxiously points this out to the nurse. What\'s the nurse\'s best response?',
+                'answer' => 'A. "This is a temporary condition caused by immature neuromuscular control of the eye muscles."',
+                'explanation' => 'This response provides specific information to promote the client\'s understanding of neonate characteristics.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"This is temporary due to immature neuromuscular control of eye muscles."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"Don\'t worry; it will go away."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"You should call it to the attention of your pediatrician."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"We may have to call in an eye specialist."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse assesses a neonate\'s respiratory rate at 46 breaths/minute after 6 hours of life. Respirations are shallow, with periods of apnea lasting up to 5 seconds. Which action should the nurse take next?',
+                'answer' => 'B. Continue routine monitoring.',
+                'explanation' => 'Normal respiratory rate is 30 to 60 breaths/minute. The other options aren\'t necessary; the listed findings are normal respiratory patterns in neonates.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Attach an apnea monitor.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Continue routine monitoring.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Follow respiratory arrest protocol.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Call the pediatrician immediately.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A pale, thin 15-year-old comes to the clinic for a pregnancy test, which is positive. The client states that she and her boyfriend have run away from home and that both are unemployed. Which of the following statements by the nurse would be most therapeutic in beginning the assessment and establishing a relationship based on trust?',
+                'answer' => 'C. "Sometimes young women find it hard to talk about this with their mothers."',
+                'explanation' => 'This response may encourage the client to explore her feelings with a nurse who seems to understand.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"How does your mother feel about your situation?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Have you talked to your mother?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Sometimes young women find it hard to talk about this with their mothers."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"You don\'t have to tell your mother. What are you going to do?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 19-year-old primigravida is being treated for her second case of simple vaginitis during pregnancy. Which of the following instructions is most important for the nurse to focus on during client teaching?',
+                'answer' => 'C. "Maintain cleanliness and avoid contamination after elimination."',
+                'explanation' => 'Simple vaginitis can result from poor hygiene, tight clothing, or emotional stress. Teaching the client proper hygienic measures could help prevent a recurrence.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Increase the pH of the vagina by douching regularly."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Douche daily with a mild soap solution."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Maintain cleanliness and avoid contamination after elimination."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Report any signs and symptoms immediately."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client in her 36th week of pregnancy is admitted to the hospital with vaginal bleeding. After undergoing an ultrasonic scan, she\'s diagnosed with placenta previa. Which assessment finding would best confirm this diagnosis?',
+                'answer' => 'B. A soft, nontender uterus',
+                'explanation' => 'A soft, relaxed, nontender uterus accompanied by vaginal bleeding indicates placenta previa. A rigid abdomen indicates abruptio placentae.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A rigid abdomen', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A soft, nontender uterus', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Painful vaginal bleeding', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hypotension', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primigravida client is 16 weeks pregnant. Which client teaching instruction would be most important to prevent toxoplasmosis?',
+                'answer' => 'A. Cook meats thoroughly.',
+                'explanation' => 'Undercooked fresh meats that contain cysts with toxoplasmosis can cause infection. Cats, not dogs, carry toxoplasmosis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Cook meats thoroughly.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Keep dogs outside.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Wash and cook all vegetables.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Have antibody titers drawn on a routine basis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primipara client is 6 weeks pregnant. At her first prenatal visit, she says to the nurse, "I just can\'t believe I\'m really pregnant. I hope this baby is a good idea." What would be the most likely evaluation the nurse would make from the client\'s statement?',
+                'answer' => 'C. The client is experiencing normal ambivalence about being pregnant.',
+                'explanation' => 'Ambivalence is normal in the first trimester of pregnancy, even when a pregnancy is planned and desired.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client is afraid of pregnancy and birth.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client should have waited until she was committed.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The client is experiencing normal ambivalence about being pregnant.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'The client may have problems attaching to the baby after birth.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is 22 weeks pregnant with her first child. Her weight gain is normal, but she complains of constipation. What\'s the most effective recommendation the nurse can make?',
+                'answer' => 'B. "Increase intake of fluids and high-fiber foods."',
+                'explanation' => 'Increased fluids and fiber will soften the stool, making it easier to pass without medication use.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Take a mild laxative daily."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Increase intake of fluids and high-fiber foods."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Relax when trying to move the bowels."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Start a strenuous exercise program."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with type 1 diabetes mellitus is gravida 2, para 0, abortus 1. She\'s now at 37 weeks\' gestation. Several tests to determine fetal lung maturity have been performed by amniocentesis. Which is the most reliable indicator of fetal lung maturity?',
+                'answer' => 'B. The presence of phosphatidylglycerol',
+                'explanation' => 'The presence of phosphatidylglycerol is a reliable sign that the lungs are mature. The L/S ratio must be higher in the diabetic because high insulin levels inhibit surfactant production.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Lecithin-sphingomyelin (L/S) ratio of 2:1', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The presence of phosphatidylglycerol', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Increasing bilirubin levels', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Decreasing estriol levels', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client in her 7th month of pregnancy has been complaining of back pain and wants to know what can be done to relieve it. Which of the following responses by the nurse is most effective?',
+                'answer' => 'B. "Avoid lifting heavy loads, and try using the pelvic tilt exercise."',
+                'explanation' => 'The pelvic tilt exercise can greatly relieve back discomfort. As the pregnancy progresses, women typically develop a "swayback" curvature of the spine to counterbalance the enlarging fetus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You need to lie down more during the day to get off your feet."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Avoid lifting heavy loads, and try using the pelvic tilt exercise."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Have others pick things up for you so you don\'t have to bend over."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Your back pain will go away after the baby is born."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse instructs a prenatal class about the importance of doing Kegel exercises frequently. Kegel exercises help to:',
+                'answer' => 'B. Maintain good perineal muscle tone by tightening the pubococcygeus muscle.',
+                'explanation' => 'Kegel exercises are performed by alternately tightening and releasing perineal muscles to strengthen the pubococcygeus muscle and increase its elasticity.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Promote better breathing by strengthening the diaphragm muscle.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Maintain good perineal muscle tone by tightening the pubococcygeus muscle.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Minimize leg cramps by strengthening the calf muscles.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Prepare the mother for pushing by strengthening the abdominal muscles.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 21-year-old primigravida has an emergency cesarean delivery under general anesthesia because of unanticipated fetal distress. One postoperative intervention is to assist her to turn every 2 hours. Which of the following conditions is this intervention intended to prevent?',
+                'answer' => 'C. Respiratory complications',
+                'explanation' => 'General anesthesia and postoperative pain may lead to immobility, which predisposes to respiratory complications postoperatively. Changing positions, along with coughing and deep breathing, helps prevent respiratory complications.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Pressure ulcers', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Muscular stiffness', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Respiratory complications', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Venous stasis', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'As part of a prenatal nutritional teaching program for a 17-year-old who is concerned about weight gain, which of the following statements by the nurse would be most accurate?',
+                'answer' => 'C. "During pregnancy, a woman\'s caloric needs increase by about 300 calories per day. If you like, I can help you with some meal planning."',
+                'explanation' => 'This statement supplies the client with facts and offers help and guidance for a healthier pregnancy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"If you stay away from fast foods, your weight gain will be minimal."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You\'re young. You\'ll be able to lose the weight after the baby is born."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Caloric needs increase by about 300 calories/day. I can help with meal planning."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Keep your caloric intake to around 1,000 calories per day."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 34-year-old client at 32 weeks\' gestation tells the nurse that her baby will be sick because she saw a dead dog on the road yesterday. What\'s the best response by the nurse?',
+                'answer' => 'C. "I can see that you are concerned. Let\'s talk about what\'s bothering you."',
+                'explanation' => 'Some cultures hold that if a pregnant woman looks upon a dead animal, the fetus is exposed to the realm of the dead. The nurse\'s response is sensitive to the mother\'s beliefs and eases the way for the mother to talk about her concern.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Your baby will be fine. That\'s just superstition."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Don\'t worry. We\'ll make sure your baby is okay."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I can see you are concerned. Let\'s talk about what\'s bothering you."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Perhaps so. Your baby should be seen by a physician as soon as it\'s born."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which of the following pregnancy complications are most common among adolescents?',
+                'answer' => 'A. Pregnancy-induced hypertension (PIH) and iron-deficiency anemia',
+                'explanation' => 'PIH is the most prevalent medical complication in adolescents. Many adolescents have iron-deficiency anemia even before beginning their pregnancy because of their previous rapid growth spurt.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'PIH and iron-deficiency anemia', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Hypothyroidism and obesity', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Diabetes and cardiac disease', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Iron deficiency anemia and Rh disease', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The human embryo grows at a rapid rate. At what gestational age does a single-chambered heart begin to beat and pump its own blood cells through main blood vessels?',
+                'answer' => 'D. Approximately 24 days',
+                'explanation' => 'In the embryo\'s third week, the heart becomes the most advanced organ. Around the 24th day, a single-chambered heart forms and begins beating a regular rhythm.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Approximately 8 weeks', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Approximately 60 days', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Approximately 5 weeks', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Approximately 24 days', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 22-year-old, gravida 1 client presents to the maternity clinic for her first prenatal visit. The approximate gestational age is 10 weeks. What\'s the simplest and most cost-effective means of determining her nutritional status?',
+                'answer' => 'C. Anthropometric measures and 24-hour recall',
+                'explanation' => 'A combination of anthropometric measurements and 24-hour recall provides information about nutritional status and food choices that can be evaluated immediately.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Food frequency questionnaire and blood tests', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Interview focusing on food allergies and intolerances', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Anthropometric measures and 24-hour recall', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Diet history interview', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-week postpartum client inquires about alcohol use during lactation. She tells the nurse she has heard that a small glass of wine or beer before nursing will increase her milk supply and be good for the baby. What\'s the nurse\'s best response?',
+                'answer' => 'B. "Research has shown that it actually decreases the amount of milk the baby will get, perhaps because it affects the taste of your milk."',
+                'explanation' => 'According to several recent studies, breast-fed babies consume less milk on days when their mothers drink alcohol.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"It\'s true that a little alcohol before breast-feeding will help your milk supply."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Research shows it decreases the amount of milk the baby will get."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"A little alcohol will help you relax and may help the baby relax too."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You shouldn\'t even consider drinking alcohol while nursing."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client in the first trimester complains of nausea every morning and asks about medicine to prevent it. What response by the nurse would be most helpful?',
+                'answer' => 'A. "Let me tell you about some methods to control nausea without medication."',
+                'explanation' => 'This gives concrete help to the client without involving drug therapy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Let me tell you about some methods to control nausea without medication."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"You shouldn\'t take medication during pregnancy, especially during the early weeks."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll ask the physician if you can have something."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You\'ll probably have a lot less nausea in just a few weeks."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is in the second trimester of her first pregnancy. She confides that she has been smoking about one-half of a pack of cigarettes per day because she had been told that smoking results in smaller babies and she\'s fearful of delivery. What\'s the best response by the nurse?',
+                'answer' => 'C. "Unfortunately, the smaller size of the baby of a smoking mother has more to do with its overall development than with the ease of delivery. Let\'s talk about it."',
+                'explanation' => 'Smoking does affect the size of the baby including the size of its brain. Smoking can cause lower birth weight and intrauterine growth retardation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You should know better than to smoke. Your baby will be better off if it\'s bigger."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I can understand your concern. A few cigarettes shouldn\'t hurt the baby."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Smaller baby size relates more to development than ease of delivery. Let\'s talk."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"That\'s just not true. Baby\'s size is determined by factors unrelated to smoking."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'While evaluating the needs of a client during the second trimester, the nurse can anticipate which of the following?',
+                'answer' => 'C. Increasing introspection but a general sense of well-being',
+                'explanation' => 'Women generally feel best during the second trimester. Most enjoy a rather tranquil few months when they experience quickening and begin to "show" without the heaviness of the third trimester.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Feelings of disbelief and ambivalence', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Feelings of clumsiness and "ugliness"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Increasing introspection but a general sense of well-being', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Anxiety about the labor and delivery experience', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primipara client in her 10th week of pregnancy calls the nurse to say that she\'s experiencing slight vaginal bleeding. What\'s the nurse\'s best response?',
+                'answer' => 'B. "Save any perineal pads, clots, and tissue and come to the clinic right away."',
+                'explanation' => 'Vaginal bleeding, a sign of threatened abortion, warrants immediate attention. Saving perineal pads and any matter passed vaginally will make evaluation more reliable.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Lie down on your left side and call again if bleeding worsens."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Save any pads, clots, and tissue and come to the clinic right away."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Avoid sexual intercourse for the next 2 weeks."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Continue your normal activities and increase your fluid intake."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A pregnant client is taking folic acid. During prenatal teaching, which of the following foods would the nurse recommend as high in folic acid?',
+                'answer' => 'A. Egg yolks',
+                'explanation' => 'Egg yolks, nuts, seeds, and liver are all high in folic acid.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Egg yolks', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Fruit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Bread', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Milk', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 27-year-old primipara in her 5th month of pregnancy has been receiving regular prenatal care since week 8. She complains of feeling dizzy, breathless, and clammy on rising from bed in the morning. In responding to the client, the nurse would assess for which of the following conditions?',
+                'answer' => 'C. Supine hypotension',
+                'explanation' => 'Supine hypotension is a common complication of pregnancy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Shock', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hemorrhage', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Supine hypotension', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Fainting', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'In assessing a client for pregnancy, the nurse would look for which positive sign?',
+                'answer' => 'C. Fetal movement felt by the examiner',
+                'explanation' => 'Fetal movement detected by an examiner is an objective, positive sign of pregnancy. Quickening, a subjective sign, isn\'t as reliable.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Quickening', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Amenorrhea', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Fetal movement felt by the examiner', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Enlarged uterus', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 35-year-old client is in the 8th month of her first pregnancy. Her physician orders a biophysical profile to be conducted the next day. What equipment would the nurse assemble to conduct this test?',
+                'answer' => 'B. Ultrasound machine and fetal monitor',
+                'explanation' => 'During a biophysical profile, the amount and quality of fetal movement and the amount of amniotic fluid are measured via ultrasonography followed by a nonstress test.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Sphygmomanometer and thermometer', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ultrasound machine and fetal monitor', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Ultrasound machine and sphygmomanometer', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Fetal monitor and electronic blood pressure device', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 23-year-old primigravida client has a normal vaginal delivery. The next day, the nurse assesses the client\'s lochia for color, amount, and the presence of clots. Which of the following best describes lochia on the first postpartum day?',
+                'answer' => 'D. Dark red (lochia rubra), moderate amount, with a few small clots',
+                'explanation' => 'Lochia rubra is usually seen during the first 1 to 3 days. It should be moderate in amount and may include some small clots.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Dark red, large amount, with many clots', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pink (lochia serosa), moderate amount, no clots', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'White (lochia alba), scant amount, no clots', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Dark red (lochia rubra), moderate amount, with a few small clots', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A neonate born at 34 weeks\' gestation has a surfactant deficit. Which of the following conditions would the nurse most likely find in completing a neonate assessment?',
+                'answer' => 'B. Sternal retractions',
+                'explanation' => 'A surfactant deficit reduces lung compliance and increases the inspiratory pressure needed to expand the lungs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Jaundice', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Sternal retractions', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Abdominal distention', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Frothy, blood-tinged sputum', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has a boggy uterus during stage IV of her delivery. Four hours postpartum, the nurse is preparing to administer methylergonovine maleate (Methergine) 0.2 mg P.O. as prescribed every 6 hours. The client\'s vital signs are: temperature, 100.4°F (38°C); pulse, 60 beats/minute; respirations, 14 breaths/minute; blood pressure, 140/90 mm Hg. Which is the most appropriate intervention?',
+                'answer' => 'D. Don\'t administer the drug.',
+                'explanation' => 'Methylergonovine maleate, a vasoconstrictor, can cause hypertension. It shouldn\'t be administered to a hypertensive client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Immediately administer the drug.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Administer the drug and call the physician.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Administer the drug and recheck vital signs.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Don\'t administer the drug.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A multigravida in her 34th week of gestation presents in the emergency department complaining of vaginal bleeding. Which of the following should be the nurse\'s first action?',
+                'answer' => 'B. Assess fetal heart rate (FHR) and maternal blood pressure.',
+                'explanation' => 'FHR and maternal blood pressure will provide important data on the conditions of mother and fetus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Establish I.V. access.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Assess FHR and maternal blood pressure.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Prepare the client for a cesarean delivery.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Assess maternal heart rate and respiratory rate.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client at term arrives at the labor room experiencing contractions every 4 minutes. After a brief assessment, she\'s admitted and an electronic fetal monitor is applied. Which of the following would alert the nurse to an increased potential for fetal distress?',
+                'answer' => 'C. Blood pressure of 146/90 mm Hg',
+                'explanation' => 'Blood pressure of 146/90 mm Hg indicates pregnancy-induced hypertension (PIH). Over time, PIH reduces blood flow to the placenta and can cause intrauterine growth retardation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Weight gain of 30 lb (13.6 kg)', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Maternal age of 32 years', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Blood pressure of 146/90 mm Hg', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Treatment for syphilis at 15 weeks\' gestation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'During labor, meconium in the amniotic fluid is a normal finding in which of the following situations?',
+                'answer' => 'D. Breech presentation',
+                'explanation' => 'Meconium in a breech presentation may be caused by compression of the fetus\'s intestinal tract on descent.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Preterm labor', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Cephalopelvic disproportion', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Prolonged latent phase', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Breech presentation', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'Which of the following assessments indicates fetal distress?',
+                'answer' => 'A. Fetal scalp pH of 7.14',
+                'explanation' => 'A scalp pH of less than 7.25 indicates acidosis and fetal hypoxia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Fetal scalp pH of 7.14', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Fetal heart rate of 144 beats/minute', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Acceleration of FHR with contractions', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Long-term variability', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primipara at 32 weeks\' gestation presents complaining of vaginal bleeding. She has soaked one peripad. She has no pain or cramps. In performing an assessment, the nurse would suspect which of the following?',
+                'answer' => 'A. Placenta previa',
+                'explanation' => 'Painless vaginal bleeding is the classic sign of placenta previa. Abruptio placentae is painful.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Placenta previa', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Abruptio placentae', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Vasa previa', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Incompetent cervix', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client at 42 weeks\' gestation is 3 cm dilated and 30% effaced with membranes intact and the fetus at +2 station. The client is started on oxytocin (Pitocin) to induce labor. After 2 hours, the nurse notes on the electronic fetal monitor that the fetal heart rate (FHR) has been ranging from 160 to 190 beats/minute for the past 10 minutes. The client states that her baby has been very active. What part of this assessment data would indicate fetal distress?',
+                'answer' => 'D. FHR ranging from 160 to 190 beats/minute',
+                'explanation' => 'Fetal tachycardia and excessive fetal activity are the first signs of fetal hypoxia (distress).',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Uterine contractions lasting 40 to 60 seconds', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Strong uterine contractions', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Uterine contractions occurring every 3 to 4 minutes', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'FHR ranging from 160 to 190 beats/minute', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'Which of the following effects of pregnancy would be most likely to occur in an adolescent client?',
+                'answer' => 'A. Delayed independence from parents',
+                'explanation' => 'A pregnant adolescent enters a cycle of defeat that strains relationships, disrupts education, and impairs earning power. Pregnancy and child rearing usually force the adolescent into prolonged dependence on parents.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Delayed independence from parents', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Development of maturity to sustain complex relationships', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Increased motivation to develop financial stability', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Increased awareness and use of contraceptives', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is admitted to the labor and delivery unit in active labor. She has had no prenatal care but appears to be between 32 and 35 weeks\' gestation. History reveals that she\'s gravida 5, para 1, abortus 3. She tells the nurse she thinks her friend gave her a cigarette containing crack cocaine. What should the nurse do next?',
+                'answer' => 'A. Move the precipitant delivery cart to the labor room, and notify the neonatologist on call.',
+                'explanation' => 'Cocaine causes increased uterine contractility, preterm labor, and illness in babies born to addicted mothers. The nurse should anticipate a quick delivery and a small, sick neonate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Move delivery cart to labor room; notify neonatologist.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Teach the mother controlled breathing techniques.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Call a family member to come to the hospital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Call the friend who gave the cigarette to find out what the drug was.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client at 32 weeks\' gestation who is leaking amniotic fluid is placed on an electronic fetal monitor. The nurse interprets the monitor strip to indicate uterine irritability, with contractions occurring every 4 to 6 minutes. The physician orders subcutaneous terbutaline (Brethine). Which of the following teaching statements is appropriate for this client?',
+                'answer' => 'C. "You may feel a fluttering or tight sensation in your chest."',
+                'explanation' => 'A tight or fluttering sensation in the chest is a common side effect of terbutaline.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"This medicine will make you breathe better."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You\'ll probably feel no different than if you had taken a Tylenol."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"You may feel a fluttering or tight sensation in your chest."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"This will make your mouth feel dry and make you thirsty."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client vaginally delivers a 4,365.8-g neonate, with a midline episiotomy. Shortly after delivery, the client complains of not feeling well. In assessing for possible uterine hemorrhage, the nurse should note:',
+                'answer' => 'C. Cool, clammy, pale skin and anxiety.',
+                'explanation' => 'Cool, clammy, pale skin and anxiety are signs of impending hypovolemic shock that requires immediate assessment of lochia, fundus tone, and vital signs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Severe cramping, chills, and shaking.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Extreme fatigue and lethargy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Cool, clammy, pale skin and anxiety.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Hunger, thirst, and hot flashes.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 31-year-old primigravida has had an uncomplicated pregnancy. At 41 weeks\' gestation, she\'s admitted to the labor suite for oxytocin induction of labor. The pre-labor evaluation reveals the client\'s cervix to be 3 cm dilated, 50% effaced, soft, and in anterior position. Fetal station is 0. These assessment data yield a score of 9 in the Bishop scoring system. Based on these findings, what would the nurse expect to take place?',
+                'answer' => 'A. The induction most probably will be successful because the cervix is favorable.',
+                'explanation' => 'A soft cervix in the anterior position, 50% effaced, and dilated at least 2 cm, with the fetal head at +1 station or lower (Bishop score of 9), is favorable for successful induction of labor.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Induction will probably be successful; cervix is favorable.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Induction probably won\'t be successful; cervix isn\'t favorable.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Induction should be delayed until cervix is 75% effaced.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Induction should be delayed until 42 weeks\' gestation.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 26-year-old primigravida is in labor. Her cervix is 5 cm dilated and 75% effaced; the fetus is at 0 station. The client requests medication to relieve the discomfort of contractions, and the physician prescribes an epidural regional block. What position should the nurse help the client to assume when the epidural is administered?',
+                'answer' => 'D. Lateral',
+                'explanation' => 'The client is placed on her left side, with shoulders parallel and legs slightly flexed. The epidural space is readily accessed with the client on her side.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Lithotomy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Supine', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Prone', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lateral', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client is in labor with her first child. Which of the following would indicate that the client has moved into the second stage of labor?',
+                'answer' => 'A. The client has an uncontrollable urge to bear down.',
+                'explanation' => 'One sign that indicates onset of labor\'s second stage is the involuntary urge to bear down. This is caused by the Ferguson reflex.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client has an uncontrollable urge to bear down.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The client has a decrease in bloody show.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The client becomes increasingly talkative.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The client takes three deep cleansing breaths.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'After assessing the nutritional status of a 21-year-old client at 10 weeks\' gestation, the nurse chooses the diagnosis Deficient knowledge (lack of exposure) related to nutritional needs during pregnancy. What should the nurse include in the care plan?',
+                'answer' => 'D. Identify factors that may affect the client\'s learning.',
+                'explanation' => 'This involves establishing a baseline that will be more likely to result in relevant and appropriate learning.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Identify learning goals for the client.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Tell the client to establish appropriate learning goals.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Outline the decisions that the client will need to make.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Identify factors that may affect the client\'s learning.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse is reviewing prenatal care with a client. Which of the following statements by the client best expresses adequate understanding of nutritional needs during pregnancy?',
+                'answer' => 'D. "I will need to eat more so that I will gain about 25 pounds, but I want to make sure I don\'t fill up with junk food."',
+                'explanation' => 'This statement shows an understanding of nutritional needs during pregnancy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I expect to gain a few pounds each month at first. Then I\'ll really get big."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I guess I will get big and gain 20 to 30 pounds and look pregnant."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Because I have to eat for two, I should eat whatever I want whenever I feel hungry."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I will need to eat more to gain about 25 pounds, but not fill up with junk food."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client in active labor is having difficulty remaining focused. Her husband, sister, and mother are in the room with her. The fetal monitor shows slowing of the fetal heart rate (FHR) that begins after the peak of each contraction. Which of the following nursing interventions is best for the client?',
+                'answer' => 'B. Have the client lie on her left side, and ask the family to take turns being with the client one at a time.',
+                'explanation' => 'FHR can slow for various reasons, including decreased maternal blood flow to the uterus. Turning onto the left side promotes effective blood flow by relieving pressure from the great vessels.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Have the client get up and walk for a while.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Lie on left side; family take turns one at a time.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Leave the client and the family alone.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Turn on the television to give the client something to focus on.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 15-year-old pregnant client who comes alone to the maternity clinic states that she and her boyfriend have quit their jobs and run away from home. Which of the following goals is likely to have the greatest long-term effect on the future well-being of this client?',
+                'answer' => 'A. Promotion of self-esteem',
+                'explanation' => 'Teenage pregnancy is commonly related to problems of indecision, poor self-image, and egocentrism. If the client can develop self-esteem, other goals may follow.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Promotion of self-esteem', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Promotion of physical well-being', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Promotion of family adaptation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Facilitation of prenatal education', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 17-year-old primigravida with severe pregnancy-induced hypertension has been receiving magnesium sulfate I.V. for 3 hours. The nurse assesses deep tendon reflexes (DTR), vital signs, and fetal heart tones every 15 minutes and urine output hourly. DTR: +1; blood pressure: 150/100 mm Hg; pulse: 92 beats/minute; respiratory rate: 10 breaths/minute; urine output: 20 ml/hour. The client appears flushed and complains of feeling warm. Which nursing action would be most appropriate?',
+                'answer' => 'B. Discontinue the magnesium sulfate infusion.',
+                'explanation' => 'Magnesium sulfate should be withheld if the client\'s respiratory rate or urine output falls below specified levels or if reflexes are diminished or absent. Many protocols require discontinuing magnesium sulfate if respirations fall below 12 breaths/minute.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Take no action; continue monitoring.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Discontinue the magnesium sulfate infusion.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Increase the infusion rate by 5 gtt/minute.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Decrease the infusion rate by 5 gtt/minute.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with diabetes delivers a 2,721.6-g neonate at 36 weeks\' gestation. The neonate is placed in the neonatal intensive care unit. The mother is grieving over the early delivery. What action by the nurse would be most helpful to the client?',
+                'answer' => 'A. Seek involvement of external support systems to provide emotional comfort and material resources for the client.',
+                'explanation' => 'Based on their knowledge of the client\'s unique needs and coping mechanisms, close family and friends can offer support and resources to deal most effectively with the client\'s concerns.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Seek involvement of external support systems.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Generalize how the client must be feeling based on her history.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Encourage the client to immerse herself in her grief.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Call the client\'s minister to obtain spiritual support.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A neonate weighed 3,350 g at birth. On discharge (postpartum day 3), his weight had decreased to 3,100 g. His mother is upset and asks whether the neonate was fed in the nursery. Which of these responses would be most helpful?',
+                'answer' => 'D. "I can see that you\'re worried. His weight loss is an expected one. He\'ll probably start to gain weight now."',
+                'explanation' => 'Physiological weight loss of 5% to 10% occurs after birth due to fluid shift. This neonate\'s weight loss is within expected percentages.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Most neonates lose 10% to 30% of their birth weight."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I understand your concern. His weight loss is excessive."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Show me how you have been feeding the baby."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I can see you\'re worried. His weight loss is expected. He\'ll start to gain now."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A new mother is discharged 16 hours after delivery. Which of the following symptoms would require the new mother to contact her health care provider?',
+                'answer' => 'C. Bright red lochia with an increased flow rate',
+                'explanation' => 'A change in the color of lochia with increased flow may indicate retained placental fragments.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Vaginal tenderness and dryness during sexual activity', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Uterus no longer palpable abdominally after 2 weeks', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Bright red lochia with an increased flow rate', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Fatigue and weight loss', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 21-year-old primigravida had an emergency cesarean delivery because of anticipated fetal distress. Three days after her delivery, the client seems preoccupied and troubled, and the nurse notes her crying in her room after visitors leave. She tells the nurse that her incision is ugly and that she "feels like a failure." In responding to the client, the nurse should consider which of the following?',
+                'answer' => 'B. The client is grieving the loss of her anticipated childbirth experience.',
+                'explanation' => 'Some women who give birth by cesarean delivery, especially when unexpected, have negative feelings afterward and blame themselves for their inability to deliver "normally." Grieving such a loss is normal.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client is experiencing abnormal feelings and needs psychiatric care.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client is grieving the loss of her anticipated childbirth experience.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'The client is in the dependent taking-in phase described by Rubin.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The client is tired and upset from having too many visitors.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A gravida 3 delivered her first child vaginally and her second child by cesarean delivery due to a complete placenta previa. After consulting with her physician about the third delivery, the client agrees to attempt a vaginal birth after cesarean (VBAC). She presents at the local hospital in early labor, 3 to 4 cm dilated, 80% effaced, at +1 station. The nurse reviewing the client\'s prenatal record notes that the client had received the appropriate incision to attempt a VBAC. Which type of incision should be listed on her prenatal record?',
+                'answer' => 'D. Lower uterine segment transverse incision',
+                'explanation' => 'The lower uterine segment transverse incision has less side to side tension; therefore, dehiscence is rare. This is the only type of uterine incision that allows for a VBAC.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Upper uterine segment classical incision', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Lower uterine segment vertical incision', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Combination upper and lower uterine T incision', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lower uterine segment transverse incision', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'During her first prenatal visit to the obstetrician\'s office, a client complains of increased vaginal drainage. Which of the following responses by the nurse is most appropriate?',
+                'answer' => 'A. "This is normal during pregnancy. Just be sure to wash daily with soap and water."',
+                'explanation' => 'Increased vaginal drainage is normal during pregnancy. The client should be instructed on proper perineum care and told not to douche during pregnancy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"This is normal. Wash daily with soap and water."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"This may indicate an infection. The drainage will have to be cultured."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"This is normal. You can douche daily."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"This is unusual. You must be seen by the physician immediately."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 19-year-old primigravida is admitted to the labor and delivery unit in labor. She\'s 2 cm dilated and 50% effaced, and the fetal head is at 0 station. She\'s having moderately strong 40-second contractions every 5 minutes. She seems rather anxious and becomes very tense during each contraction. When the client asks for pain relief, what should the nurse do next?',
+                'answer' => 'A. Determine the source of her anxiety and institute interventions to help her relax.',
+                'explanation' => 'Decreasing anxiety can break the fear-tension-pain cycle. Analgesics given too early can prolong labor.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Determine source of anxiety and help her relax.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Check the physician\'s order and give her the analgesic.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Inform her that the head isn\'t down far enough yet.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Tell her her contractions are only moderately strong.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 24-year-old gravida 2 asks the nurse about the safety and effectiveness of a pudendal block. Which of these statements about a pudendal block would be most helpful to the client?',
+                'answer' => 'D. "There\'s usually little effect on the baby or on the course of labor."',
+                'explanation' => 'A pudendal block contains a moderate dose of anesthetic, which has minimal effects on the fetus or on labor unless inadvertently injected intravenously.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"A 6-inch needle is used to inject anesthetic into your vagina."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"A pudendal block commonly causes the mother\'s pulse to increase temporarily."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"A pudendal block can\'t be given until the baby\'s head is far down."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"There\'s usually little effect on the baby or on the course of labor."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A first-time mother-to-be is in the labor room, her husband at her bedside. The client states that her contractions began 6 hours ago. Which of the following assessment findings would confirm that the client is in true labor?',
+                'answer' => 'D. Cervix that\'s 100% effaced and 2 cm dilated',
+                'explanation' => 'In true labor, the cervix becomes effaced and dilated. In false labor, contractions are located chiefly in the abdomen and the interval between contractions remains long.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Discomfort located chiefly in the abdomen', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Constant intensity of contractions', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Contractions every 10-15 minutes lasting 20-30 seconds', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Cervix 100% effaced and 2 cm dilated', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client in labor is informed that she\'s going to receive epidural analgesia. She asks the nurse about disadvantages to this procedure. What\'s the nurse\'s best response?',
+                'answer' => 'B. "The incidence of operative delivery may be increased."',
+                'explanation' => 'An epidural block can result in maternal hypotension, decreased variability of fetal heart rate, and increased incidence of operative delivery if the woman can\'t bear down effectively.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Fetal distress is a frequent problem."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"The incidence of operative delivery may be increased."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"The amount of blood loss is excessive."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Only partial motor paralysis develops."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 24-year-old client on the labor unit is being coached in the Lamaze method by her husband. On assessment, the nurse finds the client to be 5 cm dilated, 90% effaced, at +1 station with contractions coming every 2 to 3 minutes and lasting 35 to 40 seconds. The client has asked for pain relief. What\'s the nurse\'s best action?',
+                'answer' => 'A. Check maternal blood pressure and pulse and fetal heart rate in response to contractions.',
+                'explanation' => 'Before administering medication to a client in labor, the nurse must assess the client and fetus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Check maternal BP, pulse, and FHR in response to contractions.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Realize it\'s too early to give pain medication; encourage Lamaze coaching.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Arrange for a sonogram to determine fetal position.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Perform a vaginal examination to determine dilation and station.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A primigravida in labor for 13 hours clenches her fists, tightens her muscles, and screams during every contraction. Her reaction to labor seems exaggerated compared to the contraction pattern recording from the electronic fetal monitor (EFM). What\'s the nurse\'s best response?',
+                'answer' => 'D. Palpate her abdomen to determine the intensity of labor contractions as they\'re taking place.',
+                'explanation' => 'Internal and external fetal monitors are helpful in assessing the duration and frequency of contractions, but the external monitor doesn\'t accurately portray the intensity of the contraction. The labor room nurse must evaluate this by palpation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Explain that the EFM shows mild contractions; she should relax.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Take over as her coach because her husband isn\'t helping properly.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Ignore her reactions; they\'ll soon match the contraction intensity.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Palpate her abdomen to determine contraction intensity.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client is to have a cesarean delivery because of continuous vaginal bleeding and an abnormal fetal heart rate tracing. Which of the following would be the best preoperative medication for this client?',
+                'answer' => 'D. Glycopyrrolate (Robinul)',
+                'explanation' => 'Glycopyrrolate is a parasympatholytic that will decrease the risk of aspiration.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Meperidine (Demerol)', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Oxytocin (Pitocin)', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Promethazine (Phenergan)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Glycopyrrolate (Robinul)', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client is in the second trimester of her first pregnancy. Which of the following findings should the nurse bring to the attention of the obstetrician or nurse midwife?',
+                'answer' => 'D. No ballottement',
+                'explanation' => 'Ballottement should be felt from the fourth to fifth month; no ballottement would suggest oligohydramnios and thus should be referred for further evaluation of fetal status.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Diagonal conjugate of 12.5 cm', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Fundal height of 22 cm on August 20 (LMP March 20)', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Rubella titer of 1:10', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'No ballottement', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client in the active phase of labor has a reactive fetal monitor strip and has been encouraged to walk. When she returns to bed for a monitor check, she complains of a need to push. While performing a vaginal examination, the nurse accidentally ruptures the membranes, and as she withdraws her hand, the fetal cord comes out. What should the nurse do next?',
+                'answer' => 'A. Put the client in a knee-chest position.',
+                'explanation' => 'The knee-chest position gets the weight of the neonate off the cord to prevent disruption of blood flow.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Put the client in a knee-chest position.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Call the physician.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Push down on the uterine fundus.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Set up for fetal blood sampling.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with hypotonic labor dysfunction is receiving oxytocin augmentation. Her contractions become more frequent and intense. Dilation progresses to 8 cm, but the fetal head remains at station +1. The nurse notes a soft bulge just above the symphysis. Which of the following actions is best?',
+                'answer' => 'D. Help the client urinate.',
+                'explanation' => 'Assessment data indicate a full bladder that may impede fetal descent.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Re-evaluate the fetal presentation.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Change the client\'s position.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Offer a narcotic analgesic.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Help the client urinate.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A baby girl is delivered at 38 weeks\' gestation. She weighs 2,324.7 g and is having difficulty maintaining body temperature. Which nursing activity would best prevent cold stress in a term neonate?',
+                'answer' => 'A. Immediately after birth, dry the neonate thoroughly, place her in a radiant heater, and monitor her temperature for the next 2 hours.',
+                'explanation' => 'Immediately after birth, drying the neonate thoroughly, placing her in a radiant heater, and monitoring her temperature helps prevent the loss of body heat from evaporation, conduction, and convection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Dry thoroughly, place in radiant heater, monitor temp for 2 hours.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Administer oxygen for the first 30 minutes of life.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Decrease integumentary stimulation after birth.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Maintain environmental temperature at 86°F (30°C).', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'In which of the following instances is it safe to continue an oxytocin (Pitocin) induction?',
+                'answer' => 'A. When contractions are painful to the mother',
+                'explanation' => 'Maternal pain isn\'t in itself an unsafe condition. Painful uterine contractions can be controlled with analgesia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'When contractions are painful to the mother', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'When contractions last 100 seconds or more', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'When contractions occur every 90 seconds', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'When the fetal heart rate is 100 beats/minute', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A gravida 2, para 1 with pregnancy-induced hypertension is receiving magnesium sulfate I.V., 2 g/hour via infusion pump. In assessing the client, the nurse notes a decrease in respirations from 16 to 12 breaths/minute and slightly pink-tinged urine (output is 25 ml/hour). The client still complains of feeling sleepy. The nurse\'s action should include:',
+                'answer' => 'A. Checking the most recent serum level of magnesium sulfate and notifying the physician of the results.',
+                'explanation' => 'Urine that\'s scant (less than 30 ml/hour) and tinged with blood indicates potential renal damage and must be reported to the physician.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Check Mg level and notify physician of results.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Turn on left side and take vital signs again.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Flush urinary catheter with normal saline.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Instruct client to turn, cough, and deep breathe every 30 minutes.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client at term arrives in the labor room experiencing contractions every 4 minutes. While she\'s in active labor, the electronic fetal monitor registers a pattern indicating a variable deceleration. Which nursing intervention should be initiated first?',
+                'answer' => 'B. Change maternal position.',
+                'explanation' => 'A variable deceleration usually indicates fetal cord compression. Changing the mother\'s position usually relieves the pressure on the cord, thereby increasing blood flow to the fetus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Monitor blood pressure every 5 minutes.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Change maternal position.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Increase I.V. fluid rate.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Prepare for immediate cesarean section.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The community health center physician has confirmed that a 16-year-old client is at 16 weeks\' gestation. The client confides to the nurse that she\'s afraid to tell her parents she\'s pregnant. Which of the following best explains the client\'s feelings?',
+                'answer' => 'B. The client fears rejection by her family because of her unplanned pregnancy.',
+                'explanation' => 'The adolescent\'s perception of parental response causes fear of rejection. In general, adaptation occurs as the pregnancy progresses.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client lacks a stable relationship with her family.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client fears rejection by her family.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'The client\'s parents may force an abortion.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The client can\'t rely on her family for emotional support.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse should anticipate which psychological reactions during the second trimester of pregnancy?',
+                'answer' => 'A. Self-centeredness and concentration on the behavior and appearance of children',
+                'explanation' => 'Women during the second trimester are somewhat narcissistic; at the same time, they\'re commonly fascinated by children.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Self-centeredness and concentration on children', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Extroversion and emotional lability', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Ambivalence and uncertainty', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Dismay over body image and readiness for pregnancy to end', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'As the neonate nursery nurse, you are responsible for the initial feeding of a neonate. You give a feeding of plain sterile water. The mother asks why this was given. What response would be best?',
+                'answer' => 'A. "Plain sterile water will cause less irritation to the respiratory tract if the baby accidentally breathes some in and is preferred until the baby\'s ability to feed is assessed."',
+                'explanation' => 'Plain sterile water is best for the initial feeding because it\'s less irritating to the respiratory tract if any is accidentally aspirated.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Plain sterile water is less irritating if aspirated; used until feeding ability is assessed.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"The physician always orders this."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Glucose water would give the baby too many calories."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Formula and breast milk should be withheld for 12 hours after birth."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 3288.5-g baby boy is born by spontaneous vaginal delivery. During the initial assessment at 1 hour postpartum, the nurse notices lanugo, acrocyanosis, mongolian spots, and hemangiomas. Which of these is an abnormal finding in a neonate?',
+                'answer' => 'D. Hemangiomas',
+                'explanation' => 'Hemangiomas are vascular tumors considered deviations from the norm. The other options are normal neonatal findings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Lanugo', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Acrocyanosis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Mongolian spots', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hemangiomas', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'If toxic levels of magnesium sulfate are reached, which of the following is the antidote of choice?',
+                'answer' => 'B. Calcium gluconate (Kalcinate)',
+                'explanation' => 'Calcium gluconate is the antidote for magnesium sulfate toxicity.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Terbutaline (Brethine)', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Calcium gluconate (Kalcinate)', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Hydralazine (Apresoline)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Dopamine (Intropin)', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client who is 41 weeks pregnant is about to undergo a biophysical profile (BPP) to evaluate her fetus\'s well-being. The nurse knows that which components are included in a BPP? Select all that apply.',
+                'answer' => 'A. Fetal tone\nB. Fetal breathing movements\nD. Amniotic fluid volume',
+                'explanation' => 'The BPP is an ultrasound assessment of the fetus\'s well-being that includes: nonstress test, fetal tone, fetal breathing, fetal motion, and quantity of amniotic fluid.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Fetal tone', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Fetal breathing movements', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Femur length', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Amniotic fluid volume', 'is_correct' => 1],
+                    ['option_label' => 'e', 'option_text' => 'Biparietal diameter', 'is_correct' => 0],
+                    ['option_label' => 'f', 'option_text' => 'Crown-rump length', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is palpating the uterus of a client who is 20 weeks pregnant to measure fundal height. Where should the nurse expect to feel the uterine fundus?',
+                'answer' => 'At the umbilicus',
+                'explanation' => 'At 20 weeks, fundal height should be at approximately the umbilicus. Between weeks 18 and 34, the centimeters measured correlate approximately with the week of gestation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'At the xiphoid process', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'At the umbilicus', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Halfway between symphysis and umbilicus', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'At the symphysis pubis', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Assessment of a client progressing through labor reveals the following findings. Order the findings in the most likely sequence in which they would have occurred. 1. Uncontrollable urge to push 2. Cervical dilation of 7 cm 3. 100% cervical effacement 4. Strong Braxton-Hicks contractions 5. Mild contractions lasting 20 to 40 seconds',
+                'answer' => '4, 5, 2, 3, 1',
+                'explanation' => 'Strong Braxton-Hicks contractions occur before the onset of true labor. During the latent phase, contractions are mild. Cervical dilation of 7 cm indicates active phase. Effacement of 100% characterizes the transition phase. Uncontrollable urge to push indicates second stage.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '4, 5, 2, 3, 1', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '5, 4, 2, 1, 3', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '5, 2, 3, 4, 1', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '4, 5, 3, 2, 1', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse is administering vitamin K (AquaMEPHYTON) to a neonate following delivery. The medication comes in a concentration of 2 mg/ml and the ordered dose is 0.5 mg to be given subcutaneously. How many milliliters should the nurse administer?',
+                'answer' => '0.25 ml',
+                'explanation' => 'Using the formula: Dose on hand / Quantity on hand = Dose desired / X. 2 mg/ml = 0.5 mg / X. X = 0.25 ml.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '0.1 ml', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '0.25 ml', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '0.5 ml', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '1 ml', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has approached the nurse asking for advice on how to deal with his alcohol addiction. The nurse should tell the client that the only effective treatment for alcoholism is:',
+                'answer' => 'B. Total abstinence.',
+                'explanation' => 'Total abstinence is the only effective treatment for alcoholism. Psychotherapy, attendance at AA meetings, and aversion therapy are all adjunctive therapies.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Psychotherapy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Total abstinence', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Alcoholics Anonymous (AA)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Aversion therapy', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing care for a client undergoing opiate withdrawal. Opiate withdrawal causes severe physical discomfort and can be life-threatening. To minimize these effects, opiate users are commonly detoxified with:',
+                'answer' => 'C. Methadone.',
+                'explanation' => 'Methadone is used to detoxify opiate users because it binds with opioid receptors at many sites in the CNS but doesn\'t have the same deleterious effects as other opiates.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Barbiturates', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Amphetamines', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Methadone', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Benzodiazepines', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who experiences false sensory perceptions with no basis in reality. These perceptions are known as:',
+                'answer' => 'B. Hallucinations.',
+                'explanation' => 'Hallucinations are visual, auditory, gustatory, tactile, or olfactory perceptions that have no basis in reality.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Delusions', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hallucinations', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Loose associations', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Neologisms', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who is suicidal. When accompanying the client to the bathroom, the nurse should:',
+                'answer' => 'D. Observe him.',
+                'explanation' => 'The nurse has a responsibility to observe continuously the acutely suicidal client, not provide privacy. The nurse should watch for clues and remove potentially dangerous objects.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Give him privacy in the bathroom.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Allow him to shave.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Open the window and allow him to get fresh air.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Observe him.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is developing a care plan for a client with anorexia nervosa. Which action should the nurse include in the plan?',
+                'answer' => 'C. Set up a strict eating plan for the client.',
+                'explanation' => 'Establishing a consistent eating plan and monitoring the client\'s weight are important for this disorder. The family should be included in the client\'s care.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Restrict visits with the family until the client begins to eat.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Provide privacy during meals.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Set up a strict eating plan for the client.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Encourage exercise to reduce anxiety.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client whose husband recently left her is admitted to the hospital with severe depression. The nurse suspects that the client is at risk for suicide. Which of the following questions would be most appropriate and helpful for the nurse to ask during an assessment for suicide risk?',
+                'answer' => 'C. "How do you think you would kill yourself?"',
+                'explanation' => 'To determine if a client is at risk for suicide, ask if she has a plan. If the client has a plan, she may be closer to carrying out the act.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Are you sure you want to kill yourself?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I know if my husband left me, I\'d want to kill myself."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"How do you think you would kill yourself?"', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Why don\'t you just look at the positives in your life?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Assessment findings in a client abusing opiates, such as morphine, include:',
+                'answer' => 'D. Euphoria and constricted pupils.',
+                'explanation' => 'Assessment findings in a client abusing opiates include agitation, slurred speech, euphoria, and constricted pupils.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Dilated pupils and slurred speech.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Rapid speech and agitation.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Dilated pupils and agitation.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Euphoria and constricted pupils.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client experiencing an anxiety attack. Appropriate nursing interventions include:',
+                'answer' => 'C. Staying with the client and speaking in short sentences.',
+                'explanation' => 'Appropriate nursing interventions for an anxiety attack include using short sentences, staying with the client, decreasing stimuli, and remaining calm.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Turning on the lights and opening the windows.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Leaving the client alone.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Staying with the client and speaking in short sentences.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Turning on stereo music.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a new group of mental health aides. The nurse should teach the aides that setting limits is most important for:',
+                'answer' => 'B. A manic client.',
+                'explanation' => 'Setting limits for unacceptable behavior is most important in a manic client. Depressed, anxious, or suicidal clients don\'t physically test the limits of the caregiver.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A depressed client.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A manic client.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'A suicidal client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'An anxious client.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is admitted with a diagnosis of delusions of grandeur. This diagnosis reflects a belief that one is:',
+                'answer' => 'A. Highly important or famous.',
+                'explanation' => 'A delusion of grandeur is a false belief that one is highly important or famous.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Highly important or famous.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Being persecuted.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Connected to events unrelated to oneself.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Responsible for the evil in the world.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client, a Vietnam veteran, who exhibits signs and symptoms of posttraumatic stress disorder. Signs and symptoms of posttraumatic stress disorder include:',
+                'answer' => 'A. Hyperalertness and sleep disturbances.',
+                'explanation' => 'Signs and symptoms of posttraumatic stress disorder include hyperalertness, sleep disturbances, exaggerated startle, survival guilt, and memory impairment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hyperalertness and sleep disturbances.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Memory loss of traumatic event and somatic distress.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Feelings of hostility and violent behavior.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Sudden behavioral changes and anorexia.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with manic depression. The care plan for a client in a manic state would include:',
+                'answer' => 'D. Listening attentively with a neutral attitude and avoiding power struggles.',
+                'explanation' => 'The nurse should listen to the client\'s requests, express willingness to seriously consider the requests, and respond later.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Offering high-calorie meals and forcing client to finish all food.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Insisting client remain active all day to sleep at night.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Allowing hyperactive, demanding behavior without setting limits.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Listening attentively with neutral attitude; avoiding power struggles.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client is a Vietnam War veteran with a diagnosis of posttraumatic stress disorder. He has a history of nightmares, depression, hopelessness, and alcohol abuse. Which option offers the client the most lasting relief of his symptoms?',
+                'answer' => 'A. The opportunity to verbalize memories of trauma to a sympathetic listener.',
+                'explanation' => 'Clients with posttraumatic stress disorder can obtain the most lasting relief if they verbalize memories of the trauma to a sympathetic listener.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Verbalizing memories of trauma to a sympathetic listener.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Family support', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Prescribed medications taken as ordered.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Alcoholics Anonymous (AA) meetings.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is admitted for detoxification after a cocaine overdose. The client tells the nurse that he frequently uses cocaine but that he can control his use if he chooses. Which coping mechanism is he using?',
+                'answer' => 'D. Denial',
+                'explanation' => 'Denial is an unconscious defense mechanism in which emotional conflict and anxiety is avoided by refusing to acknowledge feelings or external facts that are consciously intolerable.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Withdrawal', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Logical thinking', 'is_correct' => 0],

@@ -1,0 +1,1128 @@
+            [
+                'question_text' => 'The nurse is administering sublingual nitroglycerin to a client. Immediately afterward, the client may experience:',
+                'answer' => 'B. throbbing headache or dizziness.',
+                'explanation' => 'Headache and dizziness commonly occur when nitroglycerin is taken at the beginning of therapy. However, the client usually develops a tolerance.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'nervousness or paresthesia.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'throbbing headache or dizziness.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'drowsiness or blurred vision.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'tinnitus or diplopia.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client receiving lidocaine I.V. Which factor is most relevant to administration of this medication?',
+                'answer' => 'C. Presence of premature ventricular contractions (PVCs) on cardiac monitor',
+                'explanation' => 'Lidocaine drips are commonly used to treat clients whose arrhythmias haven\'t been controlled with oral medication and who are having PVCs visible on the cardiac monitor.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Decrease in arterial oxygen saturation when measured with a pulse oximetry', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Increase in systemic blood pressure', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Presence of premature ventricular contractions (PVCs) on cardiac monitor', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Increase in intracranial pressure (ICP)', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is developing a teaching plan for a client who has just been diagnosed with breast cancer. The nurse should include information about which medication?',
+                'answer' => 'C. Tamoxifen (Nolvadex)',
+                'explanation' => 'Tamoxifen is an estrogen-blocker used to treat both premenopausal and post-menopausal breast cancer and to prevent breast cancer in certain women who are at high risk.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Acetaminophen (Tylenol)', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Dopamine (Intropin)', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Tamoxifen (Nolvadex)', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Progesterone (Gesterol 50)', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who is taking an anticoagulant. The nurse should teach the client to:',
+                'answer' => 'B. avoid foods high in vitamin K.',
+                'explanation' => 'The client should avoid consuming large amounts of vitamin K because vitamin K can interfere with anticoagulation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'report incidents of diarrhea.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'avoid foods high in vitamin K.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'use a straight razor when shaving.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'take aspirin for pain relief.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is delivering the client\'s 10 a.m. medications. The client is away from his room for a diagnostic study. Which action is the most appropriate for the nurse to take?',
+                'answer' => 'C. Lock the medications in the medicine preparation area until the client returns.',
+                'explanation' => 'Whenever a client isn\'t immediately available to take the medication, the nurse must put the medicine in a secured area. The nurse should never leave drugs unattended in a client\'s room.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Leave the medications on the client\'s bedside table.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the client\'s roommate to keep the medications for the client until he returns.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Lock the medications in the medicine preparation area until the client returns.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Have the client skip that dose of medication.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing a site for the insertion of an I.V. catheter. The nurse should treat excess hair at the site by:',
+                'answer' => 'C. clipping the hair in the area.',
+                'explanation' => 'Hair can be a source of infection and should be removed by clipping. Shaving the area can cause skin abrasions, and depilatories can irritate the skin.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'leaving the hair intact.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'shaving the area.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'clipping the hair in the area.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Removing the hair with a depilatory.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client receiving patient-controlled analgesia (PCA) for pain management. Which statement about PCA is true?',
+                'answer' => 'B. Pain relief is initiated by the client as needed.',
+                'explanation' => 'The PCA pump allows for a continuous dose of narcotic delivery and a demand dose initiated by the client. It prevents an accidental overdose because of a programmed lockout interval.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The PCA pump can\'t infuse narcotics continuously.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pain relief is initiated by the client as needed.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'No complications related to narcotic delivery by the pump exist.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The nurse prescribes the dosage of narcotic for delivery.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with type 1 diabetes mellitus who exhibits confusion, lightheadedness, and aberrant behavior. The client is still conscious. The nurse should first administer:',
+                'answer' => 'C. 15 to 20 g of a fast-acting carbohydrate such as orange juice.',
+                'explanation' => 'The client is having a hypoglycemic episode. Because the client is conscious, the nurse should first administer a fast-acting carbohydrate. If unconscious, administer glucagon or IV dextrose.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'I.M. or subcutaneous glucagon.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'an I.V. bolus of dextrose 50%.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '15 to 20 g of a fast-acting carbohydrate such as orange juice.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '10 U of fast-acting insulin.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for an elderly client who exhibits signs of dementia. The most common cause of dementia in an elderly client is:',
+                'answer' => 'D. Alzheimer\'s disease.',
+                'explanation' => 'Alzheimer\'s disease is the most common cause of dementia in the elderly, affecting approximately 10% of people over age 65.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'delirium.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'depression.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'excessive drug use.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Alzheimer\'s disease.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for an elderly female with osteoporosis. When teaching the client, the nurse should include information about which major complication?',
+                'answer' => 'A. Bone fracture',
+                'explanation' => 'Bone fracture is a major complication of osteoporosis that results when loss of calcium and phosphate increases the fragility of bones.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Bone fracture', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Loss of estrogen', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Negative calcium balance', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Dowager\'s hump', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is speaking to a group of women about early detection of breast cancer. The average age of the women in the group is 47. Following the American Cancer Society guidelines, the nurse should recommend that the women:',
+                'answer' => 'B. have a mammogram annually.',
+                'explanation' => 'ACS guidelines state that women older than age 40 should have a mammogram annually and a clinical examination at least annually.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'perform breast self-examination annually.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'have a mammogram annually.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'have a hormonal receptor assay annually.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'have a physician conduct a clinical examination every 2 years.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is instructing a premenopausal woman about breast self-examination. The nurse should tell the client to do her self-examination:',
+                'answer' => 'D. immediately after her menstrual period.',
+                'explanation' => 'Premenopausal women should do their self-examination immediately after the menstrual period, when the breasts are least tender and least lumpy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'at the end of her menstrual cycle.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'on the same day each month.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'on the 1st day of the menstrual cycle.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'immediately after her menstrual period.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a group of women to perform breast self-examination. The nurse should explain that the purpose of performing the examination is to discover:',
+                'answer' => 'C. changes from previous self-examinations.',
+                'explanation' => 'Women are instructed to examine themselves to discover changes that have occurred in the breast. Only a physician can diagnose cancerous lumps.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'cancerous lumps.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'areas of thickness or fullness.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'changes from previous self-examinations.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'fibrocystic masses.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The American Cancer Society recommends routine screening to detect colorectal cancer. Which screening test for colorectal cancer should the nurse recommend?',
+                'answer' => 'C. Annual digital examination after age 50',
+                'explanation' => 'The ACS recommends an annual digital examination after age 50 for detecting colorectal cancer.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Carcinoembryonic antigen (CEA) test after age 50', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Flexible sigmoidoscopy after age 30', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Annual digital examination after age 50', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Barium enema after age 20', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with a history of renal calculi has progressively lost renal function and is admitted with a diagnosis of chronic renal failure. The physician has prescribed polystyrene sulfonate (Kayexalate). Which of the following is the best reason to use this drug in renal failure?',
+                'answer' => 'C. To exchange potassium for sodium',
+                'explanation' => 'In renal failure, clients become hyperkalemic. Polystyrene sulfonate provides the mechanism for potassium excretion by pulling potassium into the bowels and exchanging it for sodium.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'To lower serum phosphate levels', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'To correct acidosis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'To exchange potassium for sodium', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'To prevent constipation from sorbitol use', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A male client who has had spinal anesthesia is under a physician\'s order to lie flat postoperatively. When the client asks to go to the bathroom, the nurse encourages him to comply with the order. By complying, the client can avoid which of the following?',
+                'answer' => 'C. Headache',
+                'explanation' => 'Lying flat reduces the risk of headache after spinal anesthesia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hypotension', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Respiratory depression', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Headache', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Pain at the lumbar injection site', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'You\'re participating in a cancer-screening program for colorectal cancer. Which of the following clients presents the fewest risk factors for colon cancer?',
+                'answer' => 'C. A 60-year-old man who follows a diet low in fat and high in fiber',
+                'explanation' => 'Although this man is over age 40, he follows an appropriate diet and doesn\'t present other common risk factors.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A 45-year-old woman with a 25-year history of ulcerative colitis', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A 50-year-old man with a father who died of colon cancer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A 60-year-old man who follows a diet low in fat and high in fiber', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'A 72-year-old woman with a history of breast cancer', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 55-year-old female with autoimmune Addison\'s disease has been admitted with dehydration. Your initial assessment confirms a nursing diagnosis of deficient fluid volume. Which of the following etiologic factors establishes this nursing diagnosis?',
+                'answer' => 'B. Mineralocorticoid deficiency',
+                'explanation' => 'Mineralocorticoid deficiency in Addison\'s disease causes increased losses of sodium, chloride, water, and potassium in urine, which leads to a fluid volume deficit.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Glucocorticoid excess', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Mineralocorticoid deficiency', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Melanocyte-stimulating hormone excess', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Melanocyte-stimulating hormone deficit', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has severe pruritus from hepatitis B. Which of the following nursing measures would best enhance the client\'s comfort?',
+                'answer' => 'C. Give tepid water baths.',
+                'explanation' => 'Measures to treat pruritus include tepid sponge baths and the use of emollient creams and lotions.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Use hot water to increase vasodilation.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Use cold water to decrease itching sensation.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Give tepid water baths.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Avoid lotions and creams.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 46-year-old male client is admitted to the hospital with a suspected diagnosis of hepatitis B. He is jaundiced and complains of weakness. Which of the following should the nurse include in the client\'s care plan?',
+                'answer' => 'A. Rest periods after small, frequent meals',
+                'explanation' => 'Rest periods and small, frequent meals are necessary for clients with hepatitis B. A diet high in protein is recommended.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Rest periods after small, frequent meals', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'A low-protein diet', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Menus selected by the client', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Regular exercise', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client receiving hemodialysis treatments has had surgery to form an arteriovenous fistula. Which of the following is most important for the nurse to be aware of when providing care for this client?',
+                'answer' => 'C. Taking a blood pressure reading on the affected arm can cause clotting of the fistula.',
+                'explanation' => 'Pressure on the fistula or on the extremity can decrease blood flow and precipitate clotting.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Using a stethoscope for auscultating the fistula is contraindicated.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client feels best immediately after the dialysis treatment.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Taking a blood pressure reading on the affected arm can cause clotting of the fistula.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'The client shouldn\'t feel pain during initiation of dialysis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 30-year-old teacher performs breast self-examinations monthly. Which of the following findings should she report promptly?',
+                'answer' => 'C. A hard, nontender mass in the upper outer quadrant of the left breast',
+                'explanation' => 'Hard, nontender masses are associated with cancerous tumors. The upper outer quadrant is the most common site.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Areolae that are bilaterally darkened in color', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Freely movable masses that become tender before the menstrual period', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A hard, nontender mass in the upper outer quadrant of the left breast', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Multiple tender, round masses in both breasts', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Policy and procedure dictates that hand washing is a requirement when caring for clients. Which statement about hand washing is true?',
+                'answer' => 'A. Frequent hand washing reduces transmission of pathogens from one client to another.',
+                'explanation' => 'Whether gloves are worn or not, hand washing is required before and after client contact because thorough hand washing reduces the risk of cross-contamination.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Frequent hand washing reduces transmission of pathogens from one client to another.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Wearing gloves is a substitute for hand washing.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Bar soap, which is generally available, should be used for hand washing.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Waterless products shouldn\'t be used in situations where running water is unavailable.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is evaluating a postoperative client for infection. Which sign or symptom would be most indicative of infection?',
+                'answer' => 'C. Red, warm, tender incision',
+                'explanation' => 'Redness, warmth, and tenderness in the incision area should lead the nurse to suspect a postoperative infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Presence of an indwelling urinary catheter', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Rectal temperature of 100', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Red, warm, tender incision', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'White blood cell (WBC) count of 8,000/ml', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with a fractured hip. The client is combative and confused, and he\'s trying to get out of bed. The nurse should:',
+                'answer' => 'B. obtain a physician\'s order to restrain the client.',
+                'explanation' => 'It\'s mandatory in most settings to have a physician\'s order before restraining a client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'leave the client and get help.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'obtain a physician\'s order to restrain the client.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'read the facility\'s policy on restraints.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'order soft restraints from the storeroom.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client for the risk of falls. The nurse should collect:',
+                'answer' => 'A. gait and balance information.',
+                'explanation' => 'Assessing the client\'s gait and balance helps determine the risk of falls.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'gait and balance information.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'the agency\'s restraint policy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'the family\'s psychosocial history.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'the client\'s dietary preferences.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a bedridden, elderly adult. To prevent pressure ulcers, which intervention should the nurse include in the care plan?',
+                'answer' => 'C. Post a turning schedule at the client\'s bedside.',
+                'explanation' => 'A turning schedule with a signing sheet will help ensure that the client gets turned and, thus, help prevent pressure ulcers. Turning should occur every 1 to 2 hours.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Turn and reposition the client a minimum of every 8 hours.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Vigorously massage lotion into bony prominences.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Post a turning schedule at the client\'s bedside.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Slide the client, rather than lift, when turning.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with late-stage Alzheimer\'s disease. The client\'s wife tells the nurse that the client has become very dependent. The wife feels guilty if she takes any time for herself because the client cries out for her. The nurse should develop which of the following outcomes to assist the client\'s wife?',
+                'answer' => 'B. The caregiver distinguishes obligations she must fulfill from those that can be controlled or limited.',
+                'explanation' => 'The caregiver must learn to distinguish obligations she must fulfill and limit those that aren\'t necessary.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The caregiver learns to explain to the client why she needs time for herself.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The caregiver distinguishes obligations she must fulfill from those that can be controlled or limited.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'The caregiver leaves the client at home alone for short periods to encourage independence.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The caregiver avoids asking other family members to help for fear of imposing on them.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who has had an above-the-knee amputation. The client refuses to look at the stump. When the nurse attempts to speak with the client about his surgery, he tells the nurse that he doesn\'t wish to discuss it. The client also refuses to have his family visit. The nursing diagnosis that best describes the client\'s problem is:',
+                'answer' => 'C. disturbed body image.',
+                'explanation' => 'Disturbed body image is a negative perception of self that makes healthful functioning more difficult. Defining characteristics include not looking at a body part and hiding or overexposing it.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'hopelessness.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'powerlessness.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'disturbed body image.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'fear', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who has just had a modified radical mastectomy with immediate reconstruction. She\'s in her 30s and has two young children. Although she\'s worried about her future, she seems to be adjusting well. What should the nurse do to support her coping?',
+                'answer' => 'D. Refer the client to the American Cancer Society\'s Reach for Recovery program or another support program.',
+                'explanation' => 'The nurse can safely approach her about talking with others who have had similar experiences through Reach for Recovery or another formal support group.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tell the client\'s spouse or partner to be supportive while she recovers.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Encourage the client to proceed with the next phase of treatment.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Recommend that the client remain cheerful for the sake of her children.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Refer the client to the American Cancer Society\'s Reach for Recovery program or another support program.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse walks into the room of a client who has had surgery for testicular cancer. The client says that he\'ll be undesirable to his wife, and he becomes tearful. He expresses that he\'s spoiled a happy, satisfying sex life with his wife, and says that he thinks it might be best if he would just die. Based on these signs and symptoms, which nursing diagnosis would be most appropriate?',
+                'answer' => 'A. Situational low self-esteem',
+                'explanation' => 'The signs and symptoms are typical of a client with situational low self-esteem.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Situational low self-esteem', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Unilateral neglect', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Social isolation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Risk for loneliness', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client who has recently had surgery for prostate cancer expresses to the nurse feelings of anger toward God, his church, and the clergy. Which intervention isn\'t appropriate for this client?',
+                'answer' => 'B. Inviting the client\'s clergyman to visit him',
+                'explanation' => 'The nurse shouldn\'t invite his clergyman to visit the client unless the client specifically asks to see that member of the clergy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Acknowledging the client\'s spiritual distress', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Inviting the client\'s clergyman to visit him', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Encouraging the client to discuss religious beliefs and practices', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Encouraging the client to discuss concerns with the clergy', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is working in a support group for clients with acquired immunodeficiency syndrome (AIDS). Which point is most important for the nurse to stress?',
+                'answer' => 'C. Following safer-sex practices',
+                'explanation' => 'It\'s essential that AIDS clients follow safer-sex practices to prevent transmission of the human immunodeficiency virus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Avoiding the use of recreational drugs and alcohol', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Refraining from telling anyone about the diagnosis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Following safer-sex practices', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Telling potential sex partners about the diagnosis, as required by law', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing to begin one-person cardiopulmonary resuscitation. The nurse should first:',
+                'answer' => 'A. establish unresponsiveness.',
+                'explanation' => 'The correct sequence begins with establishing unresponsiveness. The nurse should then call for help, open the airway, and check for breathing and pulse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'establish unresponsiveness.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'call for help.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'open the airway.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'assess the client for a carotid pulse.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who is experiencing sinus bradycardia with a pulse rate of 40 beats/minute. His blood pressure is 80/50 mm Hg, and he complains of dizziness. Which medication would be used to treat his bradycardia?',
+                'answer' => 'A. Atropine',
+                'explanation' => 'I.V. push atropine is used to treat symptomatic bradycardia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Atropine', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Dobutamine (Dobutrex)', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Vasopressin (Pitressin)', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lidocaine (Xylocaine)', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who has a tracheostomy tube and is undergoing mechanical ventilation. The nurse can help prevent tracheal dilation, a complication of tracheostomy tube placement, by:',
+                'answer' => 'C. using the minimal air leak technique with cuff pressure less than 25 cm H2O.',
+                'explanation' => 'To prevent tracheal dilation, a minimal-leak technique should be used and the pressure should be kept at less than 25 cm H2O.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'suctioning the tracheostomy tube frequently.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'using a cuffed tracheostomy tube.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'using the minimal air leak technique with cuff pressure less than 25 cm H2O.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'keeping the tracheostomy tube plugged.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing postprocedure care for a client who underwent percutaneous lithotripsy. The nurse should instruct the client to:',
+                'answer' => 'C. notify the physician about cloudy or foul-smelling urine.',
+                'explanation' => 'The client should report the presence of foul-smelling or cloudy urine as these may indicate infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'limit oral fluid intake for 1 to 2 weeks.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'report the presence of fine, sandlike particles through the nephrostomy tube.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'notify the physician about cloudy or foul-smelling urine.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'report bright pink urine within 24 hours after the procedure.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client in acute renal failure. The nurse should expect hypertonic glucose, insulin infusions, and sodium bicarbonate to be used to treat:',
+                'answer' => 'C. hyperkalemia.',
+                'explanation' => 'Hyperkalemia is a common complication of acute renal failure. Glucose and regular insulin with sodium bicarbonate can temporarily prevent cardiac arrest by moving potassium into cells.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'hypernatremia.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'hypokalemia.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hyperkalemia.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'hypercalcemia.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing home care instructions to a client who has recently had a skin graft. It\'s most important that the client remember to:',
+                'answer' => 'B. protect the graft from direct sunlight.',
+                'explanation' => 'To avoid burning and sloughing, the client must protect the graft from direct sunlight.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'use cosmetic camouflage techniques.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'protect the graft from direct sunlight.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'continue physical therapy.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'apply lubricating lotion to the graft site.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who underwent a subtotal gastrectomy 24 hours earlier. The client has a nasogastric (NG) tube. The nurse should:',
+                'answer' => 'C. irrigate the NG tube gently with normal saline solution.',
+                'explanation' => 'The nurse can gently irrigate the tube but must take care not to reposition it. Repositioning can cause bleeding.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'apply suction to the NG tube every hour.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'clamp the NG tube if the client complains of nausea.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'irrigate the NG tube gently with normal saline solution.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'reposition the NG tube if pulled out.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is to be discharged from an acute care facility following treatment for right leg thrombophlebitis. The nurse notes that the client\'s leg is pain-free, without redness or edema. The nurse\'s actions reflect which step of the nursing process?',
+                'answer' => 'D. Evaluation',
+                'explanation' => 'The nursing actions described constitute evaluation of the expected outcomes.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Assessment', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Analysis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Implementation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Evaluation', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who recently underwent a total hip replacement. The nurse should:',
+                'answer' => 'D. limit client hip flexion when sitting.',
+                'explanation' => 'Instruct the client to limit hip flexion to 90 degrees while sitting. Supply an elevated toilet seat and caution against crossing legs or sitting in low/soft chairs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'ease the client onto a low toilet seat.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'allow the client\'s legs to be crossed at the knees when out of bed.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'use soft chairs when the client is sitting out of bed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'limit client hip flexion when sitting.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with an acute bleeding cerebral aneurysm. The nurse should do all of the following except:',
+                'answer' => 'B. keep the client in one position to decrease bleeding.',
+                'explanation' => 'The nurse shouldn\'t keep the client in one position but rather carefully reposition the client often (at least every hour).',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'position the client to prevent airway obstruction.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'keep the client in one position to decrease bleeding.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'administer I.V. fluid as ordered and monitor for signs of fluid volume excess.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'maintain the client in a quiet environment.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When caring for a client who\'s being treated for hyperthyroidism, it\'s important to:',
+                'answer' => 'C. balance the client\'s periods of activity and rest.',
+                'explanation' => 'A client with hyperthyroidism needs to be encouraged to balance periods of activity and rest. The environment should be kept cool.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'provide extra blankets and clothing to keep the client warm.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'monitor for signs of restlessness, sweating, and excessive weight loss during thyroid replacement therapy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'balance the client\'s periods of activity and rest.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'encourage the client to be active to prevent constipation.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which intervention should the nurse try first with a client who exhibits signs of sleep disturbance?',
+                'answer' => 'D. Provide the client with normal sleep aids, such as pillows, back rubs, and snacks.',
+                'explanation' => 'The nurse should begin with the simplest interventions, such as pillows or snacks, before interventions that require greater skill such as relaxation techniques.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Administer sleeping medication before bedtime.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the client each morning to describe the quality of sleep during the previous night.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Teach the client relaxation techniques such as guided imagery and meditation.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Provide the client with normal sleep aids, such as pillows, back rubs, and snacks.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'When preparing a client for an enema, the nurse should help him into the:',
+                'answer' => 'A. left-lateral Sims\' position.',
+                'explanation' => 'Left-lateral Sims\' position will facilitate the flow by gravity into the descending colon.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'left-lateral Sims\' position.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'prone position.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'right-lateral Sims\' position.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'right Fowler\'s position.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with a right ankle sprain. When applying cold to a client\'s injury, the nurse should:',
+                'answer' => 'A. apply it immediately after the injury occurs.',
+                'explanation' => 'Apply cold immediately to minimize edema.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'apply it immediately after the injury occurs.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'use sterile technique.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'secure the cooling device with pins so that it doesn\'t fall off.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'discontinue any application longer than 3 hours.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with a history of atherosclerosis. To decrease the risk of atherosclerosis, the nurse should encourage the client to:',
+                'answer' => 'B. increase his activity level.',
+                'explanation' => 'The client should be encouraged to increase his activity level. Maintaining ideal weight, following a low-cholesterol diet, and avoiding stress are also important.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'avoid focusing on his weight.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'increase his activity level.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'follow a regular diet.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'continue leading a high-stress lifestyle.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client diagnosed with basal cell epithelioma. The most common cause of basal cell epithelioma is:',
+                'answer' => 'C. exposure to the sun.',
+                'explanation' => 'The sun is the best known and most common cause of basal cell epithelioma.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'immunosuppression.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'radiation exposure.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'exposure to the sun.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'burns.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is giving instructions to a client who is going home with a cast on his leg. Which point is most critical?',
+                'answer' => 'D. Reporting signs of impaired circulation',
+                'explanation' => 'Reporting signs of impaired circulation is the most critical. Signs of impaired circulation must be reported to the physician immediately to prevent permanent damage.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Using crutches properly', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Exercising joints above and below the cast, as ordered', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Avoiding walking on a leg cast without the physician\'s permission', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Reporting signs of impaired circulation', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client undergoes a surgical procedure that requires the use of general anesthesia. Following general anesthesia, the client is most at risk for:',
+                'answer' => 'A. atelectasis.',
+                'explanation' => 'Atelectasis occurs when the postoperative client fails to move, cough, and breathe deeply. With good nursing care, this is an avoidable complication.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'atelectasis.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'anemia.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'dehydration.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'peripheral edema.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who recently underwent a tracheostomy. The first priority when caring for a client with a tracheostomy is:',
+                'answer' => 'B. keeping his airway patent.',
+                'explanation' => 'Maintaining a patent airway is the most basic and most critical human need.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'helping him communicate.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'keeping his airway patent.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'encouraging him to perform activities of daily living.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'preventing him from developing an infection.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is working on a surgical floor. The nurse must logroll a client following a:',
+                'answer' => 'A. laminectomy.',
+                'explanation' => 'The client who has had spinal surgery, such as laminectomy, must be logrolled to keep the spinal column straight when turning.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'laminectomy.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'thoracotomy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hemorrhoidectomy.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cystectomy.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client underwent cataract removal with an intraocular lens implant. The nurse is giving the client discharge instructions. These instructions should include which of the following?',
+                'answer' => 'D. Avoid straining during bowel movement or bending at the waist.',
+                'explanation' => 'The client should avoid straining, lifting heavy objects, and coughing harshly because these activities increase intraocular pressure.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Avoid lifting objects weighing more than 5 lb (2.27 kg).', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Lie on your abdomen when in bed.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Keep rooms brightly lit.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Avoid straining during bowel movement or bending at the waist.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'When caring for a client with the nursing diagnosis Impaired swallowing related to neuromuscular impairment, the nurse should:',
+                'answer' => 'B. elevate the head of the bed 90 degrees during meals.',
+                'explanation' => 'The head of the bed must be elevated while the client is eating. Thickened liquids decrease aspiration risk.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'position the client in a supine position.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'elevate the head of the bed 90 degrees during meals.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'encourage the client to remove dentures.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'encourage thin liquids for dietary intake.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When performing an assessment, the nurse identifies the following signs and symptoms: impaired coordination, decreased muscle strength, limited range of motion, and the client\'s reluctance to move. These signs and symptoms indicate which nursing diagnosis?',
+                'answer' => 'B. Impaired physical mobility',
+                'explanation' => 'Impaired physical mobility is a limitation of physical movement identified by the characteristics found in this client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Health-seeking behavior', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Impaired physical mobility', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Disturbed sensory perception', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Deficient knowledge', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Before weaning a client from a ventilator, which assessment parameter is most important for the nurse to review?',
+                'answer' => 'B. Baseline arterial blood gas (ABG) levels',
+                'explanation' => 'Before weaning a client from mechanical ventilation, it\'s most important to have baseline ABG levels. During the weaning process, ABG levels will be checked to assess tolerance.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Fluid intake for the last 24 hours', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Baseline arterial blood gas (ABG) levels', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Prior outcomes of weaning', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Electrocardiogram (ECG) results', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with genital herpes. Education for this client should include an explanation of:',
+                'answer' => 'D. the importance of informing his partner of the disease.',
+                'explanation' => 'Clients with genital herpes should inform their partners of the disease.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'the need for the use of petroleum products.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'why the disease is transmittable only when visible lesions are present.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'the option of disregarding safer-sex practices, now that he\'s already infected.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'the importance of informing his partner of the disease.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 25-year-old client asks the nurse how often and when she should perform breast self-examinations. The nurse should tell her:',
+                'answer' => 'B. every month, 7 to 10 days after menses starts.',
+                'explanation' => 'Breast self-examinations should be performed every month, 7 to 10 days after menses start.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'every month, timing isn\'t important.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'every month, 7 to 10 days after menses starts.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'every month, 7 to 10 days before menses starts.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'breast self-examinations aren\'t necessary until after the first mammography.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A male client should be taught about testicular examinations:',
+                'answer' => 'D. before age 20.',
+                'explanation' => 'Testicular cancer commonly occurs in men between ages 20 and 30. A male client should be taught how to perform testicular self-examination before age 20.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'when sexual activity starts.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'after age 60.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'after age 40.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'before age 20.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'When performing an abdominal assessment, the nurse should follow which examination sequence?',
+                'answer' => 'A. Inspection, auscultation, percussion, and palpation',
+                'explanation' => 'The correct sequence for abdominal assessment is inspection, auscultation, percussion, and palpation because this prevents altering bowel sounds with palpation before auscultation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Inspection, auscultation, percussion, and palpation', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Inspection, auscultation, palpation, and percussion', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Inspection, percussion, palpation, and auscultation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Inspection, palpation, percussion, and auscultation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing breast cancer education at a community facility. The American Cancer Society recommends that women get mammograms:',
+                'answer' => 'A. yearly after age 40.',
+                'explanation' => 'The American Cancer Society recommends a mammogram yearly for women over age 40.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'yearly after age 40.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'after the birth of the first child and every 2 years thereafter.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'after the first menstrual period and annually thereafter.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'every 3 years between ages 20 and 40 and annually thereafter.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client asks the nurse what PSA is. The nurse should reply that it stands for:',
+                'answer' => 'A. prostate-specific antigen, used to screen for prostate cancer.',
+                'explanation' => 'PSA stands for prostate-specific antigen, which is used to screen for prostate cancer.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'prostate-specific antigen, used to screen for prostate cancer.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'protein serum antigen, used to determine protein levels.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'pneumococcal strep antigen, a bacteria that causes pneumonia.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Papanicolaou-specific antigen, used to screen for cervical cancer.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing teaching to a client who\'s at risk for coronary artery disease (CAD). The nurse tells the client that CAD has many risk factors. Risk factors that can be controlled or modified include:',
+                'answer' => 'C. obesity, inactivity, diet, and smoking.',
+                'explanation' => 'Risk factors for CAD that can be controlled or modified include obesity, inactivity, diet, stress, and smoking. Gender and family history cannot be controlled.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'gender, obesity, family history, and smoking.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'inactivity, stress, gender, and smoking.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'obesity, inactivity, diet, and smoking.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'stress, family history, and obesity.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing an admission assessment on a client admitted with a diagnosis of small bowel obstruction. When assessing the client\'s pulse:',
+                'answer' => 'C. count for 60 seconds.',
+                'explanation' => 'When assessing a pulse rate, the nurse should count for 60 seconds to adequately assess regularity.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'always count for 30 seconds and multiply by 2.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'count the apical pulse only.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'count for 60 seconds.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'count for 15 seconds and multiply by 4.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When inserting a urinary catheter, the nurse can facilitate the insertion by asking the client to:',
+                'answer' => 'B. breathe deeply.',
+                'explanation' => 'When inserting a urinary catheter, facilitate insertion by asking the client to breathe deeply. This will relax the urinary sphincter.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'initiate a stream of urine.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'breathe deeply.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'turn to the side.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'hold the labia or shaft of penis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with a colostomy. The client tells the nurse that he makes small pin holes in the drainage bag to help relieve gas. The nurse should teach him that this action:',
+                'answer' => 'A. destroys the odor-proof seal.',
+                'explanation' => 'Any hole, no matter how small, will destroy the odor-proof seal of a drainage bag.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'destroys the odor-proof seal.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'won\'t affect the colostomy system.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'is appropriate for relieving the gas in a colostomy system.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'destroys the moisture barrier seal.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse must administer an enema to an adult client. The appropriate depth for inserting an enema into an average-sized adult is:',
+                'answer' => 'B. 3" to 4" (7.5 to 10 cm).',
+                'explanation' => 'Appropriate depth for inserting an enema into an average size adult client is 3" to 4".',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '1" to 2" (2.5 to 5 cm).', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '3" to 4" (7.5 to 10 cm).', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '4" to 6" (10 to 15 cm).', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '6" to 8" (15 to 20 cm).', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is prescribed transcutaneous electrical nerve stimulation (TENS) for pain relief. The rationale for using TENS is to:',
+                'answer' => 'D. block painful stimuli traveling over small nerve fibers.',
+                'explanation' => 'The rationale for using TENS for pain relief is to block painful stimuli traveling over small nerve fibers.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'help relax tense muscles.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'prevent stiffness and further loss of mobility.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'reduce swelling and inflammation.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'block painful stimuli traveling over small nerve fibers.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse must assess skin turgor of an elderly client. When evaluating skin turgor, the nurse should remember that:',
+                'answer' => 'C. inelastic skin turgor is a normal part of aging.',
+                'explanation' => 'Inelastic skin turgor is a normal part of aging.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'overhydration causes the skin to tent.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'dehydration causes the skin to appear edematous and spongy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'inelastic skin turgor is a normal part of aging.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'normal skin turgor is moist and boggy.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client who may be in the early stages of dehydration. Early manifestations of dehydration include:',
+                'answer' => 'D. thirst or confusion.',
+                'explanation' => 'Early signs and symptoms of dehydration include thirst, irritability, confusion, and dizziness.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'coma or seizures.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'sunken eyeballs and poor skin turgor.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'increased heart rate with hypotension.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'thirst or confusion.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client who recently had a cerebrovascular accident requires a cane to ambulate. When teaching about cane use, the rationale for holding a cane on the uninvolved side is to:',
+                'answer' => 'B. distribute weight away from the involved side.',
+                'explanation' => 'Holding a cane on the uninvolved side distributes weight away from the involved side.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'prevent leaning.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'distribute weight away from the involved side.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'maintain stride length.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'prevent edema.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is developing a teaching plan for a client who must undergo an above-the-knee amputation of the left leg. After a leg amputation, exercise of the remaining limb:',
+                'answer' => 'C. should begin the day after surgery.',
+                'explanation' => 'Exercise should begin the day after surgery to maintain muscle tone of the remaining limb.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'isn\'t necessary.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'should begin immediately postoperatively.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'should begin the day after surgery.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'begins at a rehabilitation center.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing to remove a previously applied topical medication from a client. The rationale for removing previously applied topical medications before applying new medications is to:',
+                'answer' => 'D. avoid administering more than the prescribed dose.',
+                'explanation' => 'The nurse should remove previously applied topical medications before applying new medications to prevent accumulation of medication that exceeds the prescribed dose.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'decrease the possibility of absorption on the nurse\'s skin.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'allow distribution of medication.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'prevent soiling of the client\'s clothes.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'avoid administering more than the prescribed dose.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering eyedrops to a client with glaucoma. To achieve maximum absorption, the nurse should instill the eye drop into the:',
+                'answer' => 'A. conjunctival sac.',
+                'explanation' => 'The nurse should instill the eyedrop into the conjunctival sac where absorption can best take place.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'conjunctival sac.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'pupil.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'sclera.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'vitreous humor.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering eardrops to an adult client. To straighten the ear canal in an adult client before instilling the drops, the nurse should gently pull the:',
+                'answer' => 'C. auricle up and back.',
+                'explanation' => 'To straighten the ear canal in an adult client to instill eardrops, gently pull the auricle up and back.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'auricle down and back.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'tragus down and back.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'auricle up and back.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'tragus up and back.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client about using vaginal medications. The nurse should instruct the client to:',
+                'answer' => 'D. use only a water-soluble lubricant when inserting a suppository.',
+                'explanation' => 'The nurse should instruct the client to use only a water-soluble lubricant when inserting a suppository.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'use a tampon after insertion to increase medication absorption.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'release and pull up on the applicator before removal.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'never refrigerate suppositories.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'use only a water-soluble lubricant when inserting a suppository.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering sublingual nitroglycerin to a client with chest pain. The nurse should place the medication:',
+                'answer' => 'C. under the tongue.',
+                'explanation' => 'Sublingual medication should be placed under the tongue.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'in the cheek.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'on the tip of the tongue.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'under the tongue.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'under the lower lid of the eye.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has an order for 5,000 U of subcutaneous (S.C.) heparin, every 12 hours. When injecting heparin S.C., the nurse should:',
+                'answer' => 'C. use a 90-degree angle for insertion.',
+                'explanation' => 'When injecting heparin S.C., the nurse should not aspirate, should inject at a 90-degree angle, and rotate injection sites.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'aspirate after the injection.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'use the Z-track method.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'use a 90-degree angle for insertion.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'always use the same injection site.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing a client for insertion of an I.V. catheter. When selecting a site on the hand or arm for insertion of an I.V. catheter, the nurse should:',
+                'answer' => 'B. choose a distal site.',
+                'explanation' => 'When selecting a site for insertion of an I.V. catheter, the nurse should choose a distal site, leaving the upper veins available for subsequent cannulations.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'choose a proximal site.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'choose a distal site.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'have the client hold his arm over his head.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'leave the tourniquet on for at least 5 minutes.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing an assessment on a client who has developed a paralytic ileus. The client\'s bowel sounds will be:',
+                'answer' => 'B. hypoactive.',
+                'explanation' => 'If a paralytic ileus occurs, bowel sounds will be hypoactive or absent.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'hyperactive.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'hypoactive.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'high-pitched.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'blowing.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is instructing a client about the use of antiembolism stockings. Antiembolism stockings help prevent deep vein thrombosis (DVT) by:',
+                'answer' => 'D. forcing blood into the deep venous system.',
+                'explanation' => 'Antiembolism stockings prevent DVT by forcing blood into the deep venous system, instead of allowing blood to pool.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'encouraging ambulation to prevent pooling of blood.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'providing warmth to the extremity.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'elevating the extremity to prevent pooling of blood.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'forcing blood into the deep venous system.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who\'s hypoglycemic. This client will have a blood glucose level:',
+                'answer' => 'A. below 70 mg/dl.',
+                'explanation' => 'A blood glucose level below 70 mg/dl is considered hypoglycemic.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'below 70 mg/dl.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'between 70 and 120 mg/dl.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'between 120 and 180 mg/dl.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'above 180 mg/dl.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has sustained a right tibial fracture and has just had a cast applied. Which instruction should the nurse provide in his cast care?',
+                'answer' => 'B. Keep your right leg elevated above heart level.',
+                'explanation' => 'The leg should be elevated to promote venous return and prevent edema.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Cover the cast with a blanket until the cast dries.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Keep your right leg elevated above heart level.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Use a knitting needle to scratch itches inside the cast.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'A foul smell from the cast is normal.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is developing a teaching plan for a client with diabetes mellitus. A client with diabetes mellitus should:',
+                'answer' => 'C. wash and inspect feet daily.',
+                'explanation' => 'Diabetic clients should wash their feet daily to allow for daily inspection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'use commercial preparations to remove corns.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'cut toenails by rounding edges.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'wash and inspect feet daily.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'walk barefoot at least once each day.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a group of patient-care attendants about infection-control measures. The nurse tells the group that the first line of intervention for preventing the spread of infection is:',
+                'answer' => 'C. washing hands.',
+                'explanation' => 'Hand washing is the first line of intervention for preventing the spread of infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'wearing gloves.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'administering antibiotics.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'washing hands.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'assigning private rooms for clients.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client receiving total parental nutrition is prescribed a 24-hour urine test. When initiating a 24-hour urine specimen, the collection time should:',
+                'answer' => 'B. start after a known voiding.',
+                'explanation' => 'When initiating a 24-hour urine specimen, have the client void, then start the timing.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'start with the first voiding.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'start after a known voiding.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'always be with first morning urine.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'always be the evening\'s last void as the last sample.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client has undergone a left hemicolectomy for bowel cancer. Which activities prevent the occurrence of postoperative pneumonia in this client?',
+                'answer' => 'C. Coughing, breathing deeply, frequent repositioning, and using an incentive spirometer',
+                'explanation' => 'Activities that help prevent postoperative pneumonia are: coughing, breathing deeply, frequent repositioning, medicating for pain, and using an incentive spirometer.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Administering oxygen, coughing, breathing deeply, and maintaining bed rest', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Coughing, breathing deeply, maintaining bed rest, and using an incentive spirometer', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Coughing, breathing deeply, frequent repositioning, and using an incentive spirometer', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Administering pain medications, frequent repositioning, and limiting fluid intake', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When developing a care plan for an older adult (age 65 and older), the nurse should consider which challenges faced by clients in this age group?',
+                'answer' => 'D. Adjusting to retirement, deaths of family members, and decreased physical strength',
+                'explanation' => 'Challenges faced in older adulthood include adjusting to retirement, deaths of family members, and decreased physical strength.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Selecting vocation, becoming financially independent, and managing a home', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Developing leisure activities, preparing for retirement, and resolving empty-nest crisis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Managing a home, developing leisure activities, and preparing for retirement', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Adjusting to retirement, deaths of family members, and decreased physical strength', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering I.M. injections to an older client. The nurse should remember that an older client has:',
+                'answer' => 'A. less subcutaneous tissue and muscle mass than a younger client.',
+                'explanation' => 'When administering I.M. injections, an older client has less subcutaneous tissue and muscle mass than a younger client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'less subcutaneous tissue and muscle mass than a younger client.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'more subcutaneous tissue and less muscle mass than a younger client.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'less subcutaneous tissue and more muscle mass than a younger client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'more subcutaneous tissue and muscle mass than a younger client.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing an elderly client. When performing the assessment, the nurse should consider that one normal aging change is:',
+                'answer' => 'C. diminished reflexes.',
+                'explanation' => 'Degenerative changes can lead to decreased reflexes, which is a normal result of aging.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'cloudy vision.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'incontinence.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'diminished reflexes.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'tremors.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A person\'s psychosocial needs during the dying process of a relative may include:',
+                'answer' => 'A. flexible visitation, participation in client care, and rest breaks.',
+                'explanation' => 'A person\'s psychosocial needs during the dying process of a relative may include flexible visitation, participation in client care, and rest breaks.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'flexible visitation, participation in client care, and rest breaks.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'flexible visitation, denial of imminent death, and rest breaks.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'limited visitation, participation in client care, and rest breaks.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'short, frequent, limited periods of visitation; participation in client care; and rest breaks.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 42-year-old male complains of extreme fatigue and weakness after his 1st week of radiation therapy. Which of the following responses by the nurse would best reassure him?',
+                'answer' => 'A. "These symptoms usually result from radiation therapy; however, we will continue to monitor your laboratory and X-ray studies."',
+                'explanation' => 'Fatigue and weakness result from radiation treatment and usually don\'t represent deterioration or disease progression.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"These symptoms usually result from radiation therapy; however, we will continue to monitor your laboratory and X-ray studies."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"These symptoms are part of your disease and can\'t be helped."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t be concerned about these symptoms. Everybody feels this way after having radiation therapy."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"This is a good sign. It means that only the cancer cells are dying."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A female client experiences alopecia resulting from chemotherapy, prompting the nursing diagnoses of Disturbed body image and Situational low self-esteem. Which of the following actions would best indicate that the client is meeting the goal of improved body image and self-esteem?',
+                'answer' => 'A. The client requests that her family bring her makeup and wig.',
+                'explanation' => 'Requesting her wig and makeup indicates that the client with alopecia is becoming interested in looking her best and that her body image and self-esteem may be improving.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client requests that her family bring her makeup and wig.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The client begins to discuss the future with her family.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The client reports less disruption from pain and discomfort.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The client cries openly when discussing her disease.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An 18-year-old male has suffered a C5 spinal cord contusion that has resulted in quadriplegia. His mother is crying in the waiting room 2 days after the injury. When you sit down to talk to her, she asks whether her son will ever play football again. Which of the following responses would be best?',
+                'answer' => 'C. Reflect on how she\'s feeling, and encourage her to express other fears that she has about his injury.',
+                'explanation' => 'Listening and encouraging her to express her feelings will be most therapeutic and will allow the nurse to gather more data about the mother\'s understanding of the injury.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Reassure her that given time and motivation, he will return to normal function.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Advise her that it isn\'t in his best interest for her to be so upset, and explain the importance of moral support.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Reflect on how she\'s feeling, and encourage her to express other fears that she has about his injury.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Explain that you aren\'t sure, but you will call the physician to talk to her right away.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is in the first postoperative day after a total laryngectomy and radical neck dissection. Which of the following is a priority goal?',
+                'answer' => 'D. Maintain a patent airway.',
+                'explanation' => 'Although all options are appropriate postoperative goals, maintaining a patent airway takes priority, especially on the first postoperative day.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Communicate by use of esophageal speech.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Improve body image and self-esteem.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Attain optimal levels of nutrition.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Maintain a patent airway.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client undergoes a rhinoplasty to repair a nasal fracture in which displacement has caused an airway obstruction. Postoperatively, the client swallows frequently and requires frequent changes of the mustache dressing, which is soiled with bright red blood. Which is the best action for the nurse to take?',
+                'answer' => 'D. Check the pharynx with a penlight for bleeding, and notify the physician.',
+                'explanation' => 'Repeated swallowing after a rhinoplasty is a sign of postnasal bleeding; the physician should be notified.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Offer the client an ice pack to decrease edema and control bleeding.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Offer the client a cold drink to soothe the throat.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Explain to the client that a tube was in the throat for the anesthetic.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Check the pharynx with a penlight for bleeding, and notify the physician.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'In the stages of death and dying as defined by Elizabeth Kubler-Ross, loss, grief, and intense sadness are symptoms of:',
+                'answer' => 'A. depression.',
+                'explanation' => 'Loss, grief, and intense sadness indicate depression in the Kubler-Ross model.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'depression.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'denial.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'anger.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'acceptance.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'To maintain a therapeutic environment with a client and his family, the example of the clarification technique is:',
+                'answer' => 'C. "What do you mean when you say...?"',
+                'explanation' => 'Option C is an example of clarification or seeking validation in therapeutic communication.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"How is it going?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You say you aren\'t concerned, but you\'ve asked me many questions on this same subject."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"What do you mean when you say...?"', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"For now, I would like to concentrate on..."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Standard precautions were designed for the care of all clients in hospitals, regardless of their diagnosis or infection status. Guidelines for standard precautions include:',
+                'answer' => 'B. disposing of sharp instruments into an impervious container.',
+                'explanation' => 'Disposing sharp instruments into an impervious container is included in the guidelines for standard precautions. Used needles are never recapped.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'immediately recapping used needles.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'disposing of sharp instruments into an impervious container.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'wearing gloves only for sterile procedures.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'substituting regular eyeglasses for eye protection.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client admitted to the hospital with a bowel obstruction. The nurse should wear sterile gloves when:',
+                'answer' => 'A. inserting an indwelling urinary catheter.',
+                'explanation' => 'Inserting an indwelling urinary catheter is the only sterile procedure listed. Nonsterile gloves are worn for IV catheter insertion.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'inserting an indwelling urinary catheter.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'giving a back rub on intact skin.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'changing an oxygen system.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'inserting an I.V. catheter.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is placing a client on airborne precautions. The client asks the nurse to leave his door open. The best reply to this is:',
+                'answer' => 'A. "I must keep your door shut at all times. I\'ll open the curtains so that you don\'t feel so closed in."',
+                'explanation' => 'Airborne precautions require that doors and windows be closed at all times. Opening the curtains is acceptable.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I must keep your door shut at all times. I\'ll open the curtains so that you don\'t feel so closed in."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll keep the door open for you; standard precautions are sufficient in containing your infection."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I can open your door because you\'re taking your antibiotics."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I must keep your door shut at all times. I\'ll open your window so that you won\'t feel so closed in."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is admitted with a diagnosis of meningitis caused by Neisseria meningitides. The nurse should institute which type of isolation precautions?',
+                'answer' => 'B. Droplet precautions',
+                'explanation' => 'This client requires droplet precautions because the organism can be transmitted through airborne droplets when the client coughs, sneezes, or doesn\'t cover his mouth.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Contact precautions', 'is_correct' => 0],

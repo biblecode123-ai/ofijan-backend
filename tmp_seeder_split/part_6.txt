@@ -1,0 +1,1128 @@
+                'answer' => 'D. "I\'ll call my neighbor who is 2 months pregnant and tell her not to have contact with my son."',
+                'explanation' => 'Fetal defects can occur during the first trimester if a pregnant woman gets rubella.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I told my husband to give my son aspirin for his fever."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll ask the physician about giving the baby an immunization shot."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I don\'t have to worry because I\'ve had the measles."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll call my pregnant neighbor to avoid contact with my son."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing to give a 9-year-old a preoperative I.M. injection. Which size needle should the nurse use?',
+                'answer' => 'A. 22G, 1 inch',
+                'explanation' => 'For an average school-age child, a 22G, 1-inch needle is appropriate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '22G, 1 inch', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '22G, 1.5 inches', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '20G, 1 inch', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '20G, 1.5 inches', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for an adolescent who underwent surgery for a perforated appendix. The main life-stage task for an adolescent is to:',
+                'answer' => 'B. develop an identity and independence.',
+                'explanation' => 'The adolescent strives for a sense of independence and identity. Conflicts are heightened, not resolved, during this time.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'resolve conflict with parents.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'develop an identity and independence.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'develop trust.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'plan for the future.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'What\'s the best advice for a nurse to give to the parents of a 2-year-old who frequently throws temper tantrums?',
+                'answer' => 'C. Ignore the behavior when it happens.',
+                'explanation' => 'Ignore tantrum behavior because attention can reinforce undesirable behavior. Only offer allowable and reasonable choices.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Move the toddler to a different setting.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Allow the toddler more choices.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Ignore the behavior when it happens.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Give in to the toddler\'s demands.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A mother wants to begin toilet training her 22-month-old child. The most important factor regarding toilet training that the nurse should stress is:',
+                'answer' => 'A. developmental readiness of the child.',
+                'explanation' => 'If the child isn\'t developmentally ready, both child and parent will become frustrated.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'developmental readiness of the child.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'consistency in approach.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'the mother\'s positive attitude.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'developmental level of the child\'s peers.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A mother complains that her 4-year-old son often lies. What\'s the nurse\'s best response?',
+                'answer' => 'D. Acknowledge him by saying, "That\'s a pretend story."',
+                'explanation' => 'Acknowledge the child\'s imagination while letting him know in a nice way that what he said isn\'t real. A 4-year-old isn\'t truly lying in the adult sense.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Let him know he\'ll be punished for lying."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Ask him why he isn\'t telling the truth."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"It\'s probably due to his vivid imagination."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Acknowledge him by saying, \'That\'s a pretend story.\'"', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A mother is playing with her infant who is sitting securely on the floor. She hides a toy behind her back and the infant looks for it. What age would the nurse estimate?',
+                'answer' => 'D. 10 months',
+                'explanation' => 'A 10-month-old can sit alone and understands object permanence, so would look for the hidden toy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '6 months', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '4 months', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '8 months', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '10 months', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing whether a client has received all recommended immunizations. Which should he have received between ages 4 and 6?',
+                'answer' => 'D. DPT, MMR, and oral poliovirus (OPV)',
+                'explanation' => 'Between ages 4 and 6, the child should receive DPT, MMR, and OPV boosters.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hepatitis A', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'MMR only', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Haemophilus influenzae B', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'DPT, MMR, and OPV', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a 4-year-old says her child is a poor eater. What\'s the nurse\'s best recommendation?',
+                'answer' => 'A. Allow the child to feed herself.',
+                'explanation' => 'The best recommendation is to allow the child to feed herself because the preschool period is the stage of initiative.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Allow the child to feed herself.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Use specially designed dishes with cartoon characters.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Only serve the child\'s favorite foods.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Allow the child to eat at a small table by herself.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a mother about childhood immunizations. Live virus vaccines shouldn\'t be administered to children with:',
+                'answer' => 'B. leukemia.',
+                'explanation' => 'Leukemia causes immunosuppression, so inactivated rather than live viruses should be administered.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'diabetes.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'leukemia.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'asthma.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cystic fibrosis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 7-year-old boy is hospitalized with cystic fibrosis. To help manage secretions and avoid respiratory distress, the nurse should:',
+                'answer' => 'A. perform chest physiotherapy every 4 hours.',
+                'explanation' => 'Chest physiotherapy aids in loosening secretions in the entire respiratory tract.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'perform chest physiotherapy every 4 hours.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'give pancreatic enzymes as ordered.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'place in oxygen tent with continuous O2.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'serve a high-calorie diet.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 5-year-old with a fractured femur. The nursing diagnosis is Imbalanced nutrition related to impaired mobility. Which is most likely?',
+                'answer' => 'D. Increased carbohydrate need',
+                'explanation' => 'Carbohydrate need increases because healing and repair of tissue requires more carbohydrates.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Decreased protein catabolism', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Increased calorie intake', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Increased digestive enzymes', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Increased carbohydrate need', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is interviewing a 16-year-old female who has been exposed to herpes by her boyfriend. With primary genital herpes, the nurse would expect the client to have initially:',
+                'answer' => 'D. burning or tingling on vulva, perineum, or vagina.',
+                'explanation' => 'Burning and tingling genital discomfort is the most common initial finding, advancing to vesicular lesions that rupture into ulcerations.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'dysuria and urine retention.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'perineal ulcers and erosions.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'bilateral inguinal lymphadenopathy.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'burning or tingling on vulva or perineum.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old child is brought to the ED with a history of upper airway infection worsening over 2 days. The nurse suspects croup. Signs include a hoarse voice, inspiratory stridor, and:',
+                'answer' => 'A. a barking cough.',
+                'explanation' => 'Croup is an acute viral respiratory illness characterized by a barking cough and low-grade fever with gradual onset.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'a barking cough.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'a high fever.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'sudden onset.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'dysphagia.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old is brought to the ED with suspected croup. The child is frightened. The best way to approach the child to assess breath sounds is to:',
+                'answer' => 'D. allow the child to handle the stethoscope before listening to his lungs.',
+                'explanation' => 'Toddlers are curious. Letting them handle minor equipment is distracting and helps them gain trust. Approach slowly and unhurriedly.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Expose the chest quickly and auscultate as fast as possible.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the mother to wait outside until assessment is over.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Tell the child you\'re going to listen to his chest.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Allow the child to handle the stethoscope first.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old child is brought to the ED with suspected croup. Which assessment finding reflects increasing respiratory distress?',
+                'answer' => 'A. Intercostal retractions',
+                'explanation' => 'Clinical manifestations of respiratory distress include tachypnea, tachycardia, restlessness, dyspnea, intercostal retractions, and cyanosis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Intercostal retractions', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Bradycardia', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Decreased level of consciousness', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Flushed skin', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An ED nurse is caring for a child diagnosed with croup. The nebulizer treatment of choice for a child with croup is:',
+                'answer' => 'C. racepinephrine.',
+                'explanation' => 'Racemic epinephrine reduces inflammation and edema of the tissue surrounding the trachea in a client with croup.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'albuterol (Ventolin).', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'metaproterenol (Alupent).', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'racepinephrine.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'ipratropium (Atrovent).', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse administers racemic epinephrine to a child. Ten minutes after administration, the nurse should be alert for:',
+                'answer' => 'A. respiratory distress.',
+                'explanation' => 'A rebound effect from racemic epinephrine can occur up to 4 hours after treatment with signs of respiratory distress.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'respiratory distress.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'profound tachycardia.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'signs of improved oxygenation.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'diminished cyanosis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An 8-month-old male is admitted following a fall from his high chair. The child is awake, alert, and crying. The nurse should know that brain injury is more severe in children because of:',
+                'answer' => 'C. cerebral hyperemia.',
+                'explanation' => 'Cerebral hyperemia (excess blood in the brain) causes an initial increase in ICP. The brain is less myelinated in a child and more easily injured.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'increased myelination.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'intracranial hypotension.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cerebral hyperemia.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'a slightly thicker cranium.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing an 8-month-old child for signs of neurologic deficit and increased ICP. These signs would include:',
+                'answer' => 'D. an altered level of consciousness.',
+                'explanation' => 'Signs of neurologic deficit include decreased or altered LOC. The fontanel would bulge with increased ICP. Bradycardia is a sign of increased ICP.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'a depressed fontanel.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'slurred speech.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'tachycardia.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'an altered level of consciousness.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 12-month-old child fell down the stairs and a basilar skull fracture is suspected. The nurse should look for:',
+                'answer' => 'A. cerebrospinal fluid otorrhea.',
+                'explanation' => 'Basilar skull fracture involves bones at the base of the skull. Otorrhea (CSF from the ear) would be observed.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'cerebrospinal fluid otorrhea.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'deafness.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'raccoon eyes.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Battle\'s sign.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A child arrives in the ED with a history of transient consciousness and unconsciousness. The nurse should suspect:',
+                'answer' => 'B. epidural hematoma.',
+                'explanation' => 'An initial loss of consciousness followed by transient consciousness leading to unconsciousness is caused by epidural hematoma.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'subdural hematoma.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'epidural hematoma.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'subarachnoid hemorrhage.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'concussion.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A visibly upset mother carries her 2-month-old infant into the crowded ED. The child appears limp and lifeless. The nurse should:',
+                'answer' => 'B. take the infant and mother to a treatment room.',
+                'explanation' => 'Taking the infant and mother into a treatment room provides privacy and a controlled environment for assessment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'take the infant from the mother and offer to help.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'take the infant and mother to a treatment room.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'call the resuscitation team and the supervisor.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'call security and hospital administration.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'While assessing a 2-month-old\'s airway, the nurse finds the child isn\'t breathing. After two unsuccessful attempts to establish an airway, the nurse should:',
+                'answer' => 'C. administer five back blows.',
+                'explanation' => 'The airway is blocked. The next step is to clear the airway with back blows and chest thrusts.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'attempt rescue breaths.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'attempt to reposition the airway a third time.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'administer five back blows.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'attempt to ventilate with a handheld resuscitation bag.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse performs CPR for 1 minute on an infant without calling for assistance. Reassessment shows still no breathing and no pulse. The nurse should then:',
+                'answer' => 'D. call for assistance.',
+                'explanation' => 'After 1 minute of CPR, the nurse should call for assistance and then resume efforts.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'resume CPR beginning with breaths.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'declare her efforts futile.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'resume CPR beginning with chest compressions.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'call for assistance.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A neonate arrives at the ED in full cardiopulmonary arrest. Resuscitation fails and he\'s pronounced dead from SIDS. Which is true regarding the etiology of SIDS?',
+                'answer' => 'D. It occurs more commonly in neonates who sleep in the prone position.',
+                'explanation' => 'SIDS occurs more commonly in neonates who sleep in the prone position. No correlation to race or lung disease exists.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'It occurs in suspected child abuse cases.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'It occurs primarily in neonates with congenital lung problems.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'It occurs primarily in black neonates.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'It occurs more commonly in neonates who sleep prone.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing care for a mother whose child has died. She says she\'s angry with God and has vowed never to go to church again. Which nursing diagnosis is most appropriate?',
+                'answer' => 'B. Spiritual distress',
+                'explanation' => 'The mother\'s expression of anger toward God indicates spiritual distress. Expressions of anger are a normal part of grieving.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ineffective coping', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Spiritual distress', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Powerlessness', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Ineffective denial', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old is admitted with fever, seizures, and vomiting. The nurse notices petechiae across the child\'s chest, abdomen, and back. The nurse should:',
+                'answer' => 'C. evaluate the child\'s neurologic status.',
+                'explanation' => 'These are signs of meningitis. The priority is to evaluate neurologic status.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'question the mother about allergies.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'initiate standard precautions.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'evaluate the child\'s neurologic status.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'examine the child\'s throat and ears.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse on the pediatric floor is caring for a toddler. The nurse should keep in mind that toddlers:',
+                'answer' => 'A. express negativism.',
+                'explanation' => 'Toddlers\' increasing autonomy is commonly expressed by negativism. They have little concept of danger.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'express negativism.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'have reliable verbal responses to pain.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'have a good concept of danger.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'have little fear.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 3-year-old with Down syndrome is admitted with asthma. He doesn\'t enunciate well and holds onto furniture when walking. The nurse should ask the mother:',
+                'answer' => 'C. how the child\'s condition today differs from his normal condition.',
+                'explanation' => 'Identify the chief complaint from how the child was previously behaving at home. Focus on what the child can do, not what he can\'t.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"How long has the child been like this?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Can he walk without holding on to furniture?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"How does his condition today differ from normal?"', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Does he always drool?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a toddler in respiratory arrest. The nurse will assist with endotracheal intubation using an uncuffed tube because the:',
+                'answer' => 'D. cricoid cartilage is the narrowest part of the larynx.',
+                'explanation' => 'The cricoid cartilage in the toddler is the narrowest part of the larynx, providing a natural seal without requiring a cuff.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'vocal cords provide a natural seal.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'trachea is shorter.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'larynx is anterior and cephalad.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'cricoid cartilage is the narrowest part.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a toddler with Down syndrome. To help him cope with painful procedures, the nurse can:',
+                'answer' => 'C. hold and rock him and give him a security object.',
+                'explanation' => 'The child with Down syndrome may regress during illness. Holding, rocking, and giving a security object may be comforting.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'prepare the child by positive self-talk.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'establish a time limit to get ready.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'hold and rock him and give a security object.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'count and sing with the child.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing to teach a 13-year-old with asthma to administer his own breathing treatments. Which principle should the nurse keep in mind?',
+                'answer' => 'B. Adolescents are worried about appearing different from their peers.',
+                'explanation' => 'Adolescents have a strong need to belong and seek social approval from peers. They can follow detailed instructions.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Adolescents can\'t follow detailed instructions.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Adolescents worry about appearing different from peers.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Fine motor coordination isn\'t sufficiently developed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Adolescents have a well-developed sense of self-identity.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 3-year-old is brought to the ED in respiratory distress caused by acute epiglottiditis. Which clinical manifestations should the nurse expect?',
+                'answer' => 'A. Severe sore throat, drooling, leaning forward to breathe',
+                'explanation' => 'A child with acute epiglottiditis appears acutely ill with drooling, severe sore throat, leaning forward with neck hyperextended, and high fever.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Severe sore throat, drooling, leaning forward to breathe', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Low-grade fever, stridor, barking cough', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Pulmonary congestion, productive cough, fever', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Sore throat, fever, general malaise', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When caring for a child with epiglottiditis, the nurse should first:',
+                'answer' => 'B. prepare him for tracheotomy.',
+                'explanation' => 'Acute epiglottiditis is an emergency that may require tracheotomy or ET intubation. Never depress the tongue to examine the throat.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'examine his throat.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'prepare him for tracheotomy.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'administer I.V. fluids.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'administer antibiotics.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 4-month-old infant has frequent respiratory infections, poor feeding, vomiting, and colic. A sweat test is ordered for possible cystic fibrosis. To prepare the parents, the nurse should explain that:',
+                'answer' => 'D. a low-intensity, painless electrical current is applied to the skin.',
+                'explanation' => 'Pilocarpine is applied to induce sweating, then a painless electrical current is applied for several minutes to collect sweat.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'the baby will need to fast before the test.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'a blood sample will be necessary.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'a low-sodium diet is needed for 24 hours before.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'a painless electrical current is applied to the skin.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is taking a history from the parents of a child admitted with Reye\'s syndrome. Which illness would the nurse expect the child to have had the previous week?',
+                'answer' => 'A. Chickenpox',
+                'explanation' => 'Reye\'s syndrome commonly occurs about 1 week after a viral infection such as chickenpox or influenza. Aspirin use increases risk.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Chickenpox', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Bacterial meningitis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Strep throat', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lyme disease', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 4-year-old child is having a sickle cell crisis. The initial nursing intervention should be to:',
+                'answer' => 'C. provide oral and I.V. fluids.',
+                'explanation' => 'Priority care includes providing hydration and oxygenation to prevent more sickling. Painful joints are treated with warm packs, not cold.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'place ice packs on painful joints.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'administer antibiotics.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'provide oral and I.V. fluids.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'administer folic acid supplements.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old male is admitted with suspected Hirschsprung\'s disease. The mother asks about treatment. The nurse\'s response should be based on:',
+                'answer' => 'B. He\'ll have a temporary colostomy; "pull-through" surgery will be done in the future.',
+                'explanation' => 'Repair requires a two-stage operation: first a colostomy, then several months later colostomy closure and rectal pull-through.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'He\'ll have a permanent colostomy.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Temporary colostomy; pull-through surgery later.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Many reconstructive surgeries over a lifetime.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Chemotherapy and radiation.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a child with sickle cell anemia feels guilty about letting the child run and play. Which response is most appropriate?',
+                'answer' => 'B. "Tell me more about how you feel."',
+                'explanation' => 'Encouraging parents to talk about their feelings provides support and helps develop a therapeutic relationship.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"She\'s just fine now; don\'t worry."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Tell me more about how you feel."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Children with sickle cell often have crises."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You shouldn\'t be so protective of her."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a parent how to administer antibiotics at home to a child with acute otitis media. Which statement by the parent indicates success?',
+                'answer' => 'A. "I\'ll give the antibiotics for the full 10-day course of treatment."',
+                'explanation' => 'Antibiotics must be given for the full course even if the child feels well, otherwise the infection won\'t be eradicated.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I\'ll give the antibiotics for the full 10-day course."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll give them until ear pain is gone."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll give a dose whenever he\'s cranky or pulls on an ear."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"If pain is gone, no need for re-examination."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When planning care for a 7-year-old boy with Down syndrome, the nurse should:',
+                'answer' => 'C. assess the child\'s current developmental level and plan care accordingly.',
+                'explanation' => 'Nursing care should be planned at the developmental age, not chronological age. Each child with Down syndrome should be individually assessed.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Plan at the developmental level of a 7-year-old.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Plan at the level of a 5-year-old due to delays.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Assess current developmental level and plan accordingly.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Direct all teaching to the parents.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A baby boy has just had surgery to repair his cleft lip. Which nursing intervention is most important during the immediate postoperative period?',
+                'answer' => 'A. Clean the suture line carefully with a sterile solution after every feeding.',
+                'explanation' => 'To avoid infection affecting the cosmetic outcome, the suture line must be cleaned gently with sterile solution after each feeding.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Clean suture line with sterile solution after each feeding.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Lay the infant on his abdomen to drain fluids.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Allow the infant to cry to promote lung expansion.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Give the baby a pacifier for comfort.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Several children in a kindergarten class have been treated for pinworm. To prevent spread, the school nurse explains that parents should:',
+                'answer' => 'A. tell children not to bite their fingernails.',
+                'explanation' => 'Pinworms lay eggs at night causing itching. Eggs under fingernails are carried to the mouth if the child chews nails, continuing the cycle.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tell children not to bite their fingernails.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Not let children share hairbrushes.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Tell children to cover mouth/nose when coughing.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Have children immunized.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 4-year-old male is scheduled for a nephrectomy to remove a Wilms\' tumor. Which intervention shouldn\'t be included in the nursing care plan?',
+                'answer' => 'B. Palpate the child\'s abdomen to monitor tumor growth.',
+                'explanation' => 'The abdomen of a child with Wilms\' tumor should never be palpated because it may increase the risk of metastasis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Provide preoperative teaching to child and parents.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Palpate the abdomen to monitor tumor growth.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Assess vital signs and report hypertension.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Monitor urine for hematuria.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A neonate undergoes surgery to correct esophageal atresia and TEF. Which nursing diagnosis has the highest priority during the first 24 hours postoperatively?',
+                'answer' => 'A. Ineffective airway clearance',
+                'explanation' => 'Ineffective airway clearance is the priority. The neonate\'s airway must be carefully assessed with frequent suctioning as needed.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ineffective airway clearance', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Imbalanced nutrition: Less than body requirements', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Interrupted breast-feeding', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hypothermia', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse suspects an 8-year-old\'s chronic sinusitis and URIs may be due to allergies. She orders an immunoglobulin assay. Which would she expect to find elevated?',
+                'answer' => 'A. Immunoglobulin (Ig) E',
+                'explanation' => 'IgE is found in saliva, tears, and bronchial secretions. Increased levels may be found in allergic disorders.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Immunoglobulin (Ig) E', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'IgD', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'IgG', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'IgM', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A local elementary school has requested scoliosis screening. The school should be informed that:',
+                'answer' => 'D. this is an appropriate request and arrangements will be made as soon as possible.',
+                'explanation' => 'Scoliosis screening should begin at age 10 and be performed yearly until at least age 16. It can be done in a school setting.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Students are too young; older students should be screened.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Students are too old and won\'t benefit.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Screening requires sophisticated equipment.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Appropriate request; arrangements will be made.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'At what age should boys be taught how to do a monthly testicular self-examination?',
+                'answer' => 'B. Age 12',
+                'explanation' => 'Testicular cancer typically occurs between ages 15 and 40. Boys should begin testicular self-exams at age 12.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Age 8', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Age 12', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Age 16', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'When they become sexually active', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A mother brings her 5-year-old son with fever and sore throat. The nurse documents tonsils as 3+. This means they\'re:',
+                'answer' => 'C. touching the uvula.',
+                'explanation' => 'Tonsils that touch the uvula are 3+. Barely visible = 1+. Between pillar and uvula = 2+. Touching each other = 4+.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Barely visible outside the tonsillar pillar.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Halfway between pillar and uvula.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Touching the uvula.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Touching each other.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a 16-year-old girl suspects appendicitis. Daughter has fever 100°F and has vomited twice. What should the nurse tell the mother?',
+                'answer' => 'D. Immediately bring her daughter to the ED before the appendix ruptures.',
+                'explanation' => 'Abdominal pain, low-grade fever, and vomiting are cardinal signs of appendicitis. A laxative is dangerous as it may cause rupture.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Give a laxative to rule out constipation.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Press on the left lower quadrant for rebound tenderness.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'It\'s probably the flu; she\'s too young for appendicitis.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Bring her to the ED immediately.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A child is sent to the school nurse for constantly scratching his head. The nurse finds evidence of lice. What did she probably see?',
+                'answer' => 'B. Small white spots that adhere to the hair shaft, close to the scalp',
+                'explanation' => 'Small white spots adhering to hair shafts are nits (lice eggs). They can\'t be brushed off like dandruff.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Flaking of the scalp with pink irritated skin.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Small white spots adhering to the hair shaft near scalp.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Scaly circumscribed patches with mild alopecia.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Multiple tiny pustules on the scalp.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is calculating the proper dosage of medication for a child. What parameters should this calculation be based on?',
+                'answer' => 'D. Body surface area in relation to weight',
+                'explanation' => 'Body surface area in relation to weight is the most reliable method for estimating proper pediatric medication dosage.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Age', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Body weight', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Developmental stage in relation to age', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Body surface area in relation to weight', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is conducting a well-baby exam of a 4-month-old. During the exam, the nurse shouldn\'t be able to elicit which reflex?',
+                'answer' => 'A. Stepping',
+                'explanation' => 'The stepping reflex is present only until age 3 months, so it shouldn\'t be present in a 4-month-old.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Stepping', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Moro', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Plantar grasp', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Palmar grasp', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a hospitalized 3-year-old girl is concerned because her daughter is wetting the bed. What should the nurse tell her?',
+                'answer' => 'A. "It\'s common for a child to exhibit regressive behavior when anxious or stressed."',
+                'explanation' => 'Young children commonly demonstrate regressive behavior when anxious, under stress, or in a strange environment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Regression is common when anxious or stressed."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"She\'s probably angry and acting out."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t worry, 3-year-olds aren\'t fully trained."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"The nurses haven\'t answered the call light enough."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 15-year-old girl visits the clinic seeking information on how to keep from becoming pregnant. What should the nurse say?',
+                'answer' => 'A. "What would you like to know?"',
+                'explanation' => 'A nonthreatening, nonjudgmental attitude enhances the girl\'s willingness to talk about her experiences, enabling the nurse to better assess her needs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"What would you like to know?"', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"What are your friends doing to prevent pregnancy?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Have you told your parents you\'re having sex?"', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"What precautions are you taking now?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 10-year-old girl visits the clinic for a checkup. The mother asks what to expect of her daughter\'s growth and development. Which response is most appropriate?',
+                'answer' => 'D. "Friends will be very important to her, and she\'ll develop an interest in the opposite sex."',
+                'explanation' => 'Friends become very important at this age. Children begin having an interest in the opposite sex around this age.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Physical development will be rapid and continue rapidly."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"She\'ll become more independent and need no supervision."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t anticipate any changes at this stage."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Friends will be important; interest in opposite sex develops."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 10-year-old boy falls, injures his left shoulder, and is taken to the ED. While waiting to be seen, what intervention should the nurse perform first?',
+                'answer' => 'C. Keep him in a comfortable position, and apply ice to the injured shoulder.',
+                'explanation' => 'Ice reduces swelling and pain. The client should be helped into a comfortable position. Analgesics require a physician\'s order.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Apply a warm compress to the shoulder.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask him to demonstrate full ROM of the arm.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Keep comfortable and apply ice to the shoulder.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Give a nonnarcotic analgesic for pain.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 14-year-old reports RLQ pain, nausea, vomiting, and low-grade fever. Exam reveals rebound tenderness and positive psoas sign. What would the nurse suspect?',
+                'answer' => 'A. Appendicitis',
+                'explanation' => 'RLQ pain, rebound tenderness, nausea, vomiting, positive psoas sign, and low-grade fever are consistent with acute appendicitis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Appendicitis', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Pancreatitis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Cholecystitis', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Constipation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is giving instructions to parents of a child with sickle cell disease. Instructions should include which of the following?',
+                'answer' => 'C. Avoid areas of low oxygen concentration such as high altitudes.',
+                'explanation' => 'The child should avoid high altitudes and other low-oxygen areas as they may precipitate sickle cell crisis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Apply cold to affected areas.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Restrict fluids during crisis.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Avoid areas of low oxygen like high altitudes.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Encourage exercise to reduce crisis likelihood.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is speaking to grieving parents after a SIDS death. What should the nurse emphasize?',
+                'answer' => 'A. The death couldn\'t have been prevented and isn\'t the parents\' fault.',
+                'explanation' => 'The nurse can best help by countering the false belief that the death is their fault or could have been prevented.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The death couldn\'t be prevented; it\'s not their fault.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'They must allow an autopsy to confirm diagnosis.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'They\'re still young and can have more children.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Place other infants on their backs to sleep.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching accident prevention to the parents of a toddler. Which instruction is appropriate?',
+                'answer' => 'B. Place locks on cabinets containing toxic substances.',
+                'explanation' => 'All household cleaners and poisons should be locked with childproof locks. Toddlers can climb and open doors and drawers.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The toddler should wear a helmet when rollerblading.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Place locks on cabinets with toxic substances.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Teach the toddler water safety.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Don\'t allow the toddler to use pillows when sleeping.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An obese 14-year-old girl wants to lose weight. Besides dietary intake and physical activity, what is the most important to assess?',
+                'answer' => 'C. How food is used in her home',
+                'explanation' => 'Food habits and eating behaviors are largely related to cultural patterns and family preferences.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Her metabolic rate', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Who prepares the meals', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'How food is used in her home', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Her educational interests', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching parents of a 5-year-old how to respond in case of poisoning. What should the parents\' first response be?',
+                'answer' => 'B. Call the poison control center.',
+                'explanation' => 'If a child has ingested poison, parents should first call the poison control center for instructions.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Administer syrup of ipecac.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Call the poison control center.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Take the child to the physician\'s office.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Monitor the child for adverse effects.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a 3-year-old who ingested toilet bowl cleaner. What finding should the nurse expect?',
+                'answer' => 'B. Edematous lips',
+                'explanation' => 'Caustic ingestion (like lye in toilet cleaners) may cause edema, ulcers of the lips and mouth, pain, and excessive salivation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Reddish-colored skin', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Edematous lips', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Hypertension', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lower abdominal pain', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A child ingests a caustic toilet bowl cleaner. The mother feels guilty. What should the nurse say?',
+                'answer' => 'D. "Tell me about your guilty feelings."',
+                'explanation' => 'Asking the mother about her feelings acknowledges those feelings and demonstrates the nurse\'s willingness to listen.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You shouldn\'t feel guilty; you didn\'t know."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Don\'t worry. She\'s going to be fine."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Why didn\'t you watch your child more closely?"', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Tell me about your guilty feelings."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse administers an I.M. injection. Afterward, the nurse should:',
+                'answer' => 'C. discard the uncapped needle in a puncture-proof container.',
+                'explanation' => 'Discard uncapped needles in a puncture-proof, leakproof container to reduce the risk of accidental needle sticks. Never recap a needle.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Recap the needle and discard in any medical waste container.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Recap the needle and discard in a puncture-proof container.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Discard the uncapped needle in a puncture-proof container.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Break the needle and discard in any medical waste container.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching about proper nutrition to parents of a child with cystic fibrosis. Which instruction should be included?',
+                'answer' => 'A. Encourage a high-calorie, high-protein diet.',
+                'explanation' => 'The child should eat a high-calorie, high-protein diet. Pancreatic enzymes are needed because ducts become plugged, preventing fat/protein digestion.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encourage a high-calorie, high-protein diet.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Restrict fluids to 1,500 ml per day.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Limit salt intake to 2 g per day.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Encourage foods high in vitamin B.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A mother asks why her 12-month-old gets otitis media more often than her 10-year-old. What should the nurse tell her?',
+                'answer' => 'A. "The baby\'s eustachian tubes are shorter and lie more horizontally."',
+                'explanation' => 'Infants and young children are more prone to otitis media because their eustachian tubes are shorter and lie more horizontally.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Eustachian tubes are shorter and more horizontal.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'The baby is too young to blow his nose.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The baby spends more time lying down.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The baby puts dirty toys in his mouth.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is developing a plan to teach a mother how to reduce her baby\'s risk of otitis media. Which instruction should be included?',
+                'answer' => 'B. Place the baby in an upright position when giving a bottle.',
+                'explanation' => 'Feeding in an upright position reduces pooling of formula in the nasopharynx, which can travel through eustachian tubes to cause infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Administer antibiotics whenever the baby has a cold.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Place the baby upright when giving a bottle.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Avoid getting the ears wet while bathing.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Clean the external ear canal daily.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 10-year-old with rheumatic fever. The nurse should ask the mother if the child recently had which illness?',
+                'answer' => 'A. Strep throat',
+                'explanation' => 'Rheumatic fever typically follows a group A beta-hemolytic streptococcus infection, as in strep throat, impetigo, or scarlet fever.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Strep throat', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Influenza', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Chickenpox', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Mononucleosis', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is planning care for a 10-year-old in the acute phase of rheumatic fever. Which activity is most appropriate?',
+                'answer' => 'B. Reading books',
+                'explanation' => 'During the acute phase, the child should be on bed rest to reduce the heart\'s workload. Reading books is an appropriate quiet activity.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Playing ping-pong', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Reading books', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Climbing on play equipment', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Unrestricted ambulation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The child with rheumatic fever must have heart rate measured while awake and while sleeping. Why are two readings necessary?',
+                'answer' => 'D. To compensate for the effects of activity on the heart rate',
+                'explanation' => 'Tachycardia may be a sign of heart failure. Mild tachycardia is more easily detected during sleep when activity doesn\'t affect heart rate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'To obtain a rate unaffected by medication.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'To eliminate interference from chorea.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'To ensure the child can\'t consciously change HR.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'To compensate for effects of activity on HR.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A child with rheumatic fever complains of painful joints. What nonpharmacologic measures should the nurse use?',
+                'answer' => 'C. Using a bed cradle to keep linens off the joints',
+                'explanation' => 'Joints may be so painful that even the weight of bed linens causes pain. A bed cradle lifts the weight of linens off the child.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Performing gentle passive ROM exercises.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Gently massaging the painful joints.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Using a bed cradle to keep linens off joints.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Encouraging position changes every 2 hours.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing to discharge a child with rheumatic fever. Which medication is prescribed to prevent recurrence?',
+                'answer' => 'C. Antibiotics',
+                'explanation' => 'Long-term antibiotic therapy is necessary into adulthood to prevent recurrence, especially if complicated by carditis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Glucocorticoids', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Digoxin', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Antibiotics', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Anti-inflammatory medications', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An 18-month-old male is admitted with celiac disease. What finding would the nurse expect?',
+                'answer' => 'C. A protuberant abdomen',
+                'explanation' => 'A child with celiac disease has a protuberant abdomen due to fat, bulky stools, undigested food, and flatus.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A concave abdomen', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Bulges in the groin area', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A protuberant abdomen', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'A palpable abdominal mass', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is giving nutritional counseling to the mother of a child with celiac disease. Which statement indicates understanding?',
+                'answer' => 'A. "My son can\'t eat wheat, rye, oats, or barley."',
+                'explanation' => 'A child with celiac disease must eat a gluten-free diet. All foods containing wheat, rye, oats, and barley must be eliminated.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"He can\'t eat wheat, rye, oats, or barley."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"He needs a diet rich in gluten."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"He must avoid potatoes, rice, flour, and cornstarch."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"He can safely eat frozen and packaged foods."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a child with celiac disease. How should the nurse evaluate the effectiveness of nutritional therapy?',
+                'answer' => 'B. Monitor the appearance, size, and number of stools.',
+                'explanation' => 'On a gluten-free diet, fat, bulky, foul-smelling stools should be eliminated, indicating disease control and effective nutrient utilization.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Monitor vital signs every 4 hours.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Monitor appearance, size, and number of stools.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Measure BUN and serum creatinine.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Measure intake and output.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 15-year-old girl with bulimia nervosa complains that all the other girls on the ward are nerds. What\'s the best action for the nurse to take?',
+                'answer' => 'D. Help her select activities that include the nurse and other teenagers.',
+                'explanation' => 'Participating in activity selection gives her some control, addressing control issues common in eating disorder clients.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Explain how her attitude affects the other girls.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask her why she doesn\'t like the other girls.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Include boys and girls in her age group in activities.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Help her select activities with the nurse and others.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The school nurse is examining a student. Which finding would lead the nurse to suspect impetigo?',
+                'answer' => 'D. Vesicular lesions that ooze, forming crusts on the face and extremities',
+                'explanation' => 'Impetigo starts as papulovesicular lesions that become purulent and ooze, forming crusts. It occurs most often on the face and extremities.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Small red lesions on trunk and skin folds.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pink-red maculopapular rash starting on head.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Red spots with blue base on buccal membranes.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Vesicular lesions oozing and crusting on face/extremities.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching parents how to reduce the spread of impetigo. The nurse should encourage:',
+                'answer' => 'C. teaching children the importance of proper hand washing.',
+                'explanation' => 'The spread of impetigo can be reduced when children are taught proper hand-washing technique. It spreads through direct contact.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Teach children to cover mouth/nose when sneezing.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Have children immunized against impetigo.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Teach proper hand washing.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Isolate the child from other family members.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-month-old baby hasn\'t received any immunizations. Which immunizations should the nurse prepare to administer?',
+                'answer' => 'D. HIB, DTP, HepB, and IPV',
+                'explanation' => 'Recommended immunizations for a 2-month-old are HIB, DTP, HepB, and IPV. MMR and varicella begin at 12 months.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'MMR, DTP, and HepB', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'IPV, DTP, and MMR', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Varicella, HIB, IPV, and DTP', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'HIB, DTP, HepB, and IPV', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The school nurse is planning a program for teenagers on skin cancer prevention. Which instruction should be emphasized?',
+                'answer' => 'D. Examine skin once per month, looking for suspicious lesions or changes in moles.',
+                'explanation' => 'Monthly skin self-examinations and yearly physician exams are important for detecting skin cancer early. Avoid sun 10 a.m. to 3 p.m.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Stay out of the sun between 1 p.m. and 3 p.m.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Tanning booths are a safe alternative.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Sun exposure is safe with protective clothing.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Examine skin monthly for suspicious lesions or changes.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 2-year-old male with tetralogy of Fallot. Which assessment findings should the nurse expect?',
+                'answer' => 'B. Pulmonary artery stenosis, intraventricular septal defect, overriding aorta, right ventricular hypertrophy',
+                'explanation' => 'Tetralogy of Fallot consists of four congenital anomalies: pulmonary artery stenosis, VSD, overriding aorta, and right ventricular hypertrophy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Aortic stenosis, ASD, overriding aorta, LV hypertrophy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pulmonary stenosis, VSD, overriding aorta, RV hypertrophy', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Pulmonary stenosis, PDA, overriding aorta, RV hypertrophy', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Transposition great vessels, VSD, RV hypertrophy, PDA', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a young child with tetralogy of Fallot. The child is upset, crying, dyspneic, and cyanotic. Which position would help relieve symptoms?',
+                'answer' => 'B. Squatting position',
+                'explanation' => 'Squatting sequesters blood to the legs, reducing venous return and relieving dyspnea and cyanosis in tetralogy of Fallot.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Sitting with HOB at 45 degrees', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Squatting position', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Lying flat in bed', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Lying on his right side', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A child with tetralogy of Fallot has regressed to thumb-sucking. The mother is concerned. What does this behavior indicate?',
+                'answer' => 'D. The child is responding to stress.',
+                'explanation' => 'Regression is a common response to stressful situations. It should disappear when the stressful situation is resolved.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The child is depressed.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The child is in pain.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The child wants attention.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The child is responding to stress.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse observes a 2-year-old playing with another child of the same age. What type of play should the nurse expect?',
+                'answer' => 'B. Parallel play',
+                'explanation' => 'Two-year-olds engage in parallel play — playing side by side with little interaction. Preschoolers engage in associative play.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Associative play', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Parallel play', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Cooperative play', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Therapeutic play', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is interviewing the mother of a 7-year-old. Which symptom would most lead the nurse to suspect type 1 diabetes?',
+                'answer' => 'A. Recent bed wetting',
+                'explanation' => 'Polyuria is a hallmark sign of type 1 diabetes. Parents often notice bed wetting in a previously toilet-trained child.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Recent bed wetting', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Poor appetite', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Weight gain', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Boundless energy', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A child with type 1 diabetes develops DKA and receives continuous insulin infusion. Which condition represents the greatest risk?',
+                'answer' => 'C. Hypokalemia',
+                'explanation' => 'Insulin causes glucose and potassium to move into cells, causing hypokalemia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hypercalcemia', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Hyperphosphatemia', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Hypokalemia', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Hypernatremia', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing a continuous insulin infusion for a child with DKA and blood glucose 800 mg/dl. Which solution is most appropriate at the beginning?',
+                'answer' => 'A. 100 U of regular insulin in normal saline solution',
+                'explanation' => 'Only short-acting regular insulin is used in continuous infusions. It is added to normal saline until blood glucose falls.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '100 U regular insulin in normal saline', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '100 U NPH insulin in normal saline', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '100 U regular insulin in D5W', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '100 U NPH insulin in D5W', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a male neonate with hypospadias. His parents want circumcision before discharge. The nurse should tell them:',
+                'answer' => 'B. the foreskin will be needed at the time of surgical correction.',
+                'explanation' => 'A neonate with hypospadias shouldn\'t be circumcised because the surgeon may use the foreskin for surgical repair.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The baby can still be circumcised as planned.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The foreskin will be needed for surgical correction.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Circumcision is necessary; foreskin obstructs the meatus.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Circumcision will correct the hypospadias.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a child with hypospadias asks, "Why did this have to happen to my baby?" What should the nurse say?',
+                'answer' => 'D. "You seem upset. Tell me about it."',
+                'explanation' => 'By verbalizing observations, the nurse acknowledges the client\'s feelings. Listening can help the client understand and deal with her feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"This is minor; other babies have worse defects."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Don\'t worry; after repair you\'ll forget about it."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll ask the physician to explain how this occurs."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You seem upset. Tell me about it."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a neonate with congenital clubfoot who has a cast. Before discharge, what should the nurse tell the parents?',
+                'answer' => 'B. "A new cast is needed every 1 to 2 weeks."',
+                'explanation' => 'Because a neonate grows quickly, the cast may need changing as often as every 1 to 2 weeks.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"The cast will be removed in 6 weeks."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"A new cast is needed every 1 to 2 weeks."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"A short leg cast is applied when ready to walk."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"The cast will be removed when the baby crawls."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'After the final cast is removed for clubfoot, which team member will help with leg/ankle exercises and home exercise regimen?',
+                'answer' => 'B. Physical therapist',
+                'explanation' => 'A physical therapist is trained to help clients restore function and mobility, preventing further disability.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Occupational therapist', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Physical therapist', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Recreational therapist', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Speech therapist', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse in a well-child clinic is assessing children for scoliosis. Which child is most at risk?',
+                'answer' => 'D. 10-year-old girl',
+                'explanation' => 'Scoliosis is five times more common in girls than boys, with peak incidence between ages 8 and 15.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '8-year-old boy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Teenage boy', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '6-year-old girl', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '10-year-old girl', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 3-year-old with acetaminophen poisoning. The nurse administers syrup of ipecac followed by acetylcysteine every 4 hours for 72 hours. Which lab findings confirm effectiveness?',
+                'answer' => 'A. Alanine aminotransferase and aspartate aminotransferase',
+                'explanation' => 'Acetaminophen poisoning causes liver damage, raising ALT and AST. Normalizing levels indicate effective therapy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'ALT and AST', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'CK-MB', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'BUN and serum creatinine', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Complete blood count', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching parents about accident prevention for a toddler. Which guideline is most appropriate?',
+                'answer' => 'B. Make sure medications are kept in containers with childproof safety caps.',
+                'explanation' => 'All medications should have childproof caps. Poisoning accidents are common in toddlers due to curiosity and increasing mobility.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Always make the toddler wear a seat belt in the car.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Keep medications in containers with childproof caps.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Never leave a toddler unattended on a bed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Teach rules of the road for bicycle safety.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A neonate is assessed for congenital dislocated hip. Which is the most reliable assessment?',
+                'answer' => 'D. Ortolani\'s click',
+                'explanation' => 'Ortolani\'s click is a reliable sign of hip dislocation in the neonate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Trendelenburg\'s test', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Curvature of the lower spine', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Macewen\'s sign', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Ortolani\'s click', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse teaches a mother how to provide nutrition for her toddler with cerebral palsy. Which observation indicates teaching has been effective?',
+                'answer' => 'D. The child eats finger foods by himself.',
+                'explanation' => 'Finger foods allow the toddler to feed himself and be as independent as possible.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The toddler stays neat while eating.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The toddler finishes the meal within a specified time.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The child lies down to rest after eating.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The child eats finger foods by himself.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 14-year-old female in skeletal traction for a fractured femur will be hospitalized for weeks. When planning care, the nurse should account for the need to achieve what milestone?',
+                'answer' => 'D. Identity',
+                'explanation' => 'According to Erikson, the adolescent is in the stage of identity versus role confusion, developing a sense of identity and peer importance.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Autonomy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Initiative', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Industry', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Identity', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 3-year-old male comes to the clinic with runny nose, cough, and family history of asthma and eczema. What findings should the nurse assess for on auscultation?',
+                'answer' => 'D. Rhonchi, especially on expiration, which is prolonged',
+                'explanation' => 'Bronchial asthma manifests with bronchospasm and prolonged expiration. Inspiratory stridor is more likely in croup.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A prolonged inspiratory phase', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A shortened expiratory phase', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Marked inspiratory stridor', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Rhonchi, prolonged expiration', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The mother of a 3-year-old boy reports he ingested several acetaminophen tablets. She has ipecac and activated charcoal at home, 1 hour from hospital. What should the nurse instruct?',
+                'answer' => 'A. Administer 15 ml syrup of ipecac orally, followed by 4-8 oz water to induce vomiting; then bring the child to the hospital.',
+                'explanation' => 'The recommended dose for a 3-year-old is 15 ml syrup of ipecac followed by water. 90% vomit within 30 minutes.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '15 ml ipecac + water, then bring to hospital.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '30 ml ipecac + 8-16 oz fluid, wait for vomiting.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '10 g activated charcoal + milk, then bring to hospital.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Rush to hospital immediately.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old male is admitted for possible bacterial meningitis. Which action should the nurse take first?',
+                'answer' => 'B. Assess the client\'s neurologic status.',
+                'explanation' => 'A baseline neurologic assessment is needed for later comparisons. Acute meningitis can be a pediatric emergency.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Read the client\'s history and physical.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Assess the client\'s neurologic status.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Interview the client\'s parents.', 'is_correct' => 0],

@@ -133,6 +133,7 @@ class StudyMaterialController extends Controller
             'topic_id' => $request->get('topic_id'),
             'chapter_id' => $request->get('chapter_id'),
             'course_id' => $request->get('course_id'),
+            'department_id' => $request->get('department_id'),
         ];
 
         $perPage = $request->get('per_page', 20);

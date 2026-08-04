@@ -1,0 +1,1126 @@
+                'answer' => 'B. Trust.',
+                'explanation' => 'Manipulative behavior arises from a lack of trust. The client can\'t develop trust in others when he doesn\'t trust his own feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Intimate relationships.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Trust.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Industry.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Feelings of guilt.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 32-year-old client is admitted to the unit. She states, "I\'m a well-known, wealthy designer," and begins to order the nurses to prepare her bath while she orders her tray and telephones her colleagues. Her husband states that she\'s too busy to eat and sleep. Her admitting diagnosis is bipolar disorder, manic phase. For which event should the nurse plan?',
+                'answer' => 'A. Erratic and unpredictable behavior if challenged',
+                'explanation' => 'Bipolar clients are often unpredictable and exhibit angry outbursts. The unit itself, with its regularly scheduled activities, may provide too much stimulation for the manic client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Erratic and unpredictable behavior if challenged.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Boredom and need for minute-to-minute activities.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Rapid mood changes from elation to depression.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'One-to-one treatment to occupy the client\'s time.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 32-year-old lawyer is admitted to the neurologic unit with a sudden onset of blindness the night before an important case is scheduled to go to trial. Tests reveal no physical findings. Which is the best assessment of the client\'s anxiety?',
+                'answer' => 'C. It\'s localized and relieved by the blindness.',
+                'explanation' => 'Anxiety is relieved by keeping an internal need or conflict out of conscious awareness. The anxiety-provoking impulse (the trial) is converted unconsciously into a functional symptom.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'It\'s diffuse and free floating.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'It\'s consciously experienced.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'It\'s localized and relieved by the blindness.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'It\'s projected onto the environment.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 50-year-old client has been admitted for psychological testing after having been charged with physical abuse of a 7-year-old child. The client refuses to come to the day room, saying, "I don\'t want people to stare at me." Which response by the nurse is best?',
+                'answer' => 'A. "That\'s okay for now if that\'s what you want."',
+                'explanation' => 'The client is in the hospital for treatment, not for judgment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"That\'s okay for now if that\'s what you want."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"It will be easier if you face people as soon as possible."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"The staff are the only people who know why you were admitted."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You\'re very hard on yourself."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 26-year-old office manager is hospitalized after developing acute leg pain. Diagnostic tests reveal no organic cause. What\'s the best long-term goal to include in this client\'s care plan?',
+                'answer' => 'C. Restore the client\'s previous adaptive behaviors.',
+                'explanation' => 'The treatment team should identify ways to reduce the anxiety that caused the client\'s symptoms and develop more positive ways of managing the stress.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Develop insight into the client\'s psyche.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Accelerate the client\'s developmental tasks.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Restore the client\'s previous adaptive behaviors.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Eliminate responsibility for the client\'s behavior.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 16-year-old student has been admitted to the psychiatric unit after fainting in physical education class. She has a diagnosis of anorexia nervosa, weighs 88 lb (40 kg), and is 5\'4" (1.6 m) tall. Which nursing diagnosis would be most appropriate?',
+                'answer' => 'C. Imbalanced nutrition: Less than body requirements',
+                'explanation' => 'Addressing the client\'s urgent physical needs is most important.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Disturbed thought processes', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Impaired adjustment', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Imbalanced nutrition: Less than body requirements', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Ineffective sexuality patterns', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with antisocial personality disorder refuses to take a shower for 3 days. Which response by the nurse is best?',
+                'answer' => 'B. "It\'s time for your shower. I\'ll help you with it."',
+                'explanation' => 'This response offers support and sets limits.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"It\'s policy here for all clients to bathe daily."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"It\'s time for your shower. I\'ll help you with it."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t worry about your shower until tomorrow."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Do you want people to make fun of you?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with major depression states, "Everything is my fault, and I\'d be better off dead." What\'s the priority nursing intervention?',
+                'answer' => 'A. Assess the seriousness of the client\'s comment.',
+                'explanation' => 'This situation demands an accurate assessment of the client\'s suicide potential.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Assess the seriousness of the client\'s comment.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Notify the psychiatrist of the verbalization.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Assign staff members to a suicide watch.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Engage the client in a no-suicide contract.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An abused child is scheduled to be on the unit for 3 to 4 weeks. Which assignment would be best for the child?',
+                'answer' => 'C. Assign the same primary nurse to the child each day of the hospital stay.',
+                'explanation' => 'This will provide continuity of care and allow trust to develop.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Assign a different primary nurse each day.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Assign the primary nurse who is transferring next week.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Assign the same primary nurse each day.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Assign a new primary nurse every 3 days.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 38-year-old client is hospitalized with obsessive-compulsive disorder. On admission, she becomes nervous and asks to go to the bathroom to brush her teeth. Her husband says that she brushes her teeth at least 25 times per day. The nurse notes that the client\'s gums are inflamed and bleeding. What\'s the best nursing intervention?',
+                'answer' => 'C. Monitor her dental care and set limits on the amount of daily brushing.',
+                'explanation' => 'This allows the behavior that reduces anxiety for the client, but it sets limits as a first step in modifying the behavior.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Have her stop brushing her teeth until the gums heal.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Allow her to continue her routine of daily brushing.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Monitor her dental care and set limits on daily brushing.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Brush her teeth for her.', 'is_correct' => 0],
+                ]
+            ],
+[
+                'question_text' => 'A client with a diagnosis of organic mental disorder becomes verbally and physically abusive when the nurse enters the client\'s room to assist with daily care. Which intervention should the nurse engage in first?',
+                'answer' => 'B. Set firm limits verbally.',
+                'explanation' => 'Clear limits protect the client, staff, and others. A verbally and physically abusive client sometimes responds to verbal controls. The goal is to use the least restrictive intervention needed to reduce anxiety and control behavior.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Check orders for physical and chemical restraints.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Set firm limits verbally.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Give clear directions while gently securing the client\'s arms.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Leave the room and let the behavior work itself out.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 2-year-old client is hospitalized with a fractured left arm, a concussion, and multiple bruises. The client appears quite withdrawn. The bruises appear to have occurred at different times. During an assessment, the nurse would expect which behavior in the child?',
+                'answer' => 'A. Quiet and passive about pain',
+                'explanation' => 'The abused child usually shows little emotion. The other options describe conspicuous behavior that an abused child would typically avoid, for fear of provoking further abuse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Quiet and passive about pain', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Crying and sensitive to pain', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Happy to see new people', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Having good eye contact with the parents', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A bulimic client admitted to the psychiatric unit suddenly shouts, "I want to leave right now. I\'m not crazy and don\'t belong here." Which response should the nurse make?',
+                'answer' => 'B. "You seem upset; I\'ll stay with you."',
+                'explanation' => 'This response acknowledges the client\'s feelings and offers support.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You can\'t go home until we cure your eating problems."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You seem upset; I\'ll stay with you."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t worry. You\'ll feel better tomorrow."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Let\'s talk about something more pleasant."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 22-year-old client has been diagnosed with antisocial personality disorder. She has been having problems since age 15. She has had two broken marriages, has been unable to keep a job, and has had difficulties with the law. Although the client has made all the telephone calls she is allowed for the day, she asks the nurse, "Can\'t I just make one more phone call?" Which response by the nurse would be best?',
+                'answer' => 'C. "No, you can\'t. The rules apply equally to everyone, and you are asking to break them."',
+                'explanation' => 'This response enforces the limits and explains why the client can\'t use the phone.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Okay, but don\'t talk too long."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Okay, if you promise to obey the rules the rest of the day."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"No. The rules apply equally to everyone."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"No. Go watch television."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with anorexia nervosa who is on bed rest stares at her dinner tray. She has made little effort to eat. Which statement by the nurse would be most therapeutic?',
+                'answer' => 'D. "I\'ll stay with you while you eat and help you fill out tomorrow\'s menu."',
+                'explanation' => 'This response shows that the nurse values the client, and it promotes eating by having the client select food preferences.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You should be ashamed. There are starving people who would love that food."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Hurry up with your tray. I have several more clients to see."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t worry. You can eat more tomorrow."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll stay with you while you eat and help you fill out tomorrow\'s menu."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client is hospitalized after experiencing sudden-onset paralysis. Diagnostic tests reveal no positive physical findings. What\'s a likely cause?',
+                'answer' => 'D. An involuntary attempt to solve a conflict',
+                'explanation' => 'In conversion disorder, the client unconsciously converts anxiety-provoking impulses into functional symptoms. The internal need or conflict is usually kept out of conscious awareness.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Demonstrated organic pathology', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Intense feelings of worthlessness', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A primary and conscious need for attention', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'An involuntary attempt to solve a conflict', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 19-year-old male just arrived on the psychiatric unit from the emergency department. His medical diagnosis is personality disorder, and he exhibits manipulative behavior. As the nurse reviews the unit rules with him, the client asks, "Can I go to the snack shop just one time, and then I\'ll answer whatever you want?" What\'s the nurse\'s best response?',
+                'answer' => 'D. "No, you can\'t go. The rules here are for everyone."',
+                'explanation' => 'This response sets limits with an appropriate explanation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Okay, but hurry up. I need to finish your assessment."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Okay, but only for 5 minutes."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"No, you can\'t go."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"No, you can\'t go. The rules here are for everyone."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client with major depression begins to improve and participates in treatment programs on the unit. The nurse should recognize that the client is ready for discharge when the client:',
+                'answer' => 'D. Discusses plans to return home and continue outpatient treatment.',
+                'explanation' => 'The client\'s plan to return home and continue treatment as an outpatient indicates responsibility for her own level of wellness.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Asks the staff for advice about how to handle the future.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Speaks to the employer about a return date to work.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Identifies personal weaknesses and plans to work on them.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Discusses plans to return home and continue outpatient treatment.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'Which concept about anorexia nervosa should the nurse consider in understanding a client\'s cry for help?',
+                'answer' => 'A. Focus on anorexia as an effort to gain status and resolve conflict',
+                'explanation' => 'An anorexic client rigidly controls potentially disabling anxiety by controlling eating to the point of self-destructiveness. Conflicts most commonly encountered are issues of identity, separation, and autonomy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'An effort to gain status and resolve conflict', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Rejection of food to obtain love and care from parents', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Using eating behavior to resolve conscious sexual needs', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Avoidance of eating as a response to voices that threaten', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A noticeably withdrawn 14-year-old female client is being treated on the unit for anorexia nervosa. Which nursing assessments should be made daily?',
+                'answer' => 'D. Level of depression and anxiety',
+                'explanation' => 'Depression and anxiety commonly accompany anorexia nervosa.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Edema of the legs', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pulse and blood pressure elevation', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Frequent binging and purging', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Level of depression and anxiety', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 76-year-old client is admitted to a long-term care facility with a diagnosis of organic mental disorder. The client has been wearing the same dirty, torn undergarments for several days. The nurse contacts family members to bring in clean clothing. Which intervention would best prevent further regression in the client\'s personal hygiene habits?',
+                'answer' => 'A. Encourage the client to perform as much self-care as possible.',
+                'explanation' => 'Clients with organically based problems tend to fluctuate in their capabilities. Encouraging self-care will help increase the client\'s orientation, provide a safe environment, and promote a trusting relationship.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encourage the client to perform as much self-care as possible.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Make the client assume responsibility for physical care.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Assign a staff member to take over the client\'s physical care.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Accept the client\'s desire to go without bathing.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 37-year-old man with a history of schizophrenia is having hallucinations. He shouts to the nurse, "You\'re stepping on spiders! Move aside. Don\'t you see them?" Which response by the nurse is best?',
+                'answer' => 'C. "No, I don\'t see them, but I believe that you do see them."',
+                'explanation' => 'The nurse should present reality while acknowledging that the hallucination is real to the client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"No, I don\'t. Quit talking foolishly."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Yes, I see them, and they sure are big ones."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"No, I don\'t see them, but I believe that you do."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Let\'s go to the recreation room."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Teaching for a client taking antipsychotic medication should include which instruction?',
+                'answer' => 'D. Avoid abrupt withdrawal of the medication.',
+                'explanation' => 'Abrupt withdrawal could result in nausea or seizures. Antacids decrease effectiveness of antipsychotics. Because of photosensitivity, clients should avoid sun exposure. Doubling up could cause an overdose.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Take the medication with antacid to prevent upset stomach.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Get fresh air and plenty of sunshine.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'If a dose is missed, take two the next time.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Avoid abrupt withdrawal of the medication.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client on an inpatient psychiatric unit at a community mental health center is pacing the hallway and appears agitated. When the nurse approaches him, he says loudly, "Leave me alone." What\'s the nurse\'s best approach?',
+                'answer' => 'D. Say "You sound upset. I\'d like to help."',
+                'explanation' => 'This demonstrates the nurse\'s concern and encourages the client to discuss feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Say "Okay" and walk away.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Summon help in case the client becomes aggressive.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Say nothing and pace with the client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You sound upset. I\'d like to help."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 23-year-old married homemaker has been on the psychiatric unit for 2 days. She has a history of bipolar disorder and came to the hospital in the manic phase. She stopped taking her medication (lithium carbonate) 2 weeks ago. Which finding is the nurse least likely to see?',
+                'answer' => 'C. Increased appetite',
+                'explanation' => 'The manic client is usually unwilling or unable to slow down enough to eat. Flight of ideas, delusions of grandeur, and restlessness are associated with the manic phase.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Flight of ideas', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Delusions of grandeur', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Increased appetite', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Restlessness', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which instruction is most important for a client taking lithium carbonate?',
+                'answer' => 'B. Maintain a high fluid intake.',
+                'explanation' => 'Clients taking lithium need to maintain a high fluid intake. Photosensitivity occurs with lithium use, and increased activity in warm weather could increase sodium loss, predisposing the client to a toxic reaction.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Limit fluids to 1 qt (1,500 ml) daily.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Maintain a high fluid intake.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Take advantage of warm weather by getting outdoor exercise.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'When feeling a cold coming on, take OTC medications.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'What\'s the best room assignment for a client with bipolar disorder, manic phase?',
+                'answer' => 'B. Alone, nearest the nurses\' station',
+                'explanation' => 'Such an assignment provides a quiet environment without the additional stimuli of a roommate and the noise of the nurses\' station.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Alone, at the end of the hall', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Alone, nearest the nurses\' station', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'With another bipolar client at the end of the hall', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'With a depressed 40-year-old near the nurses\' station', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 28-year-old single female arrives at a mental health clinic complaining of depression. She states that she has been feeling numb and empty most of the time and has little energy. She has experienced these difficulties since the death of her best friend 6 months ago. Which is the nurse\'s best response?',
+                'answer' => 'C. Advise the client that it isn\'t unusual for grieving and loss to continue for quite some time.',
+                'explanation' => 'This provides the client with validation and support for her feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tell her the physician will prescribe an antidepressant and she\'ll feel better.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Encourage her to get on with her life and stop feeling sorry for herself.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Advise that it isn\'t unusual for grieving to continue for quite some time.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Suggest that she return in 3 months if the feelings persist.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 50-year-old bookkeeper arrives for a follow-up visit after a severe wrist fracture 3 months ago. The tearful client expresses helplessness, frustration, and anxiety. She has been unable to return to work. What\'s the nurse\'s best response?',
+                'answer' => 'A. "I can see how upsetting this is for you. It must be very difficult to be unable to function independently."',
+                'explanation' => 'This provides validation for the client\'s feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"It must be very difficult to be unable to function independently."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"I broke my arm once too, but I am fine now. You\'ll be as good as new soon."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"You are overly anxious. These injuries take time to heal."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"It\'s difficult, but you\'ll just have to get hold of yourself."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'While making rounds in a senior citizens\' housing complex, the visiting nurse discovers one of her clients sobbing in her darkened apartment. The client, an 85-year-old widow, had her pet cat of 15 years put to sleep the day before. What\'s the nurse\'s best response?',
+                'answer' => 'C. "I\'m so sorry that your pet had to be put to sleep. I know how important your cat was to you."',
+                'explanation' => 'This offers support and empathy and enhances the grieving process.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"It shouldn\'t be hard to find another cat. You\'ll feel better once you have another pet."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"It was only a cat. Why are you allowing yourself to be so upset?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'m so sorry your pet had to be put to sleep."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"It\'s probably best for the cat because it was so old and ill."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 42-year-old homemaker presents in the emergency department with uncontrollable tension and anxiety, difficulty in eating and sleeping, and feelings of extreme insecurity. Her husband of 17 years has recently asked for a divorce. The client is crying hysterically. Which response by the nurse would be best?',
+                'answer' => 'C. "I can see how upset you are. Let\'s sit in the office so that we can talk about how you\'re feeling."',
+                'explanation' => 'This response validates the client\'s distress and provides an opportunity to talk about her feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You must stop crying so that we can discuss your feelings about the divorce."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Once you find a job, you\'ll feel much better."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I can see how upset you are. Let\'s sit and talk about how you\'re feeling."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Once you have a lawyer looking out for your interests, you\'ll feel better."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 35-year-old married truck driver presents at a mental health clinic. Since losing his job 2 weeks ago, he has slept only a few hours a night and has lost 10 lb (4.5 kg). Pale and haggard, he has trouble answering questions. What\'s the best action for the nurse to take?',
+                'answer' => 'B. Determine his current and previous level of function and conduct a mental status examination.',
+                'explanation' => 'This action assesses the client\'s current level of function, emotional state, and stability.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ask him if he has tried to find another job.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Determine current/previous level of function; conduct mental status exam.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Ask if he has ever sought mental health counseling before.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Ask about his family\'s reaction to his job loss.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 50-year-old single male is brought to the crisis unit by the police after having escaped unharmed from his apartment, which was destroyed by a fire caused by his smoking in bed. The nurse observes the client sitting silently, almost motionless. Which is the nurse\'s best approach to the client?',
+                'answer' => 'B. "You have been through a very difficult experience. Let\'s move into the office so that we can talk."',
+                'explanation' => 'The client is immobilized by his near-death experience. Because he can\'t make decisions at this point, the nurse\'s direction is appropriate and therapeutic.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Would you like to change your clothes? The smoke odor must be disturbing."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You\'ve been through a difficult experience. Let\'s go talk in the office."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"I hope you have learned your lesson and have given up cigarettes."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"You must consider yourself one very lucky man."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 19-year-old nursing student preparing for final exams arrives at the student health center, accompanied by two friends. She hasn\'t slept all night, is sobbing hysterically, is hyperventilating, and states that she "can\'t go on." Which is the best response for the nurse to make?',
+                'answer' => 'C. "You\'re pretty upset right now. Studying for finals can be very stressful. Let\'s work on a plan that might be helpful."',
+                'explanation' => 'This provides support, reassurance, and a concrete plan for dealing with the issues.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Relax, we\'ve all felt this way. You\'ll get through it."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Perhaps you need more time to study. Have you discussed this with your advisor?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"You\'re upset. Finals can be stressful. Let\'s work on a helpful plan."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"You need to calm down. Nurses have to learn to take a lot of stress."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is explaining the Bill of Rights for psychiatric patients to a client who has voluntarily sought admission to an inpatient psychiatric facility. Which rights should the nurse include? Select all that apply.',
+                'answer' => 'B. Right to refuse treatment\nC. Right to a written treatment plan\nE. Right to confidentiality\nF. Right to personal mail',
+                'explanation' => 'An inpatient client receives a copy of the Bill of Rights, which includes the right to refuse treatment, a written treatment plan, confidentiality, and personal mail.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Right to select health care team members', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Right to refuse treatment', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Right to a written treatment plan', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Right to obtain disability', 'is_correct' => 0],
+                    ['option_label' => 'e', 'option_text' => 'Right to confidentiality', 'is_correct' => 1],
+                    ['option_label' => 'f', 'option_text' => 'Right to personal mail', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'In the emergency department, a client reveals a lethal plan for committing suicide and agrees to a voluntary admission to the psychiatric unit. Which information will the nurse discuss with the client to answer, "How long do I have to stay here?" Select all that apply.',
+                'answer' => 'A. "You may leave the hospital at any time unless you are suicidal."\nB. "Let\'s talk more after the health team has assessed you."\nD. "Because you could hurt yourself, you must be safe before being discharged."',
+                'explanation' => 'A person admitted voluntarily may sign out unless the health care team determines the person is harmful to self or others.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'You may leave at any time unless you are suicidal.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Let\'s talk more after the health team has assessed you.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Once you\'ve signed the papers, you have no say.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'You must be safe before being discharged.', 'is_correct' => 1],
+                    ['option_label' => 'e', 'option_text' => 'You need a lawyer to help you make that decision.', 'is_correct' => 0],
+                    ['option_label' => 'f', 'option_text' => 'There must be a court hearing before you leave.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse has developed a relationship with a client who has an addiction problem. Which information would indicate that the therapeutic interaction is in the working stage? Select all that apply.',
+                'answer' => 'A. The client addresses how the addiction has contributed to family distress.\nC. The client verbalizes difficulty identifying personal strengths.\nF. The client acknowledges the addiction\'s effects on the children.',
+                'explanation' => 'In the working phase, the client explores, evaluates, and determines solutions to identified problems.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Client addresses how addiction contributed to family distress.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Client reluctantly shares family history of addiction.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Client verbalizes difficulty identifying personal strengths.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Client discusses financial problems related to addiction.', 'is_correct' => 0],
+                    ['option_label' => 'e', 'option_text' => 'Client expresses uncertainty about meeting with the nurse.', 'is_correct' => 0],
+                    ['option_label' => 'f', 'option_text' => 'Client acknowledges addiction\'s effects on children.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'If parents or legal guardians aren\'t available to give consent for treatment of a life-threatening situation in a minor child, which statement is most accurate?',
+                'answer' => 'B. Consent may not be needed in a life-threatening situation.',
+                'explanation' => 'In emergencies, including danger to life or possibility of permanent injury, consent may be implied, according to the law.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Consent may be obtained from a neighbor or close friend.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Consent may not be needed in a life-threatening situation.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Consent must be a signed document; parents must be contacted.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Consent may be given by the family physician.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'You\'re admitting a 15-month-old boy who has bilateral otitis media and bacterial meningitis. Which room arrangements would be best for this client?',
+                'answer' => 'B. A private room near the nurses\' station',
+                'explanation' => 'With meningitis, the child should be isolated for the first day but be close to where he can be observed frequently.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'In isolation off a side hallway', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A private room near the nurses\' station', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'With another child who also has meningitis', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'With two toddlers who have croup', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which point should a team leader consider when delegating work to team members in order to conserve time?',
+                'answer' => 'B. Explain to each team member what needs to be done.',
+                'explanation' => 'When all team members know what needs to be done, they can work together on the most efficient plan for accomplishing necessary tasks.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Assign unfinished work to other team members.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Explain to each team member what needs to be done.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Relinquish responsibility for the outcome of the work.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Assign each member the responsibility to obtain dietary trays.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client admitted to the emergency department after a motor vehicle accident. Under the law, the nurse must obtain informed consent before treatment unless:',
+                'answer' => 'C. The client is in an emergency situation.',
+                'explanation' => 'The law doesn\'t require informed consent in an emergency situation when the client is unable to give consent and no next of kin is present.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client is mentally ill.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The client refuses to give informed consent.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The client is in an emergency situation.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'The client asks the nurse to give substituted consent.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assigned to care for an elderly client who is confused and repeatedly attempts to climb out of bed. The nurse asks the client to lie quietly and leaves her unsupervised to take a quick break. While the nurse is away, the client falls out of bed. Initially, the nurse should treat this occurrence as:',
+                'answer' => 'D. A risk-management incident.',
+                'explanation' => 'The nurse should treat this episode as a risk-management incident; her immediate responsibility is to fill out an incident report and notify the risk manager.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A quality improvement issue.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'An ethical dilemma.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'An informed consent problem.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'A risk-management incident.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse receives an assignment to provide care to 10 clients. Two of them have had kidney transplantation surgery within the last 36 hours. The nurse feels overwhelmed and has never cared for a post-transplant client. What\'s the appropriate action for the nurse to take?',
+                'answer' => 'A. Speak to the manager and document in writing all concerns related to the assignment.',
+                'explanation' => 'When a nurse feels incapable of performing an assignment safely, the appropriate action is to speak to the manager. The nurse should also document the concerns in writing.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Speak to manager; document concerns in writing.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Refuse the assignment.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Ignore the assignment and leave the unit.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Trade assignments with another nurse.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse works with a colleague who consistently fails to use standard precautions or wear gloves when caring for clients. The colleague says precautions aren\'t necessary unless the client is known to have HIV. What\'s the most appropriate action for the nurse to take?',
+                'answer' => 'B. Document the problem in writing for the manager.',
+                'explanation' => 'The nurse has spoken to her colleague and the behavior hasn\'t changed. The appropriate action is to bring the problem to the manager\'s attention.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ignore it because it isn\'t directly the nurse\'s problem.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Document the problem in writing for the manager.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Talk to other staff members to ascertain their practices.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Instruct clients to remind the colleague to wear gloves.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse who is caring for a client with AIDS is also his friend. The nurse tells the client\'s parents about the diagnosis. Several weeks later, the nurse receives a letter from the client\'s attorney stating that the nurse has committed an intentional tort. Which intentional tort has this nurse committed?',
+                'answer' => 'D. Breach of confidentiality',
+                'explanation' => 'A nurse shouldn\'t disclose confidential information about a client to a third party who has no legal right to know; doing so is a breach of confidentiality.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Fraud', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Defamation of character', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Assault and battery', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Breach of confidentiality', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse accidentally administers 40 mg of propranolol (Inderal) to a client instead of 10 mg. Although the client exhibits no adverse reactions, the nurse should:',
+                'answer' => 'C. Complete an incident report.',
+                'explanation' => 'The nurse should file an incident report. Incident reports highlight areas of potential liability.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Call the facility\'s attorney.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Inform the client\'s family.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Complete an incident report.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Do nothing because the client is stable.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assigned to care for a postoperative client who has diabetes mellitus. During the assessment interview, the client reports that he\'s impotent and concerned about its effect on his marriage. The most appropriate intervention would be to:',
+                'answer' => 'D. Suggest referral to a sex counselor or other appropriate professional.',
+                'explanation' => 'The nurse should refer this client to a sex counselor or other professional. Making appropriate referrals is a valid part of planning the client\'s care.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encourage the client to ask questions about personal sexuality.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Provide time for privacy.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Provide support for the spouse.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Suggest referral to a sex counselor.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assigned to care for eight clients. Two nonprofessionals are assigned to work with the nurse. Which statement is valid in this situation?',
+                'answer' => 'B. The nurse is responsible to supervise assistive personnel.',
+                'explanation' => 'Assistive personnel may not be assigned to care for clients without the supervision of a professional nurse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The nurse may assign nonprofessionals to work independently.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The nurse is responsible to supervise assistive personnel.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Nonprofessionals aren\'t responsible for their own actions.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Nonprofessionals don\'t require training before client care.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Each state has guidelines that regulate the different levels of nursing. Legal guidelines outlining the scope of practice for nurses are known as:',
+                'answer' => 'C. Nurse practice acts.',
+                'explanation' => 'Each state has a nurse practice act that defines the scope of nursing practice within the state.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Consent to treatment.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Client\'s bill of rights.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Nurse practice acts.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Licensure requirements.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is dissatisfied with his hospitalization. He decides to leave against medical advice and refuses to sign the paperwork. The nurse\'s next course of action is to:',
+                'answer' => 'D. Let him leave.',
+                'explanation' => 'The nurse is obligated to let him leave. Detaining him in any form is a violation of the patient\'s bill of rights.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Detain him until he signs the paperwork.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Detain him until his physician arrives.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Call security for assistance.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Let him leave.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse needs assistance transferring an elderly, confused client to bed. The nurse leaves the client to find someone to assist her. While the nurse is gone, the client falls and hurts herself. The nurse is at fault because she hasn\'t:',
+                'answer' => 'D. Arranged for continual care of the client.',
+                'explanation' => 'By leaving the client, the nurse is at fault for abandonment. The better course of action is to turn on the call bell or elicit help on the way to the client\'s room.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Properly educated this client about safety measures.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Restrained the client.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Documented that she left the client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Arranged for continual care of the client.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'When prioritizing a client\'s care plan based on Maslow\'s hierarchy of needs, the nurse\'s first priority would be:',
+                'answer' => 'C. Administering pain medication.',
+                'explanation' => 'In Maslow\'s hierarchy of needs, pain relief is on the first layer (physiological). Activity is on the second layer. Safety is on the third layer. Love and belonging are on the fourth layer.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Allowing the family to see a newly admitted client.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ambulating the client in the hallway.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Administering pain medication.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Placing wrist restraints on the client.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When developing a therapeutic relationship with a client, the nurse should begin preparing the client for termination of the relationship:',
+                'answer' => 'B. During the first meeting.',
+                'explanation' => 'When initiating a therapeutic relationship, preparation for termination should begin during the first meeting. This sets the boundaries of the relationship.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'At discharge.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'During the first meeting.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'At the midpoint of the relationship.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'When the client can function independently.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'To be effective, a clinical nurse-manager in a managed care environment must:',
+                'answer' => 'C. Be a catalyst for change.',
+                'explanation' => 'The clinical nurse-manager is responsible for making things happen. She must encourage change and support staff during change.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Expect all staff to accept change.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Go along with a proposed change.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Be a catalyst for change.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Document staff nurses\' reactions to change.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'In community-based nursing, primary responsibility for decisions related to health care belongs to the:',
+                'answer' => 'B. Client.',
+                'explanation' => 'The client is primarily responsible for health care decisions in community-based nursing.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Nurse.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Client.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Health care team.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Physician.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client became seriously ill after a nurse gave him the wrong medication. After his recovery, he files a lawsuit. Who is most likely to be held liable?',
+                'answer' => 'D. The nurse and the hospital',
+                'explanation' => 'Nurses are always responsible for their actions. The hospital is liable for negligent conduct of its employees within the scope of employment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'No one because it was an accident', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The hospital', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The nurse', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The nurse and the hospital', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing care for a client who underwent mitral valve replacement. The best example of a measurable client outcome goal is to:',
+                'answer' => 'C. Walk from his room to the end of the hall and back before discharge.',
+                'explanation' => 'Walking from his room to the end of the hall and back before discharge is a specific, measurable, attainable, timed goal.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Change his own dressing.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Walk in the hallway.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Walk from room to end of hall and back before discharge.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Eat a special diet.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with end-stage liver cancer tells the nurse he doesn\'t want extraordinary measures used to prolong his life. He asks what he must do to make these wishes known and legally binding. How should the nurse respond?',
+                'answer' => 'D. Discuss documenting his wishes in an advance directive.',
+                'explanation' => 'Advance directives give a competent client control over his situation and a legal forum in which to express his wishes about his care.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tell him it\'s a legal question beyond the scope of nursing.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Give him a copy of the client\'s bill of rights.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Provide information on active euthanasia.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Discuss documenting his wishes in an advance directive.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'While admitting a client with pneumonia, the nurse notes multiple bruises in various stages of healing. The client has Alzheimer\'s disease and a history of multiple fractures. Legally, the most important action for the nurse to take is to:',
+                'answer' => 'C. Inform appropriate local authorities.',
+                'explanation' => 'This client may be experiencing elder abuse. Authorities to be notified may include local social service or law enforcement agencies.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Document findings thoroughly.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Question the client about the bruising.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Inform appropriate local authorities.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Tell the client\'s physician.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing care for a client with multiple myeloma, a disorder characterized by episodes of remissions and exacerbations. Which resource can best help the client adapt to the disease?',
+                'answer' => 'C. Support group',
+                'explanation' => 'Support groups consist of clients with the same diagnoses who share experiences of the disease with each other.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The client\'s family', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pastoral care', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Support group', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Hospice care', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with brain cancer is deteriorating and the prognosis is poor. The client meets brain-death criteria. Which nursing intervention is most appropriate at this time?',
+                'answer' => 'A. Approach the client\'s family about organ donation.',
+                'explanation' => 'The most appropriate nursing intervention is to discuss organ donation with the family. The decision to withdraw life isn\'t within a nurse\'s scope of practice.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Approach the family about organ donation.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Make the decision to withdraw life support.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Sedate the client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Talk to the staff about their feelings.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is scheduled to have a descending colostomy. He\'s very anxious and has many questions. It would be most appropriate for the nurse to make a referral to which member of the health care team?',
+                'answer' => 'D. Enterostomal nurse therapist',
+                'explanation' => 'An enterostomal nurse therapist is a registered nurse who has received advanced education to care for clients with stomas.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Social worker', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Registered dietitian', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Occupational therapist', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Enterostomal nurse therapist', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 92-year-old client with prostate cancer and multiple metastases is in respiratory distress. His advance directive states that he doesn\'t want to be placed on a ventilator or receive CPR. Based on the advance directive, which intervention should the nursing care plan include?',
+                'answer' => 'D. Provide emotional support and pain relief.',
+                'explanation' => 'When advance directives state that a client doesn\'t want life-prolonging interventions, nursing care focuses on providing emotional and spiritual support and comfort measures.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Check on the client once per shift.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Provide mouth and skin care only if family requests.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Turn the client only if he\'s uncomfortable.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Provide emotional support and pain relief.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The registered nurse has an unlicensed assistant working with her for the shift. When delegating tasks, the registered nurse understands that the unlicensed assistant:',
+                'answer' => 'B. Collects clinical data.',
+                'explanation' => 'Unlicensed personnel make observations, collect clinical data, and report findings to the nurse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Interprets clinical data.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Collects clinical data.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Is trained in the nursing process.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Can function independently.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse on a medical-surgical floor is making assignments for an 8-hour shift. Which consideration has the highest priority?',
+                'answer' => 'A. Complexity of care required',
+                'explanation' => 'The nurse is legally responsible for assigning personnel according to skill level.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Complexity of care required', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Age of the clients', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Skills of the assigned personnel', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'The number of clients', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a homeless client with active tuberculosis. The client is almost ready for discharge, but the nurse is concerned about compliance with the medical regimen. Which intervention will best ensure compliance?',
+                'answer' => 'A. Referring the client to a social worker for discharge planning',
+                'explanation' => 'Referring the client to a health care professional with knowledge of community resources is the best intervention to ensure compliance in a homeless client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Referring to a social worker for discharge planning', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Providing individualized client education', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Having the client attend a formal education session', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Attempting to contact a family member for assistance', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is following a critical pathway to help a client who underwent hip replacement surgery meet specific objectives. What\'s a critical pathway?',
+                'answer' => 'D. A clinical management tool that organizes the major interventions for a multidisciplinary health care team',
+                'explanation' => 'Critical pathways are management tools developed for particular types of cases. They set forth expectations for interventions, outcomes, and client progression.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A nursing care plan to decide which intervention to perform first.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A multidisciplinary care plan using critical interventions.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A standardized care plan listing basic interventions for every client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'A clinical management tool organizing major multidisciplinary interventions.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A train accident sends a large number of injured passengers to the hospital. The hospital\'s disaster plan is put into effect. Which nursing action will best serve the hospital in a disaster situation?',
+                'answer' => 'A. The nurse should know the hospital\'s disaster plan and what\'s expected of her during a disaster.',
+                'explanation' => 'Before a disaster occurs, the nurse should know how the hospital\'s disaster plan works and what she\'ll be required to do.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Know the disaster plan and what\'s expected.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Volunteer to help where she thinks assistance is most needed.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Offer advice about how to keep the operation running smoothly.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Perform tasks beyond her scope of practice if told to do so.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse-manager of a hospital unit holds monthly staff meetings. During these meetings, she maintains control over the meeting and agenda, resists consensus decision making, and uses discipline and coercion. What type of leadership style does this manager use?',
+                'answer' => 'A. Autocratic',
+                'explanation' => 'Autocratic leaders obtain power with a group by maintaining control over the group.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Autocratic', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Democratic', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Participative', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Laissez-faire', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The registered nurse of a hospital unit is acting as charge nurse. The charge nurse\'s responsibility is to delegate client care appropriately to the LPN and nurse\'s aide. Delegation should be primarily based on which factors?',
+                'answer' => 'C. The job description and experience level of the LPN and the aide',
+                'explanation' => 'The primary considerations related to appropriate and effective care delegation are the job descriptions of the assistive staff members and their levels of expertise.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Whether they provided care for the client before', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Whose turn it is to perform less pleasant tasks', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Job description and experience level', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Who volunteers to perform various tasks', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A task force is formed to analyze institutional problems. During the meeting, members express concerns, disagree over the most significant factors, and compete for influence. Which stage of group development does this behavior represent?',
+                'answer' => 'B. Storming',
+                'explanation' => 'Storming refers to the stage when resistance to group influence occurs and the objectives of the group aren\'t yet clearly established.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Forming', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Storming', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Norming', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Performing', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client in the final stages of terminal cancer tells his nurse, "I wish I could just be allowed to die. I\'m tired of fighting." He continues chemotherapy only because his family wants him to. What\'s the nurse\'s best response?',
+                'answer' => 'C. "Would you like to meet with your family and your physician about this matter?"',
+                'explanation' => 'Coordinating a meeting between the physician and family members may allow the client an opportunity to express his wishes and promote awareness of his feelings.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Would you like to talk to a psychologist?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Would you like to talk to your minister about death?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Would you like to meet with your family and physician?"', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Death will come in due time."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse works in a managed-care environment. The nurse is expected to be oriented to which criteria?',
+                'answer' => 'D. Quality of care and cost-containment',
+                'explanation' => 'Managed care principles mandate the most efficient use of limited resources; therefore, quality of care and cost-containment are the main issues.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Performing tasks in the shortest time possible', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Adhering to client preferences', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Problem solving and time management', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Quality of care and cost-containment', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client asks to be discharged from the health care facility against medical advice (AMA). What should the nurse do?',
+                'answer' => 'D. Notify the physician.',
+                'explanation' => 'If a client requests discharge AMA, the nurse should notify the physician immediately. If the physician can\'t convince the client to stay, the physician will ask the client to sign an AMA form.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Take measures to prevent the client from leaving.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the client to sign an AMA form.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Call a security guard to help detain the client.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Notify the physician.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with renal failure who requires peritoneal dialysis. The nurse doesn\'t feel comfortable performing the procedure. What would be the most appropriate action for the nurse to take?',
+                'answer' => 'B. Ask the nursing supervisor for assistance in using the equipment.',
+                'explanation' => 'When a nurse is unsure about a procedure, she should tell the nursing supervisor and ask for assistance. If appropriate training isn\'t available, she should ask for a different assignment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Omit the procedure and tell the next nurse to do it.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the nursing supervisor for assistance.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Ask the client how to use the equipment.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Perform the procedure to the best of her ability.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A registered nurse suspects that another nurse has been drinking. She smells alcohol on the nurse\'s breath and notes slurred speech. What\'s the best course of action for the registered nurse to take?',
+                'answer' => 'D. Immediately notify the nursing supervisor.',
+                'explanation' => 'A nurse who suspects another nurse of impaired practice has a duty to report the colleague to the nursing supervisor.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Cover for the nurse because of professional loyalty.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Call the police to arrest the nurse.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Give her one more chance, then report if it happens again.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Immediately notify the nursing supervisor.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'When documenting care in a client\'s medical record, the nurse should:',
+                'answer' => 'C. Record the time and date for all entries.',
+                'explanation' => 'All entries in the medical record should include the time and date they were written.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Record the nurse\'s interpretation of data.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Correct a mistake using correcting fluid.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Record the time and date for all entries.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Leave blank spaces to record info later.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is completing a change-of-shift report. Which statement wouldn\'t be appropriate for a nurse to include in the report?',
+                'answer' => 'B. The client lives at home with his wife and two children.',
+                'explanation' => 'Biographical data provided in the client\'s Kardex or care plan shouldn\'t be repeated in a change-of-shift report.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Client was admitted with a diagnosis of MI.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Client lives at home with his wife and two children.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Client had chest pain relieved with one sublingual NTG.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Client scheduled for cardiac cath in the morning; NPO after midnight.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 19-year-old male client is diagnosed with prostate cancer. Which nursing action constitutes an invasion of the client\'s privacy?',
+                'answer' => 'D. Telling the family that the client has cancer without the client\'s knowledge',
+                'explanation' => 'Providing information to an adult client\'s family without the client\'s knowledge or permission is an invasion of the client\'s privacy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Covering the client with a blanket before transport.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pulling a curtain around the bed before a prostate exam.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Refusing to discuss the client\'s condition with coworkers in an elevator.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Telling the family the client has cancer without his knowledge.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The parents of a 4-year-old with sickle cell anemia tell the nurse they would like to have other children but are concerned about passing sickle cell on to them. Which health care team member is most appropriate for the nurse to refer them to?',
+                'answer' => 'D. Genetic counselor',
+                'explanation' => 'A genetic counselor can educate the couple about an inherited disorder, screening tests, and treatments, and can provide emotional support.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Clergy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Social worker', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Certified nurse midwife', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Genetic counselor', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The family of a child dying from leukemia asks the nurse about organ donation. Who must give consent for the child\'s organs to be donated?',
+                'answer' => 'C. Parents',
+                'explanation' => 'A parent or legal guardian may give permission for organ donation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Member of the clergy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Physician', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Parents', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Court-appointed surrogate', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Parents whose first child has celiac disease ask the nurse if all of their children will have the disease. To whom should the nurse refer them?',
+                'answer' => 'B. Genetic counselor',
+                'explanation' => 'Celiac disease is believed to be a dominantly inherited, inborn error of metabolism. A genetic counselor could explain about inherited disorders.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Registered dietitian', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Genetic counselor', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Certified nurse midwife', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Social worker', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a school-age child with cerebral palsy. The child has difficulty eating using regular utensils. Which referral is most appropriate?',
+                'answer' => 'C. Occupational therapist',
+                'explanation' => 'An occupational therapist helps physically disabled clients adapt to physical limitations and is most qualified to help a child with cerebral palsy eat and perform other ADLs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Registered dietitian', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Physical therapist', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Occupational therapist', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Nurse\'s aide', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An 18-year-old pregnant woman tells the nurse she\'s concerned she may not be able to take care of herself during pregnancy. Prenatal care is expensive and her job doesn\'t provide insurance. The nurse should recognize that she:',
+                'answer' => 'D. Should be referred to community resources available for pregnant women.',
+                'explanation' => 'The client needs to know that resources are available to her, and the nurse should help her find those resources.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'May not take care of herself.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'May not be fit to take care of a child.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Needs to take up a second job.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Should be referred to community resources.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with hyperemesis gravidarum who will need close monitoring at home. When should the nurse begin discharge planning?',
+                'answer' => 'D. On admission to the hospital',
+                'explanation' => 'Discharge planning should begin when a client is first admitted to the hospital.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'On the day of discharge', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'When the client expresses readiness to learn', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'When the client\'s vomiting has stopped', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'On admission to the hospital', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The parents of a 5-year-old call the clinic to tell the nurse they think their child has been abused by her day-care provider. What should the nurse advise them to do?',
+                'answer' => 'B. Schedule an immediate appointment with their health care provider.',
+                'explanation' => 'Because more information needs to be obtained from the child and family, an immediate appointment is most appropriate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Take the child to the emergency department.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Schedule an immediate appointment with their health care provider.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Call child protective services to file a complaint.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Talk to their attorney to file charges.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is concerned about another nurse\'s relationship with a family and their ill preschooler. Which behavior would be most worrisome and should be brought to the attention of the nurse-manager?',
+                'answer' => 'B. The nurse attempts to influence the family\'s decisions by presenting her own thoughts and opinions.',
+                'explanation' => 'When a nurse attempts to influence a family\'s decision with her own opinions and values, it becomes overinvolvement and a nontherapeutic relationship.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Nurse keeps communication channels open among all parties.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Nurse tries to influence family decisions with own opinions.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Nurse helps family find ways to decrease dependence on providers.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Nurse teaches family members to accomplish tasks independently.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When meeting with parents who will learn that their 3-year-old is seriously ill, which action demonstrates the nurse\'s role as collaborator of care?',
+                'answer' => 'C. Coordinate the multidisciplinary services and provide information about them.',
+                'explanation' => 'The nurse can coordinate care when multiple services are involved, explaining the function of each service.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Provide information about financial assistance programs.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Inform the family of the diagnosis and findings.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Coordinate multidisciplinary services and provide info about them.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Refer and consult with other specialties for treatment.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'In planning a presentation that advocates a decrease in the client-to-nurse ratio from 8:1 to 6:1, a nurse should emphasize its effect on:',
+                'answer' => 'C. Client-care quality.',
+                'explanation' => 'Client-care quality should always be the first consideration when proposing a change in care provision.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Institutional resources.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Standards of practice.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Client-care quality.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Nursing recruitment.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The employer of a client on the psychiatric unit calls the nursing station inquiring about the client\'s progress. The nurse doesn\'t know if the client has given consent to release information. Which would be the nurse\'s best response?',
+                'answer' => 'D. "I can\'t confirm whether your employee is a client here."',
+                'explanation' => 'The nurse\'s release of information to the client\'s employer without consent is a breach of confidentiality. The stigma associated with psychiatric illness may affect the client\'s employment.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I\'m not permitted to discuss her progress."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll give you the name and number of her physician."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll have her call you."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I can\'t confirm whether your employee is a client here."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'Based on multiple referrals, the nurse determines that childhood injuries are increasing in the community. The first step the nurse would take in developing an educational program is:',
+                'answer' => 'B. Assessing the strengths and needs of the community while identifying barriers to learning.',
+                'explanation' => 'Following the identification of a learning need, the first step is to assess the strengths and needs of the community while identifying barriers to learning.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Assess for a decrease in referrals after a safety class.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Assess community strengths/needs; identify learning barriers.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Choose a health promotion or health belief model as a framework.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Develop and implement a specific plan to decrease injuries.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A registered nurse who usually works on a medical-surgical unit is told to report to the cardiac care unit (CCU) for the day because the CCU is short staffed. The nurse has never worked in the CCU. Which response is the most appropriate nursing action?',
+                'answer' => 'B. Report to the CCU and identify tasks that she feels she can safely perform.',
+                'explanation' => 'When the nurse is placed in this situation, the most appropriate action is to set priorities and identify potential areas of harm to the client. Reassignment is an acceptable legal practice.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Call the hospital lawyer.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Report to the CCU; identify tasks she can safely perform.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Speak to the nursing supervisor.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Refuse to go to the CCU.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A nurse-manager is explaining the unit\'s performance improvement (PI) program to a newly hired nurse. Which should she include as one of the primary purposes of the PI program?',
+                'answer' => 'A. Evaluation of client outcomes',
+                'explanation' => 'PI programs ensure that the best care is delivered to clients. This can be measured by evaluating client outcomes.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Evaluation of client outcomes', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Evaluation of staff member performance', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Improvement in the efficiency of care', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Preparation for accreditation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Two family members are arguing in a child\'s room. They start to hit each other and the child is crying. What\'s the most appropriate nursing action?',
+                'answer' => 'B. Remove the child from the room.',
+                'explanation' => 'The first action would be to protect the child by removing him from the room.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Call security to come and intervene.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Remove the child from the room.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Ask one of the family members to leave the room.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Try to reason with both family members.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nursing supervisor is called to the emergency department to assist with a 10-month-old infant with injuries consistent with child abuse. To whom must she report the incident?',
+                'answer' => 'C. A Children\'s Protective Services (CPS) representative',
+                'explanation' => 'Suspected child abuse must be reported to a CPS representative.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A social worker', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The medical director of the ED', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A Children\'s Protective Services representative', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'A public health nurse', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse-manager has noticed a sharp increase in medication errors with I.V. antibiotics over the last month. She discusses the situation with each nurse involved. What other action should she take?',
+                'answer' => 'B. Ask them to attend inservice training for administration of I.V. medications.',
+                'explanation' => 'Identification of causes of medication errors requires in-service education to inform the staff of strategies to decrease these errors.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Document it on their evaluation.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask them to attend inservice training for I.V. meds.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Report them to the supervisor.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Report the incidents to the hospital attorney.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When reporting to the surgeon that a chest tube is malfunctioning, the nurse is ordered to reposition the tube and obtain a chest radiograph. The nurse should:',
+                'answer' => 'A. Inform the surgeon this isn\'t within her scope of practice.',
+                'explanation' => 'The nurse needs to inform the surgeon that the task is outside the scope of nursing practice. If the surgeon still requests the activity, the nurse should refuse and follow the chain of communication.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Inform the surgeon this isn\'t within her scope of practice.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Report the surgeon to the Ethics Committee.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Report the surgeon to the nursing supervisor.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Follow the order as requested by the surgeon.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An Iranian mother and father admit their 14-month-old son to the pediatric unit for treatment of leukemia. When the female pediatric oncologist, who isn\'t Muslim, introduces herself, they became uncooperative and refused treatment. The nurse should be aware that this change of behavior is probably related to:',
+                'answer' => 'A. The gender of the physician.',
+                'explanation' => 'The Iranian tradition of male authority is still strong. Accepting a woman making life-and-death decisions for their son may be very difficult for these parents.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'The gender of the physician.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Fear of being accused of child abuse.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Religious barriers preventing care from non-Muslims.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Aggressiveness of Middle Easterners.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which client would be a priority for the nurse to evaluate when assuming responsibility for their care at the beginning of the day shift?',
+                'answer' => 'A. The client who had a total laryngectomy the previous day',
+                'explanation' => 'The client who is on day 1 after a total laryngectomy would be the priority. This client is at risk for impaired respiratory status and should be monitored closely.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Client who had a total laryngectomy the previous day', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Client with diabetes who had a fasting blood glucose of 150 mg/dl', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Elderly client with Alzheimer\'s and periods of confusion', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Client with pneumothorax with chest tube inserted earlier', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse receives report on the assigned clients at the beginning of the evening shift. Which client should the nurse plan to assess first?',
+                'answer' => 'D. An elderly client with pneumonia who has periods of confusion',
+                'explanation' => 'Because of the elderly client\'s diagnosis of pneumonia and periods of confusion, there\'s a potential for client injury and decreased levels of oxygenation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Client scheduled for cardiac cath in the morning visiting with family', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Client receiving IV via central line at 60 ml/hr with 400 ml remaining', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Young male with chest tubes for pneumothorax resting comfortably', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Elderly client with pneumonia who has periods of confusion', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'Two nurses are in the cafeteria having lunch in a quiet, secluded area. There\'s a person sitting at a table near them. During lunch, the nurses discuss a client who was physically abused. Later, that same person visits the client and asks about the abuse. The client is emotionally harmed. The ramifications are most appropriately associated with which of the following?',
+                'answer' => 'B. They can be charged with slander.',
+                'explanation' => 'Defamation occurs when information is communicated to a third party that causes damage to someone else\'s reputation either in writing (libel) or verbally (slander). Discussing clients in public areas violates the client\'s right to confidentiality.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'None, because they were in a quiet, secluded area.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'They can be charged with slander.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'They can be charged with libel.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'None because the person who overheard is a friend.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The registered nurse asks the licensed practical nurse (LPN) to change the colostomy bag on a client. The LPN says that although she received inservice training for this procedure, she never performed it on a client. What\'s the most appropriate action for the registered nurse to take?',
+                'answer' => 'C. Perform the procedure with the LPN.',
+                'explanation' => 'The registered nurse must remember that even though a task may be delegated, the nurse who delegates maintains accountability. Because this is a new procedure for this LPN, the registered nurse should accompany the LPN and provide guidance.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Request that the LPN review the procedure in the hospital manual.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Request that the LPN review the inservice materials.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Perform the procedure with the LPN.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Request that another LPN observe the procedure.', 'is_correct' => 0],
+                ]
+            ],
