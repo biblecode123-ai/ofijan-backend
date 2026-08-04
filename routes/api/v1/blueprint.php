@@ -3,8 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\BlueprintController;
 
-Route::group(function () {
-    Route::prefix('blueprints')->group(function () {
+Route::group(['prefix' => 'blueprints'], function () {
         Route::get('/department/{departmentId}', [BlueprintController::class, 'index']);
         Route::get('/tree/{departmentId}', [BlueprintController::class, 'tree']);
         Route::get('/{id}', [BlueprintController::class, 'show']);
