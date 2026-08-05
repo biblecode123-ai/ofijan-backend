@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Exam
@@ -59,7 +60,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Exam extends Model
 {
-    use HasFactory, DeltaSyncable;
+    use HasFactory, DeltaSyncable, SoftDeletes;
 
     protected $fillable = [
         'exam_title',

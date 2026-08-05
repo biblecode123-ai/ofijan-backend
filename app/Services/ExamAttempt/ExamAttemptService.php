@@ -183,21 +183,21 @@ class ExamAttemptService
             return ['success' => false, 'message' => 'Unauthorized', 'status' => 403];
         }
 
-        $exam = Exam::findOrFail($attempt->exam_id);
-        $modeName = $attempt->examMode ? $attempt->examMode->name : null;
-        if (in_array($modeName, ['test', 'gaming']) && $exam->total_time) {
-            $elapsedTime = $attempt->start_time ? now()->diffInMinutes($attempt->start_time) : 0;
-            if ($elapsedTime > $exam->total_time) {
-                return ['success' => false, 'message' => 'Time limit exceeded', 'status' => 422];
-            }
+        $exam = Exam::with('category')->findOrFail($attempt->exam_id);
+
+        // Auto-submit if time has expired (server-side enforcement)
+        $timeExpired = $attempt->hasTimeExpired();
+        if ($timeExpired) {
+            $attempt->update(['time_expired' => true]);
         }
 
         $result = $this->processExamCompletion($attempt, $answers);
 
         return [
             'success' => true,
-            'message' => 'Exam completed successfully',
-            'score' => $attempt->score,
+            'message' => $timeExpired ? 'Time expired. Exam auto-submitted.' : 'Exam completed successfully',
+            'time_expired' => $timeExpired,
+            'score' => $attempt->fresh()->score,
             'correct_answers' => $result['correct_answers'],
             'wrong_answers' => $result['wrong_answers'],
             'skipped_answers' => $result['skipped_answers'],
@@ -205,14 +205,36 @@ class ExamAttemptService
         ];
     }
 
+    /**
+     * Auto-submit all expired in-progress attempts.
+     * Should be called by a scheduled command or middleware.
+     */
+    public function autoSubmitExpiredAttempts(): int
+    {
+        $expiredAttempts = ExamAttempt::whereIn('status', ['started', 'in_progress'])
+            ->with('exam')
+            ->get()
+            ->filter(fn ($attempt) => $attempt->hasTimeExpired())
+            ->values();
+
+        $count = 0;
+        foreach ($expiredAttempts as $attempt) {
+            try {
+                $attempt->update(['time_expired' => true]);
+                $this->processExamCompletion($attempt, []);
+                $count++;
+            } catch (\Exception $e) {
+                Log::error("Auto-submit failed for attempt {$attempt->id}: " . $e->getMessage());
+            }
+        }
+
+        return $count;
+    }
+
     private function processExamCompletion(ExamAttempt $attempt, array $answers): array
     {
-        return [
-            'correct_answers' => 0,
-            'wrong_answers' => 0,
-            'skipped_answers' => 0,
-            'total_questions' => $attempt->total_questions,
-        ];
+        $submissionService = app(ExamSubmissionService::class);
+        return $submissionService->processSubmission($attempt, $answers);
     }
 
     public function getExamStatistics(int $examId): array

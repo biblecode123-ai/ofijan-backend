@@ -8,7 +8,9 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
+use App\Models\QuestionFlag;
 use App\Models\QuestionStat;
+use App\Models\StudentAnswer;
 use App\Models\UserActivityLog;
 use App\Services\ExamSubmissionService;
 use Illuminate\Http\Request;
@@ -346,25 +348,25 @@ class ExamAttemptController extends BaseController
         }
 
         $exam = Exam::findOrFail($attempt->exam_id);
-        $modeName = $attempt->examMode ? $attempt->examMode->name : null;
-        if (in_array($modeName, ['test', 'gaming']) && $exam->total_time) {
-            $elapsedTime = $attempt->start_time ? now()->diffInMinutes($attempt->start_time) : 0;
-            if ($elapsedTime > $exam->total_time) {
-                return response()->json(['message' => 'Time limit exceeded'], 422);
-            }
+
+        // Auto-submit if time has expired (server-side enforcement)
+        $timeExpired = $attempt->hasTimeExpired();
+        if ($timeExpired) {
+            $attempt->update(['time_expired' => true]);
         }
 
         // Process the exam completion
         $result = $this->processExamCompletion($attempt, $request);
 
         return response()->json([
-            'message' => 'Exam completed successfully',
-            'score' => $attempt->score,
+            'message' => $timeExpired ? 'Time expired. Exam auto-submitted.' : 'Exam completed successfully',
+            'time_expired' => $timeExpired,
+            'score' => $attempt->fresh()->score,
             'correct_answers' => $result['correct_answers'],
             'wrong_answers' => $result['wrong_answers'],
             'skipped_answers' => $result['skipped_answers'],
             'total_questions' => $result['total_questions'],
-            'attempt' => new ExamAttemptResource($attempt),
+            'attempt' => new ExamAttemptResource($attempt->fresh()),
         ]);
     }
 
@@ -373,13 +375,8 @@ class ExamAttemptController extends BaseController
      */
     private function processExamCompletion($attempt, $request)
     {
-        // Implementation would go here
-        return [
-            'correct_answers' => 0,
-            'wrong_answers' => 0,
-            'skipped_answers' => 0,
-            'total_questions' => $attempt->total_questions,
-        ];
+        $submissionService = app(\App\Services\ExamSubmissionService::class);
+        return $submissionService->processSubmission($attempt, $request->input('answers', []));
     }
 
     /**
@@ -644,5 +641,190 @@ class ExamAttemptController extends BaseController
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Flag a question during an exam attempt for review.
+     */
+    public function flagQuestion(Request $request, $attemptId)
+    {
+        $validator = Validator::make($request->all(), [
+            'question_id' => 'required|integer|exists:questions,id',
+            'flag_type' => 'nullable|string|in:review,unclear,incorrect,other',
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $attempt = ExamAttempt::findOrFail($attemptId);
+        $user = $request->user();
+
+        if ($attempt->user_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $flag = QuestionFlag::updateOrCreate(
+            [
+                'attempt_id' => $attemptId,
+                'question_id' => $request->question_id,
+                'user_id' => $user->id,
+            ],
+            [
+                'flag_type' => $request->input('flag_type', 'review'),
+                'note' => $request->input('note'),
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Question flagged successfully',
+            'flag' => $flag,
+        ]);
+    }
+
+    /**
+     * Get all flags for an attempt.
+     */
+    public function getFlags(Request $request, $attemptId)
+    {
+        $attempt = ExamAttempt::findOrFail($attemptId);
+        $user = $request->user();
+
+        if ($attempt->user_id !== $user->id && !$user->hasRole(['admin', 'teacher'])) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $flags = QuestionFlag::where('attempt_id', $attemptId)
+            ->with('question:id,question_text,question_type')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $flags,
+        ]);
+    }
+
+    /**
+     * Extend time for an exam attempt (admin only).
+     */
+    public function extendTime(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'additional_minutes' => 'required|integer|min:1|max:120',
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $attempt = ExamAttempt::findOrFail($id);
+
+        if ($attempt->status === 'completed') {
+            return response()->json(['message' => 'Cannot extend time for a completed attempt'], 422);
+        }
+
+        $additionalSeconds = $request->additional_minutes * 60;
+        $newExtraTime = ($attempt->extra_time_used ?? 0) + $additionalSeconds;
+
+        $attempt->update([
+            'extra_time_used' => $newExtraTime,
+        ]);
+
+        UserActivityLog::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'exam_time_extended',
+            'description' => "Extended time by {$request->additional_minutes} minutes",
+            'reference_id' => $attempt->id,
+            'metadata' => [
+                'additional_minutes' => $request->additional_minutes,
+                'reason' => $request->reason,
+                'total_extra_time' => $newExtraTime,
+            ],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Time extended by {$request->additional_minutes} minutes",
+            'extra_time_used' => $newExtraTime,
+            'remaining_time' => $attempt->fresh()->getRemainingTime(),
+        ]);
+    }
+
+    /**
+     * Manually grade an essay/matching question (admin/teacher only).
+     */
+    public function manualGrade(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'question_id' => 'required|integer|exists:questions,id',
+            'is_correct' => 'required|boolean',
+            'points' => 'required|integer|min:0',
+            'feedback' => 'nullable|string|max:1000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $attempt = ExamAttempt::findOrFail($id);
+
+        if ($attempt->status !== 'completed') {
+            return response()->json(['message' => 'Can only grade completed attempts'], 422);
+        }
+
+        $studentAnswer = StudentAnswer::where('attempt_id', $id)
+            ->where('question_id', $request->question_id)
+            ->first();
+
+        if (!$studentAnswer) {
+            return response()->json(['message' => 'No answer found for this question'], 404);
+        }
+
+        $studentAnswer->update([
+            'is_correct' => $request->is_correct,
+            'points' => $request->points,
+        ]);
+
+        // Recalculate attempt score
+        $totalScore = StudentAnswer::where('attempt_id', $id)->sum('points');
+        $maxPoints = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->sum('points');
+        $percentageScore = $maxPoints > 0 ? round(($totalScore / $maxPoints) * 100, 2) : 0;
+
+        $correctAnswers = StudentAnswer::where('attempt_id', $id)->where('is_correct', true)->count();
+        $wrongAnswers = StudentAnswer::where('attempt_id', $id)->where('is_correct', false)->count();
+
+        $attempt->update([
+            'score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $wrongAnswers,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Answer graded successfully',
+            'updated_score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $wrongAnswers,
+        ]);
+    }
+
+    /**
+     * Auto-submit all expired in-progress attempts (admin/cron only).
+     */
+    public function autoSubmitExpired()
+    {
+        $attemptService = app(\App\Services\ExamAttempt\ExamAttemptService::class);
+        $count = $attemptService->autoSubmitExpiredAttempts();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$count} expired attempts auto-submitted",
+            'auto_submitted_count' => $count,
+        ]);
     }
 }

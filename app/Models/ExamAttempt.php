@@ -148,6 +148,11 @@ class ExamAttempt extends Model
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
     }
 
+    public function flags()
+    {
+        return $this->hasMany(QuestionFlag::class, 'attempt_id');
+    }
+
     public function markCompleted(): void
     {
         $this->update([
@@ -168,12 +173,14 @@ class ExamAttempt extends Model
 
     public function hasTimeExpired(): bool
     {
-        return $this->getTimeElapsed() >= 1440;
+        $timeLimit = $this->exam?->total_time ?? 1440;
+        return $this->getTimeElapsed() >= $timeLimit;
     }
 
     public function getRemainingTime(): int
     {
-        $remaining = 1440 - $this->getTimeElapsed();
+        $timeLimit = $this->exam?->total_time ?? 1440;
+        $remaining = $timeLimit - $this->getTimeElapsed();
         return max(0, $remaining);
     }
 }

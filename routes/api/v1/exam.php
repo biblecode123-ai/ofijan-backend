@@ -99,10 +99,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
-        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer']);
+        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
+            ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
+        Route::post('/student/exams/attempts/{attemptId}/flag', [ExamAttemptController::class, 'flagQuestion']);
+        Route::get('/student/exams/attempts/{attemptId}/flags', [ExamAttemptController::class, 'getFlags']);
     });
 
     // Admin/teacher/student view attempts
@@ -115,5 +118,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin exam attempts
     Route::middleware('role:admin')->group(function () {
         Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
+        Route::post('/exam-attempts/{id}/extend-time', [ExamAttemptController::class, 'extendTime']);
+        Route::post('/exam-attempts/{id}/grade', [ExamAttemptController::class, 'manualGrade']);
+        Route::post('/exam-attempts/auto-submit-expired', [ExamAttemptController::class, 'autoSubmitExpired']);
     });
 });
