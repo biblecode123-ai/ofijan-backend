@@ -44,31 +44,48 @@ class FraudDetectionService
 
     /**
      * Check for duplicate IP addresses across different user attributions.
+     * Uses database-level grouping to avoid loading entire table into memory.
      */
     protected function checkDuplicateIPs(): int
     {
         $count = 0;
         $threshold = 3; // More than 3 users from same IP is suspicious
 
-        $attributions = AffiliateUserAttribution::where('attributed_at', '>=', now()->subDays(7))
-            ->get()
-            ->groupBy(fn ($a) => $a->attribution_data['ip'] ?? '');
+        // Use raw query to group by IP in JSON attribution_data at DB level
+        $duplicates = AffiliateUserAttribution::where('attributed_at', '>=', now()->subDays(7))
+            ->whereNotNull('attribution_data')
+            ->selectRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) as ip')
+            ->selectRaw('COUNT(*) as user_count')
+            ->selectRaw('GROUP_CONCAT(user_id) as user_ids')
+            ->selectRaw('GROUP_CONCAT(promoter_id) as promoter_ids')
+            ->groupByRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip"))')
+            ->havingRaw('COUNT(*) >= ? AND JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) IS NOT NULL', [$threshold])
+            ->get();
 
-        foreach ($attributions as $ip => $group) {
-            if (count($group) >= $threshold && $ip && $ip !== '127.0.0.1') {
-                foreach ($group as $attribution) {
-                    $this->logFraud(
-                        $attribution->promoter_id,
-                        $attribution->user_id,
-                        'duplicate_ip',
-                        "IP {$ip} used by {$group->count()} users",
-                        ['ip' => $ip, 'user_ids' => $group->pluck('user_id')],
-                        min($group->count() * 10, 80),
-                        'medium'
-                    );
-                }
-                $count++;
+        foreach ($duplicates as $duplicate) {
+            $ip = $duplicate->ip;
+            if (!$ip || $ip === '127.0.0.1' || $ip === '') {
+                continue;
             }
+
+            $userIds = explode(',', $duplicate->user_ids);
+            $promoterIds = explode(',', $duplicate->promoter_ids);
+            $userCount = $duplicate->user_count;
+
+            // Log fraud for each unique promoter involved
+            $uniquePromoterIds = array_unique($promoterIds);
+            foreach ($uniquePromoterIds as $index => $promoterId) {
+                $this->logFraud(
+                    $promoterId,
+                    (int) $userIds[$index] ?? null,
+                    'duplicate_ip',
+                    "IP {$ip} used by {$userCount} users",
+                    ['ip' => $ip, 'user_ids' => $userIds],
+                    min($userCount * 10, 80),
+                    'medium'
+                );
+            }
+            $count++;
         }
 
         return $count;
@@ -76,26 +93,35 @@ class FraudDetectionService
 
     /**
      * Check for self-referral (user who registered as their own promoter).
+     * Uses a join query to avoid loading all records into memory.
      */
     protected function checkSelfReferral(): int
     {
         $count = 0;
 
-        $attributions = AffiliateUserAttribution::with('promoter')->get();
+        // Join attributions with promoters where user_id matches promoter's user_id
+        $selfReferrals = AffiliateUserAttribution::query()
+            ->join('affiliate_promoters', 'affiliate_user_attributions.promoter_id', '=', 'affiliate_promoters.id')
+            ->whereColumn('affiliate_user_attributions.user_id', 'affiliate_promoters.user_id')
+            ->select([
+                'affiliate_user_attributions.id',
+                'affiliate_user_attributions.user_id',
+                'affiliate_user_attributions.promoter_id',
+                'affiliate_promoters.user_id as promoter_user_id',
+            ])
+            ->get();
 
-        foreach ($attributions as $attribution) {
-            if ($attribution->promoter && $attribution->user_id === $attribution->promoter->user_id) {
-                $this->logFraud(
-                    $attribution->promoter_id,
-                    $attribution->user_id,
-                    'self_referral',
-                    'User is referring themselves',
-                    ['promoter_user_id' => $attribution->promoter->user_id],
-                    100,
-                    'critical'
-                );
-                $count++;
-            }
+        foreach ($selfReferrals as $attribution) {
+            $this->logFraud(
+                $attribution->promoter_id,
+                $attribution->user_id,
+                'self_referral',
+                'User is referring themselves',
+                ['promoter_user_id' => $attribution->promoter_user_id],
+                100,
+                'critical'
+            );
+            $count++;
         }
 
         return $count;

@@ -55,7 +55,15 @@ class AdResource extends JsonResource
                 return $this->media->count();
             }),
 
-            'slideshow_enabled' => ($this->is_slideshow ?? false) && ($this->media->count() ?? 0) > 1,
+            'impression_count' => $this->when($this->relationLoaded('impressions'), function () {
+                return $this->impressions->count();
+            }),
+
+            'unique_impression_count' => $this->when($this->relationLoaded('impressions'), function () {
+                return $this->impressions->where('is_unique', true)->count();
+            }),
+
+            'slideshow_enabled' => ($this->is_slideshow ?? false) && ($this->relationLoaded('media') ? $this->media->count() > 1 : false),
 
             'slideshow_duration_seconds' => ($this->slideshow_timer ?? 5000) / 1000,
         ];

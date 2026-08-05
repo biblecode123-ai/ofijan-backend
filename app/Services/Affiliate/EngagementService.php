@@ -84,7 +84,7 @@ class EngagementService
 
             // Upsert engagement record
             try {
-                AffiliateUserEngagement::updateOrCreate(
+                $engagement = AffiliateUserEngagement::updateOrCreate(
                     [
                         'user_id' => $userId,
                         'engagement_date' => $date,
@@ -103,12 +103,10 @@ class EngagementService
                     ]
                 );
 
-                if (AffiliateUserEngagement::where('user_id', $userId)
-                    ->where('engagement_date', $date)->exists()
-                ) {
-                    $results['updated']++;
-                } else {
+                if ($engagement->wasRecentlyCreated) {
                     $results['created']++;
+                } else {
+                    $results['updated']++;
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to aggregate engagement', [

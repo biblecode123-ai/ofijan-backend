@@ -62,8 +62,16 @@ class AdResource extends JsonResource
                 return $this->media->count();
             }),
 
+            'impression_count' => $this->when($this->relationLoaded('impressions'), function () {
+                return $this->impressions->count();
+            }),
+
+            'unique_impression_count' => $this->when($this->relationLoaded('impressions'), function () {
+                return $this->impressions->where('is_unique', true)->count();
+            }),
+
             // For slideshow - check if this ad has slideshow enabled and has multiple media
-            'slideshow_enabled' => ($this->is_slideshow ?? false) && ($this->media->count() ?? 0) > 1,
+            'slideshow_enabled' => ($this->is_slideshow ?? false) && ($this->relationLoaded('media') ? $this->media->count() > 1 : false),
 
             // For slideshow - timer in seconds (for frontend use)
             'slideshow_duration_seconds' => ($this->slideshow_timer ?? 5000) / 1000,

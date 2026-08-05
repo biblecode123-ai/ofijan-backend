@@ -27,8 +27,8 @@ use Illuminate\Support\Facades\Route;
 // ==============================================================
 
 // Click tracking (no auth required - accessed via referral links)
-Route::post('/affiliate/track-click', [TrackingController::class, 'trackClick']);
-Route::get('/affiliate/track-click', [TrackingController::class, 'trackClick']);
+Route::post('/affiliate/track-click', [TrackingController::class, 'trackClick'])->middleware('throttle:60,1');
+Route::get('/affiliate/track-click', [TrackingController::class, 'trackClick'])->middleware('throttle:60,1');
 
 // ==============================================================
 // 2. AUTHENTICATED USER ROUTES
@@ -37,7 +37,7 @@ Route::get('/affiliate/track-click', [TrackingController::class, 'trackClick']);
 Route::middleware('auth:sanctum')->group(function () {
 
     // Promoter Application / Registration
-    Route::post('/affiliate/apply', [PromoterRegistrationController::class, 'apply']);
+    Route::post('/affiliate/apply', [PromoterRegistrationController::class, 'apply'])->middleware('throttle:5,1');
     Route::get('/affiliate/application-status', [PromoterRegistrationController::class, 'applicationStatus']);
     Route::post('/affiliate/withdraw-application', [PromoterRegistrationController::class, 'withdrawApplication']);
 

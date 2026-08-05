@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api\V1\Ad;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\AdResource;
 use App\Models\Ad;
+use App\Models\AdImpression;
 use App\Models\AdMedia;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
 class AdController extends BaseController
@@ -101,7 +103,7 @@ class AdController extends BaseController
         }
 
         $ad = Ad::findOrFail($id);
-        $ad->update($request->all());
+        $ad->update($validator->validated());
 
         return $this->resourceResponse(new AdResource($ad), 'Ad updated successfully');
     }
@@ -124,12 +126,14 @@ class AdController extends BaseController
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $ads = Ad::where('placement', $placement)
-            ->where('is_active', true)
-            ->where('start_date', '<=', now())
-            ->where('expiration_date', '>=', now())
-            ->with(['createdBy'])
-            ->paginate(10);
+        $ads = Cache::remember("active_ads_{$placement}", 300, function () use ($placement) {
+            return Ad::where('placement', $placement)
+                ->where('is_active', true)
+                ->where('start_date', '<=', now())
+                ->where('expiration_date', '>=', now())
+                ->with(['createdBy', 'media'])
+                ->paginate(10);
+        });
 
         return $this->resourceCollectionResponse(AdResource::collection($ads));
     }
@@ -145,26 +149,68 @@ class AdController extends BaseController
 
     public function statistics(): JsonResponse
     {
-        $totalAds = Ad::count();
-        $activeAds = Ad::where('is_active', true)->count();
-        $expiredAds = Ad::where('expiration_date', '<', now())->count();
+        $stats = Cache::remember('ad_statistics', 300, function () {
+            $totalAds = Ad::count();
+            $activeAds = Ad::where('is_active', true)->count();
+            $expiredAds = Ad::where('expiration_date', '<', now())->count();
 
-        $adsByType = Ad::select('ad_type')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('ad_type')
-            ->get();
+            $adsByType = Ad::select('ad_type')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('ad_type')
+                ->get();
 
-        $adsByPlacement = Ad::select('placement')
-            ->selectRaw('COUNT(*) as count')
-            ->groupBy('placement')
-            ->get();
+            $adsByPlacement = Ad::select('placement')
+                ->selectRaw('COUNT(*) as count')
+                ->groupBy('placement')
+                ->get();
+
+            return [
+                'total_ads' => $totalAds,
+                'active_ads' => $activeAds,
+                'expired_ads' => $expiredAds,
+                'ads_by_type' => $adsByType,
+                'ads_by_placement' => $adsByPlacement,
+            ];
+        });
+
+        return $this->successResponse($stats);
+    }
+
+    /**
+     * Record an ad impression (view).
+     */
+    public function recordImpression(Request $request, $id): JsonResponse
+    {
+        $ad = Ad::findOrFail($id);
+
+        $ipAddress = $request->ip();
+        $userId = $request->user()?->id;
+
+        // Check for duplicate impression from same IP/user within 1 hour
+        $isUnique = !AdImpression::where('ad_id', $id)
+            ->where('impressed_at', '>=', now()->subHour())
+            ->where(function ($query) use ($ipAddress, $userId) {
+                $query->where('ip_address', $ipAddress);
+                if ($userId) {
+                    $query->orWhere('user_id', $userId);
+                }
+            })
+            ->exists();
+
+        AdImpression::create([
+            'ad_id' => $id,
+            'user_id' => $userId,
+            'ip_address' => $ipAddress,
+            'user_agent' => $request->userAgent(),
+            'referrer_url' => $request->header('referer'),
+            'placement' => $request->input('placement'),
+            'is_unique' => $isUnique,
+            'impressed_at' => now(),
+        ]);
 
         return $this->successResponse([
-            'total_ads' => $totalAds,
-            'active_ads' => $activeAds,
-            'expired_ads' => $expiredAds,
-            'ads_by_type' => $adsByType,
-            'ads_by_placement' => $adsByPlacement,
+            'impression_recorded' => true,
+            'is_unique' => $isUnique,
         ]);
     }
 }
