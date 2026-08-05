@@ -104,10 +104,15 @@ class UniversityController extends BaseController
 
     public function restore(string $identifier)
     {
-        $university = University::withTrashed()
-            ->where('slug', $identifier)
-            ->orWhere('id', $identifier)
-            ->first();
+        $query = University::withTrashed();
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $identifier)->orWhere('id', $identifier);
+        } else {
+            $query->where('id', $identifier);
+        }
+
+        $university = $query->first();
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -123,11 +128,18 @@ class UniversityController extends BaseController
 
     private function findUniversity(string $identifier)
     {
-        return University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
+        $query = University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
             ->withCount('reviews')
-            ->withAvg('reviews', 'rating')
-            ->where('slug', $identifier)
-            ->orWhere('id', $identifier)
-            ->first();
+            ->withAvg('reviews', 'rating');
+
+        // Support slug lookup if column exists, otherwise fallback to ID only
+        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $identifier)
+                  ->orWhere('id', $identifier);
+        } else {
+            $query->where('id', $identifier);
+        }
+
+        return $query->first();
     }
 }
