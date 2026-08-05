@@ -143,7 +143,11 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
-        $plan = Plan::findOrFail($request->plan_id);
+        $plan = Plan::where('is_active', true)->findOrFail($request->plan_id);
+
+        if ((float) $plan->price <= 0) {
+            return $this->errorResponse('Cannot submit payment for a free plan', 400);
+        }
 
         // Prevent duplicate pending requests for the same plan
         $existingPending = SubscriptionPayment::where('user_id', $user->id)

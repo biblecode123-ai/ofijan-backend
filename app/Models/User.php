@@ -437,13 +437,18 @@ class User extends Authenticatable
 
     /**
      * Activate premium for user.
+     * If user already has active premium, extends from the current expiry date.
      */
     public function activatePremium(int $durationDays): void
     {
+        $baseDate = ($this->premium_expires_at && $this->premium_expires_at->isFuture())
+            ? $this->premium_expires_at
+            : now();
+
         $this->update([
             'is_premium' => true,
-            'premium_started_at' => now(),
-            'premium_expires_at' => now()->addDays($durationDays),
+            'premium_started_at' => $this->premium_started_at ?? now(),
+            'premium_expires_at' => $baseDate->addDays($durationDays),
         ]);
     }
 
