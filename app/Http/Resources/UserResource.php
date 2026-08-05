@@ -65,6 +65,7 @@ class UserResource extends JsonResource
                 'id' => $this->university->id,
                 'name_en' => $this->university->name_en,
                 'name_am' => $this->university->name_am,
+                'slug' => $this->university->slug,
                 'institution_type' => $this->university->institution_type,
             ]),
             'profile_completion_percentage' => $profileCompletionPercentage,

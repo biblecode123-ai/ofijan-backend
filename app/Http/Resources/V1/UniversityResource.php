@@ -13,6 +13,7 @@ class UniversityResource extends JsonResource
             'id' => $this->id,
             'name_en' => $this->name_en,
             'name_am' => $this->name_am,
+            'slug' => $this->slug,
             'institution_type' => $this->institution_type,
             'generation' => $this->generation,
             'distance_from_aa_km' => $this->distance_from_aa_km,

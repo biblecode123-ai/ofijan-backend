@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class University extends Model
 {
@@ -14,6 +15,7 @@ class University extends Model
     protected $fillable = [
         'name_am',
         'name_en',
+        'slug',
         'institution_type',
         'generation',
         'distance_from_aa_km',
@@ -31,6 +33,26 @@ class University extends Model
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (University $university) {
+            if (empty($university->slug)) {
+                $university->slug = $university->generateUniqueSlug();
+            }
+        });
+
+        static::updating(function (University $university) {
+            if ($university->isDirty('name_en') && empty($university->slug)) {
+                $university->slug = $university->generateUniqueSlug();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     public function campuses(): HasMany
     {
@@ -60,5 +82,19 @@ class University extends Model
     public function getNameAttribute(): string
     {
         return $this->name_en ?? $this->name_am ?? '';
+    }
+
+    private function generateUniqueSlug(): string
+    {
+        $slug = Str::slug($this->name_en);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        while (static::withTrashed()->where('slug', $slug)->where('id', '!=', $this->id)->exists()) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }

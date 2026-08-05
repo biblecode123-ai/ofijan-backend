@@ -13,6 +13,7 @@ class DepartmentResource extends JsonResource
             'name' => $this->name,
             'college_id' => $this->college_id,
             'exam_category_id' => $this->exam_category_id,
+            'category_label' => $this->examCategory?->slug === 'coc' ? 'COC' : null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 

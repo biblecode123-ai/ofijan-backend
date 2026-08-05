@@ -11,13 +11,35 @@ class DepartmentController extends BaseController
 {
     /**
      * Get all departments for dropdowns (unpaginated).
+     * Supports ?search= query parameter and ?category_id= filter.
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function listAll(): JsonResponse
+    public function listAll(Request $request): JsonResponse
     {
         try {
-            $departments = Department::with('examCategory')->orderBy('name', 'asc')->get();
+            $query = Department::with('examCategory')->orderBy('name', 'asc');
+
+            if ($request->has('search') && $request->search !== '') {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('abbreviation', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->has('category_id') && $request->category_id !== '') {
+                $query->where('exam_category_id', $request->category_id);
+            }
+
+            $departments = $query->get();
+
+            // Add category_label for frontend display
+            $departments->transform(function ($dept) {
+                $dept->category_label = $dept->examCategory?->slug === 'coc' ? 'COC' : null;
+                return $dept;
+            });
+
             return $this->successResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments list');

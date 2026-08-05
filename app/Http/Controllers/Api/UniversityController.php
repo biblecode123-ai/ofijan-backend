@@ -28,7 +28,8 @@ class UniversityController extends BaseController
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name_en', 'like', "%{$search}%")
-                  ->orWhere('name_am', 'like', "%{$search}%");
+                  ->orWhere('name_am', 'like', "%{$search}%")
+                  ->orWhere('slug', 'like', "%{$search}%");
             });
         }
 
@@ -51,12 +52,9 @@ class UniversityController extends BaseController
         );
     }
 
-    public function show(int $id)
+    public function show(string $identifier)
     {
-        $university = University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating')
-            ->find($id);
+        $university = $this->findUniversity($identifier);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -76,9 +74,9 @@ class UniversityController extends BaseController
         );
     }
 
-    public function update(UpdateUniversityRequest $request, int $id)
+    public function update(UpdateUniversityRequest $request, string $identifier)
     {
-        $university = University::find($id);
+        $university = $this->findUniversity($identifier);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -91,9 +89,9 @@ class UniversityController extends BaseController
         );
     }
 
-    public function destroy(int $id)
+    public function destroy(string $identifier)
     {
-        $university = University::find($id);
+        $university = $this->findUniversity($identifier);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -104,9 +102,12 @@ class UniversityController extends BaseController
         return $this->successResponse(null, 'University deleted successfully');
     }
 
-    public function restore(int $id)
+    public function restore(string $identifier)
     {
-        $university = University::withTrashed()->find($id);
+        $university = University::withTrashed()
+            ->where('slug', $identifier)
+            ->orWhere('id', $identifier)
+            ->first();
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -118,5 +119,15 @@ class UniversityController extends BaseController
             new UniversityResource($university),
             'University restored successfully'
         );
+    }
+
+    private function findUniversity(string $identifier)
+    {
+        return University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->where('slug', $identifier)
+            ->orWhere('id', $identifier)
+            ->first();
     }
 }
