@@ -168,21 +168,8 @@ Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic']);
 // SubTopic questions
 Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic']);
 
-// ---------- UNIVERSITY SYSTEM (Public) ----------
-Route::get('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'index']);
-Route::get('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'show']);
-Route::get('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'index']);
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'store']);
-    Route::delete('/universities/reviews/{reviewId}', [\App\Http\Controllers\Api\UniversityReviewController::class, 'destroy']);
-});
-
-Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
-    Route::post('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'store']);
-    Route::put('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'update']);
-    Route::delete('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'destroy']);
-});
+// ---------- UNIVERSITY SYSTEM ----------
+// Moved to routes/api/v1/university.php — removed from legacy to prevent duplicate routes.
 
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);

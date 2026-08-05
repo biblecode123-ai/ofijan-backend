@@ -4,10 +4,24 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class UniversityReview extends Model
 {
-    protected $guarded = [];
+    use SoftDeletes;
+
+    protected $fillable = [
+        'user_id',
+        'university_id',
+        'rating',
+        'review',
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
+    ];
 
     public function user(): BelongsTo
     {

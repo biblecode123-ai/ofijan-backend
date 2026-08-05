@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Http\Requests\Api\V1\StoreUniversityRequest;
+use App\Http\Requests\Api\V1\UpdateUniversityRequest;
+use App\Http\Resources\V1\UniversityResource;
 use App\Models\University;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class UniversityController extends Controller
+class UniversityController extends BaseController
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $query = University::with(['campuses', 'travelRoute', 'socialMediaHandles']);
@@ -21,26 +24,34 @@ class UniversityController extends Controller
             }
         }
 
+        if ($request->has('search')) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name_en', 'like', "%{$search}%")
+                  ->orWhere('name_am', 'like', "%{$search}%");
+            });
+        }
+
+        $sortBy = $request->query('sort_by', 'name_en');
+        $sortDir = $request->query('sort_dir', 'asc');
+        $allowedSorts = ['name_en', 'name_am', 'distance_from_aa_km', 'generation', 'created_at'];
+
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        } else {
+            $query->orderBy('name_en', 'asc');
+        }
+
         $universities = $query->withCount('reviews')
             ->withAvg('reviews', 'rating')
-            ->orderBy('name_en')
             ->paginate($perPage);
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $universities->items(),
-            'meta' => [
-                'pagination' => [
-                    'current_page' => $universities->currentPage(),
-                    'per_page' => $universities->perPage(),
-                    'total' => $universities->total(),
-                    'total_pages' => $universities->lastPage(),
-                ],
-            ],
-        ]);
+        return $this->paginatedResponse(
+            UniversityResource::collection($universities)
+        );
     }
 
-    public function show(int $id): JsonResponse
+    public function show(int $id)
     {
         $university = University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
             ->withCount('reviews')
@@ -48,93 +59,64 @@ class UniversityController extends Controller
             ->find($id);
 
         if (!$university) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Not found',
-            ], 404);
+            return $this->errorResponse('University not found', 404);
         }
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $university,
-        ]);
+        return $this->successResponse(
+            new UniversityResource($university)
+        );
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreUniversityRequest $request)
     {
-        $validated = $request->validate([
-            'name_en' => 'required|string|max:255',
-            'name_am' => 'nullable|string|max:255',
-            'institution_type' => 'nullable|in:Public,Private',
-            'generation' => 'nullable|integer',
-            'distance_from_aa_km' => 'nullable|numeric',
-            'weather_description' => 'nullable|string',
-            'cafe_quality_info' => 'nullable|string',
-            'restroom_condition' => 'nullable|string',
-            'utilities_status' => 'nullable|string',
-            'cost_of_living_index' => 'nullable|in:Low,Medium,High',
-            'official_website' => 'nullable|url|max:255',
-            'general_notes' => 'nullable|string',
-        ]);
+        $university = University::create($request->validated());
 
-        $university = University::create($validated);
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $university,
-        ], 201);
+        return $this->createdResponse(
+            new UniversityResource($university->load(['campuses', 'travelRoute', 'socialMediaHandles']))
+        );
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateUniversityRequest $request, int $id)
     {
         $university = University::find($id);
 
         if (!$university) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Not found',
-            ], 404);
+            return $this->errorResponse('University not found', 404);
         }
 
-        $validated = $request->validate([
-            'name_en' => 'sometimes|string|max:255',
-            'name_am' => 'nullable|string|max:255',
-            'institution_type' => 'nullable|in:Public,Private',
-            'generation' => 'nullable|integer',
-            'distance_from_aa_km' => 'nullable|numeric',
-            'weather_description' => 'nullable|string',
-            'cafe_quality_info' => 'nullable|string',
-            'restroom_condition' => 'nullable|string',
-            'utilities_status' => 'nullable|string',
-            'cost_of_living_index' => 'nullable|in:Low,Medium,High',
-            'official_website' => 'nullable|url|max:255',
-            'general_notes' => 'nullable|string',
-        ]);
+        $university->update($request->validated());
 
-        $university->update($validated);
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $university,
-        ]);
+        return $this->successResponse(
+            new UniversityResource($university->load(['campuses', 'travelRoute', 'socialMediaHandles']))
+        );
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id)
     {
         $university = University::find($id);
 
         if (!$university) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Not found',
-            ], 404);
+            return $this->errorResponse('University not found', 404);
         }
 
         $university->delete();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Deleted successfully',
-        ]);
+        return $this->successResponse(null, 'University deleted successfully');
+    }
+
+    public function restore(int $id)
+    {
+        $university = University::withTrashed()->find($id);
+
+        if (!$university) {
+            return $this->errorResponse('University not found', 404);
+        }
+
+        $university->restore();
+
+        return $this->successResponse(
+            new UniversityResource($university),
+            'University restored successfully'
+        );
     }
 }

@@ -2,40 +2,58 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\University;
 use App\Models\UniversityReview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class UniversityReviewController extends Controller
+class UniversityReviewController extends BaseController
 {
-    public function index(int $universityId): JsonResponse
+    public function index(Request $request, int $universityId)
     {
         $university = University::find($universityId);
 
         if (!$university) {
-            return response()->json(['status' => 'error', 'message' => 'Not found'], 404);
+            return $this->errorResponse('University not found', 404);
         }
 
-        $reviews = $university->reviews()->with('user:id,name')->latest()->get();
+        $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
+
+        $reviews = $university->reviews()
+            ->with('user:id,name')
+            ->latest()
+            ->paginate($perPage);
+
+        $avgRating = $university->reviews()->avg('rating');
+        $totalReviews = $university->reviews()->count();
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
+            'message' => 'Success',
             'data' => [
-                'reviews' => $reviews,
-                'avg_rating' => (float) $university->reviews()->avg('rating'),
-                'total_reviews' => $university->reviews()->count(),
+                'reviews' => $reviews->items(),
+                'avg_rating' => (float) $avgRating,
+                'total_reviews' => $totalReviews,
+            ],
+            'meta' => [
+                'version' => 'v1',
+                'pagination' => [
+                    'current_page' => $reviews->currentPage(),
+                    'per_page' => $reviews->perPage(),
+                    'total' => $reviews->total(),
+                    'total_pages' => $reviews->lastPage(),
+                ],
             ],
         ]);
     }
 
-    public function store(Request $request, int $universityId): JsonResponse
+    public function store(Request $request, int $universityId)
     {
         $university = University::find($universityId);
 
         if (!$university) {
-            return response()->json(['status' => 'error', 'message' => 'Not found'], 404);
+            return $this->errorResponse('University not found', 404);
         }
 
         $validated = $request->validate([
@@ -48,24 +66,26 @@ class UniversityReviewController extends Controller
             ['rating' => $validated['rating'], 'review' => $validated['review'] ?? null],
         );
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $review->load('user:id,name'),
-        ]);
+        return $this->successResponse(
+            $review->load('user:id,name'),
+            'Review submitted successfully'
+        );
     }
 
-    public function destroy(Request $request, int $reviewId): JsonResponse
+    public function destroy(Request $request, int $reviewId)
     {
-        $review = UniversityReview::where('id', $reviewId)
-            ->where('user_id', $request->user()->id)
-            ->first();
+        $review = UniversityReview::find($reviewId);
 
         if (!$review) {
-            return response()->json(['status' => 'error', 'message' => 'Not found'], 404);
+            return $this->errorResponse('Review not found', 404);
+        }
+
+        if ($review->user_id !== $request->user()->id) {
+            return $this->errorResponse('You are not authorized to delete this review', 403);
         }
 
         $review->delete();
 
-        return response()->json(['status' => 'success', 'message' => 'Review deleted']);
+        return $this->successResponse(null, 'Review deleted successfully');
     }
 }
