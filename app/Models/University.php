@@ -37,13 +37,13 @@ class University extends Model
     protected static function booted(): void
     {
         static::creating(function (University $university) {
-            if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug') && empty($university->slug)) {
+            if (empty($university->slug)) {
                 $university->slug = $university->generateUniqueSlug();
             }
         });
 
         static::updating(function (University $university) {
-            if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug') && $university->isDirty('name_en') && empty($university->slug)) {
+            if ($university->isDirty('name_en') && empty($university->slug)) {
                 $university->slug = $university->generateUniqueSlug();
             }
         });
@@ -51,7 +51,7 @@ class University extends Model
 
     public function getRouteKeyName(): string
     {
-        return \Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug') ? 'slug' : 'id';
+        return 'slug';
     }
 
     public function campuses(): HasMany

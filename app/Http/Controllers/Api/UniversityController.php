@@ -112,11 +112,7 @@ class UniversityController extends BaseController
     {
         $query = University::withTrashed();
 
-        if (Schema::hasColumn('universities', 'slug')) {
-            $query->where('slug', $id)->orWhere('id', $id);
-        } else {
-            $query->where('id', $id);
-        }
+        $query->where('slug', $id)->orWhere('id', $id);
 
         $university = $query->first();
 
@@ -143,12 +139,8 @@ class UniversityController extends BaseController
             $query->withCount('campuses');
         }
 
-        if (Schema::hasColumn('universities', 'slug')) {
-            $query->where('slug', $identifier)
-                  ->orWhere('id', $identifier);
-        } else {
-            $query->where('id', $identifier);
-        }
+        $query->where('slug', $identifier)
+              ->orWhere('id', $identifier);
 
         return $query->first();
     }
