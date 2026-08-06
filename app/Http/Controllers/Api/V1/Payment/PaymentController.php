@@ -165,18 +165,28 @@ class PaymentController extends BaseController
         $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
         $paymentMethod = $request->payment_method ?? 'Manual';
 
-        $path = $request->file('screenshot')->store('payments/proofs', 'public');
+        try {
+            $path = $request->file('screenshot')->store('payments/proofs', 'public');
+        } catch (\Exception $e) {
+            \Log::error("Payment screenshot storage failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to upload payment screenshot. Please try again.', 500);
+        }
 
-        $payment = $this->paymentService->createPayment($user, [
-            'plan_id'            => $plan->id,
-            'payment_account_id' => $request->payment_account_id,
-            'amount'             => $request->amount,
-            'transaction_id'     => $transactionId,
-            'payment_method'     => $paymentMethod,
-            'screenshot'         => $path,
-            'payment_date'       => $request->payment_date,
-            'notes'              => $request->notes,
-        ]);
+        try {
+            $payment = $this->paymentService->createPayment($user, [
+                'plan_id'            => $plan->id,
+                'payment_account_id' => $request->payment_account_id,
+                'amount'             => $request->amount,
+                'transaction_id'     => $transactionId,
+                'payment_method'     => $paymentMethod,
+                'screenshot'         => $path,
+                'payment_date'       => $request->payment_date,
+                'notes'              => $request->notes,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error("Payment creation failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to process payment. Please try again.', 500);
+        }
 
         try {
             $telegramService->notifyAdmins(
