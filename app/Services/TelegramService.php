@@ -23,7 +23,12 @@ class TelegramService
     public function __construct()
     {
         // Try to get token from database first, fallback to config
-        $this->token = SystemSetting::get('telegram_bot_token', config('services.telegram.bot_token'));
+        try {
+            $this->token = SystemSetting::get('telegram_bot_token', config('services.telegram.bot_token'));
+        } catch (\Exception $e) {
+            Log::warning('Failed to load Telegram token from system_settings: ' . $e->getMessage());
+            $this->token = config('services.telegram.bot_token');
+        }
         $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
     }
 

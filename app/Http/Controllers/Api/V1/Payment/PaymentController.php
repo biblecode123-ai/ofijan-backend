@@ -134,7 +134,7 @@ class PaymentController extends BaseController
                 'user_id' => $request->user()?->id,
                 'trace'   => $e->getTraceAsString(),
             ]);
-            return $this->errorResponse('A payment error occurred. Please try again.', 500);
+            return $this->errorResponse('Your payment system hit a temporary issue. Please try again in a few minutes.', 500);
         }
     }
 

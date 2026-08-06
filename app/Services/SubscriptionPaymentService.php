@@ -37,7 +37,12 @@ class SubscriptionPaymentService
         ];
 
         // Add optional columns only if they exist in the table
-        $existingColumns = \Illuminate\Support\Facades\Schema::getColumnNames('subscription_payments');
+        try {
+            $existingColumns = \Illuminate\Support\Facades\Schema::getColumnNames('subscription_payments');
+        } catch (\Exception $e) {
+            Log::warning('Could not inspect subscription_payments columns: ' . $e->getMessage());
+            $existingColumns = [];
+        }
         $optionalFields = [
             'plan_name'           => $plan->name,
             'plan_price'          => $plan->price,
