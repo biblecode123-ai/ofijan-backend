@@ -12,7 +12,9 @@ Route::get('/universities/{university}/reviews', [UniversityReviewController::cl
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/universities/{university}/reviews', [UniversityReviewController::class, 'store'])
         ->middleware('throttle:10,1');
-    Route::delete('/universities/reviews/{reviewId}', [UniversityReviewController::class, 'destroy']);
+    Route::put('/universities/{university}/reviews/{reviewId}', [UniversityReviewController::class, 'update']);
+    Route::delete('/universities/{university}/reviews/{reviewId}', [UniversityReviewController::class, 'destroy']);
+    Route::post('/universities/{university}/reviews/{reviewId}/helpful', [UniversityReviewController::class, 'markHelpful']);
 });
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {

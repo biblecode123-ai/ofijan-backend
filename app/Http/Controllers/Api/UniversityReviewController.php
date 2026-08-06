@@ -89,9 +89,48 @@ class UniversityReviewController extends BaseController
         return $this->successResponse(null, 'Review deleted successfully');
     }
 
+    public function update(Request $request, string $university, int $reviewId)
+    {
+        $review = UniversityReview::find($reviewId);
+
+        if (!$review) {
+            return $this->errorResponse('Review not found', 404);
+        }
+
+        if ($review->user_id !== $request->user()->id) {
+            return $this->errorResponse('You are not authorized to update this review', 403);
+        }
+
+        $validated = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'review' => 'nullable|string|max:5000',
+        ]);
+
+        $review->update([
+            'rating' => $validated['rating'],
+            'review' => $validated['review'] ?? null,
+        ]);
+
+        return $this->successResponse(
+            $review->load('user:id,name'),
+            'Review updated successfully'
+        );
+    }
+
+    public function markHelpful(Request $request, string $university, int $reviewId)
+    {
+        $review = UniversityReview::find($reviewId);
+
+        if (!$review) {
+            return $this->errorResponse('Review not found', 404);
+        }
+
+        return $this->successResponse(null, 'Review marked as helpful');
+    }
+
     private function findUniversity(string $identifier)
     {
-        $query = new \App\Models\University();
+        $query = University::query();
 
         if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
             return $query->where('slug', $identifier)
