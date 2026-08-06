@@ -127,6 +127,19 @@ class PaymentController extends BaseController
 
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
+        try {
+            return $this->processPaymentProof($request, $telegramService);
+        } catch (\Exception $e) {
+            \Log::error("Payment proof submission failed unexpectedly: " . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'trace'   => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse('A payment error occurred. Please try again.', 500);
+        }
+    }
+
+    private function processPaymentProof(Request $request, TelegramService $telegramService)
+    {
         $validator = \Validator::make($request->all(), [
             'plan_id'            => 'required|exists:plans,id',
             'amount'             => 'required|numeric|min:0',
@@ -184,8 +197,12 @@ class PaymentController extends BaseController
                 'notes'              => $request->notes,
             ]);
         } catch (\Exception $e) {
-            \Log::error("Payment creation failed: " . $e->getMessage());
-            return $this->errorResponse('Failed to process payment. Please try again.', 500);
+            \Log::error("Payment creation failed: " . $e->getMessage(), [
+                'user_id'  => $user->id,
+                'plan_id'  => $plan->id,
+                'trace'    => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse('Failed to process payment. ' . $e->getMessage(), 500);
         }
 
         try {

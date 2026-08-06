@@ -27,21 +27,35 @@ class SubscriptionPaymentService
     {
         $plan = Plan::findOrFail($data['plan_id']);
 
-        $payment = SubscriptionPayment::create([
-            'user_id'             => $user->id,
-            'plan_id'             => $plan->id,
+        // Build insert data with only columns that exist in the table
+        $insertData = [
+            'user_id'    => $user->id,
+            'plan_id'    => $plan->id,
+            'amount'     => $data['amount'] ?? $plan->price,
+            'screenshot' => $data['screenshot'] ?? null,
+            'status'     => 'pending',
+        ];
+
+        // Add optional columns only if they exist in the table
+        $existingColumns = \Illuminate\Support\Facades\Schema::getColumnNames('subscription_payments');
+        $optionalFields = [
             'plan_name'           => $plan->name,
             'plan_price'          => $plan->price,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
-            'amount'              => $data['amount'] ?? $plan->price,
             'payment_method'      => $data['payment_method'] ?? null,
             'transaction_id'      => $data['transaction_id'] ?? null,
-            'screenshot'          => $data['screenshot'] ?? null,
             'notes'               => $data['notes'] ?? null,
             'payment_date'        => $data['payment_date'] ?? null,
-            'status'              => 'pending',
-            'receipt_uploaded_at' => now(),
-        ]);
+            'receipt_uploaded_at' => now()->toDateTimeString(),
+        ];
+
+        foreach ($optionalFields as $column => $value) {
+            if (in_array($column, $existingColumns)) {
+                $insertData[$column] = $value;
+            }
+        }
+
+        $payment = SubscriptionPayment::create($insertData);
 
         // Write audit log (non-critical)
         try {
