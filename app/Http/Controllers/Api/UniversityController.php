@@ -29,8 +29,10 @@ class UniversityController extends BaseController
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name_en', 'like', "%{$search}%")
-                  ->orWhere('name_am', 'like', "%{$search}%")
-                  ->orWhere('slug', 'like', "%{$search}%");
+                  ->orWhere('name_am', 'like', "%{$search}%");
+                if (Schema::hasColumn('universities', 'slug')) {
+                    $q->orWhere('slug', 'like', "%{$search}%");
+                }
             });
         }
 
@@ -117,7 +119,11 @@ class UniversityController extends BaseController
     {
         $query = University::withTrashed();
 
-        $query->where('slug', $id)->orWhere('id', $id);
+        if (Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $id)->orWhere('id', $id);
+        } else {
+            $query->where('id', $id);
+        }
 
         $university = $query->first();
 

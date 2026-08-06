@@ -130,9 +130,14 @@ class UniversityReviewController extends BaseController
 
     private function findUniversity(string $identifier)
     {
-        return University::query()
-            ->where('slug', $identifier)
-            ->orWhere('id', $identifier)
-            ->first();
+        $query = University::query();
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+            return $query->where('slug', $identifier)
+                ->orWhere('id', $identifier)
+                ->first();
+        }
+
+        return $query->where('id', $identifier)->first();
     }
 }
