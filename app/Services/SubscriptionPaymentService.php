@@ -43,16 +43,20 @@ class SubscriptionPaymentService
             'receipt_uploaded_at' => now(),
         ]);
 
-        // Write audit log
-        PaymentAuditLog::record($payment, 'submitted', $user, 'student', [
-            'old_status' => null,
-            'new_status' => 'pending',
-            'notes'      => "Payment submitted for plan: {$plan->name} ({$plan->price} ETB)",
-            'plan_id'    => $plan->id,
-            'amount'     => $payment->amount,
-        ]);
+        // Write audit log (non-critical)
+        try {
+            PaymentAuditLog::record($payment, 'submitted', $user, 'student', [
+                'old_status' => null,
+                'new_status' => 'pending',
+                'notes'      => "Payment submitted for plan: {$plan->name} ({$plan->price} ETB)",
+                'plan_id'    => $plan->id,
+                'amount'     => $payment->amount,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to write payment audit log: ' . $e->getMessage());
+        }
 
-        // Notify all admins in-app
+        // Notify all admins in-app (non-critical)
         $this->notifyAdminsInApp($payment, $user);
 
         return $payment;
