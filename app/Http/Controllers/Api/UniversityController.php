@@ -20,8 +20,15 @@ class UniversityController extends BaseController
 
         if ($request->has('type')) {
             $type = $request->query('type');
-            if (in_array($type, ['Public', 'Private'])) {
-                $query->where('institution_type', $type);
+            if (in_array(strtolower($type), ['public', 'private'])) {
+                $query->where('institution_type', ucfirst(strtolower($type)));
+            }
+        }
+
+        if ($request->has('institution_type')) {
+            $type = $request->query('institution_type');
+            if (in_array(strtolower($type), ['public', 'private'])) {
+                $query->where('institution_type', ucfirst(strtolower($type)));
             }
         }
 
@@ -46,11 +53,20 @@ class UniversityController extends BaseController
             $query->orderBy('name_en', 'asc');
         }
 
-        if (Schema::hasTable('university_reviews')) {
-            $query->withCount('reviews')->withAvg('reviews', 'rating');
+        try {
+            if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
+                $query->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+        } catch (\Throwable $e) {
+            // Silently skip if reviews table/column has schema issues
         }
-        if (Schema::hasTable('campuses')) {
-            $query->withCount('campuses');
+
+        try {
+            if (Schema::hasTable('campuses')) {
+                $query->withCount('campuses');
+            }
+        } catch (\Throwable $e) {
+            // Silently skip if campuses table has issues
         }
 
         $universities = $query->paginate($perPage);
@@ -72,8 +88,8 @@ class UniversityController extends BaseController
             return $this->successResponse(
                 new UniversityResource($university)
             );
-        } catch (\Exception $e) {
-            \Log::error("University show failed: " . $e->getMessage(), ['id' => $id]);
+        } catch (\Throwable $e) {
+            \Log::error("University show failed for id={$id}: " . $e->getMessage());
             return $this->errorResponse('University not found', 404);
         }
     }
@@ -143,16 +159,26 @@ class UniversityController extends BaseController
     {
         $query = University::query();
 
-        if (Schema::hasTable('university_reviews')) {
-            $query->withCount('reviews')->withAvg('reviews', 'rating');
-        }
-        if (Schema::hasTable('campuses')) {
-            $query->withCount('campuses');
+        try {
+            if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
+                $query->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+        } catch (\Throwable $e) {
+            // Skip reviews aggregation on schema issues
         }
 
-        if (Schema::hasColumn('universities', 'slug')) {
-            $query->where('slug', $identifier)
-                  ->orWhere('id', $identifier);
+        try {
+            if (Schema::hasTable('campuses')) {
+                $query->withCount('campuses');
+            }
+        } catch (\Throwable $e) {
+            // Skip campuses count on schema issues
+        }
+
+        if (is_numeric($identifier)) {
+            $query->where('id', $identifier);
+        } elseif (Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $identifier);
         } else {
             $query->where('id', $identifier);
         }
