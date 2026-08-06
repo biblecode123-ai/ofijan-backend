@@ -117,6 +117,20 @@ class QuestionStatisticsService
         $totalAttempts = $studentAnalytics->count();
         $correctAttempts = $studentAnalytics->where('is_correct', true)->count();
 
+        // Option selection breakdown from StudentQuestionAnalytics
+        $optionStatsRaw = StudentQuestionAnalytics::where('question_id', $questionId)
+            ->whereNotNull('selected_option')
+            ->select('selected_option', \DB::raw('COUNT(*) as count'))
+            ->groupBy('selected_option')
+            ->get();
+
+        $optionBreakdown = $optionStatsRaw->map(function ($row) {
+            return [
+                'option' => $row->selected_option,
+                'count' => (int) $row->count,
+            ];
+        })->toArray();
+
         return [
             'difficulty' => $stat->difficulty_level,
             'difficulty_score' => $stat->difficulty_score,
@@ -127,6 +141,7 @@ class QuestionStatisticsService
             'your_best_time' => $studentAnalytics->where('is_correct', true)->min('time_taken'),
             'your_last_result' => $studentAnalytics->first()?->is_correct ? 'Correct' : 'Incorrect',
             'bookmarked' => $studentAnalytics->contains('bookmarked', true),
+            'option_breakdown' => $optionBreakdown,
         ];
     }
 
