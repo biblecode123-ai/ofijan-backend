@@ -44,7 +44,7 @@ class UniversityController extends BaseController
             $query->orderBy('name_en', 'asc');
         }
 
-        if (Schema::hasTable('reviews')) {
+        if (Schema::hasTable('university_reviews')) {
             $query->withCount('reviews')->withAvg('reviews', 'rating');
         }
         if (Schema::hasTable('campuses')) {
@@ -60,15 +60,20 @@ class UniversityController extends BaseController
 
     public function show(string $id)
     {
-        $university = $this->findUniversity($id);
+        try {
+            $university = $this->findUniversity($id);
 
-        if (!$university) {
+            if (!$university) {
+                return $this->errorResponse('University not found', 404);
+            }
+
+            return $this->successResponse(
+                new UniversityResource($university)
+            );
+        } catch (\Exception $e) {
+            \Log::error("University show failed: " . $e->getMessage(), ['id' => $id]);
             return $this->errorResponse('University not found', 404);
         }
-
-        return $this->successResponse(
-            new UniversityResource($university)
-        );
     }
 
     public function store(StoreUniversityRequest $request)
@@ -132,15 +137,19 @@ class UniversityController extends BaseController
     {
         $query = University::query();
 
-        if (Schema::hasTable('reviews')) {
+        if (Schema::hasTable('university_reviews')) {
             $query->withCount('reviews')->withAvg('reviews', 'rating');
         }
         if (Schema::hasTable('campuses')) {
             $query->withCount('campuses');
         }
 
-        $query->where('slug', $identifier)
-              ->orWhere('id', $identifier);
+        if (Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $identifier)
+                  ->orWhere('id', $identifier);
+        } else {
+            $query->where('id', $identifier);
+        }
 
         return $query->first();
     }

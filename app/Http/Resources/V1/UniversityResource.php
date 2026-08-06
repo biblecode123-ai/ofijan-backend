@@ -9,6 +9,10 @@ class UniversityResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $campuses = $this->whenLoaded('campuses');
+        $travelRoute = $this->whenLoaded('travelRoute');
+        $socialMedia = $this->whenLoaded('socialMediaHandles');
+
         return [
             'id' => $this->id,
             'name' => $this->name_en ?? $this->name_am ?? '',
@@ -27,10 +31,10 @@ class UniversityResource extends JsonResource
             'website' => $this->official_website,
             'official_website' => $this->official_website,
             'general_notes' => $this->general_notes,
-            'campuses' => UniversityCampusResource::collection($this->whenLoaded('campuses')),
+            'campuses' => $campuses ? UniversityCampusResource::collection($campuses) : [],
             'campuses_count' => $this->whenCounted('campuses'),
-            'travel_route' => new UniversityTravelRouteResource($this->whenLoaded('travelRoute')),
-            'social_media_handles' => UniversitySocialMediaHandleResource::collection($this->whenLoaded('socialMediaHandles')),
+            'travel_route' => $travelRoute ? new UniversityTravelRouteResource($travelRoute) : null,
+            'social_media_handles' => $socialMedia ? UniversitySocialMediaHandleResource::collection($socialMedia) : [],
             'reviews_count' => $this->whenCounted('reviews'),
             'reviews_avg_rating' => $this->whenAggregated('reviews', 'rating', 'avg'),
             'average_rating' => $this->whenAggregated('reviews', 'rating', 'avg'),
