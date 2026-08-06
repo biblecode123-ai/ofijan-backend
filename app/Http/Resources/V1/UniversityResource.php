@@ -28,6 +28,7 @@ class UniversityResource extends JsonResource
             'official_website' => $this->official_website,
             'general_notes' => $this->general_notes,
             'campuses' => UniversityCampusResource::collection($this->whenLoaded('campuses')),
+            'campuses_count' => $this->whenCounted('campuses'),
             'travel_route' => new UniversityTravelRouteResource($this->whenLoaded('travelRoute')),
             'social_media_handles' => UniversitySocialMediaHandleResource::collection($this->whenLoaded('socialMediaHandles')),
             'reviews_count' => $this->whenCounted('reviews'),
