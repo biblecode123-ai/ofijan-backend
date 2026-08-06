@@ -422,16 +422,17 @@ class PrivateUniversitySeeder extends Seeder
             $existing = DB::table('universities')->where('slug', $slug)->first();
             if ($existing) {
                 $univId = $existing->id;
+                $this->command->info("  {$nameEn} already exists (ID {$univId}), seeding related records...");
             } else {
                 $univId = DB::table('universities')->insertGetId([
                     'name_am' => $nameAm,
                     'name_en' => $nameEn,
                     'slug' => $slug,
-                    'institution_type' => 'Private', // Explicit filter flag
-                    'generation' => null, // Private entities don't follow the public generation model
+                    'institution_type' => 'Private',
+                    'generation' => null,
                     'distance_from_aa_km' => $distance,
                     'weather_description' => $weather,
-                    'cafe_quality_info' => null, // Private universities don't have cafeterias
+                    'cafe_quality_info' => null,
                     'restroom_condition' => $restroom,
                     'utilities_status' => $utils,
                     'cost_of_living_index' => $distance < 100 ? 'High' : 'Medium',
@@ -442,9 +443,8 @@ class PrivateUniversitySeeder extends Seeder
                 ]);
             }
 
-            // Safety guard: skip if university ID is invalid
             if (! $univId || $univId === 0) {
-                $this->command->warn("  Skipping {$nameEn} — invalid university ID after insert");
+                $this->command->warn("  Skipping {$nameEn} — could not determine university ID");
                 continue;
             }
 
