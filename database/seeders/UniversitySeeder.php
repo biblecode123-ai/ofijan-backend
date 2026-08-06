@@ -604,55 +604,75 @@ class UniversitySeeder extends Seeder
 
             // A. Insert Universities Table Record
             $slug = Str::slug($nameEn);
-            $univId = DB::table('universities')->insertGetId([
-                'name_am' => $nameAm,
-                'name_en' => $nameEn,
-                'slug' => $slug,
-                'institution_type' => $type,
-                'generation' => $gen,
-                'distance_from_aa_km' => $distance,
-                'weather_description' => $weather,
-                'cafe_quality_info' => $cafe,
-                'restroom_condition' => $restroom,
-                'utilities_status' => $utils,
-                'cost_of_living_index' => $distance < 150 ? 'High' : 'Medium',
-                'official_website' => "https://www.{$slug}.edu.et",
-                'general_notes' => 'Maintain strong study groups during the freshman year. Always keep personal property secure.',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            // B. Insert Campuses Table Record(s)
-            foreach ($campuses as $camp) {
-                DB::table('campuses')->insert([
-                    'university_id' => $univId,
-                    'campus_name' => $camp['name'],
-                    'city' => $camp['city'],
-                    'departments_summary' => $camp['dept'],
+            $existing = DB::table('universities')->where('slug', $slug)->first();
+            if ($existing) {
+                $univId = $existing->id;
+            } else {
+                $univId = DB::table('universities')->insertGetId([
+                    'name_am' => $nameAm,
+                    'name_en' => $nameEn,
+                    'slug' => $slug,
+                    'institution_type' => $type,
+                    'generation' => $gen,
+                    'distance_from_aa_km' => $distance,
+                    'weather_description' => $weather,
+                    'cafe_quality_info' => $cafe,
+                    'restroom_condition' => $restroom,
+                    'utilities_status' => $utils,
+                    'cost_of_living_index' => $distance < 150 ? 'High' : 'Medium',
+                    'official_website' => "https://www.{$slug}.edu.et",
+                    'general_notes' => 'Maintain strong study groups during the freshman year. Always keep personal property secure.',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
 
+            // B. Insert Campuses Table Record(s)
+            foreach ($campuses as $camp) {
+                $campusExists = DB::table('campuses')
+                    ->where('university_id', $univId)
+                    ->where('campus_name', $camp['name'])
+                    ->exists();
+                if (!$campusExists) {
+                    DB::table('campuses')->insert([
+                        'university_id' => $univId,
+                        'campus_name' => $camp['name'],
+                        'city' => $camp['city'],
+                        'departments_summary' => $camp['dept'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
             // C. Insert Travel Routes Table Record
-            DB::table('travel_routes')->insert([
-                'university_id' => $univId,
-                'primary_transport' => $route['type'],
-                'aa_departure_terminal' => $route['terminal'],
-                'major_transit_cities' => json_encode($route['transit']),
-                'estimated_duration' => $route['duration'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $routeExists = DB::table('travel_routes')->where('university_id', $univId)->exists();
+            if (!$routeExists) {
+                DB::table('travel_routes')->insert([
+                    'university_id' => $univId,
+                    'primary_transport' => $route['type'],
+                    'aa_departure_terminal' => $route['terminal'],
+                    'major_transit_cities' => json_encode($route['transit']),
+                    'estimated_duration' => $route['duration'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
 
             // D. Insert Social Media Handles Table Record
-            DB::table('social_media_handles')->insert([
-                'university_id' => $univId,
-                'platform_name' => 'Telegram',
-                'handle_url' => "https://t.me/Official_{$slug}",
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $socialExists = DB::table('social_media_handles')
+                ->where('university_id', $univId)
+                ->where('platform_name', 'Telegram')
+                ->exists();
+            if (!$socialExists) {
+                DB::table('social_media_handles')->insert([
+                    'university_id' => $univId,
+                    'platform_name' => 'Telegram',
+                    'handle_url' => "https://t.me/Official_{$slug}",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
         }
 
             DB::commit();

@@ -419,23 +419,28 @@ class PrivateUniversitySeeder extends Seeder
 
             // A. Seed Universities Table (Set flag to 'Private')
             $slug = Str::slug($nameEn);
-            $univId = DB::table('universities')->insertGetId([
-                'name_am' => $nameAm,
-                'name_en' => $nameEn,
-                'slug' => $slug,
-                'institution_type' => 'Private', // Explicit filter flag
-                'generation' => null, // Private entities don't follow the public generation model
-                'distance_from_aa_km' => $distance,
-                'weather_description' => $weather,
-                'cafe_quality_info' => null, // Private universities don't have cafeterias
-                'restroom_condition' => $restroom,
-                'utilities_status' => $utils,
-                'cost_of_living_index' => $distance < 100 ? 'High' : 'Medium',
-                'official_website' => $website,
-                'general_notes' => 'Registration fees and credit hour payments apply. Verify class schedules with the registrar.',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $existing = DB::table('universities')->where('slug', $slug)->first();
+            if ($existing) {
+                $univId = $existing->id;
+            } else {
+                $univId = DB::table('universities')->insertGetId([
+                    'name_am' => $nameAm,
+                    'name_en' => $nameEn,
+                    'slug' => $slug,
+                    'institution_type' => 'Private', // Explicit filter flag
+                    'generation' => null, // Private entities don't follow the public generation model
+                    'distance_from_aa_km' => $distance,
+                    'weather_description' => $weather,
+                    'cafe_quality_info' => null, // Private universities don't have cafeterias
+                    'restroom_condition' => $restroom,
+                    'utilities_status' => $utils,
+                    'cost_of_living_index' => $distance < 100 ? 'High' : 'Medium',
+                    'official_website' => $website,
+                    'general_notes' => 'Registration fees and credit hour payments apply. Verify class schedules with the registrar.',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
 
             // Safety guard: skip if university ID is invalid
             if (! $univId || $univId === 0) {
@@ -445,35 +450,50 @@ class PrivateUniversitySeeder extends Seeder
 
             // B. Seed Campuses Table
             foreach ($campuses as $camp) {
-                DB::table('campuses')->insert([
+                $campusExists = DB::table('campuses')
+                    ->where('university_id', $univId)
+                    ->where('campus_name', $camp['name'])
+                    ->exists();
+                if (!$campusExists) {
+                    DB::table('campuses')->insert([
+                        'university_id' => $univId,
+                        'campus_name' => $camp['name'],
+                        'city' => $camp['city'],
+                        'departments_summary' => $camp['dept'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // C. Seed Travel Routes Table
+            $routeExists = DB::table('travel_routes')->where('university_id', $univId)->exists();
+            if (!$routeExists) {
+                DB::table('travel_routes')->insert([
                     'university_id' => $univId,
-                    'campus_name' => $camp['name'],
-                    'city' => $camp['city'],
-                    'departments_summary' => $camp['dept'],
+                    'primary_transport' => $route['type'],
+                    'aa_departure_terminal' => $route['terminal'],
+                    'major_transit_cities' => json_encode($route['transit']),
+                    'estimated_duration' => $route['duration'],
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
 
-            // C. Seed Travel Routes Table
-            DB::table('travel_routes')->insert([
-                'university_id' => $univId,
-                'primary_transport' => $route['type'],
-                'aa_departure_terminal' => $route['terminal'],
-                'major_transit_cities' => json_encode($route['transit']),
-                'estimated_duration' => $route['duration'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
             // D. Seed Social Media Handles Table
-            DB::table('social_media_handles')->insert([
-                'university_id' => $univId,
-                'platform_name' => 'Telegram',
-                'handle_url' => $telegram,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $socialExists = DB::table('social_media_handles')
+                ->where('university_id', $univId)
+                ->where('platform_name', 'Telegram')
+                ->exists();
+            if (!$socialExists) {
+                DB::table('social_media_handles')->insert([
+                    'university_id' => $univId,
+                    'platform_name' => 'Telegram',
+                    'handle_url' => $telegram,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
         }
     }
 }
