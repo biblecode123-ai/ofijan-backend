@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 
 class UniversityReviewController extends BaseController
 {
-    public function index(Request $request, string $university)
+    public function index(Request $request, string $id)
     {
-        $university = $this->findUniversity($university);
+        $university = $this->findUniversity($id);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -48,9 +48,9 @@ class UniversityReviewController extends BaseController
         ]);
     }
 
-    public function store(Request $request, string $university)
+    public function store(Request $request, string $id)
     {
-        $university = $this->findUniversity($university);
+        $university = $this->findUniversity($id);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -89,7 +89,7 @@ class UniversityReviewController extends BaseController
         return $this->successResponse(null, 'Review deleted successfully');
     }
 
-    public function update(Request $request, string $university, int $reviewId)
+    public function update(Request $request, string $id, int $reviewId)
     {
         $review = UniversityReview::find($reviewId);
 
@@ -117,7 +117,7 @@ class UniversityReviewController extends BaseController
         );
     }
 
-    public function markHelpful(Request $request, string $university, int $reviewId)
+    public function markHelpful(Request $request, string $id, int $reviewId)
     {
         $review = UniversityReview::find($reviewId);
 
