@@ -38,13 +38,18 @@ class UserResource extends JsonResource
                 'name' => $this->department->name,
             ]),
             'university_id' => $this->university_id,
-            'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
-                'id' => $this->university->id,
-                'name_en' => $this->university->name_en,
-                'name_am' => $this->university->name_am,
-                'slug' => $this->university->slug,
-                'institution_type' => $this->university->institution_type,
-            ]),
+            'university' => $this->when($this->relationLoaded('university') && $this->university, function () {
+                $data = [
+                    'id' => $this->university->id,
+                    'name_en' => $this->university->name_en,
+                    'name_am' => $this->university->name_am,
+                    'institution_type' => $this->university->institution_type,
+                ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+                    $data['slug'] = $this->university->slug;
+                }
+                return $data;
+            }),
             'profile_completion_percentage' => $profileCompletionPercentage,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

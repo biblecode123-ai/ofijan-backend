@@ -28,8 +28,10 @@ class UniversityController extends BaseController
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name_en', 'like', "%{$search}%")
-                  ->orWhere('name_am', 'like', "%{$search}%")
-                  ->orWhere('slug', 'like', "%{$search}%");
+                  ->orWhere('name_am', 'like', "%{$search}%");
+                if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+                    $q->orWhere('slug', 'like', "%{$search}%");
+                }
             });
         }
 

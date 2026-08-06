@@ -9,11 +9,10 @@ class UniversityResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'name_en' => $this->name_en,
             'name_am' => $this->name_am,
-            'slug' => $this->slug,
             'institution_type' => $this->institution_type,
             'generation' => $this->generation,
             'distance_from_aa_km' => $this->distance_from_aa_km,
@@ -32,5 +31,11 @@ class UniversityResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+            $data['slug'] = $this->slug;
+        }
+
+        return $data;
     }
 }
