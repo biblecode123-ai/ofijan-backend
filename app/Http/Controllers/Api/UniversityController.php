@@ -9,13 +9,14 @@ use App\Http\Resources\V1\UniversityResource;
 use App\Models\University;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class UniversityController extends BaseController
 {
     public function index(Request $request)
     {
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
-        $query = University::with(['campuses', 'travelRoute', 'socialMediaHandles']);
+        $query = University::query();
 
         if ($request->has('type')) {
             $type = $request->query('type');
@@ -43,19 +44,23 @@ class UniversityController extends BaseController
             $query->orderBy('name_en', 'asc');
         }
 
-        $universities = $query->withCount('reviews')
-            ->withCount('campuses')
-            ->withAvg('reviews', 'rating')
-            ->paginate($perPage);
+        if (Schema::hasTable('reviews')) {
+            $query->withCount('reviews')->withAvg('reviews', 'rating');
+        }
+        if (Schema::hasTable('campuses')) {
+            $query->withCount('campuses');
+        }
+
+        $universities = $query->paginate($perPage);
 
         return $this->paginatedResponse(
             UniversityResource::collection($universities)
         );
     }
 
-    public function show(string $identifier)
+    public function show(string $id)
     {
-        $university = $this->findUniversity($identifier);
+        $university = $this->findUniversity($id);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -71,13 +76,13 @@ class UniversityController extends BaseController
         $university = University::create($request->validated());
 
         return $this->createdResponse(
-            new UniversityResource($university->load(['campuses', 'travelRoute', 'socialMediaHandles']))
+            new UniversityResource($university)
         );
     }
 
-    public function update(UpdateUniversityRequest $request, string $identifier)
+    public function update(UpdateUniversityRequest $request, string $id)
     {
-        $university = $this->findUniversity($identifier);
+        $university = $this->findUniversity($id);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -86,13 +91,13 @@ class UniversityController extends BaseController
         $university->update($request->validated());
 
         return $this->successResponse(
-            new UniversityResource($university->load(['campuses', 'travelRoute', 'socialMediaHandles']))
+            new UniversityResource($university)
         );
     }
 
-    public function destroy(string $identifier)
+    public function destroy(string $id)
     {
-        $university = $this->findUniversity($identifier);
+        $university = $this->findUniversity($id);
 
         if (!$university) {
             return $this->errorResponse('University not found', 404);
@@ -103,14 +108,14 @@ class UniversityController extends BaseController
         return $this->successResponse(null, 'University deleted successfully');
     }
 
-    public function restore(string $identifier)
+    public function restore(string $id)
     {
         $query = University::withTrashed();
 
-        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
-            $query->where('slug', $identifier)->orWhere('id', $identifier);
+        if (Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $id)->orWhere('id', $id);
         } else {
-            $query->where('id', $identifier);
+            $query->where('id', $id);
         }
 
         $university = $query->first();
@@ -129,12 +134,16 @@ class UniversityController extends BaseController
 
     private function findUniversity(string $identifier)
     {
-        $query = University::with(['campuses', 'travelRoute', 'socialMediaHandles'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating');
+        $query = University::query();
 
-        // Support slug lookup if column exists, otherwise fallback to ID only
-        if (\Illuminate\Support\Facades\Schema::hasColumn('universities', 'slug')) {
+        if (Schema::hasTable('reviews')) {
+            $query->withCount('reviews')->withAvg('reviews', 'rating');
+        }
+        if (Schema::hasTable('campuses')) {
+            $query->withCount('campuses');
+        }
+
+        if (Schema::hasColumn('universities', 'slug')) {
             $query->where('slug', $identifier)
                   ->orWhere('id', $identifier);
         } else {
