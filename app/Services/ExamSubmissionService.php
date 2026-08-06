@@ -7,6 +7,7 @@ use App\Models\OptionStatistic;
 use App\Models\Question;
 use App\Models\QuestionStat;
 use App\Models\StudentAnswer;
+use App\Events\ExamSubmitted;
 use Illuminate\Support\Facades\DB;
 
 class ExamSubmissionService
@@ -18,7 +19,7 @@ class ExamSubmissionService
      */
     public function processSubmission(ExamAttempt $attempt, array $answers)
     {
-        return DB::transaction(function () use ($attempt, $answers) {
+        $result = DB::transaction(function () use ($attempt, $answers) {
             // Get all questions for this exam via the pivot table
             $examQuestionIds = DB::table('exam_questions')
                 ->where('exam_id', $attempt->exam_id)
@@ -102,6 +103,17 @@ class ExamSubmissionService
                 'total_questions' => $totalQuestions,
             ];
         });
+
+        // Dispatch event after transaction commits (for statistics engine)
+        ExamSubmitted::dispatch($attempt->fresh(), $answers);
+
+        return [
+            'score' => $attempt->fresh()->score,
+            'correct_answers' => $attempt->fresh()->correct_answers,
+            'wrong_answers' => $attempt->fresh()->wrong_answers,
+            'skipped_answers' => $attempt->fresh()->skipped_answers,
+            'total_questions' => $attempt->fresh()->total_questions,
+        ];
     }
 
     /**

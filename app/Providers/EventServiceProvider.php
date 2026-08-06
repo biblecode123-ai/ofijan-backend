@@ -55,6 +55,13 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\Affiliate\FraudDetected::class => [
             \App\Listeners\Affiliate\HandleFraudDetected::class,
         ],
+
+        // ==============================================================
+        // EXAM STATISTICS EVENTS
+        // ==============================================================
+        \App\Events\ExamSubmitted::class => [
+            \App\Listeners\UpdateQuestionStatistics::class,
+        ],
     ];
 
     /**

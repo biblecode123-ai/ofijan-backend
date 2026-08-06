@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Question\QuestionOptionController;
 use App\Http\Controllers\Api\V1\Question\QuestionStatisticsController;
 use App\Http\Controllers\Api\V1\Question\QuestionFeedbackController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
+use App\Http\Controllers\Api\V1\Question\StudentQuestionStatsController;
+use App\Http\Controllers\Api\V1\Question\AdminQuestionStatsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -91,4 +93,20 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
+});
+
+// ---------- STUDENT QUESTION STATS ----------
+Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
+    Route::get('/questions/{questionId}/stats', [StudentQuestionStatsController::class, 'getQuestionStats']);
+    Route::post('/questions/{questionId}/hint', [StudentQuestionStatsController::class, 'trackHint']);
+    Route::post('/questions/{questionId}/ai-explanation', [StudentQuestionStatsController::class, 'trackAiExplanation']);
+    Route::post('/questions/{questionId}/bookmark', [StudentQuestionStatsController::class, 'trackBookmark']);
+    Route::post('/questions/{questionId}/report', [StudentQuestionStatsController::class, 'trackReport']);
+});
+
+// ---------- ADMIN QUESTION STATS ----------
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/questions/{questionId}/stats', [AdminQuestionStatsController::class, 'getQuestionStats']);
+    Route::get('/questions/stats/overview', [AdminQuestionStatsController::class, 'getOverview']);
+    Route::get('/questions/stats/hardest', [AdminQuestionStatsController::class, 'getHardestQuestions']);
 });
