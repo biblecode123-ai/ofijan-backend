@@ -54,6 +54,17 @@ class TutorProfile extends Model
         return $this->belongsTo(User::class, 'student_id');
     }
 
+    /**
+     * Alias of `user` — the marketplace controllers eager-load `student`
+     * (e.g. `with(['student:id,name', 'grades'])`), so this relation must
+     * exist or Laravel throws a RelationNotFoundException and the whole
+     * `/tutors/marketplace` endpoint 500s.
+     */
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
     public function grades()
     {
         return $this->hasMany(TutorGrade::class, 'tutor_profile_id');
