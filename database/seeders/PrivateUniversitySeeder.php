@@ -427,7 +427,7 @@ class PrivateUniversitySeeder extends Seeder
                 'generation' => null, // Private entities don't follow the public generation model
                 'distance_from_aa_km' => $distance,
                 'weather_description' => $weather,
-                'cafe_quality_info' => $cafe,
+                'cafe_quality_info' => null, // Private universities don't have cafeterias
                 'restroom_condition' => $restroom,
                 'utilities_status' => $utils,
                 'cost_of_living_index' => $distance < 100 ? 'High' : 'Medium',
