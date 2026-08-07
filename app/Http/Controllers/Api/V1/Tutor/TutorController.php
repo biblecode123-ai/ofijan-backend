@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Tutor;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\ShowcasedStudent;
 use App\Models\TutorGrade;
+use App\Models\TutorMarketplace\TutorSubject;
 use App\Models\TutorMessage;
 use App\Models\TutorProfile;
 use App\Models\User;
@@ -89,7 +90,7 @@ class TutorController extends BaseController
     public function getTutors(Request $request): JsonResponse
     {
         $query = TutorProfile::where('status', 'active')
-            ->with(['student:id,name,email', 'grades']);
+            ->with(['student:id,name,email', 'grades', 'subjects']);
 
         if ($request->has('grade_level')) {
             $query->whereHas('grades', function ($q) use ($request) {
@@ -97,9 +98,47 @@ class TutorController extends BaseController
             });
         }
 
+        // Doc: GET /tutors accepts a `subject` query param to filter the directory.
+        if ($request->has('subject')) {
+            $query->whereHas('subjects', function ($q) use ($request) {
+                $q->where('subject_name', 'like', '%' . $request->subject . '%');
+            });
+        }
+
         $tutors = $query->paginate(10);
 
         return $this->paginatedResponse($tutors);
+    }
+
+    /**
+     * Distinct subjects tutors have registered, optionally filtered by
+     * `grade_level` (the request-a-tutor form fetches these after the
+     * requester picks a grade). Public endpoint — no auth required.
+     */
+    public function getSubjects(Request $request): JsonResponse
+    {
+        try {
+            $grade = $request->query('grade_level');
+
+            $query = TutorSubject::where('is_active', true)
+                ->whereHas('tutorProfile', function ($q) {
+                    $q->where('status', 'active');
+                });
+
+            if ($grade !== null && $grade !== '') {
+                // grade_levels is a JSON array of strings, e.g. ["6","8","9"]
+                $query->whereJsonContains('grade_levels', (string) $grade);
+            }
+
+            $subjects = $query->select('subject_name')
+                ->distinct()
+                ->orderBy('subject_name')
+                ->pluck('subject_name');
+
+            return $this->successResponse($subjects, 'Subjects retrieved successfully');
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Error retrieving subjects', $e);
+        }
     }
 
     public function getTutorStats(Request $request): JsonResponse
@@ -245,6 +284,87 @@ class TutorController extends BaseController
         return $this->paginatedResponse($messages, 'Your messages retrieved successfully');
     }
 
+    /**
+     * Conversations grouped by the other party, computed server-side so the
+     * inbox doesn't have to fetch every message page and group client-side.
+     *
+     * Response data: list of { user, unread_count, message_count, last_message, messages },
+     * sorted by most recent activity (newest conversation first). Each
+     * conversation carries its last 100 messages (chronological), which is
+     * enough to render the thread without extra requests.
+     */
+    public function getConversations(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        // All distinct user ids the current user has exchanged messages with.
+        $otherUserIds = TutorMessage::where(function ($query) use ($user) {
+            $query->where('receiver_id', $user->id)
+                  ->orWhere('sender_id', $user->id);
+        })
+            ->selectRaw('CASE WHEN sender_id = ? THEN receiver_id ELSE sender_id END as other_id', [$user->id])
+            ->groupBy('other_id')
+            ->pluck('other_id');
+
+        $conversations = [];
+
+        foreach ($otherUserIds as $otherId) {
+            $otherUser = User::find($otherId);
+            if (!$otherUser) {
+                continue;
+            }
+
+            $threadQuery = function ($query) use ($user, $otherId) {
+                $query->where(function ($q) use ($user, $otherId) {
+                    $q->where('sender_id', $user->id)->where('receiver_id', $otherId);
+                })->orWhere(function ($q) use ($user, $otherId) {
+                    $q->where('sender_id', $otherId)->where('receiver_id', $user->id);
+                });
+            };
+
+            $unreadCount = TutorMessage::where($threadQuery)
+                ->where('receiver_id', $user->id)
+                ->where('is_read', false)
+                ->count();
+
+            $totalCount = TutorMessage::where($threadQuery)->count();
+
+            // Last 100 messages of the thread, chronological for direct render.
+            $messages = TutorMessage::where($threadQuery)
+                ->with(['sender:id,name,email', 'receiver:id,name,email'])
+                ->orderBy('created_at', 'desc')
+                ->limit(100)
+                ->get()
+                ->reverse()
+                ->values();
+
+            if ($messages->isEmpty()) {
+                continue;
+            }
+
+            $conversations[] = [
+                'user' => [
+                    'id' => $otherUser->id,
+                    'name' => $otherUser->name,
+                    'email' => $otherUser->email,
+                ],
+                'unread_count' => $unreadCount,
+                'message_count' => $totalCount,
+                'last_message' => $messages->last(),
+                'messages' => $messages,
+            ];
+        }
+
+        // Most recently active conversation first.
+        usort($conversations, function ($a, $b) {
+            $aTime = $a['last_message']->created_at ? strtotime($a['last_message']->created_at) : 0;
+            $bTime = $b['last_message']->created_at ? strtotime($b['last_message']->created_at) : 0;
+            return $bTime <=> $aTime;
+        });
+
+        return $this->successResponse($conversations, 'Conversations retrieved successfully');
+    }
+
     public function markMessageAsRead($id): JsonResponse
     {
         $message = TutorMessage::findOrFail($id);
@@ -257,7 +377,7 @@ class TutorController extends BaseController
     {
         try {
             $tutors = TutorProfile::where('status', 'active')
-                ->with(['student:id,name', 'grades'])
+                ->with(['student:id,name', 'grades', 'subjects'])
                 ->paginate(10);
 
             $showcases = ShowcasedStudent::where('status', 'active')
@@ -279,7 +399,10 @@ class TutorController extends BaseController
                 'showcases' => $showcases,
             ], 'Tutor marketplace retrieved successfully');
         } catch (\Exception $e) {
-            return $this->serverErrorResponse('Error retrieving tutor marketplace', $e);
+            \Log::error('Tutor marketplace error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return $this->serverErrorResponse('Failed to load marketplace data. Please check if all migrations have been run.', 500);
         }
     }
 }
