@@ -19,7 +19,7 @@ class TutorRequestRequest extends FormRequest
             'requester_email' => 'nullable|email|max:255',
             'subject' => 'required|string|max:255',
             'grade_level' => 'required|string|max:50',
-            'learning_goal' => 'required|in:entrance_exam,exit_exam,coe,school_exam,university_course,other',
+            'learning_goal' => 'nullable|in:entrance_exam,exit_exam,coc,school_exam,university_course,other',
             'learning_goal_other' => 'nullable|string|max:500',
             'teaching_mode' => 'required|in:online,physical,both',
             'gps_latitude' => 'nullable|numeric|between:-90,90',
