@@ -602,11 +602,19 @@ class UniversitySeeder extends Seeder
                 $route = $ref['route'];
             }
 
-            // A. Insert Universities Table Record
+            // A. Insert/Update Universities Table Record
             $slug = Str::slug($nameEn);
             $existing = DB::table('universities')->where('slug', $slug)->first();
             if ($existing) {
                 $univId = $existing->id;
+                // Update existing record with the latest detailed info
+                DB::table('universities')->where('id', $univId)->update([
+                    'weather_description' => $weather,
+                    'cafe_quality_info' => $cafe,
+                    'restroom_condition' => $restroom,
+                    'utilities_status' => $utils,
+                    'updated_at' => now(),
+                ]);
             } else {
                 $univId = DB::table('universities')->insertGetId([
                     'name_am' => $nameAm,
