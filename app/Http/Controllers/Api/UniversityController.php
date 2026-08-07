@@ -160,7 +160,7 @@ class UniversityController extends BaseController
 
     private function findUniversity(string $identifier)
     {
-        $query = University::query();
+        $query = University::query()->with(['campuses', 'travelRoute', 'socialMediaHandles']);
 
         try {
             if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
