@@ -186,6 +186,23 @@ class UniversityController extends BaseController
             $query->where('id', $identifier);
         }
 
-        return $query->first();
+        $university = $query->first();
+
+        // The catalog can still link to a university that was soft-deleted —
+        // fall back to the trashed row so the detail page doesn't 404 for a
+        // university that still exists in the system.
+        if (!$university) {
+            $trashed = University::withTrashed();
+            if (is_numeric($identifier)) {
+                $trashed->where('id', $identifier);
+            } elseif (Schema::hasColumn('universities', 'slug')) {
+                $trashed->where('slug', $identifier);
+            } else {
+                $trashed->where('id', $identifier);
+            }
+            $university = $trashed->first();
+        }
+
+        return $university;
     }
 }

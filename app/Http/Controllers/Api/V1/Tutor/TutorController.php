@@ -288,14 +288,50 @@ class TutorController extends BaseController
      * Conversations grouped by the other party, computed server-side so the
      * inbox doesn't have to fetch every message page and group client-side.
      *
-     * Response data: list of { user, unread_count, message_count, last_message, messages },
-     * sorted by most recent activity (newest conversation first). Each
-     * conversation carries its last 100 messages (chronological), which is
-     * enough to render the thread without extra requests.
+     * Response data: list of { user, unread_count, message_count, last_message,
+     * page, has_more, messages }, sorted by most recent activity (newest
+     * conversation first). Each conversation carries up to 100 messages
+     * (chronological) per page.
+     *
+     * Per-conversation pagination: pass ?with={otherUserId}&page={n} to load
+     * page n of THAT conversation's thread (older history) while the rest of
+     * the grouping stays page 1 — so the sidebar is always consistent and one
+     * request is enough. `page` is 1-based; `has_more` tells the caller whether
+     * older messages remain beyond the returned page.
+     *
+     * Delta mode: pass ?since={ISO8601} to fetch ONLY conversations that have
+     * new messages created after that timestamp, each carrying just those new
+     * messages plus current unread_count/message_count. The response's
+     * `meta.server_time` should be used as the next `since` anchor, so polling
+     * is lightweight (no full regroup every time).
+     *
+     * Search: pass ?search={name} to keep only conversations with the other
+     * party whose name contains the term (case-insensitive), so the inbox can
+     * filter by tutor server-side.
      */
     public function getConversations(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        $perPage = 100;
+        $withUserId = $request->query('with') !== null ? (int) $request->query('with') : null;
+        $page = max(1, (int) $request->query('page', 1));
+
+        $search = $request->query('search');
+        if (!is_string($search)) {
+            $search = null;
+        }
+        $searchTerm = $search !== null ? mb_strtolower(trim($search)) : null;
+
+        $since = null;
+        $sinceRaw = $request->query('since');
+        if (is_string($sinceRaw) && $sinceRaw !== '') {
+            try {
+                $since = \Illuminate\Support\Carbon::parse($sinceRaw);
+            } catch (\Throwable $e) {
+                $since = null; // invalid anchor → fall back to a full fetch
+            }
+        }
 
         // All distinct user ids the current user has exchanged messages with.
         $otherUserIds = TutorMessage::where(function ($query) use ($user) {
@@ -309,9 +345,18 @@ class TutorController extends BaseController
         $conversations = [];
 
         foreach ($otherUserIds as $otherId) {
+            $otherId = (int) $otherId;
             $otherUser = User::find($otherId);
             if (!$otherUser) {
                 continue;
+            }
+
+            // Server-side name filter (case-insensitive contains).
+            if ($searchTerm !== null && $searchTerm !== '') {
+                $haystack = mb_strtolower($otherUser->name ?? '');
+                if (!str_contains($haystack, $searchTerm)) {
+                    continue;
+                }
             }
 
             $threadQuery = function ($query) use ($user, $otherId) {
@@ -329,17 +374,29 @@ class TutorController extends BaseController
 
             $totalCount = TutorMessage::where($threadQuery)->count();
 
-            // Last 100 messages of the thread, chronological for direct render.
-            $messages = TutorMessage::where($threadQuery)
-                ->with(['sender:id,name,email', 'receiver:id,name,email'])
-                ->orderBy('created_at', 'desc')
-                ->limit(100)
-                ->get()
-                ->reverse()
-                ->values();
+            // Delta mode: only conversations with messages created after the
+            // anchor, carrying just those new messages (chronological).
+            $isTarget = $withUserId !== null && $withUserId === $otherId;
+            $threadPage = $since !== null ? 1 : ($isTarget ? $page : 1);
 
-            if ($messages->isEmpty()) {
+            $messagesQuery = TutorMessage::where($threadQuery)
+                ->with(['sender:id,name,email', 'receiver:id,name,email'])
+                ->orderBy('created_at', 'desc');
+
+            if ($since !== null) {
+                $messagesQuery->where('created_at', '>', $since);
+            } else {
+                // Page of the thread, chronological for direct render.
+                $messagesQuery->skip(($threadPage - 1) * $perPage)->take($perPage);
+            }
+
+            $messages = $messagesQuery->get()->reverse()->values();
+
+            if ($totalCount === 0) {
                 continue;
+            }
+            if ($since !== null && $messages->isEmpty()) {
+                continue; // unchanged conversation → omit from the delta
             }
 
             $conversations[] = [
@@ -351,18 +408,28 @@ class TutorController extends BaseController
                 'unread_count' => $unreadCount,
                 'message_count' => $totalCount,
                 'last_message' => $messages->last(),
+                'page' => $threadPage,
+                'has_more' => $threadPage * $perPage < $totalCount,
                 'messages' => $messages,
             ];
         }
 
         // Most recently active conversation first.
         usort($conversations, function ($a, $b) {
-            $aTime = $a['last_message']->created_at ? strtotime($a['last_message']->created_at) : 0;
-            $bTime = $b['last_message']->created_at ? strtotime($b['last_message']->created_at) : 0;
+            $aTime = $a['last_message'] && $a['last_message']->created_at ? strtotime($a['last_message']->created_at) : 0;
+            $bTime = $b['last_message'] && $b['last_message']->created_at ? strtotime($b['last_message']->created_at) : 0;
             return $bTime <=> $aTime;
         });
 
-        return $this->successResponse($conversations, 'Conversations retrieved successfully');
+        return response()->json([
+            'success' => true,
+            'message' => 'Conversations retrieved successfully',
+            'meta' => [
+                'version' => 'v1',
+                'server_time' => now()->toIso8601String(),
+            ],
+            'data' => $conversations,
+        ]);
     }
 
     public function markMessageAsRead($id): JsonResponse
@@ -402,7 +469,7 @@ class TutorController extends BaseController
             \Log::error('Tutor marketplace error: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
-            return $this->serverErrorResponse('Failed to load marketplace data. Please check if all migrations have been run.', 500);
+            return $this->serverErrorResponse('Failed to load marketplace data. Please check if all migrations have been run.', $e);
         }
     }
 }

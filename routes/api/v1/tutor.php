@@ -30,6 +30,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/tutors/marketplace', [TutorController::class, 'getMarketplace']);
 Route::get('/tutors', [TutorController::class, 'getTutors']);
 
+// Subjects tutors have registered, optionally filtered by grade (public)
+Route::get('/tutors/subjects', [TutorController::class, 'getSubjects']);
+
 // Workflow B: Request a Tutor (no auth required)
 Route::post('/tutor-requests', [TutorRequestController::class, 'store']);
 Route::get('/tutor-requests/{id}', [TutorRequestController::class, 'show']);
@@ -86,6 +89,7 @@ Route::middleware(['auth:sanctum', 'role:admin,super_admin'])->prefix('admin')->
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/tutors/profile', [TutorController::class, 'createProfile']);
     Route::get('/tutors/profile/{studentId}', [TutorController::class, 'getProfile']);
+    Route::get('/messages/conversations', [TutorController::class, 'getConversations']);
     Route::get('/messages', [TutorController::class, 'getMyMessages']);
     Route::post('/messages/send', [TutorController::class, 'sendMessage']);
     Route::put('/messages/{id}/read', [TutorController::class, 'markMessageAsRead']);

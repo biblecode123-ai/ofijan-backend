@@ -21,6 +21,14 @@ class UniversityReviewController extends BaseController
             return $this->errorResponse('University not found', 404);
         }
 
+        // Return empty if table is missing instead of 500
+        if (!\Schema::hasTable('university_reviews')) {
+            return response()->json([
+                'success' => true,
+                'data' => ['reviews' => [], 'avg_rating' => 0, 'total_reviews' => 0],
+            ]);
+        }
+
         try {
             $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
 
