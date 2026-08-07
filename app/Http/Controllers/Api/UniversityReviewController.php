@@ -12,24 +12,23 @@ class UniversityReviewController extends BaseController
 {
     public function index(Request $request, string $id)
     {
-        $university = $this->findUniversity($id);
-
-        if (!$university) {
-            // Log if it exists but is soft-deleted
-            $softDeleted = \App\Models\University::withTrashed()->where('id', $id)->orWhere('slug', $id)->exists();
-            \Log::warning("Review index failed: university id={$id} not found. SoftDeleted: " . ($softDeleted ? 'true' : 'false'));
-            return $this->errorResponse('University not found', 404);
-        }
-
-        // Return empty if table is missing instead of 500
-        if (!\Schema::hasTable('university_reviews')) {
-            return response()->json([
-                'success' => true,
-                'data' => ['reviews' => [], 'avg_rating' => 0, 'total_reviews' => 0],
-            ]);
-        }
-
         try {
+            $university = $this->findUniversity($id);
+
+            if (!$university) {
+                \Log::warning("Review index failed: university id={$id} not found.");
+                return $this->errorResponse('University not found', 404);
+            }
+
+            // Verify table existence safely
+            if (!\Schema::hasTable('university_reviews')) {
+                \Log::error("Table university_reviews is missing on production!");
+                return response()->json([
+                    'success' => true,
+                    'data' => ['reviews' => [], 'avg_rating' => 0, 'total_reviews' => 0],
+                ]);
+            }
+
             $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
 
             $reviews = $university->reviews()
@@ -49,7 +48,6 @@ class UniversityReviewController extends BaseController
                     'total_reviews' => $totalReviews,
                 ],
                 'meta' => [
-                    'version' => 'v1',
                     'pagination' => [
                         'current_page' => $reviews->currentPage(),
                         'per_page' => $reviews->perPage(),
@@ -59,8 +57,10 @@ class UniversityReviewController extends BaseController
                 ],
             ]);
         } catch (\Throwable $e) {
-            \Log::error("Review index failed for university id={$id}: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            return $this->serverErrorResponse('Failed to load reviews', 500);
+            \Log::error("CRITICAL ERROR in Review index for university id={$id}: " . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['success' => false, 'message' => 'Internal Server Error: ' . $e->getMessage()], 500);
         }
     }
 
