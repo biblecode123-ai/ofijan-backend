@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/tutor-applications', [TutorApplicationController::class, 'apply']);
     Route::get('/tutor-applications/status', [TutorApplicationController::class, 'status']);
     Route::get('/tutor-applications/mine', [TutorApplicationController::class, 'myApplication']);
+    Route::post('/tutor-applications/{id}/documents', [TutorApplicationController::class, 'uploadDocument']);
 });
 
 // ==============================================================

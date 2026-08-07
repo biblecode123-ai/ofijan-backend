@@ -6,7 +6,10 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Requests\V1\TutorMarketplace\TutorApplicationRequest;
 use App\Services\TutorMarketplace\TutorApplicationService;
 use App\Http\Resources\V1\TutorMarketplace\TutorApplicationResource;
+use App\Models\TutorMarketplace\TutorDocument;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\TutorMarketplace\TutorApplication;
 
 /**
@@ -124,5 +127,71 @@ class TutorApplicationController extends BaseController
         }
 
         return $this->successResponse(new TutorApplicationResource($application));
+    }
+
+    /**
+     * Upload a verification document for a tutor application.
+     *
+     * @OA\Post(
+     *     path="/tutor-applications/{id}/documents",
+     *     summary="Upload a verification document",
+     *     description="Attach a supporting document (national ID, certificate, etc.) to the authenticated user's own pending application.",
+     *     tags={"Tutor Applications"},
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(property="document_type", type="string", enum={"national_id","certificate","profile_photo","other"}),
+     *                 @OA\Property(property="document", type="string", format="binary")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Document uploaded"),
+     *     @OA\Response(response=403, description="Not your application"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
+    public function uploadDocument(Request $request, $id): JsonResponse
+    {
+        $user = $request->user();
+
+        $application = TutorApplication::where('id', $id)->first();
+
+        if (!$application) {
+            return $this->notFoundResponse('Application not found.');
+        }
+
+        if ((int) $application->user_id !== (int) $user->id) {
+            return $this->errorResponse('You can only upload documents to your own application.', 403);
+        }
+
+        if ($application->status === 'approved') {
+            return $this->errorResponse('This application has already been approved.', 422);
+        }
+
+        $validated = $request->validate([
+            'document_type' => ['required', 'string', 'in:national_id,certificate,profile_photo,other'],
+            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
+        ]);
+
+        $file = $validated['document'];
+        $path = $file->store('tutor-documents', 'public');
+
+        $document = TutorDocument::create([
+            'tutor_profile_id' => null,
+            'tutor_application_id' => $application->id,
+            'document_type' => $validated['document_type'],
+            'file_path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'file_size' => $file->getSize(),
+            'verification_status' => 'pending',
+        ]);
+
+        $document->load('application');
+
+        return $this->createdResponse($document, 'Document uploaded successfully and is pending review.');
     }
 }
