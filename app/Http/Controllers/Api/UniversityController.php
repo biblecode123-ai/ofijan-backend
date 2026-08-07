@@ -82,6 +82,9 @@ class UniversityController extends BaseController
             $university = $this->findUniversity($id);
 
             if (!$university) {
+                // Log if it exists but is soft-deleted
+                $softDeleted = University::withTrashed()->where('id', $id)->orWhere('slug', $id)->exists();
+                \Log::warning("University show failed: id={$id} not found. SoftDeleted: " . ($softDeleted ? 'true' : 'false'));
                 return $this->errorResponse('University not found', 404);
             }
 
@@ -89,7 +92,7 @@ class UniversityController extends BaseController
                 new UniversityResource($university)
             );
         } catch (\Throwable $e) {
-            \Log::error("University show failed for id={$id}: " . $e->getMessage());
+            \Log::error("University show failed for id={$id}: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
             return $this->errorResponse('University not found', 404);
         }
     }

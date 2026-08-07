@@ -15,37 +15,45 @@ class UniversityReviewController extends BaseController
         $university = $this->findUniversity($id);
 
         if (!$university) {
+            // Log if it exists but is soft-deleted
+            $softDeleted = \App\Models\University::withTrashed()->where('id', $id)->orWhere('slug', $id)->exists();
+            \Log::warning("Review index failed: university id={$id} not found. SoftDeleted: " . ($softDeleted ? 'true' : 'false'));
             return $this->errorResponse('University not found', 404);
         }
 
-        $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
+        try {
+            $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
 
-        $reviews = $university->reviews()
-            ->with('user:id,name')
-            ->latest()
-            ->paginate($perPage);
+            $reviews = $university->reviews()
+                ->with('user:id,name')
+                ->latest()
+                ->paginate($perPage);
 
-        $avgRating = $university->reviews()->avg('rating');
-        $totalReviews = $university->reviews()->count();
+            $avgRating = $university->reviews()->avg('rating');
+            $totalReviews = $university->reviews()->count();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Success',
-            'data' => [
-                'reviews' => $reviews->items(),
-                'avg_rating' => (float) $avgRating,
-                'total_reviews' => $totalReviews,
-            ],
-            'meta' => [
-                'version' => 'v1',
-                'pagination' => [
-                    'current_page' => $reviews->currentPage(),
-                    'per_page' => $reviews->perPage(),
-                    'total' => $reviews->total(),
-                    'total_pages' => $reviews->lastPage(),
+            return response()->json([
+                'success' => true,
+                'message' => 'Success',
+                'data' => [
+                    'reviews' => $reviews->items(),
+                    'avg_rating' => (float) $avgRating,
+                    'total_reviews' => $totalReviews,
                 ],
-            ],
-        ]);
+                'meta' => [
+                    'version' => 'v1',
+                    'pagination' => [
+                        'current_page' => $reviews->currentPage(),
+                        'per_page' => $reviews->perPage(),
+                        'total' => $reviews->total(),
+                        'total_pages' => $reviews->lastPage(),
+                    ],
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error("Review index failed for university id={$id}: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return $this->serverErrorResponse('Failed to load reviews', 500);
+        }
     }
 
     public function store(Request $request, string $id)
@@ -53,23 +61,29 @@ class UniversityReviewController extends BaseController
         $university = $this->findUniversity($id);
 
         if (!$university) {
+            \Log::warning("Review store failed: university id={$id} not found.");
             return $this->errorResponse('University not found', 404);
         }
 
-        $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'review' => 'nullable|string|max:5000',
-        ]);
+        try {
+            $validated = $request->validate([
+                'rating' => 'required|integer|min:1|max:5',
+                'review' => 'nullable|string|max:5000',
+            ]);
 
-        $review = UniversityReview::updateOrCreate(
-            ['user_id' => $request->user()->id, 'university_id' => $university->id],
-            ['rating' => $validated['rating'], 'review' => $validated['review'] ?? null],
-        );
+            $review = UniversityReview::updateOrCreate(
+                ['user_id' => $request->user()->id, 'university_id' => $university->id],
+                ['rating' => $validated['rating'], 'review' => $validated['review'] ?? null],
+            );
 
-        return $this->successResponse(
-            $review->load('user:id,name'),
-            'Review submitted successfully'
-        );
+            return $this->successResponse(
+                $review->load('user:id,name'),
+                'Review submitted successfully'
+            );
+        } catch (\Throwable $e) {
+            \Log::error("Review store failed for university id={$id}: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return $this->serverErrorResponse('Failed to submit review', 500);
+        }
     }
 
     public function destroy(Request $request, int $reviewId)
