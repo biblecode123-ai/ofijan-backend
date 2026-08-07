@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $tutor_profile_id
  * @property string $subject_name
  * @property array|null $grade_levels
+ * @property string|null $region
  * @property bool $is_active
  * @property-read TutorProfile $tutorProfile
  */
@@ -22,6 +23,7 @@ class TutorSubject extends Model
         'tutor_profile_id',
         'subject_name',
         'grade_levels',
+        'region',
         'is_active',
     ];
 

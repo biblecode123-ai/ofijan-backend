@@ -105,6 +105,21 @@ class TutorController extends BaseController
             });
         }
 
+        // Doc: GET /tutors accepts a `region` query param — "Nearby tutors".
+        // The tutor's region comes from their apply-form LocationPicker and is
+        // persisted on the profile; subject rows carry it too (tutor_subjects.region).
+        if ($request->has('region') && trim((string) $request->region) !== '') {
+            $region = trim((string) $request->region);
+            $query->where(function ($q) use ($region) {
+                // Match the profile's region OR any regional subject row, so
+                // tutors who registered regional subjects are found too.
+                $q->where('region', 'like', '%' . $region . '%')
+                    ->orWhereHas('subjects', function ($sq) use ($region) {
+                        $sq->where('region', 'like', '%' . $region . '%');
+                    });
+            });
+        }
+
         $tutors = $query->paginate(10);
 
         return $this->paginatedResponse($tutors);
@@ -114,11 +129,17 @@ class TutorController extends BaseController
      * Distinct subjects tutors have registered, optionally filtered by
      * `grade_level` (the request-a-tutor form fetches these after the
      * requester picks a grade). Public endpoint — no auth required.
+     *
+     * For grades 6–8 the Ethiopian primary curriculum is region-based: each
+     * region teaches its own mother-tongue subject (e.g. Afaan Oromoo in
+     * Oromia, Tigrigna in Tigray). Pass `region` to have that subject appended
+     * to the list for those grades.
      */
     public function getSubjects(Request $request): JsonResponse
     {
         try {
             $grade = $request->query('grade_level');
+            $region = $request->query('region');
 
             $query = TutorSubject::where('is_active', true)
                 ->whereHas('tutorProfile', function ($q) {
@@ -126,19 +147,63 @@ class TutorController extends BaseController
                 });
 
             if ($grade !== null && $grade !== '') {
-                // grade_levels is a JSON array of strings, e.g. ["6","8","9"]
-                $query->whereJsonContains('grade_levels', (string) $grade);
+                // grade_levels is a JSON array of strings, e.g. ["6","8","9"].
+                // whereJsonContains is MySQL-only (Laravel's sqlite grammar
+                // throws), so match the quote-wrapped token with LIKE — same
+                // result on MySQL and SQLite, keeping this endpoint testable
+                // on the sqlite smoke-test database.
+                $query->where('grade_levels', 'like', '%"' . $grade . '"%');
             }
 
             $subjects = $query->select('subject_name')
                 ->distinct()
                 ->orderBy('subject_name')
-                ->pluck('subject_name');
+                ->pluck('subject_name')
+                ->toArray();
+
+            // Regional mother-tongue subjects for the primary grades (6–8).
+            // Several regions teach more than one language (e.g. Gambela:
+            // Nuer, Anuak, Majang), so append every subject for the region.
+            if ($grade !== null && $grade !== '' && in_array((string) $grade, ['6', '7', '8'], true)) {
+                $regional = $this->regionalLanguageSubjects($region);
+                foreach ($regional as $subject) {
+                    if (!in_array($subject, $subjects, true)) {
+                        $subjects[] = $subject;
+                    }
+                }
+                sort($subjects);
+            }
 
             return $this->successResponse($subjects, 'Subjects retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Error retrieving subjects', $e);
         }
+    }
+
+    /**
+     * Regional language (mother-tongue) subjects taught in grades 6–8, keyed
+     * by Ethiopian region. Region labels come from the map/geocoder (e.g.
+     * "Oromia Region, Ethiopia"), so matching is a case-insensitive fragment
+     * check that tolerates spellings like Oromia/Oromiya and Tigray/Tigrai.
+     *
+     * The canonical map lives in config/tutor.php (mirrored by the frontend's
+     * regionalSubjects.ts) — several regions teach multiple languages.
+     */
+    private function regionalLanguageSubjects(?string $region): array
+    {
+        if ($region === null || trim($region) === '') {
+            return [];
+        }
+
+        $r = mb_strtolower(trim($region));
+
+        foreach (config('tutor.regional_subjects', []) as $needle => $subjects) {
+            if (str_contains($r, $needle)) {
+                return $subjects;
+            }
+        }
+
+        return [];
     }
 
     public function getTutorStats(Request $request): JsonResponse
@@ -444,8 +509,22 @@ class TutorController extends BaseController
     {
         try {
             $tutors = TutorProfile::where('status', 'active')
-                ->with(['student:id,name', 'grades', 'subjects'])
-                ->paginate(10);
+                ->with(['student:id,name', 'grades', 'subjects']);
+
+            // "Nearby tutors" — filter by the tutor's region (from their
+            // apply-form LocationPicker), matching the profile or regional
+            // subject rows so regional subjects surface correctly.
+            if ($request->has('region') && trim((string) $request->region) !== '') {
+                $region = trim((string) $request->region);
+                $tutors->where(function ($q) use ($region) {
+                    $q->where('region', 'like', '%' . $region . '%')
+                        ->orWhereHas('subjects', function ($sq) use ($region) {
+                            $sq->where('region', 'like', '%' . $region . '%');
+                        });
+                });
+            }
+
+            $tutors = $tutors->paginate(10);
 
             $showcases = ShowcasedStudent::where('status', 'active')
                 ->where(function ($query) {
@@ -459,6 +538,13 @@ class TutorController extends BaseController
                         ->orWhere('end_date', '>=', $now);
                 })
                 ->with(['student:id,name', 'tutorProfile.grades'])
+                // "Top Achievers" ranked by the tutor's rating, best first
+                // (COALESCE keeps profiles without a rating at the bottom).
+                ->orderByDesc(
+                    TutorProfile::selectRaw('COALESCE(average_rating, 0)')
+                        ->whereColumn('tutor_profiles.id', 'showcased_students.tutor_profile_id')
+                        ->limit(1)
+                )
                 ->paginate(10);
 
             return $this->successResponse([

@@ -128,6 +128,10 @@ class TutorApplicationService
                         'tutor_profile_id' => $profile->id,
                         'subject_name' => is_string($subject) ? $subject : ($subject['name'] ?? ''),
                         'grade_levels' => $application->grade_levels,
+                        // Persist the region the tutor selected so the marketplace
+                        // can filter "Nearby tutors" by region and surface
+                        // regional subjects on profile cards.
+                        'region' => $application->region,
                         'is_active' => true,
                     ]);
                 }

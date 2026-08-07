@@ -46,6 +46,7 @@ class TutorListResource extends JsonResource
                         'id' => $subject->id,
                         'subject_name' => $subject->subject_name,
                         'grade_levels' => $subject->grade_levels,
+                        'region' => $subject->region,
                     ];
                 });
             }),
