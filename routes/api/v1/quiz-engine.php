@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\QuizEngine\AdminQuizController;
+use App\Http\Controllers\Api\V1\QuizEngine\GamificationController;
 use App\Http\Controllers\Api\V1\QuizEngine\QuizEngineController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/quiz-engine/attempts/{attempt}/answers', [QuizEngineController::class, 'answer']);
     Route::post('/quiz-engine/attempts/{attempt}/submit', [QuizEngineController::class, 'submit']);
     Route::get('/quiz-engine/attempts/{attempt}/result', [QuizEngineController::class, 'result']);
+
+    // Gamification read endpoints: league tiers, leaderboard, profile.
+    Route::get('/quiz-engine/leagues', [GamificationController::class, 'leagues']);
+    Route::get('/quiz-engine/leaderboard', [GamificationController::class, 'leaderboard']);
+    Route::get('/quiz-engine/me', [GamificationController::class, 'me']);
 });

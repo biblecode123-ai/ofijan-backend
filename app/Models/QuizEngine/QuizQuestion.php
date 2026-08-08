@@ -13,7 +13,12 @@ class QuizQuestion extends Model
 {
     protected $table = 'quiz_engine_quiz_questions';
 
-    protected $fillable = ['quiz_id', 'question_id', 'position'];
+    protected $fillable = ['quiz_id', 'question_id', 'position', 'points'];
+
+    protected $casts = [
+        'position' => 'integer',
+        'points' => 'integer',
+    ];
 
     public function quiz(): BelongsTo
     {

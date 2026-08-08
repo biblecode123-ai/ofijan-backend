@@ -5,6 +5,7 @@ namespace App\Services\QuizEngine;
 use App\Models\QuizEngine\Answer;
 use App\Models\QuizEngine\Attempt;
 use App\Models\QuizEngine\AttemptQuestion;
+use App\Models\QuizEngine\League;
 use App\Models\QuizEngine\QuestionStats;
 use App\Models\QuizEngine\Quiz;
 use App\Models\QuizEngine\Streak;
@@ -51,11 +52,29 @@ class QuizEngineService
             }
 
             $publishedAt = now();
-            $locked->update([
+            $updates = [
                 'status' => Quiz::STATUS_PUBLISHED,
                 'published_at' => $publishedAt,
                 'expires_at' => $publishedAt->copy()->addHours(self::PUBLISH_WINDOW_HOURS),
-            ]);
+            ];
+
+            // Design v2: automatic league assignment. An explicit league_id
+            // wins; otherwise derive from the quiz's XP-weighted difficulty,
+            // falling back to the creator's league, and snapshot it here so
+            // every XP award and leaderboard row shares one league.
+            if ($locked->league_id === null) {
+                $league = $this->resolveQuizLeague($locked);
+                if ($league) {
+                    $updates['league_id'] = $league->id;
+                }
+            }
+
+            $locked->update($updates);
+
+            // league was eager-loaded (Quiz $with = ['league']) before the
+            // auto-assignment above; drop it so any caller re-reads the fresh
+            // relation instead of a stale null.
+            $locked->unsetRelation('league');
 
             Log::channel('daily')->info('quiz_published', [
                 'quiz_id' => $locked->id,
@@ -407,12 +426,77 @@ class QuizEngineService
     // ------------------------------------------------------------------
 
     /**
+     * Difficulty multipliers per computed question difficulty level. Shared
+     * by awardXp() and quizXpWeight() so XP earnings and league derivation
+     * always agree on what a question is worth.
+     */
+    private function difficultyMultipliers(PointService $points): array
+    {
+        return [
+            'easy' => (float) $points->getSetting('xp_difficulty_easy', 1.0),
+            'medium' => (float) $points->getSetting('xp_difficulty_medium', 1.25),
+            'hard' => (float) $points->getSetting('xp_difficulty_hard', 1.5),
+            'unknown' => 1.0,
+        ];
+    }
+
+    /**
+     * The quiz's XP-weighted difficulty: Σ(points × difficulty multiplier)
+     * across every question. Used to auto-assign a league at publish time
+     * (points fall back to xp_base_per_question for legacy quizzes).
+     */
+    private function quizXpWeight(Quiz $quiz): int
+    {
+        $points = app(PointService::class);
+        $basePerQuestion = (int) $points->getSetting('xp_base_per_question', 10);
+        $multipliers = $this->difficultyMultipliers($points);
+
+        $weight = 0;
+        foreach ($quiz->quizQuestions()->with('question')->get() as $pq) {
+            $level = $pq->question?->difficulty_level ?? 'unknown';
+            $multiplier = $multipliers[$level] ?? 1.0;
+            $questionPoints = $pq->points ?? $basePerQuestion;
+            $weight += (int) round($questionPoints * $multiplier);
+        }
+
+        return $weight;
+    }
+
+    /**
+     * The league a quiz belongs to when none was assigned explicitly: the
+     * highest active league whose min_xp the quiz's XP-weighted difficulty
+     * satisfies, falling back to the creator's league (derived from the
+     * creator's lifetime XP). Null when neither resolves.
+     */
+    private function resolveQuizLeague(Quiz $quiz): ?League
+    {
+        $weight = $this->quizXpWeight($quiz);
+
+        $league = League::where('is_active', true)
+            ->where('min_xp', '<=', $weight)
+            ->orderByDesc('tier_order')
+            ->first();
+
+        if ($league) {
+            return $league;
+        }
+
+        $creator = $quiz->creator;
+        return $creator ? League::forStudent($creator) : null;
+    }
+
+    /**
      * Awards XP for a finalized attempt. Idempotent: the UNIQUE constraint on
      * quiz_engine_xp_awards.attempt_id is the hard backstop; the exists()
      * check makes retries cheap instead of throwing a duplicate-key error.
      *
-     * XP = Σ(correct answer × difficulty multiplier) + completion bonus
-     *      + accuracy bonus (>=90%) + streak milestone bonus.
+     * XP = Σ(correct answer × question points × difficulty multiplier)
+     *      + completion bonus + accuracy bonus (>=90%) + streak milestone bonus.
+     *
+     * Question points come from quiz_engine_quiz_questions (design v2 — copied
+     * from the source exam's exam_questions pivot at creation time). A NULL
+     * points value falls back to xp_base_per_question so legacy quizzes keep
+     * their behavior.
      *
      * Also updates the student's daily participation (user_daily_analytics)
      * and streak, all inside the caller's transaction.
@@ -431,17 +515,16 @@ class QuizEngineService
 
         $points = app(PointService::class);
 
-        // 1) Base XP: per correct answer × difficulty multiplier.
+        // 1) Base XP: Σ correct answer × question points × difficulty multiplier.
         $basePerQuestion = (int) $points->getSetting('xp_base_per_question', 10);
-        $difficultyMultipliers = [
-            'easy' => (float) $points->getSetting('xp_difficulty_easy', 1.0),
-            'medium' => (float) $points->getSetting('xp_difficulty_medium', 1.25),
-            'hard' => (float) $points->getSetting('xp_difficulty_hard', 1.5),
-            'unknown' => 1.0,
-        ];
+        $difficultyMultipliers = $this->difficultyMultipliers($points);
 
         $answers = $attempt->answers()->with('question')->get();
         $correct = $answers->filter(fn ($a) => (bool) $a->is_correct);
+
+        // Per-question point values (design v2), keyed by question_id.
+        $pointsByQuestion = $attempt->quiz?->quizQuestions()
+            ?->pluck('points', 'question_id') ?? collect();
 
         $baseXp = 0;
         $difficultyBonus = 0;
@@ -449,9 +532,13 @@ class QuizEngineService
             // Computed accessor — reads question_stats, never the raw column.
             $level = $answer->question?->difficulty_level ?? 'unknown';
             $multiplier = $difficultyMultipliers[$level] ?? 1.0;
-            $questionXp = (int) round($basePerQuestion * $multiplier);
-            $baseXp += $basePerQuestion;
-            $difficultyBonus += max(0, $questionXp - $basePerQuestion);
+            // Explicit 0 points pays 0 base XP (admin's design choice); only
+            // NULL falls back to the configured base so legacy quizzes keep
+            // their behavior.
+            $questionPoints = (int) ($pointsByQuestion[$answer->question_id] ?? $basePerQuestion);
+            $questionXp = (int) round($questionPoints * $multiplier);
+            $baseXp += $questionPoints;
+            $difficultyBonus += max(0, $questionXp - $questionPoints);
         }
 
         // 2) Completion + accuracy bonus.
@@ -461,7 +548,7 @@ class QuizEngineService
             : 0;
 
         // 3) Streak: advance only on the first completed attempt of the day,
-        //    then apply the configured milestone bonus (3/7/30 days).
+        //    then apply the configured milestone bonus (any xp_streak_day_N).
         $streak = $this->updateStreak($attempt->student_id);
         $streakBonus = $this->streakMilestoneBonus($streak, $points);
 
@@ -541,17 +628,13 @@ class QuizEngineService
     }
 
     /**
-     * XP bonus when the streak reaches a configured milestone day
-     * (points_settings xp_streak_day_3 / _7 / _30, defaults 50/150/500).
+     * XP bonus when the streak reaches a configured milestone day. Reads the
+     * shared dynamic map — any points_settings key xp_streak_day_N works
+     * (defaults 3/7/30 → 50/150/500), so a new milestone needs no code.
      */
     private function streakMilestoneBonus(Streak $streak, PointService $points): int
     {
-        $defaults = [3 => 50, 7 => 150, 30 => 500];
-
-        return (int) $points->getSetting(
-            "xp_streak_day_{$streak->current_streak}",
-            $defaults[$streak->current_streak] ?? 0
-        );
+        return (int) ($points->getStreakMilestones()[$streak->current_streak] ?? 0);
     }
 
     // ------------------------------------------------------------------

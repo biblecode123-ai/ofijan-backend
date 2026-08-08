@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Illuminate\Support\Carbon|null $expires_at
  * @property int $duration_minutes
  * @property int $created_by
+ * @property int|null $league_id
+ * @property int|null $source_exam_id
  */
 class Quiz extends Model
 {
@@ -41,6 +43,7 @@ class Quiz extends Model
         'duration_minutes',
         'created_by',
         'league_id',
+        'source_exam_id',
     ];
 
     protected $with = ['league'];
@@ -61,6 +64,15 @@ class Quiz extends Model
         return $this->belongsTo(League::class);
     }
 
+    /**
+     * The exam this quiz was sourced from (design v2). Null for legacy
+     * manually-assembled quizzes.
+     */
+    public function sourceExam(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Exam::class, 'source_exam_id');
+    }
+
     public function xpAwards(): HasMany
     {
         return $this->hasMany(XpAward::class);
@@ -79,7 +91,7 @@ class Quiz extends Model
     public function questions()
     {
         return $this->belongsToMany(\App\Models\Question::class, 'quiz_engine_quiz_questions', 'quiz_id', 'question_id')
-            ->withPivot('position')
+            ->withPivot('position', 'points')
             ->orderBy('quiz_engine_quiz_questions.position');
     }
 
