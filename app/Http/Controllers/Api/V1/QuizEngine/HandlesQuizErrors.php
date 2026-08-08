@@ -26,6 +26,7 @@ trait HandlesQuizErrors
                 'QUESTION_NOT_IN_ATTEMPT' => 422,
                 'INVALID_OPTION' => 422,
                 'LEAGUE_NOT_FOUND' => 422,
+                'LEAGUE_HAS_QUIZZES' => 422,
             ];
 
             return response()->json(

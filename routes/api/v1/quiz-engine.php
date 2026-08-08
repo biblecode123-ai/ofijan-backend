@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\QuizEngine\AdminLeagueController;
 use App\Http\Controllers\Api\V1\QuizEngine\AdminQuizController;
 use App\Http\Controllers\Api\V1\QuizEngine\GamificationController;
 use App\Http\Controllers\Api\V1\QuizEngine\QuizEngineController;
@@ -19,9 +20,19 @@ Route::get('/quiz-engine/quizzes', [QuizEngineController::class, 'index']);
 // Admin: full quiz lifecycle.
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('quiz-engine/admin')->group(function () {
     Route::get('/quizzes', [AdminQuizController::class, 'index']);
+    Route::get('/quizzes/{quiz}', [AdminQuizController::class, 'show']);
     Route::post('/quizzes', [AdminQuizController::class, 'store']);
+    Route::put('/quizzes/{quiz}', [AdminQuizController::class, 'update']);
     Route::post('/quizzes/{quiz}/publish', [AdminQuizController::class, 'publish']);
+    Route::post('/quizzes/{quiz}/archive', [AdminQuizController::class, 'archive']);
     Route::delete('/quizzes/{quiz}', [AdminQuizController::class, 'destroy']);
+
+    // League tiers are open-ended: any admin may create arbitrary leagues
+    // (Science, Social Science, Haramaya University, Football Fan, ...).
+    Route::get('/leagues', [AdminLeagueController::class, 'index']);
+    Route::post('/leagues', [AdminLeagueController::class, 'store']);
+    Route::put('/leagues/{league}', [AdminLeagueController::class, 'update']);
+    Route::delete('/leagues/{league}', [AdminLeagueController::class, 'destroy']);
 });
 
 // Student: start / resume / answer / submit / result. Ownership is enforced server-side.

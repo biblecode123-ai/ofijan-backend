@@ -31,6 +31,42 @@ class PointService
     }
 
     /**
+     * Every streak milestone as [day => bonus_xp], merged over the built-in
+     * 3/7/30 defaults. Reads ANY active points_settings key of the form
+     * xp_streak_day_N, so a new milestone (e.g. day 14) is pure configuration
+     * — no code change needed in the award path or /quiz-engine/me.
+     */
+    public function getStreakMilestones(): array
+    {
+        return Cache::remember('points_setting:streak_milestones', 3600, function () {
+            $defaults = [3 => 50, 7 => 150, 30 => 500];
+
+            // Note: `_` is a LIKE single-char wildcard, so the loose pattern
+            // can match near-misses (e.g. xp_streak_day3); the regex below is
+            // the exact-shape gate that enforces the xp_streak_day_N contract.
+            $configured = PointsSetting::active()
+                ->where('key', 'like', 'xp_streak_day%')
+                ->get()
+                ->mapWithKeys(function (PointsSetting $setting) {
+                    if (!preg_match('/^xp_streak_day_(\d+)$/', $setting->key, $m)) {
+                        return [];
+                    }
+                    return [(int) $m[1] => (int) $this->parseValue($setting->value)];
+                })
+                // Day validation only — a configured 0 must stay 0 (it is how
+                // an admin disables a milestone; the old per-day getSetting
+                // returned 0, never the default). array_replace keeps it.
+                ->filter(fn ($bonus, $day) => $day > 0)
+                ->all();
+
+            $milestones = array_replace($defaults, $configured);
+            ksort($milestones);
+
+            return $milestones;
+        });
+    }
+
+    /**
      * Get user's total points.
      */
     public function getUserPoints(User $user): int
@@ -163,6 +199,7 @@ class PointService
      */
     public function clearSettingsCache(): void
     {
+        Cache::forget('points_setting:streak_milestones');
         Cache::forget('points_setting:*');
     }
 }

@@ -35,6 +35,91 @@ class AdminQuizController extends BaseController
     }
 
     /**
+     * Full admin view of a single quiz: configuration, league, source exam
+     * provenance and the persisted question set (position + points).
+     */
+    public function show(Request $request, Quiz $quiz): JsonResponse
+    {
+        try {
+            $quiz->load(['league', 'sourceExam', 'quizQuestions.question']);
+
+            return $this->successResponse([
+                'id' => $quiz->id,
+                'title' => $quiz->title,
+                'description' => $quiz->description,
+                'status' => $quiz->status,
+                'published_at' => $quiz->published_at?->toIso8601String(),
+                'expires_at' => $quiz->expires_at?->toIso8601String(),
+                'duration_minutes' => $quiz->duration_minutes,
+                'league_id' => $quiz->league_id,
+                'league' => $quiz->league ? [
+                    'id' => $quiz->league->id,
+                    'name' => $quiz->league->name,
+                    'slug' => $quiz->league->slug,
+                    'tier_order' => $quiz->league->tier_order,
+                    'icon' => $quiz->league->icon,
+                ] : null,
+                'source_exam_id' => $quiz->source_exam_id,
+                'source_exam' => $quiz->sourceExam ? [
+                    'id' => $quiz->sourceExam->id,
+                    'exam_title' => $quiz->sourceExam->exam_title,
+                ] : null,
+                // Deterministic: order by position (never rely on PK order).
+                'questions' => $quiz->quizQuestions
+                    ->sortBy('position')
+                    ->values()
+                    ->map(fn (QuizQuestion $pq) => [
+                        'question_id' => $pq->question_id,
+                        'position' => $pq->position,
+                        'points' => $pq->points,
+                        'question_text' => $pq->question?->question_text,
+                        'question_type' => $pq->question?->question_type,
+                    ]),
+                'attempts_count' => $quiz->attempts()->count(),
+            ], 'Quiz detail');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * Edits a DRAFT quiz's quiz-specific configuration: title, description,
+     * duration_minutes and league assignment. Published/expired/archived
+     * quizzes are immutable — the question set is owned by the source exam
+     * and is re-synced at creation time, not here.
+     */
+    public function update(Request $request, Quiz $quiz): JsonResponse
+    {
+        try {
+            if ($quiz->status !== Quiz::STATUS_DRAFT) {
+                throw new QuizEngineException('QUIZ_NOT_PUBLISHABLE', 422);
+            }
+
+            $validated = $request->validate([
+                'title' => 'sometimes|required|string|max:255',
+                'description' => 'nullable|string',
+                'duration_minutes' => 'sometimes|required|integer|min:1|max:6000',
+                'league_id' => 'nullable|exists:leagues,id',
+            ]);
+
+            $quiz->update($validated);
+
+            return $this->successResponse([
+                'id' => $quiz->id,
+                'title' => $quiz->title,
+                'description' => $quiz->description,
+                'status' => $quiz->status,
+                'duration_minutes' => $quiz->duration_minutes,
+                'league_id' => $quiz->league_id,
+            ], 'Quiz updated');
+        } catch (ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
      * Design v2: a quiz is created from an existing exam. The question set
      * and per-question points are copied from the exam_questions pivot
      * (ordered by order_number) — the admin never hand-picks question_ids.
@@ -106,6 +191,35 @@ class AdminQuizController extends BaseController
                     'icon' => $quiz->league->icon,
                 ] : null,
             ], 'Quiz published');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * Archives a published or expired quiz. Archived quizzes are hidden from
+     * students (assertQuizAvailable only accepts status=published). Drafts
+     * should be deleted, not archived. Idempotent: archiving an already-
+     * archived quiz is a successful no-op so retries never 422.
+     */
+    public function archive(Request $request, Quiz $quiz): JsonResponse
+    {
+        try {
+            // Idempotent: archiving an already-archived quiz is a successful
+            // no-op so client retries never 422.
+            if ($quiz->status !== Quiz::STATUS_ARCHIVED
+                && !in_array($quiz->status, [Quiz::STATUS_PUBLISHED, Quiz::STATUS_EXPIRED], true)) {
+                throw new QuizEngineException('QUIZ_NOT_PUBLISHABLE', 422);
+            }
+
+            if ($quiz->status !== Quiz::STATUS_ARCHIVED) {
+                $quiz->update(['status' => Quiz::STATUS_ARCHIVED]);
+            }
+
+            return $this->successResponse([
+                'id' => $quiz->id,
+                'status' => $quiz->status,
+            ], 'Quiz archived');
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }

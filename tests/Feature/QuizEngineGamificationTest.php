@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\ExamCategory;
+use App\Models\PointsSetting;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\QuestionStat;
@@ -296,6 +297,59 @@ class QuizEngineGamificationTest extends BaseTestCase
             if ($day === 3) {
                 $this->assertNotNull($award, 'Day-3 attempt must have an award.');
                 $this->assertSame(50, $award->streak_bonus_xp, 'Day 3 milestone bonus (default 50).');
+            }
+        }
+    }
+
+    public function test_streak_milestone_bonus_honors_configured_non_default_day()
+    {
+        // A brand-new milestone (day 14) and an override of a default day —
+        // both pure points_settings configuration, zero code changes.
+        // group is a strict ENUM (referral|learning|social|session|limits|premium).
+        PointsSetting::create([
+            'key' => 'xp_streak_day_14',
+            'value' => '250',
+            'group' => 'learning',
+            'is_active' => true,
+        ]);
+        PointsSetting::create([
+            'key' => 'xp_streak_day_3',
+            'value' => '99',
+            'group' => 'learning',
+            'is_active' => true,
+        ]);
+        // Explicit 0 disables a milestone (no fallback to the 150 default).
+        PointsSetting::create([
+            'key' => 'xp_streak_day_7',
+            'value' => '0',
+            'group' => 'learning',
+            'is_active' => true,
+        ]);
+
+        $student = $this->makeStudent();
+
+        foreach (range(1, 14) as $day) {
+            $this->travelTo("2026-08-{$day} 09:00:00");
+            $q = $this->makeQuestion();
+            $attempt = $this->completeAttempt(
+                $this->makePublishedQuiz([$q], 30),
+                $student,
+                [$q],
+                1.0
+            );
+            $award = XpAward::where('attempt_id', $attempt->id)->first();
+
+            if ($day === 3) {
+                $this->assertNotNull($award, 'Day-3 attempt must have an award.');
+                $this->assertSame(99, $award->streak_bonus_xp, 'Configured xp_streak_day_3 override (99) must win over the 50 default.');
+            }
+            if ($day === 7) {
+                $this->assertNotNull($award, 'Day-7 attempt must have an award.');
+                $this->assertSame(0, $award->streak_bonus_xp, 'Configured 0 must disable the day-7 milestone (no default fallback).');
+            }
+            if ($day === 14) {
+                $this->assertNotNull($award, 'Day-14 attempt must have an award.');
+                $this->assertSame(250, $award->streak_bonus_xp, 'Configured day-14 milestone (250) must be paid with no code change.');
             }
         }
     }
