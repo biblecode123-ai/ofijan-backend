@@ -7,11 +7,20 @@ use App\Models\QuizLeaderboard;
 use App\Models\User;
 use App\Models\UserDailyAnalytics;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class QuizLeaderboardController extends BaseController
 {
-    public function index(): JsonResponse
+    /**
+     * GET /quiz/leaderboard?period=daily|weekly|monthly
+     *
+     * Returns the leaderboard for ONE period, scoped to the current window
+     * (period_start <= now <= period_end). Previously every period was mixed
+     * together and ranked globally — daily/weekly/monthly rows all ranked as
+     * one board. The requester's rank is computed inside the same window.
+     */
+    public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
 
@@ -19,9 +28,17 @@ class QuizLeaderboardController extends BaseController
             return $this->forbiddenResponse('Leaderboard access is premium-only.');
         }
 
-        $leaderboard = QuizLeaderboard::with('user')
-            ->orderBy('rank', 'asc')
-            ->paginate(10);
+        $period = $request->query('period', 'daily');
+        if (!in_array($period, ['daily', 'weekly', 'monthly'], true)) {
+            $period = 'daily';
+        }
+
+        $query = QuizLeaderboard::with('user')
+            ->where('period_type', $period)
+            ->whereDate('period_start', '<=', now())
+            ->whereDate('period_end', '>=', now());
+
+        $leaderboard = (clone $query)->orderBy('rank', 'asc')->paginate(10);
 
         $leaderboard->getCollection()->transform(function ($entry) use ($user) {
             return [
@@ -35,9 +52,10 @@ class QuizLeaderboardController extends BaseController
             ];
         });
 
-        $userRank = QuizLeaderboard::where('user_id', $user->id)->first();
+        $userRank = (clone $query)->where('user_id', $user->id)->first();
 
         return $this->successResponse([
+            'period' => $period,
             'leaderboard' => $leaderboard,
             'user_rank' => $userRank ? [
                 'rank' => $userRank->rank,
@@ -126,20 +144,21 @@ class QuizLeaderboardController extends BaseController
 
         $today = today();
 
+        // The index endpoint accepts ?period= — these URLs are the live ones.
         return $this->successResponse([
             'daily' => [
                 'date' => $today->toDateString(),
-                'url' => '/api/quiz/leaderboard/daily',
+                'url' => '/api/v1/quiz/leaderboard?period=daily',
             ],
             'weekly' => [
                 'week_start' => $today->startOfWeek()->toDateString(),
                 'week_end' => $today->endOfWeek()->toDateString(),
-                'url' => '/api/quiz/leaderboard/weekly',
+                'url' => '/api/v1/quiz/leaderboard?period=weekly',
             ],
             'monthly' => [
                 'month_start' => $today->startOfMonth()->toDateString(),
                 'month_end' => $today->endOfMonth()->toDateString(),
-                'url' => '/api/quiz/leaderboard/monthly',
+                'url' => '/api/v1/quiz/leaderboard?period=monthly',
             ],
         ]);
     }

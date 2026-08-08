@@ -158,12 +158,16 @@ class Leaderboard extends Model
     }
 
     /**
-     * Get average score (computed from participation).
+     * Get average score (computed from participation). Falls back to the
+     * stored average_score column when present, else score / participation.
      */
     public function getAverageScoreAttribute(): float
     {
+        if (isset($this->attributes['average_score']) && $this->attributes['average_score'] !== null) {
+            return round((float) $this->attributes['average_score'], 2);
+        }
         if ($this->participation_count > 0) {
-            return round($this->score, 2);
+            return round($this->score / $this->participation_count, 2);
         }
         return 0.0;
     }

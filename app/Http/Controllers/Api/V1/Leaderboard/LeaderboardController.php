@@ -99,7 +99,10 @@ class LeaderboardController extends BaseController
 
     public function getDailyLeaderboard(Request $request): JsonResponse
     {
+        // Scope to the current window: a "daily" board must show today's
+        // rows only, not every daily row ever recorded.
         $dailyLeaderboard = Leaderboard::where('leaderboard_type', 'daily')
+            ->inPeriod(now()->startOfDay(), now()->endOfDay())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -119,6 +122,7 @@ class LeaderboardController extends BaseController
     public function getWeeklyLeaderboard(Request $request): JsonResponse
     {
         $weeklyLeaderboard = Leaderboard::where('leaderboard_type', 'weekly')
+            ->inPeriod(now()->startOfWeek(), now()->endOfWeek())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -138,6 +142,7 @@ class LeaderboardController extends BaseController
     public function getMonthlyLeaderboard(Request $request): JsonResponse
     {
         $monthlyLeaderboard = Leaderboard::where('leaderboard_type', 'monthly')
+            ->inPeriod(now()->startOfMonth(), now()->endOfMonth())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -157,6 +162,7 @@ class LeaderboardController extends BaseController
     public function getYearlyLeaderboard(Request $request): JsonResponse
     {
         $yearlyLeaderboard = Leaderboard::where('leaderboard_type', 'yearly')
+            ->inPeriod(now()->startOfYear(), now()->endOfYear())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -232,7 +238,9 @@ class LeaderboardController extends BaseController
 
         $userPositions = [];
 
-        $leaderboardTypes = ['daily', 'weekly', 'monthly', 'all_time'];
+        // 'lifetime' is the canonical all-time type; 'all_time' was a typo
+        // that matched no rows, silently producing an empty position.
+        $leaderboardTypes = ['daily', 'weekly', 'monthly', 'lifetime'];
         foreach ($leaderboardTypes as $type) {
             $position = Leaderboard::where('leaderboard_type', $type)
                 ->where('score', '>', function ($query) use ($userId, $type) {

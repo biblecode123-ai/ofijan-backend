@@ -121,7 +121,9 @@ class QuizLeaderboard extends Model
     }
 
     /**
-     * Calculate and update rank within period
+     * Calculate and update rank within period. Dense ranking: entries with
+     * equal total_points share the same rank, and every row (including tied
+     * ones) is updated.
      */
     public static function recalculateRanks(string $periodType, string $periodStart): void
     {
@@ -132,9 +134,13 @@ class QuizLeaderboard extends Model
             ->get();
 
         $rank = 1;
+        $prevPoints = null;
         foreach ($entries as $entry) {
+            if ($prevPoints !== null && (int) $entry->total_points < (int) $prevPoints) {
+                $rank++;
+            }
             $entry->update(['rank' => $rank]);
-            $rank++;
+            $prevPoints = $entry->total_points;
         }
     }
 }

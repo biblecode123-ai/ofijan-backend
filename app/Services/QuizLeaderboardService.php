@@ -171,17 +171,18 @@ class QuizLeaderboardService
             ->orderByDesc('total_points')
             ->get();
 
+        // Dense ranking: ties share a rank; every row (including tied ones)
+        // is persisted so stale ranks never survive a recalculation.
         $rank = 1;
         $prevPoints = null;
 
         foreach ($entries as $entry) {
-            if ($entry->total_points === $prevPoints) {
-                continue;
+            if ($prevPoints !== null && $entry->total_points < $prevPoints) {
+                $rank++;
             }
             $entry->rank = $rank;
             $entry->save();
             $prevPoints = $entry->total_points;
-            $rank++;
         }
     }
 

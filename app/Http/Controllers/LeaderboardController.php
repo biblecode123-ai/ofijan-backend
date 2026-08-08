@@ -132,7 +132,9 @@ class LeaderboardController extends Controller
     public function getDailyLeaderboard(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
         $perPage = 10;
+        // Scope to the current window — a "daily" board shows today's rows only.
         $dailyLeaderboard = Leaderboard::where('leaderboard_type', 'daily')
+            ->inPeriod(now()->startOfDay(), now()->endOfDay())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -158,6 +160,7 @@ class LeaderboardController extends Controller
     {
         $perPage = 10;
         $weeklyLeaderboard = Leaderboard::where('leaderboard_type', 'weekly')
+            ->inPeriod(now()->startOfWeek(), now()->endOfWeek())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -183,6 +186,7 @@ class LeaderboardController extends Controller
     {
         $perPage = 10;
         $monthlyLeaderboard = Leaderboard::where('leaderboard_type', 'monthly')
+            ->inPeriod(now()->startOfMonth(), now()->endOfMonth())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -208,6 +212,7 @@ class LeaderboardController extends Controller
     {
         $perPage = 10;
         $yearlyLeaderboard = Leaderboard::where('leaderboard_type', 'yearly')
+            ->inPeriod(now()->startOfYear(), now()->endOfYear())
             ->whereHas('student', function ($query) {
                 $query->where('is_premium', true);
             })
@@ -302,7 +307,8 @@ class LeaderboardController extends Controller
 
         $userPositions = [];
 
-        $leaderboardTypes = ['daily', 'weekly', 'monthly', 'all_time'];
+        // 'lifetime' is the canonical all-time type; 'all_time' never matched.
+        $leaderboardTypes = ['daily', 'weekly', 'monthly', 'lifetime'];
         foreach ($leaderboardTypes as $type) {
             $position = Leaderboard::where('leaderboard_type', $type)
                 ->where('score', '>', function ($query) use ($userId, $type) {

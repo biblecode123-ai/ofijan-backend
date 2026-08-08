@@ -24,6 +24,8 @@ class TutorListResource extends JsonResource
             'field_of_study' => $this->field_of_study,
             'gps_latitude' => $this->gps_latitude,
             'gps_longitude' => $this->gps_longitude,
+            // Set by the marketplace controller when the student passes lat/lng.
+            'distance_km' => $this->distance_km ?? null,
             'travel_radius_km' => $this->travel_radius_km,
             'country' => $this->country,
             'region' => $this->region,

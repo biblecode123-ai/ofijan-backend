@@ -11,6 +11,7 @@ use App\Models\TutorProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Validator;
 
 class TutorController extends BaseController
@@ -189,6 +190,31 @@ class TutorController extends BaseController
      * The canonical map lives in config/tutor.php (mirrored by the frontend's
      * regionalSubjects.ts) — several regions teach multiple languages.
      */
+    /**
+     * Great-circle distance (km) between two GPS points using the Haversine
+     * formula. Computed in PHP (not SQL) so it works identically on MySQL and
+     * the sqlite smoke-test database, and so tutors without coordinates can be
+     * sorted to the end of a "nearby" list.
+     */
+    private function haversineKm(float $lat1, float $lng1, $lat2, $lng2): ?float
+    {
+        if ($lat2 === null || $lng2 === null || !is_numeric($lat2) || !is_numeric($lng2)) {
+            return null;
+        }
+
+        $lat2 = (float) $lat2;
+        $lng2 = (float) $lng2;
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+        $distance = $earthRadiusKm * 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        // One decimal place is plenty for a "X km away" chip.
+        return round($distance, 1);
+    }
+
     private function regionalLanguageSubjects(?string $region): array
     {
         if ($region === null || trim($region) === '') {
@@ -524,7 +550,45 @@ class TutorController extends BaseController
                 });
             }
 
-            $tutors = $tutors->paginate(10);
+            // True "Nearby tutors": the student's GPS coordinates come from
+            // the request form's LocationPicker (lat/lng query params). When
+            // present, every matching tutor gets a `distance_km` (Haversine)
+            // and the list is sorted closest-first — tutors without GPS
+            // coordinates sort last so the directory never empties.
+            $lat = $request->query('lat');
+            $lng = $request->query('lng');
+            $hasCoords = is_numeric($lat) && is_numeric($lng);
+
+            if ($hasCoords) {
+                $lat = (float) $lat;
+                $lng = (float) $lng;
+
+                $tutors = $tutors->get()->map(function (TutorProfile $tutor) use ($lat, $lng) {
+                    $tutor->distance_km = $this->haversineKm(
+                        $lat,
+                        $lng,
+                        $tutor->gps_latitude,
+                        $tutor->gps_longitude
+                    );
+
+                    return $tutor;
+                })->sortBy(function (TutorProfile $tutor) {
+                    // Tutors without coordinates get null distance — sort last.
+                    return $tutor->distance_km ?? PHP_FLOAT_MAX;
+                })->values();
+
+                $page = max(1, (int) $request->query('page', 1));
+                $perPage = 10;
+                $tutors = new LengthAwarePaginator(
+                    $tutors->forPage($page, $perPage),
+                    $tutors->count(),
+                    $perPage,
+                    $page,
+                    ['path' => $request->url(), 'query' => $request->query()]
+                );
+            } else {
+                $tutors = $tutors->paginate(10);
+            }
 
             $showcases = ShowcasedStudent::where('status', 'active')
                 ->where(function ($query) {

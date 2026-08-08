@@ -40,9 +40,11 @@ class LeaderboardResource extends JsonResource
                     'id' => $this->student->id,
                     'name' => $this->student->name,
                     'email' => $this->student->email,
-                    'role' => $this->student->role,
+                    // role is now a belongsTo relation, not a string column.
+                    'role' => $this->student->role?->slug ?? null,
                     'telegram_username' => $this->student->telegram_username,
-                    'profile_image' => $this->student->profile_image ?? null,
+                    // User exposes the avatar column, not profile_image.
+                    'profile_image' => $this->student->avatar ?? null,
                 ];
             }),
             
@@ -205,7 +207,7 @@ class LeaderboardResource extends JsonResource
                     'user_context' => $this->whenLoaded('student', function () {
                         return [
                             'name' => $this->student->name,
-                            'role' => $this->student->role,
+                            'role' => $this->student->role?->slug ?? null,
                         ];
                     }),
                     'analytics_metrics' => [
@@ -364,16 +366,36 @@ class LeaderboardResource extends JsonResource
     }
     
     /**
-     * Get streak information (placeholder for future implementation).
+     * Get streak information from the quiz-engine Streak model.
+     * Falls back to zeros when no streak row exists yet (or the streaks
+     * table is absent — legacy/smoke environments without the migration).
      *
      * @return array
      */
+    /**
+     * Memoized per-request guard so the metadata query runs once, not per row.
+     */
+    private function streakTableExists(): bool
+    {
+        static $exists = null;
+        if ($exists === null) {
+            $exists = \Illuminate\Support\Facades\Schema::hasTable('streaks');
+        }
+        return $exists;
+    }
+
     private function getStreakInfo()
     {
+        if (!$this->streakTableExists()) {
+            return ['current_streak' => 0, 'best_streak' => 0, 'streak_type' => 'wins'];
+        }
+
+        $streak = \App\Models\QuizEngine\Streak::where('user_id', $this->student_id)->first();
+
         return [
-            'current_streak' => 0,
-            'best_streak' => 0,
-            'streak_type' => 'wins',
+            'current_streak' => $streak->current_streak ?? 0,
+            'best_streak' => $streak->longest_streak ?? 0,
+            'streak_type' => 'quiz',
         ];
     }
     

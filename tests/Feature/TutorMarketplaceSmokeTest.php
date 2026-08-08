@@ -73,6 +73,16 @@ class TutorMarketplaceSmokeTest extends TestCase
                 $table->unsignedInteger('total_reviews')->default(0);
                 $table->unsignedInteger('total_sessions')->default(0);
                 $table->unsignedInteger('years_experience')->default(0);
+                // From 2026_07_25_300100 — GPS + location columns power the
+                // "Nearby tutors" distance sort (lat/lng from the student's
+                // request-form LocationPicker).
+                $table->decimal('gps_latitude', 10, 8)->nullable();
+                $table->decimal('gps_longitude', 11, 8)->nullable();
+                $table->unsignedInteger('travel_radius_km')->nullable();
+                $table->string('country')->nullable();
+                $table->string('region')->nullable();
+                $table->string('city')->nullable();
+                $table->string('area')->nullable();
                 $table->timestamps();
                 $table->softDeletes();
                 $table->unique('student_id');
@@ -132,11 +142,18 @@ class TutorMarketplaceSmokeTest extends TestCase
             'role' => 'student',
         ]);
 
-        return TutorProfile::create(array_merge([
+        // TutorProfile's $fillable is intentionally minimal (student_id, bio,
+        // status), so use forceFill to persist schema columns like region and
+        // gps_latitude/gps_longitude — exactly as the real profile rows carry.
+        $tutor = new TutorProfile();
+        $tutor->forceFill(array_merge([
             'student_id' => $user->id,
             'bio' => 'Smoke test bio',
             'status' => 'active',
         ], $overrides));
+        $tutor->save();
+
+        return $tutor;
     }
 
     // ─── Tests ─────────────────────────────────────────────────────────────
@@ -222,6 +239,57 @@ class TutorMarketplaceSmokeTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.tutors.data', [])
             ->assertJsonPath('data.showcases.data', []);
+    }
+
+    /** @test */
+    public function marketplace_sorts_by_haversine_distance_when_gps_provided()
+    {
+        // Student coordinates — Addis Ababa city centre (~9.03, 38.74).
+        $near = $this->createActiveTutor([
+            'region' => 'Addis Ababa, Ethiopia',
+            'gps_latitude' => 9.02,
+            'gps_longitude' => 38.75,
+        ]);
+        $far = $this->createActiveTutor([
+            'region' => 'Addis Ababa, Ethiopia',
+            'gps_latitude' => 13.50,
+            'gps_longitude' => 39.50,
+        ]);
+        // Same region but no coordinates — must sort last, with null distance.
+        $noGps = $this->createActiveTutor(['region' => 'Addis Ababa, Ethiopia']);
+
+        $response = $this->getJson('/api/v1/tutors/marketplace?region=Addis+Ababa&lat=9.03&lng=38.74');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $tutors = collect($response->json('data.tutors.data'));
+        $this->assertCount(3, $tutors, 'All region-matching tutors must be returned.');
+
+        $nearItem = $tutors->firstWhere('id', $near->id);
+        $farItem = $tutors->firstWhere('id', $far->id);
+        $noGpsItem = $tutors->firstWhere('id', $noGps->id);
+
+        $this->assertNotNull($nearItem, 'Near tutor should be present.');
+        $this->assertNotNull($farItem, 'Far tutor should be present.');
+        $this->assertNotNull($noGpsItem, 'Tutor without GPS should be present.');
+
+        // Haversine distance must be attached, and the nearer tutor closer.
+        $this->assertArrayHasKey('distance_km', $nearItem, 'distance_km must be exposed.');
+        $this->assertNotNull($nearItem['distance_km']);
+        $this->assertNotNull($farItem['distance_km']);
+        $this->assertLessThan(
+            (float) $farItem['distance_km'],
+            (float) $nearItem['distance_km'],
+            'Nearer tutor must have the smaller distance.'
+        );
+
+        // Tutors without coordinates land last with a null distance.
+        $this->assertNull($noGpsItem['distance_km'], 'Tutor without GPS has null distance.');
+        $this->assertEquals($noGps->id, $tutors->last()['id'], 'No-GPS tutor must sort last.');
+
+        // The distance sort must survive pagination — first item is nearest.
+        $this->assertEquals($near->id, $tutors->first()['id'], 'Nearest tutor must be first.');
     }
 
     // ─── GET /tutors/subjects?region= (regional mother-tongue curriculum) ──
