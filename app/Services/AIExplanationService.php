@@ -14,8 +14,7 @@ class AIExplanationService
 
     public function __construct()
     {
-        $this->aiManager = (new AIProviderManager())
-            ->setFeature('explanation');
+        $this->aiManager = new AIProviderManager();
     }
 
     /**
@@ -37,6 +36,7 @@ class AIExplanationService
      */
     public function getExplanation(Question $question, string $studentAnswer): ?string
     {
+        $this->aiManager->setFeature('explanation');
         // 1. Check database cache
         $cached = AIQuestionExplanation::where('question_id', $question->id)
             ->where('student_answer', $studentAnswer)

@@ -405,6 +405,34 @@ class QuizEngineService
 
         $submittedAt = $attempt->submitted_at ?? now();
 
+        $answersByQuestion = $answers->keyBy('question_id');
+        $reviewQuestions = $attempt->attemptQuestions()->with(['question.options'])->get()->map(
+            function ($aq) use ($answersByQuestion) {
+                $question = $aq->question;
+                $answer = $answersByQuestion->get($question->id);
+                $selectedOptionId = $answer?->selected_option_id;
+
+                return [
+                    'question_id' => (int) $question->id,
+                    'position' => (int) $aq->position,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'answered' => $answer !== null,
+                    'is_correct' => $answer !== null && (bool) $answer->is_correct,
+                    'selected_option_id' => $selectedOptionId !== null ? (int) $selectedOptionId : null,
+                    'explanation' => $question->explanation,
+                    'options' => $question->options->map(function ($o) use ($selectedOptionId) {
+                        return [
+                            'option_id' => (int) $o->id,
+                            'option_text' => $o->option_text,
+                            'is_correct' => (bool) $o->is_correct,
+                            'selected' => $selectedOptionId !== null && (int) $o->id === (int) $selectedOptionId,
+                        ];
+                    })->values(),
+                ];
+            },
+        )->values();
+
         return [
             'attempt_id' => $attempt->id,
             'status' => $attempt->status,
@@ -418,6 +446,7 @@ class QuizEngineService
             'started_at' => $attempt->started_at?->toIso8601String(),
             'submitted_at' => $submittedAt?->toIso8601String(),
             'time_used_seconds' => max(0, (int) $attempt->started_at->diffInSeconds($submittedAt)),
+            'questions' => $reviewQuestions,
         ];
     }
 

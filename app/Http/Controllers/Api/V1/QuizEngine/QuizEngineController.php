@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api\V1\QuizEngine;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\QuizEngine\Answer;
 use App\Models\QuizEngine\Attempt;
 use App\Models\QuizEngine\Quiz;
+use App\Models\QuizEngine\Streak;
+use App\Models\QuizEngine\XpAward;
 use App\Services\QuizEngine\QuizEngineService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -158,6 +161,93 @@ class QuizEngineController extends BaseController
     {
         try {
             return $this->successResponse($this->engine->result($attempt, $request->user()->id), 'Attempt result');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * GET /quiz-engine/history — paginated list of the student's finalised
+     * attempts (submitted/expired only), newest first. Ownership is enforced
+     * server-side by scoping to the authenticated student; per_page is capped.
+     */
+    public function history(Request $request): JsonResponse
+    {
+        try {
+            $userId = $request->user()->id;
+            $perPage = min(50, max(1, (int) $request->input('per_page', 20)));
+
+            $attempts = Attempt::with('quiz')
+                ->where('student_id', $userId)
+                ->whereIn('status', [Attempt::STATUS_SUBMITTED, Attempt::STATUS_EXPIRED])
+                ->orderByDesc('submitted_at')
+                ->paginate($perPage);
+
+            $history = $attempts->getCollection()->map(function (Attempt $attempt) {
+                $submittedAt = $attempt->submitted_at ?? $attempt->updated_at;
+
+                return [
+                    'attempt_id' => $attempt->id,
+                    'quiz_id' => $attempt->quiz_id,
+                    'quiz_title' => $attempt->quiz?->title,
+                    'status' => $attempt->status,
+                    'score' => (float) $attempt->score,
+                    'percentage' => (float) $attempt->percentage,
+                    'total_questions' => (int) ($attempt->total_questions ?? 0),
+                    'submitted_at' => $submittedAt?->toIso8601String(),
+                    'time_used_seconds' => $attempt->started_at
+                        ? max(0, (int) $attempt->started_at->diffInSeconds($submittedAt))
+                        : 0,
+                ];
+            })->values();
+
+            return $this->successResponse([
+                'history' => $history,
+                'meta' => [
+                    'current_page' => $attempts->currentPage(),
+                    'last_page' => $attempts->lastPage(),
+                    'total' => $attempts->total(),
+                    'per_page' => $attempts->perPage(),
+                ],
+            ], 'Quiz history');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * GET /quiz-engine/stats — the student's own aggregate quiz statistics.
+     * All values are computed server-side from the quiz-engine tables; the
+     * client never supplies numbers.
+     */
+    public function stats(Request $request): JsonResponse
+    {
+        try {
+            $userId = $request->user()->id;
+
+            $attemptIds = Attempt::where('student_id', $userId)
+                ->whereIn('status', [Attempt::STATUS_SUBMITTED, Attempt::STATUS_EXPIRED])
+                ->pluck('id');
+
+            $answerStats = Answer::whereIn('attempt_id', $attemptIds)
+                ->selectRaw('COUNT(*) as total_answered')
+                ->selectRaw('SUM(CASE WHEN is_correct THEN 1 ELSE 0 END) as correct_answers')
+                ->first();
+
+            $answered = (int) ($answerStats->total_answered ?? 0);
+            $correct = (int) ($answerStats->correct_answers ?? 0);
+            $streak = Streak::where('user_id', $userId)->first();
+
+            return $this->successResponse([
+                'quizzes_completed' => $attemptIds->count(),
+                'questions_answered' => $answered,
+                'correct_answers' => $correct,
+                'incorrect_answers' => max(0, $answered - $correct),
+                'overall_accuracy' => $answered > 0 ? round(($correct / $answered) * 100, 2) : 0.0,
+                'total_points_earned' => (int) XpAward::where('user_id', $userId)->sum('total_xp'),
+                'current_streak' => (int) ($streak?->current_streak ?? 0),
+                'best_streak' => (int) ($streak?->longest_streak ?? 0),
+            ], 'Quiz statistics');
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }

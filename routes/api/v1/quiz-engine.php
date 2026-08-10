@@ -40,12 +40,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/quiz-engine/quizzes/{quiz}/start', [QuizEngineController::class, 'start']);
     Route::post('/quiz-engine/quizzes/{quiz}/resume', [QuizEngineController::class, 'resume']);
     Route::get('/quiz-engine/attempts/{attempt}', [QuizEngineController::class, 'attempt']);
-    Route::post('/quiz-engine/attempts/{attempt}/answers', [QuizEngineController::class, 'answer']);
+    // Rate-limited: the answer autosave endpoint is the only write-heavy student
+    // route (fires on every option selection). 60/min per client comfortably
+    // covers a full attempt while capping scripted hammering.
+    Route::post('/quiz-engine/attempts/{attempt}/answers', [QuizEngineController::class, 'answer'])
+        ->middleware('throttle:60,1');
     Route::post('/quiz-engine/attempts/{attempt}/submit', [QuizEngineController::class, 'submit']);
     Route::get('/quiz-engine/attempts/{attempt}/result', [QuizEngineController::class, 'result']);
+
+    // Student history + aggregate statistics (own data only).
+    Route::get('/quiz-engine/history', [QuizEngineController::class, 'history']);
+    Route::get('/quiz-engine/stats', [QuizEngineController::class, 'stats']);
 
     // Gamification read endpoints: league tiers, leaderboard, profile.
     Route::get('/quiz-engine/leagues', [GamificationController::class, 'leagues']);
     Route::get('/quiz-engine/leaderboard', [GamificationController::class, 'leaderboard']);
+    Route::get('/quiz-engine/leaderboard/speed', [GamificationController::class, 'speedLeaderboard']);
     Route::get('/quiz-engine/me', [GamificationController::class, 'me']);
 });

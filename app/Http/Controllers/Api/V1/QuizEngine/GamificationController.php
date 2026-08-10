@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Api\V1\QuizEngine;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\QuizEngine\Answer;
 use App\Models\QuizEngine\League;
 use App\Models\QuizEngine\LeagueLeaderboard;
 use App\Models\QuizEngine\Streak;
 use App\Models\QuizEngine\XpAward;
+use App\Models\User;
 use App\Services\PointService;
 use App\Services\QuizEngine\Exceptions\QuizEngineException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -184,6 +187,224 @@ class GamificationController extends BaseController
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }
+    }
+
+    /**
+     * Fastest-correct-answers board (GET /quiz-engine/leaderboard/speed).
+     *
+     * Ranks students in a league by their MEAN response time per CORRECT
+     * answer within the period window. Per-question response time is derived
+     * server-side from quiz_engine_answers.answered_at: the gap between
+     * consecutive answers in the same attempt (an attempt's first in-window
+     * answer is measured from attempts.started_at). The delta chain spans
+     * every answer — correct or not — so a gap that contains a wrong answer
+     * is split accurately; only the gaps ending at a CORRECT answer count.
+     * Correctness is the gate, speed is the metric — tracked separately.
+     * Rows sort ascending (lower average = faster); ties break by more
+     * correct answers first.
+     */
+    public function speedLeaderboard(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'league_id' => 'nullable|exists:leagues,id',
+                'period' => 'nullable|in:daily,weekly,monthly,all_time',
+                'min_correct' => 'nullable|integer|min:1|max:50',
+                'page' => 'nullable|integer|min:1',
+                'per_page' => 'nullable|integer|min:1|max:50',
+            ]);
+
+            $user = $request->user();
+            $period = $validated['period'] ?? LeagueLeaderboard::PERIOD_ALL_TIME;
+            $minCorrect = (int) ($validated['min_correct'] ?? 1);
+
+            $leagueId = $validated['league_id'] ?? null;
+            if (!$leagueId) {
+                $leagueId = League::forStudent($user)?->id;
+            }
+            if (!$leagueId) {
+                throw new QuizEngineException('LEAGUE_NOT_FOUND', 422);
+            }
+
+            $league = League::find($leagueId);
+            // Students whose lifetime XP sits in [league.min_xp, nextLeague.min_xp)
+            // — the same bracket League::forStudent uses, so the board reflects
+            // each student's CURRENT league membership.
+            $nextLeague = League::query()
+                ->where('is_active', true)
+                ->where('min_xp', '>', $league->min_xp)
+                ->orderBy('min_xp')
+                ->first();
+            $lifetimeByUser = XpAward::query()
+                ->selectRaw('user_id, SUM(total_xp) as lifetime')
+                ->groupBy('user_id')
+                ->pluck('lifetime', 'user_id');
+            $qualifying = collect($lifetimeByUser)
+                ->filter(fn ($xp) => $xp >= $league->min_xp && ($nextLeague === null || $xp < $nextLeague->min_xp))
+                ->keys()
+                ->map(fn ($id) => (int) $id)
+                ->values()
+                ->all();
+
+            [$start, $end] = $this->periodWindow($period);
+
+            $rows = $this->speedStats($qualifying, $start, $end, $minCorrect);
+
+            // Rank + annotate with user identity.
+            $userIds = array_column($rows, 'user_id');
+            $users = User::query()->whereIn('id', $userIds)->get()->keyBy('id');
+            $ranked = [];
+            foreach ($rows as $index => $row) {
+                $profile = $users->get($row['user_id']);
+                $ranked[] = [
+                    'rank' => $index + 1,
+                    'user_id' => $row['user_id'],
+                    'name' => $profile?->name,
+                    'avatar' => $profile?->avatar,
+                    'league_id' => (int) $leagueId,
+                    'avg_response_seconds' => $row['avg_response_seconds'],
+                    'correct_answers' => $row['correct_answers'],
+                    'best_time_seconds' => $row['best_time_seconds'],
+                    'is_current_user' => $row['user_id'] === (int) $user->id,
+                ];
+            }
+
+            $page = max(1, (int) ($validated['page'] ?? 1));
+            $perPage = min(50, max(1, (int) ($validated['per_page'] ?? 20)));
+            $total = count($ranked);
+            $paged = array_slice($ranked, ($page - 1) * $perPage, $perPage);
+
+            // The requester's position + previous-window delta (positive = climbed).
+            $meRow = null;
+            $meRank = null;
+            foreach ($ranked as $index => $row) {
+                if ($row['user_id'] === (int) $user->id) {
+                    $meRow = $row;
+                    $meRank = $index + 1;
+                    break;
+                }
+            }
+
+            $previousRank = null;
+            if ($period !== LeagueLeaderboard::PERIOD_ALL_TIME) {
+                $previousStart = $this->previousPeriodStart($period);
+                if ($previousStart !== null) {
+                    $previousRows = $this->speedStats(
+                        $qualifying,
+                        Carbon::parse($previousStart),
+                        $start->copy()->subSecond(),
+                        $minCorrect
+                    );
+                    foreach ($previousRows as $index => $row) {
+                        if ($row['user_id'] === (int) $user->id) {
+                            $previousRank = $index + 1;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            $rankDelta = ($meRank !== null && $previousRank !== null)
+                ? $previousRank - $meRank
+                : null;
+
+            return $this->successResponse([
+                'league_id' => (int) $leagueId,
+                'period' => $period,
+                'period_start' => $start->toDateString(),
+                'period_end' => $end->toDateString(),
+                'metric' => 'avg_response_seconds',
+                'leaderboard' => [
+                    'current_page' => $page,
+                    'per_page' => $perPage,
+                    'total' => $total,
+                    'total_pages' => (int) ceil($total / $perPage),
+                    'data' => array_values($paged),
+                ],
+                'me' => [
+                    'user_id' => (int) $user->id,
+                    'rank' => $meRank,
+                    'avg_response_seconds' => $meRow['avg_response_seconds'] ?? null,
+                    'correct_answers' => $meRow['correct_answers'] ?? 0,
+                    'rank_delta' => $rankDelta,
+                    'is_current_user' => true,
+                ],
+            ], 'Fastest correct answers');
+        } catch (ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * Per-student speed stats from answers given inside a window.
+     * Returns rows sorted by avg_response_seconds ascending (ties by more
+     * correct answers first). Response time per question is the gap between
+     * consecutive answered_at values within the same attempt (any answer —
+     * correct or not — participates in the chain so wrong answers split the
+     * deltas correctly); an attempt's first in-window answer is measured
+     * from its started_at. Only deltas ending at a correct answer count.
+     */
+    private function speedStats(array $qualifying, Carbon $start, Carbon $end, int $minCorrect): array
+    {
+        if (empty($qualifying)) {
+            return [];
+        }
+
+        $answers = Answer::query()
+            ->select('quiz_engine_answers.*', 'quiz_engine_attempts.student_id', 'quiz_engine_attempts.started_at')
+            ->join('quiz_engine_attempts', 'quiz_engine_answers.attempt_id', '=', 'quiz_engine_attempts.id')
+            ->whereIn('quiz_engine_attempts.student_id', $qualifying)
+            ->where('quiz_engine_attempts.status', 'submitted')
+            ->whereBetween('quiz_engine_answers.answered_at', [$start, $end])
+            ->orderBy('quiz_engine_attempts.student_id')
+            ->orderBy('quiz_engine_answers.attempt_id')
+            ->orderBy('quiz_engine_answers.answered_at')
+            ->get();
+
+        $times = []; // user_id => array of per-question seconds (correct answers only)
+        $prevKey = null;
+        $prevAnsweredAt = null;
+        foreach ($answers as $answer) {
+            $key = $answer->student_id . '|' . $answer->attempt_id;
+            if ($key !== $prevKey) {
+                // First answer of an attempt — measured from its start.
+                $prevKey = $key;
+                $prevAnsweredAt = Carbon::parse($answer->started_at);
+            }
+            $answeredAt = Carbon::parse($answer->answered_at);
+            $seconds = $answeredAt->diffInSeconds($prevAnsweredAt, true);
+            $prevAnsweredAt = $answeredAt;
+            // The chain spans every answer; only the gaps ending at a CORRECT
+            // answer count toward the speed score.
+            if ($answer->is_correct && $seconds >= 0 && $seconds <= 1800) {
+                $times[(int) $answer->student_id][] = $seconds;
+            }
+        }
+
+        $rows = [];
+        foreach ($times as $userId => $userTimes) {
+            if (count($userTimes) < $minCorrect) {
+                continue;
+            }
+            $rows[] = [
+                'user_id' => $userId,
+                'avg_response_seconds' => round(array_sum($userTimes) / count($userTimes), 1),
+                'correct_answers' => count($userTimes),
+                'best_time_seconds' => round(min($userTimes), 1),
+            ];
+        }
+
+        usort($rows, function ($a, $b) {
+            $bySpeed = $a['avg_response_seconds'] <=> $b['avg_response_seconds'];
+            if ($bySpeed !== 0) {
+                return $bySpeed;
+            }
+            return $b['correct_answers'] <=> $a['correct_answers'];
+        });
+
+        return $rows;
     }
 
     // ------------------------------------------------------------------

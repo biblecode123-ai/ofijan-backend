@@ -26,6 +26,8 @@ class AIProviderManager
     private string $lastUsedProvider = '';
     private string $lastUsedModel = '';
 
+    private bool $initialized = false;
+
     // Logging context — set by the caller before calling generate*()
     private ?string $feature = null;
     private ?int $userId = null;
@@ -37,13 +39,24 @@ class AIProviderManager
 
     public function __construct(?string $provider = null, ?string $model = null)
     {
-        $this->provider = $provider ?? (string) SystemSetting::get('ai_import_provider', 'openrouter');
-        $this->model = $model ?? (string) SystemSetting::get('ai_import_model', 'openai/gpt-4o-mini');
+        $this->provider = $provider ?? '';
+        $this->model = $model ?? '';
+    }
+
+    private function initialize(): void
+    {
+        if ($this->initialized) {
+            return;
+        }
+
+        $this->provider = $this->provider ?: (string) SystemSetting::get('ai_import_provider', 'openrouter');
+        $this->model = $this->model ?: (string) SystemSetting::get('ai_import_model', 'openai/gpt-4o-mini');
         $this->temperature = (float) SystemSetting::get('ai_import_temperature', config('services.ai_import.temperature', 0.3));
         $this->maxTokens = (int) SystemSetting::get('ai_import_max_tokens', config('services.ai_import.max_tokens', 4000));
         $this->retryCount = (int) SystemSetting::get('ai_import_retry_count', config('services.ai_import.retry_count', 3));
 
         $this->failoverChain = $this->buildFailoverChain();
+        $this->initialized = true;
     }
 
     /**
@@ -271,6 +284,7 @@ class AIProviderManager
      */
     public function setFeature(string $feature): self
     {
+        $this->initialize();
         $this->feature = $feature;
         // Rebuild chain so applyFeatureRoute() uses the correct feature name
         $this->failoverChain = $this->buildFailoverChain();
@@ -291,6 +305,7 @@ class AIProviderManager
      */
     public function isConfigured(): bool
     {
+        $this->initialize();
         return !empty($this->failoverChain);
     }
 
@@ -299,6 +314,7 @@ class AIProviderManager
      */
     public function getProviderName(): string
     {
+        $this->initialize();
         if ($this->lastUsedProvider) {
             return $this->lastUsedProvider;
         }
@@ -315,6 +331,7 @@ class AIProviderManager
      */
     public function getModelName(): string
     {
+        $this->initialize();
         if ($this->lastUsedModel) {
             return $this->lastUsedModel;
         }
@@ -332,6 +349,7 @@ class AIProviderManager
      */
     public function generateStructuredResponse(string $systemPrompt, string $userPrompt): array
     {
+        $this->initialize();
         $result = $this->callWithFailover($systemPrompt, $userPrompt, true);
         return $result;
     }
@@ -342,6 +360,7 @@ class AIProviderManager
      */
     public function generateResponse(string $systemPrompt, string $userPrompt): array
     {
+        $this->initialize();
         return $this->generateStructuredResponse($systemPrompt, $userPrompt);
     }
 
@@ -351,6 +370,7 @@ class AIProviderManager
      */
     public function generateText(string $systemPrompt, string $userPrompt): string
     {
+        $this->initialize();
         $result = $this->callWithFailover($systemPrompt, $userPrompt, false);
         return $result['content'] ?? '';
     }

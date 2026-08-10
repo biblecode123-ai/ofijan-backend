@@ -250,6 +250,7 @@ class DatabaseSeeder extends Seeder
             System\SystemSettingSeeder::class,
             System\FeatureSettingSeeder::class,
             System\QuizSystemSeeder::class,
+            Quiz\QuizFeatureSeeder::class,
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
