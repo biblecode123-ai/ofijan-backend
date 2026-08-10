@@ -164,7 +164,13 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
-        $plan = Plan::where('is_active', true)->findOrFail($request->plan_id);
+        $plan = Plan::where('is_active', true)->find($request->plan_id);
+
+        if (!$plan) {
+            return $this->validationErrorResponse([
+                'plan_id' => ['The selected plan is not available for payment.'],
+            ]);
+        }
 
         if ((float) $plan->price <= 0) {
             return $this->errorResponse('Cannot submit payment for a free plan', 400);

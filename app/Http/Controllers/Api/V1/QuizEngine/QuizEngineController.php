@@ -93,6 +93,15 @@ class QuizEngineController extends BaseController
             $this->engine->expireIfNecessary($attempt);
 
             return $this->successResponse($this->engine->attemptView($attempt), 'Attempt loaded');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // Nothing to resume yet — tell the client to start the quiz instead
+            // of surfacing an opaque INTERNAL_ERROR (500).
+            return response()->json([
+                'success' => false,
+                'message' => 'ATTEMPT_NOT_FOUND',
+                'error' => 'No attempt found for this quiz. Start the quiz first.',
+                'data' => null,
+            ], 404);
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }

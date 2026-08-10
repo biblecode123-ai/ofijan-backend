@@ -97,7 +97,7 @@ class PublicExamService
         $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
 
         $query = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         if ($search) {
@@ -149,7 +149,7 @@ class PublicExamService
     public function getPublicExam(int $id): array
     {
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
 
         return [
@@ -505,7 +505,7 @@ class PublicExamService
             ->with(['category' => function ($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         if ($search) {

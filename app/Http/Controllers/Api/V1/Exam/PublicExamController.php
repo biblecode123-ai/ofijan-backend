@@ -116,7 +116,7 @@ class PublicExamController extends BaseController
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         // Search by title
@@ -201,7 +201,7 @@ class PublicExamController extends BaseController
         }
 
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
 
         return response()->json([
@@ -694,7 +694,7 @@ class PublicExamController extends BaseController
             ->with(['course' => function($query) {
                 $query->select(['id', 'name', 'code']);
             }])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         if ($request->has('query')) {

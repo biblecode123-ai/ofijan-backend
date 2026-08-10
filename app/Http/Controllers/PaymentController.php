@@ -115,15 +115,36 @@ class PaymentController extends Controller
             // Delegate the entire submission flow (reuse an open request OR create
             // a fresh one, plus the audit trail) to the shared service — identical
             // semantics to the V1 submit-proof endpoint.
-            $payment = $this->paymentService->submitPaymentProof($user, [
-                'plan_id'            => $request->plan_id,
-                'payment_account_id' => $request->payment_account_id,
-                'amount'             => $request->amount,
-                'transaction_id'     => $request->transaction_id,
-                'payment_method'     => $request->payment_method,
-                'payment_date'       => $request->payment_date,
-                'notes'              => $request->notes,
-            ], $path);
+            try {
+                $payment = $this->paymentService->submitPaymentProof($user, [
+                    'plan_id'            => $request->plan_id,
+                    'payment_account_id' => $request->payment_account_id,
+                    'amount'             => $request->amount,
+                    'transaction_id'     => $request->transaction_id,
+                    'payment_method'     => $request->payment_method,
+                    'payment_date'       => $request->payment_date,
+                    'notes'              => $request->notes,
+                ], $path);
+            } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+                \Log::warning('Legacy submit-proof: plan not found or inactive', [
+                    'plan_id' => $request->plan_id,
+                    'user_id' => $user->id,
+                ]);
+
+                // 422 = the client can correct this (pick a different plan).
+                return response()->json([
+                    'errors' => ['plan_id' => ['The selected plan is not available for payment.']],
+                ], 422);
+            } catch (\Exception $e) {
+                \Log::error('Legacy submit-proof failed: ' . $e->getMessage(), [
+                    'plan_id' => $request->plan_id,
+                    'user_id' => $user->id,
+                ]);
+
+                // Unexpected failures are server-side problems, not client errors —
+                // return 500 (generic message, detail stays in the log).
+                return response()->json(['error' => 'Failed to process payment. Please try again.'], 500);
+            }
 
             try {
                 $telegramService->notifyAdmins(
