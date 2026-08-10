@@ -6,6 +6,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
 
@@ -13,8 +14,10 @@ class PaymentService
 {
     protected TelegramService $telegramService;
 
-    public function __construct(TelegramService $telegramService)
-    {
+    public function __construct(
+        TelegramService $telegramService,
+        protected SubscriptionPaymentService $subscriptionPaymentService
+    ) {
         $this->telegramService = $telegramService;
     }
 
@@ -27,12 +30,10 @@ class PaymentService
     {
         $plan = Plan::findOrFail($planId);
 
-        $payment = SubscriptionPayment::create([
-            'user_id' => $user->id,
-            'plan_id' => $plan->id,
-            'amount' => $plan->price,
-            'status' => 'pending',
-        ]);
+        // Delegate through the shared, race-safe flow (row lock + partial
+        // unique index on open requests) so this class can never create a
+        // duplicate open request or trip the unique index with a 500.
+        $payment = $this->subscriptionPaymentService->initiatePayment($user, $plan->id);
 
         return [
             'payment' => $payment,
@@ -47,16 +48,16 @@ class PaymentService
 
         $path = $screenshotFile->store('payments/proofs', 'public');
 
-        $payment = SubscriptionPayment::create([
-            'user_id' => $user->id,
-            'plan_id' => $data['plan_id'],
-            'amount' => $data['amount'],
+        // Delegate the whole reuse-or-create flow (row lock + partial unique
+        // index) to the shared service instead of a blind insert, so this
+        // surface can never bypass the duplicate-open invariant either.
+        $payment = $this->subscriptionPaymentService->submitPaymentProof($user, [
+            'plan_id'        => $data['plan_id'],
+            'amount'         => $data['amount'],
             'transaction_id' => $transactionId,
             'payment_method' => $paymentMethod,
-            'screenshot' => $path,
-            'notes' => $data['notes'] ?? null,
-            'status' => 'pending',
-        ]);
+            'notes'          => $data['notes'] ?? null,
+        ], $path);
 
         try {
             $this->telegramService->notifyAdmins(

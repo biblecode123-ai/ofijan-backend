@@ -3,23 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
-use App\Models\User;
+use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * Legacy payment API (backward-compatible /api/* routes).
+ *
+ * All state-changing logic (create / submit-proof / approve / reject / re-upload)
+ * is delegated to SubscriptionPaymentService — the single source of truth shared
+ * with the V1 API — so the two surfaces can never drift again. These endpoints
+ * only handle request validation, response shaping, and Telegram notifications.
+ */
 class PaymentController extends Controller
 {
+    public function __construct(
+        protected SubscriptionPaymentService $paymentService
+    ) {}
+
     /**
      * Get current user's payments.
      * GET /api/payments/my
      */
     public function myPayments(Request $request)
     {
-        $user = $request->user();
-        $payments = $user->subscriptionPayments()->with('plan')->orderBy('created_at', 'desc')->paginate(10);
+        $payments = $this->paymentService->getUserPaymentHistory($request->user(), 10);
 
         return response()->json(['payments' => $payments]);
     }
@@ -35,7 +45,7 @@ class PaymentController extends Controller
 
     /**
      * Initiate a payment.
-     * POST /api/payments/initiate
+     * POST /api/payments/initiate (and the /api/payments/initialize alias)
      */
     public function initiate(Request $request)
     {
@@ -50,93 +60,100 @@ class PaymentController extends Controller
         $plan = Plan::findOrFail($request->plan_id);
         $user = $request->user();
 
-        $payment = SubscriptionPayment::create([
-            'user_id' => $user->id,
-            'plan_id' => $plan->id,
-            'amount' => $plan->price,
-            'status' => 'pending',
-        ]);
+        $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
         return response()->json([
             'message' => 'Payment initiated successfully',
             'payment' => $payment,
-            'plan' => $plan,
+            'plan'    => $plan,
         ], 201);
     }
 
     /**
      * Submit payment proof with additional details.
      * POST /api/payments/submit-proof
+     * POST /api/payments/upload-proof
      */
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
-        \Log::info('Payment proof submission attempt', [
-            'request_data' => $request->all(),
-            'has_file' => $request->hasFile('screenshot'),
-            'file_info' => $request->hasFile('screenshot') ? [
-                'name' => $request->file('screenshot')->getClientOriginalName(),
-                'size' => $request->file('screenshot')->getSize(),
-                'mime' => $request->file('screenshot')->getMimeType(),
-            ] : null
-        ]);
-
-        $validator = Validator::make($request->all(), [
-            'plan_id' => 'required|exists:plans,id',
-            'amount' => 'required|numeric|min:0',
-            'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id',
-            'payment_method' => 'nullable|string',
-            'screenshot' => 'required|image|mimes:jpg,jpeg,png|max:4096',
-            'notes' => 'nullable|string',
-        ]);
-
-        if ($validator->fails()) {
-            \Log::error('Payment proof validation failed', [
-                'errors' => $validator->errors()->toArray(),
-                'request_data' => $request->all()
-            ]);
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $user = $request->user();
-
-        // Auto-generate transaction_id if not provided
-        $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
-
-        // Default payment method to "Manual" if not provided
-        $paymentMethod = $request->payment_method ?? 'Manual';
-
-        $path = $request->file('screenshot')->store('payments/proofs', 'public');
-
-        $payment = SubscriptionPayment::create([
-            'user_id' => $user->id,
-            'plan_id' => $request->plan_id,
-            'amount' => $request->amount,
-            'transaction_id' => $transactionId,
-            'payment_method' => $paymentMethod,
-            'screenshot' => $path,
-            'notes' => $request->notes,
-            'status' => 'pending',
-        ]);
-
         try {
-            $telegramService->notifyAdmins(
-                "💰 <b>New Manual Payment Proof</b>\n\n" .
-                "User: {$user->name}\n" .
-                "Email: {$user->email}\n" .
-                "Amount: {$request->amount} ETB\n" .
-                "Method: {$paymentMethod}\n" .
-                "TX ID: {$transactionId}\n\n" .
-                "Please review in Admin Panel."
-            );
-        } catch (\Exception $e) {
-            \Log::error("Telegram notification failed: " . $e->getMessage());
-        }
+            \Log::info('Payment proof submission attempt', [
+                'request_data' => $request->all(),
+                'has_file' => $request->hasFile('screenshot'),
+                'file_info' => $request->hasFile('screenshot') ? [
+                    'name' => $request->file('screenshot')->getClientOriginalName(),
+                    'size' => $request->file('screenshot')->getSize(),
+                    'mime' => $request->file('screenshot')->getMimeType(),
+                ] : null
+            ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Payment proof submitted successfully and is pending review.',
-            'payment' => $payment
-        ], 201);
+            $validator = Validator::make($request->all(), [
+                'plan_id'            => 'required|exists:plans,id',
+                'amount'             => 'required|numeric|min:0',
+                'payment_account_id' => 'nullable|exists:payment_accounts,id',
+                'transaction_id'     => ['nullable', 'string', SubscriptionPayment::transactionIdUniqueRule($request->user()->id)],
+                'payment_method'     => 'nullable|string',
+                'screenshot'         => 'required|image|mimes:jpg,jpeg,png|max:4096',
+                'payment_date'       => 'nullable|date',
+                'notes'              => 'nullable|string',
+            ], [
+                'transaction_id.unique' => SubscriptionPayment::TX_ID_UNIQUE_MESSAGE,
+            ]);
+
+            if ($validator->fails()) {
+                \Log::error('Payment proof validation failed', [
+                    'errors' => $validator->errors()->toArray(),
+                    'request_data' => $request->all()
+                ]);
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            $user = $request->user();
+
+            $path = $request->file('screenshot')->store('payments/proofs', 'public');
+
+            // Delegate the entire submission flow (reuse an open request OR create
+            // a fresh one, plus the audit trail) to the shared service — identical
+            // semantics to the V1 submit-proof endpoint.
+            $payment = $this->paymentService->submitPaymentProof($user, [
+                'plan_id'            => $request->plan_id,
+                'payment_account_id' => $request->payment_account_id,
+                'amount'             => $request->amount,
+                'transaction_id'     => $request->transaction_id,
+                'payment_method'     => $request->payment_method,
+                'payment_date'       => $request->payment_date,
+                'notes'              => $request->notes,
+            ], $path);
+
+            try {
+                $telegramService->notifyAdmins(
+                    "💰 <b>New Manual Payment Proof</b>\n\n" .
+                    "User: {$user->name}\n" .
+                    "Email: {$user->email}\n" .
+                    "Amount: {$payment->amount} ETB\n" .
+                    "Method: {$payment->payment_method}\n" .
+                    "TX ID: {$payment->transaction_id}\n\n" .
+                    "Please review in Admin Panel."
+                );
+            } catch (\Throwable $e) {
+                \Log::error("Telegram notification failed: " . $e->getMessage());
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Payment proof submitted successfully and is pending review.',
+                'payment' => $payment,
+            ], 201);
+        } catch (\Throwable $e) {
+            \Log::error("Payment proof submission failed unexpectedly (legacy): " . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'trace'   => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Your payment system hit a temporary issue. Please try again in a few minutes.',
+            ], 500);
+        }
     }
 
     /**
@@ -169,61 +186,35 @@ class PaymentController extends Controller
     /**
      * Approve a payment (admin).
      * POST /api/admin/payments/{id}/approve
+     *
+     * Delegates to the service so the legacy path creates the same
+     * Subscription + ApprovedPayment + premium activation + audit trail as V1
+     * (previously the legacy path skipped ApprovedPayment, making
+     * legacy-approved revenue invisible to the BI dashboard).
      */
     public function approve(Request $request, $id, TelegramService $telegramService)
     {
-        $payment = SubscriptionPayment::findOrFail($id);
-
-        if ($payment->status !== 'pending') {
-            return response()->json(['error' => 'Payment is not pending'], 400);
+        try {
+            $payment = $this->paymentService->approvePayment($id, $request->user());
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
         }
 
-        $admin = $request->user();
-
-        // Update payment status
-        $payment->update([
-            'status' => 'approved',
-            'admin_id' => $admin->id,
-            'approved_at' => now(),
-        ]);
-
-        $plan = $payment->plan;
-        $user = $payment->user;
-
-        // Calculate subscription dates
-        $startDate = now();
-        $endDate = now()->addDays($plan->duration_days);
-
-        // Create subscription
-        Subscription::create([
-            'user_id' => $user->id,
-            'plan_id' => $plan->id,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'status' => 'active',
-            'source' => 'payment',
-            'created_by' => $admin->id,
-        ]);
-
-        // Update user premium status
-        $user->update([
-            'is_premium' => true,
-            'premium_expires_at' => $endDate,
-        ]);
+        $endDate = $payment->approved_at->addDays($payment->plan->duration_days);
 
         // Notify admins of the success
         try {
-            $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
+            $telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$payment->user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
         } catch (\Exception $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
         return response()->json([
             'message' => 'Payment approved successfully',
-            'payment' => $payment->fresh(),
+            'payment' => $payment,
             'subscription' => [
-                'start_date' => $startDate,
-                'end_date' => $endDate,
+                'start_date' => $payment->approved_at,
+                'end_date'   => $endDate,
             ],
         ]);
     }
@@ -234,22 +225,20 @@ class PaymentController extends Controller
      */
     public function reject(Request $request, $id)
     {
-        $payment = SubscriptionPayment::findOrFail($id);
-
-        if ($payment->status !== 'pending') {
-            return response()->json(['error' => 'Payment is not pending'], 400);
+        try {
+            $payment = $this->paymentService->rejectPayment(
+                $id,
+                $request->user(),
+                $request->admin_note,
+                $request->rejection_reason
+            );
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
         }
-
-        $admin = $request->user();
-
-        $payment->update([
-            'status' => 'rejected',
-            'admin_id' => $admin->id,
-        ]);
 
         return response()->json([
             'message' => 'Payment rejected successfully',
-            'payment' => $payment->fresh(),
+            'payment' => $payment,
         ]);
     }
 }

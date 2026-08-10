@@ -36,13 +36,10 @@ class SubscriptionPaymentService
             'status'     => 'pending',
         ];
 
-        // Add optional columns only if they exist in the table
-        try {
-            $existingColumns = \Illuminate\Support\Facades\Schema::getColumnNames('subscription_payments');
-        } catch (\Exception $e) {
-            Log::warning('Could not inspect subscription_payments columns: ' . $e->getMessage());
-            $existingColumns = [];
-        }
+        // Add optional columns only if they exist in the table.
+        // NOTE: Schema::getColumnNames() is MySQL-only and throws a PHP Error
+        // (not an Exception) on SQLite — use hasColumn(), which works on every
+        // driver, so the student flow runs identically in tests and production.
         $optionalFields = [
             'plan_name'           => $plan->name,
             'plan_price'          => $plan->price,
@@ -55,7 +52,7 @@ class SubscriptionPaymentService
         ];
 
         foreach ($optionalFields as $column => $value) {
-            if (in_array($column, $existingColumns)) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', $column)) {
                 $insertData[$column] = $value;
             }
         }
@@ -79,6 +76,131 @@ class SubscriptionPaymentService
         $this->notifyAdminsInApp($payment, $user);
 
         return $payment;
+    }
+
+    /**
+     * Submit (or re-submit) payment proof for a plan — the SINGLE source of
+     * truth for the student submission flow shared by the V1 and legacy APIs.
+     *
+     * If the student already has an OPEN request (pending / re_upload_requested)
+     * for the same plan, the proof is attached to it (reuse); otherwise a fresh
+     * payment request is created. Approved/rejected payments are never matched,
+     * so renewals create a new request.
+     *
+     * @param  User    $user            The student submitting the proof.
+     * @param  array   $data            plan_id, amount, transaction_id,
+     *                                  payment_method, payment_date, notes,
+     *                                  payment_account_id (all optional except
+     *                                  plan_id/amount).
+     * @param  string  $screenshotPath  Stored public-disk path of the receipt.
+     */
+    public function submitPaymentProof(User $user, array $data, string $screenshotPath): SubscriptionPayment
+    {
+        // Run the reuse-or-create decision inside a transaction with a row lock
+        // (SELECT ... FOR UPDATE) so two parallel submit-proof requests cannot
+        // both see "no open request" and both insert. The partial unique index
+        // on (user_id, plan_id) for open statuses is the DB-level backstop that
+        // makes a duplicate impossible even if the lock were bypassed.
+        // (lockForUpdate() is a no-op on SQLite, which is fine — the partial
+        // unique index still enforces the invariant there.)
+        return DB::transaction(function () use ($user, $data, $screenshotPath) {
+            $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
+
+            $existingPending = SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            $transactionId = $data['transaction_id'] ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
+            $paymentMethod = $data['payment_method'] ?? 'Manual';
+
+            if ($existingPending) {
+                $oldStatus = $existingPending->status;
+
+                $updateFields = [
+                    'payment_account_id'  => $data['payment_account_id'] ?? null,
+                    'amount'              => $data['amount'],
+                    'transaction_id'      => $transactionId,
+                    'payment_method'      => $paymentMethod,
+                    'screenshot'          => $screenshotPath,
+                    'payment_date'        => $data['payment_date'] ?? null,
+                    'notes'               => $data['notes'] ?? null,
+                    'status'              => 'pending',
+                    // Clear any prior admin note (e.g. from a re-upload request)
+                    // so the student's dashboard shows a clean, current state.
+                    'admin_note'          => null,
+                    'receipt_uploaded_at' => now(),
+                ];
+
+                $filteredUpdate = [];
+                foreach ($updateFields as $column => $value) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', $column)) {
+                        $filteredUpdate[$column] = $value;
+                    }
+                }
+
+                $existingPending->update($filteredUpdate);
+
+                $payment = $existingPending->fresh();
+
+                // Keep the audit trail complete: a receipt attached to an already
+                // open request is recorded as a re-upload so the daily Telegram
+                // "Submissions" count (event=submitted) is not inflated.
+                try {
+                    PaymentAuditLog::record($payment, 're_uploaded', $user, 'student', [
+                        'old_status' => $oldStatus,
+                        'new_status' => 'pending',
+                        'notes'      => "Receipt attached to open payment request #{$payment->id}",
+                        'plan_id'    => $plan->id,
+                        'amount'     => $payment->amount,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error('Failed to write payment audit log on re-attach: ' . $e->getMessage());
+                }
+
+                return $payment;
+            }
+
+            return $this->createPayment($user, array_merge($data, [
+                'transaction_id' => $transactionId,
+                'payment_method' => $paymentMethod,
+                'screenshot'     => $screenshotPath,
+            ]));
+        });
+    }
+
+    /**
+     * Initiate a payment for a plan — idempotent and race-safe.
+     *
+     * If the student already has an OPEN request (pending / re_upload_requested)
+     * for the same plan, the existing request is returned instead of creating a
+     * second one (the partial unique index would reject a duplicate anyway).
+     * The lookup runs under a row lock so parallel initiates can never both
+     * insert.
+     */
+    public function initiatePayment(User $user, int $planId, ?int $paymentAccountId = null): SubscriptionPayment
+    {
+        return DB::transaction(function () use ($user, $planId, $paymentAccountId) {
+            $plan = Plan::findOrFail($planId);
+
+            $existing = SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            if ($existing) {
+                return $existing;
+            }
+
+            return $this->createPayment($user, [
+                'plan_id'            => $plan->id,
+                'payment_account_id' => $paymentAccountId,
+            ]);
+        });
     }
 
     // ──────────────────────────────────────────────────

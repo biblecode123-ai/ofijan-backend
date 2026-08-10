@@ -607,7 +607,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
 
                 // Payments (initialize/view own)
-                Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
+                // NOTE: 'initialize' was a typo for the controller's 'initiate' method
+                // and would 500 — point it at the real handler.
+                Route::post('/payments/initialize', [PaymentController::class, 'initiate']);
                 Route::get('/user/payments', [PaymentController::class, 'userPayments']);
 
                 // ==============================================================
@@ -616,7 +618,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // User payment flow
                 Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
-                Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
+                Route::post('/payments/upload-proof', [PaymentController::class, 'submitPaymentProof']);
                 Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
                 Route::get('/payments/my', [PaymentController::class, 'myPayments']);
 
@@ -882,7 +884,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
     // SaaS Routes
     Route::get('/categories/current', [ExamCategoryController::class, 'current']);
-    Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
 
     // ============================================================== 
     // GAMIFICATION - AUTHENTICATED ROUTES

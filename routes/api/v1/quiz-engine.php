@@ -35,6 +35,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('quiz-engine/admin')->
     Route::post('/leagues', [AdminLeagueController::class, 'store']);
     Route::put('/leagues/{league}', [AdminLeagueController::class, 'update']);
     Route::delete('/leagues/{league}', [AdminLeagueController::class, 'destroy']);
+    Route::get('/leagues/{league}/participants', [AdminLeagueController::class, 'participants']);
+    Route::post('/leagues/{league}/participants', [AdminLeagueController::class, 'addParticipant']);
+    Route::delete('/leagues/{league}/participants/{student}', [AdminLeagueController::class, 'removeParticipant']);
 });
 
 // Student: start / resume / answer / submit / result. Ownership is enforced server-side.

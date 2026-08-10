@@ -20,6 +20,9 @@ class PaymentAuditLog extends Model
         'new_status',
         'notes',
         'metadata',
+        // $timestamps is disabled, so record() must be able to persist it
+        // explicitly (production also has a DB-level useCurrent() default).
+        'created_at',
     ];
 
     protected $casts = [

@@ -45,6 +45,11 @@ class League extends Model
         return $this->hasMany(LeagueLeaderboard::class);
     }
 
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(LeagueMembership::class);
+    }
+
     /**
      * The league a student belongs to: the highest tier whose min_xp
      * threshold their lifetime XP satisfies.
