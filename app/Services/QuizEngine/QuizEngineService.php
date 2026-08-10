@@ -25,6 +25,10 @@ use Illuminate\Support\Facades\Log;
  */
 class QuizEngineService
 {
+    /**
+     * Default availability window when a quiz has no explicit
+     * availability_hours configured (mirrored by points_settings default).
+     */
     public const PUBLISH_WINDOW_HOURS = 24;
 
     // ------------------------------------------------------------------
@@ -32,8 +36,10 @@ class QuizEngineService
     // ------------------------------------------------------------------
 
     /**
-     * Publishes a quiz. The backend sets published_at and expires_at
-     * (published_at + 24 hours). Client-supplied timestamps are ignored.
+     * Publishes a quiz. The backend computes the availability window
+     * server-side: expires_at = max(published_at, starts_at) + availability_hours
+     * (availability_hours defaults to PUBLISH_WINDOW_HOURS when unset).
+     * Client-supplied timestamps are ignored.
      */
     public function publish(Quiz $quiz, int $adminId): Quiz
     {
@@ -52,10 +58,21 @@ class QuizEngineService
             }
 
             $publishedAt = now();
+            $availabilityHours = $locked->availability_hours ?? self::PUBLISH_WINDOW_HOURS;
+
+            // Effective start of the availability window: a future starts_at
+            // postpones availability; otherwise the window opens immediately.
+            $effectiveStart = $locked->starts_at !== null && $locked->starts_at->isFuture()
+                ? $locked->starts_at->copy()
+                : $publishedAt->copy();
+
             $updates = [
                 'status' => Quiz::STATUS_PUBLISHED,
                 'published_at' => $publishedAt,
-                'expires_at' => $publishedAt->copy()->addHours(self::PUBLISH_WINDOW_HOURS),
+                // Persist the resolved window so the field is authoritative
+                // (legacy quizzes with NULL get the 24h default materialized).
+                'availability_hours' => $availabilityHours,
+                'expires_at' => $effectiveStart->addHours($availabilityHours),
             ];
 
             // Design v2: automatic league assignment. An explicit league_id
@@ -80,6 +97,8 @@ class QuizEngineService
                 'quiz_id' => $locked->id,
                 'admin_id' => $adminId,
                 'published_at' => $publishedAt->toDateTimeString(),
+                'starts_at' => $locked->starts_at?->toDateTimeString(),
+                'availability_hours' => $availabilityHours,
                 'expires_at' => $locked->expires_at->toDateTimeString(),
             ]);
 
@@ -87,12 +106,74 @@ class QuizEngineService
         });
     }
 
+    /**
+     * Reactivates an EXPIRED quiz with a fresh availability window.
+     * Only an expired quiz may be reactivated (archived and draft are not
+     * eligible). A quiz whose window has lapsed but the scheduler has not yet
+     * flipped to EXPIRED is treated as expired (lazy expiry) so an admin can
+     * reactivate immediately. History is preserved: existing attempts, XP
+     * awards and leaderboard rows are never touched.
+     */
+    public function reactivate(Quiz $quiz, int $adminId): Quiz
+    {
+        if (! $this->isEffectivelyExpired($quiz)) {
+            throw new QuizEngineException('QUIZ_NOT_REACTIVATABLE', 422);
+        }
+
+        return DB::transaction(function () use ($quiz, $adminId) {
+            $locked = Quiz::query()->lockForUpdate()->findOrFail($quiz->id);
+            if (! $this->isEffectivelyExpired($locked)) {
+                throw new QuizEngineException('QUIZ_NOT_REACTIVATABLE', 422);
+            }
+
+            $publishedAt = now();
+            $availabilityHours = $locked->availability_hours ?? self::PUBLISH_WINDOW_HOURS;
+
+            $locked->update([
+                'status' => Quiz::STATUS_PUBLISHED,
+                'published_at' => $publishedAt,
+                // A reactivated quiz opens a fresh window; a past starts_at
+                // no longer gates it (only a future starts_at does).
+                'availability_hours' => $availabilityHours,
+                'expires_at' => $publishedAt->copy()->addHours($availabilityHours),
+            ]);
+
+            $locked->unsetRelation('league');
+
+            Log::channel('daily')->info('quiz_reactivated', [
+                'quiz_id' => $locked->id,
+                'admin_id' => $adminId,
+                'published_at' => $publishedAt->toDateTimeString(),
+                'availability_hours' => $availabilityHours,
+                'expires_at' => $locked->expires_at->toDateTimeString(),
+            ]);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * A quiz is reactivatable when it is already marked EXPIRED, or when it
+     * is still PUBLISHED but its availability window has passed (the 5-minute
+     * ExpireQuizEngine pass has not run yet). Draft and archived are never
+     * eligible.
+     */
+    private function isEffectivelyExpired(Quiz $quiz): bool
+    {
+        if ($quiz->status === Quiz::STATUS_EXPIRED) {
+            return true;
+        }
+
+        return $quiz->status === Quiz::STATUS_PUBLISHED && $quiz->isExpired();
+    }
+
     // ------------------------------------------------------------------
     // Quiz availability (single source of truth)
     // ------------------------------------------------------------------
 
     /**
-     * A quiz is available when it is published, and now() < expires_at.
+     * A quiz is available when it is published, now() >= starts_at (if set),
+     * and now() < expires_at.
      */
     public function assertQuizAvailable(Quiz $quiz): void
     {
@@ -101,6 +182,10 @@ class QuizEngineService
                 throw new QuizEngineException('QUIZ_EXPIRED', 403);
             }
             throw new QuizEngineException('QUIZ_NOT_PUBLISHED', 403);
+        }
+
+        if ($quiz->starts_at !== null && now()->lessThan($quiz->starts_at)) {
+            throw new QuizEngineException('QUIZ_NOT_YET_AVAILABLE', 403);
         }
 
         if ($quiz->expires_at === null || now()->greaterThanOrEqualTo($quiz->expires_at)) {
@@ -433,6 +518,9 @@ class QuizEngineService
             },
         )->values();
 
+        // XP breakdown from the immutable award (present only after finalization).
+        $award = XpAward::where('attempt_id', $attempt->id)->first();
+
         return [
             'attempt_id' => $attempt->id,
             'status' => $attempt->status,
@@ -446,6 +534,20 @@ class QuizEngineService
             'started_at' => $attempt->started_at?->toIso8601String(),
             'submitted_at' => $submittedAt?->toIso8601String(),
             'time_used_seconds' => max(0, (int) $attempt->started_at->diffInSeconds($submittedAt)),
+            'xp' => $award ? [
+                'base_xp' => (int) $award->base_xp,
+                'difficulty_bonus_xp' => (int) $award->difficulty_bonus_xp,
+                'completion_bonus_xp' => (int) $award->completion_bonus_xp,
+                'speed_bonus_xp' => (int) $award->speed_bonus_xp,
+                'streak_bonus_xp' => (int) $award->streak_bonus_xp,
+                'total_xp' => (int) $award->total_xp,
+            ] : null,
+            'league' => $attempt->quiz?->league ? [
+                'id' => $attempt->quiz->league->id,
+                'name' => $attempt->quiz->league->name,
+                'slug' => $attempt->quiz->league->slug,
+                'icon' => $attempt->quiz->league->icon,
+            ] : null,
             'questions' => $reviewQuestions,
         ];
     }
@@ -555,6 +657,10 @@ class QuizEngineService
         $pointsByQuestion = $attempt->quiz?->quizQuestions()
             ?->pluck('points', 'question_id') ?? collect();
 
+        // Per-question speed eligibility (quiz-specific competitive config).
+        $speedEnabledByQuestion = $attempt->quiz?->quizQuestions()
+            ?->pluck('speed_xp_enabled', 'question_id') ?? collect();
+
         $baseXp = 0;
         $difficultyBonus = 0;
         foreach ($correct as $answer) {
@@ -570,20 +676,24 @@ class QuizEngineService
             $difficultyBonus += max(0, $questionXp - $questionPoints);
         }
 
-        // 2) Completion + accuracy bonus.
+        // 2) Speed XP: server-timestamped response time per CORRECT answer,
+        //    respecting per-question speed_xp_enabled and system bands.
+        $speedBonus = $this->calculateSpeedBonus($attempt, $points, $speedEnabledByQuestion);
+
+        // 3) Completion + accuracy bonus.
         $completionBonus = (int) $points->getSetting('xp_completion_bonus', 25);
         $accuracyBonus = ((float) $attempt->percentage >= 90)
             ? (int) $points->getSetting('xp_accuracy_90_bonus', 15)
             : 0;
 
-        // 3) Streak: advance only on the first completed attempt of the day,
+        // 4) Streak: advance only on the first completed attempt of the day,
         //    then apply the configured milestone bonus (any xp_streak_day_N).
         $streak = $this->updateStreak($attempt->student_id);
         $streakBonus = $this->streakMilestoneBonus($streak, $points);
 
-        $totalXp = $baseXp + $difficultyBonus + $completionBonus + $accuracyBonus + $streakBonus;
+        $totalXp = $baseXp + $difficultyBonus + $completionBonus + $accuracyBonus + $speedBonus + $streakBonus;
 
-        // 4) Daily participation — reuses the existing table (streak driver).
+        // 5) Daily participation — reuses the existing table (streak driver).
         UserDailyAnalytics::recordQuizAttempt(
             $attempt->student_id,
             0, // points_earned is the legacy points currency; XP is separate
@@ -601,6 +711,7 @@ class QuizEngineService
                 'base_xp' => $baseXp,
                 'difficulty_bonus_xp' => $difficultyBonus,
                 'completion_bonus_xp' => $completionBonus + $accuracyBonus,
+                'speed_bonus_xp' => $speedBonus,
                 'streak_bonus_xp' => $streakBonus,
                 'total_xp' => $totalXp,
                 'awarded_at' => now(),
@@ -664,6 +775,101 @@ class QuizEngineService
     private function streakMilestoneBonus(Streak $streak, PointService $points): int
     {
         return (int) ($points->getStreakMilestones()[$streak->current_streak] ?? 0);
+    }
+
+    /**
+     * Speed XP for a finalized attempt, computed entirely from SERVER
+     * timestamps (started_at + each answer's answered_at). The client never
+     * supplies time. Only CORRECT answers earn speed bonus, gated by the
+     * per-question speed_xp_enabled flag and the system speed bands.
+     *
+     * Bands are configured in points_settings (xp_speed_band_N_seconds /
+     * xp_speed_band_N_bonus), so the thresholds are never hardcoded.
+     */
+    private function calculateSpeedBonus(Attempt $attempt, PointService $points, $speedEnabledByQuestion): int
+    {
+        if (! (bool) $points->getSetting('xp_speed_enabled', true)) {
+            return 0;
+        }
+
+        $bands = $this->speedBands($points);
+        if (empty($bands)) {
+            return 0;
+        }
+
+        // Answers ordered by answered_at; the first answer's response time is
+        // measured from the attempt start, subsequent ones from the previous
+        // answer — exactly the chain used by the speed leaderboard.
+        $answers = $attempt->answers()
+            ->orderBy('answered_at')
+            ->get()
+            ->values();
+
+        $bonus = 0;
+        $previousAt = $attempt->started_at;
+
+        foreach ($answers as $answer) {
+            $answeredAt = $answer->answered_at ?? $previousAt;
+            $seconds = $previousAt ? $answeredAt->diffInSeconds($previousAt) : null;
+            $previousAt = $answeredAt;
+
+            if (! $answer->is_correct) {
+                continue;
+            }
+            if (isset($speedEnabledByQuestion[$answer->question_id]) && ! (bool) $speedEnabledByQuestion[$answer->question_id]) {
+                continue;
+            }
+            if ($seconds === null || $seconds < 0) {
+                continue;
+            }
+
+            foreach ($bands as $band) {
+                if ($seconds <= $band['max_seconds']) {
+                    $bonus += $band['bonus'];
+                    break;
+                }
+            }
+        }
+
+        return $bonus;
+    }
+
+    /**
+     * Speed bonus bands from points_settings: each xp_speed_band_N_seconds
+     * key maps to xp_speed_band_N_bonus. Bands are ordered by the fastest
+     * threshold first, so a fast answer earns the best applicable bonus.
+     *
+     * @return array<int, array{max_seconds: int, bonus: int}>
+     */
+    private function speedBands(PointService $points): array
+    {
+        // Defaults mirror the documented 0–5s / 6–10s / 11–20s tiers.
+        $defaults = [
+            ['max_seconds' => 5, 'bonus' => 5],
+            ['max_seconds' => 10, 'bonus' => 3],
+            ['max_seconds' => 20, 'bonus' => 1],
+        ];
+
+        $bands = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $seconds = $points->getSetting("xp_speed_band_{$i}_seconds");
+            $bonus = $points->getSetting("xp_speed_band_{$i}_bonus");
+            if ($seconds === null || $bonus === null) {
+                continue;
+            }
+            $bands[] = [
+                'max_seconds' => max(0, (int) $seconds),
+                'bonus' => max(0, (int) $bonus),
+            ];
+        }
+
+        if (empty($bands)) {
+            return $defaults;
+        }
+
+        usort($bands, fn ($a, $b) => $a['max_seconds'] <=> $b['max_seconds']);
+
+        return $bands;
     }
 
     // ------------------------------------------------------------------

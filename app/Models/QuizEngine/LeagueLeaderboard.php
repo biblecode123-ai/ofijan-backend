@@ -27,12 +27,14 @@ class LeagueLeaderboard extends Model
     public const PERIOD_DAILY = 'daily';
     public const PERIOD_WEEKLY = 'weekly';
     public const PERIOD_MONTHLY = 'monthly';
+    public const PERIOD_YEARLY = 'yearly';
     public const PERIOD_ALL_TIME = 'all_time';
 
     public const PERIODS = [
         self::PERIOD_DAILY,
         self::PERIOD_WEEKLY,
         self::PERIOD_MONTHLY,
+        self::PERIOD_YEARLY,
         self::PERIOD_ALL_TIME,
     ];
 

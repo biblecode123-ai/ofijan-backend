@@ -54,13 +54,18 @@ class QuestionResource extends JsonResource
             'difficulty_index' => $this->difficulty_index,
             'difficulty_level' => $this->difficulty_level,
 
-            'options' => $this->whenLoaded('options', function () {
-                return $this->options->map(function ($option) {
-                    return [
+            'options' => $this->whenLoaded('options', function () use ($request) {
+                return $this->options->map(function ($option) use ($request) {
+                    $data = [
                         'id' => $option->id,
                         'option_text' => $option->option_text,
-                        'is_correct' => $option->is_correct,
                     ];
+                    // Answer-key protection: correct-answer metadata is only
+                    // exposed to admin/encoder (same gate as the answer field).
+                    if ($this->shouldIncludeAnswer($request)) {
+                        $data['is_correct'] = (bool) $option->is_correct;
+                    }
+                    return $data;
                 });
             }),
 
@@ -110,8 +115,10 @@ class QuestionResource extends JsonResource
             'option_count' => $this->whenLoaded('options', function () {
                 return $this->options->count();
             }),
-            'correct_option_count' => $this->whenLoaded('options', function () {
-                return $this->options->where('is_correct', true)->count();
+            'correct_option_count' => $this->whenLoaded('options', function () use ($request) {
+                return $this->shouldIncludeAnswer($request)
+                    ? $this->options->where('is_correct', true)->count()
+                    : null;
             }),
             'question_type_label' => $this->getQuestionTypeLabel(),
             'approval_status' => $this->getApprovalStatus(),
@@ -137,11 +144,20 @@ class QuestionResource extends JsonResource
 
     private function shouldIncludeAnswer($request)
     {
-        if ($request->user() && in_array($request->user()->role, ['admin', 'encoder'])) {
+        $user = $request->user();
+        if (! $user) {
+            return false;
+        }
+
+        // Check BOTH representations of role: the legacy `role` string column
+        // (admin/encoder) and the newer role_id → Role relation. hasAnyRole()
+        // alone only reads the relation, which is null for legacy users.
+        $legacyRole = $user->getAttribute('role');
+        if (is_string($legacyRole) && in_array($legacyRole, ['admin', 'encoder'], true)) {
             return true;
         }
 
-        return false;
+        return $user->hasAnyRole(['admin', 'encoder']);
     }
 
     private function getApprovalStatus()

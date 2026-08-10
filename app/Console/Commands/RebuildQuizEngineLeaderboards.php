@@ -9,9 +9,8 @@ use App\Models\QuizEngine\XpAward;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
-/**
- * Rebuilds league leaderboards from quiz_engine_xp_awards for every period
- * (daily/weekly/monthly/all_time) and league, then recalculates ranks.
+/**     * Rebuilds league leaderboards from quiz_engine_xp_awards for every period
+     * (daily/weekly/monthly/yearly/all_time) and league, then recalculates ranks.
  * Mirrors the proven quiz_leaderboards + recalculateRanks pattern.
  */
 class RebuildQuizEngineLeaderboards extends Command
@@ -26,6 +25,7 @@ class RebuildQuizEngineLeaderboards extends Command
             LeagueLeaderboard::PERIOD_DAILY => [now()->startOfDay(), now()->endOfDay()],
             LeagueLeaderboard::PERIOD_WEEKLY => [now()->startOfWeek(), now()->endOfWeek()],
             LeagueLeaderboard::PERIOD_MONTHLY => [now()->startOfMonth(), now()->endOfMonth()],
+            LeagueLeaderboard::PERIOD_YEARLY => [now()->startOfYear(), now()->endOfYear()],
             LeagueLeaderboard::PERIOD_ALL_TIME => [now()->subYears(10), now()],
         ];
 

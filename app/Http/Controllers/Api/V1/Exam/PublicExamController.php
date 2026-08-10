@@ -239,6 +239,9 @@ class PublicExamController extends BaseController
             }
 
             $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
+            // Quiz-category exams never expose answer-key metadata before
+            // submission. Non-quiz categories may keep study-mode feedback.
+            $revealAnswerKey = ! $isQuiz;
 
             if ($exam->isGaming() || $isQuiz) {
                 if (! $user) {
@@ -304,7 +307,7 @@ class PublicExamController extends BaseController
                             'exam_title' => $exam->exam_title,
                             'total_time' => $exam->total_time,
                         ],
-                        'questions' => $limitedQuestions->map(function ($question) use ($request) {
+                        'questions' => $limitedQuestions->map(function ($question) use ($request, $revealAnswerKey) {
                             return [
                                 'id' => $question->id,
                                 'order_number' => $question->order_number,
@@ -313,8 +316,8 @@ class PublicExamController extends BaseController
                                     'id' => $question->id,
                                     'question_text' => $question->question_text,
                                     'question_type' => $question->question_type,
-                                    'explanation' => $question->explanation,
-                                    'answer' => $question->answer, // Add answer field for evaluation fallback
+                                    'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                    'answer' => $revealAnswerKey ? $question->answer : null,
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
@@ -324,12 +327,14 @@ class PublicExamController extends BaseController
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'options' => $question->options->map(function ($option) use ($request) {
+                                    'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
                                         $data = [
                                             'id' => $option->id,
                                             'option_text' => $option->option_text,
                                         ];
-                                        if ($request->get('mode') === 'study') {
+                                        // Answer-key protection: is_correct is only
+                                        // revealed to non-quiz study-mode requests.
+                                        if ($revealAnswerKey && $request->get('mode') === 'study') {
                                             $data['is_correct'] = (bool)$option->is_correct;
                                         }
                                         return $data;
@@ -360,7 +365,7 @@ class PublicExamController extends BaseController
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request) {
+                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey) {
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -369,18 +374,20 @@ class PublicExamController extends BaseController
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
-                                'explanation' => $question->explanation,
-                                'answer' => $question->answer, // Add answer field for evaluation fallback
+                                'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                'answer' => $revealAnswerKey ? $question->answer : null,
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) use ($request) {
+                                'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
                                     $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
-                                    if ($request->get('mode') === 'study') {
+                                    // Answer-key protection: is_correct is only
+                                    // revealed to non-quiz study-mode requests.
+                                    if ($revealAnswerKey && $request->get('mode') === 'study') {
                                         $data['is_correct'] = (bool)$option->is_correct;
                                     }
                                     return $data;
@@ -592,13 +599,31 @@ class PublicExamController extends BaseController
         // Get user if authenticated
         $user = $request->user();
 
-        // Verify the attempt belongs to this user/guest session
-        if ($user && $attempt->student_id != $user->id) {
+        // Verify the attempt belongs to this user/guest session (the column
+        // is user_id on exam_attempts; student_id does not exist there).
+        if ($user && $attempt->user_id != $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         if (! $user && $attempt->session_id != $request->ip()) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Quiz-category exams enforce the attempt timer server-side: late
+        // submissions are rejected instead of accepted as normal answers.
+        // (Non-quiz exams keep their historical behavior — no regression.)
+        $attemptExam = Exam::with('category')->find($attempt->exam_id);
+        if ($attemptExam) {
+            $attempt->setRelation('exam', $attemptExam); // avoids a second query in hasTimeExpired()
+        }
+        if ($attemptExam?->category?->isQuizCategory() && $attempt->hasTimeExpired()) {
+            $attempt->update(['time_expired' => true]);
+
+            return response()->json([
+                'message' => 'Quiz time expired',
+                'error' => 'The time limit for this quiz attempt has expired.',
+                'code' => 'ATTEMPT_EXPIRED',
+            ], 403);
         }
 
         // Process submission server-side using ExamSubmissionService

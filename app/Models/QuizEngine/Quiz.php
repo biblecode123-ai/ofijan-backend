@@ -39,7 +39,9 @@ class Quiz extends Model
         'description',
         'status',
         'published_at',
+        'starts_at',
         'expires_at',
+        'availability_hours',
         'duration_minutes',
         'created_by',
         'league_id',
@@ -50,7 +52,9 @@ class Quiz extends Model
 
     protected $casts = [
         'published_at' => 'datetime',
+        'starts_at' => 'datetime',
         'expires_at' => 'datetime',
+        'availability_hours' => 'integer',
         'duration_minutes' => 'integer',
     ];
 
@@ -96,13 +100,18 @@ class Quiz extends Model
     }
 
     /**
-     * Whether the quiz is currently live (published and within its 24h window).
+     * Whether the quiz is currently live: published, within its availability
+     * window (starts_at → expires_at), and not yet expired.
      */
     public function isAvailable(): bool
     {
-        return $this->status === self::STATUS_PUBLISHED
-            && $this->expires_at !== null
-            && now()->lessThan($this->expires_at);
+        if ($this->status !== self::STATUS_PUBLISHED || $this->expires_at === null) {
+            return false;
+        }
+        if ($this->starts_at !== null && now()->lessThan($this->starts_at)) {
+            return false;
+        }
+        return now()->lessThan($this->expires_at);
     }
 
     public function isExpired(): bool

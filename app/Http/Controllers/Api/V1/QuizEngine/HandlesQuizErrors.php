@@ -16,8 +16,11 @@ trait HandlesQuizErrors
             $status = [
                 'ATTEMPT_ACCESS_DENIED' => 403,
                 'QUIZ_NOT_PUBLISHED' => 403,
+                'QUIZ_NOT_YET_AVAILABLE' => 403,
                 'QUIZ_EXPIRED' => 403,
                 'QUIZ_NOT_PUBLISHABLE' => 422,
+                'QUIZ_NOT_REACTIVATABLE' => 422,
+                'SOURCE_EXAM_NOT_QUIZ_CATEGORY' => 422,
                 'QUIZ_HAS_NO_QUESTIONS' => 422,
                 'ATTEMPT_ALREADY_EXISTS' => 409,
                 'ATTEMPT_ALREADY_SUBMITTED' => 403,

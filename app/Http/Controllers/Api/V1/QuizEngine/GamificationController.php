@@ -140,7 +140,7 @@ class GamificationController extends BaseController
         try {
             $validated = $request->validate([
                 'league_id' => 'nullable|exists:leagues,id',
-                'period' => 'nullable|in:daily,weekly,monthly,all_time',
+                'period' => 'nullable|in:daily,weekly,monthly,yearly,all_time',
                 'page' => 'nullable|integer|min:1',
                 'per_page' => 'nullable|integer|min:1|max:50',
             ]);
@@ -258,7 +258,7 @@ class GamificationController extends BaseController
         try {
             $validated = $request->validate([
                 'league_id' => 'nullable|exists:leagues,id',
-                'period' => 'nullable|in:daily,weekly,monthly,all_time',
+                'period' => 'nullable|in:daily,weekly,monthly,yearly,all_time',
                 'min_correct' => 'nullable|integer|min:1|max:50',
                 'page' => 'nullable|integer|min:1',
                 'per_page' => 'nullable|integer|min:1|max:50',
@@ -593,6 +593,7 @@ class GamificationController extends BaseController
             LeagueLeaderboard::PERIOD_DAILY => [now()->startOfDay(), now()->endOfDay()],
             LeagueLeaderboard::PERIOD_WEEKLY => [now()->startOfWeek(), now()->endOfWeek()],
             LeagueLeaderboard::PERIOD_MONTHLY => [now()->startOfMonth(), now()->endOfMonth()],
+            LeagueLeaderboard::PERIOD_YEARLY => [now()->startOfYear(), now()->endOfYear()],
             default => [now()->subYears(10), now()],
         };
     }
@@ -607,7 +608,73 @@ class GamificationController extends BaseController
             LeagueLeaderboard::PERIOD_DAILY => now()->subDay()->startOfDay()->toDateString(),
             LeagueLeaderboard::PERIOD_WEEKLY => now()->subWeek()->startOfWeek()->toDateString(),
             LeagueLeaderboard::PERIOD_MONTHLY => now()->subMonth()->startOfMonth()->toDateString(),
+            LeagueLeaderboard::PERIOD_YEARLY => now()->subYear()->startOfYear()->toDateString(),
             default => null,
         };
+    }
+
+    /**
+     * Streak leaderboard (GET /quiz-engine/leaderboard/streak).
+     *
+     * Ranks students by current_streak (descending), tie-broken by longest
+     * streak then user id — deterministic and derived directly from the
+     * existing `streaks` table, no new table. Correctness of streaks is
+     * guaranteed by QuizEngineService::updateStreak (calendar-day, one
+     * increment per day).
+     */
+    public function streakLeaderboard(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'limit' => 'nullable|integer|min:1|max:100',
+                'min_streak' => 'nullable|integer|min:1',
+            ]);
+
+            $user = $request->user();
+            $limit = min(100, max(1, (int) ($validated['limit'] ?? 50)));
+            $minStreak = max(1, (int) ($validated['min_streak'] ?? 1));
+
+            $rows = Streak::with('user')
+                ->where('current_streak', '>=', $minStreak)
+                ->orderByDesc('current_streak')
+                ->orderByDesc('longest_streak')
+                ->orderBy('user_id')
+                ->limit($limit)
+                ->get();
+
+            $ranked = $rows->values()->map(function ($streak, $index) use ($user) {
+                return [
+                    'rank' => $index + 1,
+                    'user_id' => (int) $streak->user_id,
+                    'name' => $streak->user?->name,
+                    'avatar' => $streak->user?->avatar,
+                    'current_streak' => (int) $streak->current_streak,
+                    'longest_streak' => (int) $streak->longest_streak,
+                    'last_active_date' => $streak->last_active_date?->toDateString(),
+                    'is_current_user' => (int) $streak->user_id === (int) $user->id,
+                ];
+            });
+
+            $myRank = null;
+            foreach ($ranked as $row) {
+                if ($row['is_current_user']) {
+                    $myRank = $row['rank'];
+                    break;
+                }
+            }
+
+            return $this->successResponse([
+                'metric' => 'current_streak',
+                'leaderboard' => $ranked,
+                'me' => [
+                    'rank' => $myRank,
+                    'is_current_user' => true,
+                ],
+            ], 'Streak leaderboard');
+        } catch (ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
     }
 }

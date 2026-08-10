@@ -32,6 +32,11 @@ class QuizEngineController extends BaseController
             $serverTime = now();
             $quizzes = Quiz::where('status', Quiz::STATUS_PUBLISHED)
                 ->where('expires_at', '>', now())
+                // A quiz with a future starts_at is not yet available to
+                // students (isAvailable() enforces the same rule at start).
+                ->where(function ($q) {
+                    $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+                })
                 ->orderByDesc('published_at')
                 ->get()
                 ->map(fn (Quiz $quiz) => [
@@ -39,10 +44,12 @@ class QuizEngineController extends BaseController
                     'title' => $quiz->title,
                     'description' => $quiz->description,
                     'duration_minutes' => $quiz->duration_minutes,
+                    'starts_at' => $quiz->starts_at?->toIso8601String(),
                     'expires_at' => $quiz->expires_at?->toIso8601String(),
-                    // The availability window is a 24h publish window. The
-                    // frontend MUST render this countdown from backend time
-                    // only (expires_at + server_time), never the local clock.
+                    'availability_hours' => $quiz->availability_hours,
+                    // Availability window countdown. The frontend MUST render
+                    // this from backend time only (server_time), never the
+                    // local clock.
                     'server_time' => $serverTime->toIso8601String(),
                     'remaining_availability' => $quiz->expires_at
                         ? max(0, (int) $quiz->expires_at->diffInSeconds($serverTime))

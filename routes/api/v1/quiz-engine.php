@@ -24,6 +24,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('quiz-engine/admin')->
     Route::post('/quizzes', [AdminQuizController::class, 'store']);
     Route::put('/quizzes/{quiz}', [AdminQuizController::class, 'update']);
     Route::post('/quizzes/{quiz}/publish', [AdminQuizController::class, 'publish']);
+    // Reopens an EXPIRED quiz with a fresh availability window; history preserved.
+    Route::post('/quizzes/{quiz}/reactivate', [AdminQuizController::class, 'reactivate']);
     Route::post('/quizzes/{quiz}/archive', [AdminQuizController::class, 'archive']);
     Route::delete('/quizzes/{quiz}', [AdminQuizController::class, 'destroy']);
 
@@ -62,5 +64,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('throttle:20,1');
     Route::get('/quiz-engine/leaderboard', [GamificationController::class, 'leaderboard']);
     Route::get('/quiz-engine/leaderboard/speed', [GamificationController::class, 'speedLeaderboard']);
+    Route::get('/quiz-engine/leaderboard/streak', [GamificationController::class, 'streakLeaderboard']);
     Route::get('/quiz-engine/me', [GamificationController::class, 'me']);
 });

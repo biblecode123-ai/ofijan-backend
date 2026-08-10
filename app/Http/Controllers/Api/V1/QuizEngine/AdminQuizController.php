@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\QuizEngine;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\ExamQuestion;
 use App\Models\QuizEngine\Quiz;
 use App\Models\QuizEngine\QuizQuestion;
@@ -100,6 +102,8 @@ class AdminQuizController extends BaseController
                 'description' => 'nullable|string',
                 'duration_minutes' => 'sometimes|required|integer|min:1|max:6000',
                 'league_id' => 'nullable|exists:leagues,id',
+                'starts_at' => 'nullable|date',
+                'availability_hours' => 'nullable|integer|min:1|max:8760',
             ]);
 
             $quiz->update($validated);
@@ -133,7 +137,16 @@ class AdminQuizController extends BaseController
                 'duration_minutes' => 'required|integer|min:1|max:6000',
                 'source_exam_id' => 'required|exists:exams,id',
                 'league_id' => 'nullable|exists:leagues,id',
+                'starts_at' => 'nullable|date',
+                'availability_hours' => 'nullable|integer|min:1|max:8760',
             ]);
+
+            // The source exam must be a Quiz-category exam — the canonical
+            // Exam → Question architecture stays the single question source.
+            $sourceExam = Exam::with('category')->findOrFail($validated['source_exam_id']);
+            if (! $sourceExam->category || ! $sourceExam->category->isQuizCategory()) {
+                throw new QuizEngineException('SOURCE_EXAM_NOT_QUIZ_CATEGORY', 422);
+            }
 
             $pivotQuestions = ExamQuestion::where('exam_id', $validated['source_exam_id'])
                 ->orderBy('order_number')
@@ -151,6 +164,8 @@ class AdminQuizController extends BaseController
                 'created_by' => $request->user()->id,
                 'league_id' => $validated['league_id'] ?? null,
                 'source_exam_id' => $validated['source_exam_id'],
+                'starts_at' => $validated['starts_at'] ?? null,
+                'availability_hours' => $validated['availability_hours'] ?? 24,
             ]);
 
             foreach ($pivotQuestions as $position => $eq) {
@@ -191,6 +206,28 @@ class AdminQuizController extends BaseController
                     'icon' => $quiz->league->icon,
                 ] : null,
             ], 'Quiz published');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * POST /quiz-engine/admin/quizzes/{quiz}/reactivate — reopens an expired
+     * quiz with a fresh availability window. History (attempts, XP, boards)
+     * is preserved; the service rejects non-expired quizzes.
+     */
+    public function reactivate(Request $request, Quiz $quiz): JsonResponse
+    {
+        try {
+            $quiz = $this->engine->reactivate($quiz, $request->user()->id);
+
+            return $this->successResponse([
+                'id' => $quiz->id,
+                'status' => $quiz->status,
+                'published_at' => $quiz->published_at?->toIso8601String(),
+                'expires_at' => $quiz->expires_at?->toIso8601String(),
+                'league_id' => $quiz->league_id,
+            ], 'Quiz reactivated');
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }

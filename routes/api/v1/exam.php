@@ -3,8 +3,7 @@
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
-use App\Http\Controllers\Api\V1\Exam\QuizAttemptController;
-use App\Http\Controllers\Api\V1\Exam\QuizAnalyticsController;
+use App\Http\Controllers\Api\V1\Exam\LegacyQuizDeprecationController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use Illuminate\Support\Facades\Route;
@@ -40,23 +39,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
 
-// ---------- QUIZ SYSTEM (Premium) ----------
+// ---------- LEGACY QUIZ (DEPRECATED — superseded by /quiz-engine/*) ----------
+// The legacy daily-quiz implementation (QuizAttemptController) referenced a
+// dropped model/table (UserExamAttempt) and is removed. These routes return
+// 410 Gone with a pointer to the canonical Quiz Engine endpoints.
 Route::middleware(['auth:sanctum', 'premium'])->group(function () {
-    Route::post('/quiz/exams/{id}/start', [QuizAttemptController::class, 'startAttempt']);
-    Route::post('/quiz/exams/{id}/submit', [QuizAttemptController::class, 'submitAttempt']);
-    Route::get('/quiz/exams/{id}/time-remaining', [QuizAttemptController::class, 'getTimeRemaining']);
-    Route::get('/quiz/history', [QuizAttemptController::class, 'getUserHistory']);
-    Route::get('/quiz/leaderboard', [\App\Http\Controllers\Api\V1\Leaderboard\QuizLeaderboardController::class, 'index']);
-    Route::get('/quiz/leaderboard/user/{userId}', [\App\Http\Controllers\Api\V1\Leaderboard\QuizLeaderboardController::class, 'getUserDetails']);
-});
-
-// Quiz Analytics (Admin)
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    Route::get('/quiz/analytics/today', [QuizAnalyticsController::class, 'getToday']);
-    Route::get('/quiz/analytics/dashboard', [QuizAnalyticsController::class, 'getDashboard']);
-    Route::get('/quiz/analytics/7days', [QuizAnalyticsController::class, 'getLast7Days']);
-    Route::get('/quiz/analytics/30days', [QuizAnalyticsController::class, 'getLast30Days']);
-    Route::get('/quiz/analytics/range/{startDate}/{endDate}', [QuizAnalyticsController::class, 'getRange']);
+    Route::post('/quiz/exams/{id}/start', [LegacyQuizDeprecationController::class, '__invoke']);
+    Route::post('/quiz/exams/{id}/submit', [LegacyQuizDeprecationController::class, '__invoke']);
+    Route::get('/quiz/exams/{id}/time-remaining', [LegacyQuizDeprecationController::class, '__invoke']);
+    Route::get('/quiz/history', [LegacyQuizDeprecationController::class, '__invoke']);
+    Route::get('/quiz/leaderboard', [LegacyQuizDeprecationController::class, '__invoke']);
+    Route::get('/quiz/leaderboard/user/{userId}', [LegacyQuizDeprecationController::class, '__invoke']);
 });
 
 // ---------- MULTI-ROLE EXAM CRUD ----------

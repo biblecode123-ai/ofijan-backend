@@ -10,10 +10,13 @@ use App\Models\QuestionOption;
 use App\Models\QuizEngine\League;
 use App\Models\QuizEngine\Quiz;
 use App\Models\QuizEngine\QuizQuestion;
+use App\Models\PointsSetting;
 use App\Models\QuizEngine\XpAward;
 use App\Models\User;
+use App\Services\PointService;
 use App\Services\QuizEngine\QuizEngineService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,6 +35,17 @@ class QuizEngineDesignV2Test extends BaseTestCase
         parent::setUp();
         DB::beginTransaction();
         $this->engine = app(QuizEngineService::class);
+
+        // Speed XP is opt-in via points_settings. The exact XP-total
+        // assertions in this suite were written before speed XP existed, so
+        // pin it OFF here; the dedicated speed tests re-enable it.
+        // CACHE_DRIVER=file, so the cached value must be forgotten explicitly
+        // (PointService::clearSettingsCache forgets only streak_milestones).
+        PointsSetting::updateOrCreate(
+            ['key' => 'xp_speed_enabled'],
+            ['value' => '0', 'group' => 'learning', 'is_active' => true]
+        );
+        Cache::forget('points_setting:xp_speed_enabled');
     }
 
     protected function tearDown(): void
@@ -77,10 +91,12 @@ class QuizEngineDesignV2Test extends BaseTestCase
      */
     private function makeExamWithPivot(array $pointsByQuestion, string $title = 'V2 Exam'): Exam
     {
-        $category = ExamCategory::create([
-            'name' => 'Cat ' . uniqid(),
-            'slug' => 'cat-' . uniqid(),
-        ]);
+        // Source exams must be Quiz-category exams (AdminQuizController::store
+        // enforces isQuizCategory()). Canonical slug from the model.
+        $category = ExamCategory::firstOrCreate(
+            ['slug' => ExamCategory::QUIZ_SLUG],
+            ['name' => 'Quiz Category']
+        );
         $exam = Exam::create([
             'exam_title' => $title . ' ' . uniqid(),
             'category_id' => $category->id,
@@ -400,6 +416,131 @@ class QuizEngineDesignV2Test extends BaseTestCase
         $quiz = $this->makePublishedQuizFromExam($exam, 30, null, $admin);
 
         $this->assertNull($quiz->league_id, 'No leagues must leave league_id null.');
+    }
+
+    // ------------------------------------------------------------------
+    // Availability window + reactivation lifecycle
+    // ------------------------------------------------------------------
+
+    public function test_publish_computes_expiry_from_future_starts_at_plus_availability_hours()
+    {
+        $admin = $this->makeAdmin();
+        $q1 = $this->makeQuestion();
+        $exam = $this->makeExamWithPivot([$q1 => 5]);
+
+        $startsAt = now()->addHours(2);
+
+        $quiz = Quiz::create([
+            'title' => 'Scheduled Quiz ' . uniqid(),
+            'status' => Quiz::STATUS_DRAFT,
+            'duration_minutes' => 30,
+            'created_by' => $admin->id,
+            'source_exam_id' => $exam->id,
+            'starts_at' => $startsAt,
+            'availability_hours' => 48,
+        ]);
+        $eq = ExamQuestion::where('exam_id', $exam->id)->firstOrFail();
+        QuizQuestion::create([
+            'quiz_id' => $quiz->id,
+            'question_id' => $eq->question_id,
+            'position' => 1,
+            'points' => 5,
+        ]);
+
+        $published = $this->engine->publish($quiz, $admin->id);
+
+        // Window = starts_at + availability_hours, not publish time. Compare
+        // at minute granularity to avoid microsecond drift between the two
+        // now() calls (Carbon equality includes microseconds).
+        $this->assertEquals($startsAt->startOfMinute(), $published->starts_at->startOfMinute());
+        $this->assertEquals(
+            $startsAt->copy()->addHours(48)->startOfMinute(),
+            $published->expires_at->startOfMinute()
+        );
+        $this->assertSame(48, $published->availability_hours);
+
+        // Not yet available: starts_at is in the future.
+        $this->expectException(\App\Services\QuizEngine\Exceptions\QuizEngineException::class);
+        $this->expectExceptionMessage('QUIZ_NOT_YET_AVAILABLE');
+        $this->engine->assertQuizAvailable($published);
+    }
+
+    public function test_publish_defaults_availability_to_24_hours_when_unset()
+    {
+        $admin = $this->makeAdmin();
+        $q1 = $this->makeQuestion();
+        $exam = $this->makeExamWithPivot([$q1 => 5]);
+
+        $before = now()->subMinute();
+        $quiz = $this->makePublishedQuizFromExam($exam);
+        $after = now()->addMinute();
+
+        // Default window is 24h from publish; tolerate second-level drift.
+        $this->assertSame(24, $quiz->availability_hours);
+        $this->assertTrue(
+            $quiz->expires_at->between($before->addHours(24), $after->addHours(24)),
+            'Default availability must be ~24h from publish time.'
+        );
+    }
+
+    public function test_reactivate_reopens_expired_quiz_with_fresh_window_and_preserves_history()
+    {
+        $admin = $this->makeAdmin();
+        $student = $this->makeStudent();
+        $q1 = $this->makeQuestion();
+        $exam = $this->makeExamWithPivot([$q1 => 5]);
+
+        $quiz = $this->makePublishedQuizFromExam($exam);
+        $this->completeAttempt($quiz, $student, [$q1]);
+        $attemptsBefore = $quiz->attempts()->count();
+        $xpBefore = (int) XpAward::where('quiz_id', $quiz->id)->count();
+
+        // Simulate the scheduler marking it expired.
+        $quiz->update(['status' => Quiz::STATUS_EXPIRED, 'expires_at' => now()->subMinute()]);
+
+        $reactivated = $this->engine->reactivate($quiz->refresh(), $admin->id);
+
+        $this->assertEquals(Quiz::STATUS_PUBLISHED, $reactivated->status);
+        $this->assertTrue($reactivated->expires_at->isFuture(), 'Fresh window must be in the future.');
+        // History preserved.
+        $this->assertSame($attemptsBefore, $reactivated->attempts()->count());
+        $this->assertSame($xpBefore, (int) XpAward::where('quiz_id', $quiz->id)->count());
+    }
+
+    public function test_reactivate_accepts_lapsed_quiz_before_scheduler_flips_status()
+    {
+        $admin = $this->makeAdmin();
+        $q1 = $this->makeQuestion();
+        $exam = $this->makeExamWithPivot([$q1 => 5]);
+
+        // Published, but the window has lapsed and ExpireQuizEngine has not
+        // run yet — reactivation must still work (lazy expiry).
+        $quiz = $this->makePublishedQuizFromExam($exam);
+        $quiz->update(['expires_at' => now()->subMinute()]);
+
+        $reactivated = $this->engine->reactivate($quiz->refresh(), $admin->id);
+
+        $this->assertEquals(Quiz::STATUS_PUBLISHED, $reactivated->status);
+        $this->assertTrue($reactivated->expires_at->isFuture());
+    }
+
+    public function test_reactivate_rejects_draft_quizzes()
+    {
+        $admin = $this->makeAdmin();
+        $q1 = $this->makeQuestion();
+        $exam = $this->makeExamWithPivot([$q1 => 5]);
+
+        $quiz = Quiz::create([
+            'title' => 'Draft Quiz ' . uniqid(),
+            'status' => Quiz::STATUS_DRAFT,
+            'duration_minutes' => 30,
+            'created_by' => $admin->id,
+            'source_exam_id' => $exam->id,
+        ]);
+
+        $this->expectException(\App\Services\QuizEngine\Exceptions\QuizEngineException::class);
+        $this->expectExceptionMessage('QUIZ_NOT_REACTIVATABLE');
+        $this->engine->reactivate($quiz, $admin->id);
     }
 
     public function test_publish_response_exposes_auto_assigned_league()

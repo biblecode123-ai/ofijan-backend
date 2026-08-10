@@ -16,6 +16,7 @@ use App\Models\QuizEngine\QuizQuestion;
 use App\Models\QuizEngine\Streak;
 use App\Models\QuizEngine\XpAward;
 use App\Models\User;
+use App\Services\PointService;
 use App\Services\QuizEngine\QuizEngineService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,15 @@ class QuizEngineGamificationTest extends BaseTestCase
         parent::setUp();
         DB::beginTransaction();
         $this->engine = app(QuizEngineService::class);
+
+        // Speed XP is opt-in via points_settings. Existing XP-composition
+        // assertions expect the pre-speed totals, so pin it OFF here; the
+        // dedicated speed tests re-enable it with controlled timestamps.
+        PointsSetting::updateOrCreate(
+            ['key' => 'xp_speed_enabled'],
+            ['value' => '0', 'group' => 'learning', 'is_active' => true]
+        );
+        app(PointService::class)->clearSettingsCache();
     }
 
     protected function tearDown(): void
@@ -89,10 +99,10 @@ class QuizEngineGamificationTest extends BaseTestCase
     {
         $questionId = $this->makeQuestion();
 
-        $category = ExamCategory::create([
-            'name' => 'Cat ' . uniqid(),
-            'slug' => 'cat-' . uniqid(),
-        ]);
+        $category = ExamCategory::firstOrCreate(
+            ['slug' => ExamCategory::QUIZ_SLUG],
+            ['name' => 'Quiz Category']
+        );
         $exam = Exam::create([
             'exam_title' => 'Stats Exam ' . uniqid(),
             'category_id' => $category->id,
@@ -182,6 +192,114 @@ class QuizEngineGamificationTest extends BaseTestCase
         $attempt = $this->engine->startAttempt($quiz, $student->id);
 
         $this->assertNull($this->engine->awardXp($attempt));
+    }
+
+    // ------------------------------------------------------------------
+    // Speed XP (server timestamps + configurable bands)
+    // ------------------------------------------------------------------
+
+    public function test_award_xp_speed_bonus_uses_server_timestamps_and_bands()
+    {
+        // Re-enable speed XP (setUp pins it off) and rely on the default
+        // bands (0-5s → 5, 6-10s → 3, 11-20s → 1) so the math is explicit.
+        PointsSetting::updateOrCreate(
+            ['key' => 'xp_speed_enabled'],
+            ['value' => '1', 'group' => 'learning', 'is_active' => true]
+        );
+        app(PointService::class)->clearSettingsCache();
+
+        [$q1, $q2] = [$this->makeQuestion(), $this->makeQuestion()];
+        $quiz = $this->makePublishedQuiz([$q1, $q2]);
+        $student = $this->makeStudent();
+
+        $this->travelTo('2026-08-01 09:00:00');
+        $attempt = $this->engine->startAttempt($quiz, $student->id);
+
+        // First answer measured from attempt start: +2s → band 1 (+5).
+        $this->travelTo('2026-08-01 09:00:02');
+        $this->engine->saveAnswer($attempt, $q1, $this->correctOption($q1), $student->id);
+
+        // Second answer measured from the previous answer: +10s → band 2 (+3).
+        $this->travelTo('2026-08-01 09:00:12');
+        $this->engine->saveAnswer($attempt, $q2, $this->correctOption($q2), $student->id);
+
+        $attempt = $this->engine->submitAttempt($attempt, $student->id);
+
+        $award = XpAward::where('attempt_id', $attempt->id)->firstOrFail();
+
+        $this->assertSame(8, $award->speed_bonus_xp, '2s→5 + 10s→3 = 8 speed XP.');
+        // base 10+10 + difficulty 0 + completion 25 + accuracy 15 + speed 8.
+        $this->assertSame(68, $award->total_xp);
+    }
+
+    public function test_award_xp_speed_bonus_respects_per_question_flag()
+    {
+        PointsSetting::updateOrCreate(
+            ['key' => 'xp_speed_enabled'],
+            ['value' => '1', 'group' => 'learning', 'is_active' => true]
+        );
+        app(PointService::class)->clearSettingsCache();
+
+        $q1 = $this->makeQuestion();
+        $q2 = $this->makeQuestion();
+        $admin = $this->makeAdmin();
+
+        $quiz = Quiz::create([
+            'title' => 'Flagged Quiz ' . uniqid(),
+            'status' => Quiz::STATUS_DRAFT,
+            'duration_minutes' => 30,
+            'created_by' => $admin->id,
+        ]);
+        // q1: speed XP allowed (default true). q2: explicitly disabled.
+        QuizQuestion::create(['quiz_id' => $quiz->id, 'question_id' => $q1, 'position' => 0]);
+        QuizQuestion::create([
+            'quiz_id' => $quiz->id,
+            'question_id' => $q2,
+            'position' => 1,
+            'speed_xp_enabled' => false,
+        ]);
+        $quiz = $this->engine->publish($quiz, $admin->id);
+        $student = $this->makeStudent();
+
+        $this->travelTo('2026-08-01 09:00:00');
+        $attempt = $this->engine->startAttempt($quiz, $student->id);
+
+        // Both answered within 5s — only q1 earns the band bonus.
+        $this->travelTo('2026-08-01 09:00:02');
+        $this->engine->saveAnswer($attempt, $q1, $this->correctOption($q1), $student->id);
+        $this->travelTo('2026-08-01 09:00:04');
+        $this->engine->saveAnswer($attempt, $q2, $this->correctOption($q2), $student->id);
+
+        $attempt = $this->engine->submitAttempt($attempt, $student->id);
+
+        $award = XpAward::where('attempt_id', $attempt->id)->firstOrFail();
+        $this->assertSame(5, $award->speed_bonus_xp, 'Only the speed-enabled question earns bonus.');
+    }
+
+    public function test_award_xp_speed_bonus_never_awarded_for_wrong_answers()
+    {
+        PointsSetting::updateOrCreate(
+            ['key' => 'xp_speed_enabled'],
+            ['value' => '1', 'group' => 'learning', 'is_active' => true]
+        );
+        app(PointService::class)->clearSettingsCache();
+
+        [$q1] = [$this->makeQuestion()];
+        $quiz = $this->makePublishedQuiz([$q1]);
+        $student = $this->makeStudent();
+
+        $this->travelTo('2026-08-01 09:00:00');
+        $attempt = $this->engine->startAttempt($quiz, $student->id);
+
+        $this->travelTo('2026-08-01 09:00:01'); // Fast… but wrong.
+        $wrong = QuestionOption::where('question_id', $q1)->where('is_correct', false)->firstOrFail()->id;
+        $this->engine->saveAnswer($attempt, $q1, $wrong, $student->id);
+
+        $attempt = $this->engine->submitAttempt($attempt, $student->id);
+
+        $award = XpAward::where('attempt_id', $attempt->id)->firstOrFail();
+        $this->assertSame(0, $award->speed_bonus_xp, 'Wrong answers never earn speed XP.');
+        $this->assertSame(0, $award->base_xp);
     }
 
     // ------------------------------------------------------------------
