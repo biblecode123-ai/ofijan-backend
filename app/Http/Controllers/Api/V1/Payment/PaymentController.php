@@ -98,28 +98,37 @@ class PaymentController extends BaseController
 
     public function initiate(Request $request)
     {
-        $validator = \Validator::make($request->all(), [
-            'plan_id' => 'required|exists:plans,id',
-        ]);
+        try {
+            $validator = \Validator::make($request->all(), [
+                'plan_id' => 'required|exists:plans,id',
+            ]);
 
-        if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors()->toArray());
+            if ($validator->fails()) {
+                return $this->validationErrorResponse($validator->errors()->toArray());
+            }
+
+            $plan = Plan::findOrFail($request->plan_id);
+
+            if ((float) $plan->price <= 0) {
+                return $this->errorResponse('Cannot initiate payment for a free plan', 400);
+            }
+
+            $user = $request->user();
+
+            $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
+
+            return $this->createdResponse([
+                'payment' => $payment,
+                'plan'    => $plan,
+            ], 'Payment initiated successfully');
+        } catch (\Throwable $e) {
+            \Log::error('Payment initiate failed: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'plan_id' => $request->plan_id,
+                'trace'   => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse('Failed to initiate payment. Please try again.', 500);
         }
-
-        $plan = Plan::findOrFail($request->plan_id);
-
-        if ((float) $plan->price <= 0) {
-            return $this->errorResponse('Cannot initiate payment for a free plan', 400);
-        }
-
-        $user = $request->user();
-
-        $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
-
-        return $this->createdResponse([
-            'payment' => $payment,
-            'plan'    => $plan,
-        ], 'Payment initiated successfully');
     }
 
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
@@ -269,7 +278,7 @@ class PaymentController extends BaseController
                 "TX ID: {$payment->transaction_id}\n" .
                 "\nPayment is now pending verification again."
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
