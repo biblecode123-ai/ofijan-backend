@@ -54,6 +54,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Gamification read endpoints: league tiers, leaderboard, profile.
     Route::get('/quiz-engine/leagues', [GamificationController::class, 'leagues']);
+    // Students can join MANY leagues at once and compete on each league's
+    // XP + speed boards. Join/leave are idempotent and rate-limited.
+    Route::post('/quiz-engine/leagues/{league}/join', [GamificationController::class, 'join'])
+        ->middleware('throttle:20,1');
+    Route::delete('/quiz-engine/leagues/{league}/leave', [GamificationController::class, 'leave'])
+        ->middleware('throttle:20,1');
     Route::get('/quiz-engine/leaderboard', [GamificationController::class, 'leaderboard']);
     Route::get('/quiz-engine/leaderboard/speed', [GamificationController::class, 'speedLeaderboard']);
     Route::get('/quiz-engine/me', [GamificationController::class, 'me']);

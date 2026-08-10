@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\QuizEngine\Answer;
 use App\Models\QuizEngine\League;
 use App\Models\QuizEngine\LeagueLeaderboard;
+use App\Models\QuizEngine\LeagueMembership;
 use App\Models\QuizEngine\Streak;
 use App\Models\QuizEngine\XpAward;
 use App\Models\User;
@@ -44,6 +45,11 @@ class GamificationController extends BaseController
             $user = $request->user();
             $leagues = League::where('is_active', true)->orderBy('tier_order')->get();
             $lifetimeXp = (int) XpAward::where('user_id', $user->id)->sum('total_xp');
+            $myMemberships = LeagueMembership::where('student_id', $user->id)
+                ->pluck('league_id')
+                ->map(fn ($id) => (int) $id)
+                ->values()
+                ->all();
 
             $myLeague = League::forStudent($user);
             $nextLeague = null;
@@ -67,7 +73,51 @@ class GamificationController extends BaseController
                 'my_league' => $this->leagueArray($myLeague),
                 'next_league' => $this->leagueArray($nextLeague),
                 'xp_to_next_league' => $xpToNext,
+                'my_memberships' => $myMemberships,
             ], 'Leagues');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * Enroll the student in a league (POST /quiz-engine/leagues/{league}/join).
+     * Idempotent — joining an already-joined league is a no-op. Once joined,
+     * the student's XP and speed count toward that league's boards.
+     */
+    public function join(Request $request, League $league): JsonResponse
+    {
+        try {
+            if (!$league->is_active) {
+                throw new QuizEngineException('LEAGUE_NOT_FOUND', 422);
+            }
+            LeagueMembership::firstOrCreate(
+                ['student_id' => $request->user()->id, 'league_id' => $league->id],
+                ['joined_at' => now()]
+            );
+            return $this->successResponse([
+                'league_id' => (int) $league->id,
+                'joined' => true,
+            ], 'Joined league');
+        } catch (\Throwable $e) {
+            return $this->engineErrorResponse($e);
+        }
+    }
+
+    /**
+     * Unenroll from a league (DELETE /quiz-engine/leagues/{league}/leave).
+     * Idempotent — leaving a league you are not in is a no-op.
+     */
+    public function leave(Request $request, League $league): JsonResponse
+    {
+        try {
+            LeagueMembership::where('student_id', $request->user()->id)
+                ->where('league_id', $league->id)
+                ->delete();
+            return $this->successResponse([
+                'league_id' => (int) $league->id,
+                'joined' => false,
+            ], 'Left league');
         } catch (\Throwable $e) {
             return $this->engineErrorResponse($e);
         }
@@ -227,9 +277,19 @@ class GamificationController extends BaseController
             }
 
             $league = League::find($leagueId);
-            // Students whose lifetime XP sits in [league.min_xp, nextLeague.min_xp)
-            // — the same bracket League::forStudent uses, so the board reflects
-            // each student's CURRENT league membership.
+            // Students compete on a league's board when they are EXPLICIT
+            // members, or (legacy) when they have no memberships anywhere and
+            // their lifetime-XP bracket is this league.
+            $members = LeagueMembership::where('league_id', $leagueId)
+                ->pluck('student_id')
+                ->map(fn ($id) => (int) $id)
+                ->values();
+            $memberedUserIds = LeagueMembership::query()
+                ->pluck('student_id')
+                ->unique()
+                ->map(fn ($id) => (int) $id)
+                ->values()
+                ->all();
             $nextLeague = League::query()
                 ->where('is_active', true)
                 ->where('min_xp', '>', $league->min_xp)
@@ -239,12 +299,13 @@ class GamificationController extends BaseController
                 ->selectRaw('user_id, SUM(total_xp) as lifetime')
                 ->groupBy('user_id')
                 ->pluck('lifetime', 'user_id');
-            $qualifying = collect($lifetimeByUser)
-                ->filter(fn ($xp) => $xp >= $league->min_xp && ($nextLeague === null || $xp < $nextLeague->min_xp))
+            $bracketOnly = collect($lifetimeByUser)
+                ->filter(fn ($xp, $uid) => !in_array((int) $uid, $memberedUserIds, true)
+                    && $xp >= $league->min_xp && ($nextLeague === null || $xp < $nextLeague->min_xp))
                 ->keys()
                 ->map(fn ($id) => (int) $id)
-                ->values()
-                ->all();
+                ->values();
+            $qualifying = $members->merge($bracketOnly)->unique()->values()->all();
 
             [$start, $end] = $this->periodWindow($period);
 

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\QuizEngine\League;
 use App\Models\QuizEngine\LeagueLeaderboard;
+use App\Models\QuizEngine\LeagueMembership;
 use App\Models\QuizEngine\XpAward;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -41,15 +42,39 @@ class RebuildQuizEngineLeaderboards extends Command
 
     /**
      * Rebuild one league × period window from XP awards.
+     *
+     * Students compete on a league's board when they are EXPLICIT members
+     * (quiz_engine_league_memberships) — their full window XP counts toward
+     * every league they joined — or, as a legacy fallback, when they have no
+     * memberships anywhere and their awards were stamped with this league.
      */
     private function rebuildPeriod($leagues, string $periodType, Carbon $start, Carbon $end): void
     {
-        $aggregates = XpAward::select('league_id', 'user_id')
+        // Everyone with at least one explicit membership: their XP is
+        // aggregated per user and shared across all leagues they joined.
+        $memberedUserIds = LeagueMembership::query()->pluck('student_id')->unique()->values();
+        $memberAggregates = XpAward::select('user_id')
+            ->selectRaw('SUM(total_xp) as total_xp')
+            ->selectRaw('COUNT(*) as quizzes_completed')
+            ->whereIn('user_id', $memberedUserIds)
+            ->whereBetween('awarded_at', [$start, $end])
+            ->groupBy('user_id')
+            ->get()
+            ->keyBy('user_id');
+
+        // Legacy: non-members keep the old per-award-league aggregation.
+        $legacyAggregates = XpAward::select('league_id', 'user_id')
             ->selectRaw('SUM(total_xp) as total_xp')
             ->selectRaw('COUNT(*) as quizzes_completed')
             ->whereNotNull('league_id')
+            ->whereNotIn('user_id', $memberedUserIds)
             ->whereBetween('awarded_at', [$start, $end])
             ->groupBy('league_id', 'user_id')
+            ->get()
+            ->groupBy('league_id');
+
+        $membershipsByLeague = LeagueMembership::query()
+            ->select('league_id', 'student_id')
             ->get()
             ->groupBy('league_id');
 
@@ -60,7 +85,25 @@ class RebuildQuizEngineLeaderboards extends Command
                 ->whereDate('period_start', $start->toDateString())
                 ->delete();
 
-            foreach (($aggregates[$league->id] ?? collect()) as $row) {
+            // Explicit members of this league (their full window XP).
+            foreach (($membershipsByLeague[$league->id] ?? collect()) as $membership) {
+                $row = $memberAggregates->get($membership->student_id);
+                if (!$row) {
+                    continue; // joined but earned no XP in this window
+                }
+                LeagueLeaderboard::create([
+                    'league_id' => $league->id,
+                    'user_id' => $membership->student_id,
+                    'period_type' => $periodType,
+                    'period_start' => $start->toDateString(),
+                    'period_end' => $end->toDateString(),
+                    'total_xp' => (int) $row->total_xp,
+                    'quizzes_completed' => (int) $row->quizzes_completed,
+                ]);
+            }
+
+            // Legacy fallback: non-members whose awards were stamped for this league.
+            foreach (($legacyAggregates[$league->id] ?? collect()) as $row) {
                 LeagueLeaderboard::create([
                     'league_id' => $league->id,
                     'user_id' => $row->user_id,
