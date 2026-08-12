@@ -60,13 +60,21 @@ class AdminSubscriptionPaymentController extends Controller
      */
     public function approve(int $id): JsonResponse
     {
-        $payment = $this->paymentService->approvePayment($id, auth()->user());
+        try {
+            $payment = $this->paymentService->approvePayment($id, auth()->user());
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Payment approved successfully. Premium activated for user.',
-            'data' => new SubscriptionPaymentResource($payment),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Payment approved successfully. Premium activated for user.',
+                'data' => new SubscriptionPaymentResource($payment),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("AdminSubscriptionPaymentController approve error for ID {$id}: " . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 
     /**

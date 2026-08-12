@@ -443,24 +443,35 @@ class PaymentController extends BaseController
             );
         }
 
-        $admin   = $request->user();
-        $payment = $this->paymentService->approvePayment($id, $admin);
+        $admin = $request->user();
+        try {
+            $payment = $this->paymentService->approvePayment($id, $admin);
+        } catch (\Throwable $e) {
+            \Log::error("Api/V1/PaymentController approve error for ID {$id}: " . $e->getMessage());
+            return $this->errorResponse($e->getMessage(), 400);
+        }
 
         try {
-            $expiresAt = $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y');
+            $durationDays = $payment->plan?->duration_days ?? 30;
+            $expiresAt = $payment->approved_at ? $payment->approved_at->copy()->addDays($durationDays)->format('M d, Y') : now()->addDays($durationDays)->format('M d, Y');
+            $userName = $payment->user?->name ?? 'Student';
+            $planName = $payment->plan?->name ?? 'Premium Plan';
             $telegramService->notifyAdmins(
                 "✅ <b>Payment Approved!</b>\n\n" .
-                "User: {$payment->user->name}\n" .
-                "Plan: {$payment->plan->name}\n" .
+                "User: {$userName}\n" .
+                "Plan: {$planName}\n" .
                 "Premium active until: {$expiresAt}"
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
+        $durationDays = $payment->plan?->duration_days ?? 30;
+        $approvedAt = $payment->approved_at ?? now();
+
         return $this->successResponse([
             'payment'       => $payment,
-            'premium_until' => $payment->approved_at->addDays($payment->plan->duration_days)->toISOString(),
+            'premium_until' => $approvedAt->copy()->addDays($durationDays)->toISOString(),
         ], 'Payment approved successfully. Premium subscription activated.');
     }
 

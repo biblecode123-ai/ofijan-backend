@@ -442,14 +442,19 @@ class User extends Authenticatable
     public function activatePremium(int $durationDays): void
     {
         $baseDate = ($this->premium_expires_at && $this->premium_expires_at->isFuture())
-            ? $this->premium_expires_at
+            ? $this->premium_expires_at->copy()
             : now();
 
-        $this->update([
+        $updateData = [
             'is_premium' => true,
-            'premium_started_at' => $this->premium_started_at ?? now(),
             'premium_expires_at' => $baseDate->addDays($durationDays),
-        ]);
+        ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'premium_started_at')) {
+            $updateData['premium_started_at'] = $this->premium_started_at ?? now();
+        }
+
+        $this->update($updateData);
     }
 
     /**

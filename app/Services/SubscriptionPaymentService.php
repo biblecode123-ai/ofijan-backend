@@ -68,7 +68,7 @@ class SubscriptionPaymentService
                 'plan_id'    => $plan->id,
                 'amount'     => $payment->amount,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to write payment audit log: ' . $e->getMessage());
         }
 
@@ -218,79 +218,136 @@ class SubscriptionPaymentService
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
+            // Resolve relationships safely in case FK pointers are broken or un-hydrated
+            $user = $payment->user ?? User::find($payment->user_id);
+            if (!$user) {
+                throw new \Exception("User associated with payment #{$paymentId} not found.");
+            }
+
+            $plan = $payment->plan ?? Plan::find($payment->plan_id);
+            if (!$plan) {
+                throw new \Exception("Plan associated with payment #{$paymentId} not found.");
+            }
+
             // Guard: cannot approve free plans
-            $checkAmount = $payment->plan_price ?? $payment->amount ?? $payment->plan->price ?? 0;
+            $checkAmount = $payment->plan_price ?? $payment->amount ?? $plan->price ?? 0;
             if ((float) $checkAmount <= 0) {
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
 
             $oldStatus = $payment->status;
+            $durationDays = (int) ($plan->duration_days ?? 30);
+            $startDate = now();
+            $endDate   = now()->addDays($durationDays);
 
             $payment->update([
                 'status'      => 'approved',
-                'admin_id'    => $admin->id,
+                'admin_id'    => $admin?->id,
                 'approved_at' => now(),
             ]);
 
-            $plan = $payment->plan;
-            $user = $payment->user;
+            // Create linked subscription safely checking schema columns
+            $subscriptionData = [
+                'user_id' => $user->id,
+                'plan_id' => $plan->id,
+                'status'  => 'active',
+            ];
 
-            $startDate = now();
-            $endDate   = now()->addDays($plan->duration_days);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
+                $subscriptionData['start_date'] = $startDate;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'starts_at')) {
+                $subscriptionData['starts_at'] = $startDate;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'end_date')) {
+                $subscriptionData['end_date'] = $endDate;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'expires_at')) {
+                $subscriptionData['expires_at'] = $endDate;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'source')) {
+                $subscriptionData['source'] = 'payment';
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'created_by')) {
+                $subscriptionData['created_by'] = $admin?->id;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'subscription_payment_id')) {
+                $subscriptionData['subscription_payment_id'] = $payment->id;
+            }
 
-            // Create linked subscription
-            $subscription = Subscription::create([
-                'user_id'                 => $user->id,
-                'plan_id'                 => $plan->id,
-                'start_date'              => $startDate,
-                'end_date'                => $endDate,
-                'status'                  => 'active',
-                'source'                  => 'payment',
-                'created_by'              => $admin->id,
-                'subscription_payment_id' => $payment->id,
-            ]);
+            $subscription = Subscription::create($subscriptionData);
 
-            // Create approved payment record (single source of truth for revenue)
-            ApprovedPayment::create([
-                'payment_request_id' => $payment->id,
-                'user_id'            => $user->id,
-                'subscription_id'    => $subscription->id,
-                'plan_id'            => $plan->id,
-                'amount'             => $payment->amount ?? $plan->price,
-                'payment_method'     => $payment->payment_method,
-                'transaction_id'     => $payment->transaction_id,
-                'approved_by'        => $admin->id,
-                'approved_at'        => now(),
-                'plan_name'          => $plan->name,
-                'plan_price'         => $plan->price,
-            ]);
+            // Create approved payment record (single source of truth for revenue) if table exists
+            if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
+                try {
+                    $approvedData = [
+                        'payment_request_id' => $payment->id,
+                        'user_id'            => $user->id,
+                        'subscription_id'    => $subscription?->id,
+                        'plan_id'            => $plan->id,
+                        'amount'             => $payment->amount ?? $plan->price ?? 0,
+                        'payment_method'     => $payment->payment_method,
+                        'transaction_id'     => $payment->transaction_id,
+                        'approved_by'        => $admin?->id,
+                        'approved_at'        => now(),
+                        'plan_name'          => $plan->name ?? $payment->plan_name ?? 'Premium Plan',
+                        'plan_price'         => $plan->price ?? $payment->plan_price ?? 0,
+                    ];
+                    $filteredApproved = [];
+                    foreach ($approvedData as $col => $val) {
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
+                            $filteredApproved[$col] = $val;
+                        }
+                    }
+                    ApprovedPayment::create($filteredApproved);
+                } catch (\Throwable $e) {
+                    Log::error('Failed to create approved_payments record: ' . $e->getMessage());
+                }
+            }
 
-            // Activate premium on user
-            $user->activatePremium($plan->duration_days);
+            // Activate premium on user safely
+            try {
+                $user->activatePremium($durationDays);
+            } catch (\Throwable $e) {
+                Log::error('activatePremium failed: ' . $e->getMessage());
+                $user->update([
+                    'is_premium' => true,
+                    'premium_expires_at' => $endDate,
+                ]);
+            }
 
             DB::commit();
 
-            $payment->load('user', 'plan', 'admin', 'paymentAccount');
+            // Reload relationships (non-critical - must never 500 a successful approval)
+            try {
+                $payment->load('user', 'plan', 'admin', 'paymentAccount');
+            } catch (\Throwable $e) {
+                Log::error('Failed to reload payment relationships (approved): ' . $e->getMessage());
+            }
 
-            // Audit log
-            PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
-                'old_status'   => $oldStatus,
-                'new_status'   => 'approved',
-                'notes'        => "Approved by {$admin->name}. Premium activated until {$endDate->format('Y-m-d')}.",
-                'plan_id'      => $plan->id,
-                'duration_days' => $plan->duration_days,
-                'premium_until' => $endDate->toISOString(),
-            ]);
+            // Audit log (non-critical - must never 500 a successful approval)
+            try {
+                PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
+                    'old_status'    => $oldStatus,
+                    'new_status'    => 'approved',
+                    'notes'         => "Approved by {$admin?->name}. Premium activated until {$endDate->format('Y-m-d')}.",
+                    'plan_id'       => $plan->id,
+                    'duration_days' => $durationDays,
+                    'premium_until' => $endDate->toISOString(),
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('Failed to write payment audit log (approved): ' . $e->getMessage());
+            }
 
             // Notify student
             try {
                 $user->notify(new PaymentApprovedNotification($payment));
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Log::error('Failed to send payment approved notification: ' . $e->getMessage());
             }
 
             return $payment;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;
         }
@@ -317,21 +374,29 @@ class SubscriptionPaymentService
             'rejection_reason' => $rejectionReason,
         ]);
 
-        $payment->load('user', 'plan', 'admin');
+        try {
+            $payment->load('user', 'plan', 'admin');
+        } catch (\Throwable $e) {
+            Log::error('Failed to reload payment relationships (rejected): ' . $e->getMessage());
+        }
 
-        // Audit log
-        PaymentAuditLog::record($payment, 'rejected', $admin, 'admin', [
-            'old_status'       => $oldStatus,
-            'new_status'       => 'rejected',
-            'notes'            => $reason,
-            'rejection_reason' => $rejectionReason,
-            'rejection_label'  => SubscriptionPayment::REJECTION_REASONS[$rejectionReason] ?? null,
-        ]);
+        // Audit log (non-critical - must never 500 a successful rejection)
+        try {
+            PaymentAuditLog::record($payment, 'rejected', $admin, 'admin', [
+                'old_status'       => $oldStatus,
+                'new_status'       => 'rejected',
+                'notes'            => $reason,
+                'rejection_reason' => $rejectionReason,
+                'rejection_label'  => SubscriptionPayment::REJECTION_REASONS[$rejectionReason] ?? null,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to write payment audit log (rejected): ' . $e->getMessage());
+        }
 
         // Notify student
         try {
             $payment->user->notify(new PaymentRejectedNotification($payment));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to send payment rejected notification: ' . $e->getMessage());
         }
 
@@ -358,19 +423,27 @@ class SubscriptionPaymentService
             'admin_note' => $reason,
         ]);
 
-        $payment->load('user', 'plan', 'admin');
+        try {
+            $payment->load('user', 'plan', 'admin');
+        } catch (\Throwable $e) {
+            Log::error('Failed to reload payment relationships (re_upload_requested): ' . $e->getMessage());
+        }
 
-        // Audit log
-        PaymentAuditLog::record($payment, 're_upload_requested', $admin, 'admin', [
-            'old_status' => $oldStatus,
-            'new_status' => 're_upload_requested',
-            'notes'      => $reason,
-        ]);
+        // Audit log (non-critical - must never 500 a successful re-upload request)
+        try {
+            PaymentAuditLog::record($payment, 're_upload_requested', $admin, 'admin', [
+                'old_status' => $oldStatus,
+                'new_status' => 're_upload_requested',
+                'notes'      => $reason,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to write payment audit log (re_upload_requested): ' . $e->getMessage());
+        }
 
         // Notify student
         try {
             $payment->user->notify(new PaymentReUploadRequestedNotification($payment));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to send re-upload notification: ' . $e->getMessage());
         }
 
@@ -386,7 +459,7 @@ class SubscriptionPaymentService
                     "Admin: {$admin->name}\n" .
                     "\nAwaiting clearer receipt from student."
                 );
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Log::error("Telegram notification failed (service): " . $e->getMessage());
             }
         }
@@ -619,7 +692,7 @@ class SubscriptionPaymentService
                     ],
                 ]);
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to notify admins in-app: ' . $e->getMessage());
         }
     }

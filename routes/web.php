@@ -103,7 +103,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
-            ], 500);
+            ], 400);
         }
     });
 

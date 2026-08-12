@@ -102,12 +102,71 @@ if (!$schema->hasTable('subscriptions')) {
         $t->id();
         $t->unsignedBigInteger('user_id');
         $t->unsignedBigInteger('plan_id');
-        $t->string('status')->default('active');
+        $t->dateTime('start_date')->nullable();
+        $t->dateTime('end_date')->nullable();
         $t->timestamp('starts_at')->nullable();
         $t->timestamp('expires_at')->nullable();
+        $t->string('status')->default('active');
+        $t->string('source')->default('payment');
+        $t->unsignedBigInteger('created_by')->nullable();
+        $t->unsignedBigInteger('subscription_payment_id')->nullable();
         $t->timestamps();
+        $t->softDeletes();
     });
     echo "CREATED: subscriptions\n";
+} else {
+    if (!$schema->hasColumn('subscriptions', 'start_date')) {
+        $schema->table('subscriptions', function($t) { $t->dateTime('start_date')->nullable(); });
+    }
+    if (!$schema->hasColumn('subscriptions', 'end_date')) {
+        $schema->table('subscriptions', function($t) { $t->dateTime('end_date')->nullable(); });
+    }
+    if (!$schema->hasColumn('subscriptions', 'source')) {
+        $schema->table('subscriptions', function($t) { $t->string('source')->default('payment'); });
+    }
+    if (!$schema->hasColumn('subscriptions', 'created_by')) {
+        $schema->table('subscriptions', function($t) { $t->unsignedBigInteger('created_by')->nullable(); });
+    }
+    if (!$schema->hasColumn('subscriptions', 'subscription_payment_id')) {
+        $schema->table('subscriptions', function($t) { $t->unsignedBigInteger('subscription_payment_id')->nullable(); });
+    }
+}
+
+// Create approved_payments table if missing
+if (!$schema->hasTable('approved_payments')) {
+    $schema->create('approved_payments', function($t) {
+        $t->id();
+        $t->unsignedBigInteger('payment_request_id');
+        $t->unsignedBigInteger('user_id');
+        $t->unsignedBigInteger('subscription_id')->nullable();
+        $t->unsignedBigInteger('plan_id')->nullable();
+        $t->decimal('amount', 10, 2)->default(0);
+        $t->string('payment_method')->nullable();
+        $t->string('transaction_id')->nullable();
+        $t->unsignedBigInteger('approved_by')->nullable();
+        $t->dateTime('approved_at')->nullable();
+        $t->string('plan_name')->nullable();
+        $t->decimal('plan_price', 10, 2)->default(0);
+        $t->timestamps();
+    });
+    echo "CREATED: approved_payments\n";
+}
+
+// Create payment_audit_logs table if missing
+if (!$schema->hasTable('payment_audit_logs')) {
+    $schema->create('payment_audit_logs', function($t) {
+        $t->id();
+        $t->unsignedBigInteger('payment_id');
+        $t->unsignedBigInteger('actor_id')->nullable();
+        $t->string('actor_type')->default('system');
+        $t->string('event');
+        $t->string('old_status')->nullable();
+        $t->string('new_status')->nullable();
+        $t->text('notes')->nullable();
+        $t->json('metadata')->nullable();
+        $t->timestamp('created_at')->useCurrent();
+    });
+    echo "CREATED: payment_audit_logs\n";
 }
 
 echo "Done fixing schemas\n";
