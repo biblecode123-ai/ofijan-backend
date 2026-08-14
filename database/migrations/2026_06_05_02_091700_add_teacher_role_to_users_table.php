@@ -12,7 +12,10 @@ return new class extends Migration
      */
     public function up()
     {
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin','encoder','student','teacher') NOT NULL DEFAULT 'student'");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin','encoder','student','teacher') NOT NULL DEFAULT 'student'");
+        }
+        // Non-MySQL drivers (SQLite, Postgres): enum is not enforced — no-op.
     }
 
     /**
@@ -22,6 +25,8 @@ return new class extends Migration
      */
     public function down()
     {
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin','encoder','student') NOT NULL DEFAULT 'student'");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin','encoder','student') NOT NULL DEFAULT 'student'");
+        }
     }
 };

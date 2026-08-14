@@ -76,7 +76,9 @@ class Exam extends Model
         'is_active',
         'is_premium',
         'audience',
-
+        'active_from',
+        'active_until',
+        'league_id',
     ];
 
     protected $casts = [
@@ -84,6 +86,8 @@ class Exam extends Model
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
+        'active_from' => 'datetime',
+        'active_until' => 'datetime',
     ];
 
     protected $hidden = [
@@ -97,9 +101,22 @@ class Exam extends Model
     protected $attributes = [
         'is_active' => true,
         'is_premium' => true,  // All quizzes are premium-only
-        'audience' => 'premium', // Default to premium for existing quizzes
         'total_time' => 1440,  // 24 minutes in seconds
     ];
+
+    /**
+     * Keep the audience value consistent with the legacy is_premium flag.
+     * The DB default is 'public'; code paths that pass is_premium explicitly
+     * (seeders, scripts, bulk imports) must not accidentally become premium.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Exam $exam) {
+            if ($exam->audience === null) {
+                $exam->audience = $exam->is_premium ? 'premium' : 'public';
+            }
+        });
+    }
 
     /**
      * Get the columns to sync for delta sync.
@@ -151,6 +168,7 @@ class Exam extends Model
             'category_id',
             'total_time',
             'created_by',
+            'audience',
             'created_at',
             'updated_at',
         ];
@@ -159,6 +177,47 @@ class Exam extends Model
     public function category()
     {
         return $this->belongsTo(ExamCategory::class, 'category_id');
+    }
+
+    /**
+     * The optional League this Quiz contributes to (null for non-quiz exams
+     * or quizzes without a league).
+     */
+    public function league()
+    {
+        return $this->belongsTo(League::class, 'league_id');
+    }
+
+    /**
+     * Whether this exam IS a Quiz (canonical category slug 'quiz').
+     * All quiz-specific behavior keys off this single source of truth.
+     */
+    public function isQuiz(): bool
+    {
+        return $this->category && $this->category->isQuizCategory();
+    }
+
+    /**
+     * Availability of the QUIZ WINDOW (active_from → active_until) — the
+     * period during which students may START the quiz. This is entirely
+     * separate from total_time (how long the student has after starting).
+     * Non-quiz exams have no window and are always 'active' here.
+     */
+    public function availabilityStatus(): string
+    {
+        if (! $this->isQuiz()) {
+            return 'active';
+        }
+
+        $now = now();
+        if ($this->active_from && $now->lt($this->active_from)) {
+            return 'upcoming';
+        }
+        if ($this->active_until && $now->gt($this->active_until)) {
+            return 'expired';
+        }
+
+        return 'active';
     }
 
     public function department()
@@ -189,6 +248,38 @@ class Exam extends Model
         return $this->belongsToMany(Question::class, 'exam_questions', 'exam_id', 'question_id')
             ->withPivot('order_number', 'points')
             ->orderByPivot('order_number');
+    }
+
+    /**
+     * Students explicitly assigned to this exam (audience = specific).
+     */
+    public function audienceAssignments()
+    {
+        return $this->morphMany(AudienceAssignment::class, 'audienceable');
+    }
+
+    /**
+     * Whether the given user is explicitly assigned to this exam.
+     */
+    public function isAssignedToUser(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->audienceAssignments()->where('user_id', $user->id)->exists();
+    }
+
+    /**
+     * Sync the assigned students (audience = specific).
+     */
+    public function syncAudienceUsers(array $userIds = []): void
+    {
+        $this->audienceAssignments()->delete();
+
+        foreach (array_unique(array_filter(array_map('intval', $userIds))) as $userId) {
+            $this->audienceAssignments()->create(['user_id' => $userId]);
+        }
     }
 
 

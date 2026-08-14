@@ -24,6 +24,17 @@ class TeacherStudentController extends Controller
             ->orderBy('users.name')
             ->paginate($request->get('per_page', 10));
 
+        // Attach plan-derived flags (tutorial/premium) so the CMS can badge students
+        $students->getCollection()->transform(function ($item) {
+            $item->is_tutorial = $item->student ? $item->student->isTutorial() : false;
+            $item->is_premium = $item->student ? $item->student->isPremium() : false;
+            if ($item->student) {
+                $item->student->is_tutorial = $item->is_tutorial;
+                $item->student->is_premium = $item->is_premium;
+            }
+            return $item;
+        });
+
         return response()->json($students);
     }
 

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AdaptiveQuiz;
 use App\Models\StudentMasteryProfile;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyQuiz;

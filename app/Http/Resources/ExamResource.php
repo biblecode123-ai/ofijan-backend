@@ -22,6 +22,9 @@ class ExamResource extends JsonResource
             'is_active' => $this->is_active ?? true,
             'is_premium' => $this->is_premium ?? false,
             'audience' => $this->audience ?? 'public',
+            'audience_user_ids' => $this->when($this->relationLoaded('audienceAssignments'), function () {
+                return $this->audienceAssignments->pluck('user_id');
+            }),
             'total_time' => $this->total_time,
             'passing_percentage' => $this->passing_percentage ?? 50,
             'category_id' => $this->category_id,

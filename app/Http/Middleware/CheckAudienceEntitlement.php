@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\StudyMaterial;
+use App\Services\EntitlementService;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -10,51 +14,79 @@ class CheckAudienceEntitlement
     /**
      * Handle an incoming request.
      *
+     * Resolves the content model from the route (exam, study material, or an
+     * exam attempt for submit routes) and denies access when the user's
+     * entitlement does not cover the content's audience.
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
     public function handle(Request $request, Closure $next)
     {
-        // Try to get the model from the route
-        $exam = $request->route('exam');
-        $studyMaterial = $request->route('study_material');
+        $user = $request->user('sanctum') ?? $request->user();
 
-        $audience = 'public'; // default to public if nothing found, or we could handle differently
+        $model = $this->resolveModel($request);
 
-        if ($exam) {
-            if (is_numeric($exam)) {
-                $exam = \App\Models\Exam::find($exam);
-            }
-            $audience = $exam ? ($exam->audience ?? 'public') : 'public';
-        } elseif ($studyMaterial) {
-            if (is_numeric($studyMaterial)) {
-                $studyMaterial = \App\Models\StudyMaterial::find($studyMaterial);
-            }
-            $audience = $studyMaterial ? ($studyMaterial->audience ?? 'public') : 'public';
-        } else {
-            // Also check 'id' parameter since many routes use {id} instead of {exam}
-            $id = $request->route('id');
-            if ($id && is_numeric($id)) {
-                // Determine model based on route or controller
-                if (str_contains($request->path(), 'exam')) {
-                    $exam = \App\Models\Exam::find($id);
-                    $audience = $exam ? ($exam->audience ?? 'public') : 'public';
-                } elseif (str_contains($request->path(), 'study-material')) {
-                    $studyMaterial = \App\Models\StudyMaterial::find($id);
-                    $audience = $studyMaterial ? ($studyMaterial->audience ?? 'public') : 'public';
-                }
-            }
+        // No content model found in the route — nothing to gate (e.g. list routes).
+        if ($model === null) {
+            return $next($request);
         }
 
-        if (!\App\Services\EntitlementService::canAccess($request->user('sanctum') ?? $request->user(), $audience)) {
+        $audience = $model->audience ?? 'public';
+
+        if (! EntitlementService::canAccess($user, $audience, $model)) {
             return response()->json([
                 'success' => false,
                 'message' => 'You do not have the required subscription plan to access this content.',
-                'error_code' => 'INSUFFICIENT_ENTITLEMENT'
+                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
             ], 403);
         }
 
         return $next($request);
+    }
+
+    /**
+     * Resolve the gated content model from the current route.
+     *
+     * Handles:
+     *  - {exam} route-model binding (numeric or bound model)
+     *  - {studyMaterial} / {study_material} route-model binding
+     *  - {id} routes for exams and study materials
+     *  - {id} routes on /attempt/ submit endpoints (id is an ExamAttempt id)
+     */
+    private function resolveModel(Request $request)
+    {
+        $exam = $request->route('exam');
+        if ($exam) {
+            return is_numeric($exam) ? Exam::find($exam) : $exam;
+        }
+
+        $material = $request->route('studyMaterial') ?? $request->route('study_material');
+        if ($material) {
+            return is_numeric($material) ? StudyMaterial::find($material) : $material;
+        }
+
+        $id = $request->route('id');
+        if ($id && is_numeric($id)) {
+            $path = $request->path();
+
+            // Submit-attempt routes pass an ATTEMPT id, not an exam id.
+            if (str_contains($path, 'attempt')) {
+                $attempt = ExamAttempt::find($id);
+
+                return $attempt ? Exam::find($attempt->exam_id) : null;
+            }
+
+            if (str_contains($path, 'study-material')) {
+                return StudyMaterial::find($id);
+            }
+
+            if (str_contains($path, 'exam')) {
+                return Exam::find($id);
+            }
+        }
+
+        return null;
     }
 }

@@ -72,7 +72,7 @@ class ExamAttemptController extends BaseController
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->hasRole('student') && $attempt->user_id !== $user->id) {
             abort(403, 'Unauthorized access to this exam attempt.');
         }
 
@@ -211,6 +211,15 @@ class ExamAttemptController extends BaseController
         $exam = Exam::with('category')->findOrFail($request->exam_id);
         $category = $exam->category;
 
+        // Audience entitlement: students must have the plan required by the exam
+        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This exam is not included in your current subscription plan.',
+                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+            ], 403);
+        }
+
         // SaaS Rule: Validate mode
         $allowedModes = $category->getAllowedModes();
         if (!in_array($request->mode, $allowedModes)) {
@@ -348,6 +357,15 @@ class ExamAttemptController extends BaseController
         }
 
         $exam = Exam::findOrFail($attempt->exam_id);
+
+        // Audience entitlement: the user must still hold the plan for this exam
+        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Your current subscription plan does not include access to this exam.',
+                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+            ], 403);
+        }
 
         // Auto-submit if time has expired (server-side enforcement)
         $timeExpired = $attempt->hasTimeExpired();
@@ -495,7 +513,7 @@ class ExamAttemptController extends BaseController
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->hasRole('student') && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -527,8 +545,20 @@ class ExamAttemptController extends BaseController
 
         // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
+        if ($user && $user->hasRole('student') && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Audience entitlement: only reveal results while the user holds the plan
+        if ($attempt->exam) {
+            $student = $user ?? ($attempt->user_id ? \App\Models\User::find($attempt->user_id) : null);
+            if (! \App\Services\EntitlementService::canAccess($student, $attempt->exam->audience ?? 'public', $attempt->exam)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your current subscription plan does not include access to this exam.',
+                    'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+                ], 403);
+            }
         }
 
         if ($attempt->status !== 'completed') {

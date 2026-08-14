@@ -32,8 +32,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestQuestionLimit();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
-            return -1; // Premium user — unlimited
+        if ($user->isPremium()) {
+            return -1; // Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumQuestionLimit();
@@ -50,8 +50,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
-            return -1; // Premium user — unlimited
+        if ($user->isPremium()) {
+            return -1; // Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumExamLimitPerDay();
@@ -117,7 +117,7 @@ class PublicExamController extends BaseController
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $isPremium = $user && $user->isPremium();
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
@@ -142,6 +142,9 @@ class PublicExamController extends BaseController
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter: hide premium/tutorial/specific exams the user cannot access
+        \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+
         // If not premium, hide quiz/daily-quiz category exams from the main list
         if (! $isPremium) {
             $query->whereHas('category', function ($q) {
@@ -157,6 +160,7 @@ class PublicExamController extends BaseController
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
+                    'audience' => $exam->audience ?? 'public',
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
@@ -258,8 +262,7 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-                if (! $isPremium) {
+                if (! $user->isPremium()) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -449,8 +452,7 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (! $isPremium) {
+            if (! $user->isPremium()) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
@@ -711,6 +713,9 @@ class PublicExamController extends BaseController
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter: hide premium/tutorial/specific exams the user cannot access
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return response()->json([
@@ -721,6 +726,7 @@ class PublicExamController extends BaseController
                     'total_time' => $exam->total_time,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
+                    'audience' => $exam->audience ?? 'public',
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'name' => $exam->category->name,

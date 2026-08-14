@@ -42,7 +42,6 @@ class MasterSeeder extends Seeder
             ExamCategorySeeder::class,     // exam_categories
             ExamModeSeeder::class,         // exam_modes
             ScholarshipTypeSeeder::class,  // scholarship_types
-            QuizTimeLimitSeeder::class,    // quiz_time_limits
             ExamSeeder::class,             // exams (FK → exam_categories, departments, users)
             ExamShuffleSettingsSeeder::class, // exam_shuffle_settings
         ]);

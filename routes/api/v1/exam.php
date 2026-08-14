@@ -3,7 +3,6 @@
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
-use App\Http\Controllers\Api\V1\Exam\LegacyQuizDeprecationController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use Illuminate\Support\Facades\Route;
@@ -42,17 +41,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
 
-// ---------- LEGACY QUIZ (DEPRECATED — superseded by /quiz-engine/*) ----------
-// The legacy daily-quiz implementation (QuizAttemptController) referenced a
-// dropped model/table (UserExamAttempt) and is removed. These routes return
-// 410 Gone with a pointer to the canonical Quiz Engine endpoints.
-Route::middleware(['auth:sanctum', 'premium'])->group(function () {
-    Route::post('/quiz/exams/{id}/start', [LegacyQuizDeprecationController::class, '__invoke']);
-    Route::post('/quiz/exams/{id}/submit', [LegacyQuizDeprecationController::class, '__invoke']);
-    Route::get('/quiz/exams/{id}/time-remaining', [LegacyQuizDeprecationController::class, '__invoke']);
-    Route::get('/quiz/history', [LegacyQuizDeprecationController::class, '__invoke']);
-    Route::get('/quiz/leaderboard', [LegacyQuizDeprecationController::class, '__invoke']);
-    Route::get('/quiz/leaderboard/user/{userId}', [LegacyQuizDeprecationController::class, '__invoke']);
+// ---------- LEGACY QUIZ (DEPRECATED — superseded by /api/v1/quizzes/*) ----------
+// The parallel quiz engines (AdaptiveQuiz, QuizEngine) were removed. The
+// canonical Quiz feature now lives on the existing Exam system under
+// /api/v1/quizzes/*. These legacy paths return 410 Gone.
+Route::middleware('auth:sanctum')->group(function () {
+    $legacyGone = fn () => response()->json([
+        'success' => false,
+        'message' => 'LEGACY_QUIZ_DEPRECATED',
+        'error' => 'The legacy /quiz/* API has been removed. Use /api/v1/quizzes/* (Quiz as an Exam Category).',
+    ], 410);
+
+    Route::post('/quiz/exams/{id}/start', $legacyGone);
+    Route::post('/quiz/exams/{id}/submit', $legacyGone);
+    Route::get('/quiz/exams/{id}/time-remaining', $legacyGone);
+    Route::get('/quiz/history', $legacyGone);
+    Route::get('/quiz/leaderboard', $legacyGone);
+    Route::get('/quiz/leaderboard/user/{userId}', $legacyGone);
 });
 
 // ---------- MULTI-ROLE EXAM CRUD ----------

@@ -39,6 +39,9 @@ class StudyMaterialResource extends JsonResource
             'created_by' => $this->created_by,
             'is_active' => $this->is_active,
             'audience' => $this->audience ?? 'public',
+            'audience_user_ids' => $this->when($this->relationLoaded('audienceAssignments'), function () {
+                return $this->audienceAssignments->pluck('user_id');
+            }),
             'download_count' => $this->download_count,
             'view_count' => $this->view_count,
             'total_study_time' => $this->total_study_time,

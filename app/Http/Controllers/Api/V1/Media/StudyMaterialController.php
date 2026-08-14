@@ -51,6 +51,9 @@ class StudyMaterialController extends BaseController
             });
         }
 
+        // Audience filter: hide premium/tutorial/specific materials the user cannot access
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $materials = $query->latest()->paginate(15);
 
         return $this->paginatedResponse($materials);
@@ -72,6 +75,9 @@ class StudyMaterialController extends BaseController
             'content' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_recommended' => 'nullable|boolean',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
         ]);
 
         if ($validator->fails()) {
@@ -79,6 +85,8 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
+        $audienceUserIds = $data['audience_user_ids'] ?? [];
+        unset($data['audience_user_ids']);
 
         // Auto-derive material_type from file extension if not provided
         if (empty($data['material_type']) && $request->hasFile('file')) {
@@ -120,6 +128,9 @@ class StudyMaterialController extends BaseController
 
         $material = StudyMaterial::create($data);
 
+        // Sync specific-student assignments
+        $material->syncAudienceUsers($audienceUserIds);
+
         return $this->createdResponse($material->load(['course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material uploaded successfully');
     }
 
@@ -129,7 +140,7 @@ class StudyMaterialController extends BaseController
             return $this->notFoundResponse('Material not found or inactive');
         }
 
-        $studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator']);
+        $studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator', 'audienceAssignments']);
 
         return $this->resourceResponse($studyMaterial);
     }
@@ -165,6 +176,9 @@ class StudyMaterialController extends BaseController
             'content' => 'nullable|string',
             'is_active' => 'sometimes|boolean',
             'is_recommended' => 'sometimes|boolean',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
         ]);
 
         if ($validator->fails()) {
@@ -172,6 +186,8 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
+        $audienceUserIds = $data['audience_user_ids'] ?? [];
+        unset($data['audience_user_ids']);
 
         // Hierarchy validation
         if (!empty($data['chapter_id']) && empty($data['course_id']) && empty($studyMaterial->course_id)) {
@@ -185,6 +201,9 @@ class StudyMaterialController extends BaseController
         }
 
         $studyMaterial->update($data);
+
+        // Sync specific-student assignments
+        $studyMaterial->syncAudienceUsers($audienceUserIds);
 
         return $this->successResponse($studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material updated successfully');
     }

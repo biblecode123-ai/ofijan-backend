@@ -86,11 +86,26 @@ return new class extends Migration
         Schema::table('exams', function (Blueprint $table) {
             $table->index(['is_real_exam']);
         });
-        DB::statement('ALTER TABLE exams ADD INDEX exams_encrypted_title_index (encrypted_title(191))');
 
-        DB::statement('ALTER TABLE questions ADD INDEX questions_question_text_index (question_text(191))');
+        $isMysql = DB::connection()->getDriverName() === 'mysql';
 
-        DB::statement('ALTER TABLE question_options ADD INDEX question_options_option_text_index (option_text(191))');
+        if ($isMysql) {
+            // MySQL: prefix-length index keeps utf8mb4 long-text columns indexable
+            DB::statement('ALTER TABLE exams ADD INDEX exams_encrypted_title_index (encrypted_title(191))');
+            DB::statement('ALTER TABLE questions ADD INDEX questions_question_text_index (question_text(191))');
+            DB::statement('ALTER TABLE question_options ADD INDEX question_options_option_text_index (option_text(191))');
+        } else {
+            // Other drivers index full columns natively
+            Schema::table('exams', function (Blueprint $table) {
+                $table->index(['encrypted_title'], 'exams_encrypted_title_index');
+            });
+            Schema::table('questions', function (Blueprint $table) {
+                $table->index(['question_text'], 'questions_question_text_index');
+            });
+            Schema::table('question_options', function (Blueprint $table) {
+                $table->index(['option_text'], 'question_options_option_text_index');
+            });
+        }
     }
 
     /**
@@ -104,11 +119,22 @@ return new class extends Migration
         Schema::table('exams', function (Blueprint $table) {
             $table->dropIndex(['is_real_exam']);
         });
-        DB::statement('ALTER TABLE exams DROP INDEX exams_encrypted_title_index');
 
-        DB::statement('ALTER TABLE questions DROP INDEX questions_question_text_index');
-
-        DB::statement('ALTER TABLE question_options DROP INDEX question_options_option_text_index');
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE exams DROP INDEX exams_encrypted_title_index');
+            DB::statement('ALTER TABLE questions DROP INDEX questions_question_text_index');
+            DB::statement('ALTER TABLE question_options DROP INDEX question_options_option_text_index');
+        } else {
+            Schema::table('exams', function (Blueprint $table) {
+                $table->dropIndex(['exams_encrypted_title_index']);
+            });
+            Schema::table('questions', function (Blueprint $table) {
+                $table->dropIndex(['questions_question_text_index']);
+            });
+            Schema::table('question_options', function (Blueprint $table) {
+                $table->dropIndex(['question_options_option_text_index']);
+            });
+        }
 
         // 2. Remove new columns
         Schema::table('exams', function (Blueprint $table) {

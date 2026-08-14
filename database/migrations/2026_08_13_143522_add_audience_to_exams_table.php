@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('exams', function (Blueprint $table) {
-            $table->enum('audience', ['public', 'premium', 'tutorial'])->default('public')->after('is_premium');
+            $table->enum('audience', ['public', 'premium', 'tutorial', 'specific'])->default('public')->after('is_premium');
         });
     }
 

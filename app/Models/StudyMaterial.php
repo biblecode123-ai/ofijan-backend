@@ -56,6 +56,38 @@ class StudyMaterial extends Model
         return $this->belongsTo(Course::class);
     }
 
+    /**
+     * Students explicitly assigned to this material (audience = specific).
+     */
+    public function audienceAssignments()
+    {
+        return $this->morphMany(AudienceAssignment::class, 'audienceable');
+    }
+
+    /**
+     * Whether the given user is explicitly assigned to this material.
+     */
+    public function isAssignedToUser(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->audienceAssignments()->where('user_id', $user->id)->exists();
+    }
+
+    /**
+     * Sync the assigned students (audience = specific).
+     */
+    public function syncAudienceUsers(array $userIds = []): void
+    {
+        $this->audienceAssignments()->delete();
+
+        foreach (array_unique(array_filter(array_map('intval', $userIds))) as $userId) {
+            $this->audienceAssignments()->create(['user_id' => $userId]);
+        }
+    }
+
     public function chapter()
     {
         return $this->belongsTo(Chapter::class);

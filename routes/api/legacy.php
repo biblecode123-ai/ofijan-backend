@@ -23,9 +23,6 @@ use App\Http\Controllers\QuestionFeedbackController;
 use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
-use App\Http\Controllers\QuizAnalyticsController;
-use App\Http\Controllers\QuizAttemptController;
-use App\Http\Controllers\QuizLeaderboardController;
 use App\Http\Controllers\UserActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
@@ -515,13 +512,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('study-analytics/trend', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'improvementTrend']);
                 Route::get('study-analytics/student/{studentId}', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'forStudent']);
 
-                // Adaptive Quiz Engine
-                Route::post('study-adaptive-quiz/generate', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'generate']);
-                Route::post('study-adaptive-quiz/{quizId}/submit', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'submit']);
-                Route::get('study-adaptive-quiz/{quizId}/result', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'result']);
-                Route::get('study-adaptive-quiz/weak-topics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'weakTopics']);
-                Route::get('study-adaptive-quiz/history', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'history']);
-                Route::get('study-adaptive-quiz/analytics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'analytics']);
 
                 // AI Learning Engine
                 Route::post('study-learning/analyze/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'analyze']);
@@ -599,12 +589,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/leaderboard/user/{userId}', [LeaderboardController::class, 'getUserPositions']);
                 Route::get('/leaderboard/top', [LeaderboardController::class, 'getTopPerformers']);
                 Route::get('/leaderboard/{id}', [LeaderboardController::class, 'show']);
-
-                // Quiz category leaderboards (NEW)
-                Route::get('/leaderboard/quiz/category/{categoryId}', [LeaderboardController::class, 'getQuizCategoryLeaderboard']);
-                Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
-                Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
-
 
                 // Payments (initialize/view own)
                 // NOTE: 'initialize' was a typo for the controller's 'initiate' method

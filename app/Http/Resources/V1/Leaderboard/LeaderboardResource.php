@@ -184,7 +184,7 @@ class LeaderboardResource extends JsonResource
             return ['current_streak' => 0, 'best_streak' => 0, 'streak_type' => 'wins'];
         }
 
-        $streak = \App\Models\QuizEngine\Streak::where('user_id', $this->student_id)->first();
+        $streak = \App\Models\Streak::where('user_id', $this->student_id)->first();
 
         return [
             'current_streak' => $streak->current_streak ?? 0,

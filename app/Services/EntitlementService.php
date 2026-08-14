@@ -4,33 +4,114 @@ namespace App\Services;
 
 use App\Models\User;
 
+/**
+ * Centralized content-access / entitlement service.
+ *
+ * Audience model:
+ *   public   → everyone (Free + Premium + Tutorial)
+ *   premium  → Premium + Tutorial (Tutorial is a SUPERSET of Premium)
+ *   tutorial → Tutorial only
+ *   specific → explicitly assigned student(s) via audience_assignments
+ *
+ * All content access decisions funnel through here so the rules live in one
+ * place and can be reused for any future content type (quizzes, videos, …).
+ */
 class EntitlementService
 {
+    /** Staff roles that manage content and bypass audience restrictions. */
+    public const STAFF_ROLES = ['admin', 'encoder', 'teacher'];
+
     /**
-     * Check if the user is authorized to access content with the given audience.
+     * Check whether a user may access content with the given audience.
      *
-     * @param User|null $user
-     * @param string $audience
-     * @return bool
+     * @param  User|null  $user  the acting user (null = unauthenticated guest)
+     * @param  string  $audience  the content's audience value
+     * @param  mixed|null  $model  the content model (required for 'specific')
      */
-    public static function canAccess(?User $user, string $audience): bool
+    public static function canAccess(?User $user, string $audience, $model = null): bool
     {
+        // Public is accessible by everyone, including guests.
         if ($audience === 'public') {
             return true;
         }
 
-        if (!$user) {
+        // Staff (admin/encoder/teacher) manage content — always allowed.
+        if ($user && static::isStaff($user)) {
+            return true;
+        }
+
+        if (! $user) {
             return false;
         }
 
-        if ($audience === 'premium') {
-            return $user->isPremium() || $user->isTutorial();
+        switch ($audience) {
+            case 'premium':
+                // Tutorial students inherit ALL premium entitlements.
+                return $user->isPremium() || $user->isTutorial();
+
+            case 'tutorial':
+                return $user->isTutorial();
+
+            case 'specific':
+                return $model && method_exists($model, 'isAssignedToUser') && $model->isAssignedToUser($user);
+
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * The audience values a user may SEE in list endpoints.
+     * 'specific' content is handled separately (assigned students only) via
+     * applyAudienceFilter.
+     */
+    public static function visibleAudiences(?User $user): array
+    {
+        $audiences = ['public'];
+
+        if ($user) {
+            if ($user->isTutorial()) {
+                $audiences[] = 'premium';
+                $audiences[] = 'tutorial';
+            } elseif ($user->isPremium()) {
+                $audiences[] = 'premium';
+            }
         }
 
-        if ($audience === 'tutorial') {
-            return $user->isTutorial();
+        return $audiences;
+    }
+
+    /**
+     * Apply audience filtering to a content query (list endpoints).
+     * Excludes content the user cannot see; includes audience=specific rows
+     * the user is explicitly assigned to.
+     */
+    public static function applyAudienceFilter($query, ?User $user)
+    {
+        // Staff see everything.
+        if ($user && static::isStaff($user)) {
+            return $query;
         }
 
-        return false;
+        $visible = static::visibleAudiences($user);
+
+        return $query->where(function ($q) use ($visible, $user) {
+            $q->whereIn('audience', $visible);
+
+            if ($user) {
+                $q->orWhere(function ($specific) use ($user) {
+                    $specific->where('audience', 'specific')
+                        ->whereHas('audienceAssignments', fn ($a) => $a->where('user_id', $user->id));
+                });
+            }
+        });
+    }
+
+    /**
+     * Whether the user is CMS staff (admin/encoder/teacher).
+     */
+    public static function isStaff(?User $user): bool
+    {
+        return $user && $user->hasAnyRole(static::STAFF_ROLES);
     }
 }

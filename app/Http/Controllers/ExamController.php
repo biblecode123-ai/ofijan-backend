@@ -34,12 +34,17 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
             $page = (int) $request->query('page', 1);
-            $cacheKey = "exams_all_p{$page}_pp{$perPage}";
+            $user = $request->user();
+            $cacheKey = "exams_all_p{$page}_pp{$perPage}".($user ? "_u{$user->id}" : '_guest');
 
-            $exams = Cache::remember($cacheKey, 120, function () use ($perPage) {
-                return Exam::with(['category', 'creator', 'department'])
-                    ->orderBy('created_at', 'desc')
-                    ->paginate($perPage);
+            $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
+                $query = Exam::with(['category', 'creator', 'department'])
+                    ->orderBy('created_at', 'desc');
+
+                // Audience filter: hide premium/tutorial/specific exams the user cannot access
+                \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+
+                return $query->paginate($perPage);
             });
 
             return ExamResource::collection($exams);
@@ -157,6 +162,7 @@ class ExamController extends Controller
             'total_time' => 60, // Default time
             'is_active' => true,
             'is_premium' => $request->boolean('is_premium', true),
+            'audience' => $request->input('audience', $request->boolean('is_premium', true) ? 'premium' : 'public'),
             'created_by' => auth()->id() ?? 1,
         ]);
 
@@ -197,6 +203,9 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
+            // Audience filter: hide premium/tutorial/specific exams the user cannot access
+            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+
             $exams = $this->paginateWithCursor($query, $request, $perPage);
 
             return ExamResource::collection($exams);
@@ -228,6 +237,9 @@ class ExamController extends Controller
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
             'instructions' => 'nullable|array',
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
@@ -242,6 +254,13 @@ class ExamController extends Controller
             $data = $validator->validated();
             $instructions = $data['instructions'] ?? null;
             unset($data['instructions']);
+
+            // Derive audience from legacy is_premium when not explicitly provided
+            if (! array_key_exists('audience', $data)) {
+                $data['audience'] = ($data['is_premium'] ?? true) ? 'premium' : 'public';
+            }
+            $audienceUserIds = $data['audience_user_ids'] ?? [];
+            unset($data['audience_user_ids']);
 
             $category = \App\Models\ExamCategory::findOrFail($data['category_id']);
             if ($category->is_real_exam && empty($data['password'])) {
@@ -259,6 +278,9 @@ class ExamController extends Controller
             }
 
             $exam = Exam::create($data);
+
+            // Sync specific-student assignments
+            $exam->syncAudienceUsers($audienceUserIds);
 
             // Create instructions if provided
             if ($instructions) {
@@ -309,6 +331,7 @@ class ExamController extends Controller
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
         ]);
 
         if ($validator->fails()) {
@@ -345,6 +368,7 @@ class ExamController extends Controller
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
                 'is_premium' => $request->boolean('is_premium', true),
+                'audience' => $request->input('audience', $request->boolean('is_premium', true) ? 'premium' : 'public'),
             ]);
 
             // Add questions to the exam via pivot table
@@ -392,7 +416,7 @@ class ExamController extends Controller
     public function show($id)
     {
         try {
-            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions', 'audienceAssignments'])->find($id);
 
             if (!$exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
@@ -439,6 +463,9 @@ class ExamController extends Controller
             'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
             'is_premium' => 'sometimes|boolean',
+            'audience' => 'sometimes|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
             'instructions' => 'nullable|array',
             'instructions.*.id' => 'nullable|integer|exists:instructions,id',
             'instructions.*.content' => 'required|string',
@@ -454,7 +481,17 @@ class ExamController extends Controller
         $instructions = $data['instructions'] ?? null;
         unset($data['instructions']);
 
+        // Derive audience from legacy is_premium when not explicitly provided
+        if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
+            $data['audience'] = $data['is_premium'] ? 'premium' : 'public';
+        }
+        $audienceUserIds = $data['audience_user_ids'] ?? [];
+        unset($data['audience_user_ids']);
+
         $exam->update($data);
+
+        // Sync specific-student assignments
+        $exam->syncAudienceUsers($audienceUserIds);
 
         // Sync instructions if provided
         if ($instructions !== null) {
@@ -489,7 +526,7 @@ class ExamController extends Controller
             }
         }
 
-        return new ExamResource($exam->load(['category', 'creator', 'instructions']));
+        return new ExamResource($exam->load(['category', 'creator', 'instructions', 'audienceAssignments']));
     }
 
     /**
@@ -576,6 +613,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
@@ -593,6 +633,9 @@ class ExamController extends Controller
         if ($request->filled('dept_id')) {
             $query->where('department_id', $request->dept_id);
         }
+
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
 
         $exams = $query->paginate($perPage);
 
@@ -612,6 +655,9 @@ class ExamController extends Controller
         if ($request->filled('dept_id')) {
             $query->where('department_id', $request->dept_id);
         }
+
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
 
         $exams = $query->paginate($perPage);
 
@@ -640,6 +686,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
@@ -650,9 +699,10 @@ class ExamController extends Controller
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $deptId = $request->query('dept_id');
-        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all');
+        $user = $request->user();
+        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all') . ($user ? '_u' . $user->id : '_guest');
 
-        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId) {
+        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId, $user) {
             $query = Exam::active()
                 ->with(['category', 'creator', 'department', 'course'])
                 ->withCount(['questions'])
@@ -661,6 +711,9 @@ class ExamController extends Controller
             if ($deptId) {
                 $query->where('department_id', $deptId);
             }
+
+            // Audience filter
+            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
 
             return $query->paginate($perPage);
         });
@@ -703,6 +756,7 @@ class ExamController extends Controller
                 'has_password' => $exam->password ? true : false,
                 'is_active' => $exam->is_active ?? true,
                 'is_premium' => $exam->is_premium ?? false,
+                'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
                 'questions' => $questions->map(function ($question) use ($exam) {
                     return [
@@ -838,6 +892,7 @@ class ExamController extends Controller
                     'total_time' => $exam->total_time,
                     'is_active' => $exam->is_active,
                     'is_premium' => $exam->is_premium,
+                    'audience' => $exam->audience ?? 'public',
                     'password' => $exam->password ? true : false,
                     'category' => $exam->category,
                     'creator' => $exam->creator,
@@ -960,6 +1015,9 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
+            // Audience filter: hide premium/tutorial/specific exams the user cannot access
+            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
             $exams = $query->paginate($perPage);
 
             return ExamResource::collection($exams);
@@ -984,6 +1042,9 @@ class ExamController extends Controller
             if ($request->filled('dept_id')) {
                 $query->where('department_id', $request->dept_id);
             }
+
+            // Audience filter
+            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
 
             $exams = $query->paginate($perPage);
 

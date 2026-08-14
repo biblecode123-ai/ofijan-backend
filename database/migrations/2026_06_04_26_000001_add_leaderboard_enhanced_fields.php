@@ -16,7 +16,11 @@ return new class extends Migration
             // Add new fields for enhanced leaderboard tracking
             // Only add if columns don't already exist (check for backward compatibility)
             if (!Schema::hasColumn('leaderboards', 'wrong_answers')) {
-                $table->integer('wrong_answers')->default(0)->after('correct_answers');
+                // NOTE: anchored to 'rank' (a column that exists since the
+                // original leaderboards create) — 'correct_answers' was added
+                // by a now-removed quiz migration, so referencing it breaks
+                // migrate:fresh on a clean database. Column order is cosmetic.
+                $table->integer('wrong_answers')->default(0)->after('rank');
             }
             if (!Schema::hasColumn('leaderboards', 'skipped_answers')) {
                 $table->integer('skipped_answers')->default(0)->after('wrong_answers');

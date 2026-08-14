@@ -23,12 +23,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // --- QUIZ ENGINE ---
-        // Background finalization of expired attempts and quizzes. The API
-        // independently enforces expiration on every request in real time.
-        $schedule->command('quiz-engine:expire')->everyFiveMinutes();
-        // Rebuild league leaderboards from XP awards daily.
-        $schedule->command('quiz-engine:leaderboards')->daily();
+        // --- QUIZ (Quiz as Exam Category) ---
+        // Auto-finalize expired in-progress quiz attempts (server-side timer
+        // enforcement — independent of the frontend countdown).
+        $schedule->command('quiz:expire-attempts')->everyFiveMinutes();
+        // Rebuild league leaderboards from the XP ledger nightly.
+        $schedule->command('quiz:leaderboards')->daily();
 
         // --- LEADERBOARD SNAPSHOTS ---
         // Points/referrals/activity snapshots for the legacy points

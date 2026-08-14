@@ -185,7 +185,7 @@ class ApiHealthCheck extends Command
     private function hint(int $status): void
     {
         $hints = [
-            404 => '→ Route/resource not found. If the route exists in code, run `php artisan route:clear` (stale route cache). For resume, a 404 with message ATTEMPT_NOT_FOUND means the quiz exists but the student has no attempt; a bare 404 means the quiz id is missing from quiz_engine_quizzes (data gap).',
+            404 => '→ Route/resource not found. If the route exists in code, run `php artisan route:clear` (stale route cache). For resume, a 404 with message ATTEMPT_NOT_FOUND means the quiz exists but the student has no attempt; a bare 404 means the quiz exam id is missing (data gap).',
             500 => '→ Server error. Check storage/logs/laravel.log. Likely a missing table (run `php artisan migrate --force`) or a code bug.',
             401 => '→ Unauthenticated. Without --token this is the expected proof that the route exists; if --token WAS passed, the token is missing/expired/invalid.',
             403 => '→ Forbidden. Confirm the token belongs to an active user (and a premium one for quiz access).',

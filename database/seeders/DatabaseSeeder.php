@@ -177,7 +177,6 @@ class DatabaseSeeder extends Seeder
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
             BloodCirculationSeeder::class,
-            Academic\QuizTimeLimitSeeder::class,
             Academic\AnthropologyMidtermSeeder::class,
             Academic\PhysicsMidtermSeeder::class,
             Academic\EmergingTechMidtermSeeder::class,
@@ -249,8 +248,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             System\SystemSettingSeeder::class,
             System\FeatureSettingSeeder::class,
-            System\QuizSystemSeeder::class,
-            Quiz\QuizFeatureSeeder::class,
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
