@@ -43,6 +43,14 @@ class StudyMaterialController extends BaseController
             $query->where('type', $request->type);
         }
 
+        if ($request->has('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+
+        if ($request->has('course_id')) {
+            $query->where('course_id', $request->course_id);
+        }
+
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {

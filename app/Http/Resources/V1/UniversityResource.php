@@ -12,6 +12,10 @@ class UniversityResource extends JsonResource
         $campuses = $this->whenLoaded('campuses');
         $travelRoute = $this->whenLoaded('travelRoute');
         $socialMedia = $this->whenLoaded('socialMediaHandles');
+        $gallery = $this->whenLoaded('gallery');
+
+        $avgRating = $this->whenAggregated('reviews', 'rating', 'avg');
+        $reviewsCount = $this->whenCounted('reviews');
 
         return [
             'id' => $this->id,
@@ -37,6 +41,8 @@ class UniversityResource extends JsonResource
             'generation' => $this->generation,
             'distance_from_addis' => $this->distance_from_aa_km,
             'distance_from_aa_km' => $this->distance_from_aa_km,
+            'established_year' => $this->established_year,
+            'is_published' => $this->is_published ?? true,
             'weather_description' => $this->weather_description,
             'cafe_quality_info' => $this->cafe_quality_info,
             'restroom_condition' => $this->restroom_condition,
@@ -45,15 +51,46 @@ class UniversityResource extends JsonResource
             'website' => $this->official_website,
             'official_website' => $this->official_website,
             'general_notes' => $this->general_notes,
+
+            // Structured student-life mapping derived from the existing
+            // profile columns — the frontend reads one `student_life` object.
+            'student_life' => [
+                'cost_of_living' => $this->cost_of_living_index,
+                'cafeteria' => $this->cafe_quality_info,
+                'environment' => $this->weather_description,
+                'utilities' => $this->utilities_status,
+                'restroom' => $this->restroom_condition,
+                'notes' => $this->general_notes,
+            ],
+
             'campuses' => $campuses ? UniversityCampusResource::collection($campuses) : [],
             'campuses_count' => $this->whenCounted('campuses'),
             'travel_route' => $travelRoute ? new UniversityTravelRouteResource($travelRoute) : null,
             'social_media_handles' => $socialMedia ? UniversitySocialMediaHandleResource::collection($socialMedia) : [],
             'social_media' => $socialMedia ? UniversitySocialMediaHandleResource::collection($socialMedia) : null,
-            'reviews_count' => $this->whenCounted('reviews'),
-            'reviews_avg_rating' => $this->whenAggregated('reviews', 'rating', 'avg'),
-            'average_rating' => $this->whenAggregated('reviews', 'rating', 'avg'),
-            'total_reviews' => $this->whenCounted('reviews'),
+
+            // Gallery — only present when eager loaded (detail endpoint).
+            'gallery' => $gallery ? UniversityGalleryResource::collection($gallery) : [],
+
+            // Review aggregation — null (not 0) when no reviews exist, so the
+            // frontend can distinguish "no rating" from a verified zero.
+            'reviews_count' => $reviewsCount,
+            'reviews_avg_rating' => $avgRating,
+            'average_rating' => $avgRating,
+            'total_reviews' => $reviewsCount,
+
+            // Statistics — reliable aggregates only. `users` must be counted
+            // by the controller (withCount('users')) to appear here.
+            'statistics' => [
+                'students_on_ofijan' => $this->whenCounted('users'),
+                'campuses_count' => $this->whenCounted('campuses'),
+                'reviews_count' => $reviewsCount,
+                'average_rating' => $avgRating,
+                'established_year' => $this->established_year,
+                'generation' => $this->generation,
+                'distance_from_addis' => $this->distance_from_aa_km,
+            ],
+
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

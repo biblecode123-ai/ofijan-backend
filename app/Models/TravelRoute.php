@@ -16,6 +16,8 @@ class TravelRoute extends Model
         'aa_departure_terminal',
         'major_transit_cities',
         'estimated_duration',
+        'travel_tips',
+        'estimated_cost',
     ];
 
     protected function casts(): array

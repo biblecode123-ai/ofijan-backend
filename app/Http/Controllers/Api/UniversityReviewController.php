@@ -39,13 +39,22 @@ class UniversityReviewController extends BaseController
             $avgRating = $university->reviews()->avg('rating');
             $totalReviews = $university->reviews()->count();
 
+            // Rating distribution keyed by star count (1..5).
+            $distribution = array_fill(1, 5, 0);
+            foreach ($university->reviews()->selectRaw('rating, COUNT(*) as cnt')->groupBy('rating')->get() as $row) {
+                $distribution[(int) $row->rating] = (int) $row->cnt;
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Success',
                 'data' => [
                     'reviews' => $reviews->items(),
-                    'avg_rating' => (float) $avgRating,
+                    // null (not 0) when there are no reviews — the frontend
+                    // must distinguish "no rating" from a verified zero.
+                    'avg_rating' => $totalReviews > 0 ? round((float) $avgRating, 1) : null,
                     'total_reviews' => $totalReviews,
+                    'rating_distribution' => $distribution,
                 ],
                 'meta' => [
                     'pagination' => [
@@ -76,12 +85,17 @@ class UniversityReviewController extends BaseController
         try {
             $validated = $request->validate([
                 'rating' => 'required|integer|min:1|max:5',
+                'title' => 'nullable|string|max:255',
                 'review' => 'nullable|string|max:5000',
             ]);
 
             $review = UniversityReview::updateOrCreate(
                 ['user_id' => $request->user()->id, 'university_id' => $university->id],
-                ['rating' => $validated['rating'], 'review' => $validated['review'] ?? null],
+                [
+                    'rating' => $validated['rating'],
+                    'title' => $validated['title'] ?? null,
+                    'review' => $validated['review'] ?? null,
+                ],
             );
 
             return $this->successResponse(
@@ -125,11 +139,13 @@ class UniversityReviewController extends BaseController
 
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
+            'title' => 'nullable|string|max:255',
             'review' => 'nullable|string|max:5000',
         ]);
 
         $review->update([
             'rating' => $validated['rating'],
+            'title' => $validated['title'] ?? null,
             'review' => $validated['review'] ?? null,
         ]);
 
@@ -147,7 +163,28 @@ class UniversityReviewController extends BaseController
             return $this->errorResponse('Review not found', 404);
         }
 
-        return $this->successResponse(null, 'Review marked as helpful');
+        $userId = $request->user()->id;
+
+        // Pivot may be absent on older deployments — degrade to a plain
+        // increment so the feature still works.
+        if (!\Schema::hasTable('university_review_helpful')) {
+            $review->increment('helpful_count');
+            return $this->successResponse(['helpful_count' => (int) $review->fresh()->helpful_count], 'Review marked as helpful');
+        }
+
+        // Atomic, idempotent per-user like: insert-or-ignore then count.
+        $inserted = \DB::table('university_review_helpful')->insertOrIgnore([
+            'review_id' => $reviewId,
+            'user_id' => $userId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        if ($inserted > 0) {
+            $review->increment('helpful_count');
+        }
+
+        return $this->successResponse(['helpful_count' => (int) $review->fresh()->helpful_count], 'Review marked as helpful');
     }
 
     private function findUniversity(string $identifier)

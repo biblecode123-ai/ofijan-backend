@@ -87,6 +87,17 @@ class BlueprintController extends Controller
             'theme_share_percentage' => 'required|numeric|min:0|max:100',
         ]);
 
+        // Blueprint integrity: theme shares must not exceed 100% for a blueprint.
+        // Epsilon guards against float rounding (e.g. 66.67 + 33.33 = 100.000…1).
+        $currentShare = (float) \App\Models\BlueprintTheme::where('blueprint_id', $validated['blueprint_id'])
+            ->sum('theme_share_percentage');
+        if (round($currentShare + (float) $validated['theme_share_percentage'], 2) > 100.0) {
+            return response()->json([
+                'message' => 'Invalid blueprint distribution: theme shares exceed 100%.',
+                'errors' => ['theme_share_percentage' => ['Total theme shares cannot exceed 100%.']],
+            ], 422);
+        }
+
         return response()->json(['data' => $this->blueprintService->createTheme($validated)], 201);
     }
 
@@ -96,6 +107,19 @@ class BlueprintController extends Controller
             'name' => 'sometimes|string|max:255',
             'theme_share_percentage' => 'sometimes|numeric|min:0|max:100',
         ]);
+
+        $theme = \App\Models\BlueprintTheme::findOrFail($id);
+        if (isset($validated['theme_share_percentage'])) {
+            $otherShare = (float) \App\Models\BlueprintTheme::where('blueprint_id', $theme->blueprint_id)
+                ->where('id', '!=', $id)
+                ->sum('theme_share_percentage');
+            if (round($otherShare + (float) $validated['theme_share_percentage'], 2) > 100.0) {
+                return response()->json([
+                    'message' => 'Invalid blueprint distribution: theme shares exceed 100%.',
+                    'errors' => ['theme_share_percentage' => ['Total theme shares cannot exceed 100%.']],
+                ], 422);
+            }
+        }
 
         return response()->json(['data' => $this->blueprintService->updateTheme($id, $validated)]);
     }
@@ -118,6 +142,16 @@ class BlueprintController extends Controller
             'credit_hours' => 'nullable|integer|min:1',
         ]);
 
+        // Blueprint integrity: course weights within a theme must not exceed 100%.
+        $themeWeight = (float) \App\Models\BlueprintCourse::where('blueprint_theme_id', $validated['blueprint_theme_id'])
+            ->sum('weight_percentage');
+        if (round($themeWeight + (float) $validated['weight_percentage'], 2) > 100.0) {
+            return response()->json([
+                'message' => 'Invalid blueprint distribution: course weights exceed 100%.',
+                'errors' => ['weight_percentage' => ['Total course weights in a theme cannot exceed 100%.']],
+            ], 422);
+        }
+
         return response()->json(['data' => $this->blueprintService->createBlueprintCourse($validated)], 201);
     }
 
@@ -130,6 +164,19 @@ class BlueprintController extends Controller
             'specific_objectives' => 'nullable|array',
             'credit_hours' => 'nullable|integer|min:1',
         ]);
+
+        $bc = \App\Models\BlueprintCourse::findOrFail($id);
+        if (isset($validated['weight_percentage'])) {
+            $otherWeight = (float) \App\Models\BlueprintCourse::where('blueprint_theme_id', $bc->blueprint_theme_id)
+                ->where('id', '!=', $id)
+                ->sum('weight_percentage');
+            if (round($otherWeight + (float) $validated['weight_percentage'], 2) > 100.0) {
+                return response()->json([
+                    'message' => 'Invalid blueprint distribution: course weights exceed 100%.',
+                    'errors' => ['weight_percentage' => ['Total course weights in a theme cannot exceed 100%.']],
+                ], 422);
+            }
+        }
 
         return response()->json(['data' => $this->blueprintService->updateBlueprintCourse($id, $validated)]);
     }
@@ -149,6 +196,15 @@ class BlueprintController extends Controller
             'psychomotor_items' => 'required|integer|min:0',
             'total_items' => 'required|integer|min:0',
         ]);
+
+        // Blueprint integrity: the item total must equal the sum of its parts.
+        $parts = (int) $validated['cognitive_items'] + (int) $validated['affective_items'] + (int) $validated['psychomotor_items'];
+        if ($parts !== (int) $validated['total_items']) {
+            return response()->json([
+                'message' => 'Invalid item distribution: total_items must equal cognitive + affective + psychomotor.',
+                'errors' => ['total_items' => ['total_items must equal cognitive_items + affective_items + psychomotor_items.']],
+            ], 422);
+        }
 
         return response()->json([
             'data' => $this->blueprintService->upsertItemDistribution($blueprintCourseId, $validated),

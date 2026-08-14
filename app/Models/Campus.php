@@ -15,6 +15,13 @@ class Campus extends Model
         'campus_name',
         'city',
         'departments_summary',
+        'address',
+        'latitude',
+        'longitude',
+        'description',
+        'facilities',
+        'map_url',
+        'sort_order',
     ];
 
     protected $casts = [

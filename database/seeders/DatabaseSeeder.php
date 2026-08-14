@@ -310,6 +310,7 @@ class DatabaseSeeder extends Seeder
             UniversitySeeder::class,       // 45 public universities (truncates + inserts)
             PrivateUniversitySeeder::class, // 30 private universities (inserts only)
             UniversityReviewSeeder::class,  // User reviews of universities
+            UniversityProfileSeeder::class, // Complete + incomplete profile content model
         ]);
     }
 }

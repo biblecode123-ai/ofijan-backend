@@ -213,6 +213,12 @@ class QuizService
                 'wrong_answers' => (int) $locked->wrong_answers,
                 'skipped_answers' => (int) $locked->skipped_answers,
                 'total_questions' => (int) $locked->total_questions,
+                // completed_at was just persisted above, so both time fields
+                // are authoritative (server clock, same instant as scoring).
+                'submitted_at' => $locked->completed_at ? $locked->completed_at->toIso8601String() : null,
+                'time_used_seconds' => $locked->start_time && $locked->completed_at
+                    ? max(0, (int) $locked->start_time->diffInSeconds($locked->completed_at))
+                    : 0,
             ];
 
             // 3) XP ledger — question point values come from the DB, never
@@ -683,8 +689,20 @@ class QuizService
             'wrong_answers' => (int) ($attempt->wrong_answers ?? 0),
             'skipped_answers' => (int) ($attempt->skipped_answers ?? 0),
             'total_questions' => (int) ($attempt->total_questions ?? 0),
+            // Surface the persisted completion time so a re-fetched result
+            // (GET /quizzes/attempts/{id}/result) shows the same submitted_at
+            // and time_used_seconds as the live finalize response.
+            'submitted_at' => $attempt->completed_at ? $attempt->completed_at->toIso8601String() : null,
+            'time_used_seconds' => $attempt->start_time && $attempt->completed_at
+                ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
+                : 0,
             'question_xp' => $questionXp,
-            'xp_awarded_count' => 0,
+            // Replay the awarded-count from the ledger instead of a flat 0:
+            // finalize() reports the real count on the live response, so a
+            // re-fetch must agree with it (idempotency keys are per-attempt).
+            'xp_awarded_count' => (int) XpAward::where('user_id', $attempt->user_id)
+                ->where('idempotency_key', 'like', "quiz:{$attempt->id}:question:%")
+                ->count(),
             'streak' => $streak ? [
                 'current_streak' => (int) $streak->current_streak,
                 'longest_streak' => (int) $streak->longest_streak,

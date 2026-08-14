@@ -15,6 +15,7 @@ class StudyMaterial extends Model
         'type', // 'blueprint', 'short_note', 'book', 'other'
         'material_type', // 'pdf', 'doc', 'docx', 'txt', 'image', 'video', 'youtube_link', 'other'
         'youtube_id',
+        'department_id',
         'file_path',
         'material_url',
         'original_filename',

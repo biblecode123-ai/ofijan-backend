@@ -17,6 +17,16 @@ use Illuminate\Support\Facades\Route;
 | registered BEFORE the parameterized /{id} routes.
 */
 
+/*
+| Public, read-only browse surface. Lets logged-out visitors see which
+| quizzes are live without an account. QuizController::index is null-user
+| safe: my_attempt stays null and the audience filter limits results to
+| public quizzes only — no attempt/XP data is ever exposed here.
+| Registered BEFORE the auth group so /quizzes/public isn't captured by
+| the parameterized /quizzes/{id} route.
+*/
+Route::get('/quizzes/public', [QuizController::class, 'index']);
+
 Route::middleware('auth:sanctum')->group(function () {
     // Quizzes
     Route::get('/quizzes', [QuizController::class, 'index']);

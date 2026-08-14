@@ -18,6 +18,17 @@ class UniversityController extends BaseController
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $query = University::query();
 
+        // Public listing only shows published universities. The CMS admin may
+        // request drafts too via ?include_unpublished=1 (admin-only escape hatch).
+        $includeUnpublished = $request->boolean('include_unpublished')
+            && $this->isAdminRequest($request);
+
+        if (!$includeUnpublished) {
+            $query->where(function ($q) {
+                $q->where('is_published', true)->orWhereNull('is_published');
+            });
+        }
+
         if ($request->has('type')) {
             $type = $request->query('type');
             if (in_array(strtolower($type), ['public', 'private'])) {
@@ -69,6 +80,14 @@ class UniversityController extends BaseController
             // Silently skip if campuses table has issues
         }
 
+        try {
+            if (Schema::hasColumn('universities', 'is_published')) {
+                $query->withCount('users');
+            }
+        } catch (\Throwable $e) {
+            // Silently skip if users table has issues
+        }
+
         $universities = $query->paginate($perPage);
 
         return $this->paginatedResponse(
@@ -76,7 +95,7 @@ class UniversityController extends BaseController
         );
     }
 
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         try {
             $university = $this->findUniversity($id);
@@ -85,6 +104,12 @@ class UniversityController extends BaseController
                 // Log if it exists but is soft-deleted
                 $softDeleted = University::withTrashed()->where('id', $id)->orWhere('slug', $id)->exists();
                 \Log::warning("University show failed: id={$id} not found. SoftDeleted: " . ($softDeleted ? 'true' : 'false'));
+                return $this->errorResponse('University not found', 404);
+            }
+
+            // Unpublished universities must not leak through the public API —
+            // only admins can view them (matches the index() escape hatch).
+            if (!$this->isAdminRequest($request) && $university->is_published === false) {
                 return $this->errorResponse('University not found', 404);
             }
 
@@ -158,9 +183,144 @@ class UniversityController extends BaseController
         );
     }
 
+    /**
+     * Upload the university logo / cover image through the CMS.
+     * Accepts multipart `logo` or `cover_image` file fields.
+     */
+    public function uploadImage(Request $request, string $id)
+    {
+        $university = $this->findUniversity($id);
+
+        if (!$university) {
+            return $this->errorResponse('University not found', 404);
+        }
+
+        $request->validate([
+            'type' => 'required|in:logo,cover_image',
+            'image' => 'required|image|mimes:jpeg,png,webp|max:2048',
+        ]);
+
+        // Read from validated input (query OR body), not just the query string.
+        $field = $request->input('type', 'logo') === 'cover_image' ? 'cover_image' : 'logo';
+        $type = $field;
+
+        try {
+            $path = app(\App\Services\ImageService::class)->upload(
+                $request->file('image'),
+                'universities/' . $university->id . '/' . $type,
+                $university->id
+            );
+
+            $university->update([$type => $path]);
+
+            return $this->successResponse([
+                'university_id' => $university->id,
+                $type => $path,
+            ], 'Image uploaded successfully');
+        } catch (\Throwable $e) {
+            \Log::error("University image upload failed for id={$id}: " . $e->getMessage());
+            return $this->serverErrorResponse('Failed to upload image');
+        }
+    }
+
+    /**
+     * Universities of the same institution type, excluding the current one.
+     */
+    public function related(Request $request, string $id)
+    {
+        $university = University::query()
+            ->where(fn ($q) => $q->where('is_published', true)->orWhereNull('is_published'))
+            ->where(function ($q) use ($id) {
+                $q->where('id', $id)->orWhere('slug', $id);
+            })
+            ->first();
+
+        if (!$university) {
+            return $this->errorResponse('University not found', 404);
+        }
+
+        $related = University::query()
+            ->where('id', '!=', $university->id)
+            ->where(fn ($q) => $q->where('is_published', true)->orWhereNull('is_published'))
+            ->when($university->institution_type, fn ($q, $type) => $q->where('institution_type', $type));
+
+        try {
+            if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
+                $related->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+        } catch (\Throwable $e) {
+            // Skip review aggregation on schema issues.
+        }
+
+        $related = $related->limit(6)->get();
+
+        return $this->successResponse(UniversityResource::collection($related));
+    }
+
+    /**
+     * Structured statistics for a university — only reliable aggregates.
+     */
+    public function statistics(Request $request, string $id)
+    {
+        $query = University::query()
+            ->withCount(['users', 'campuses']);
+
+        // Public statistics only for published universities (admin bypass).
+        if (!$this->isAdminRequest($request)) {
+            $query->where(fn ($q) => $q->where('is_published', true)->orWhereNull('is_published'));
+        }
+
+        try {
+            if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
+                $query->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+        } catch (\Throwable $e) {
+            // Skip review aggregation on schema issues.
+        }
+
+        if (is_numeric($id)) {
+            $query->where('id', $id);
+        } elseif (Schema::hasColumn('universities', 'slug')) {
+            $query->where('slug', $id);
+        } else {
+            $query->where('id', $id);
+        }
+
+        $university = $query->first();
+
+        if (!$university) {
+            return $this->errorResponse('University not found', 404);
+        }
+
+        $reviewsCount = $university->reviews_count ?? 0;
+
+        return $this->successResponse([
+            'university_id' => $university->id,
+            'students_on_ofijan' => $university->users_count,
+            'campuses_count' => $university->campuses_count,
+            'reviews_count' => $reviewsCount,
+            'average_rating' => $reviewsCount > 0 ? round((float) $university->reviews_avg_rating, 1) : null,
+            'established_year' => $university->established_year,
+            'generation' => $university->generation,
+            'distance_from_addis' => $university->distance_from_aa_km,
+            'institution_type' => $university->institution_type,
+        ]);
+    }
+
+    /**
+     * Resolve whether the request is an admin, regardless of auth guard.
+     * On public routes $request->user() may be null even with a Bearer token,
+     * so fall back to the Sanctum guard explicitly.
+     */
+    private function isAdminRequest(Request $request): bool
+    {
+        $user = auth('sanctum')->user() ?? $request->user();
+        return (bool) ($user?->hasRole('admin') ?? false);
+    }
+
     private function findUniversity(string $identifier)
     {
-        $query = University::query()->with(['campuses', 'travelRoute', 'socialMediaHandles']);
+        $query = University::query()->with(['campuses', 'travelRoute.university', 'socialMediaHandles', 'gallery']);
 
         try {
             if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {
@@ -176,6 +336,14 @@ class UniversityController extends BaseController
             }
         } catch (\Throwable $e) {
             // Skip campuses count on schema issues
+        }
+
+        try {
+            if (Schema::hasColumn('universities', 'is_published')) {
+                $query->withCount('users');
+            }
+        } catch (\Throwable $e) {
+            // Skip users count on schema issues
         }
 
         if (is_numeric($identifier)) {

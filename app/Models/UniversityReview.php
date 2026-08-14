@@ -14,10 +14,14 @@ class UniversityReview extends Model
         'user_id',
         'university_id',
         'rating',
+        'title',
         'review',
+        'helpful_count',
     ];
 
     protected $casts = [
+        'rating' => 'integer',
+        'helpful_count' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',

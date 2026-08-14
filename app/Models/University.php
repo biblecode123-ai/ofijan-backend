@@ -25,6 +25,7 @@ class University extends Model
         'longitude',
         'email',
         'phone',
+        'phone_alternative',
         'short_name',
         'description',
         'history',
@@ -40,6 +41,8 @@ class University extends Model
         'cost_of_living_index',
         'official_website',
         'general_notes',
+        'is_published',
+        'established_year',
     ];
 
     protected $casts = [
@@ -71,6 +74,13 @@ class University extends Model
     public function campuses(): HasMany
     {
         return $this->hasMany(Campus::class);
+    }
+
+    public function gallery(): HasMany
+    {
+        return $this->hasMany(UniversityGallery::class)
+            ->where('is_active', true)
+            ->orderBy('sort_order');
     }
 
     public function travelRoute(): HasOne
