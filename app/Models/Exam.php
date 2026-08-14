@@ -75,6 +75,7 @@ class Exam extends Model
         'created_by',
         'is_active',
         'is_premium',
+        'audience',
 
     ];
 
@@ -96,6 +97,7 @@ class Exam extends Model
     protected $attributes = [
         'is_active' => true,
         'is_premium' => true,  // All quizzes are premium-only
+        'audience' => 'premium', // Default to premium for existing quizzes
         'total_time' => 1440,  // 24 minutes in seconds
     ];
 

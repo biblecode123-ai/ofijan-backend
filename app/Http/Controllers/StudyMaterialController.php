@@ -13,6 +13,7 @@ class StudyMaterialController extends Controller
     public function __construct(StudyMaterialService $materialService)
     {
         $this->materialService = $materialService;
+        $this->middleware('audience')->only(['trackView', 'trackDownload']);
     }
 
     /**

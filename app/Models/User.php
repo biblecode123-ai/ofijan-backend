@@ -176,7 +176,21 @@ class User extends Authenticatable
         }
 
         // Check subscription-based premium
-        return $this->hasActiveSubscription();
+        $sub = $this->activeSubscription();
+        if (!$sub || !$sub->plan) return false;
+        
+        $name = strtolower($sub->plan->name);
+        return str_contains($name, 'premium') || str_contains($name, 'tutorial');
+    }
+
+    /**
+     * Check if user has tutorial status.
+     * Tutorial is determined by an active subscription to a Tutorial plan.
+     */
+    public function isTutorial(): bool
+    {
+        $sub = $this->activeSubscription();
+        return $sub && $sub->plan && stripos($sub->plan->name, 'tutorial') !== false;
     }
 
     /**

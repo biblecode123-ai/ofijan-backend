@@ -37,6 +37,7 @@ class StudyMaterial extends Model
         'total_study_time',
         'rating',
         'is_recommended',
+        'audience',
     ];
 
     protected function casts(): array

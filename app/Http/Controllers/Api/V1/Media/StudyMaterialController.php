@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\Schema;
 
 class StudyMaterialController extends BaseController
 {
+    public function __construct()
+    {
+        $this->middleware('audience')->only(['show', 'download']);
+    }
+
+
     public function index(Request $request): JsonResponse
     {
         $query = StudyMaterial::query()->where('is_active', true);

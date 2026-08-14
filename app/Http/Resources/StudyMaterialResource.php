@@ -38,6 +38,7 @@ class StudyMaterialResource extends JsonResource
             'indexed_at' => $this->indexed_at,
             'created_by' => $this->created_by,
             'is_active' => $this->is_active,
+            'audience' => $this->audience ?? 'public',
             'download_count' => $this->download_count,
             'view_count' => $this->view_count,
             'total_study_time' => $this->total_study_time,

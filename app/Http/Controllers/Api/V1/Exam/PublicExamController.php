@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
 
 class PublicExamController extends BaseController
 {
+    public function __construct()
+    {
+        $this->middleware('audience')->only(['show', 'getQuestions', 'startAttempt', 'submitAttempt']);
+    }
+
     /**
      * Determine the question limit based on user type and feature settings.
      *
