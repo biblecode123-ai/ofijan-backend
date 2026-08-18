@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Streak;
+use App\Models\StreakMilestone;
 use App\Services\EntitlementService;
 use App\Services\Quiz\QuizService;
 use Illuminate\Http\Request;
@@ -204,12 +205,24 @@ class QuizController extends BaseController
     {
         $streak = Streak::firstOrCreate(['user_id' => $request->user()->id]);
 
+        // Smallest active milestone above the current streak — the next goal
+        // the student can hit. Null when every milestone is already earned.
+        $nextMilestone = StreakMilestone::where('is_active', true)
+            ->where('required_days', '>', (int) $streak->current_streak)
+            ->orderBy('required_days')
+            ->first();
+
         return response()->json([
             'success' => true,
             'data' => [
                 'current_streak' => (int) $streak->current_streak,
                 'longest_streak' => (int) $streak->longest_streak,
                 'last_active_date' => $streak->last_active_date ? $streak->last_active_date->toDateString() : null,
+                'next_milestone' => $nextMilestone ? [
+                    'day' => (int) $nextMilestone->required_days,
+                    'bonus_xp' => (int) $nextMilestone->reward_xp,
+                    'name' => $nextMilestone->name,
+                ] : null,
             ],
         ]);
     }

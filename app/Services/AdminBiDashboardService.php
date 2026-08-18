@@ -317,10 +317,11 @@ class AdminBiDashboardService
             // Users by department (via dept_id FK -> departments table)
             // Uses a derived table subquery instead of closure-based whereExists
             // to avoid ambiguous column reference issues in MySQL strict mode
+            $deptColumn = Schema::hasColumn('users', 'dept_id') ? 'dept_id' : 'department_id';
             $byDepartment = DB::table('departments')
-                ->join(DB::raw('(SELECT u2.id, u2.dept_id, u2.university, u2.university_id, u2.is_active, u2.is_premium, u2.created_at FROM users u2 INNER JOIN roles r ON r.id = u2.role_id AND r.slug = "student") as users_only'), 'users_only.dept_id', '=', 'departments.id')
+                ->join(DB::raw('(SELECT u2.id, u2.' . $deptColumn . ', u2.university, u2.university_id, u2.is_active, u2.is_premium, u2.created_at FROM users u2 INNER JOIN roles r ON r.id = u2.role_id AND r.slug = "student") as users_only'), 'users_only.' . $deptColumn, '=', 'departments.id')
                 ->select('departments.id as dept_id', 'departments.name as department_name', 'departments.abbreviation', DB::raw('COUNT(*) as total'))
-                ->whereNotNull('users_only.dept_id')
+                ->whereNotNull('users_only.' . $deptColumn)
                 ->groupBy('departments.id', 'departments.name', 'departments.abbreviation')
                 ->orderByDesc('total')
                 ->limit(20)
@@ -479,6 +480,7 @@ class AdminBiDashboardService
             // not string interpolation into a raw subquery, to keep it safe.
             $recentCutoff = now()->subDays(90);
 
+            $deptColumn = Schema::hasColumn('users', 'dept_id') ? 'dept_id' : 'department_id';
             return Department::select([
                     'departments.id as dept_id',
                     'departments.name as department_name',
@@ -488,8 +490,8 @@ class AdminBiDashboardService
                     DB::raw('COUNT(DISTINCT CASE WHEN users_with_role.is_active = 1 THEN users_with_role.id END) as active_users'),
                     DB::raw('COUNT(DISTINCT CASE WHEN users_with_role.is_premium = 1 THEN users_with_role.id END) as premium_users'),
                 ])
-                ->leftJoin(DB::raw('(SELECT u.id, u.dept_id, u.is_active, u.is_premium FROM users u INNER JOIN roles r ON r.id = u.role_id AND r.slug = "student") as users_with_role'), function ($join) {
-                    $join->on('users_with_role.dept_id', '=', 'departments.id');
+                ->leftJoin(DB::raw('(SELECT u.id, u.' . $deptColumn . ', u.is_active, u.is_premium FROM users u INNER JOIN roles r ON r.id = u.role_id AND r.slug = "student") as users_with_role'), function ($join) use ($deptColumn) {
+                    $join->on('users_with_role.' . $deptColumn, '=', 'departments.id');
                 })
                 ->leftJoin('exam_attempts as recent_attempts', function ($join) use ($recentCutoff) {
                     $join->on('recent_attempts.user_id', '=', 'users_with_role.id')

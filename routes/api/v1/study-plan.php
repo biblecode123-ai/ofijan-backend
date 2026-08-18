@@ -22,6 +22,7 @@ Route::get('study-plans', [StudyPlanController::class, 'index']);
 
 // Admin study plans endpoints (with auth)
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
+    // Canonical routes
     Route::get('admin/study/plans', [StudyAdminController::class, 'plans']);
     Route::get('admin/study/plans/{id}', [StudyAdminController::class, 'planDetail']);
     Route::get('admin/study/tasks', [StudyAdminController::class, 'tasks']);
@@ -32,6 +33,26 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('admin/study/progress', [StudyAdminController::class, 'progress']);
     Route::get('admin/study/at-risk', [StudyAdminController::class, 'atRiskStudents']);
     Route::get('admin/study/analytics', [StudyAdminController::class, 'analytics']);
+
+    // Hyphenated aliases — the CMS calls /admin/study-plans (and friends);
+    // without these the proxy returned HTML 404 -> 502.
+    Route::get('admin/study-plans', [StudyAdminController::class, 'plans']);
+    Route::get('admin/study-plans/{id}', [StudyAdminController::class, 'planDetail']);
+    Route::get('admin/study-tasks', [StudyAdminController::class, 'tasks']);
+    Route::get('admin/study-tasks/{id}', [StudyAdminController::class, 'taskDetail']);
+    Route::get('admin/study-sessions', [StudyAdminController::class, 'sessions']);
+    Route::get('admin/study-quizzes', [StudyAdminController::class, 'quizzes']);
+    Route::get('admin/study-quizzes/{id}', [StudyAdminController::class, 'quizDetail']);
+    Route::get('admin/study-progress', [StudyAdminController::class, 'progress']);
+    Route::get('admin/study-at-risk', [StudyAdminController::class, 'atRiskStudents']);
+    Route::get('admin/study-analytics', [StudyAdminController::class, 'analytics']);
+
+    Route::get('admin/study/notifications', [StudyAdminController::class, 'notifications']);
+    Route::get('admin/study/students/{id}/insights', [StudyAdminController::class, 'studentInsights']);
+    Route::get('admin/study/blueprint-readiness', [StudyAdminController::class, 'getBlueprintReadiness']);
+    Route::get('admin/study-notifications', [StudyAdminController::class, 'notifications']);
+    Route::get('admin/study-students/{id}/insights', [StudyAdminController::class, 'studentInsights']);
+    Route::get('admin/study-blueprint-readiness', [StudyAdminController::class, 'getBlueprintReadiness']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

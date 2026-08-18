@@ -55,6 +55,28 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->gro
     Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);
     Route::delete('/leagues/{id}', [AdminQuizController::class, 'destroyLeague']);
     Route::get('/leagues/{id}/leaderboard', [AdminQuizController::class, 'leagueLeaderboard']);
+    Route::get('/leagues/{id}/participants', [AdminQuizController::class, 'leagueParticipants']);
+    Route::post('/leagues/{id}/participants', [AdminQuizController::class, 'addLeagueParticipant']);
+    Route::delete('/leagues/{id}/participants/{studentId}', [AdminQuizController::class, 'removeLeagueParticipant']);
+
+    Route::get('/streak-milestones', [AdminQuizController::class, 'milestones']);
+    Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);
+    Route::put('/streak-milestones/{id}', [AdminQuizController::class, 'updateMilestone']);
+    Route::delete('/streak-milestones/{id}', [AdminQuizController::class, 'destroyMilestone']);
+});
+
+// quiz-engine/* aliases — the CMS calls /api/v1/quiz-engine/admin/leagues; the
+// canonical backend route is /api/v1/admin/leagues. These aliases keep the
+// deployed CMS working without a second deploy.
+Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('quiz-engine/admin')->group(function () {
+    Route::get('/leagues', [AdminQuizController::class, 'leagues']);
+    Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
+    Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);
+    Route::delete('/leagues/{id}', [AdminQuizController::class, 'destroyLeague']);
+    Route::get('/leagues/{id}/leaderboard', [AdminQuizController::class, 'leagueLeaderboard']);
+    Route::get('/leagues/{id}/participants', [AdminQuizController::class, 'leagueParticipants']);
+    Route::post('/leagues/{id}/participants', [AdminQuizController::class, 'addLeagueParticipant']);
+    Route::delete('/leagues/{id}/participants/{studentId}', [AdminQuizController::class, 'removeLeagueParticipant']);
 
     Route::get('/streak-milestones', [AdminQuizController::class, 'milestones']);
     Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);

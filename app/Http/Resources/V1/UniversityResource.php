@@ -7,15 +7,20 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UniversityResource extends JsonResource
 {
-    public function toArray(Request $request): array
+    // No type hints on $request / no `: array` return type — the parent
+    // JsonResource::toArray($request) declares neither, and adding them is a
+    // fatal "must be compatible with" error on PHP 8+. This exact bug turned
+    // /api/v1/universities into a 500 (FatalError) once the DB errors were
+    // fixed.
+    public function toArray($request)
     {
         $campuses = $this->whenLoaded('campuses');
         $travelRoute = $this->whenLoaded('travelRoute');
         $socialMedia = $this->whenLoaded('socialMediaHandles');
         $gallery = $this->whenLoaded('gallery');
 
-        $avgRating = $this->whenAggregated('reviews', 'rating', 'avg');
-        $reviewsCount = $this->whenCounted('reviews');
+        $avgRating = $this->reviews_avg_rating;
+        $reviewsCount = $this->reviews_count;
 
         return [
             'id' => $this->id,

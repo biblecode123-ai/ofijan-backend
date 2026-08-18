@@ -237,6 +237,10 @@ class ExamController extends Controller
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
+            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            'active_from' => 'nullable|date',
+            'active_until' => 'nullable|date|after_or_equal:active_from',
+            'league_id' => 'nullable|exists:leagues,id',
             'audience' => 'nullable|in:public,premium,tutorial,specific',
             'audience_user_ids' => 'nullable|array',
             'audience_user_ids.*' => 'integer|exists:users,id',
@@ -463,6 +467,10 @@ class ExamController extends Controller
             'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
             'is_premium' => 'sometimes|boolean',
+            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            'active_from' => 'nullable|date',
+            'active_until' => 'nullable|date|after_or_equal:active_from',
+            'league_id' => 'nullable|exists:leagues,id',
             'audience' => 'sometimes|in:public,premium,tutorial,specific',
             'audience_user_ids' => 'nullable|array',
             'audience_user_ids.*' => 'integer|exists:users,id',

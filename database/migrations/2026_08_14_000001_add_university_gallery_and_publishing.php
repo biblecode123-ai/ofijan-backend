@@ -50,8 +50,8 @@ return new class extends Migration
         // Campus cards already render.
         foreach ([
             'address' => 'string',
-            'latitude' => 'decimal:10,7',
-            'longitude' => 'decimal:10,7',
+            'latitude' => 'decimal',
+            'longitude' => 'decimal',
             'description' => 'text',
             'facilities' => 'text',
             'map_url' => 'string',
@@ -59,7 +59,11 @@ return new class extends Migration
         ] as $column => $type) {
             if (!Schema::hasColumn('campuses', $column)) {
                 Schema::table('campuses', function (Blueprint $table) use ($column, $type) {
-                    $table->{$type}($column)->nullable();
+                    if ($type === 'decimal') {
+                        $table->decimal($column, 10, 7)->nullable();
+                    } else {
+                        $table->{$type}($column)->nullable();
+                    }
                 });
             }
         }

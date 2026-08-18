@@ -1,0 +1,44 @@
+﻿
+   INFO  Server running on [http://127.0.0.1:8000].  
+
+  Press Ctrl+C to stop the server
+
+   WARN  PHP Fatal error: Declaration of App\Http\Resources\V1\UniversityResource::toArray(Illuminate\Http\Request $request): array must be compatible with Illuminate\Http\Resources\Json\JsonResource::toArray($request) in C:\Users\k\Documents\ofijan-backend\app\Http\Resources\V1\UniversityResource.php on line 10.  
+
+   WARN  [2026-08-16 09:04:04.  
+
+   WARN  [stacktrace].  
+
+   WARN  #0 {main}.  
+
+   WARN  "} .  
+
+   WARN  [2026-08-16 09:04:04.  
+
+  2026-08-16 02:04:01 ........................................................................................... ~ 3s
+   WARN  PHP Fatal error: Declaration of App\Http\Resources\V1\UniversityResource::toArray(Illuminate\Http\Request $request): array must be compatible with Illuminate\Http\Resources\Json\JsonResource::toArray($request) in C:\Users\k\Documents\ofijan-backend\app\Http\Resources\V1\UniversityResource.php on line 10.  
+
+   WARN  [2026-08-16 09:04:28.  
+
+   WARN  [stacktrace].  
+
+   WARN  #0 {main}.  
+
+   WARN  "} .  
+
+   WARN  [2026-08-16 09:04:28.  
+
+  2026-08-16 02:04:27 ........................................................................................... ~ 1s
+   WARN  PHP Fatal error: Declaration of App\Http\Resources\V1\UniversityResource::toArray(Illuminate\Http\Request $request): array must be compatible with Illuminate\Http\Resources\Json\JsonResource::toArray($request) in C:\Users\k\Documents\ofijan-backend\app\Http\Resources\V1\UniversityResource.php on line 10.  
+
+   WARN  [2026-08-16 09:04:29.  
+
+   WARN  [stacktrace].  
+
+   WARN  #0 {main}.  
+
+   WARN  "} .  
+
+   WARN  [2026-08-16 09:04:29.  
+
+  2026-08-16 02:04:28 ........................................................................................... ~ 1s

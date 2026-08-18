@@ -27,6 +27,10 @@ class ExamResource extends JsonResource
             }),
             'total_time' => $this->total_time,
             'passing_percentage' => $this->passing_percentage ?? 50,
+            // Quiz-specific availability window + optional League (null for non-quiz)
+            'active_from' => $this->active_from,
+            'active_until' => $this->active_until,
+            'league_id' => $this->league_id,
             'category_id' => $this->category_id,
             'department_id' => $this->department_id,
             'course_id' => $this->course_id,
@@ -79,6 +83,15 @@ class ExamResource extends JsonResource
                     'category_name' => $this->category->category_name ?? $this->category->name,
                     'slug' => $this->category->slug,
                     'description' => $this->category->description,
+                ];
+            }),
+
+            'league' => $this->whenLoaded('league', function () {
+                if (!$this->league) return null;
+                return [
+                    'id' => $this->league->id,
+                    'name' => $this->league->name,
+                    'slug' => $this->league->slug,
                 ];
             }),
 

@@ -659,10 +659,27 @@ class QuizService
 
         // Milestone awards are stamped with the triggering exam_id, so a
         // replayed submit can still report the reward that was granted.
-        $milestoneXp = (int) XpAward::where('user_id', $attempt->user_id)
+        $milestoneAward = XpAward::where('user_id', $attempt->user_id)
             ->where('exam_id', $attempt->exam_id)
             ->where('source_type', XpAward::SOURCE_STREAK_MILESTONE)
-            ->sum('xp_amount');
+            ->first();
+        $milestoneXp = $milestoneAward ? (int) $milestoneAward->xp_amount : 0;
+
+        // Resolve the full milestone (day badge + name) so the result page can
+        // render a proper celebration. Falls back to the legacy reward-only
+        // shape when the source row no longer exists (e.g. milestone deleted).
+        $milestoneDetail = null;
+        if ($milestoneAward && $milestoneAward->source_id) {
+            $milestone = StreakMilestone::find($milestoneAward->source_id);
+            if ($milestone) {
+                $milestoneDetail = [
+                    'id' => (int) $milestone->id,
+                    'name' => $milestone->name,
+                    'required_days' => (int) $milestone->required_days,
+                    'reward_xp' => (int) $milestone->reward_xp,
+                ];
+            }
+        }
 
         $league = $exam?->league;
         $leaguePoints = 0;
@@ -710,7 +727,9 @@ class QuizService
             ] : null,
             'streak_reward_xp' => $milestoneXp,
             'milestone_awarded' => $milestoneXp > 0,
-            'milestone' => $milestoneXp > 0 ? ['reward_xp' => $milestoneXp] : null,
+            'milestone' => $milestoneXp > 0
+                ? ($milestoneDetail ?? ['reward_xp' => $milestoneXp])
+                : null,
             'league' => $league ? ['id' => $league->id, 'name' => $league->name, 'slug' => $league->slug] : null,
             'league_points' => $leaguePoints,
             'league_rank' => $leagueRank,

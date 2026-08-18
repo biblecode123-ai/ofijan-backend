@@ -81,7 +81,11 @@ class UniversityController extends BaseController
         }
 
         try {
-            if (Schema::hasColumn('universities', 'is_published')) {
+            // Guard on the actual dependency: users.university_id drives the
+            // count. (Checking universities.is_published here is wrong — it's
+            // true in production, so withCount('users') still ran and crashed
+            // at paginate() time when the FK column was missing.)
+            if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
                 $query->withCount('users');
             }
         } catch (\Throwable $e) {
@@ -90,9 +94,16 @@ class UniversityController extends BaseController
 
         $universities = $query->paginate($perPage);
 
-        return $this->paginatedResponse(
-            UniversityResource::collection($universities)
+        // Serialize items through UniversityResource while keeping the paginator
+        // object (BaseController::paginatedResponse() requires a
+        // LengthAwarePaginator). Passing UniversityResource::collection() here
+        // was a TypeError (500); passing the raw paginator would silently drop
+        // the resource's computed fields (name, student_life, statistics...).
+        $universities->setCollection(
+            UniversityResource::collection($universities->getCollection())->collection
         );
+
+        return $this->paginatedResponse($universities);
     }
 
     public function show(Request $request, string $id)
@@ -262,8 +273,16 @@ class UniversityController extends BaseController
      */
     public function statistics(Request $request, string $id)
     {
-        $query = University::query()
-            ->withCount(['users', 'campuses']);
+        $query = University::query();
+
+        // Guard each aggregate on its actual dependency so a missing FK column
+        // (e.g. users.university_id) can never crash the query at execution time.
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
+            $query->withCount('users');
+        }
+        if (Schema::hasTable('campuses') && Schema::hasColumn('campuses', 'university_id')) {
+            $query->withCount('campuses');
+        }
 
         // Public statistics only for published universities (admin bypass).
         if (!$this->isAdminRequest($request)) {
@@ -339,7 +358,10 @@ class UniversityController extends BaseController
         }
 
         try {
-            if (Schema::hasColumn('universities', 'is_published')) {
+            // Guard on users.university_id (not universities.is_published) so
+            // withCount('users') can never crash the detail query at execution
+            // time when the FK column is absent.
+            if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
                 $query->withCount('users');
             }
         } catch (\Throwable $e) {

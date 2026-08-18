@@ -7,7 +7,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UniversityGalleryResource extends JsonResource
 {
-    public function toArray(Request $request): array
+    // No type hints / return type — parent JsonResource::toArray($request) has
+    // neither; this exact mismatch is a PHP 8 fatal "must be compatible with" error.
+    public function toArray($request)
     {
         return [
             'id' => $this->id,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Quiz;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\League;
 use App\Models\LeagueLeaderboard;
+use App\Models\LeagueMembership;
 use App\Models\StreakMilestone;
 use App\Services\Quiz\QuizService;
 use Illuminate\Http\Request;
@@ -97,6 +98,105 @@ class AdminQuizController extends BaseController
             'success' => true,
             'data' => app(QuizService::class)->leagueLeaderboard($league, $period, (int) $request->get('limit', 100)),
         ]);
+    }
+
+    /* ------------------------------------------------------------------
+     | League participants (CMS manage members)
+     | ------------------------------------------------------------------ */
+
+    /** List active members of a league (search + pagination). */
+    public function leagueParticipants(Request $request, $id)
+    {
+        $league = League::findOrFail($id);
+
+        $search = $request->query('search');
+        $perPage = (int) $request->query('per_page', 50);
+        $perPage = max(1, min($perPage, 200));
+
+        $query = LeagueMembership::with('user:id,name,email')
+            ->where('league_id', $league->id)
+            ->where('is_active', true);
+
+        if ($search) {
+            $query->whereHas('user', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $paginator = $query->orderByDesc('joined_at')
+            ->paginate($perPage, ['*'], 'page', (int) $request->query('page', 1));
+
+        $data = $paginator->getCollection()->map(fn (LeagueMembership $m) => [
+            'membership_id' => (int) $m->id,
+            'student_id' => (int) $m->user_id,
+            'name' => $m->user?->name,
+            'email' => $m->user?->email,
+            'joined_at' => $m->joined_at ? $m->joined_at->toIso8601String() : null,
+        ])->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'total_pages' => $paginator->lastPage(),
+                'data' => $data,
+            ],
+        ]);
+    }
+
+    /** Enroll a student into a league (idempotent). */
+    public function addLeagueParticipant(Request $request, $id)
+    {
+        $league = League::findOrFail($id);
+
+        $request->validate([
+            'student_id' => 'required|integer|exists:users,id',
+        ]);
+
+        $membership = LeagueMembership::firstOrCreate(
+            ['user_id' => $request->student_id, 'league_id' => $league->id],
+            ['is_active' => true, 'joined_at' => now(), 'total_xp_earned' => 0, 'quizzes_completed' => 0]
+        );
+
+        // Re-activate a previously-removed membership instead of duplicating.
+        if (! $membership->is_active) {
+            $membership->update(['is_active' => true, 'joined_at' => now()]);
+        }
+
+        $membership->load('user:id,name,email');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'membership_id' => (int) $membership->id,
+                'student_id' => (int) $membership->user_id,
+                'name' => $membership->user?->name,
+                'email' => $membership->user?->email,
+                'joined_at' => $membership->joined_at ? $membership->joined_at->toIso8601String() : null,
+            ],
+        ], 201);
+    }
+
+    /** Remove a student from a league (soft — keeps XP/leaderboard history). */
+    public function removeLeagueParticipant($id, $studentId)
+    {
+        $league = League::findOrFail($id);
+
+        $membership = LeagueMembership::where('league_id', $league->id)
+            ->where('user_id', $studentId)
+            ->where('is_active', true)
+            ->first();
+
+        if (! $membership) {
+            return response()->json(['success' => false, 'message' => 'Not a member of this league.'], 404);
+        }
+
+        $membership->update(['is_active' => false]);
+
+        return response()->json(['success' => true, 'message' => 'Participant removed from league.']);
     }
 
     /* ------------------------------------------------------------------

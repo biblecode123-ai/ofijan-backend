@@ -22,6 +22,7 @@ class EthiopianAirlinesExamSeeder extends Seeder
         $examId = DB::table('exams')->insertGetId([
             'exam_title' => $examTitle,
             'description' => 'Ethiopian Airline written exams including 40 math questions.',
+            'category_id' => 3, // Assuming Grade 12-natural or general
             'created_by' => $createdBy,
             'is_active' => true,
             'created_at' => Carbon::now(),
