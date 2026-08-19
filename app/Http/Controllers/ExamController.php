@@ -745,6 +745,7 @@ class ExamController extends Controller
                 'course',
                 'questions.options',
                 'questions.topic',
+                'questions.course',
             ])->find($id);
 
             if (! $exam) {
@@ -784,6 +785,17 @@ class ExamController extends Controller
                                 'is_correct' => $option->is_correct,
                             ];
                         }) : [],
+                        'course_id' => $question->course_id,
+                        'chapter_id' => $question->chapter_id,
+                        'sub_topic_id' => $question->sub_topic_id,
+                        'difficulty' => $question->difficulty,
+                        'domain' => $question->domain,
+                        'bloom_level' => $question->bloom_level,
+                        'course' => $question->course ? [
+                            'id' => $question->course->id,
+                            'name' => $question->course->name,
+                            'departments' => $question->course->departments->map(fn($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
+                        ] : null,
                         'topic' => $question->topic ? [
                             'id' => $question->topic->id,
                             'topic_name' => $question->topic->topic_name,
