@@ -55,6 +55,10 @@ class Kernel extends ConsoleKernel
         // --- CLEANUP ---
         // Daily cleanup of expired password reset tokens (Laravel 9)
         $schedule->command('auth:clear-resets')->daily();
+                // --- AI KEY MANAGEMENT ---
+        // Reset AI API key cooldowns, failure counts, and daily usage counters.
+        // Also prunes request logs older than 30 days.
+        $schedule->command('ai:reset-keys', ['--force' => true])->dailyAt('00:30');
 
         // --- STATISTICS SYNC ---
         $schedule->command('sync:statistics')->hourly();
