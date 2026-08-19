@@ -15,81 +15,53 @@ class FreshmanQuestionSeeder extends Seeder
     {
         $adminId = User::where('role_id', 1)->first()?->id ?? User::first()?->id ?? 1;
 
+        // Data structure matching the database schema and curriculum coverage
         $data = [
-            // --- Communicative English (FLEn 1011) ---
+            // --- FLEn 1011 (Communicative English Language Skills I) ---
             [
                 'course_code' => 'FLEn 1011',
                 'chapter_title' => 'Unit 1: Study Skills',
                 'topic_title' => '1.1 Listening',
                 'questions' => [
                     ['type' => 'mcq', 'text' => 'A student is listening to a lecture and finds they are unable to keep up with the speed of the speaker. According to the module, which behavior is the most likely cause of this failure?', 'options' => [['text' => 'Using unique symbols.', 'is_correct' => false], ['text' => 'Attempting to record verbatim.', 'is_correct' => true], ['text' => 'Sitting in the front row.', 'is_correct' => false], ['text' => 'Focusing on introduction.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'Explain why a "listening-only" strategy is flawed.', 'answer' => 'Listening without active note-taking leads to rapid forgetting.', 'points' => 5, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
+                    ['type' => 'mcq', 'text' => 'Which study strategy helps a student "get an indication of the structure" of a lecture?', 'options' => [['text' => 'Reviewing notes as soon as possible after class.', 'is_correct' => false], ['text' => 'Listening carefully to the introduction.', 'is_correct' => true], ['text' => 'Looking for cues from the lecturer\'s body language.', 'is_correct' => false], ['text' => 'Reading the subject material after the lecture is over.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
                 ]
             ],
-            // --- Physics (Phys 1011) ---
+            // --- Phys 1011 (General Physics) ---
             [
                 'course_code' => 'Phys 1011',
-                'chapter_title' => 'Chapter 1: Preliminaries',
-                'topic_title' => '1.1 Physical Quantities & Measurement',
+                'chapter_title' => 'Chapter 2: Kinematics and Dynamics of Particles',
+                'topic_title' => '2.1 Kinematics in One and Two Dimensions',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'How many significant figures are in 1.50 meters?', 'options' => [['text' => 'Two', 'is_correct' => false], ['text' => 'Three', 'is_correct' => true], ['text' => 'One', 'is_correct' => false], ['text' => 'Zero', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'Explain why physics is considered the base for science.', 'answer' => 'Physics provides fundamental laws governing all matter and energy, verifiable through measurement.', 'points' => 5, 'domain' => 'Physics', 'bloom' => 'Analyzing'],
+                    ['type' => 'mcq', 'text' => 'A car travels from point A to B and back to A. If the distance between A and B is 5 km, what is the car\'s total displacement?', 'options' => [['text' => '10 km.', 'is_correct' => false], ['text' => '5 km.', 'is_correct' => false], ['text' => '0 km.', 'is_correct' => true], ['text' => '-5 km.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
+                    ['type' => 'mcq', 'text' => 'In a velocity-time graph, the area under the curve represents:', 'options' => [['text' => 'Acceleration.', 'is_correct' => false], ['text' => 'Displacement.', 'is_correct' => true], ['text' => 'Force.', 'is_correct' => false], ['text' => 'Momentum.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Understanding'],
                 ]
             ],
-            // --- Logic (PHIL 1011) ---
+            // --- PHIL 1011 (Logic and Critical Thinking) ---
             [
                 'course_code' => 'PHIL 1011',
-                'chapter_title' => 'Chapter 1: Introducing Philosophy',
-                'topic_title' => 'Lesson 1–2',
+                'chapter_title' => 'Chapter 2: Basic Concepts of Logic',
+                'topic_title' => 'Lesson 1-2 Arguments',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'Why is the chef in the scenario not yet a philosopher?', 'options' => [['text' => 'Technical skill vs. critical habit.', 'is_correct' => true], ['text' => 'Lack of history.', 'is_correct' => false], ['text' => 'Culinary language.', 'is_correct' => false], ['text' => 'Kitchen setting.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Philosophy', 'bloom' => 'Analyzing'],
-                    ['type' => 'essay', 'text' => 'Contrast Rationalism and Empiricism.', 'answer' => 'Rationalism relies on reason; Empiricism on sensory experience.', 'points' => 5, 'domain' => 'Philosophy', 'bloom' => 'Evaluating'],
+                    ['type' => 'mcq', 'text' => 'According to the module, what is the "primary goal" of an argumentative passage that distinguishes it from other types of discourse?', 'options' => [['text' => 'To entertain the audience.', 'is_correct' => false], ['text' => 'To provide historical facts.', 'is_correct' => false], ['text' => 'To prove or justify a specific claim.', 'is_correct' => true], ['text' => 'To express strong personal emotions.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Remembering'],
+                    ['type' => 'mcq', 'text' => 'In logic, a Proposition (or statement) is defined as a sentence that:', 'options' => [['text' => 'Is always factually true.', 'is_correct' => false], ['text' => 'Asks a meaningful philosophical question.', 'is_correct' => false], ['text' => 'Has a truth value (it is either true or false).', 'is_correct' => true], ['text' => 'Commands someone to perform an action.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Remembering'],
                 ]
             ],
-            // --- Psychology (Psyc 1011) ---
-            [
-                'course_code' => 'Psyc 1011',
-                'chapter_title' => 'Chapter 1: Essence of Psychology',
-                'topic_title' => '1.1-1.3 Overview/History',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'Which core aspect does palmistry ignore in psychology?', 'options' => [['text' => 'Soul', 'is_correct' => false], ['text' => 'Scientific methods.', 'is_correct' => true], ['text' => 'Overt behavior.', 'is_correct' => false], ['text' => 'History.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Psychology', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'Distinguish Behavior vs. Mental Processes.', 'answer' => 'Behavior is overt/observable; Mental processes are covert/internal.', 'points' => 5, 'domain' => 'Psychology', 'bloom' => 'Analyzing'],
-                ]
-            ],
-            // --- Math (MATH 1011) ---
-            [
-                'course_code' => 'MATH 1011',
-                'chapter_title' => 'Chapter 1: Logic & Sets',
-                'topic_title' => '1.1 Propositional Logic',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'Why is "Emperor Menelik ate chicken soup..." a proposition?', 'options' => [['text' => 'It is a scroll.', 'is_correct' => false], ['text' => 'It is an exclamation.', 'is_correct' => false], ['text' => 'It has a truth value.', 'is_correct' => true], ['text' => 'Command.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Mathematics', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'Why is "What is your name?" not a proposition?', 'answer' => 'Propositions must be declarative statements with a truth value, not interrogative.', 'points' => 5, 'domain' => 'Mathematics', 'bloom' => 'Analyzing'],
-                ]
-            ],
-            // --- Physical Fitness (SpSc 1011) ---
-            [
-                'course_code' => 'SpSc 1011',
-                'chapter_title' => 'Unit 1: Concepts',
-                'topic_title' => '1.1 Terminology',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'Plowing a field all day is:', 'options' => [['text' => 'Exercise', 'is_correct' => false], ['text' => 'Physical Activity', 'is_correct' => true], ['text' => 'Sport', 'is_correct' => false], ['text' => 'Fitness', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physical Education', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'Why is walking to the bus not exercise?', 'answer' => 'Exercise must be planned, structured, and repetitive, not just incidental physical activity.', 'points' => 5, 'domain' => 'Physical Education', 'bloom' => 'Analyzing'],
-                ]
-            ],
-            // --- Geography (GeES 1011) ---
+            // --- GeES 1011 (Geography) ---
             [
                 'course_code' => 'GeES 1011',
-                'chapter_title' => 'Chapter 1: Introduction',
-                'topic_title' => '1.1 Geography Basics',
+                'chapter_title' => 'Chapter 2: The Geology of Ethiopia and the Horn',
+                'topic_title' => '2.2 Processes',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'Studying coffee farm distribution is:', 'options' => [['text' => 'Regional', 'is_correct' => false], ['text' => 'Topical', 'is_correct' => true], ['text' => 'Historical', 'is_correct' => false], ['text' => 'Political', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'Compare Topical vs. Regional Geography.', 'answer' => 'Topical focuses on a theme; Regional focuses on an area.', 'points' => 5, 'domain' => 'Geography', 'bloom' => 'Analyzing'],
+                    ['type' => 'mcq', 'text' => 'A geologist studying the formation of the Ethiopian Rift Valley focuses on "Endogenic forces." According to the module, what is the primary source of energy for these forces?', 'options' => [['text' => 'Solar radiation warming the crust.', 'is_correct' => false], ['text' => 'The internal heat of the earth.', 'is_correct' => true], ['text' => 'Atmospheric pressure changes.', 'is_correct' => false], ['text' => 'Tidal gravitational pull from the moon.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Understanding'],
+                    ['type' => 'mcq', 'text' => 'Which specific event during the Mesozoic Era led to the initial deposition of the Adigrat Sandstone?', 'options' => [['text' => 'The retreat (regression) of the sea from the highlands.', 'is_correct' => false], ['text' => 'The transgression (advancement) of the sea from the southeast.', 'is_correct' => true], ['text' => 'Massive volcanic eruptions.', 'is_correct' => false], ['text' => 'The total denudation of the Arabo-Ethiopian swell.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Remembering'],
                 ]
             ]
         ];
 
         DB::transaction(function () use ($data, $adminId) {
             foreach ($data as $entry) {
+                // Precise lookup: Course -> Chapter -> Topic
                 $topic = DB::table('topics')
                     ->join('chapters', 'topics.chapter_id', '=', 'chapters.id')
                     ->join('courses', 'chapters.course_id', '=', 'courses.id')
@@ -99,7 +71,10 @@ class FreshmanQuestionSeeder extends Seeder
                     ->select('topics.id')
                     ->first();
 
-                if (!$topic) continue;
+                if (!$topic) {
+                    \Log::warning("Topic not found for: {$entry['course_code']} - {$entry['chapter_title']} - {$entry['topic_title']}");
+                    continue;
+                }
 
                 foreach ($entry['questions'] as $qData) {
                     $question = Question::create([
