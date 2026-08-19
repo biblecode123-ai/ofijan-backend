@@ -227,13 +227,12 @@ class FreshmanNaturalScienceCurriculumSeeder extends Seeder
 
                         foreach ($topicData['subtopics'] as $subtopicIndex => $subtopicName) {
                             
-                            // Create SubTopic
-                            SubTopic::create([
-                                'topic_id'    => $topic->id,
-                                'name'        => $subtopicName,
-                                'order_index' => $subtopicIndex + 1,
-                                'sort_order'  => $subtopicIndex + 1,
-                            ]);
+                                // Create SubTopic
+                                SubTopic::create([
+                                    'topic_id'    => $topic->id,
+                                    'name'        => $subtopicName,
+                                    'sort_order'  => $subtopicIndex + 1,
+                                ]);
                         }
                     }
                 }
