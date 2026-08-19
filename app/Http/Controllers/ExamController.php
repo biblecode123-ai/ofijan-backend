@@ -1603,6 +1603,83 @@ class ExamController extends Controller
     }
 
     /**
+     * Detect duplicate questions in an exam by text similarity.
+     * Uses word-level Jaccard similarity on normalized text.
+     */
+    public function detectDuplicates($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::findOrFail($id);
+        $threshold = (float) (request()->input('threshold', 0.7));
+
+        $questions = \Illuminate\Support\Facades\DB::table('exam_questions')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('exam_questions.exam_id', $exam->id)
+            ->select('questions.id', 'questions.question_text', 'questions.question_type')
+            ->get();
+
+        if ($questions->count() < 2) {
+            return response()->json(['duplicates' => [], 'total_questions' => $questions->count()]);
+        }
+
+        // Normalize text to word sets for Jaccard similarity
+        $normalize = function ($text) {
+            $text = strtolower($text);
+            $text = preg_replace('/[^a-z0-9\s]/', ' ', $text);
+            $text = preg_replace('/\s+/', ' ', trim($text));
+            return array_unique(explode(' ', $text));
+        };
+
+        // Pre-compute word sets
+        $wordSets = [];
+        foreach ($questions as $q) {
+            $wordSets[$q->id] = $normalize($q->question_text);
+        }
+
+        // Compare all pairs
+        $duplicates = [];
+        $qArray = $questions->toArray();
+        $count = count($qArray);
+
+        for ($i = 0; $i < $count; $i++) {
+            for ($j = $i + 1; $j < $count; $j++) {
+                $a = $wordSets[$qArray[$i]->id];
+                $b = $wordSets[$qArray[$j]->id];
+                if (empty($a) || empty($b)) continue;
+
+                $intersection = count(array_intersect($a, $b));
+                $union = count(array_unique(array_merge($a, $b)));
+                $similarity = $union > 0 ? round($intersection / $union, 4) : 0;
+
+                if ($similarity >= $threshold) {
+                    $duplicates[] = [
+                        'question_a' => [
+                            'id' => $qArray[$i]->id,
+                            'text' => $qArray[$i]->question_text,
+                            'type' => $qArray[$i]->question_type,
+                        ],
+                        'question_b' => [
+                            'id' => $qArray[$j]->id,
+                            'text' => $qArray[$j]->question_text,
+                            'type' => $qArray[$j]->question_type,
+                        ],
+                        'similarity' => $similarity,
+                    ];
+                }
+            }
+        }
+
+        // Sort by similarity descending
+        usort($duplicates, fn($a, $b) => $b['similarity'] <=> $a['similarity']);
+
+        return response()->json([
+            'duplicates' => $duplicates,
+            'total_questions' => $questions->count(),
+            'total_duplicates' => count($duplicates),
+            'threshold' => $threshold,
+        ]);
+    }
+
+    /**
      * Get student's exam attempt progress with question details.
      * Shows how many questions in exam the student attempted and related details.
      *
