@@ -14,13 +14,16 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
 {
     public function run(): void
     {
-        // Set the appropriate department ID for these freshman courses
-        // Update this ID to match your existing 'departments' table
-        $departmentId = 2; // Assuming 2 is the ID for Social Science Department
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        SubTopic::truncate();
+        Topic::truncate();
+        Chapter::truncate();
+        Course::truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         $courses = [
             [
-                'name' => 'Communicative English Language Skills I (FLEn 1011)',
+                'name' => 'Communicative English Language Skills I',
                 'code' => 'FLEn 1011',
                 'chapters' => [
                     ['title' => 'Unit 1: Study Skills', 'topics' => [['title' => '1.1 Listening', 'subtopics' => ['What is a lecture?']], ['title' => '1.2 Grammar Focus', 'subtopics' => ['Modals and infinitives for giving advice']], ['title' => '1.3 Reading', 'subtopics' => ['Reading for study']], ['title' => '1.4 Grammar Focus', 'subtopics' => ['Present perfect tense']]]],
@@ -215,10 +218,9 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
             ]
         ];
 
-        DB::transaction(function () use ($courses, $departmentId) {
+        DB::transaction(function () use ($courses) {
             foreach ($courses as $courseData) {
                 
-                // Create Course
                 $course = Course::firstOrCreate(
                     ['code' => $courseData['code']],
                     [
@@ -230,16 +232,14 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
 
                 foreach ($courseData['chapters'] as $chapterIndex => $chapterData) {
                     
-                    // Create Chapter
                     $chapter = Chapter::create([
                         'course_id'   => $course->id,
                         'name'        => $chapterData['title'],
                         'order_index' => $chapterIndex + 1,
                     ]);
 
-                    foreach ($chapterData['topics'] as $topicIndex => $topicData) {
+                    foreach ($courseData['topics'] as $topicIndex => $topicData) {
                         
-                        // Create Topic (using 'topic_name' field)
                         $topic = Topic::create([
                             'chapter_id'  => $chapter->id,
                             'topic_name'  => $topicData['title'], 
@@ -248,7 +248,6 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
 
                         foreach ($topicData['subtopics'] as $subtopicIndex => $subtopicName) {
                             
-                                // Create SubTopic
                                 SubTopic::create([
                                     'topic_id'    => $topic->id,
                                     'name'        => $subtopicName,
