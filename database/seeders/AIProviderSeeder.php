@@ -46,7 +46,7 @@ class AIProviderSeeder extends Seeder
                 'slug' => 'nvidia',
                 'website' => 'https://build.nvidia.com/',
                 'base_url' => 'https://integrate.api.nvidia.com/v1/',
-                'default_model' => 'meta/llama-3.1-8b-instruct',
+                'default_model' => config('services.openai.model', 'nvidia/llama-3.3-nemotron-super-49b-v1.5'),
                 'priority' => 1,
                 'supports_chat' => true,
                 'supports_stream' => true,

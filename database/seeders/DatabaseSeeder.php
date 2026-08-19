@@ -252,6 +252,7 @@ class DatabaseSeeder extends Seeder
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
             AIProviderSeeder::class,
+            AIApiKeySeeder::class,
         ]);
     }
 
