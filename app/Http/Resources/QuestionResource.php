@@ -20,6 +20,12 @@ class QuestionResource extends JsonResource
             'question_image' => $this->question_image,
             'question_type' => $this->question_type,
             'topic_id' => $this->topic_id,
+            'sub_topic_id' => $this->sub_topic_id,
+            'course_id' => $this->course_id,
+            'chapter_id' => $this->chapter_id,
+            'difficulty' => $this->difficulty,
+            'domain' => $this->domain,
+            'bloom_level' => $this->bloom_level,
             'created_by' => $this->created_by,
             'approved' => $this->approved,
             'answer' => $this->when($this->shouldIncludeAnswer($request), $this->answer),
@@ -243,9 +249,11 @@ class QuestionResource extends JsonResource
     {
         // CRITICAL: Answer is only shown for admin and encoder roles
         // Never expose answers to students, even via query parameters
-        if ($request->user() && in_array($request->user()->role, ['admin', 'encoder'])) {
-            return true;
-        }
+        $user = $request->user();
+        if (!$user) return false;
+        $role = $user->role;
+        $roleSlug = is_object($role) ? ($role->slug ?? $role->name ?? '') : (string) $role;
+        return in_array(strtolower($roleSlug), ['admin', 'encoder']);
 
         // Never include answer for any other case
         return false;
