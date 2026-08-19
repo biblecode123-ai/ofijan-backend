@@ -15,62 +15,53 @@ class FreshmanQuestionSeeder extends Seeder
     {
         $adminId = User::where('role_id', 1)->first()?->id ?? User::first()?->id ?? 1;
 
-        // Data including Domain and Bloom's Level
+        // Data for all remaining questions grouped by course/chapter/topic
         $data = [
-            // --- FLEn 1011 (English) ---
+            // --- FLEn 1012 (English II) ---
             [
-                'course_code' => 'FLEn 1011',
-                'chapter_title' => 'Unit 1: Study Skills',
-                'topic_title' => '1.1 Listening',
+                'course_code' => 'FLEn 1012',
+                'chapter_title' => 'Unit 1',
+                'topic_title' => 'Reading',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A student is listening to a lecture and finds they are unable to keep up with the speed of the speaker. According to the module, which behavior is the most likely cause of this failure?', 'options' => [['text' => 'Using unique symbols to represent complex terms.', 'is_correct' => false], ['text' => 'Attempting to record the speaker\'s words verbatim.', 'is_correct' => true], ['text' => 'Sitting in the front row to avoid visual distractions.', 'is_correct' => false], ['text' => 'Focusing on the lecture\'s introduction to identify the structure.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'Scenario Analysis: Kedir fails his physics exams because he "can\'t remember the details" despite understanding during the lecture. Explain why his "listening-only" strategy is flawed and suggest three note-taking techniques.', 'answer' => 'His strategy is flawed because listening without active note-taking leads to rapid forgetting. Techniques: (1) Use symbols/abbreviations, (2) Listen for lecture cues, (3) Review notes post-lecture.', 'points' => 5, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
+                    ['type' => 'mcq', 'text' => 'Based on the unit introduction, what is the "integrated" goal of the listening activity about Zinedine Zidane?', 'options' => [['text' => 'To memorize the dates of his career.', 'is_correct' => false], ['text' => 'To practice taking notes from a story while listening.', 'is_correct' => true], ['text' => 'To improve your physical fitness by hearing about a star.', 'is_correct' => false], ['text' => 'To learn how to become a professional scout for Real Madrid.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
+                    ['type' => 'essay', 'text' => 'In Unit 2, why is the activity of "Guessing meaning from context" considered a "building" skill?', 'answer' => 'It allows you to understand a text without constantly stopping to use a dictionary, thus building reading fluency and comprehension.', 'points' => 5, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
                 ]
             ],
-            // --- Phys 1011 (Physics) ---
+            // --- Phys 1011 (Physics Chapter 2) ---
             [
                 'course_code' => 'Phys 1011',
-                'chapter_title' => 'Chapter 1: Preliminaries',
-                'topic_title' => '1.1 Physical Quantities & Measurement',
+                'chapter_title' => 'Chapter 2: Kinematics and Dynamics of Particles',
+                'topic_title' => '2.1 Kinematics in One and Two Dimensions',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A researcher measures the length of a lab table as 1.50 meters. How many significant figures are in this measurement, and what does the final zero signify?', 'options' => [['text' => 'Two; the zero is just a placeholder.', 'is_correct' => false], ['text' => 'Three; the zero indicates the precision of the measuring tool.', 'is_correct' => true], ['text' => 'One; only the "1" is certain.', 'is_correct' => false], ['text' => 'Three; the zero is non-significant because it is to the right of the decimal.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'Explain why physics is considered the "base for science." How does "accurate measurement" distinguish physics from purely qualitative fields?', 'answer' => 'Physics provides fundamental laws. Accurate measurement allows for mathematical verification and reproducibility, unlike purely qualitative fields.', 'points' => 5, 'domain' => 'Physics', 'bloom' => 'Analyzing'],
+                    ['type' => 'mcq', 'text' => 'A car travels from point A to B and back to A. If the distance between A and B is 5 km, what is the car\'s total displacement?', 'options' => [['text' => '10 km.', 'is_correct' => false], ['text' => '5 km.', 'is_correct' => false], ['text' => '0 km.', 'is_correct' => true], ['text' => '-5 km.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
+                    ['type' => 'essay', 'text' => 'A ball is thrown vertically upward (Free Fall). At the peak of its flight, what is its instantaneous velocity and acceleration? Explain why.', 'answer' => 'Velocity is zero because it momentarily stops before changing direction. Acceleration is 9.8 m/s² downward due to constant gravity acting on it throughout the flight.', 'points' => 5, 'domain' => 'Physics', 'bloom' => 'Analyzing'],
                 ]
             ],
-            // --- MATH 1011 (Math) ---
-            [
-                'course_code' => 'MATH 1011',
-                'chapter_title' => 'Chapter 1: Logic & Sets',
-                'topic_title' => '1.1 Propositional Logic',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'A historian finds an ancient scroll stating, "Emperor Menelik ate chicken soup the night after the battle of Adwa." Why is this a proposition?', 'options' => [['text' => 'Because it is written in a scroll.', 'is_correct' => false], ['text' => 'Because it is an exclamation.', 'is_correct' => false], ['text' => 'Because it is either true or false by its very form.', 'is_correct' => true], ['text' => 'Because it is a historical command.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Mathematics', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'A student claims "What is your name?" is a proposition because they can answer it. Prove them wrong.', 'answer' => 'A proposition must be a declarative statement that can be assigned a truth value. Interrogative sentences cannot be true or false.', 'points' => 5, 'domain' => 'Mathematics', 'bloom' => 'Analyzing'],
-                ]
-            ],
-            // --- PHIL 1011 (Logic) ---
+            // --- PHIL 1011 (Logic & Critical Thinking) ---
             [
                 'course_code' => 'PHIL 1011',
-                'chapter_title' => 'Chapter 1: Introducing Philosophy',
-                'topic_title' => 'Lesson 1–2',
+                'chapter_title' => 'Chapter 5: Informal Fallacies',
+                'topic_title' => 'Lesson 1-5 Categories',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A professional chef creates new recipes but never questions if "taste" is objective. According to the Socratic understanding, why is this chef not yet a philosopher?', 'options' => [['text' => 'They lack culinary history knowledge.', 'is_correct' => false], ['text' => 'They are an expert in technical skill, not a seeker of critical habit.', 'is_correct' => true], ['text' => 'They haven\'t mastered culinary language.', 'is_correct' => false], ['text' => 'Wisdom is not found in kitchens.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Philosophy', 'bloom' => 'Analyzing'],
-                    ['type' => 'essay', 'text' => 'Scenario: A student says, "I don\'t need philosophy because I have common sense." Explain why "having" a philosophy is insufficient for "doing" philosophy.', 'answer' => 'Common sense is unexamined and contradictory. "Doing" philosophy requires rigorous, structured, and critical analysis of beliefs.', 'points' => 5, 'domain' => 'Philosophy', 'bloom' => 'Evaluating'],
+                    ['type' => 'mcq', 'text' => 'If a politician uses highly emotional language to bypass an audience\'s logic, which tool best helps a citizen resist this?', 'options' => [['text' => 'Memorizing historical dates.', 'is_correct' => false], ['text' => 'Using logic to disengage value claims from emotive meaning.', 'is_correct' => true], ['text' => 'Accepting the politician\'s "Authoritative Knowledge."', 'is_correct' => false], ['text' => 'Adopting a position of full-blown skepticism.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Applying'],
+                    ['type' => 'essay', 'text' => 'Evaluate a "Persuasive Definition" of taxation as "a procedure used by bureaucrats to rip off the people." Why is this considered an "instrument of persuasion" rather than an "honest assignment of meaning"?', 'answer' => 'It uses emotionally charged, biased language to manipulate the listener\'s opinion rather than neutrally defining the function or legal status of taxation.', 'points' => 5, 'domain' => 'Logic', 'bloom' => 'Evaluating'],
                 ]
             ],
             // --- Psyc 1011 (Psychology) ---
             [
                 'course_code' => 'Psyc 1011',
-                'chapter_title' => 'Chapter 1: Essence of Psychology',
-                'topic_title' => '1.1-1.3 Overview/History',
+                'chapter_title' => 'Chapter 3: Learning and Theories of Learning',
+                'topic_title' => '3.3 Theories',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A freshman believes a psychologist reads palms. According to the module, which core aspect are they ignoring?', 'options' => [['text' => 'The study of the soul.', 'is_correct' => false], ['text' => 'The use of scientific methods.', 'is_correct' => true], ['text' => 'The focus on overt behavior.', 'is_correct' => false], ['text' => 'Historical roots.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Psychology', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'Distinguish Behavior vs. Mental Processes. Why is "Talking" overt, while "Thinking" is covert?', 'answer' => 'Overt behavior is directly observable; covert processes are internal/private and must be inferred.', 'points' => 5, 'domain' => 'Psychology', 'bloom' => 'Analyzing'],
+                    ['type' => 'mcq', 'text' => 'Which modern perspective emphasizes "Self-actualization" and the individual\'s "Free Will"?', 'options' => [['text' => 'Biological Perspective', 'is_correct' => false], ['text' => 'Cognitive Perspective', 'is_correct' => false], ['text' => 'Humanistic Perspective', 'is_correct' => true], ['text' => 'Psychodynamic Perspective', 'is_correct' => false]], 'points' => 1, 'domain' => 'Psychology', 'bloom' => 'Remembering'],
+                    ['type' => 'essay', 'text' => 'Critique the Behavioral Perspective. What are the dangers of treating the human mind as a "Black Box" that ignores internal processes?', 'answer' => 'Ignoring internal processes overlooks complex cognitive factors like reasoning, motivation, and emotion, which are essential to fully explaining human behavior beyond simple stimulus-response pairings.', 'points' => 5, 'domain' => 'Psychology', 'bloom' => 'Evaluating'],
                 ]
             ]
         ];
 
         DB::transaction(function () use ($data, $adminId) {
             foreach ($data as $entry) {
+                // Precise lookup: Course -> Chapter -> Topic
                 $topic = DB::table('topics')
                     ->join('chapters', 'topics.chapter_id', '=', 'chapters.id')
                     ->join('courses', 'chapters.course_id', '=', 'courses.id')
@@ -80,18 +71,21 @@ class FreshmanQuestionSeeder extends Seeder
                     ->select('topics.id')
                     ->first();
 
-                if (!$topic) continue;
+                if (!$topic) {
+                    \Log::warning("Topic not found for: {$entry['course_code']} - {$entry['chapter_title']} - {$entry['topic_title']}");
+                    continue;
+                }
 
                 foreach ($entry['questions'] as $qData) {
                     $question = Question::create([
-                        'question_text'    => $qData['text'],
-                        'question_type'    => $qData['type'] === 'mcq' ? 'multiple_choice' : 'essay',
-                        'topic_id'         => $topic->id,
-                        'created_by'       => $adminId,
-                        'approved'         => true,
-                        'points'           => $qData['points'],
-                        'domain'           => $qData['domain'],    // Mapped Knowledge Domain
-                        'bloom_level'      => $qData['bloom'],      // Mapped Bloom's Level
+                        'question_text' => $qData['text'],
+                        'question_type' => $qData['type'] === 'mcq' ? 'multiple_choice' : 'essay',
+                        'topic_id'      => $topic->id,
+                        'created_by'    => $adminId,
+                        'approved'      => true,
+                        'points'        => $qData['points'],
+                        'domain'        => $qData['domain'] ?? 'General',
+                        'bloom_level'   => $qData['bloom'] ?? 'Remembering',
                     ]);
 
                     if ($qData['type'] === 'mcq') {
