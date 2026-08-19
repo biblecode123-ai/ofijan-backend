@@ -1555,6 +1555,42 @@ class ExamController extends Controller
     }
 
     /**
+     * Apply the exam's curriculum (course_id) to all linked questions
+     * that are currently missing a course_id.
+     */
+    public function inheritCurriculum($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::findOrFail($id);
+
+        if (!$exam->course_id) {
+            return response()->json([
+                'message' => 'This exam does not have a course assigned. Set course_id on the exam first.',
+            ], 422);
+        }
+
+        // Get all question IDs linked to this exam
+        $questionIds = \Illuminate\Support\Facades\DB::table('exam_questions')
+            ->where('exam_id', $exam->id)
+            ->pluck('question_id')
+            ->toArray();
+
+        if (empty($questionIds)) {
+            return response()->json(['message' => 'No questions in this exam', 'updated_count' => 0]);
+        }
+
+        // Update questions that are missing course_id
+        $updatedCount = \App\Models\Question::whereIn('id', $questionIds)
+            ->whereNull('course_id')
+            ->update(['course_id' => $exam->course_id]);
+
+        return response()->json([
+            'message' => "{$updatedCount} question(s) updated with course from exam",
+            'updated_count' => $updatedCount,
+            'course_id' => $exam->course_id,
+        ]);
+    }
+
+    /**
      * Get student's exam attempt progress with question details.
      * Shows how many questions in exam the student attempted and related details.
      *

@@ -70,6 +70,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/exams/{id}/activate', [ExamController::class, 'activate']);
     Route::post('/exams/{id}/deactivate', [ExamController::class, 'deactivate']);
     Route::post('/exams/{id}/toggle-status', [ExamController::class, 'toggleStatus']);
+    Route::post('/exams/{id}/inherit-curriculum', [ExamController::class, 'inheritCurriculum']);
     Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
 
     Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
