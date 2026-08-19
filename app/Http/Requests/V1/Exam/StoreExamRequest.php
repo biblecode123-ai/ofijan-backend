@@ -21,7 +21,8 @@ class StoreExamRequest extends FormRequest
             'total_time' => 'required|integer|min:1',
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'required|exists:departments,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
         ];
