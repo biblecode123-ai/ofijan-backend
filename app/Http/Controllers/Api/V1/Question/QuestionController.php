@@ -88,6 +88,13 @@ class QuestionController extends BaseController
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
+            'difficulty' => 'nullable|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'knowledge_domain' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -240,6 +247,13 @@ class QuestionController extends BaseController
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
+            'difficulty' => 'nullable|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'knowledge_domain' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -251,6 +265,11 @@ class QuestionController extends BaseController
 
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options']);
+                 // Map frontend field names to database columns
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
+                }
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
