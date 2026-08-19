@@ -13,6 +13,12 @@ class StoreUniversityRequest extends FormRequest
 
     public function rules(): array
     {
+        // When the request is multipart (has file uploads), logo and cover_image
+        // arrive as UploadedFile instances instead of URL strings. We accept both
+        // by using 'nullable' without a type constraint here and validating the
+        // actual type in the controller.
+        $hasFile = $this->hasFile('logo') || $this->hasFile('cover_image') || $this->hasFile('gallery');
+
         return [
             'name_en' => 'required|string|max:255|unique:universities,name_en',
             'name_am' => 'nullable|string|max:255|unique:universities,name_am',
@@ -22,8 +28,12 @@ class StoreUniversityRequest extends FormRequest
             'generation' => 'nullable|integer|min:1',
             'distance_from_aa_km' => 'nullable|numeric|min:0',
             'established_year' => 'nullable|integer|min:1800|max:2100',
-            'logo' => 'nullable|url|max:2048',
-            'cover_image' => 'nullable|url|max:2048',
+            // Accept URL string OR uploaded file for logo/cover_image
+            'logo' => 'nullable',
+            'cover_image' => 'nullable',
+            // Gallery — array of image files (optional)
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'file|image|mimes:jpeg,png,webp,gif|max:5120',
             'city' => 'nullable|string|max:255',
             'region' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:500',

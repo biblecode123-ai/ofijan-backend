@@ -24,8 +24,15 @@ class UpdateUniversityRequest extends FormRequest
             'generation' => 'nullable|integer|min:1',
             'distance_from_aa_km' => 'nullable|numeric|min:0',
             'established_year' => 'nullable|integer|min:1800|max:2100',
-            'logo' => 'nullable|url|max:2048',
-            'cover_image' => 'nullable|url|max:2048',
+            // Accept URL string OR uploaded file for logo/cover_image
+            'logo' => 'nullable',
+            'cover_image' => 'nullable',
+            // Gallery — array of image files (optional)
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'file|image|mimes:jpeg,png,webp,gif|max:5120',
+            // Gallery removal — array of gallery image IDs to delete
+            'gallery_remove_ids' => 'nullable|array',
+            'gallery_remove_ids.*' => 'integer|exists:university_galleries,id',
             'city' => 'nullable|string|max:255',
             'region' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:500',

@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\StoreUniversityRequest;
 use App\Http\Requests\Api\V1\UpdateUniversityRequest;
 use App\Http\Resources\V1\UniversityResource;
 use App\Models\University;
+use App\Models\UniversityGallery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -18,8 +19,6 @@ class UniversityController extends BaseController
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
         $query = University::query();
 
-        // Public listing only shows published universities. The CMS admin may
-        // request drafts too via ?include_unpublished=1 (admin-only escape hatch).
         $includeUnpublished = $request->boolean('include_unpublished')
             && $this->isAdminRequest($request);
 
@@ -81,10 +80,6 @@ class UniversityController extends BaseController
         }
 
         try {
-            // Guard on the actual dependency: users.university_id drives the
-            // count. (Checking universities.is_published here is wrong — it's
-            // true in production, so withCount('users') still ran and crashed
-            // at paginate() time when the FK column was missing.)
             if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
                 $query->withCount('users');
             }
@@ -94,11 +89,6 @@ class UniversityController extends BaseController
 
         $universities = $query->paginate($perPage);
 
-        // Serialize items through UniversityResource while keeping the paginator
-        // object (BaseController::paginatedResponse() requires a
-        // LengthAwarePaginator). Passing UniversityResource::collection() here
-        // was a TypeError (500); passing the raw paginator would silently drop
-        // the resource's computed fields (name, student_life, statistics...).
         $universities->setCollection(
             UniversityResource::collection($universities->getCollection())->collection
         );
@@ -112,14 +102,11 @@ class UniversityController extends BaseController
             $university = $this->findUniversity($id);
 
             if (!$university) {
-                // Log if it exists but is soft-deleted
                 $softDeleted = University::withTrashed()->where('id', $id)->orWhere('slug', $id)->exists();
                 \Log::warning("University show failed: id={$id} not found. SoftDeleted: " . ($softDeleted ? 'true' : 'false'));
                 return $this->errorResponse('University not found', 404);
             }
 
-            // Unpublished universities must not leak through the public API —
-            // only admins can view them (matches the index() escape hatch).
             if (!$this->isAdminRequest($request) && $university->is_published === false) {
                 return $this->errorResponse('University not found', 404);
             }
@@ -135,7 +122,38 @@ class UniversityController extends BaseController
 
     public function store(StoreUniversityRequest $request)
     {
-        $university = University::create($request->validated());
+        $data = $request->validated();
+
+        // Extract file uploads before creating the university record
+        $logoFile = $request->file('logo');
+        $coverFile = $request->file('cover_image');
+        $galleryFiles = $request->file('gallery');
+
+        // Remove non-database fields from the data
+        unset($data['gallery']);
+
+        // Handle logo file upload
+        if ($logoFile && $logoFile->isValid()) {
+            $data['logo'] = app(\App\Services\ImageService::class)->upload(
+                $logoFile,
+                'universities/logo',
+            );
+        }
+
+        // Handle cover_image file upload
+        if ($coverFile && $coverFile->isValid()) {
+            $data['cover_image'] = app(\App\Services\ImageService::class)->upload(
+                $coverFile,
+                'universities/cover',
+            );
+        }
+
+        $university = University::create($data);
+
+        // Handle gallery file uploads
+        if ($galleryFiles && is_array($galleryFiles)) {
+            $this->uploadGalleryImages($university, $galleryFiles);
+        }
 
         return $this->createdResponse(
             new UniversityResource($university)
@@ -150,7 +168,58 @@ class UniversityController extends BaseController
             return $this->errorResponse('University not found', 404);
         }
 
-        $university->update($request->validated());
+        $data = $request->validated();
+
+        // Extract file uploads before updating the university record
+        $logoFile = $request->file('logo');
+        $coverFile = $request->file('cover_image');
+        $galleryFiles = $request->file('gallery');
+        $galleryRemoveIds = $data['gallery_remove_ids'] ?? [];
+
+        // Remove non-database fields from the data
+        unset($data['gallery'], $data['gallery_remove_ids']);
+
+        // Handle logo file upload — delete old file if replacing
+        if ($logoFile && $logoFile->isValid()) {
+            if ($university->logo) {
+                try {
+                    app(\App\Services\ImageService::class)->delete($university->logo);
+                } catch (\Throwable $e) {
+                    \Log::warning("Failed to delete old logo for university {$id}: " . $e->getMessage());
+                }
+            }
+            $data['logo'] = app(\App\Services\ImageService::class)->upload(
+                $logoFile,
+                'universities/logo',
+            );
+        }
+
+        // Handle cover_image file upload — delete old file if replacing
+        if ($coverFile && $coverFile->isValid()) {
+            if ($university->cover_image) {
+                try {
+                    app(\App\Services\ImageService::class)->delete($university->cover_image);
+                } catch (\Throwable $e) {
+                    \Log::warning("Failed to delete old cover_image for university {$id}: " . $e->getMessage());
+                }
+            }
+            $data['cover_image'] = app(\App\Services\ImageService::class)->upload(
+                $coverFile,
+                'universities/cover',
+            );
+        }
+
+        $university->update($data);
+
+        // Handle gallery image removals
+        if (!empty($galleryRemoveIds) && is_array($galleryRemoveIds)) {
+            $this->removeGalleryImages($university, $galleryRemoveIds);
+        }
+
+        // Handle new gallery file uploads
+        if ($galleryFiles && is_array($galleryFiles)) {
+            $this->uploadGalleryImages($university, $galleryFiles);
+        }
 
         return $this->successResponse(
             new UniversityResource($university)
@@ -164,6 +233,9 @@ class UniversityController extends BaseController
         if (!$university) {
             return $this->errorResponse('University not found', 404);
         }
+
+        // Clean up gallery images before deleting the university
+        $this->cleanupAllGalleryImages($university);
 
         $university->delete();
 
@@ -211,7 +283,6 @@ class UniversityController extends BaseController
             'image' => 'required|image|mimes:jpeg,png,webp|max:2048',
         ]);
 
-        // Read from validated input (query OR body), not just the query string.
         $field = $request->input('type', 'logo') === 'cover_image' ? 'cover_image' : 'logo';
         $type = $field;
 
@@ -275,8 +346,6 @@ class UniversityController extends BaseController
     {
         $query = University::query();
 
-        // Guard each aggregate on its actual dependency so a missing FK column
-        // (e.g. users.university_id) can never crash the query at execution time.
         if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
             $query->withCount('users');
         }
@@ -284,7 +353,6 @@ class UniversityController extends BaseController
             $query->withCount('campuses');
         }
 
-        // Public statistics only for published universities (admin bypass).
         if (!$this->isAdminRequest($request)) {
             $query->where(fn ($q) => $q->where('is_published', true)->orWhereNull('is_published'));
         }
@@ -326,10 +394,93 @@ class UniversityController extends BaseController
         ]);
     }
 
+    // ─── Gallery helpers ──────────────────────────────────────────────
+
+    /**
+     * Upload gallery images and create UniversityGallery records.
+     */
+    private function uploadGalleryImages(University $university, array $files): void
+    {
+        $imageService = app(\App\Services\ImageService::class);
+
+        // Determine the next sort_order
+        $maxOrder = $university->gallery()->max('sort_order') ?? 0;
+
+        foreach ($files as $index => $file) {
+            if (!$file || !$file->isValid()) {
+                continue;
+            }
+
+            try {
+                $path = $imageService->upload(
+                    $file,
+                    'universities/' . $university->id . '/gallery',
+                );
+
+                UniversityGallery::create([
+                    'university_id' => $university->id,
+                    'image_url' => $path,
+                    'alt_text' => $file->getClientOriginalName(),
+                    'sort_order' => $maxOrder + $index + 1,
+                    'is_active' => true,
+                ]);
+            } catch (\Throwable $e) {
+                \Log::error("Gallery image upload failed for university {$university->id}: " . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Delete gallery images by ID — removes both files and records.
+     */
+    private function removeGalleryImages(University $university, array $ids): void
+    {
+        $imageService = app(\App\Services\ImageService::class);
+
+        $galleryItems = UniversityGallery::where('university_id', $university->id)
+            ->whereIn('id', $ids)
+            ->get();
+
+        foreach ($galleryItems as $item) {
+            // Delete the file from storage
+            if ($item->image_url) {
+                try {
+                    $imageService->delete($item->image_url);
+                } catch (\Throwable $e) {
+                    \Log::warning("Failed to delete gallery file {$item->image_url}: " . $e->getMessage());
+                }
+            }
+
+            $item->delete();
+        }
+    }
+
+    /**
+     * Clean up all gallery images (files + records) for a university.
+     * Used before hard-deleting a university.
+     */
+    private function cleanupAllGalleryImages(University $university): void
+    {
+        $imageService = app(\App\Services\ImageService::class);
+
+        $galleryItems = UniversityGallery::where('university_id', $university->id)->get();
+
+        foreach ($galleryItems as $item) {
+            if ($item->image_url) {
+                try {
+                    $imageService->delete($item->image_url);
+                } catch (\Throwable $e) {
+                    \Log::warning("Failed to delete gallery file {$item->image_url}: " . $e->getMessage());
+                }
+            }
+        }
+
+        // Delete all gallery records (UniversityGallery doesn't use SoftDeletes)
+        UniversityGallery::where('university_id', $university->id)->delete();
+    }
+
     /**
      * Resolve whether the request is an admin, regardless of auth guard.
-     * On public routes $request->user() may be null even with a Bearer token,
-     * so fall back to the Sanctum guard explicitly.
      */
     private function isAdminRequest(Request $request): bool
     {
@@ -358,9 +509,6 @@ class UniversityController extends BaseController
         }
 
         try {
-            // Guard on users.university_id (not universities.is_published) so
-            // withCount('users') can never crash the detail query at execution
-            // time when the FK column is absent.
             if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
                 $query->withCount('users');
             }
@@ -378,9 +526,6 @@ class UniversityController extends BaseController
 
         $university = $query->first();
 
-        // The catalog can still link to a university that was soft-deleted —
-        // fall back to the trashed row so the detail page doesn't 404 for a
-        // university that still exists in the system.
         if (!$university) {
             $trashed = University::withTrashed();
             if (is_numeric($identifier)) {
