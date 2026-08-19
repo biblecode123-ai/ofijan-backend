@@ -15,53 +15,81 @@ class FreshmanQuestionSeeder extends Seeder
     {
         $adminId = User::where('role_id', 1)->first()?->id ?? User::first()?->id ?? 1;
 
-        // Data for all remaining questions grouped by course/chapter/topic
         $data = [
-            // --- FLEn 1012 (English II) ---
+            // --- Communicative English (FLEn 1011) ---
             [
-                'course_code' => 'FLEn 1012',
-                'chapter_title' => 'Unit 1',
-                'topic_title' => 'Reading',
+                'course_code' => 'FLEn 1011',
+                'chapter_title' => 'Unit 1: Study Skills',
+                'topic_title' => '1.1 Listening',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'Based on the unit introduction, what is the "integrated" goal of the listening activity about Zinedine Zidane?', 'options' => [['text' => 'To memorize the dates of his career.', 'is_correct' => false], ['text' => 'To practice taking notes from a story while listening.', 'is_correct' => true], ['text' => 'To improve your physical fitness by hearing about a star.', 'is_correct' => false], ['text' => 'To learn how to become a professional scout for Real Madrid.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
-                    ['type' => 'essay', 'text' => 'In Unit 2, why is the activity of "Guessing meaning from context" considered a "building" skill?', 'answer' => 'It allows you to understand a text without constantly stopping to use a dictionary, thus building reading fluency and comprehension.', 'points' => 5, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
+                    ['type' => 'mcq', 'text' => 'A student is listening to a lecture and finds they are unable to keep up with the speed of the speaker. According to the module, which behavior is the most likely cause of this failure?', 'options' => [['text' => 'Using unique symbols.', 'is_correct' => false], ['text' => 'Attempting to record verbatim.', 'is_correct' => true], ['text' => 'Sitting in the front row.', 'is_correct' => false], ['text' => 'Focusing on introduction.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
+                    ['type' => 'essay', 'text' => 'Explain why a "listening-only" strategy is flawed.', 'answer' => 'Listening without active note-taking leads to rapid forgetting.', 'points' => 5, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
                 ]
             ],
-            // --- Phys 1011 (Physics Chapter 2) ---
+            // --- Physics (Phys 1011) ---
             [
                 'course_code' => 'Phys 1011',
-                'chapter_title' => 'Chapter 2: Kinematics and Dynamics of Particles',
-                'topic_title' => '2.1 Kinematics in One and Two Dimensions',
+                'chapter_title' => 'Chapter 1: Preliminaries',
+                'topic_title' => '1.1 Physical Quantities & Measurement',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A car travels from point A to B and back to A. If the distance between A and B is 5 km, what is the car\'s total displacement?', 'options' => [['text' => '10 km.', 'is_correct' => false], ['text' => '5 km.', 'is_correct' => false], ['text' => '0 km.', 'is_correct' => true], ['text' => '-5 km.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'A ball is thrown vertically upward (Free Fall). At the peak of its flight, what is its instantaneous velocity and acceleration? Explain why.', 'answer' => 'Velocity is zero because it momentarily stops before changing direction. Acceleration is 9.8 m/s² downward due to constant gravity acting on it throughout the flight.', 'points' => 5, 'domain' => 'Physics', 'bloom' => 'Analyzing'],
+                    ['type' => 'mcq', 'text' => 'How many significant figures are in 1.50 meters?', 'options' => [['text' => 'Two', 'is_correct' => false], ['text' => 'Three', 'is_correct' => true], ['text' => 'One', 'is_correct' => false], ['text' => 'Zero', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
+                    ['type' => 'essay', 'text' => 'Explain why physics is considered the base for science.', 'answer' => 'Physics provides fundamental laws governing all matter and energy, verifiable through measurement.', 'points' => 5, 'domain' => 'Physics', 'bloom' => 'Analyzing'],
                 ]
             ],
-            // --- PHIL 1011 (Logic & Critical Thinking) ---
+            // --- Logic (PHIL 1011) ---
             [
                 'course_code' => 'PHIL 1011',
-                'chapter_title' => 'Chapter 5: Informal Fallacies',
-                'topic_title' => 'Lesson 1-5 Categories',
+                'chapter_title' => 'Chapter 1: Introducing Philosophy',
+                'topic_title' => 'Lesson 1–2',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'If a politician uses highly emotional language to bypass an audience\'s logic, which tool best helps a citizen resist this?', 'options' => [['text' => 'Memorizing historical dates.', 'is_correct' => false], ['text' => 'Using logic to disengage value claims from emotive meaning.', 'is_correct' => true], ['text' => 'Accepting the politician\'s "Authoritative Knowledge."', 'is_correct' => false], ['text' => 'Adopting a position of full-blown skepticism.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Applying'],
-                    ['type' => 'essay', 'text' => 'Evaluate a "Persuasive Definition" of taxation as "a procedure used by bureaucrats to rip off the people." Why is this considered an "instrument of persuasion" rather than an "honest assignment of meaning"?', 'answer' => 'It uses emotionally charged, biased language to manipulate the listener\'s opinion rather than neutrally defining the function or legal status of taxation.', 'points' => 5, 'domain' => 'Logic', 'bloom' => 'Evaluating'],
+                    ['type' => 'mcq', 'text' => 'Why is the chef in the scenario not yet a philosopher?', 'options' => [['text' => 'Technical skill vs. critical habit.', 'is_correct' => true], ['text' => 'Lack of history.', 'is_correct' => false], ['text' => 'Culinary language.', 'is_correct' => false], ['text' => 'Kitchen setting.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Philosophy', 'bloom' => 'Analyzing'],
+                    ['type' => 'essay', 'text' => 'Contrast Rationalism and Empiricism.', 'answer' => 'Rationalism relies on reason; Empiricism on sensory experience.', 'points' => 5, 'domain' => 'Philosophy', 'bloom' => 'Evaluating'],
                 ]
             ],
-            // --- Psyc 1011 (Psychology) ---
+            // --- Psychology (Psyc 1011) ---
             [
                 'course_code' => 'Psyc 1011',
-                'chapter_title' => 'Chapter 3: Learning and Theories of Learning',
-                'topic_title' => '3.3 Theories',
+                'chapter_title' => 'Chapter 1: Essence of Psychology',
+                'topic_title' => '1.1-1.3 Overview/History',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'Which modern perspective emphasizes "Self-actualization" and the individual\'s "Free Will"?', 'options' => [['text' => 'Biological Perspective', 'is_correct' => false], ['text' => 'Cognitive Perspective', 'is_correct' => false], ['text' => 'Humanistic Perspective', 'is_correct' => true], ['text' => 'Psychodynamic Perspective', 'is_correct' => false]], 'points' => 1, 'domain' => 'Psychology', 'bloom' => 'Remembering'],
-                    ['type' => 'essay', 'text' => 'Critique the Behavioral Perspective. What are the dangers of treating the human mind as a "Black Box" that ignores internal processes?', 'answer' => 'Ignoring internal processes overlooks complex cognitive factors like reasoning, motivation, and emotion, which are essential to fully explaining human behavior beyond simple stimulus-response pairings.', 'points' => 5, 'domain' => 'Psychology', 'bloom' => 'Evaluating'],
+                    ['type' => 'mcq', 'text' => 'Which core aspect does palmistry ignore in psychology?', 'options' => [['text' => 'Soul', 'is_correct' => false], ['text' => 'Scientific methods.', 'is_correct' => true], ['text' => 'Overt behavior.', 'is_correct' => false], ['text' => 'History.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Psychology', 'bloom' => 'Understanding'],
+                    ['type' => 'essay', 'text' => 'Distinguish Behavior vs. Mental Processes.', 'answer' => 'Behavior is overt/observable; Mental processes are covert/internal.', 'points' => 5, 'domain' => 'Psychology', 'bloom' => 'Analyzing'],
+                ]
+            ],
+            // --- Math (MATH 1011) ---
+            [
+                'course_code' => 'MATH 1011',
+                'chapter_title' => 'Chapter 1: Logic & Sets',
+                'topic_title' => '1.1 Propositional Logic',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'Why is "Emperor Menelik ate chicken soup..." a proposition?', 'options' => [['text' => 'It is a scroll.', 'is_correct' => false], ['text' => 'It is an exclamation.', 'is_correct' => false], ['text' => 'It has a truth value.', 'is_correct' => true], ['text' => 'Command.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Mathematics', 'bloom' => 'Understanding'],
+                    ['type' => 'essay', 'text' => 'Why is "What is your name?" not a proposition?', 'answer' => 'Propositions must be declarative statements with a truth value, not interrogative.', 'points' => 5, 'domain' => 'Mathematics', 'bloom' => 'Analyzing'],
+                ]
+            ],
+            // --- Physical Fitness (SpSc 1011) ---
+            [
+                'course_code' => 'SpSc 1011',
+                'chapter_title' => 'Unit 1: Concepts',
+                'topic_title' => '1.1 Terminology',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'Plowing a field all day is:', 'options' => [['text' => 'Exercise', 'is_correct' => false], ['text' => 'Physical Activity', 'is_correct' => true], ['text' => 'Sport', 'is_correct' => false], ['text' => 'Fitness', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physical Education', 'bloom' => 'Applying'],
+                    ['type' => 'essay', 'text' => 'Why is walking to the bus not exercise?', 'answer' => 'Exercise must be planned, structured, and repetitive, not just incidental physical activity.', 'points' => 5, 'domain' => 'Physical Education', 'bloom' => 'Analyzing'],
+                ]
+            ],
+            // --- Geography (GeES 1011) ---
+            [
+                'course_code' => 'GeES 1011',
+                'chapter_title' => 'Chapter 1: Introduction',
+                'topic_title' => '1.1 Geography Basics',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'Studying coffee farm distribution is:', 'options' => [['text' => 'Regional', 'is_correct' => false], ['text' => 'Topical', 'is_correct' => true], ['text' => 'Historical', 'is_correct' => false], ['text' => 'Political', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Applying'],
+                    ['type' => 'essay', 'text' => 'Compare Topical vs. Regional Geography.', 'answer' => 'Topical focuses on a theme; Regional focuses on an area.', 'points' => 5, 'domain' => 'Geography', 'bloom' => 'Analyzing'],
                 ]
             ]
         ];
 
         DB::transaction(function () use ($data, $adminId) {
             foreach ($data as $entry) {
-                // Precise lookup: Course -> Chapter -> Topic
                 $topic = DB::table('topics')
                     ->join('chapters', 'topics.chapter_id', '=', 'chapters.id')
                     ->join('courses', 'chapters.course_id', '=', 'courses.id')
@@ -71,10 +99,7 @@ class FreshmanQuestionSeeder extends Seeder
                     ->select('topics.id')
                     ->first();
 
-                if (!$topic) {
-                    \Log::warning("Topic not found for: {$entry['course_code']} - {$entry['chapter_title']} - {$entry['topic_title']}");
-                    continue;
-                }
+                if (!$topic) continue;
 
                 foreach ($entry['questions'] as $qData) {
                     $question = Question::create([
