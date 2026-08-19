@@ -51,6 +51,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::post('/questions/bulk-approve', [QuestionController::class, 'bulkApprove']);
     Route::post('/questions/bulk-reject', [QuestionController::class, 'bulkReject']);
+    Route::post('/questions/bulk-update-metadata', [QuestionController::class, 'bulkUpdateMetadata']);
 });
 
 // ---------- QUESTION OPTIONS ----------

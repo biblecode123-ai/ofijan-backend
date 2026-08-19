@@ -791,6 +791,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::put('/questions/{id}/reject', [\App\Http\Controllers\QuestionController::class, 'reject']);
                 Route::post('/questions/bulk-approve', [\App\Http\Controllers\QuestionController::class, 'bulkApprove']);
                 Route::post('/questions/bulk-reject', [\App\Http\Controllers\QuestionController::class, 'bulkReject']);
+                Route::post('/questions/bulk-update-metadata', [\App\Http\Controllers\QuestionController::class, 'bulkUpdateMetadata']);
 
                 // ==============================================================
                 // TOPICS CRUD

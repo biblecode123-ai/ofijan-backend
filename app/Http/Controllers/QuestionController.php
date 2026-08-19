@@ -812,6 +812,57 @@ class QuestionController extends Controller
     }
 
     /**
+    /**
+     * Bulk update metadata (department, course, chapter, topic, subtopic, difficulty, etc.)
+     * for multiple questions at once.
+     */
+    public function bulkUpdateMetadata(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'question_ids' => 'required|array|min:1',
+            'question_ids.*' => 'required|exists:questions,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'bloom_level' => 'nullable|string|in:remember,understand,apply,analyze,evaluate,create',
+            'points' => 'nullable|integer|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Build update data — only include fields that were explicitly sent
+        $updateData = [];
+        $updatable = ['course_id', 'chapter_id', 'topic_id', 'sub_topic_id', 'difficulty', 'bloom_level', 'points'];
+        foreach ($updatable as $field) {
+            if ($request->has($field)) {
+                $updateData[$field] = $request->input($field);
+            }
+        }
+
+        // Map knowledge_domain → domain
+        if ($request->has('knowledge_domain')) {
+            $updateData['domain'] = $request->input('knowledge_domain');
+        }
+
+        if (empty($updateData)) {
+            return response()->json(['message' => 'No fields to update'], 422);
+        }
+
+        $updatedCount = Question::whereIn('id', $request->question_ids)
+            ->update($updateData);
+
+        return response()->json([
+            'message' => "{$updatedCount} question(s) metadata updated successfully",
+            'updated_count' => $updatedCount,
+        ]);
+    }
+
+    /**
      * Get questions grouped by topic with analytics.
      *
      * @return \Illuminate\Http\JsonResponse
