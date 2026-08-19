@@ -212,12 +212,13 @@ class AIProviderManager
                 'prefix'  => 'nvapi-',
                 'slug'    => 'nvidia',
                 'baseUrl' => 'https://integrate.api.nvidia.com/v1/',
-                'models'  => ['meta/llama-3.1-8b-instruct', 'mistralai/mixtral-8x22b-instruct-v0.1'],
+                'models'  => [config('services.openai.model', 'nvidia/llama-3.3-nemotron-super-49b-v1.5'), 'meta/llama-3.1-8b-instruct'],
             ],
         ];
 
         foreach ($providerConfigs as $slug => $config) {
-            $apiKey = (string) SystemSetting::get($config['key'], config("services.{$slug}.key", ''));
+            $dbKey = SystemSetting::get($config['key']);
+            $apiKey = (!empty($dbKey)) ? (string) $dbKey : (string) config("services.{$slug}.key", '');
             if (!empty($apiKey)) {
                 // Auto-detect key type: if the key prefix matches a known non-standard provider, use that instead
                 foreach ($keyDetectProviders as $detect) {
