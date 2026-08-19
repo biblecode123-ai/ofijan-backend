@@ -17,51 +17,32 @@ class FreshmanQuestionSeeder extends Seeder
 
         // Data structure matching the database schema and curriculum coverage
         $data = [
-            // --- FLEn 1011 (Communicative English Language Skills I) ---
+            // --- FLEn 1012 (English II) ---
             [
-                'course_code' => 'FLEn 1011',
-                'chapter_title' => 'Unit 1: Study Skills',
-                'topic_title' => '1.1 Listening',
+                'course_code' => 'FLEn 1012',
+                'chapter_title' => 'Unit 1',
+                'topic_title' => 'Reading',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A student is listening to a lecture and finds they are unable to keep up with the speed of the speaker. According to the module, which behavior is the most likely cause of this failure?', 'options' => [['text' => 'Using unique symbols.', 'is_correct' => false], ['text' => 'Attempting to record verbatim.', 'is_correct' => true], ['text' => 'Sitting in the front row.', 'is_correct' => false], ['text' => 'Focusing on introduction.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
-                    ['type' => 'mcq', 'text' => 'Which study strategy helps a student "get an indication of the structure" of a lecture?', 'options' => [['text' => 'Reviewing notes as soon as possible after class.', 'is_correct' => false], ['text' => 'Listening carefully to the introduction.', 'is_correct' => true], ['text' => 'Looking for cues from the lecturer\'s body language.', 'is_correct' => false], ['text' => 'Reading the subject material after the lecture is over.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
+                    ['type' => 'mcq', 'text' => 'A European tourist decides to visit the Mursi people to understand their unique traditions first-hand. According to the unit, this specific type of travel is categorized as:', 'options' => [['text' => 'The Grand Tour.', 'is_correct' => false], ['text' => 'Eco-tourism.', 'is_correct' => false], ['text' => 'Cultural tourism.', 'is_correct' => true], ['text' => 'Advance guarding.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Remembering'],
+                    ['type' => 'mcq', 'text' => 'In the lecture on tourism, the term "advance guards" refers to:', 'options' => [['text' => 'Military personnel.', 'is_correct' => false], ['text' => 'The first travelers who explore new cultural destinations.', 'is_correct' => true], ['text' => 'Tour guides.', 'is_correct' => false], ['text' => 'Digital maps.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Understanding'],
+                    ['type' => 'mcq', 'text' => 'Which of the following sentences correctly demonstrates the Past Perfect tense?', 'options' => [['text' => 'Larry saw the film.', 'is_correct' => false], ['text' => 'Larry has seen the film.', 'is_correct' => false], ['text' => 'After Larry had seen the film, he decided to buy the book.', 'is_correct' => true], ['text' => 'Larry sees the film after.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Communication Skills', 'bloom' => 'Applying'],
                 ]
             ],
-            // --- Phys 1011 (General Physics) ---
+            // --- Phys 1011 (Physics Chapter 3) ---
             [
                 'course_code' => 'Phys 1011',
-                'chapter_title' => 'Chapter 2: Kinematics and Dynamics of Particles',
-                'topic_title' => '2.1 Kinematics in One and Two Dimensions',
+                'chapter_title' => 'Chapter 3: Fluid Mechanics',
+                'topic_title' => '3.1 Bulk Matter',
                 'questions' => [
-                    ['type' => 'mcq', 'text' => 'A car travels from point A to B and back to A. If the distance between A and B is 5 km, what is the car\'s total displacement?', 'options' => [['text' => '10 km.', 'is_correct' => false], ['text' => '5 km.', 'is_correct' => false], ['text' => '0 km.', 'is_correct' => true], ['text' => '-5 km.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Applying'],
-                    ['type' => 'mcq', 'text' => 'In a velocity-time graph, the area under the curve represents:', 'options' => [['text' => 'Acceleration.', 'is_correct' => false], ['text' => 'Displacement.', 'is_correct' => true], ['text' => 'Force.', 'is_correct' => false], ['text' => 'Momentum.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Understanding'],
-                ]
-            ],
-            // --- PHIL 1011 (Logic and Critical Thinking) ---
-            [
-                'course_code' => 'PHIL 1011',
-                'chapter_title' => 'Chapter 2: Basic Concepts of Logic',
-                'topic_title' => 'Lesson 1-2 Arguments',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'According to the module, what is the "primary goal" of an argumentative passage that distinguishes it from other types of discourse?', 'options' => [['text' => 'To entertain the audience.', 'is_correct' => false], ['text' => 'To provide historical facts.', 'is_correct' => false], ['text' => 'To prove or justify a specific claim.', 'is_correct' => true], ['text' => 'To express strong personal emotions.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Remembering'],
-                    ['type' => 'mcq', 'text' => 'In logic, a Proposition (or statement) is defined as a sentence that:', 'options' => [['text' => 'Is always factually true.', 'is_correct' => false], ['text' => 'Asks a meaningful philosophical question.', 'is_correct' => false], ['text' => 'Has a truth value (it is either true or false).', 'is_correct' => true], ['text' => 'Commands someone to perform an action.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Logic', 'bloom' => 'Remembering'],
-                ]
-            ],
-            // --- GeES 1011 (Geography) ---
-            [
-                'course_code' => 'GeES 1011',
-                'chapter_title' => 'Chapter 2: The Geology of Ethiopia and the Horn',
-                'topic_title' => '2.2 Processes',
-                'questions' => [
-                    ['type' => 'mcq', 'text' => 'A geologist studying the formation of the Ethiopian Rift Valley focuses on "Endogenic forces." According to the module, what is the primary source of energy for these forces?', 'options' => [['text' => 'Solar radiation warming the crust.', 'is_correct' => false], ['text' => 'The internal heat of the earth.', 'is_correct' => true], ['text' => 'Atmospheric pressure changes.', 'is_correct' => false], ['text' => 'Tidal gravitational pull from the moon.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Understanding'],
-                    ['type' => 'mcq', 'text' => 'Which specific event during the Mesozoic Era led to the initial deposition of the Adigrat Sandstone?', 'options' => [['text' => 'The retreat (regression) of the sea from the highlands.', 'is_correct' => false], ['text' => 'The transgression (advancement) of the sea from the southeast.', 'is_correct' => true], ['text' => 'Massive volcanic eruptions.', 'is_correct' => false], ['text' => 'The total denudation of the Arabo-Ethiopian swell.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Geography', 'bloom' => 'Remembering'],
+                    ['type' => 'mcq', 'text' => 'A steel wire is stretched by a heavy load. The ratio of the force magnitude to the cross-sectional area is defined as:', 'options' => [['text' => 'Strain.', 'is_correct' => false], ['text' => 'Stress.', 'is_correct' => true], ['text' => 'Modulus.', 'is_correct' => false], ['text' => 'Density.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Remembering'],
+                    ['type' => 'mcq', 'text' => 'Pascal’s Principle states that pressure applied to a confined fluid is:', 'options' => [['text' => 'Lost over distance.', 'is_correct' => false], ['text' => 'Transmitted equally to all regions of the fluid and the container walls.', 'is_correct' => true], ['text' => 'Dependent on container shape.', 'is_correct' => false], ['text' => 'Only effective in vertical pipes.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Understanding'],
+                    ['type' => 'mcq', 'text' => 'Archimedes’ Principle states that the buoyant force on an object is equal to:', 'options' => [['text' => 'The weight of the object itself.', 'is_correct' => false], ['text' => 'The weight of the fluid displaced by the object.', 'is_correct' => true], ['text' => 'The density of the object.', 'is_correct' => false], ['text' => 'The atmospheric pressure.', 'is_correct' => false]], 'points' => 1, 'domain' => 'Physics', 'bloom' => 'Understanding'],
                 ]
             ]
         ];
 
         DB::transaction(function () use ($data, $adminId) {
             foreach ($data as $entry) {
-                // Precise lookup: Course -> Chapter -> Topic
                 $topic = DB::table('topics')
                     ->join('chapters', 'topics.chapter_id', '=', 'chapters.id')
                     ->join('courses', 'chapters.course_id', '=', 'courses.id')
