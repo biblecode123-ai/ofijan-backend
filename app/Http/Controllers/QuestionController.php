@@ -190,11 +190,15 @@ class QuestionController extends Controller
             'question_image' => 'nullable|string',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'nullable|exists:topics,id',
-            'course_id' => 'nullable|exists:courses,id',
-            'chapter_id' => 'nullable|exists:chapters,id',
-            'sub_topic_id' => 'nullable|exists:sub_topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => [
                 'nullable',
@@ -209,8 +213,6 @@ class QuestionController extends Controller
                 },
             ],
             'topic' => 'nullable|string',
-            'answer' => 'nullable|string',
-            'explanation' => 'nullable|string',
             'points' => 'nullable|integer|min:1',
             'created_by' => 'sometimes|nullable|exists:users,id',
             'approved' => 'nullable|boolean',
@@ -285,6 +287,12 @@ class QuestionController extends Controller
                 }
 
                 unset($questionData['topic'], $questionData['topic_name']);
+
+                // Map knowledge_domain -> domain
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
+                }
 
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
@@ -380,6 +388,13 @@ class QuestionController extends Controller
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => 'nullable|integer',
             'approved' => 'nullable|boolean',
@@ -428,6 +443,12 @@ class QuestionController extends Controller
                         \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
+                }
+
+                // Map knowledge_domain -> domain
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
                 }
 
                 $question->update($questionData);
