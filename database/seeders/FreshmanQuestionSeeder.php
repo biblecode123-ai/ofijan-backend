@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\EssayAnswer;
-use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +15,35 @@ class FreshmanQuestionSeeder extends Seeder
     {
         $adminId = User::where('role_id', 1)->first()?->id ?? User::first()?->id ?? 1;
 
+        // Data for all courses, chapters, and topics based on curriculum seeders
         $data = [
-            // --- Mathematics for Natural Sciences ---
+            // --- FLEn 1011 (Natural) ---
+            [
+                'course_code' => 'FLEn 1011',
+                'chapter_title' => 'Unit 1: Study Skills',
+                'topic_title' => '1.1 Listening',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'A student is listening to a lecture and finds they are unable to keep up with the speed of the speaker. According to the module, which behavior is the most likely cause of this failure?', 'options' => [['text' => 'Using unique symbols to represent complex terms.', 'is_correct' => false], ['text' => 'Attempting to record the speaker\'s words verbatim.', 'is_correct' => true], ['text' => 'Sitting in the front row to avoid visual distractions.', 'is_correct' => false], ['text' => 'Focusing on the lecture\'s introduction to identify the structure.', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Scenario Analysis: Your friend, Kedir, complains that he understands everything during the physics lecture but fails his exams because he "can\'t remember the details." Based on Unit 1, explain why his "listening-only" strategy is flawed and suggest three specific note-taking techniques to help him.', 'answer' => 'His strategy is flawed because listening without active note-taking leads to rapid forgetting. Techniques: (1) Use symbols/abbreviations, (2) Listen for lecture cues, (3) Review notes post-lecture.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'Which study strategy helps a student "get an indication of the structure" of a lecture?', 'options' => [['text' => 'Reviewing notes as soon as possible after class.', 'is_correct' => false], ['text' => 'Listening carefully to the introduction.', 'is_correct' => true], ['text' => 'Looking for cues from the lecturer\'s body language.', 'is_correct' => false], ['text' => 'Reading the subject material after the lecture is over.', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Reflective Critique: The module mentions that reading is a skill "often taken for granted." Explain why a university student might struggle if they continue to use the same reading "repertoire" they had in high school.', 'answer' => 'University-level reading requires deeper analysis and critical thinking rather than just superficial understanding used in high school.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'The word "transient" in the context of a lecture implies that:', 'options' => [['text' => 'The information is permanent and recorded for you.', 'is_correct' => false], ['text' => 'The spoken word disappears quickly and cannot be "re-heard" easily.', 'is_correct' => true], ['text' => 'The lecturer is moving from one room to another.', 'is_correct' => false], ['text' => 'The lecture material is extremely difficult to understand.', 'is_correct' => false]], 'points' => 1],
+                ]
+            ],
+            // --- Phys 1011 (Natural) ---
+            [
+                'course_code' => 'Phys 1011',
+                'chapter_title' => 'Chapter 1: Preliminaries',
+                'topic_title' => '1.1 Physical Quantities & Measurement',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'A researcher measures the length of a lab table as 1.50 meters. How many significant figures are in this measurement, and what does the final zero signify?', 'options' => [['text' => 'Two; the zero is just a placeholder.', 'is_correct' => false], ['text' => 'Three; the zero indicates the precision of the measuring tool.', 'is_correct' => true], ['text' => 'One; only the "1" is certain.', 'is_correct' => false], ['text' => 'Three; the zero is non-significant because it is to the right of the decimal.', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Analytical Thinking: Explain why physics is considered the "base for science." How does the act of "accurate measurement" distinguish physics from purely qualitative fields of study?', 'answer' => 'Physics provides the fundamental laws governing all matter and energy. Accurate measurement allows for mathematical verification and reproducibility, unlike qualitative fields.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'Which of the following is a "Basic Physical Quantity" that cannot be expressed in terms of any other quantity?', 'options' => [['text' => 'Force', 'is_correct' => false], ['text' => 'Temperature', 'is_correct' => true], ['text' => 'Energy', 'is_correct' => false], ['text' => 'Pressure', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Measurement Scenario: You are using a meter stick (analog) to measure a piece of wood. You record the length as 5.7 cm. Explain why this measurement implies an uncertainty of 0.05 cm and how you would state this in the "preferred form."', 'answer' => 'Analog uncertainty is typically half the smallest division. With a 0.1 cm scale, uncertainty is 0.05 cm. Stated as (5.7 ± 0.05) cm.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'You are asked to convert the speed of a car from 72 km/hr to m/s. What is the correct result?', 'options' => [['text' => '20 m/s', 'is_correct' => true], ['text' => '25 m/s', 'is_correct' => false], ['text' => '15 m/s', 'is_correct' => false], ['text' => '30 m/s', 'is_correct' => false]], 'points' => 1],
+                ]
+            ],
+            // --- MATH 1011 (Social/Natural common) ---
             [
                 'course_code' => 'MATH 1011',
                 'chapter_title' => 'Chapter 1: Logic & Sets',
@@ -29,7 +55,7 @@ class FreshmanQuestionSeeder extends Seeder
                     ['type' => 'essay', 'text' => 'Explain why the implication "If 2+2=5, then the moon is made of cheese" is considered True in propositional logic.', 'answer' => 'In propositional logic, an implication (p → q) is defined to be True if the antecedent (p) is False, regardless of the truth value of the consequent (q). Since "2+2=5" is False, the entire statement is vacuously true.', 'points' => 5],
                 ]
             ],
-            // --- Physical Fitness ---
+            // --- SpSc 1011 ---
             [
                 'course_code' => 'SpSc 1011',
                 'chapter_title' => 'Unit 1: Concepts',
@@ -41,7 +67,7 @@ class FreshmanQuestionSeeder extends Seeder
                     ['type' => 'essay', 'text' => 'Why is "Rest" considered a fundamental principle of fitness training rather than just "laziness"?', 'answer' => 'Rest is essential for recovery, during which the body repairs tissues damaged by exercise and builds adaptation (gains) to the stress imposed, allowing for further improvement in future sessions.', 'points' => 5],
                 ]
             ],
-            // --- Geography ---
+            // --- GeES 1011 ---
             [
                 'course_code' => 'GeES 1011',
                 'chapter_title' => 'Chapter 1: Introduction',
@@ -67,7 +93,10 @@ class FreshmanQuestionSeeder extends Seeder
                     ->select('topics.id')
                     ->first();
 
-                if (!$topic) continue;
+                if (!$topic) {
+                    \Log::warning("Topic not found for: {$entry['course_code']} - {$entry['chapter_title']} - {$entry['topic_title']}");
+                    continue;
+                }
 
                 foreach ($entry['questions'] as $qData) {
                     $question = Question::create([
