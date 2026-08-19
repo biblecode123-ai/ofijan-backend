@@ -217,12 +217,11 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
         DB::transaction(function () use ($courses, $departmentId) {
             foreach ($courses as $courseData) {
                 
-                // Create Course linked to the department
+                // Create Course
                 $course = Course::firstOrCreate(
                     ['code' => $courseData['code']],
                     [
                         'name' => $courseData['name'],
-                        'department_id' => $departmentId,
                         'is_active' => true,
                     ]
                 );
