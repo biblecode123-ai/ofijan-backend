@@ -15,7 +15,6 @@ class FreshmanQuestionSeeder extends Seeder
     {
         $adminId = User::where('role_id', 1)->first()?->id ?? User::first()?->id ?? 1;
 
-        // Data for all courses, chapters, and topics based on curriculum seeders
         $data = [
             // --- FLEn 1011 (Natural) ---
             [
@@ -77,6 +76,30 @@ class FreshmanQuestionSeeder extends Seeder
                     ['type' => 'essay', 'text' => 'Explain the difference between studying "Ethiopian Agriculture" (Topical) versus studying "Geography of the Rift Valley" (Regional).', 'answer' => 'A topical approach focuses on a single phenomenon (like agriculture) and studies its distribution globally or across a larger area. A regional approach focuses on a specific geographic area (like the Rift Valley) and studies all aspects of its geography within that area.', 'points' => 5],
                     ['type' => 'mcq', 'text' => 'Which shape is generally considered the most ideal for national unity and defense, and is the category Ethiopia belongs to?', 'options' => [['text' => 'Elongated', 'is_correct' => false], ['text' => 'Fragmented', 'is_correct' => false], ['text' => 'Compact', 'is_correct' => true], ['text' => 'Perforated', 'is_correct' => false]], 'points' => 1],
                     ['type' => 'essay', 'text' => 'Analyze the socioeconomic and political advantages of Ethiopia’s "compact" shape compared to an "elongated" country.', 'answer' => 'A compact shape allows for easier administrative control, better transportation connectivity, and more efficient defense of borders, whereas an elongated country faces challenges with communication and unity across large distances.', 'points' => 5],
+                ]
+            ],
+            // --- PHIL 1011 (Logic & Critical Thinking) ---
+            [
+                'course_code' => 'PHIL 1011',
+                'chapter_title' => 'Chapter 1: Introducing Philosophy',
+                'topic_title' => 'Lesson 1–2',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'A professional chef is highly skilled at creating new recipes but has never questioned why certain flavor profiles are considered "good" or whether "taste" is objective. According to the Socratic understanding of wisdom, why is this chef not yet a philosopher?', 'options' => [['text' => 'They lack an encyclopedic knowledge of food history.', 'is_correct' => false], ['text' => 'They are an expert in a technical skill rather than a seeker of a "critical habit" and "reverence for truth."', 'is_correct' => true], ['text' => 'They have not mastered the "lektón" of culinary language.', 'is_correct' => false], ['text' => 'Wisdom is only found in academic settings, not kitchens.', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Scenario Analysis: You meet a student who says, "I don\'t need philosophy because I have common sense." Using the "Basic Features of Philosophy" section, explain why "having" a philosophy (informal sense) is insufficient for "doing" philosophy (formal sense).', 'answer' => 'Informal "common sense" philosophy is unexamined and often contradictory. Formal "doing" philosophy involves rigorous, structured, and critical analysis of our beliefs to ensure they are rationally defensible.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'If a student argues that "we cannot know anything for certain because our senses are often undependable," which specific epistemological position are they adopting?', 'options' => [['text' => 'Rationalism', 'is_correct' => false], ['text' => 'Empiricism', 'is_correct' => false], ['text' => 'Skepticism', 'is_correct' => true], ['text' => 'Axiology', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Contrast Rationalism and Empiricism. Provide a real-life example of a truth that a Rationalist would claim we know "independently of sensory experience."', 'answer' => 'Rationalism claims knowledge comes from reason/logic (e.g., "A triangle has three sides" is known by definition of a triangle). Empiricism claims knowledge comes from sensory experience (e.g., "The wall is white" is known by observing it).', 'points' => 5],
+                ]
+            ],
+            // --- Psyc 1011 (General Psychology) ---
+            [
+                'course_code' => 'Psyc 1011',
+                'chapter_title' => 'Chapter 1: Essence of Psychology',
+                'topic_title' => '1.1-1.3 Overview/History',
+                'questions' => [
+                    ['type' => 'mcq', 'text' => 'A freshman student believes a psychologist is "someone who reads palms and tells the future." According to the "Scientific Definition" in the module, which core aspect of psychology is this student ignoring?', 'options' => [['text' => 'The study of the soul.', 'is_correct' => false], ['text' => 'The use of scientific methods and empirical data.', 'is_correct' => true], ['text' => 'The focus on overt behavior only.', 'is_correct' => false], ['text' => 'The historical roots in palmistry.', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Distinguish between Behavior and Mental Processes. Why does the module specify that "Talking" is an overt behavior while "Thinking" is a covert process?', 'answer' => 'Overt behaviors are directly observable (e.g., talking). Covert processes are internal, private experiences (e.g., thinking) that must be inferred from behavior.', 'points' => 5],
+                    ['type' => 'mcq', 'text' => 'Who is officially considered the "Father of Modern Psychology" due to his establishment of the first psychology lab in 1879?', 'options' => [['text' => 'Sigmund Freud', 'is_correct' => false], ['text' => 'William James', 'is_correct' => false], ['text' => 'Wilhelm Wundt', 'is_correct' => true], ['text' => 'John B. Watson', 'is_correct' => false]], 'points' => 1],
+                    ['type' => 'essay', 'text' => 'Imagine you are a counselor working with a student who is failing their classes. Describe how you would apply the four goals of psychology (Description, Explanation, Prediction, and Control) to help them.', 'answer' => 'Description: Observe the failing grades/habits. Explanation: Interview them to find out they are addicted to social media. Prediction: Without intervention, they will fail the semester. Control: Implement a time-management plan to change the outcome.', 'points' => 5],
                 ]
             ]
         ];
