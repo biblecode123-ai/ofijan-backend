@@ -8,6 +8,7 @@ use App\Models\Topic;
 use App\Models\SubTopic;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FreshmanNaturalScienceCurriculumSeeder extends Seeder
 {
@@ -203,6 +204,7 @@ class FreshmanNaturalScienceCurriculumSeeder extends Seeder
                     ['code' => $courseData['code']],
                     [
                         'name' => $courseData['name'],
+                        'slug' => Str::slug($courseData['name']),
                         'is_active' => true,
                     ]
                 );

@@ -222,6 +222,7 @@ class FreshmanSocialScienceCurriculumSeeder extends Seeder
                     ['code' => $courseData['code']],
                     [
                         'name' => $courseData['name'],
+                        'slug' => Str::slug($courseData['name']),
                         'is_active' => true,
                     ]
                 );
