@@ -14,14 +14,14 @@ class Grade6LidetaEnvScience2016ExamSeeder extends Seeder
         $deptName = 'Grade 6';
         $courseName = 'Environmental Science';
 
-        $categoryId = DB::table('exam_categories')->where('slug', 'grade-6')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Grade 6')->where('college_id', 113)->value('id');
+        $categoryId = DB::table('exam_categories')->whereRaw('LOWER(slug) = ?', ['grade-6'])->value('id');
+        $deptId = DB::table('departments')->whereRaw('LOWER(name) LIKE ?', ['%grade 6%'])->where('college_id', 113)->value('id');
         
         if (!$categoryId) {
-             throw new \Exception("Category '$categoryName' not found.");
+             throw new \Exception("Category 'Grade 6' (slug: grade-6) not found.");
         }
         if (!$deptId) {
-             throw new \Exception("Department '$deptName' not found.");
+             throw new \Exception("Department 'Grade 6' not found for college 113.");
         }
         
         $courseId = DB::table('courses')->where('name', $courseName)->value('id');
@@ -35,25 +35,21 @@ class Grade6LidetaEnvScience2016ExamSeeder extends Seeder
             ]);
         }
 
-        $existing = DB::table('exams')->where('exam_title', $examTitle)->first();
-        if ($existing) {
-            $this->command->info("Exam '$examTitle' already exists. Skipping.");
-            return;
-        }
-
-        DB::table('exams')->insert([
-            'exam_title' => $examTitle,
-            'description' => 'በአዱስ አበባ ከተማ አስተዲዯር የሌዯታ ክፍሇ ከተማ ትምህርት ፅህፈት ቤት 6ኛ ክፍሌ ተማሪዎች የመጀመሪያ መንፈቀ አመት ሞዳሌ ፈተና (ጥር 2016 ዓ.ም)',
-            'category_id' => $categoryId,
-            'department_id' => $deptId,
-            'course_id' => $courseId,
-            'total_time' => 60,
-            'passing_percentage' => 50,
-            'created_by' => 1,
-            'is_active' => true,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::table('exams')->updateOrInsert(
+            ['exam_title' => $examTitle],
+            [
+                'description' => 'በአዱስ አበባ ከተማ አስተዲዯር የሌዯታ ክፍሇ ከተማ ትምህርት ፅህፈት ቤት 6ኛ ክፍሌ ተማሪዎች የመጀመሪያ መንፈቀ አመት ሞዳሌ ፈተና (ጥር 2016 ዓ.ም)',
+                'category_id' => $categoryId,
+                'department_id' => $deptId,
+                'course_id' => $courseId,
+                'total_time' => 60,
+                'passing_percentage' => 50,
+                'created_by' => 1,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
 
         $this->command->info("Created exam: $examTitle");
     }
