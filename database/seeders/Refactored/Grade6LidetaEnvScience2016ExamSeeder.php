@@ -15,7 +15,14 @@ class Grade6LidetaEnvScience2016ExamSeeder extends Seeder
         $courseName = 'Environmental Science';
 
         $categoryId = DB::table('exam_categories')->where('name', $categoryName)->value('id');
-        $deptId = DB::table('departments')->where('name', $deptName)->value('id');
+        $deptId = DB::table('departments')->where('name', $deptName)->where('college_id', 113)->value('id');
+        
+        if (!$categoryId) {
+             throw new \Exception("Category '$categoryName' not found.");
+        }
+        if (!$deptId) {
+             throw new \Exception("Department '$deptName' not found.");
+        }
         
         $courseId = DB::table('courses')->where('name', $courseName)->value('id');
         if (!$courseId) {
