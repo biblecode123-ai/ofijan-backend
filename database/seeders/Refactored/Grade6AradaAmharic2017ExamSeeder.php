@@ -14,7 +14,7 @@ class Grade6AradaAmharic2017ExamSeeder extends Seeder
         $deptName = 'Grade 6';
         $courseName = 'Amharic';
 
-        $categoryId = DB::table('exam_categories')->where('name', 'Grade 6')->value('id');
+        $categoryId = DB::table('exam_categories')->where('slug', 'grade-6')->value('id');
         $deptId = DB::table('departments')->where('name', 'Grade 6')->where('college_id', 113)->value('id');
         
         if (!$categoryId) {

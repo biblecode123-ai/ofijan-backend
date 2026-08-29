@@ -14,7 +14,7 @@ class Grade6LidetaEnvScience2016ExamSeeder extends Seeder
         $deptName = 'Grade 6';
         $courseName = 'Environmental Science';
 
-        $categoryId = DB::table('exam_categories')->where('name', 'Grade 6')->value('id');
+        $categoryId = DB::table('exam_categories')->where('slug', 'grade-6')->value('id');
         $deptId = DB::table('departments')->where('name', 'Grade 6')->where('college_id', 113)->value('id');
         
         if (!$categoryId) {
