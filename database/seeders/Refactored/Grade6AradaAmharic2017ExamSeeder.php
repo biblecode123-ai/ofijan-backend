@@ -14,8 +14,8 @@ class Grade6AradaAmharic2017ExamSeeder extends Seeder
         $deptName = 'Grade 6';
         $courseName = 'Amharic';
 
-        $categoryId = DB::table('exam_categories')->where('name', $categoryName)->value('id');
-        $deptId = DB::table('departments')->where('name', $deptName)->where('college_id', 113)->value('id');
+        $categoryId = DB::table('exam_categories')->where('name', 'Grade 6')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Grade 6')->where('college_id', 113)->value('id');
         
         if (!$categoryId) {
              throw new \Exception("Category '$categoryName' not found.");
