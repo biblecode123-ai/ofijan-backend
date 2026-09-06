@@ -989,6 +989,13 @@ class ExamAttemptController extends BaseController
                     'is_correct' => $isCorrect,
                     'time_spent_seconds' => $timeSpent,
                     'answer_status' => $answerStatus,
+                    'answer_change_count' => $studentAnswer?->answer_change_count ?? 0,
+                    'initial_selected_option_id' => $studentAnswer?->initial_selected_option_id,
+                    'initial_selected_option_text' => $studentAnswer?->initial_selected_option_id 
+                        ? ($question->options->firstWhere('id', $studentAnswer->initial_selected_option_id)?->option_text)
+                        : null,
+                    'first_answered_at' => $studentAnswer?->first_answered_at,
+                    'confidence_level' => $studentAnswer?->confidence_level,
                 ],
 
                 // Correct answer (revealed after submission)
@@ -1460,5 +1467,175 @@ class ExamAttemptController extends BaseController
         }
 
         return $recommendations;
+    }
+
+    /**
+     * Get historical performance trends for a student.
+     *
+     * Returns month-by-month performance data showing improvement or decline.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getPerformanceTrends()
+    {
+        $userId = auth()->id();
+
+        // Get all completed attempts grouped by month
+        $attempts = ExamAttempt::where('user_id', $userId)
+            ->where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->orderBy('completed_at')
+            ->get();
+
+        if ($attempts->isEmpty()) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'trends' => [],
+                    'summary' => [
+                        'improving' => false,
+                        'overall_change' => 0,
+                    ],
+                ],
+            ]);
+        }
+
+        // Group by month
+        $monthlyData = [];
+        foreach ($attempts as $attempt) {
+            $month = $attempt->completed_at->format('Y-m');
+            if (!isset($monthlyData[$month])) {
+                $monthlyData[$month] = [
+                    'month' => $month,
+                    'month_label' => $attempt->completed_at->format('M Y'),
+                    'total_attempts' => 0,
+                    'total_questions' => 0,
+                    'total_correct' => 0,
+                    'scores' => [],
+                ];
+            }
+            $monthlyData[$month]['total_attempts']++;
+            $monthlyData[$month]['total_questions'] += $attempt->total_questions ?? 0;
+            $monthlyData[$month]['total_correct'] += $attempt->correct_answers ?? 0;
+            $monthlyData[$month]['scores'][] = $attempt->score ?? 0;
+        }
+
+        // Calculate monthly averages
+        $trends = array_map(function ($data) {
+            $avgScore = count($data['scores']) > 0 
+                ? round(array_sum($data['scores']) / count($data['scores']), 2) 
+                : 0;
+            $accuracy = $data['total_questions'] > 0 
+                ? round(($data['total_correct'] / $data['total_questions']) * 100, 2) 
+                : 0;
+
+            return [
+                'month' => $data['month'],
+                'month_label' => $data['month_label'],
+                'total_attempts' => $data['total_attempts'],
+                'total_questions' => $data['total_questions'],
+                'total_correct' => $data['total_correct'],
+                'average_score' => $avgScore,
+                'accuracy' => $accuracy,
+            ];
+        }, $monthlyData);
+
+        // Sort by month
+        usort($trends, fn($a, $b) => strcmp($a['month'], $b['month']));
+
+        // Calculate improvement trend
+        $improving = false;
+        $overallChange = 0;
+        if (count($trends) >= 2) {
+            $firstMonth = $trends[0]['accuracy'];
+            $lastMonth = end($trends)['accuracy'];
+            $overallChange = round($lastMonth - $firstMonth, 2);
+            $improving = $overallChange > 0;
+        }
+
+        // Calculate weekly trend (last 4 weeks)
+        $weeklyTrends = [];
+        $now = now();
+        for ($i = 3; $i >= 0; $i--) {
+            $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
+            $weekEnd = $now->copy()->subWeeks($i)->endOfWeek();
+
+            $weekAttempts = $attempts->filter(function ($attempt) use ($weekStart, $weekEnd) {
+                return $attempt->completed_at->between($weekStart, $weekEnd);
+            });
+
+            $weekQuestions = $weekAttempts->sum('total_questions');
+            $weekCorrect = $weekAttempts->sum('correct_answers');
+
+            $weeklyTrends[] = [
+                'week' => $weekStart->format('M d'),
+                'week_end' => $weekEnd->format('M d'),
+                'total_attempts' => $weekAttempts->count(),
+                'accuracy' => $weekQuestions > 0 ? round(($weekCorrect / $weekQuestions) * 100, 2) : 0,
+            ];
+        }
+
+        // Subject trends (last 3 months by course)
+        $recentAttempts = $attempts->filter(fn($a) => $a->completed_at->subMonths(3)->isPast());
+        $subjectTrends = [];
+
+        if ($recentAttempts->isNotEmpty()) {
+            $attemptIds = $recentAttempts->pluck('id')->toArray();
+            $answers = StudentAnswer::with('question.course')
+                ->whereIn('attempt_id', $attemptIds)
+                ->get();
+
+            $bySubject = [];
+            foreach ($answers as $answer) {
+                $courseName = $answer->question?->course?->name ?? 'Unknown';
+                if (!isset($bySubject[$courseName])) {
+                    $bySubject[$courseName] = ['total' => 0, 'correct' => 0];
+                }
+                $bySubject[$courseName]['total']++;
+                if ($answer->is_correct) $bySubject[$courseName]['correct']++;
+            }
+
+            foreach ($bySubject as $subject => $data) {
+                $subjectTrends[$subject] = [
+                    'total' => $data['total'],
+                    'correct' => $data['correct'],
+                    'accuracy' => $data['total'] > 0 ? round(($data['correct'] / $data['total']) * 100, 2) : 0,
+                ];
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'trends' => $trends,
+                'weekly_trends' => $weeklyTrends,
+                'subject_trends' => $subjectTrends,
+                'summary' => [
+                    'improving' => $improving,
+                    'overall_change' => $overallChange,
+                    'total_months' => count($trends),
+                    'current_streak' => $this->calculateStreak($trends),
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Calculate current improvement streak.
+     */
+    private function calculateStreak(array $trends): int
+    {
+        if (count($trends) < 2) return 0;
+
+        $streak = 0;
+        for ($i = count($trends) - 1; $i > 0; $i--) {
+            if ($trends[$i]['accuracy'] >= $trends[$i - 1]['accuracy']) {
+                $streak++;
+            } else {
+                break;
+            }
+        }
+
+        return $streak;
     }
 }

@@ -126,6 +126,41 @@ class ExamSubmissionService
      */
     private function storeAnswer($attemptId, $questionId, $answerData)
     {
+        // Check if there's an existing answer for this question (answer change tracking)
+        $existingAnswer = StudentAnswer::where('attempt_id', $attemptId)
+            ->where('question_id', $questionId)
+            ->first();
+
+        $changeCount = 0;
+        $initialOptionId = null;
+        $firstAnsweredAt = now();
+
+        if ($existingAnswer) {
+            // Student is changing their answer
+            $changeCount = ($existingAnswer->answer_change_count ?? 0) + 1;
+            $initialOptionId = $existingAnswer->initial_selected_option_id ?? $existingAnswer->selected_option_id;
+            $firstAnsweredAt = $existingAnswer->first_answered_at ?? $existingAnswer->answered_at;
+            
+            // Delete the old answer and create a new one
+            $existingAnswer->delete();
+        }
+
+        // Create question snapshot for historical accuracy
+        $question = \App\Models\Question::with('options')->find($questionId);
+        $questionSnapshot = null;
+        if ($question) {
+            $questionSnapshot = [
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'options' => $question->options->map(fn($opt) => [
+                    'id' => $opt->id,
+                    'text' => $opt->option_text,
+                    'is_correct' => $opt->is_correct,
+                ])->toArray(),
+                'snapshot_at' => now()->toISOString(),
+            ];
+        }
+
         $answer = StudentAnswer::create([
             'attempt_id' => $attemptId,
             'question_id' => $questionId,
@@ -134,6 +169,11 @@ class ExamSubmissionService
             'answer_text' => $answerData['answer_text'] ?? null,
             'time_taken_seconds' => $answerData['time_taken_seconds'] ?? $answerData['time_spent'] ?? null,
             'confidence_level' => $answerData['confidence_level'] ?? null,
+            'metadata' => $answerData['metadata'] ?? null,
+            'initial_selected_option_id' => $initialOptionId,
+            'answer_change_count' => $changeCount,
+            'first_answered_at' => $firstAnsweredAt,
+            'question_snapshot' => $questionSnapshot,
             'answered_at' => now(),
         ]);
 

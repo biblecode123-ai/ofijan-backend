@@ -54,10 +54,20 @@ class StudentAnswer extends Model
         'time_taken_seconds',
         'confidence_level',
         'metadata',
+        'initial_selected_option_id',
+        'answer_change_count',
+        'first_answered_at',
+        'question_snapshot',
     ];
 
     protected $casts = [
         'is_correct' => 'boolean',
+        'time_taken_seconds' => 'integer',
+        'confidence_level' => 'integer',
+        'metadata' => 'array',
+        'answer_change_count' => 'integer',
+        'first_answered_at' => 'datetime',
+        'question_snapshot' => 'array',
         'points' => 'integer',
         'answered_at' => 'datetime',
         'time_taken_seconds' => 'integer',
