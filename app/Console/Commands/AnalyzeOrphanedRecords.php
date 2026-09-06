@@ -116,7 +116,6 @@ class AnalyzeOrphanedRecords extends Command
         ['student_learning_profiles',      'user_id',      'users',                   'id', false],
         ['student_mastery_profiles',       'user_id',      'users',                   'id', false],
         ['adaptive_learning_sessions',     'user_id',      'users',                   'id', false],
-        ['adaptive_quizzes',               'user_id',      'users',                   'id', false],
         ['student_behavior_metrics',       'user_id',      'users',                   'id', false],
 
         // ===== Teacher system =====
