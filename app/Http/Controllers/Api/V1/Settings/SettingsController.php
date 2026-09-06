@@ -11,20 +11,18 @@ class SettingsController extends BaseController
 {
     public function getSettings()
     {
+        // Check if the table exists before querying
+        if (!\Schema::hasTable('system_settings')) {
+            \Log::warning('system_settings table does not exist — returning defaults');
+            return $this->successResponse((object) []);
+        }
+
         try {
-            // Check if the table exists before querying
-            if (!\Schema::hasTable('system_settings')) {
-                \Log::warning('system_settings table does not exist — returning defaults');
-                return $this->successResponse((object) []);
-            }
-
             $settings = SystemSetting::all()->pluck('setting_value', 'setting_key');
-
             return $this->successResponse($settings);
         } catch (\Exception $e) {
             \Log::error('SettingsController::getSettings error: ' . $e->getMessage());
-            // Return empty settings instead of error so the CMS doesn't break
-            return $this->successResponse((object) []);
+            return $this->serverErrorResponse('Failed to load settings');
         }
     }
 
