@@ -14,15 +14,26 @@ class Grade6AradaEnglishCleanExamSeeder extends Seeder
         $deptName = 'Grade 6';
         $courseName = 'English';
 
-        $categoryId = DB::table('exam_categories')->whereRaw('LOWER(slug) = ?', ['grade-6'])->value('id');
-        $deptId = DB::table('departments')->whereRaw('LOWER(name) LIKE ?', ['%grade 6%'])->where('college_id', 113)->value('id');
-        
-        if (!$categoryId) {
-             throw new \Exception("Category 'Grade 6' (slug: grade-6) not found.");
+        // Direct lookup to bypass potential database-specific collation/encoding issues
+        $category = DB::table('exam_categories')
+            ->where('slug', 'grade-6')
+            ->orWhere('name', 'Grade 6')
+            ->first();
+
+        $dept = DB::table('departments')
+            ->where('name', 'Grade 6')
+            ->where('college_id', 113)
+            ->first();
+
+        if (!$category) {
+             throw new \Exception("Category 'Grade 6' not found. Available slugs: " . DB::table('exam_categories')->pluck('slug')->implode(', '));
         }
-        if (!$deptId) {
-             throw new \Exception("Department 'Grade 6' not found for college 113.");
+        if (!$dept) {
+             throw new \Exception("Department 'Grade 6' not found for college 113. Available departments: " . DB::table('departments')->where('college_id', 113)->pluck('name')->implode(', '));
         }
+
+        $categoryId = $category->id;
+        $deptId = $dept->id;
         
         $courseId = DB::table('courses')->where('name', $courseName)->value('id');
         if (!$courseId) {

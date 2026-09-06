@@ -754,6 +754,11 @@ class ExamController extends Controller
 
             $questions = $exam->questions ?? collect([]);
 
+            // SECURITY: Determine if this request is from admin/teacher context
+            // (via header or role check). Student-facing responses must NEVER
+            // include answer keys, correct options, or explanations.
+            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+
             return response()->json([
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
@@ -767,23 +772,25 @@ class ExamController extends Controller
                 'is_premium' => $exam->is_premium ?? false,
                 'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
-                'questions' => $questions->map(function ($question) use ($exam) {
-                    return [
+                'questions' => $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+                    $questionData = [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
                         'question_type' => $question->question_type,
                         'topic_id' => $question->topic_id,
-                        'answer' => $question->answer,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
                         'exam_id' => $exam->id,
-                        'explanation' => $question->explanation,
-                        'options' => $question->options ? $question->options->map(function ($option) {
-                            return [
+                        'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                            $optionData = [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
                             ];
+                            // SECURITY: Only include is_correct for admin/teacher context
+                            if ($isAdminOrTeacher) {
+                                $optionData['is_correct'] = $option->is_correct;
+                            }
+                            return $optionData;
                         }) : [],
                         'course_id' => $question->course_id,
                         'chapter_id' => $question->chapter_id,
@@ -875,29 +882,44 @@ class ExamController extends Controller
                 ->with(['options', 'topic'])
                 ->get();
 
-            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam) {
-                return [
+            // SECURITY: Determine if this request is from admin/teacher context
+            // (via header or role check). Student-facing responses must NEVER
+            // include answer keys, correct options, or explanations.
+            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+
+            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+                $questionData = [
                     'id' => $question->id,
                     'question_text' => $question->question_text,
                     'question_type' => $question->question_type,
                     'topic_id' => $question->topic_id,
-                    'answer' => $question->answer,
                     'points' => $question->pivot->points ?? 1,
                     'order_number' => $question->pivot->order_number ?? 0,
                     'exam_id' => $exam->id,
-                    'explanation' => $question->explanation,
-                    'options' => $question->options ? $question->options->map(function ($option) {
-                        return [
+                    'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                        $optionData = [
                             'id' => $option->id,
                             'option_text' => $option->option_text,
-                            'is_correct' => $option->is_correct,
                         ];
+                        // SECURITY: Only include is_correct for admin/teacher context
+                        if ($isAdminOrTeacher) {
+                            $optionData['is_correct'] = $option->is_correct;
+                        }
+                        return $optionData;
                     }) : [],
                     'topic' => $question->topic ? [
                         'id' => $question->topic->id,
                         'topic_name' => $question->topic->topic_name,
                     ] : null,
                 ];
+
+                // SECURITY: Only include answer/explanation for admin/teacher context
+                if ($isAdminOrTeacher) {
+                    $questionData['answer'] = $question->answer;
+                    $questionData['explanation'] = $question->explanation;
+                }
+
+                return $questionData;
             })->toArray();
 
             return response()->json([
@@ -1046,34 +1068,6 @@ class ExamController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve exams by creator',
-                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
-            ], 500);
-        }
-    }
-
-    public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        try {
-            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-            $query = Exam::dailyQuiz()
-                ->with(['category', 'creator', 'department', 'course'])
-                ->orderBy('created_at', 'desc');
-
-            if ($request->filled('dept_id')) {
-                $query->where('department_id', $request->dept_id);
-            }
-
-            // Audience filter
-            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
-
-            $exams = $query->paginate($perPage);
-
-            return ExamResource::collection($exams);
-        } catch (\Exception $e) {
-            \Log::error('ExamController::getDailyQuizzes error: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve daily quizzes',
                 'error' => config('app.debug') ? $e->getMessage() : 'Server error'
             ], 500);
         }

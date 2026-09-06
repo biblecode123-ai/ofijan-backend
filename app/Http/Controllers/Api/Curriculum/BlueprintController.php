@@ -139,7 +139,6 @@ class BlueprintController extends Controller
             'weight_percentage' => 'required|numeric|min:0|max:100',
             'general_objective' => 'nullable|string',
             'specific_objectives' => 'nullable|array',
-            'credit_hours' => 'nullable|integer|min:1',
         ]);
 
         // Blueprint integrity: course weights within a theme must not exceed 100%.
@@ -162,7 +161,6 @@ class BlueprintController extends Controller
             'weight_percentage' => 'sometimes|numeric|min:0|max:100',
             'general_objective' => 'nullable|string',
             'specific_objectives' => 'nullable|array',
-            'credit_hours' => 'nullable|integer|min:1',
         ]);
 
         $bc = \App\Models\BlueprintCourse::findOrFail($id);

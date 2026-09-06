@@ -132,6 +132,8 @@ class ExamSubmissionService
             'selected_option' => $answerData['selected_option'] ?? null,
             'selected_option_id' => $answerData['selected_option_id'] ?? null,
             'answer_text' => $answerData['answer_text'] ?? null,
+            'time_taken_seconds' => $answerData['time_taken_seconds'] ?? $answerData['time_spent'] ?? null,
+            'confidence_level' => $answerData['confidence_level'] ?? null,
             'answered_at' => now(),
         ]);
 

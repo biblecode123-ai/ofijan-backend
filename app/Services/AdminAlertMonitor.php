@@ -156,35 +156,45 @@ class AdminAlertMonitor
     }
 
     /**
-     * Capture current BI metrics snapshot.
+     * Capture current platform metrics snapshot.
      */
     public function captureMetricsSnapshot(): array
     {
-        $bi     = app(AdminBiDashboardService::class);
-        $sum    = $bi->getSummary();
-        $revenue = $bi->getRevenueAnalytics();
+        $totalUsers    = (int) User::count();
+        $totalExams    = (int) \App\Models\Exam::count();
+        $activeExams   = (int) \App\Models\Exam::where('is_active', true)->count();
 
-        // Snapshot — some fields need computed history comparisons
+        $totalAttempts = (int) \App\Models\ExamAttempt::count();
+        $completedAttempts = (int) \App\Models\ExamAttempt::where('status', 'completed')->count();
+
+        $pendingQuestions = (int) \App\Models\Question::where(function ($q) {
+            $q->whereNull('approved')->orWhere('approved', false);
+        })->count();
+
+        $currentMonthNewUsers = (int) User::where('created_at', '>=', now()->startOfMonth())->count();
+        $currentMonthAttempts = (int) \App\Models\ExamAttempt::where('created_at', '>=', now()->startOfMonth())->count();
+
         return [
             'error_rate'           => $this->getRecentErrorRate(),
-            'mrr_change_pct'       => $this->computeChangePct(
-                $revenue['current_mrr'] ?? 0,
-                $revenue['monthly_revenue'][count($revenue['monthly_revenue']) - 2]['revenue'] ?? 0
-            ),
-            'new_users_change_pct'  => $this->computeChangePct(
-                $sum['monthly_new_users'] ?? 0,
+            // BI service removed — MRR trend is no longer tracked; keep 0 so
+            // the revenue_drop alert never fires on missing data.
+            'mrr_change_pct'       => 0,
+            'new_users_change_pct' => $this->computeChangePct(
+                $currentMonthNewUsers,
                 $this->getPreviousMonthNewUsers()
             ),
-            'attempts_change_pct'   => $this->computeChangePct(
-                $sum['monthly_attempts'] ?? 0,
+            'attempts_change_pct'  => $this->computeChangePct(
+                $currentMonthAttempts,
                 $this->getPreviousMonthAttempts()
             ),
-            'active_exams'          => $sum['active_exams'] ?? 0,
-            'completion_rate'       => $sum['completion_rate'] ?? 0,
+            'active_exams'          => $activeExams,
+            'completion_rate'       => $totalAttempts > 0
+                ? round(($completedAttempts / $totalAttempts) * 100, 1)
+                : 0,
             'premium_signups_today' => $this->getTodayPremiumSignups(),
-            'pending_questions'     => $sum['pending_questions'] ?? 0,
-            'total_users'           => $sum['total_users'] ?? 0,
-            'total_exams'           => $sum['total_exams'] ?? 0,
+            'pending_questions'     => $pendingQuestions,
+            'total_users'           => $totalUsers,
+            'total_exams'           => $totalExams,
         ];
     }
 

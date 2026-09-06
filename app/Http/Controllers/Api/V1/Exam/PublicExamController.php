@@ -248,9 +248,11 @@ class PublicExamController extends BaseController
             }
 
             $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
-            // Quiz-category exams never expose answer-key metadata before
-            // submission. Non-quiz categories may keep study-mode feedback.
-            $revealAnswerKey = ! $isQuiz;
+            // SECURITY: Answer keys are NEVER exposed through this endpoint.
+            // Study mode answers should only be available after submission via
+            // the results endpoint, not before. This prevents students from
+            // seeing correct answers by adding ?mode=study to the URL.
+            $revealAnswerKey = false;
 
             if ($exam->isGaming() || $isQuiz) {
                 if (! $user) {

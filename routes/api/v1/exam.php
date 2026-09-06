@@ -16,10 +16,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/allexams', [ExamController::class, 'getallexams']);
 
 // ---------- PUBLIC EXAMS ----------
-Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
-// Frontend calls the /exams/daily-quizzes path; without this alias the
-// request falls through to /exams/{id} and 404s.
-Route::get('/exams/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
@@ -27,7 +23,8 @@ Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+// SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
+Route::middleware('auth:sanctum')->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -90,10 +87,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-    Route::get('/content/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
-    Route::post('/content/daily-quizzes', [ExamController::class, 'store']);
-    Route::put('/content/daily-quizzes/{id}', [ExamController::class, 'update']);
-    Route::delete('/content/daily-quizzes/{id}', [ExamController::class, 'destroy']);
 
 });
 
@@ -107,6 +100,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
+        Route::get('/student/performance/overview', [ExamAttemptController::class, 'getStudentPerformanceOverview']);
+        Route::get('/student/exams/attempts/{attemptId}/result', [ExamAttemptController::class, 'getAttemptResult']);
         Route::post('/student/exams/attempts/{attemptId}/flag', [ExamAttemptController::class, 'flagQuestion']);
         Route::get('/student/exams/attempts/{attemptId}/flags', [ExamAttemptController::class, 'getFlags']);
     });

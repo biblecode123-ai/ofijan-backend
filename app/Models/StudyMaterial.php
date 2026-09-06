@@ -13,6 +13,8 @@ class StudyMaterial extends Model
         'title',
         'description',
         'type', // 'blueprint', 'short_note', 'book', 'other'
+        'level', // 'department', 'course', 'chapter', 'topic', 'sub_topic'
+        'status', // 'published', 'draft', 'archived'
         'material_type', // 'pdf', 'doc', 'docx', 'txt', 'image', 'video', 'youtube_link', 'other'
         'youtube_id',
         'department_id',
@@ -49,6 +51,8 @@ class StudyMaterial extends Model
             'rating' => 'decimal:2',
             'content_indexed' => 'boolean',
             'indexed_at' => 'datetime',
+            'level' => 'string',
+            'status' => 'string',
         ];
     }
 

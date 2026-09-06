@@ -45,7 +45,6 @@ class CompleteDatabaseSeeder extends Seeder
             BlankAnswerSeeder::class,
             MatchingPairSeeder::class,
             PostSeeder::class,
-            TutorProfileSeeder::class,
 
             AdSeeder::class,
         ]);
@@ -57,8 +56,6 @@ class CompleteDatabaseSeeder extends Seeder
             PostCommentSeeder::class,
             PostMediaSeeder::class,
             TelegramScholarshipNotificationSeeder::class,
-            TutorGradeSeeder::class,
-            ShowcasedStudentSeeder::class,
         ]);
 
         // Phase 4: User activity and analytics
@@ -68,7 +65,6 @@ class CompleteDatabaseSeeder extends Seeder
             StudentActivityLogSeeder::class,
             StudentAnswerSeeder::class,
             StudentExamPreferenceSeeder::class,
-            TutorMessageSeeder::class,
             OptionStatisticSeeder::class,
         ]);
 

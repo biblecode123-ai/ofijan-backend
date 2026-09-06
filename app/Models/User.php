@@ -40,11 +40,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedTutorMessages
- * @property-read int|null $received_tutor_messages_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $sentTutorMessages
- * @property-read int|null $sent_tutor_messages_count
- * @property-read \App\Models\ShowcasedStudent|null $showcasedStudent
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserActivityLog> $UserActivityLogs
  * @property-read int|null $student_activity_logs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
@@ -59,7 +54,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $teacher_students_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
  * @property-read int|null $tokens_count
- * @property-read \App\Models\TutorProfile|null $tutorProfile
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
@@ -305,70 +299,6 @@ class User extends Authenticatable
     public function UserActivityLogs()
     {
         return $this->hasMany(UserActivityLog::class, 'user_id');
-    }
-
-    /**
-     * Get tutor profile for this user.
-     */
-    public function tutorProfile()
-    {
-        return $this->hasOne(TutorProfile::class, 'user_id');
-    }
-
-    /**
-     * Get tutor application for this user.
-     */
-    public function tutorApplication()
-    {
-        return $this->hasOne(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id')
-            ->latest('id');
-    }
-
-    /**
-     * Get all tutor applications for this user.
-     */
-    public function tutorApplications()
-    {
-        return $this->hasMany(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id');
-    }
-
-    /**
-     * Get tutor assignments where this user's tutor profile is assigned.
-     */
-    public function tutorAssignments()
-    {
-        return $this->hasManyThrough(
-            \App\Models\TutorMarketplace\TutorAssignment::class,
-            TutorProfile::class,
-            'user_id',
-            'tutor_profile_id',
-            'id',
-            'id'
-        );
-    }
-
-    /**
-     * Get showcased student record for this user.
-     */
-    public function showcasedStudent()
-    {
-        return $this->hasOne(ShowcasedStudent::class, 'user_id');
-    }
-
-    /**
-     * Get messages sent by this user.
-     */
-    public function sentTutorMessages()
-    {
-        return $this->hasMany(TutorMessage::class, 'sender_id');
-    }
-
-    /**
-     * Get messages received by this user.
-     */
-    public function receivedTutorMessages()
-    {
-        return $this->hasMany(TutorMessage::class, 'receiver_id');
     }
 
     public function leaderboards()

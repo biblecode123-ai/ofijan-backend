@@ -18,7 +18,6 @@ class BlueprintCourse extends Model
         'weight_percentage',
         'general_objective',
         'specific_objectives',
-        'credit_hours',
     ];
 
     protected function casts(): array
@@ -26,8 +25,15 @@ class BlueprintCourse extends Model
         return [
             'weight_percentage' => 'decimal:2',
             'specific_objectives' => 'array',
-            'credit_hours' => 'integer',
         ];
+    }
+
+    /**
+     * Credit hours are derived from the related Course, not stored here.
+     */
+    public function getCreditHoursAttribute(): int
+    {
+        return $this->course?->credit_hours ?? 0;
     }
 
     public function theme(): BelongsTo

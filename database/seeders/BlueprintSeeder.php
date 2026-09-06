@@ -85,7 +85,6 @@ class BlueprintSeeder extends Seeder
                 ['blueprint_theme_id' => $theme->id, 'course_id' => $course->id],
                 [
                     'weight_percentage' => $info['weight'],
-                    'credit_hours' => $info['credits'],
                     'general_objective' => $info['general_objective'] ?? null,
                 ]
             );

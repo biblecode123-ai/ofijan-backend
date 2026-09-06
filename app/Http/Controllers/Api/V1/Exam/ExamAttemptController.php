@@ -857,4 +857,608 @@ class ExamAttemptController extends BaseController
             'auto_submitted_count' => $count,
         ]);
     }
+
+    /**
+     * Get detailed attempt result with question review.
+     *
+     * Returns the complete attempt details including each question,
+     * student answers, correct answers, and explanations.
+     *
+     * @param int $attemptId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAttemptResult($attemptId)
+    {
+        $attempt = ExamAttempt::with([
+            'exam',
+            'exam.category',
+            'exam.course',
+            'exam.department',
+            'examMode',
+        ])->find($attemptId);
+
+        if (!$attempt) {
+            return response()->json(['message' => 'Attempt not found'], 404);
+        }
+
+        // Authorization check
+        $user = auth()->user();
+        if ($user->role === 'student' && $attempt->user_id !== $user->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Only completed attempts can show results
+        if ($attempt->status !== 'completed') {
+            return response()->json([
+                'message' => 'Attempt not yet completed',
+                'status' => $attempt->status,
+            ], 422);
+        }
+
+        // Get all questions for this exam via pivot table
+        $examQuestions = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->orderBy('order_number')
+            ->get();
+
+        $questionIds = $examQuestions->pluck('question_id')->toArray();
+
+        // Get questions with their options and academic metadata
+        $questions = \App\Models\Question::with([
+            'options',
+            'topic',
+            'subTopic',
+            'course',
+            'chapter',
+        ])->whereIn('id', $questionIds)
+          ->get()
+          ->keyBy('id');
+
+        // Get student answers for this attempt
+        $studentAnswers = StudentAnswer::with([
+            'selectedOption',
+            'question',
+        ])->where('attempt_id', $attemptId)
+          ->get()
+          ->keyBy('question_id');
+
+        // Build detailed question review
+        $questionReview = [];
+        $correctCount = 0;
+        $incorrectCount = 0;
+        $skippedCount = 0;
+        $totalTimeSpent = 0;
+
+        foreach ($examQuestions as $eq) {
+            $questionId = $eq->question_id;
+            $question = $questions->get($questionId);
+            $studentAnswer = $studentAnswers->get($questionId);
+
+            if (!$question) {
+                continue; // Skip if question was deleted
+            }
+
+            // Find correct option
+            $correctOption = $question->options->firstWhere('is_correct', true);
+
+            // Determine answer status
+            $answerStatus = 'unanswered';
+            $isCorrect = false;
+            $selectedOptionId = null;
+            $selectedOptionText = null;
+            $answerText = null;
+            $timeSpent = 0;
+
+            if ($studentAnswer) {
+                $selectedOptionId = $studentAnswer->selected_option_id;
+                $answerText = $studentAnswer->answer_text;
+                $isCorrect = $studentAnswer->is_correct;
+                $timeSpent = $studentAnswer->time_taken_seconds ?? 0;
+                $totalTimeSpent += $timeSpent;
+
+                if ($studentAnswer->selected_option_id) {
+                    $selectedOption = $question->options->firstWhere('id', $studentAnswer->selected_option_id);
+                    $selectedOptionText = $selectedOption?->option_text;
+                }
+
+                if ($isCorrect) {
+                    $answerStatus = 'correct';
+                    $correctCount++;
+                } else {
+                    $answerStatus = 'incorrect';
+                    $incorrectCount++;
+                }
+            } else {
+                $skippedCount++;
+            }
+
+            // Build question data with academic metadata
+            $questionData = [
+                'question_id' => $questionId,
+                'question_number' => $eq->order_number,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'question_image' => $question->question_image,
+                'points' => $eq->points ?? $question->points ?? 1,
+
+                // Student's answer
+                'student_answer' => [
+                    'selected_option_id' => $selectedOptionId,
+                    'selected_option_text' => $selectedOptionText,
+                    'answer_text' => $answerText,
+                    'is_correct' => $isCorrect,
+                    'time_spent_seconds' => $timeSpent,
+                    'answer_status' => $answerStatus,
+                ],
+
+                // Correct answer (revealed after submission)
+                'correct_answer' => [
+                    'option_id' => $correctOption?->id,
+                    'option_text' => $correctOption?->option_text,
+                ],
+
+                // All options for reference
+                'options' => $question->options->map(function ($opt) {
+                    return [
+                        'id' => $opt->id,
+                        'text' => $opt->option_text,
+                        'is_correct' => $opt->is_correct,
+                    ];
+                }),
+
+                // Explanation if available
+                'explanation' => $question->explanation,
+
+                // Academic context
+                'academic_alignment' => [
+                    'course_id' => $question->course_id,
+                    'course_name' => $question->course?->name,
+                    'chapter_id' => $question->chapter_id,
+                    'chapter_name' => $question->chapter?->name,
+                    'topic_id' => $question->topic_id,
+                    'topic_name' => $question->topic?->name ?? $question->topic?->topic_name,
+                    'subtopic_id' => $question->sub_topic_id,
+                    'subtopic_name' => $question->subTopic?->name,
+                ],
+
+                // Question metadata
+                'metadata' => [
+                    'difficulty' => $question->difficulty,
+                    'domain' => $question->domain,
+                    'bloom_level' => $question->bloom_level,
+                ],
+            ];
+
+            $questionReview[] = $questionData;
+        }
+
+        // Calculate summary statistics
+        $totalQuestions = count($examQuestions);
+        $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
+        $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                // Attempt summary
+                'attempt' => [
+                    'id' => $attempt->id,
+                    'exam_id' => $attempt->exam_id,
+                    'exam_title' => $attempt->exam->exam_title,
+                    'category' => $attempt->exam->category?->name,
+                    'mode' => $attempt->examMode?->name,
+                    'status' => $attempt->status,
+                    'score' => $attempt->score,
+                    'total_questions' => $totalQuestions,
+                    'correct_answers' => $correctCount,
+                    'incorrect_answers' => $incorrectCount,
+                    'skipped_answers' => $skippedCount,
+                    'time_taken' => $attempt->time_taken,
+                    'total_time' => $attempt->exam->total_time,
+                    'start_time' => $attempt->start_time,
+                    'end_time' => $attempt->end_time,
+                    'completed_at' => $attempt->completed_at,
+                ],
+
+                // Performance summary
+                'performance' => [
+                    'percentage' => $percentage,
+                    'correct_count' => $correctCount,
+                    'incorrect_count' => $incorrectCount,
+                    'skipped_count' => $skippedCount,
+                    'total_time_spent_seconds' => $totalTimeSpent,
+                    'average_time_per_question' => $averageTimePerQuestion,
+                    'passed' => $attempt->score >= ($attempt->exam->passing_percentage ?? 50),
+                    'passing_percentage' => $attempt->exam->passing_percentage ?? 50,
+                ],
+
+                // Question-by-question review
+                'question_review' => $questionReview,
+
+                // Academic breakdown
+                'academic_breakdown' => $this->calculateAcademicBreakdown($questionReview),
+            ],
+        ]);
+    }
+
+    /**
+     * Calculate academic breakdown from question review.
+     */
+    private function calculateAcademicBreakdown(array $questionReview): array
+    {
+        $byCourse = [];
+        $byTopic = [];
+        $byBloom = [];
+        $byDifficulty = [];
+        $byDomain = [];
+
+        foreach ($questionReview as $qr) {
+            $isCorrect = $qr['student_answer']['is_correct'];
+            $courseName = $qr['academic_alignment']['course_name'] ?? 'Unknown';
+            $topicName = $qr['academic_alignment']['topic_name'] ?? 'Unknown';
+            $bloomLevel = $qr['metadata']['bloom_level'] ?? 'Unknown';
+            $difficulty = $qr['metadata']['difficulty'] ?? 'Unknown';
+            $domain = $qr['metadata']['domain'] ?? 'Unknown';
+
+            // By course
+            if (!isset($byCourse[$courseName])) {
+                $byCourse[$courseName] = ['total' => 0, 'correct' => 0];
+            }
+            $byCourse[$courseName]['total']++;
+            if ($isCorrect) $byCourse[$courseName]['correct']++;
+
+            // By topic
+            if (!isset($byTopic[$topicName])) {
+                $byTopic[$topicName] = ['total' => 0, 'correct' => 0];
+            }
+            $byTopic[$topicName]['total']++;
+            if ($isCorrect) $byTopic[$topicName]['correct']++;
+
+            // By bloom level
+            if (!isset($byBloom[$bloomLevel])) {
+                $byBloom[$bloomLevel] = ['total' => 0, 'correct' => 0];
+            }
+            $byBloom[$bloomLevel]['total']++;
+            if ($isCorrect) $byBloom[$bloomLevel]['correct']++;
+
+            // By difficulty
+            if (!isset($byDifficulty[$difficulty])) {
+                $byDifficulty[$difficulty] = ['total' => 0, 'correct' => 0];
+            }
+            $byDifficulty[$difficulty]['total']++;
+            if ($isCorrect) $byDifficulty[$difficulty]['correct']++;
+
+            // By domain
+            if (!isset($byDomain[$domain])) {
+                $byDomain[$domain] = ['total' => 0, 'correct' => 0];
+            }
+            $byDomain[$domain]['total']++;
+            if ($isCorrect) $byDomain[$domain]['correct']++;
+        }
+
+        // Convert to percentage
+        $formatBreakdown = function ($data) {
+            return array_map(function ($item) {
+                return [
+                    'total' => $item['total'],
+                    'correct' => $item['correct'],
+                    'accuracy' => $item['total'] > 0 ? round(($item['correct'] / $item['total']) * 100, 2) : 0,
+                ];
+            }, $data);
+        };
+
+        return [
+            'by_course' => $formatBreakdown($byCourse),
+            'by_topic' => $formatBreakdown($byTopic),
+            'by_bloom_level' => $formatBreakdown($byBloom),
+            'by_difficulty' => $formatBreakdown($byDifficulty),
+            'by_domain' => $formatBreakdown($byDomain),
+        ];
+    }
+
+    /**
+     * Get comprehensive student performance overview.
+     *
+     * Aggregates performance across all exam attempts by:
+     * - Course
+     * - Topic
+     * - Bloom level
+     * - Difficulty
+     * - Knowledge domain
+     * - Time trends
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getStudentPerformanceOverview()
+    {
+        $userId = auth()->id();
+
+        // Get all completed attempts for this student
+        $attempts = ExamAttempt::where('user_id', $userId)
+            ->where('status', 'completed')
+            ->with(['exam', 'exam.category'])
+            ->get();
+
+        if ($attempts->isEmpty()) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'overview' => [
+                        'total_attempts' => 0,
+                        'total_questions_attempted' => 0,
+                        'overall_accuracy' => 0,
+                    ],
+                    'by_course' => [],
+                    'by_topic' => [],
+                    'by_bloom_level' => [],
+                    'by_difficulty' => [],
+                    'recent_activity' => [],
+                ],
+            ]);
+        }
+
+        // Get all student answers with question metadata
+        $attemptIds = $attempts->pluck('id')->toArray();
+        $allAnswers = StudentAnswer::with([
+            'question.course',
+            'question.chapter',
+            'question.topic',
+            'question.subTopic',
+        ])->whereIn('attempt_id', $attemptIds)
+          ->get();
+
+        // Aggregate by course
+        $byCourse = [];
+        $byTopic = [];
+        $byChapter = [];
+        $byBloom = [];
+        $byDifficulty = [];
+        $byDomain = [];
+        $byQuestionType = [];
+
+        $totalCorrect = 0;
+        $totalQuestions = 0;
+        $totalTimeSpent = 0;
+        $totalTimeWithAnswers = 0;
+
+        foreach ($allAnswers as $answer) {
+            $question = $answer->question;
+            if (!$question) continue;
+
+            $isCorrect = $answer->is_correct;
+            $timeSpent = $answer->time_taken_seconds ?? 0;
+            $courseName = $question->course?->name ?? 'Uncategorized';
+            $topicName = $question->topic?->topic_name ?? $question->topic?->name ?? 'Unknown';
+            $chapterName = $question->chapter?->name ?? 'Unknown';
+            $bloomLevel = $question->bloom_level ?? 'Unspecified';
+            $difficulty = $question->difficulty ?? 'Unspecified';
+            $domain = $question->domain ?? 'Unspecified';
+            $questionType = $question->question_type ?? 'unknown';
+
+            $totalQuestions++;
+            if ($isCorrect) $totalCorrect++;
+            $totalTimeSpent += $timeSpent;
+            if ($timeSpent > 0) $totalTimeWithAnswers++;
+
+            // By course
+            if (!isset($byCourse[$courseName])) {
+                $byCourse[$courseName] = ['total' => 0, 'correct' => 0, 'time_spent' => 0];
+            }
+            $byCourse[$courseName]['total']++;
+            if ($isCorrect) $byCourse[$courseName]['correct']++;
+            $byCourse[$courseName]['time_spent'] += $timeSpent;
+
+            // By topic
+            $topicKey = $courseName . ' > ' . $topicName;
+            if (!isset($byTopic[$topicKey])) {
+                $byTopic[$topicKey] = ['total' => 0, 'correct' => 0, 'course' => $courseName, 'topic' => $topicName];
+            }
+            $byTopic[$topicKey]['total']++;
+            if ($isCorrect) $byTopic[$topicKey]['correct']++;
+
+            // By chapter
+            $chapterKey = $courseName . ' > ' . $chapterName;
+            if (!isset($byChapter[$chapterKey])) {
+                $byChapter[$chapterKey] = ['total' => 0, 'correct' => 0, 'course' => $courseName, 'chapter' => $chapterName];
+            }
+            $byChapter[$chapterKey]['total']++;
+            if ($isCorrect) $byChapter[$chapterKey]['correct']++;
+
+            // By bloom level
+            if (!isset($byBloom[$bloomLevel])) {
+                $byBloom[$bloomLevel] = ['total' => 0, 'correct' => 0];
+            }
+            $byBloom[$bloomLevel]['total']++;
+            if ($isCorrect) $byBloom[$bloomLevel]['correct']++;
+
+            // By difficulty
+            if (!isset($byDifficulty[$difficulty])) {
+                $byDifficulty[$difficulty] = ['total' => 0, 'correct' => 0];
+            }
+            $byDifficulty[$difficulty]['total']++;
+            if ($isCorrect) $byDifficulty[$difficulty]['correct']++;
+
+            // By domain
+            if (!isset($byDomain[$domain])) {
+                $byDomain[$domain] = ['total' => 0, 'correct' => 0];
+            }
+            $byDomain[$domain]['total']++;
+            if ($isCorrect) $byDomain[$domain]['correct']++;
+
+            // By question type
+            if (!isset($byQuestionType[$questionType])) {
+                $byQuestionType[$questionType] = ['total' => 0, 'correct' => 0];
+            }
+            $byQuestionType[$questionType]['total']++;
+            if ($isCorrect) $byQuestionType[$questionType]['correct']++;
+        }
+
+        // Format helper
+        $formatBreakdown = function ($data, $includeTime = false) {
+            return array_map(function ($item) use ($includeTime) {
+                $result = [
+                    'total' => $item['total'],
+                    'correct' => $item['correct'],
+                    'incorrect' => $item['total'] - $item['correct'],
+                    'accuracy' => $item['total'] > 0 ? round(($item['correct'] / $item['total']) * 100, 2) : 0,
+                ];
+                if ($includeTime && isset($item['time_spent'])) {
+                    $result['avg_time_seconds'] = $item['total'] > 0 ? round($item['time_spent'] / $item['total'], 2) : 0;
+                }
+                return $result;
+            }, $data);
+        };
+
+        // Sort by accuracy (descending)
+        $sortByAccuracy = function ($data) {
+            uasort($data, fn($a, $b) => $b['accuracy'] <=> $a['accuracy']);
+            return $data;
+        };
+
+        // Calculate mastery levels
+        $calculateMastery = function ($accuracy) {
+            if ($accuracy >= 90) return 'mastery';
+            if ($accuracy >= 75) return 'proficient';
+            if ($accuracy >= 50) return 'developing';
+            if ($accuracy >= 25) return 'emerging';
+            return 'insufficient';
+        };
+
+        // Format course breakdown with mastery
+        $courseFormatted = $formatBreakdown($byCourse, true);
+        foreach ($courseFormatted as &$course) {
+            $course['mastery'] = $calculateMastery($course['accuracy']);
+        }
+        unset($course);
+
+        // Format topic breakdown
+        $topicFormatted = array_map(function ($item) use ($calculateMastery) {
+            return [
+                'course' => $item['course'],
+                'topic' => $item['topic'],
+                'total' => $item['total'],
+                'correct' => $item['correct'],
+                'accuracy' => $item['total'] > 0 ? round(($item['correct'] / $item['total']) * 100, 2) : 0,
+                'mastery' => $calculateMastery($item['total'] > 0 ? ($item['correct'] / $item['total']) * 100 : 0),
+            ];
+        }, $byTopic);
+
+        // Sort topics by accuracy
+        uasort($topicFormatted, fn($a, $b) => $b['accuracy'] <=> $a['accuracy']);
+
+        // Performance trend (last 10 attempts)
+        $recentAttempts = $attempts->sortBy('created_at')->take(10)->map(function ($attempt) {
+            return [
+                'date' => $attempt->created_at->format('Y-m-d'),
+                'exam_title' => $attempt->exam->exam_title,
+                'category' => $attempt->exam->category?->name,
+                'score' => $attempt->score,
+                'correct' => $attempt->correct_answers,
+                'total' => $attempt->total_questions,
+            ];
+        })->toArray();
+
+        // Identify weak and strong areas
+        $courseAccuracies = array_column($courseFormatted, 'accuracy', null);
+        $weakCourses = array_filter($courseFormatted, fn($c) => $c['accuracy'] < 50);
+        $strongCourses = array_filter($courseFormatted, fn($c) => $c['accuracy'] >= 75);
+
+        $weakTopics = array_filter($topicFormatted, fn($t) => $t['accuracy'] < 50);
+        $strongTopics = array_filter($topicFormatted, fn($t) => $t['accuracy'] >= 75);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                // Overall summary
+                'overview' => [
+                    'total_attempts' => $attempts->count(),
+                    'total_questions_attempted' => $totalQuestions,
+                    'total_correct' => $totalCorrect,
+                    'total_incorrect' => $totalQuestions - $totalCorrect,
+                    'overall_accuracy' => $totalQuestions > 0 ? round(($totalCorrect / $totalQuestions) * 100, 2) : 0,
+                    'average_time_per_question' => $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0,
+                    'total_study_time_seconds' => $totalTimeSpent,
+                    'mastery' => $calculateMastery($totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0),
+                ],
+
+                // Performance by dimension
+                'by_course' => $sortByAccuracy($courseFormatted),
+                'by_topic' => array_values($topicFormatted),
+                'by_bloom_level' => $sortByAccuracy($formatBreakdown($byBloom)),
+                'by_difficulty' => $sortByAccuracy($formatBreakdown($byDifficulty)),
+                'by_domain' => $sortByAccuracy($formatBreakdown($byDomain)),
+                'by_question_type' => $sortByAccuracy($formatBreakdown($byQuestionType)),
+
+                // Insights
+                'insights' => [
+                    'weak_courses' => array_values($weakCourses),
+                    'strong_courses' => array_values($strongCourses),
+                    'weak_topics' => array_values(array_slice($weakTopics, 0, 10, true)),
+                    'strong_topics' => array_values(array_slice($strongTopics, 0, 10, true)),
+                ],
+
+                // Recent activity trend
+                'recent_activity' => array_values($recentAttempts),
+
+                // Recommendations
+                'recommendations' => $this->generateRecommendations($weakCourses, $weakTopics, $byBloom, $byDifficulty),
+            ],
+        ]);
+    }
+
+    /**
+     * Generate study recommendations based on performance.
+     */
+    private function generateRecommendations(array $weakCourses, array $weakTopics, array $byBloom, array $byDifficulty): array
+    {
+        $recommendations = [];
+
+        // Weak courses recommendations
+        foreach (array_slice($weakCourses, 0, 3, true) as $course => $data) {
+            $recommendations[] = [
+                'type' => 'course',
+                'priority' => 'high',
+                'message' => "Focus on {$course} - currently at {$data['accuracy']}% accuracy",
+                'metric' => $data['accuracy'],
+                'target' => 'course',
+                'target_name' => $course,
+            ];
+        }
+
+        // Weak bloom levels
+        foreach ($byBloom as $level => $data) {
+            if ($level !== 'Unknown' && $level !== 'Unspecified' && $data['total'] > 0) {
+                $accuracy = ($data['correct'] / $data['total']) * 100;
+                if ($accuracy < 50) {
+                    $recommendations[] = [
+                        'type' => 'cognitive',
+                        'priority' => 'medium',
+                        'message' => "Practice more {$level} level questions - currently at " . round($accuracy, 1) . '% accuracy',
+                        'metric' => round($accuracy, 2),
+                        'target' => 'bloom_level',
+                        'target_name' => $level,
+                    ];
+                }
+            }
+        }
+
+        // Difficulty recommendations
+        foreach ($byDifficulty as $level => $data) {
+            if ($level !== 'Unknown' && $level !== 'Unspecified' && $data['total'] > 0) {
+                $accuracy = ($data['correct'] / $data['total']) * 100;
+                if ($accuracy < 40) {
+                    $recommendations[] = [
+                        'type' => 'difficulty',
+                        'priority' => 'medium',
+                        'message' => "Work on {$level} difficulty questions - currently at " . round($accuracy, 1) . '% accuracy',
+                        'metric' => round($accuracy, 2),
+                        'target' => 'difficulty',
+                        'target_name' => $level,
+                    ];
+                }
+            }
+        }
+
+        return $recommendations;
+    }
 }

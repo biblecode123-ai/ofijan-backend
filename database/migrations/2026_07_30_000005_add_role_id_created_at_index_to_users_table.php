@@ -19,7 +19,6 @@ return new class extends Migration
      * - The date range filter (created_at >= 24 months ago)
      * - The GROUP BY aggregation (YEAR/MONTH of created_at)
      *
-     * @see AdminBiDashboardService::getUserGrowth()
      */
     public function up(): void
     {

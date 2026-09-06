@@ -15,7 +15,13 @@ class BlueprintService
     {
         return Blueprint::where('department_id', $departmentId)
             ->with(['themes.courses' => function ($q) {
-                $q->with(['course', 'itemDistribution', 'outcomes.chapter', 'outcomes.topic', 'outcomes.subtopic']);
+                $q->with([
+                    'course:id,code,name,credit_hours,slug,description',
+                    'itemDistribution',
+                    'outcomes.chapter',
+                    'outcomes.topic',
+                    'outcomes.subtopic',
+                ]);
             }])
             ->get();
     }
@@ -40,7 +46,13 @@ class BlueprintService
     public function getBlueprint(int $id): Blueprint
     {
         return Blueprint::with(['themes.courses' => function ($q) {
-            $q->with(['course', 'itemDistribution', 'outcomes.chapter', 'outcomes.topic', 'outcomes.subtopic']);
+            $q->with([
+                'course:id,code,name,credit_hours,slug,description',
+                'itemDistribution',
+                'outcomes.chapter',
+                'outcomes.topic',
+                'outcomes.subtopic',
+            ]);
         }])->findOrFail($id);
     }
 

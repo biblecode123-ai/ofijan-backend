@@ -119,11 +119,7 @@ class AnalyzeOrphanedRecords extends Command
         ['adaptive_quizzes',               'user_id',      'users',                   'id', false],
         ['student_behavior_metrics',       'user_id',      'users',                   'id', false],
 
-        // ===== Tutor / teacher system =====
-        ['tutor_messages',                 'sender_id',    'users',                   'id', false],
-        ['tutor_messages',                 'receiver_id',  'users',                   'id', false],
-        ['tutor_profiles',                 'student_id',   'users',                   'id', false],
-        ['showcased_students',             'student_id',   'users',                   'id', false],
+        // ===== Teacher system =====
         ['teacher_students',               'teacher_id',   'users',                   'id', false],
         ['teacher_students',               'student_id',   'users',                   'id', false],
         ['exam_students',                  'exam_id',      'exams',                   'id', false],

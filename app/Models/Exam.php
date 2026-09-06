@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read int|null $questions_count
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Exam active()
- * @method static \Illuminate\Database\Eloquent\Builder|Exam dailyQuiz()
  * @method static \Database\Factories\ExamFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Exam inactive()
  * @method static \Illuminate\Database\Eloquent\Builder|Exam newModelQuery()
@@ -331,31 +330,12 @@ class Exam extends Model
     }
 
     /**
-     * Check if this exam is a daily quiz exam.
-     * Identified by category slug = 'daily-quiz' or 'quiz'
-     */
-    public function isDailyQuiz(): bool
-    {
-        return $this->category && in_array($this->category->slug, ['daily-quiz', 'quiz']);
-    }
-
-    /**
      * Check if this exam is a gaming mode exam.
      * Identified by category slug = 'gaming'
      */
     public function isGaming(): bool
     {
         return $this->category && $this->category->slug === 'gaming';
-    }
-
-    /**
-     * Scope to filter only daily quiz exams (by category slug).
-     */
-    public function scopeDailyQuiz($query)
-    {
-        return $query->whereHas('category', function ($q) {
-            $q->whereIn('slug', ['daily-quiz', 'quiz']);
-        });
     }
 
     /**

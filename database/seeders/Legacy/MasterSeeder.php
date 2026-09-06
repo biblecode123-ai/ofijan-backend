@@ -104,18 +104,6 @@ class MasterSeeder extends Seeder
         ]);
 
         // ────────────────────────────────────────────
-        // Phase 9 — Tutor System
-        // (depends on: users)
-        // ────────────────────────────────────────────
-        $this->command->info('[Phase 9] Tutor system');
-        $this->call([
-            TutorProfileSeeder::class,
-            TutorGradeSeeder::class,
-            TutorMessageSeeder::class,
-            ShowcasedStudentSeeder::class,
-        ]);
-
-        // ────────────────────────────────────────────
         // Phase 10 — Social / Blog
         // (depends on: users)
         // ────────────────────────────────────────────
