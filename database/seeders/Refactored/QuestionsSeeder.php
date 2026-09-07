@@ -13,12 +13,8 @@ class QuestionsSeeder extends Seeder
             DB::beginTransaction();
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-            echo "Clearing questions & exam_questions tables...\n";
-            DB::table('questions')->delete();
-            DB::table('exam_questions')->delete();
-            try {
-                echo "Seeding questions...\n";
-                $allPivotData = [];
+            echo "Seeding questions...\n";
+            $allPivotData = [];
 
                 for ($i = 1; $i <= 48; $i++) {
                     $method = "seedPart{$i}";
@@ -40,16 +36,11 @@ class QuestionsSeeder extends Seeder
                                 'question_id'  => $row['id'],
                                 'order_number' => $row['order_number'] ?? 0,
                                 'points'       => $row['points'] ?? 1,
-                                'created_at'   => $row['created_at'] ?? now(),
-                                'updated_at'   => $row['updated_at'] ?? now(),
                             ];
                         }
                         DB::table('questions')->insertOrIgnore($processed);
                     }
                 }
-
-                DB::commit();
-                echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
 
                 echo "Syncing exam_questions pivot table...\n";
                 if (!empty($allPivotData)) {
@@ -60,6 +51,9 @@ class QuestionsSeeder extends Seeder
                 } else {
                     echo "No pivot data to sync.\n";
                 }
+
+                DB::commit();
+                echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
             } catch (\Exception $e) {
                 if (DB::transactionLevel() > 0) {
                     DB::rollBack();
