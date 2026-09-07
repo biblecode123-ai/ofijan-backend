@@ -297,6 +297,20 @@ class QuestionController extends Controller
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
 
+                // Sync the exam_questions pivot so the question actually appears in the
+                // exam. Exam::questions() is a belongsToMany through exam_questions —
+                // setting only questions.exam_id leaves the pivot empty and the question
+                // invisible on /admin/exams/{id}/questions.
+                if (! empty($questionData['exam_id'])) {
+                    DB::table('exam_questions')->updateOrInsert(
+                        ['exam_id' => $questionData['exam_id'], 'question_id' => $question->id],
+                        [
+                            'order_number' => $questionData['order_number'] ?? null,
+                            'points' => $questionData['points'] ?? 1,
+                        ]
+                    );
+                }
+
                 // Update active milestones for the encoder (wrapped in try-catch to avoid 500 if table missing)
                 try {
                     Milestone::where('encoder_id', $question->created_by)
@@ -1355,6 +1369,18 @@ class QuestionController extends Controller
                     'order_number' => $questionInput['exam_id'] ? $index + 1 : 0,
                     'created_by' => $questionData['created_by'] ?? $questionInput['created_by'] ?? null,
                 ]);
+
+                // Sync the exam_questions pivot (same fix as store()) so bulk-created
+                // questions actually appear in the exam they were created for.
+                if (! empty($questionInput['exam_id'])) {
+                    DB::table('exam_questions')->updateOrInsert(
+                        ['exam_id' => $questionInput['exam_id'], 'question_id' => $question->id],
+                        [
+                            'order_number' => $question->order_number ?: null,
+                            'points' => $question->points ?? 1,
+                        ]
+                    );
+                }
 
                 // Update active milestones for encoder
                 if ($question->created_by) {
