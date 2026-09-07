@@ -33,6 +33,7 @@ class QuestionsSeeder extends Seeder
                             if (!isset($row['topic_id']) || $row['topic_id'] === null) {
                                 $row['topic_id'] = 1;
                             }
+                            unset($row['exam_id']);
                             $processed[] = $row;
                             $allPivotData[] = [
                                 'exam_id'      => $examId,
