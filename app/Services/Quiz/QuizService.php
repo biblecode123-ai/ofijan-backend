@@ -736,7 +736,72 @@ class QuizService
             'general_rank' => $this->generalRank($attempt->user_id, 'all_time'),
             'general_rank_daily' => $this->generalRank($attempt->user_id, 'daily'),
             'total_xp_this_quiz' => $questionXp + $milestoneXp,
+
+            // Per-question review — only for finalised attempts, so the answer
+            // key never leaves the server before submission.
+            'answered_questions' => (int) ($attempt->total_questions ?? 0)
+                - (int) ($attempt->skipped_answers ?? 0),
+            'unanswered_questions' => (int) ($attempt->skipped_answers ?? 0),
+            'percentage' => (float) ($attempt->score ?? 0),
+            'questions' => $this->reviewQuestions($attempt),
         ];
+    }
+
+    /**
+     * Per-question review block for a completed attempt: student answer,
+     * correct answer, correctness and explanation. Post-submission only.
+     */
+    private function reviewQuestions(ExamAttempt $attempt): array
+    {
+        $examQuestions = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->orderBy('order_number')
+            ->get();
+
+        if ($examQuestions->isEmpty()) {
+            return [];
+        }
+
+        $questions = \App\Models\Question::with(['questionOptions:id,question_id,option_label,option_text,is_correct'])
+            ->whereIn('id', $examQuestions->pluck('question_id'))
+            ->get()
+            ->keyBy('id');
+
+        $answers = StudentAnswer::where('attempt_id', $attempt->id)
+            ->get()
+            ->keyBy('question_id');
+
+        $review = [];
+        $position = 0;
+        foreach ($examQuestions as $eq) {
+            $question = $questions->get($eq->question_id);
+            if (! $question) {
+                continue; // deleted question — skip, don't break the review
+            }
+            $position++;
+
+            $answer = $answers->get($eq->question_id);
+            $selectedOptionId = $answer?->selected_option_id;
+
+            $review[] = [
+                'question_id' => (int) $eq->question_id,
+                'position' => $position,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'answered' => $selectedOptionId !== null || ($answer?->answer_text !== null && $answer?->answer_text !== ''),
+                'is_correct' => (bool) $answer?->is_correct,
+                'selected_option_id' => $selectedOptionId !== null ? (int) $selectedOptionId : null,
+                'explanation' => $question->explanation ?? null,
+                'options' => $question->questionOptions->map(fn ($o) => [
+                    'option_id' => (int) $o->id,
+                    'option_text' => $o->option_text,
+                    'is_correct' => (bool) $o->is_correct,
+                    'selected' => $selectedOptionId !== null && (int) $o->id === (int) $selectedOptionId,
+                ])->values()->toArray(),
+            ];
+        }
+
+        return $review;
     }
 
     /* ------------------------------------------------------------------
