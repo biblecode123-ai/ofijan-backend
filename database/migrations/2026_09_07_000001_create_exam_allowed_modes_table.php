@@ -28,15 +28,17 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::create('exam_allowed_modes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
-            $table->foreignId('exam_mode_id')->constrained('exam_modes')->cascadeOnDelete();
-            $table->timestamps();
+        if (!Schema::hasTable('exam_allowed_modes')) {
+            Schema::create('exam_allowed_modes', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
+                $table->foreignId('exam_mode_id')->constrained('exam_modes')->cascadeOnDelete();
+                $table->timestamps();
 
-            $table->unique(['exam_id', 'exam_mode_id'], 'uq_exam_allowed_modes');
-            $table->index('exam_mode_id', 'idx_exam_allowed_modes_mode');
-        });
+                $table->unique(['exam_id', 'exam_mode_id'], 'uq_exam_allowed_modes');
+                $table->index('exam_mode_id', 'idx_exam_allowed_modes_mode');
+            });
+        }
 
         if (!$this->indexExists('exam_attempts', 'idx_attempts_mode_status')) {
             Schema::table('exam_attempts', function (Blueprint $table) {
