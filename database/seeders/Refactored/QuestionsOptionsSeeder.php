@@ -71,7 +71,7 @@ class QuestionsOptionsSeeder extends Seeder
               AND q.answer IS NOT NULL
               AND q.explanation IS NOT NULL
               AND LENGTH(TRIM(q.explanation)) = 1
-              AND LOWER(TRIM(q.explanation)) = LOWER(TRIM(qo.option_label))
+              AND LOWER(TRIM(q.explanation)) = LOWER(TRIM(qo.option_text))
         ");
         if ($fixedByLabel) {
             $this->command?->info("Fixed $fixedByLabel by matching explanation to option_label.");

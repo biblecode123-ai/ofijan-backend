@@ -40,12 +40,13 @@ return new class extends Migration
             }
         });
 
-        // tutor_sessions.user_id → users.id
-        Schema::table('tutor_sessions', function (Blueprint $table) {
-            if (!$this->getForeignKeyName('tutor_sessions', 'user_id')) {
-                $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            }
-        });
+        if (Schema::hasTable('tutor_sessions')) {
+            Schema::table('tutor_sessions', function (Blueprint $table) {
+                if (!$this->getForeignKeyName('tutor_sessions', 'user_id')) {
+                    $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+                }
+            });
+        }
 
         // ──────────────────────────────────────────────────
         // 2. Fix conflicting subscriptions.plan_id FK
@@ -80,9 +81,11 @@ return new class extends Migration
             $table->dropForeign(['study_plan_task_id']);
         });
 
-        Schema::table('tutor_sessions', function (Blueprint $table) {
-            $table->dropForeign(['user_id']);
-        });
+        if (Schema::hasTable('tutor_sessions')) {
+            Schema::table('tutor_sessions', function (Blueprint $table) {
+                $table->dropForeign(['user_id']);
+            });
+        }
 
         Schema::table('subscriptions', function (Blueprint $table) {
             $table->dropForeign('subscriptions_plan_id_foreign');
