@@ -151,52 +151,52 @@ class GeographyMidtermSeeder extends Seeder
     {
         return [
             [
-                'question' => 'The climate of Ethiopia is highly controlled by its latitude than altitude.',
+                'question_text' => 'The climate of Ethiopia is highly controlled by its latitude than altitude.',
                 'correct' => 'false',
                 'answer' => 'False. Altitude exerts a much stronger control over Ethiopia\'s climate regions than latitude.',
             ],
             [
-                'question' => 'Variation in the length of days and night is due to the rotation of the earth.',
+                'question_text' => 'Variation in the length of days and night is due to the rotation of the earth.',
                 'correct' => 'false',
                 'answer' => 'False. Variation in the length of days and nights is caused by the tilt of the Earth\'s axis and its revolution around the sun, not rotation (which causes day and night cycles).',
             ],
             [
-                'question' => 'The response to global warming may increase or decrease climate change impacts on ecosystem.',
+                'question_text' => 'The response to global warming may increase or decrease climate change impacts on ecosystem.',
                 'correct' => 'true',
                 'answer' => 'True. Ecosystem impacts can fluctuate dynamically based on mitigation, adaptation, or worsening global baselines.',
             ],
             [
-                'question' => 'Climate is one of the major human-induced causes for soil degradation.',
+                'question_text' => 'Climate is one of the major human-induced causes for soil degradation.',
                 'correct' => 'false',
                 'answer' => 'False. Climate is a natural factor influencing soil degradation; human-induced causes include overcultivation, deforestation, and overgrazing.',
             ],
             [
-                'question' => 'Overexploitation of vegetation is one of the natural causes of soil degradation.',
+                'question_text' => 'Overexploitation of vegetation is one of the natural causes of soil degradation.',
                 'correct' => 'false',
                 'answer' => 'False. Overexploitation of vegetation is an anthropogenic (human-induced) cause, not a natural one.',
             ],
             [
-                'question' => 'Life expectancy at birth serves as a summary measure of the mortality experience of the whole population.',
+                'question_text' => 'Life expectancy at birth serves as a summary measure of the mortality experience of the whole population.',
                 'correct' => 'true',
                 'answer' => 'True. It is the primary baseline indicator used globally to summarize population mortality across all cohorts.',
             ],
             [
-                'question' => 'In Ethiopia, males have a higher life expectancy at birth than females.',
+                'question_text' => 'In Ethiopia, males have a higher life expectancy at birth than females.',
                 'correct' => 'false',
                 'answer' => 'False. In Ethiopia (and globally), females generally have a higher life expectancy at birth than males.',
             ],
             [
-                'question' => 'The population pyramid of Ethiopia has a very narrow base and broadens very rapidly towards the top.',
+                'question_text' => 'The population pyramid of Ethiopia has a very narrow base and broadens very rapidly towards the top.',
                 'correct' => 'false',
                 'answer' => 'False. The population pyramid of Ethiopia has a very broad base due to high fertility rates and narrows rapidly toward the top.',
             ],
             [
-                'question' => 'Agricultural density measure is more meaningful than crude density because it gives a better picture of the pressure of population on land resources.',
+                'question_text' => 'Agricultural density measure is more meaningful than crude density because it gives a better picture of the pressure of population on land resources.',
                 'correct' => 'true',
                 'answer' => 'True. Agricultural density isolates rural population against cultivated land, making it a much more realistic metric for agrarian pressure than crude density.',
             ],
             [
-                'question' => 'Change in population size, composition, and distribution over time and space is the function of fertility, mortality, and migration.',
+                'question_text' => 'Change in population size, composition, and distribution over time and space is the function of fertility, mortality, and migration.',
                 'correct' => 'true',
                 'answer' => 'True. These are the three fundamental pillars of demographic dynamics.',
             ],
@@ -207,7 +207,7 @@ class GeographyMidtermSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Rotation of the earth on its axis results in:',
+                'question_text' => 'Rotation of the earth on its axis results in:',
                 'options' => [
                     'Occurrence of seasons',
                     'Variation in the length of days and night',
@@ -219,7 +219,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. None. Rotation results in the cycle of day and night. Seasons and day-length variation are caused by revolution and tilt.',
             ],
             [
-                'question' => 'Which of the following is the correct order regarding the agro-climatic zones of Ethiopia (from highest altitude/coldest to lowest/hottest)?',
+                'question_text' => 'Which of the following is the correct order regarding the agro-climatic zones of Ethiopia (from highest altitude/coldest to lowest/hottest)?',
                 'options' => [
                     'Wurch -> Dega -> Woina Dega -> Kolla -> Bereha',
                     'Wurch -> Dega -> Woina Dega -> Bereha -> Kolla',
@@ -231,7 +231,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. Wurch -> Dega -> Woina Dega -> Kolla -> Bereha. Correct altitudinal drop from alpine cold to desert heat.',
             ],
             [
-                'question' => 'Which one of the following lapse rates is characterized by the actual, observed change of temperature with altitude?',
+                'question_text' => 'Which one of the following lapse rates is characterized by the actual, observed change of temperature with altitude?',
                 'options' => [
                     'Atmospheric lapse rate (Environmental lapse rate)',
                     'Wet adiabatic lapse rate',
@@ -243,7 +243,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. Atmospheric lapse rate (Environmental Lapse Rate), which reflects the actual ambient temperature changes observed by instrumentation.',
             ],
             [
-                'question' => 'Which one of the following is WRONG related to the latitudinal effect on Ethiopia?',
+                'question_text' => 'Which one of the following is WRONG related to the latitudinal effect on Ethiopia?',
                 'options' => [
                     'There is a very high daily range of temperature in the country.',
                     'The movement of the sun brings little difference between the lengths of day and night.',
@@ -255,7 +255,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. Tropical temperature conditions are experienced in every part of the country is wrong because high-altitude highlands experience temperate/alpine climates despite being in the tropics.',
             ],
             [
-                'question' => 'Which of the following is FALSE about the appearance of solar radiation over the surface of the earth?',
+                'question_text' => 'Which of the following is FALSE about the appearance of solar radiation over the surface of the earth?',
                 'options' => [
                     'During equinoxes, the length of the day and night in any place over the surface of the earth is equal.',
                     'During winter solstice, the position of the sun is at the Tropic of Capricorn.',
@@ -267,7 +267,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. There is maximum insolation in the northern hemisphere during winter solstice is false; during the winter solstice, the southern hemisphere receives maximum insolation.',
             ],
             [
-                'question' => 'Which of the following is a mitigation measure for climate change?',
+                'question_text' => 'Which of the following is a mitigation measure for climate change?',
                 'options' => [
                     'Increase the use of renewable energy',
                     'Building flood defenses',
@@ -279,7 +279,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. Increase the use of renewable energy. The other options are active adaptation or emergency management measures, not root mitigation.',
             ],
             [
-                'question' => 'Which one of the following is NOT a control of climate?',
+                'question_text' => 'Which one of the following is NOT a control of climate?',
                 'options' => [
                     'Temperature',
                     'Latitude',
@@ -291,7 +291,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. Temperature is an element of climate, whereas latitude, altitude, and distance from the sea are controls.',
             ],
             [
-                'question' => 'Which one of the following is NOT considered a Greenhouse gas sink?',
+                'question_text' => 'Which one of the following is NOT considered a Greenhouse gas sink?',
                 'options' => [
                     'Soil',
                     'Ocean',
@@ -303,7 +303,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. Atmosphere. The atmosphere holds greenhouse gases; soils, oceans, and forests act as active sinks absorbing them.',
             ],
             [
-                'question' => 'Which one of the following is TRUE about soil erosion?',
+                'question_text' => 'Which one of the following is TRUE about soil erosion?',
                 'options' => [
                     'Splash erosion increases when forest cover increases.',
                     'Terracing and contour ploughing are the major biological conservation practices.',
@@ -315,7 +315,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. Biological conservation methods reduce the velocity of surface runoff. A is false because cover intercepts rain; B is false because terracing/contouring are physical/structural practices.',
             ],
             [
-                'question' => 'Which one of the following trees is found in highland forests?',
+                'question_text' => 'Which one of the following trees is found in highland forests?',
                 'options' => [
                     'Acacia',
                     'Mosses and lichens',
@@ -327,7 +327,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. C and D. Both Tid and Kosso are definitive highland afromontane tree species.',
             ],
             [
-                'question' => '_______ is the home of pelicans.',
+                'question_text' => '_______ is the home of pelicans.',
                 'options' => [
                     'Awash',
                     'Abijata-Shalla',
@@ -339,7 +339,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'B. Abijata-Shalla. Famous Rift Valley destination specifically noted as a key feeding and breeding ground for pelicans and flamingos.',
             ],
             [
-                'question' => 'Which of the following does NOT serve as a source of demographic data?',
+                'question_text' => 'Which of the following does NOT serve as a source of demographic data?',
                 'options' => [
                     'Census',
                     'Registration systems',
@@ -351,7 +351,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. None. All listed items (Censuses, Vital Registrations, and Sample Surveys) are standard sources.',
             ],
             [
-                'question' => '_______ is a type of census enumeration that counts persons according to their permanent place of residence in the country.',
+                'question_text' => '_______ is a type of census enumeration that counts persons according to their permanent place of residence in the country.',
                 'options' => [
                     'De jure',
                     'Canvasser',
@@ -363,7 +363,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. De jure counts people by permanent home; De facto counts them wherever they physically are on census night.',
             ],
             [
-                'question' => 'Which of the following towns belongs to slow-growing towns?',
+                'question_text' => 'Which of the following towns belongs to slow-growing towns?',
                 'options' => [
                     'Maichew',
                     'Axum',
@@ -375,7 +375,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'D. All. Axum, Goba, and Maichew have historically lagged significantly behind major commercial/industrial corridors in demographic momentum.',
             ],
             [
-                'question' => '_______ is the death of women related to or induced by pregnancy or its management per hundred thousand live births.',
+                'question_text' => '_______ is the death of women related to or induced by pregnancy or its management per hundred thousand live births.',
                 'options' => [
                     'Child-mortality rate',
                     'Infant mortality rate',
@@ -387,7 +387,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. Maternal mortality rate. Defined exactly as maternal deaths per 100,000 live births.',
             ],
             [
-                'question' => '_______ measures the number of population supported per unit area of arable land.',
+                'question_text' => '_______ measures the number of population supported per unit area of arable land.',
                 'options' => [
                     'Agricultural Density',
                     'Physiological Density',
@@ -399,7 +399,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'B. Physiological Density. Total population divided by total arable land volume.',
             ],
             [
-                'question' => 'Which fertility measure is simple to determine and a commonly used measure of fertility?',
+                'question_text' => 'Which fertility measure is simple to determine and a commonly used measure of fertility?',
                 'options' => [
                     'Crude Birth Rate',
                     'General Fertility Rate',
@@ -411,7 +411,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. Crude Birth Rate. Requires only total births and total population, making it the easiest and most universally applied fertility metric.',
             ],
             [
-                'question' => 'Which one of the following is a chemical property of soil?',
+                'question_text' => 'Which one of the following is a chemical property of soil?',
                 'options' => [
                     'Soil texture',
                     'Soil structure',
@@ -423,7 +423,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'D. Soil acidity. pH status is a chemical metric; texture, structure, porosity, and consistence are physical.',
             ],
             [
-                'question' => 'Which of the following statements best describes Ethiopia\'s population?',
+                'question_text' => 'Which of the following statements best describes Ethiopia\'s population?',
                 'options' => [
                     'It has a higher proportion of old age population.',
                     'It has a smaller proportion of young age population.',
@@ -435,7 +435,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'D. It has a high mortality rate and low life expectancy. Accurately fits the historic demographic structure of developing Sub-Saharan nations.',
             ],
             [
-                'question' => 'Which of the following is CORRECT regarding the sex ratio in Ethiopia?',
+                'question_text' => 'Which of the following is CORRECT regarding the sex ratio in Ethiopia?',
                 'options' => [
                     'Sex ratio is lower for rural areas and higher for urban areas.',
                     'Sex ratio is lower for rural areas due to large-scale in-migration to these areas.',
@@ -447,7 +447,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. None. Urban areas generally exhibit a lower sex ratio due to high female migration for employment; more males are naturally born than females at birth.',
             ],
             [
-                'question' => 'TFR (Total Fertility Rate) of a population shows:',
+                'question_text' => 'TFR (Total Fertility Rate) of a population shows:',
                 'options' => [
                     'The average number of children that would be born to a woman at the end of her reproductive period.',
                     'The average number of daughters that would be born to a woman.',
@@ -459,7 +459,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'A. The average number of children that would be born to a woman at the end of her reproductive period. Standard definition of Total Fertility Rate.',
             ],
             [
-                'question' => 'Of the following, which one is NOT considered a factor of population distribution in Ethiopia?',
+                'question_text' => 'Of the following, which one is NOT considered a factor of population distribution in Ethiopia?',
                 'options' => [
                     'Climate',
                     'Slope',
@@ -471,7 +471,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'D. It is located at peripheral parts of Ethiopia. Peripheries themselves aren\'t factors; climate, rugged terrain slope, and drainage basins actively control clustering.',
             ],
             [
-                'question' => 'Which one of the following is a highland soil?',
+                'question_text' => 'Which one of the following is a highland soil?',
                 'options' => [
                     'Fluvisol',
                     'Acrisol',
@@ -483,7 +483,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'B. Acrisol. Fluvisols are low valley/riverine soils; Xerosols belong to arid lowlands.',
             ],
             [
-                'question' => 'Which one of the following is located in the all-year-round rainfall regions of Ethiopia?',
+                'question_text' => 'Which one of the following is located in the all-year-round rainfall regions of Ethiopia?',
                 'options' => [
                     'Mekelle',
                     'Jimma',
@@ -495,7 +495,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'B. Jimma. Located within the southwestern moist equatorial climate loop enjoying year-round rainfall dynamics.',
             ],
             [
-                'question' => 'Why does the Dega zone of Ethiopia support a large number of human populations?',
+                'question_text' => 'Why does the Dega zone of Ethiopia support a large number of human populations?',
                 'options' => [
                     'It has an extremely hot temperature.',
                     'It has a reliable amount of rainfall.',
@@ -507,7 +507,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. B and C. The temperate Dega zones feature highly reliable rainfall and are historically outside endemic malaria/yellow fever tropical vector zones.',
             ],
             [
-                'question' => 'Which one of the following contains a large Afro-alpine habitat?',
+                'question_text' => 'Which one of the following contains a large Afro-alpine habitat?',
                 'options' => [
                     'Omo National Park',
                     'Awash National Park',
@@ -519,7 +519,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'C. Bale Mountains National Park. Hosts the largest contiguous alpine Afro-alpine habitat on the African continent.',
             ],
             [
-                'question' => 'Organizing National Parks can be imperative for which of the following reasons?',
+                'question_text' => 'Organizing National Parks can be imperative for which of the following reasons?',
                 'options' => [
                     'Wildlife preservation',
                     'Generation of foreign exchange in the form of tourism',
@@ -531,7 +531,7 @@ class GeographyMidtermSeeder extends Seeder
                 'answer' => 'E. All of the above. National parks serve all of these simultaneous structural eco-tourism and preservation benefits.',
             ],
             [
-                'question' => 'Which of the following is NOT true about the Ethiopian population?',
+                'question_text' => 'Which of the following is NOT true about the Ethiopian population?',
                 'options' => [
                     'Population distribution is characterized by large-scale unevenness.',
                     'Altitude influences the distribution of population.',

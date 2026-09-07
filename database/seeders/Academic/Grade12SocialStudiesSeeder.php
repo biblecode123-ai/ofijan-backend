@@ -98,7 +98,7 @@ class Grade12SocialStudiesSeeder extends Seeder
         return [
             // Questions from 2017 EUEE History (Questions 1-20)
             [
-                'question' => 'Which one of the following is a primary source for historians?',
+                'question_text' => 'Which one of the following is a primary source for historians?',
                 'options' => [
                     'Oral traditions',
                     'History books',
@@ -109,7 +109,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Study of History and Historical Sources'
             ],
             [
-                'question' => 'In which of the following pairs of archeological sites in Ethiopia did scientists make major discoveries of the Genus Homo?',
+                'question_text' => 'In which of the following pairs of archeological sites in Ethiopia did scientists make major discoveries of the Genus Homo?',
                 'options' => [
                     'The Afar region and the Omo valley',
                     'The Awash and Omo valleys',
@@ -120,7 +120,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Human Evolution and Prehistoric Ethiopia'
             ],
             [
-                'question' => 'Which of the following early states in the Horn of Africa is found in the Egyptian sources?',
+                'question_text' => 'Which of the following early states in the Horn of Africa is found in the Egyptian sources?',
                 'options' => [
                     'Adulis',
                     'Damat',
@@ -131,7 +131,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ancient States in the Horn of Africa'
             ],
             [
-                'question' => 'Where is the origin of ancient Chinese civilization?',
+                'question_text' => 'Where is the origin of ancient Chinese civilization?',
                 'options' => [
                     'Hwang Ho Valley',
                     'Yellow River',
@@ -142,7 +142,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ancient World Civilizations'
             ],
             [
-                'question' => 'Which of the following achievements did ancient civilizations of Egypt, Mesopotamia and China have in common?',
+                'question_text' => 'Which of the following achievements did ancient civilizations of Egypt, Mesopotamia and China have in common?',
                 'options' => [
                     'Construction of huge tombs',
                     'Rule by religious authorities',
@@ -153,7 +153,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Common Features of Ancient Civilizations'
             ],
             [
-                'question' => 'Which of the following is true about Christianity in Aksum?',
+                'question_text' => 'Which of the following is true about Christianity in Aksum?',
                 'options' => [
                     'It spread rapidly after it became a state religion',
                     'It suffered a lot of attack and persecution by the state',
@@ -164,7 +164,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Aksumite Empire and Christianity'
             ],
             [
-                'question' => 'Which of the following practices did Islam inherit from Pre-Islamic Arab communities?',
+                'question_text' => 'Which of the following practices did Islam inherit from Pre-Islamic Arab communities?',
                 'options' => [
                     'Separation of religion and state',
                     'Peaceful relations with neighbors',
@@ -175,7 +175,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Rise and Spread of Islam'
             ],
             [
-                'question' => 'What was the major political problem that weakened the Zagwe dynasty?',
+                'question_text' => 'What was the major political problem that weakened the Zagwe dynasty?',
                 'options' => [
                     'Disagreement among the people they ruled',
                     'Conflicts over succession to the throne',
@@ -186,7 +186,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Zagwe Dynasty'
             ],
             [
-                'question' => 'Why did the Christian kingdom adopt the Gult system after the restoration? It helped to',
+                'question_text' => 'Why did the Christian kingdom adopt the Gult system after the restoration? It helped to',
                 'options' => [
                     'effectively administers the large territories',
                     'reduces the challenges came from bale-rist',
@@ -197,7 +197,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Restored "Solomonic" Dynasty and Land Tenure'
             ],
             [
-                'question' => 'What was the nature of relation between Muslim Sultanates and other entities in the southern Ethiopia in the medieval period? It characterized by',
+                'question_text' => 'What was the nature of relation between Muslim Sultanates and other entities in the southern Ethiopia in the medieval period? It characterized by',
                 'options' => [
                     'competition and conflict',
                     'commercial in nature',
@@ -208,7 +208,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Medieval States and Sultanates in Ethiopia'
             ],
             [
-                'question' => 'How did the Ottoman Turkey diminish European dominance in the Mediterranean region in the 15th and 16th centuries?',
+                'question_text' => 'How did the Ottoman Turkey diminish European dominance in the Mediterranean region in the 15th and 16th centuries?',
                 'options' => [
                     'Conquered vast territories of the region',
                     'Established naval superiority',
@@ -219,7 +219,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ottoman Expansion and Mediterranean Politics'
             ],
             [
-                'question' => 'What was the main contribution of the Renaissance to European civilization?',
+                'question_text' => 'What was the main contribution of the Renaissance to European civilization?',
                 'options' => [
                     'Religious reform and unity',
                     'Revival of classical learning and humanism',
@@ -230,7 +230,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Renaissance and European Cultural Transformation'
             ],
             [
-                'question' => 'Which factor contributed most to the Age of Exploration in the 15th century?',
+                'question_text' => 'Which factor contributed most to the Age of Exploration in the 15th century?',
                 'options' => [
                     'Religious missionary zeal',
                     'Search for new trade routes to Asia',
@@ -241,7 +241,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Age of Exploration and Maritime Discovery'
             ],
             [
-                'question' => 'What was the significance of the printing press invented by Gutenberg?',
+                'question_text' => 'What was the significance of the printing press invented by Gutenberg?',
                 'options' => [
                     'It enabled mass production of books',
                     'It facilitated religious reform',
@@ -252,7 +252,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Technological Innovation and Knowledge Dissemination'
             ],
             [
-                'question' => 'Which event marked the beginning of the Protestant Reformation?',
+                'question_text' => 'Which event marked the beginning of the Protestant Reformation?',
                 'options' => [
                     'The Council of Trent',
                     'Martin Luther\'s 95 Theses',
@@ -263,7 +263,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Protestant Reformation'
             ],
             [
-                'question' => 'What was the main purpose of the Counter-Reformation?',
+                'question_text' => 'What was the main purpose of the Counter-Reformation?',
                 'options' => [
                     'To spread Catholicism globally',
                     'To reform the Catholic Church and combat Protestantism',
@@ -274,7 +274,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Catholic Counter-Reformation'
             ],
             [
-                'question' => 'Which scientific development revolutionized astronomy in the 16th century?',
+                'question_text' => 'Which scientific development revolutionized astronomy in the 16th century?',
                 'options' => [
                     'The geocentric model',
                     'The heliocentric model',
@@ -285,7 +285,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Scientific Revolution and Astronomy'
             ],
             [
-                'question' => 'What was the impact of the Columbian Exchange on world history?',
+                'question_text' => 'What was the impact of the Columbian Exchange on world history?',
                 'options' => [
                     'It led to the decline of European populations',
                     'It facilitated the transfer of plants, animals, and diseases',
@@ -298,7 +298,7 @@ class Grade12SocialStudiesSeeder extends Seeder
 
             // Questions from 2016 History Entrance Exam (Questions 21-40)
             [
-                'question' => 'With which one of the following ideas or institutions is capitalism associated?',
+                'question_text' => 'With which one of the following ideas or institutions is capitalism associated?',
                 'options' => [
                     'Serfdom',
                     'Equality of classes',
@@ -309,7 +309,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Economic Systems / Emergence of Capitalism'
             ],
             [
-                'question' => 'What was the fundamental organizational change that led to the Industrial Revolution?',
+                'question_text' => 'What was the fundamental organizational change that led to the Industrial Revolution?',
                 'options' => [
                     'The shift from the dispersed system to factory production',
                     'The replacement of animal and human labor by machines',
@@ -320,7 +320,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Industrial Revolution'
             ],
             [
-                'question' => 'Which of the following was a consequence of the American Civil War?',
+                'question_text' => 'Which of the following was a consequence of the American Civil War?',
                 'options' => [
                     'The expansion of slavery',
                     'The preservation of the Union',
@@ -331,7 +331,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'American Civil War and its Consequences'
             ],
             [
-                'question' => 'What was the main cause of the French Revolution?',
+                'question_text' => 'What was the main cause of the French Revolution?',
                 'options' => [
                     'Foreign invasion',
                     'Economic crisis and social inequality',
@@ -342,7 +342,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Causes of the French Revolution'
             ],
             [
-                'question' => 'Which event symbolized the beginning of the French Revolution?',
+                'question_text' => 'Which event symbolized the beginning of the French Revolution?',
                 'options' => [
                     'The Storming of the Bastille',
                     'The Tennis Court Oath',
@@ -353,7 +353,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Key Events of the French Revolution'
             ],
             [
-                'question' => 'What was the main achievement of Napoleon Bonaparte?',
+                'question_text' => 'What was the main achievement of Napoleon Bonaparte?',
                 'options' => [
                     'The establishment of democracy',
                     'The spread of nationalism',
@@ -364,7 +364,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Napoleonic Era and Legal Reform'
             ],
             [
-                'question' => 'Which movement advocated for women\'s rights in the 19th century?',
+                'question_text' => 'Which movement advocated for women\'s rights in the 19th century?',
                 'options' => [
                     'The Enlightenment',
                     'The Romantic movement',
@@ -375,7 +375,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Women\'s Rights and Social Movements'
             ],
             [
-                'question' => 'What was the main cause of World War I?',
+                'question_text' => 'What was the main cause of World War I?',
                 'options' => [
                     'Economic competition',
                     'Nationalism and alliance systems',
@@ -386,7 +386,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Causes of World War I'
             ],
             [
-                'question' => 'Which event triggered World War I?',
+                'question_text' => 'Which event triggered World War I?',
                 'options' => [
                     'The assassination of Archduke Franz Ferdinand',
                     'The German invasion of Belgium',
@@ -397,7 +397,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Outbreak of World War I'
             ],
             [
-                'question' => 'What was the main consequence of the Russian Revolution of 1917?',
+                'question_text' => 'What was the main consequence of the Russian Revolution of 1917?',
                 'options' => [
                     'The establishment of democracy',
                     'The creation of the Soviet Union',
@@ -408,7 +408,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Russian Revolution and Soviet Union'
             ],
             [
-                'question' => 'Which policy characterized the Soviet Union under Stalin?',
+                'question_text' => 'Which policy characterized the Soviet Union under Stalin?',
                 'options' => [
                     'Democratic socialism',
                     'Market communism',
@@ -419,7 +419,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Stalinism and Soviet Totalitarianism'
             ],
             [
-                'question' => 'What was the main cause of the Great Depression?',
+                'question_text' => 'What was the main cause of the Great Depression?',
                 'options' => [
                     'World War I',
                     'Stock market crash and economic policies',
@@ -430,7 +430,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Great Depression and Economic Crisis'
             ],
             [
-                'question' => 'Which ideology emerged as a response to the Great Depression?',
+                'question_text' => 'Which ideology emerged as a response to the Great Depression?',
                 'options' => [
                     'Classical liberalism',
                     'Keynesian economics',
@@ -441,7 +441,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Economic Responses to the Great Depression'
             ],
             [
-                'question' => 'What was the main cause of World War II?',
+                'question_text' => 'What was the main cause of World War II?',
                 'options' => [
                     'Economic depression',
                     'Aggressive expansion by fascist powers',
@@ -452,7 +452,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Causes of World War II'
             ],
             [
-                'question' => 'Which event marked the beginning of World War II in Europe?',
+                'question_text' => 'Which event marked the beginning of World War II in Europe?',
                 'options' => [
                     'The German invasion of Poland',
                     'The Munich Agreement',
@@ -463,7 +463,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Beginning of World War II'
             ],
             [
-                'question' => 'What was the significance of the Battle of Stalingrad?',
+                'question_text' => 'What was the significance of the Battle of Stalingrad?',
                 'options' => [
                     'It ended the war in Europe',
                     'It turned the tide against Germany',
@@ -474,7 +474,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Turning Points of World War II'
             ],
             [
-                'question' => 'Which event ended World War II in the Pacific?',
+                'question_text' => 'Which event ended World War II in the Pacific?',
                 'options' => [
                     'The Battle of Midway',
                     'The bombing of Hiroshima and Nagasaki',
@@ -485,7 +485,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'End of World War II in Pacific'
             ],
             [
-                'question' => 'What was the main outcome of the Yalta Conference?',
+                'question_text' => 'What was the main outcome of the Yalta Conference?',
                 'options' => [
                     'The division of Germany',
                     'The formation of the United Nations',
@@ -496,7 +496,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Post-War Conferences and International Order'
             ],
             [
-                'question' => 'Which characterized the Cold War era?',
+                'question_text' => 'Which characterized the Cold War era?',
                 'options' => [
                     'Direct military conflict',
                     'Ideological competition and proxy wars',
@@ -509,7 +509,7 @@ class Grade12SocialStudiesSeeder extends Seeder
 
             // Questions from 2015-2023 History EUEE (Questions 41-60)
             [
-                'question' => 'Which one of the following was a factor for the Oromo population movement of the 16th century?',
+                'question_text' => 'Which one of the following was a factor for the Oromo population movement of the 16th century?',
                 'options' => [
                     'The desire to expand Oromo religion',
                     'The desire to find new pastures for cattle',
@@ -520,7 +520,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Oromo Population Movement'
             ],
             [
-                'question' => 'What challenge did Emperor Serse Dingil face beyond the Mereb River in the 1570s?',
+                'question_text' => 'What challenge did Emperor Serse Dingil face beyond the Mereb River in the 1570s?',
                 'options' => [
                     'Turkish expansionism',
                     'Disobedience from the na\'ibs of Arkiko',
@@ -531,7 +531,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Reign of Emperor Serse Dingil (1563–1597)'
             ],
             [
-                'question' => 'What achievements earned Iyasu I the nickname "Iyasu the Great"?',
+                'question_text' => 'What achievements earned Iyasu I the nickname "Iyasu the Great"?',
                 'options' => [
                     'The successful campaign against the Funj Sultanate in the west',
                     'Revision of works related to the legal code and taxation',
@@ -542,7 +542,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Reign of Emperor Iyasu I (1682–1706)'
             ],
             [
-                'question' => 'What was the main contribution of Emperor Tewodros II to Ethiopian modernization?',
+                'question_text' => 'What was the main contribution of Emperor Tewodros II to Ethiopian modernization?',
                 'options' => [
                     'Introduction of firearms',
                     'Establishment of modern army',
@@ -553,7 +553,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Emperor Tewodros II and Modernization'
             ],
             [
-                'question' => 'Which battle marked the end of Ethiopian independence before the Italian occupation?',
+                'question_text' => 'Which battle marked the end of Ethiopian independence before the Italian occupation?',
                 'options' => [
                     'Battle of Adwa',
                     'Battle of Magdala',
@@ -564,7 +564,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ethiopian Resistance and Colonial Encroachment'
             ],
             [
-                'question' => 'What was the main purpose of the Scramble for Africa?',
+                'question_text' => 'What was the main purpose of the Scramble for Africa?',
                 'options' => [
                     'Spread of Christianity',
                     'Economic exploitation and colonization',
@@ -575,7 +575,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Scramble for Africa'
             ],
             [
-                'question' => 'Which African country successfully resisted European colonization in the 19th century?',
+                'question_text' => 'Which African country successfully resisted European colonization in the 19th century?',
                 'options' => [
                     'Egypt',
                     'South Africa',
@@ -586,7 +586,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'African Resistance to Colonialism'
             ],
             [
-                'question' => 'What was the significance of the Berlin Conference of 1884-85?',
+                'question_text' => 'What was the significance of the Berlin Conference of 1884-85?',
                 'options' => [
                     'It ended slavery in Africa',
                     'It established rules for African colonization',
@@ -597,7 +597,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Berlin Conference and African Partition'
             ],
             [
-                'question' => 'Which factor contributed to the decline of the Ottoman Empire?',
+                'question_text' => 'Which factor contributed to the decline of the Ottoman Empire?',
                 'options' => [
                     'Military weakness',
                     'Nationalist movements',
@@ -608,7 +608,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Decline of the Ottoman Empire'
             ],
             [
-                'question' => 'What was the main achievement of Mustafa Kemal Atatürk?',
+                'question_text' => 'What was the main achievement of Mustafa Kemal Atatürk?',
                 'options' => [
                     'Restoration of the Ottoman Empire',
                     'Modernization and secularization of Turkey',
@@ -619,7 +619,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Atatürk and Turkish Modernization'
             ],
             [
-                'question' => 'Which event marked the beginning of decolonization after World War II?',
+                'question_text' => 'Which event marked the beginning of decolonization after World War II?',
                 'options' => [
                     'Indian independence',
                     'Chinese revolution',
@@ -630,7 +630,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Decolonization and Post-War Independence'
             ],
             [
-                'question' => 'What was the main principle of the Non-Aligned Movement?',
+                'question_text' => 'What was the main principle of the Non-Aligned Movement?',
                 'options' => [
                     'Military neutrality',
                     'Political independence from superpowers',
@@ -641,7 +641,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Non-Aligned Movement'
             ],
             [
-                'question' => 'Which characterized post-colonial African states?',
+                'question_text' => 'Which characterized post-colonial African states?',
                 'options' => [
                     'Political stability',
                     'Economic prosperity',
@@ -652,7 +652,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Post-Colonial African Development'
             ],
             [
-                'question' => 'What was the main cause of the Ethiopian Revolution of 1974?',
+                'question_text' => 'What was the main cause of the Ethiopian Revolution of 1974?',
                 'options' => [
                     'Economic crisis',
                     'Political oppression',
@@ -663,7 +663,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ethiopian Revolution of 1974'
             ],
             [
-                'question' => 'Which ideology characterized the Derg regime in Ethiopia?',
+                'question_text' => 'Which ideology characterized the Derg regime in Ethiopia?',
                 'options' => [
                     'Democratic socialism',
                     'Marxist-Leninist communism',
@@ -674,7 +674,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Derg Regime'
             ],
             [
-                'question' => 'What was the main outcome of the Eritrean War of Independence?',
+                'question_text' => 'What was the main outcome of the Eritrean War of Independence?',
                 'options' => [
                     'Eritrean autonomy within Ethiopia',
                     'Eritrean independence',
@@ -685,7 +685,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Eritrean Independence'
             ],
             [
-                'question' => 'Which characterized global politics after the Cold War?',
+                'question_text' => 'Which characterized global politics after the Cold War?',
                 'options' => [
                     'Bipolar world order',
                     'Unipolar American dominance',
@@ -696,7 +696,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Post-Cold War Global Order'
             ],
             [
-                'question' => 'What was the main challenge facing African states in the 21st century?',
+                'question_text' => 'What was the main challenge facing African states in the 21st century?',
                 'options' => [
                     'Political instability',
                     'Economic development',
@@ -707,7 +707,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary African Challenges'
             ],
             [
-                'question' => 'Which characterized the process of globalization?',
+                'question_text' => 'Which characterized the process of globalization?',
                 'options' => [
                     'Economic integration',
                     'Cultural exchange',
@@ -720,7 +720,7 @@ class Grade12SocialStudiesSeeder extends Seeder
 
             // Additional questions to reach 100 total (Questions 61-100)
             [
-                'question' => 'What was the main feature of the Neolithic Revolution?',
+                'question_text' => 'What was the main feature of the Neolithic Revolution?',
                 'options' => [
                     'Development of agriculture',
                     'Discovery of fire',
@@ -731,7 +731,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Neolithic Revolution and Early Agriculture'
             ],
             [
-                'question' => 'Which river valley civilization developed writing first?',
+                'question_text' => 'Which river valley civilization developed writing first?',
                 'options' => [
                     'Nile Valley',
                     'Mesopotamia',
@@ -742,7 +742,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Development of Writing Systems'
             ],
             [
-                'question' => 'What was the main contribution of ancient Greece to Western civilization?',
+                'question_text' => 'What was the main contribution of ancient Greece to Western civilization?',
                 'options' => [
                     'Democracy and philosophy',
                     'Military conquest',
@@ -753,7 +753,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Ancient Greek Contributions'
             ],
             [
-                'question' => 'Which legal code influenced modern legal systems?',
+                'question_text' => 'Which legal code influenced modern legal systems?',
                 'options' => [
                     'Code of Hammurabi',
                     'Roman Law',
@@ -764,7 +764,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Development of Legal Systems'
             ],
             [
-                'question' => 'What was the main achievement of the Roman Empire?',
+                'question_text' => 'What was the main achievement of the Roman Empire?',
                 'options' => [
                     'Military conquest',
                     'Legal administration',
@@ -775,7 +775,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Roman Empire Achievements'
             ],
             [
-                'question' => 'Which religion originated in the Indian subcontinent?',
+                'question_text' => 'Which religion originated in the Indian subcontinent?',
                 'options' => [
                     'Buddhism',
                     'Christianity',
@@ -786,7 +786,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Origin of World Religions'
             ],
             [
-                'question' => 'What was the main feature of medieval European society?',
+                'question_text' => 'What was the main feature of medieval European society?',
                 'options' => [
                     'Feudalism',
                     'Democracy',
@@ -797,7 +797,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Medieval European Social Structure'
             ],
             [
-                'question' => 'Which empire dominated the Americas before European conquest?',
+                'question_text' => 'Which empire dominated the Americas before European conquest?',
                 'options' => [
                     'Aztec Empire',
                     'Inca Empire',
@@ -808,7 +808,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Pre-Columbian American Civilizations'
             ],
             [
-                'question' => 'What was the main impact of the Mongol Empire?',
+                'question_text' => 'What was the main impact of the Mongol Empire?',
                 'options' => [
                     'Destruction of civilizations',
                     'Facilitation of trade and communication',
@@ -819,7 +819,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Mongol Empire and Global Impact'
             ],
             [
-                'question' => 'Which invention revolutionized communication in the 19th century?',
+                'question_text' => 'Which invention revolutionized communication in the 19th century?',
                 'options' => [
                     'Telephone',
                     'Telegraph',
@@ -830,7 +830,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Communication Technology'
             ],
             [
-                'question' => 'What was the main cause of the American Revolution?',
+                'question_text' => 'What was the main cause of the American Revolution?',
                 'options' => [
                     'Taxation without representation',
                     'Religious persecution',
@@ -841,7 +841,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'American Revolution'
             ],
             [
-                'question' => 'Which document established American democracy?',
+                'question_text' => 'Which document established American democracy?',
                 'options' => [
                     'Declaration of Independence',
                     'Constitution',
@@ -852,7 +852,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'American Constitutional Development'
             ],
             [
-                'question' => 'What was the main feature of the Industrial Revolution?',
+                'question_text' => 'What was the main feature of the Industrial Revolution?',
                 'options' => [
                     'Agricultural development',
                     'Manufacturing mechanization',
@@ -863,7 +863,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Industrial Revolution Features'
             ],
             [
-                'question' => 'Which theory explained biological evolution?',
+                'question_text' => 'Which theory explained biological evolution?',
                 'options' => [
                     'Creationism',
                     'Lamarckism',
@@ -874,7 +874,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Theory of Evolution'
             ],
             [
-                'question' => 'What was the main impact of the Enlightenment?',
+                'question_text' => 'What was the main impact of the Enlightenment?',
                 'options' => [
                     'Religious revival',
                     'Scientific advancement',
@@ -885,7 +885,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'The Enlightenment and Social Change'
             ],
             [
-                'question' => 'Which movement advocated for workers\' rights?',
+                'question_text' => 'Which movement advocated for workers\' rights?',
                 'options' => [
                     'Liberalism',
                     'Conservatism',
@@ -896,7 +896,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Labor Movement and Workers\' Rights'
             ],
             [
-                'question' => 'What was the main cause of the Irish independence movement?',
+                'question_text' => 'What was the main cause of the Irish independence movement?',
                 'options' => [
                     'Economic hardship',
                     'Religious discrimination',
@@ -907,7 +907,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Irish Independence Movement'
             ],
             [
-                'question' => 'Which characterized the interwar period (1918-1939)?',
+                'question_text' => 'Which characterized the interwar period (1918-1939)?',
                 'options' => [
                     'Economic prosperity',
                     'Political stability',
@@ -918,7 +918,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Interwar Period Challenges'
             ],
             [
-                'question' => 'What was the main purpose of the United Nations?',
+                'question_text' => 'What was the main purpose of the United Nations?',
                 'options' => [
                     'Military alliance',
                     'Economic cooperation',
@@ -929,7 +929,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'United Nations and International Organization'
             ],
             [
-                'question' => 'Which characterized the Civil Rights Movement in the US?',
+                'question_text' => 'Which characterized the Civil Rights Movement in the US?',
                 'options' => [
                     'Violent revolution',
                     'Nonviolent resistance',
@@ -940,7 +940,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Civil Rights Movement'
             ],
             [
-                'question' => 'What was the main achievement of decolonization?',
+                'question_text' => 'What was the main achievement of decolonization?',
                 'options' => [
                     'Political independence',
                     'Economic development',
@@ -951,7 +951,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Decolonization Outcomes'
             ],
             [
-                'question' => 'Which characterized the digital revolution?',
+                'question_text' => 'Which characterized the digital revolution?',
                 'options' => [
                     'Industrial automation',
                     'Information technology',
@@ -962,7 +962,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Digital Revolution and Information Age'
             ],
             [
-                'question' => 'What was the main challenge of environmental protection?',
+                'question_text' => 'What was the main challenge of environmental protection?',
                 'options' => [
                     'Economic development',
                     'Climate change',
@@ -973,7 +973,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Environmental Protection and Sustainability'
             ],
             [
-                'question' => 'Which characterized contemporary global economy?',
+                'question_text' => 'Which characterized contemporary global economy?',
                 'options' => [
                     'National economies',
                     'Regional integration',
@@ -984,7 +984,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary Global Economy'
             ],
             [
-                'question' => 'What was the main feature of post-industrial society?',
+                'question_text' => 'What was the main feature of post-industrial society?',
                 'options' => [
                     'Manufacturing dominance',
                     'Service sector growth',
@@ -995,7 +995,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Post-Industrial Society'
             ],
             [
-                'question' => 'Which characterized modern international relations?',
+                'question_text' => 'Which characterized modern international relations?',
                 'options' => [
                     'Military conflict',
                     'Diplomatic cooperation',
@@ -1006,7 +1006,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern International Relations'
             ],
             [
-                'question' => 'What was the main achievement of women\'s liberation movement?',
+                'question_text' => 'What was the main achievement of women\'s liberation movement?',
                 'options' => [
                     'Political equality',
                     'Economic independence',
@@ -1017,7 +1017,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Women\'s Liberation Movement'
             ],
             [
-                'question' => 'Which characterized contemporary African development?',
+                'question_text' => 'Which characterized contemporary African development?',
                 'options' => [
                     'Economic growth',
                     'Political stability',
@@ -1028,7 +1028,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary African Development'
             ],
             [
-                'question' => 'What was the main challenge of urbanization?',
+                'question_text' => 'What was the main challenge of urbanization?',
                 'options' => [
                     'Housing shortage',
                     'Infrastructure development',
@@ -1039,7 +1039,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Urbanization Challenges'
             ],
             [
-                'question' => 'Which characterized modern education systems?',
+                'question_text' => 'Which characterized modern education systems?',
                 'options' => [
                     'Traditional methods',
                     'Technology integration',
@@ -1050,7 +1050,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern Education Systems'
             ],
             [
-                'question' => 'What was the main feature of contemporary media?',
+                'question_text' => 'What was the main feature of contemporary media?',
                 'options' => [
                     'Print dominance',
                     'Broadcast television',
@@ -1061,7 +1061,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary Media Landscape'
             ],
             [
-                'question' => 'Which characterized modern healthcare?',
+                'question_text' => 'Which characterized modern healthcare?',
                 'options' => [
                     'Traditional medicine',
                     'Technological advancement',
@@ -1072,7 +1072,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern Healthcare Systems'
             ],
             [
-                'question' => 'What was the main challenge of population growth?',
+                'question_text' => 'What was the main challenge of population growth?',
                 'options' => [
                     'Resource depletion',
                     'Environmental impact',
@@ -1083,7 +1083,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Population Growth Challenges'
             ],
             [
-                'question' => 'Which characterized contemporary international development?',
+                'question_text' => 'Which characterized contemporary international development?',
                 'options' => [
                     'Economic aid',
                     'Technical assistance',
@@ -1094,7 +1094,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary International Development'
             ],
             [
-                'question' => 'What was the main feature of modern transportation?',
+                'question_text' => 'What was the main feature of modern transportation?',
                 'options' => [
                     'Rail networks',
                     'Air travel',
@@ -1105,7 +1105,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern Transportation Systems'
             ],
             [
-                'question' => 'Which characterized contemporary energy systems?',
+                'question_text' => 'Which characterized contemporary energy systems?',
                 'options' => [
                     'Fossil fuel dependence',
                     'Renewable energy growth',
@@ -1116,7 +1116,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary Energy Systems'
             ],
             [
-                'question' => 'What was the main challenge of climate change?',
+                'question_text' => 'What was the main challenge of climate change?',
                 'options' => [
                     'Global warming',
                     'Sea level rise',
@@ -1127,7 +1127,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Climate Change Challenges'
             ],
             [
-                'question' => 'Which characterized modern governance?',
+                'question_text' => 'Which characterized modern governance?',
                 'options' => [
                     'Authoritarian rule',
                     'Democratic participation',
@@ -1138,7 +1138,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern Governance Systems'
             ],
             [
-                'question' => 'What was the main achievement of human rights movements?',
+                'question_text' => 'What was the main achievement of human rights movements?',
                 'options' => [
                     'Legal recognition',
                     'Social acceptance',
@@ -1149,7 +1149,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Human Rights Movements'
             ],
             [
-                'question' => 'Which characterized contemporary social change?',
+                'question_text' => 'Which characterized contemporary social change?',
                 'options' => [
                     'Traditional values',
                     'Global influences',
@@ -1160,7 +1160,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary Social Change'
             ],
             [
-                'question' => 'What was the main feature of modern science?',
+                'question_text' => 'What was the main feature of modern science?',
                 'options' => [
                     'Theoretical research',
                     'Applied technology',
@@ -1171,7 +1171,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Modern Scientific Development'
             ],
             [
-                'question' => 'Which characterized contemporary cultural exchange?',
+                'question_text' => 'Which characterized contemporary cultural exchange?',
                 'options' => [
                     'Western dominance',
                     'Local preservation',
@@ -1182,7 +1182,7 @@ class Grade12SocialStudiesSeeder extends Seeder
                 'topic' => 'Contemporary Cultural Exchange'
             ],
             [
-                'question' => 'What was the main challenge of sustainable development?',
+                'question_text' => 'What was the main challenge of sustainable development?',
                 'options' => [
                     'Economic growth',
                     'Environmental protection',

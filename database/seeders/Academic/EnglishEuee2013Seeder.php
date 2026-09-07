@@ -89,7 +89,7 @@ class EnglishEuee2013Seeder extends Seeder
         return [
             // Section One: Questions 1-50
             [
-                'question' => 'Which one of following lines is most likely taken from an informal letter?',
+                'question_text' => 'Which one of following lines is most likely taken from an informal letter?',
                 'options' => [
                     'We have received a letter of your complaints about service you....',
                     'I am writing this letter to invite you to my birthday party which will be....',
@@ -100,7 +100,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Letter Writing'
             ],
             [
-                'question' => 'Which one of following is a possible closing salutation to an informal letter?',
+                'question_text' => 'Which one of following is a possible closing salutation to an informal letter?',
                 'options' => [
                     'Yours truly',
                     'Regards',
@@ -111,7 +111,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Letter Writing'
             ],
             [
-                'question' => 'In an informal letter, which one of following comes following date?',
+                'question_text' => 'In an informal letter, which one of following comes following date?',
                 'options' => [
                     'Receiver\'s address',
                     'Body',
@@ -122,7 +122,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Letter Writing'
             ],
             [
-                'question' => 'What is main idea of paragraph about animal communication?',
+                'question_text' => 'What is main idea of paragraph about animal communication?',
                 'options' => [
                     'Snakes and other animals have a way of warning predators.',
                     'Young chicks communicate with mothers when hungry.',
@@ -133,7 +133,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension'
             ],
             [
-                'question' => 'Which one of following is main idea of paragraph about African Nations Cup?',
+                'question_text' => 'Which one of following is main idea of paragraph about African Nations Cup?',
                 'options' => [
                     'The history of African Nations Cup goes back to 1957.',
                     'Many African countries had national clubs.',
@@ -144,7 +144,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Main Idea Identification'
             ],
             [
-                'question' => 'Arrange sentences correctly.',
+                'question_text' => 'Arrange sentences correctly.',
                 'options' => [
                     'edbac',
                     'dceab',
@@ -155,7 +155,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Paragraph Coherence'
             ],
             [
-                'question' => 'Arrange sentences correctly.',
+                'question_text' => 'Arrange sentences correctly.',
                 'options' => [
                     'cedab',
                     'dceba',
@@ -166,7 +166,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Paragraph Coherence'
             ],
             [
-                'question' => 'Arrange sentences correctly.',
+                'question_text' => 'Arrange sentences correctly.',
                 'options' => [
                     'badec',
                     'baecd',
@@ -177,7 +177,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Paragraph Coherence'
             ],
             [
-                'question' => 'Arrange sentences correctly.',
+                'question_text' => 'Arrange sentences correctly.',
                 'options' => [
                     'cebad',
                     'cbead',
@@ -188,7 +188,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Paragraph Coherence'
             ],
             [
-                'question' => 'Rearrange words correctly."in you girl about slim, are pretty talking neighborhood tall, this?"',
+                'question_text' => 'Rearrange words correctly."in you girl about slim, are pretty talking neighborhood tall, this?"',
                 'options' => [
                     'Are you this pretty, tall, slim girl talking about in neighborhood?',
                     'You are about pretty, talking, tall girl in this slim neighborhood?',
@@ -199,7 +199,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Word Order'
             ],
             [
-                'question' => 'Rearrange words correctly."were they fifty and made they happy birr some."',
+                'question_text' => 'Rearrange words correctly."were they fifty and made they happy birr some."',
                 'options' => [
                     'They made some fifty birr and they were happy.',
                     'They made fifty birr and some they were happy.',
@@ -210,7 +210,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Word Order'
             ],
             [
-                'question' => 'Rearrange words correctly."better you you listen they tell what to."',
+                'question_text' => 'Rearrange words correctly."better you you listen they tell what to."',
                 'options' => [
                     'They better listen you to what you tell.',
                     'Better you listen what they tell to you.',
@@ -221,7 +221,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Word Order'
             ],
             [
-                'question' => 'Which sentence is correctly punctuated and capitalized?',
+                'question_text' => 'Which sentence is correctly punctuated and capitalized?',
                 'options' => [
                     'They will all receive standard discount ie., 25%.',
                     'She told me that items will be delivered at 3:30. pm.',
@@ -232,7 +232,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Punctuation and Capitalization'
             ],
             [
-                'question' => 'Choose correctly punctuated sentence.',
+                'question_text' => 'Choose correctly punctuated sentence.',
                 'options' => [
                     'What do you think of his new book, "Kind Is Not Kind?"',
                     'I can change my decision to sell house, can\'t I, whenever I wish?',
@@ -243,7 +243,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Punctuation and Capitalization'
             ],
             [
-                'question' => 'Choose correctly punctuated sentence.',
+                'question_text' => 'Choose correctly punctuated sentence.',
                 'options' => [
                     'Kindly, donate shirts, jackets, trousers, shoes and even bags.',
                     'Kindly donate, shirts, jackets, trousers, shoes and even bags.',
@@ -254,7 +254,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Punctuation and Capitalization'
             ],
             [
-                'question' => 'Choose correctly spelled word.',
+                'question_text' => 'Choose correctly spelled word.',
                 'options' => [
                     'partcipation',
                     'Convienced',
@@ -265,7 +265,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Spelling'
             ],
             [
-                'question' => 'Choose correctly spelled word.',
+                'question_text' => 'Choose correctly spelled word.',
                 'options' => [
                     'vaccination',
                     'programne',
@@ -276,7 +276,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Spelling'
             ],
             [
-                'question' => 'Gaga: Who is a famous Ethiopian singer you admire?',
+                'question_text' => 'Gaga: Who is a famous Ethiopian singer you admire?',
                 'options' => [
                     'Many people admire Tilahun Gesesse.',
                     'There are lots of famous Ethiopian singers.',
@@ -287,7 +287,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Birru: Shall we report case to the deputy manager?',
+                'question_text' => 'Birru: Shall we report case to the deputy manager?',
                 'options' => [
                     'I think it would be safe if you report it.',
                     'What is deputy manager doing?',
@@ -298,7 +298,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Abush: ______ Friend: My dream is actually to visit Japan.',
+                'question_text' => 'Abush: ______ Friend: My dream is actually to visit Japan.',
                 'options' => [
                     'Which country in world is attractive to you?',
                     'Which place in world do you want to visit?',
@@ -309,7 +309,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Policeman: Tell me what you saw happening at scene of incident. Witness:',
+                'question_text' => 'Policeman: Tell me what you saw happening at scene of incident. Witness:',
                 'options' => [
                     'The scene was full of people as usual.',
                     'I saw a crowd of people wandering around.',
@@ -320,7 +320,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Tsehay: Inflation has got out of control. It has become hard to afford bread. Finote:',
+                'question_text' => 'Tsehay: Inflation has got out of control. It has become hard to afford bread. Finote:',
                 'options' => [
                     'Inflation? But there are people who have money to burn.',
                     'Sure, but another problem is that you can\'t even find items you want.',
@@ -331,7 +331,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Boss: Novice employees have not been included in scheme this time. Employee:',
+                'question_text' => 'Boss: Novice employees have not been included in scheme this time. Employee:',
                 'options' => [
                     'Why do you hate novice employees?',
                     'Novice employees are hard working.',
@@ -342,7 +342,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Peter: I suspect I caught current virus. Shall I go and rest? Did:',
+                'question_text' => 'Peter: I suspect I caught current virus. Shall I go and rest? Did:',
                 'options' => [
                     'Where have you been these days?',
                     'I would advise you to get tested.',
@@ -353,7 +353,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Staff: Why hasn\'t the manager himself come? Deputy:',
+                'question_text' => 'Staff: Why hasn\'t the manager himself come? Deputy:',
                 'options' => [
                     'What are your complaints?',
                     'The manager wanted me to represent him.',
@@ -364,7 +364,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Ahmed: How did China develop so quickly? Nejat:',
+                'question_text' => 'Ahmed: How did China develop so quickly? Nejat:',
                 'options' => [
                     'How many years did it take?',
                     'A lot of countries have done it.',
@@ -375,7 +375,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Holala: Could life exist without water? Mola:',
+                'question_text' => 'Holala: Could life exist without water? Mola:',
                 'options' => [
                     'We don\'t value water enough.',
                     'Is there anything more important than water?',
@@ -386,7 +386,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Audience: Sir, can I ask a question before you go? Speaker:',
+                'question_text' => 'Audience: Sir, can I ask a question before you go? Speaker:',
                 'options' => [
                     'Thank you all for your attention.',
                     'Let me move on to raw materials.',
@@ -397,7 +397,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Public Speaking'
             ],
             [
-                'question' => 'Tilahun: Let\'s get them back by force. Asmara:',
+                'question_text' => 'Tilahun: Let\'s get them back by force. Asmara:',
                 'options' => [
                     'Violence has become rampant.',
                     'What caused the conflict?',
@@ -408,7 +408,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Tigist: Why did you choose to be a hostess? Lilu:',
+                'question_text' => 'Tigist: Why did you choose to be a hostess? Lilu:',
                 'options' => [
                     'You don\'t know what it took me.',
                     'Many girls are hostesses.',
@@ -419,7 +419,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Hussein: What do you mean by "education is not financially rewarding"? Bilal:',
+                'question_text' => 'Hussein: What do you mean by "education is not financially rewarding"? Bilal:',
                 'options' => [
                     'A degree is materially demanding.',
                     'Many educated people are jobless.',
@@ -430,7 +430,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Melkam: Should we send delegates and convince them? Belay:',
+                'question_text' => 'Melkam: Should we send delegates and convince them? Belay:',
                 'options' => [
                     'There is no point in doing that.',
                     'Convincing people needs skill.',
@@ -441,7 +441,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Kuku: BMC Company is going bankrupt. Zeritu:',
+                'question_text' => 'Kuku: BMC Company is going bankrupt. Zeritu:',
                 'options' => [
                     'Better managers could come in.',
                     'Unity is only solution.',
@@ -452,7 +452,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Chimsa: I sense danger looming. Galgalo:',
+                'question_text' => 'Chimsa: I sense danger looming. Galgalo:',
                 'options' => [
                     'Things will improve soon.',
                     'It is frustrating.',
@@ -463,7 +463,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Risom: Have you seen Ghidey\'s new jacket? Kibrom:',
+                'question_text' => 'Risom: Have you seen Ghidey\'s new jacket? Kibrom:',
                 'options' => [
                     'That boutique sells nice jackets.',
                     'Ghidey is too showy.',
@@ -474,7 +474,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Journalist: Welcome to our program "Politics and Politicians". Interviewee:',
+                'question_text' => 'Journalist: Welcome to our program "Politics and Politicians". Interviewee:',
                 'options' => [
                     'I follow program regularly.',
                     'Thank you for inviting me.',
@@ -485,7 +485,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Interview Skills'
             ],
             [
-                'question' => 'Alambo: Elders should impose sanctions on these young people. Jikamo:',
+                'question_text' => 'Alambo: Elders should impose sanctions on these young people. Jikamo:',
                 'options' => [
                     'How many elders are here?',
                     'I\'m not with you.',
@@ -496,7 +496,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Titi: Shall I quit education and get married? Sister:',
+                'question_text' => 'Titi: Shall I quit education and get married? Sister:',
                 'options' => [
                     'You\'d better get your degree first.',
                     'Marriage is important.',
@@ -507,7 +507,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Hawulet: What offends Melat? Woinitu:',
+                'question_text' => 'Hawulet: What offends Melat? Woinitu:',
                 'options' => [
                     'If you tell her she is not beautiful, she gets mad.',
                     'Some people offend her.',
@@ -518,7 +518,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Evictees: Thank you for your assistance! Donor:',
+                'question_text' => 'Evictees: Thank you for your assistance! Donor:',
                 'options' => [
                     'It gives me pleasure to help at this difficult time.',
                     'The agents behind your eviction will be punished.',
@@ -529,7 +529,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Obang: My computer suddenly shut down. Technician:',
+                'question_text' => 'Obang: My computer suddenly shut down. Technician:',
                 'options' => [
                     'I hope it is not a virus.',
                     'Mine has never done that.',
@@ -540,7 +540,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Ambassador: What is required for a driving license? You:',
+                'question_text' => 'Ambassador: What is required for a driving license? You:',
                 'options' => [
                     'How many sons do you have?',
                     'Driving is not difficult.',
@@ -551,7 +551,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Shashitu: Are there twins in your family? Sintayehu:',
+                'question_text' => 'Shashitu: Are there twins in your family? Sintayehu:',
                 'options' => [
                     'You mean sisters and brothers?',
                     'We have none.',
@@ -562,7 +562,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Communicative English'
             ],
             [
-                'question' => 'Until the world is fully vaccinated against COVID-19, global economy will not resume activity.',
+                'question_text' => 'Until the world is fully vaccinated against COVID-19, global economy will not resume activity.',
                 'options' => [
                     'Global economy will revive after vaccination.',
                     'Full vaccination is necessary for economic recovery.',
@@ -573,7 +573,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Sentence Comprehension'
             ],
             [
-                'question' => 'Stay aware and sensitive to children\'s emotional needs when expressing disapproval.',
+                'question_text' => 'Stay aware and sensitive to children\'s emotional needs when expressing disapproval.',
                 'options' => [
                     'Correct children without hurting feelings.',
                     'Ask children about emotions.',
@@ -584,7 +584,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Sentence Comprehension'
             ],
             [
-                'question' => 'They heard that ______ storing electronic materials was on fire.',
+                'question_text' => 'They heard that ______ storing electronic materials was on fire.',
                 'options' => [
                     'auditorium',
                     'classroom',
@@ -595,7 +595,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary'
             ],
             [
-                'question' => 'I enjoyed working with you and I ______ meeting you again.',
+                'question_text' => 'I enjoyed working with you and I ______ meeting you again.',
                 'options' => [
                     'look forward to',
                     'wish',
@@ -606,7 +606,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary'
             ],
             [
-                'question' => 'Everyone should know that ______ comes through hard work.',
+                'question_text' => 'Everyone should know that ______ comes through hard work.',
                 'options' => [
                     'popularity',
                     'prosperity',
@@ -617,7 +617,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary'
             ],
             [
-                'question' => 'Your room is still ______.',
+                'question_text' => 'Your room is still ______.',
                 'options' => [
                     'suffocated',
                     'crowded',
@@ -628,7 +628,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary'
             ],
             [
-                'question' => 'The rain brought game to an unexpected ______.',
+                'question_text' => 'The rain brought game to an unexpected ______.',
                 'options' => [
                     'finish',
                     'halt',
@@ -641,7 +641,7 @@ class EnglishEuee2013Seeder extends Seeder
             
             // Section Two: Vocabulary Substitution Questions 51-58
             [
-                'question' => 'Despite our resistance, he decided to quit his studies and take up music.',
+                'question_text' => 'Despite our resistance, he decided to quit his studies and take up music.',
                 'options' => [
                     'play',
                     'start',
@@ -652,7 +652,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Phrasal Verbs'
             ],
             [
-                'question' => 'A very important lesson I learnt from Kokeb is that you don\'t have to rely on anyone.',
+                'question_text' => 'A very important lesson I learnt from Kokeb is that you don\'t have to rely on anyone.',
                 'options' => [
                     'entreat',
                     'depend',
@@ -663,7 +663,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'Problems in this country are getting more and more complex from time to time. However, ways should be sought to overcome them.',
+                'question_text' => 'Problems in this country are getting more and more complex from time to time. However, ways should be sought to overcome them.',
                 'options' => [
                     'overpower',
                     'solve',
@@ -674,7 +674,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'If he is visually impaired, tell him he should learn how to use braille.',
+                'question_text' => 'If he is visually impaired, tell him he should learn how to use braille.',
                 'options' => [
                     'damaged',
                     'unable',
@@ -685,7 +685,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'It is important to conserve some of our peace building traditions.',
+                'question_text' => 'It is important to conserve some of our peace building traditions.',
                 'options' => [
                     'appreciate',
                     'stock',
@@ -696,7 +696,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'Why are you worried about her? I know she is capable.',
+                'question_text' => 'Why are you worried about her? I know she is capable.',
                 'options' => [
                     'competent',
                     'diligent',
@@ -707,7 +707,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'Your persistent complaints have now started to irritate me.',
+                'question_text' => 'Your persistent complaints have now started to irritate me.',
                 'options' => [
                     'annoy',
                     'itch',
@@ -718,7 +718,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Vocabulary Substitution – Synonyms'
             ],
             [
-                'question' => 'I heard a big bang in middle of night. Did firearms in the depot go off?',
+                'question_text' => 'I heard a big bang in middle of night. Did firearms in the depot go off?',
                 'options' => [
                     'burn down',
                     'catch fire',
@@ -731,7 +731,7 @@ class EnglishEuee2013Seeder extends Seeder
             
             // Section Three: Reading Comprehension Questions 59-70
             [
-                'question' => 'Ethiopia could manage climate change and HIV/AIDS infection:',
+                'question_text' => 'Ethiopia could manage climate change and HIV/AIDS infection:',
                 'options' => [
                     'by slowing industrialization to reduce carbon emission.',
                     'by reducing rural residents through urbanization.',
@@ -742,7 +742,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Main Idea'
             ],
             [
-                'question' => 'According to passage, drought and famine of Wollo demonstrates relationship between climate change and:',
+                'question_text' => 'According to passage, drought and famine of Wollo demonstrates relationship between climate change and:',
                 'options' => [
                     'infrastructure.',
                     'peasantry.',
@@ -753,7 +753,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Inference'
             ],
             [
-                'question' => 'According to passage, resettlement:',
+                'question_text' => 'According to passage, resettlement:',
                 'options' => [
                     'helps to use of technology.',
                     'creates better environment for giving health services.',
@@ -764,7 +764,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Supporting Details'
             ],
             [
-                'question' => 'The resettlement and villagization programs implemented by military government:',
+                'question_text' => 'The resettlement and villagization programs implemented by military government:',
                 'options' => [
                     'reduced environmental degradation.',
                     'raised agricultural productivity.',
@@ -775,7 +775,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Historical Context'
             ],
             [
-                'question' => 'Ethiopia has been experiencing the effects of climate change recurrently for many years. This implies Ethiopia has problems related to:',
+                'question_text' => 'Ethiopia has been experiencing the effects of climate change recurrently for many years. This implies Ethiopia has problems related to:',
                 'options' => [
                     'agricultural resources to feed its people.',
                     'preventing causes of climate change and its consequences.',
@@ -786,7 +786,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Interpretation'
             ],
             [
-                'question' => 'According to authors one of those given below is recommended to help deal with climate change:',
+                'question_text' => 'According to authors one of those given below is recommended to help deal with climate change:',
                 'options' => [
                     'commitment to gender equity.',
                     'modernize agriculture.',
@@ -797,7 +797,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Recommendations'
             ],
             [
-                'question' => 'In which of sentences in Paragraph one is the concept of diversity best reflected?',
+                'question_text' => 'In which of sentences in Paragraph one is the concept of diversity best reflected?',
                 'options' => [
                     'Sentence six',
                     'Sentence five',
@@ -808,7 +808,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Identifying Main Ideas'
             ],
             [
-                'question' => 'Which one of following is NOT implied in what the author states as reasons...',
+                'question_text' => 'Which one of following is NOT implied in what the author states as reasons...',
                 'options' => [
                     'Promoting cooperation',
                     'Encouraging understanding',
@@ -819,7 +819,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Inference'
             ],
             [
-                'question' => 'What does the word "this" in Paragraph 3, line 2, refer to?',
+                'question_text' => 'What does the word "this" in Paragraph 3, line 2, refer to?',
                 'options' => [
                     'The so called cultural barriers',
                     'Answers to curbing clashes',
@@ -830,7 +830,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Reference Words'
             ],
             [
-                'question' => 'According to the author, what is a possible advantage of diversity of human beings?',
+                'question_text' => 'According to the author, what is a possible advantage of diversity of human beings?',
                 'options' => [
                     'It has relieved us of worrying about eating differently.',
                     'It has allowed us to have enough of what we live on.',
@@ -841,7 +841,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Supporting Details'
             ],
             [
-                'question' => 'Given the objective realities in world today, what can we say about the author\'s remarks at the end of Paragraph 3?',
+                'question_text' => 'Given the objective realities in world today, what can we say about the author\'s remarks at the end of Paragraph 3?',
                 'options' => [
                     'They tend to be pessimistic.',
                     'They are rather too critical.',
@@ -852,7 +852,7 @@ class EnglishEuee2013Seeder extends Seeder
                 'topic' => 'Reading Comprehension – Author\'s Tone'
             ],
             [
-                'question' => 'What is the paradox about diversity being a blessing to humanity in enhancing equity in various sectors?',
+                'question_text' => 'What is the paradox about diversity being a blessing to humanity in enhancing equity in various sectors?',
                 'options' => [
                     'To most societies today, their diversity has become a source of atrocity.',
                     'Diversity has eliminated cultural differences.',

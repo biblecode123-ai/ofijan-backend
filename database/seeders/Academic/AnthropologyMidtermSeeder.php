@@ -104,252 +104,252 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== TRUE/FALSE QUESTIONS =====
             [
                 'type' => 'true_false',
-                'question' => 'The scope of anthropology is limited or linked by time and space.',
+                'question_text' => 'The scope of anthropology is limited or linked by time and space.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'The distinguishing feature of anthropology is its holistic approach.',
+                'question_text' => 'The distinguishing feature of anthropology is its holistic approach.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'The ultimate goal of Anthropology is to develop an integrated picture of humankind.',
+                'question_text' => 'The ultimate goal of Anthropology is to develop an integrated picture of humankind.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Anthropology studies both the biological and cultural attributes of human beings.',
+                'question_text' => 'Anthropology studies both the biological and cultural attributes of human beings.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Historically, anthropology was considered a "European discipline" and its practitioners are still exclusively from European countries.',
+                'question_text' => 'Historically, anthropology was considered a "European discipline" and its practitioners are still exclusively from European countries.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Anthropology as a discipline was born during the 19th century out of the intellectual atmosphere of the Enlightenment.',
+                'question_text' => 'Anthropology as a discipline was born during the 19th century out of the intellectual atmosphere of the Enlightenment.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Anthropologists are merely interested in the study of faraway and exotic communities living isolated from the influences of modernization.',
+                'question_text' => 'Anthropologists are merely interested in the study of faraway and exotic communities living isolated from the influences of modernization.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Anthropological study solely focuses on the insider\'s point of view.',
+                'question_text' => 'Anthropological study solely focuses on the insider\'s point of view.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Ethnographers predominantly focus on objective (etic) understanding to explore cultural variations.',
+                'question_text' => 'Ethnographers predominantly focus on objective (etic) understanding to explore cultural variations.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'To understand a certain belief or practice, anthropology must make value judgments.',
+                'question_text' => 'To understand a certain belief or practice, anthropology must make value judgments.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Human culture influences human biology, and the reverse is true.',
+                'question_text' => 'Human culture influences human biology, and the reverse is true.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'The meanings and definitions of ethnology and ethnography are completely indifferent (synonymous).',
+                'question_text' => 'The meanings and definitions of ethnology and ethnography are completely indifferent (synonymous).',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Just as ethnographers do, ethnologists conduct descriptive analysis of a particular culture.',
+                'question_text' => 'Just as ethnographers do, ethnologists conduct descriptive analysis of a particular culture.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Culture is a complex whole that consists of everything other than our belief system.',
+                'question_text' => 'Culture is a complex whole that consists of everything other than our belief system.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Culture is not culture unless it is shared.',
+                'question_text' => 'Culture is not culture unless it is shared.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Children acquire their parental culture biologically through genes.',
+                'question_text' => 'Children acquire their parental culture biologically through genes.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Culture has nothing to do with humans\' biological desires and needs.',
+                'question_text' => 'Culture has nothing to do with humans\' biological desires and needs.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Skin color (being black or white) is a good example of human culture.',
+                'question_text' => 'Skin color (being black or white) is a good example of human culture.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Just like any other living thing, human beings adapt to their environments solely through biological means, not cultural means.',
+                'question_text' => 'Just like any other living thing, human beings adapt to their environments solely through biological means, not cultural means.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'There is a natural or necessary connection between a symbol and what it symbolizes.',
+                'question_text' => 'There is a natural or necessary connection between a symbol and what it symbolizes.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Evolution is defined as change, variation, or modification in human physiology and anatomy over time.',
+                'question_text' => 'Evolution is defined as change, variation, or modification in human physiology and anatomy over time.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Race is more of a biological entity than a social construct.',
+                'question_text' => 'Race is more of a biological entity than a social construct.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'One of the biggest drawbacks of a polygynous marriage is the threat of jealousy among the co-wives of a husband.',
+                'question_text' => 'One of the biggest drawbacks of a polygynous marriage is the threat of jealousy among the co-wives of a husband.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Nuclear family structures are far more common in developing parts of the world than in industrialized countries.',
+                'question_text' => 'Nuclear family structures are far more common in developing parts of the world than in industrialized countries.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Organic, environmental, or animal remains found at an archaeological site can be considered ecofacts.',
+                'question_text' => 'Organic, environmental, or animal remains found at an archaeological site can be considered ecofacts.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Artifacts are material remains left behind in the past that can be retrieved for further analysis.',
+                'question_text' => 'Artifacts are material remains left behind in the past that can be retrieved for further analysis.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Socio-linguistics studies strictly about structural language grammar systems.',
+                'question_text' => 'Socio-linguistics studies strictly about structural language grammar systems.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Intra-ethnic conflict resolution institutions have equal potentials and jurisdiction in resolving both intra-ethnic and inter-ethnic conflicts.',
+                'question_text' => 'Intra-ethnic conflict resolution institutions have equal potentials and jurisdiction in resolving both intra-ethnic and inter-ethnic conflicts.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Marginalization is defined as the state of being exposed to physical injuries and emotional/psychological harms.',
+                'question_text' => 'Marginalization is defined as the state of being exposed to physical injuries and emotional/psychological harms.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Early/child marriage denotes both gender-based and age-based forms of marginalization and harm.',
+                'question_text' => 'Early/child marriage denotes both gender-based and age-based forms of marginalization and harm.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Cultural beliefs and norms frequently support the continuation of harmful practices such as female genital cutting.',
+                'question_text' => 'Cultural beliefs and norms frequently support the continuation of harmful practices such as female genital cutting.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'An extreme form of ethnocentrism can hinder communication and lead to deep misunderstandings between different cultural groups.',
+                'question_text' => 'An extreme form of ethnocentrism can hinder communication and lead to deep misunderstandings between different cultural groups.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'All forms of marginalization and discrimination against vulnerable and minority groups correspond positively to the principles of human rights.',
+                'question_text' => 'All forms of marginalization and discrimination against vulnerable and minority groups correspond positively to the principles of human rights.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Gender-based marginalization is closely related to gender equality.',
+                'question_text' => 'Gender-based marginalization is closely related to gender equality.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Indigenous knowledge is the foundation of civilization.',
+                'question_text' => 'Indigenous knowledge is the foundation of civilization.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'true_false',
-                'question' => 'Unlike international knowledge, we can easily preserve indigenous knowledge by documenting it and disseminating it everywhere what people intended to use.',
+                'question_text' => 'Unlike international knowledge, we can easily preserve indigenous knowledge by documenting it and disseminating it everywhere what people intended to use.',
                 'options' => ['True', 'False'],
                 'correct_answer' => 1,
                 'points' => 1,
@@ -358,7 +358,7 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== MATCHING SET A: Subfields and Concepts (as MCQs) =====
             [
                 'type' => 'multiple_choice',
-                'question' => 'Descriptive Linguistics: Which of the following best describes this subfield?',
+                'question_text' => 'Descriptive Linguistics: Which of the following best describes this subfield?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -374,7 +374,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Historical Linguistics: Which of the following best describes this subfield?',
+                'question_text' => 'Historical Linguistics: Which of the following best describes this subfield?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -390,7 +390,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Ethno-linguistics: Which of the following best describes this subfield?',
+                'question_text' => 'Ethno-linguistics: Which of the following best describes this subfield?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -406,7 +406,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Socio-linguistics: Which of the following best describes this subfield?',
+                'question_text' => 'Socio-linguistics: Which of the following best describes this subfield?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -422,7 +422,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Ethnography: Which of the following best describes it?',
+                'question_text' => 'Ethnography: Which of the following best describes it?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -438,7 +438,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Ethnology: Which of the following best describes it?',
+                'question_text' => 'Ethnology: Which of the following best describes it?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -454,7 +454,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Organic/Inorganic remains are primarily studied by which subfield?',
+                'question_text' => 'Organic/Inorganic remains are primarily studied by which subfield?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -470,7 +470,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'What are the unique features of Anthropology?',
+                'question_text' => 'What are the unique features of Anthropology?',
                 'options' => [
                     'Examines the relationship between language and culture.',
                     'Comprehensive descriptive account of a particular community.',
@@ -488,7 +488,7 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== MATCHING SET B: Kinship, Marriage, and Social Norms (as MCQs) =====
             [
                 'type' => 'multiple_choice',
-                'question' => 'Cross-cousin marriage refers to:',
+                'question_text' => 'Cross-cousin marriage refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -512,7 +512,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Parallel-cousin marriage refers to:',
+                'question_text' => 'Parallel-cousin marriage refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -536,7 +536,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Monogamy refers to:',
+                'question_text' => 'Monogamy refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -560,7 +560,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Polygyny refers to:',
+                'question_text' => 'Polygyny refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -584,7 +584,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Family of Orientation refers to:',
+                'question_text' => 'Family of Orientation refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -608,7 +608,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Family of Procreation refers to:',
+                'question_text' => 'Family of Procreation refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -632,7 +632,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Patrilocal residence refers to:',
+                'question_text' => 'Patrilocal residence refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -656,7 +656,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Matrilocal residence refers to:',
+                'question_text' => 'Matrilocal residence refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -680,7 +680,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Avunculocal residence refers to:',
+                'question_text' => 'Avunculocal residence refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -704,7 +704,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Consanguineal kinship refers to:',
+                'question_text' => 'Consanguineal kinship refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -728,7 +728,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Affinal kinship refers to:',
+                'question_text' => 'Affinal kinship refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -752,7 +752,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Dowry refers to:',
+                'question_text' => 'Dowry refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -776,7 +776,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Ethnocentrism refers to:',
+                'question_text' => 'Ethnocentrism refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -800,7 +800,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Cultural Relativism refers to:',
+                'question_text' => 'Cultural Relativism refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -824,7 +824,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Folkways refers to:',
+                'question_text' => 'Folkways refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -848,7 +848,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Mores refers to:',
+                'question_text' => 'Mores refers to:',
                 'options' => [
                     'Marriage of one man to two or more women at a time.',
                     'Marriage between the children of siblings of the opposite sex (brother & sister).',
@@ -874,7 +874,7 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== MULTIPLE CHOICE QUESTIONS =====
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following statements is incorrect about anthropology?',
+                'question_text' => 'Which of the following statements is incorrect about anthropology?',
                 'options' => [
                     'It is the study of human societies and cultures across space and time.',
                     'It examines learned and shared strategies for living by social groups.',
@@ -886,7 +886,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following is not a unique or distinguishing characteristic of anthropology?',
+                'question_text' => 'Which of the following is not a unique or distinguishing characteristic of anthropology?',
                 'options' => [
                     'It is concerned with both human biology and culture.',
                     'It focuses solely on prehistoric or exotic human societies.',
@@ -898,7 +898,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'When an anthropologist looks at the entire broad context of a society to analyze any specific feature, this approach is best described as:',
+                'question_text' => 'When an anthropologist looks at the entire broad context of a society to analyze any specific feature, this approach is best described as:',
                 'options' => [
                     'Relativistic Approach',
                     'Comparative Approach',
@@ -910,7 +910,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'When an anthropologist, as a researcher, uses the insider\'s native point of view, it is termed as:',
+                'question_text' => 'When an anthropologist, as a researcher, uses the insider\'s native point of view, it is termed as:',
                 'options' => [
                     'Etic Perspective',
                     'Emic Perspective',
@@ -922,7 +922,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The tendency of looking at a particular cultural issue from completely different interconnected dimensions is known as:',
+                'question_text' => 'The tendency of looking at a particular cultural issue from completely different interconnected dimensions is known as:',
                 'options' => [
                     'Relativism',
                     'Holism',
@@ -934,7 +934,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Of the following individuals, who is not considered among the classical foundation anthropologists?',
+                'question_text' => 'Of the following individuals, who is not considered among the classical foundation anthropologists?',
                 'options' => [
                     'Edward Tylor',
                     'Bronislaw Malinowski',
@@ -946,7 +946,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following is the primary study area of archaeology?',
+                'question_text' => 'Which of the following is the primary study area of archaeology?',
                 'options' => [
                     'Written archival laws of modern humans.',
                     'Past peoples\' ways of life through material remains.',
@@ -958,7 +958,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'An anthropologist discovered an ancient village town that had been completely buried underground thousands of years ago. This discovery is an example of:',
+                'question_text' => 'An anthropologist discovered an ancient village town that had been completely buried underground thousands of years ago. This discovery is an example of:',
                 'options' => [
                     'An artifact',
                     'An eco-fact',
@@ -970,7 +970,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which statement is false about the subfield of linguistic anthropology?',
+                'question_text' => 'Which statement is false about the subfield of linguistic anthropology?',
                 'options' => [
                     'It studies languages of past peoples to trace historical links.',
                     'It treats human unwritten languages as a vital cultural resource.',
@@ -982,7 +982,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'A dialectical or accent difference of a specific language spoken across different geographical locations (e.g., Amharic spoken in Gojjam vs. Wollo) is studied by:',
+                'question_text' => 'A dialectical or accent difference of a specific language spoken across different geographical locations (e.g., Amharic spoken in Gojjam vs. Wollo) is studied by:',
                 'options' => [
                     'Historical linguistics',
                     'Structural linguistics',
@@ -994,7 +994,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Eugenics refers to a social philosophy that:',
+                'question_text' => 'Eugenics refers to a social philosophy that:',
                 'options' => [
                     'Advocates the improvement of human hereditary traits through social intervention.',
                     'Encourages selective breeding of human populations.',
@@ -1006,7 +1006,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'When an anthropologist lives with a certain cultural group for a year or more and writes a comprehensive book about their culture, they are acting as:',
+                'question_text' => 'When an anthropologist lives with a certain cultural group for a year or more and writes a comprehensive book about their culture, they are acting as:',
                 'options' => [
                     'An ethnologist',
                     'An ethnographer',
@@ -1018,7 +1018,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The main operational difference between ethnography and ethnology lies in that:',
+                'question_text' => 'The main operational difference between ethnography and ethnology lies in that:',
                 'options' => [
                     'Ethnography is descriptive and specific-community focused, whereas ethnology makes cross-cultural comparisons to build theories.',
                     'Subjects of ethnography are completely unaware that they are being studied.',
@@ -1030,7 +1030,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Society is:',
+                'question_text' => 'Society is:',
                 'options' => [
                     'The exact same thing as culture.',
                     'A social grouping of individuals living in groups, common to humans, animals, and insects.',
@@ -1042,7 +1042,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The process by which an individual child learns the rules, values, and behaviors of their native culture is known as:',
+                'question_text' => 'The process by which an individual child learns the rules, values, and behaviors of their native culture is known as:',
                 'options' => [
                     'Acculturation',
                     'Assimilation',
@@ -1054,7 +1054,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following statements is incorrect regarding cultural relativism and human rights?',
+                'question_text' => 'Which of the following statements is incorrect regarding cultural relativism and human rights?',
                 'options' => [
                     'For cultural relativism, a culture must be studied in terms of its own contexts.',
                     'Cultural relativism emphasizes appreciating diversity and respecting other cultures.',
@@ -1066,7 +1066,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The tendency to judge and evaluate other cultures strictly in terms of the values and norms of one\'s own culture is termed:',
+                'question_text' => 'The tendency to judge and evaluate other cultures strictly in terms of the values and norms of one\'s own culture is termed:',
                 'options' => [
                     'Xenocentrism',
                     'Ethnocentrism',
@@ -1078,7 +1078,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following is true about how cultures change?',
+                'question_text' => 'Which of the following is true about how cultures change?',
                 'options' => [
                     'Cultures remain completely static unless forced by colonial intervention.',
                     'Cultures change through internal mechanisms (invention) and external mechanisms (diffusion/acculturation).',
@@ -1090,7 +1090,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Why is it stated that there is no "natural connection" between a symbol and what it symbolizes?',
+                'question_text' => 'Why is it stated that there is no "natural connection" between a symbol and what it symbolizes?',
                 'options' => [
                     'Because symbols have the exact same meanings across every culture.',
                     'Because the link is completely arbitrary and dependent on the shared agreement of people within a specific society.',
@@ -1102,7 +1102,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which one of the following is an incorrect match concerning examples of material and non-material culture?',
+                'question_text' => 'Which one of the following is an incorrect match concerning examples of material and non-material culture?',
                 'options' => [
                     'Beliefs — Non-material culture',
                     'National Anthem — Non-material culture',
@@ -1114,7 +1114,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The marriage of a man to two or more women at the same time is specifically called:',
+                'question_text' => 'The marriage of a man to two or more women at the same time is specifically called:',
                 'options' => [
                     'Polyandry',
                     'Polygyny',
@@ -1126,7 +1126,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The transfer of money, goods, or valuable wealth from the bride\'s family to the groom\'s family at marriage is called:',
+                'question_text' => 'The transfer of money, goods, or valuable wealth from the bride\'s family to the groom\'s family at marriage is called:',
                 'options' => [
                     'Bride price',
                     'Bride wealth',
@@ -1138,7 +1138,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Suppose a newly married couple establishes a home completely independent of the families of both the husband and the wife. This residence pattern is:',
+                'question_text' => 'Suppose a newly married couple establishes a home completely independent of the families of both the husband and the wife. This residence pattern is:',
                 'options' => [
                     'Patrilocal',
                     'Matrilocal',
@@ -1150,7 +1150,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'In comparing nuclear and extended families, which of the following statements is true?',
+                'question_text' => 'In comparing nuclear and extended families, which of the following statements is true?',
                 'options' => [
                     'In nuclear families, blood ties are prioritized over marital ties.',
                     'Nuclear families are self-contained and autonomous, whereas extended families link multiple generations of blood relatives together.',
@@ -1162,7 +1162,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'If a person becomes a relative to a family by legal adoption or marriage laws rather than blood ties, they are considered:',
+                'question_text' => 'If a person becomes a relative to a family by legal adoption or marriage laws rather than blood ties, they are considered:',
                 'options' => [
                     'Consanguineous relatives',
                     'Affinal relatives',
@@ -1174,7 +1174,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'The treatment of a person or a specific social group as minor, insignificant, second-class, and peripheral is defined as:',
+                'question_text' => 'The treatment of a person or a specific social group as minor, insignificant, second-class, and peripheral is defined as:',
                 'options' => [
                     'Vulnerability',
                     'Social status',
@@ -1186,7 +1186,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Craft workers (tanners, potters, weavers) in various historical parts of Ethiopia are said to lead a "life of paradoxes." This is because:',
+                'question_text' => 'Craft workers (tanners, potters, weavers) in various historical parts of Ethiopia are said to lead a "life of paradoxes." This is because:',
                 'options' => [
                     'They are economically wealthy but politically rule the state.',
                     'Their vital material products are heavily used by the dominant society, yet they are socially marginalized and excluded.',
@@ -1198,7 +1198,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Occupational minority groups being labeled as impure or polluting, or being prohibited from owning farmland, are examples of what types of marginalization?',
+                'question_text' => 'Occupational minority groups being labeled as impure or polluting, or being prohibited from owning farmland, are examples of what types of marginalization?',
                 'options' => [
                     'Spatial and Biological marginalization',
                     'Economic and Social marginalization',
@@ -1210,7 +1210,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following council of elders and ethnic group combinations is wrongly associated in Ethiopia?',
+                'question_text' => 'Which of the following council of elders and ethnic group combinations is wrongly associated in Ethiopia?',
                 'options' => [
                     'Yehager Shimagile — Amhara',
                     'Baliqenet — Siltie',
@@ -1223,7 +1223,7 @@ class AnthropologyMidtermSeeder extends Seeder
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Which of the following features correctly explains customary conflict resolution institutions?',
+                'question_text' => 'Which of the following features correctly explains customary conflict resolution institutions?',
                 'options' => [
                     'They prioritize blood revenge over community cohesion.',
                     'They operate entirely in written European legal codes.',
@@ -1237,126 +1237,126 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== FILL IN THE BLANKS (as short_answer) =====
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the practice of assessing and evaluating a culture by its own internal logic and standards rather than judging it by the standards of another culture.',
+                'question_text' => 'Fill in the blank: ____________________ is the practice of assessing and evaluating a culture by its own internal logic and standards rather than judging it by the standards of another culture.',
                 'options' => ['Cultural Relativism', 'Ethnocentrism', 'Enculturation', 'Diffusion'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ refers to the use of one\'s own cultural standards as a universal yardstick to judge other cultures as inferior or backward.',
+                'question_text' => 'Fill in the blank: ____________________ refers to the use of one\'s own cultural standards as a universal yardstick to judge other cultures as inferior or backward.',
                 'options' => ['Cultural Relativism', 'Ethnocentrism', 'Xenocentrism', 'Enculturation'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the lifecycle process by which an individual learns and internalizes the rules, language, and core values of their own native culture.',
+                'question_text' => 'Fill in the blank: ____________________ is the lifecycle process by which an individual learns and internalizes the rules, language, and core values of their own native culture.',
                 'options' => ['Acculturation', 'Assimilation', 'Enculturation', 'Diffusion'],
                 'correct_answer' => 2,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ means the geographic spread of certain ideas, customs, skills, or practices from one culture group to another culture group.',
+                'question_text' => 'Fill in the blank: ____________________ means the geographic spread of certain ideas, customs, skills, or practices from one culture group to another culture group.',
                 'options' => ['Enculturation', 'Assimilation', 'Acculturation', 'Diffusion'],
                 'correct_answer' => 3,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ are words, objects, gestures, sounds, or images that stand for or represent something else based on arbitrary cultural agreement.',
+                'question_text' => 'Fill in the blank: ____________________ are words, objects, gestures, sounds, or images that stand for or represent something else based on arbitrary cultural agreement.',
                 'options' => ['Norms', 'Values', 'Symbols', 'Mores'],
                 'correct_answer' => 2,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ are shared rules, boundaries, or guidelines that define how people "ought" to behave under specific social circumstances.',
+                'question_text' => 'Fill in the blank: ____________________ are shared rules, boundaries, or guidelines that define how people "ought" to behave under specific social circumstances.',
                 'options' => ['Norms', 'Values', 'Symbols', 'Folkways'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ are deep, abstract cultural standards by which members of a society define what is inherently good or bad, desirable or undesirable.',
+                'question_text' => 'Fill in the blank: ____________________ are deep, abstract cultural standards by which members of a society define what is inherently good or bad, desirable or undesirable.',
                 'options' => ['Norms', 'Values', 'Mores', 'Folkways'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ denotes to the specific rule or societal norm that strictly prohibits sexual relations between close kinship relatives.',
+                'question_text' => 'Fill in the blank: ____________________ denotes to the specific rule or societal norm that strictly prohibits sexual relations between close kinship relatives.',
                 'options' => ['Taboo', 'Incest Taboo', 'Mores', 'Folkways'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is a form of unilateral descent where family lineage and property inheritance follow exclusively through the female line.',
+                'question_text' => 'Fill in the blank: ____________________ is a form of unilateral descent where family lineage and property inheritance follow exclusively through the female line.',
                 'options' => ['Patrilineal Descent', 'Matrilineal Descent', 'Bilateral Descent', 'Ambilineal Descent'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is a form of unilateral descent where family lineage follows exclusively through the male line.',
+                'question_text' => 'Fill in the blank: ____________________ is a form of unilateral descent where family lineage follows exclusively through the male line.',
                 'options' => ['Patrilineal Descent', 'Matrilineal Descent', 'Bilateral Descent', 'Ambilineal Descent'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ refers to a marriage rule where an individual is structurally required to marry outside of their own specific clan or social group.',
+                'question_text' => 'Fill in the blank: ____________________ refers to a marriage rule where an individual is structurally required to marry outside of their own specific clan or social group.',
                 'options' => ['Endogamy', 'Exogamy', 'Monogamy', 'Polygyny'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ refers to a marriage rule requiring an individual to marry strictly within the boundaries of their own social, ethnic, or occupational group.',
+                'question_text' => 'Fill in the blank: ____________________ refers to a marriage rule requiring an individual to marry strictly within the boundaries of their own social, ethnic, or occupational group.',
                 'options' => ['Endogamy', 'Exogamy', 'Monogamy', 'Polygyny'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ refers to stereotyping, prejudice, and systemic discrimination against individuals based entirely on their age.',
+                'question_text' => 'Fill in the blank: ____________________ refers to stereotyping, prejudice, and systemic discrimination against individuals based entirely on their age.',
                 'options' => ['Racism', 'Sexism', 'Ageism', 'Ethnocentrism'],
                 'correct_answer' => 2,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ refers to the state of being structurally exposed to physical, economic, or emotional/psychological harms.',
+                'question_text' => 'Fill in the blank: ____________________ refers to the state of being structurally exposed to physical, economic, or emotional/psychological harms.',
                 'options' => ['Marginalization', 'Vulnerability', 'Discrimination', 'Stigma'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the body of unwritten rules, norms, and moral values that serve as a wider framework for human conduct and social interactions within customary justice systems.',
+                'question_text' => 'Fill in the blank: ____________________ is the body of unwritten rules, norms, and moral values that serve as a wider framework for human conduct and social interactions within customary justice systems.',
                 'options' => ['Statutory Law', 'Customary Law', 'Common Law', 'Criminal Law'],
                 'correct_answer' => 1,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the specific customary law utilized in the Gedeo Customary System of Governance.',
+                'question_text' => 'Fill in the blank: ____________________ is the specific customary law utilized in the Gedeo Customary System of Governance.',
                 'options' => ['Seera', 'Gadaa', 'Baalle', 'Shimagile'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the subfield of anthropology that studies past cultures through the systematic analysis of remaining material artifacts and features.',
+                'question_text' => 'Fill in the blank: ____________________ is the subfield of anthropology that studies past cultures through the systematic analysis of remaining material artifacts and features.',
                 'options' => ['Archaeology', 'Ethnography', 'Ethnology', 'Linguistic Anthropology'],
                 'correct_answer' => 0,
                 'points' => 1,
             ],
             [
                 'type' => 'multiple_choice',
-                'question' => 'Fill in the blank: ____________________ is the specialized application of physical anthropology involving the identification of human skeletal remains for medical, criminal, and legal investigative purposes.',
+                'question_text' => 'Fill in the blank: ____________________ is the specialized application of physical anthropology involving the identification of human skeletal remains for medical, criminal, and legal investigative purposes.',
                 'options' => ['Forensic Anthropology', 'Archaeology', 'Ethnography', 'Primatology'],
                 'correct_answer' => 0,
                 'points' => 1,
@@ -1365,27 +1365,27 @@ class AnthropologyMidtermSeeder extends Seeder
             // ===== ESSAY / SHORT ANSWER QUESTIONS =====
             [
                 'type' => 'essay',
-                'question' => 'List and explain the four major common misconceptions associated with the discipline of anthropology, and rationalize why each perception is incorrect.',
+                'question_text' => 'List and explain the four major common misconceptions associated with the discipline of anthropology, and rationalize why each perception is incorrect.',
                 'points' => 5,
             ],
             [
                 'type' => 'essay',
-                'question' => 'Mention the four major subfields of anthropology and briefly explain the core subject matter of each.',
+                'question_text' => 'Mention the four major subfields of anthropology and briefly explain the core subject matter of each.',
                 'points' => 5,
             ],
             [
                 'type' => 'essay',
-                'question' => 'Clearly discuss the fundamental differences between exogamy and endogamy as cultural rules governing marriage.',
+                'question_text' => 'Clearly discuss the fundamental differences between exogamy and endogamy as cultural rules governing marriage.',
                 'points' => 5,
             ],
             [
                 'type' => 'essay',
-                'question' => 'Briefly discuss the primary factors and challenges that contribute to the modern erosion and decline of Indigenous Knowledge Systems (IKS).',
+                'question_text' => 'Briefly discuss the primary factors and challenges that contribute to the modern erosion and decline of Indigenous Knowledge Systems (IKS).',
                 'points' => 5,
             ],
             [
                 'type' => 'essay',
-                'question' => 'Identify and explain two major contributions of studying the discipline of anthropology to your personal, intellectual, or professional development.',
+                'question_text' => 'Identify and explain two major contributions of studying the discipline of anthropology to your personal, intellectual, or professional development.',
                 'points' => 5,
             ],
         ];

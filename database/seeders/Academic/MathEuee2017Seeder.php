@@ -125,7 +125,7 @@ class MathEuee2017Seeder extends Seeder
                 $correctOptionIndex = ord($answer) - ord('A');
                 
                 $questions[] = [
-                    'question' => $mainQuestion,
+                    'question_text' => $mainQuestion,
                     'options' => $options,
                     'answer' => $answer,
                     'correct_option_index' => $correctOptionIndex,

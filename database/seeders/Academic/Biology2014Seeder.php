@@ -109,7 +109,7 @@ class Biology2014Seeder extends Seeder
     {
         return [
             [
-                'question' => 'Bacterial cell wall is unique due to its',
+                'question_text' => 'Bacterial cell wall is unique due to its',
                 'options' => [
                     'chemical composition.',
                     'freely permeability.',
@@ -121,7 +121,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'The bacterial cell wall is unique because it contains peptidoglycan (murein), a polymer consisting of sugars and amino acids that is not found in the cell walls of archaea or eukaryotes.'
             ],
             [
-                'question' => 'Which genus of bacteria oxidize hydrogen sulphide to sulphate and make sulphate ions available to be taken by plant roots from soil?',
+                'question_text' => 'Which genus of bacteria oxidize hydrogen sulphide to sulphate and make sulphate ions available to be taken by plant roots from soil?',
                 'options' => [
                     'Klebsiella',
                     'Desulfovibrio',
@@ -133,7 +133,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Thiobacillus is a genus of sulfur-oxidizing bacteria that plays a key role in the sulfur cycle by converting hydrogen sulfide ($H_2S$) into sulfates ($SO_4^{2-}$), which plants can then absorb.'
             ],
             [
-                'question' => 'Which one of the following diseases is caused by food poisoning bacteria?',
+                'question_text' => 'Which one of the following diseases is caused by food poisoning bacteria?',
                 'options' => [
                     'Candidiasis',
                     'Salmonellosis',
@@ -145,7 +145,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Salmonellosis is caused by Salmonella bacteria, which are typically contracted through contaminated food or water, leading to gastrointestinal distress.'
             ],
             [
-                'question' => 'Which one of the following is correct concerning the reproductive cycles of viruses?',
+                'question_text' => 'Which one of the following is correct concerning the reproductive cycles of viruses?',
                 'options' => [
                     'Both lytic and lysogenic life cycles release new viruses without the genetic alteration of the host cell.',
                     'In lysogenic life cycle, the DNA of the virus integrates with the host cell\'s DNA.',
@@ -157,7 +157,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'In the lysogenic cycle, the viral genome (prophage) integrates into the host\'s chromosome and replicates along with it without destroying the cell immediately.'
             ],
             [
-                'question' => 'Unlike free living cells, viruses are completely',
+                'question_text' => 'Unlike free living cells, viruses are completely',
                 'options' => [
                     'pathogenic to a living cell.',
                     'mutual to a living cell.',
@@ -169,7 +169,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Viruses are "obligate intracellular parasites," meaning they cannot reproduce or carry out metabolic processes outside of a host cell.'
             ],
             [
-                'question' => 'Why are vaccines important? Because they help to',
+                'question_text' => 'Why are vaccines important? Because they help to',
                 'options' => [
                     'trigger the immune system.',
                     'kill pathogens.',
@@ -181,7 +181,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Vaccines contain weakened or inactive parts of a particular organism (antigen) that trigger an immune response within the body, allowing the immune system to "remember" the pathogen for future encounters.'
             ],
             [
-                'question' => 'Assume you wanted to demonstrate compatibility of blood groups. You took four test tubes labeled O, A, B, and AB based on the blood group that each test tube contains. Then you added unknown blood sample into each test tube and no agglutination was observed in each test tube. From this, you can conclude that the unknown blood sample was',
+                'question_text' => 'Assume you wanted to demonstrate compatibility of blood groups. You took four test tubes labeled O, A, B, and AB based on the blood group that each test tube contains. Then you added unknown blood sample into each test tube and no agglutination was observed in each test tube. From this, you can conclude that the unknown blood sample was',
                 'options' => [
                     'blood group B.',
                     'blood group O.',
@@ -193,7 +193,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Blood group O is the universal donor because it lacks A and B antigens on the red blood cell surface. Therefore, when added to tubes containing antibodies of other groups (A, B, or AB), no agglutination (clumping) will occur.'
             ],
             [
-                'question' => 'During gas exchange between the alveoli and blood capillaries, oxygen is absorbed by the blood while carbon dioxide is removed. This opposite direction of gas exchange occurs due to',
+                'question_text' => 'During gas exchange between the alveoli and blood capillaries, oxygen is absorbed by the blood while carbon dioxide is removed. This opposite direction of gas exchange occurs due to',
                 'options' => [
                     'difference in the concentration gradient of oxygen and carbon dioxide.',
                     'difference in the molecular size of oxygen and carbon dioxide.',
@@ -205,7 +205,7 @@ class Biology2014Seeder extends Seeder
                 'explanation' => 'Gas exchange in the lungs happens via passive diffusion following the partial pressure gradient.'
             ],
             [
-                'question' => 'Which one of the following is a correct order of blood components responsible for: 1. Transport of oxygen, 2. Fight against diseases, 3. Cause blood clotting?',
+                'question_text' => 'Which one of the following is a correct order of blood components responsible for: 1. Transport of oxygen, 2. Fight against diseases, 3. Cause blood clotting?',
                 'options' => [
                     'White blood cells, platelets, red blood cells',
                     'Platelets, white blood cells, red blood cells',
@@ -215,7 +215,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the cause of the back flow of blood into the atria from the ventricles? It could be damage of the',
+                'question_text' => 'What is the cause of the back flow of blood into the atria from the ventricles? It could be damage of the',
                 'options' => [
                     'aorta.',
                     'pulmonary artery.',
@@ -225,7 +225,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'The capillaries are blood vessels that have thin wall and large surface area since their function is',
+                'question_text' => 'The capillaries are blood vessels that have thin wall and large surface area since their function is',
                 'options' => [
                     'transport of oxygenated blood.',
                     'exchange of substances.',
@@ -235,7 +235,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'During image formation, light is refracted twice before it is focused on the retina. This phenomenon happens at the',
+                'question_text' => 'During image formation, light is refracted twice before it is focused on the retina. This phenomenon happens at the',
                 'options' => [
                     'aqueous humour and lens.',
                     'iris and lens.',
@@ -245,7 +245,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Short-sightedness is corrected by a concave lens because the problem arises due to a',
+                'question_text' => 'Short-sightedness is corrected by a concave lens because the problem arises due to a',
                 'options' => [
                     'weak eye lens that converges light slightly.',
                     'powerful eye lens that diverges light.',
@@ -255,7 +255,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Secretions of endocrine glands require receptors on the cell membrane to be picked by their targets while exocrine secretions do not. This is because',
+                'question_text' => 'Secretions of endocrine glands require receptors on the cell membrane to be picked by their targets while exocrine secretions do not. This is because',
                 'options' => [
                     'exocrine glands secrete hormone directly to the blood stream.',
                     'endocrine glands are controlled by the nervous system.',
@@ -265,7 +265,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Nerve impulses transmit via neurotransmitters at the',
+                'question_text' => 'Nerve impulses transmit via neurotransmitters at the',
                 'options' => [
                     'axon.',
                     'cell body.',
@@ -275,7 +275,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Currently, natural resources are being depleted at an increasing rate and waste materials are accumulated and discharged freely into water bodies. What is the best strategy to overcome these problems?',
+                'question_text' => 'Currently, natural resources are being depleted at an increasing rate and waste materials are accumulated and discharged freely into water bodies. What is the best strategy to overcome these problems?',
                 'options' => [
                     'Decomposition',
                     'Succession',
@@ -285,7 +285,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which stage of the nitrogen cycle needs the role of Rhizobium?',
+                'question_text' => 'Which stage of the nitrogen cycle needs the role of Rhizobium?',
                 'options' => [
                     'Decomposition',
                     'Denitrification',
@@ -295,7 +295,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'A key aspect in the process of recovery of an ecosystem through succession is that',
+                'question_text' => 'A key aspect in the process of recovery of an ecosystem through succession is that',
                 'options' => [
                     'pioneer species always make the environment better.',
                     'higher organisms colonize the environment first.',
@@ -305,7 +305,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'If you are asked to draw a pyramid of biomass of an aquatic habitat that contains zooplankton, herrings, sea lions and phytoplankton, which organisms should be placed at the top of the pyramid?',
+                'question_text' => 'If you are asked to draw a pyramid of biomass of an aquatic habitat that contains zooplankton, herrings, sea lions and phytoplankton, which organisms should be placed at the top of the pyramid?',
                 'options' => [
                     'Phytoplankton',
                     'Zooplankton',
@@ -315,7 +315,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What are the common plants of the boreal forest?',
+                'question_text' => 'What are the common plants of the boreal forest?',
                 'options' => [
                     'Deciduous trees',
                     'Conifers',
@@ -325,7 +325,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Actions such as protection of individual species, reduction of pollution, and biodiversity conservation can collectively be taken as methods of:',
+                'question_text' => 'Actions such as protection of individual species, reduction of pollution, and biodiversity conservation can collectively be taken as methods of:',
                 'options' => [
                     'agricultural expansion.',
                     'biodiversity conservation.',
@@ -335,7 +335,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following plants is NOT endemic to Ethiopia?',
+                'question_text' => 'Which one of the following plants is NOT endemic to Ethiopia?',
                 'options' => [
                     'Mango',
                     'Zigba',
@@ -345,7 +345,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is an adaptation to reduce water loss in plants?',
+                'question_text' => 'Which one of the following is an adaptation to reduce water loss in plants?',
                 'options' => [
                     'a single layered epidermis in leaves',
                     'thin broad leaves',
@@ -355,7 +355,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is neo-Darwinian idea of evolution?',
+                'question_text' => 'Which one of the following is neo-Darwinian idea of evolution?',
                 'options' => [
                     'inheritance of acquired characteristics.',
                     'natural selection through genetics and behavior.',
@@ -365,7 +365,7 @@ class Biology2014Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the significance of Australopithecus afarensis?',
+                'question_text' => 'What is the significance of Australopithecus afarensis?',
                 'options' => [
                     'evolution of bipedalism before large brains',
                     'divergent evolution from Homo habilis',

@@ -107,7 +107,7 @@ class Biology2016ECSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Gene flow is the movement of genetic material',
+                'question_text' => 'Gene flow is the movement of genetic material',
                 'options' => [
                     'without altering the allele frequencies.',
                     'that drives a population towards perfection.',
@@ -117,7 +117,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following options is a constituent of peripheral nervous system?',
+                'question_text' => 'Which one of the following options is a constituent of peripheral nervous system?',
                 'options' => [
                     'Afferent nerves, brain and automatic motor nerves',
                     'Somatic sensory nerves, spinal cord and efferent nerves',
@@ -127,7 +127,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following structures of neurons is correctly paired with its function?',
+                'question_text' => 'Which one of the following structures of neurons is correctly paired with its function?',
                 'options' => [
                     'Axon - receives signal from muscle.',
                     'Cell body maintains structure and supply energy',
@@ -137,7 +137,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following statements explain how nerve impulse is occurred? It occurs as a result of',
+                'question_text' => 'Which one of the following statements explain how nerve impulse is occurred? It occurs as a result of',
                 'options' => [
                     'charge difference across the membrane of axon.',
                     'the movement of neurotransmitters across synapse.',
@@ -147,7 +147,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following plant species is endemic to Ethiopia?',
+                'question_text' => 'Which one of the following plant species is endemic to Ethiopia?',
                 'options' => [
                     'Percica papaya',
                     'Araucaria baramueta',
@@ -157,7 +157,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following national parks of Ethiopia is declared as the world\'s heritage site and comprises endemic animals like Walia ibex?',
+                'question_text' => 'Which one of the following national parks of Ethiopia is declared as the world\'s heritage site and comprises endemic animals like Walia ibex?',
                 'options' => [
                     'Yangudi Rassa National Park',
                     'Simien Mountain National Park',
@@ -167,7 +167,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'A drug efficacy test was conducted... group A were the control whereas group B were experimental group... group B got better. Which one of the following is true about the result?',
+                'question_text' => 'A drug efficacy test was conducted... group A were the control whereas group B were experimental group... group B got better. Which one of the following is true about the result?',
                 'options' => [
                     'Conclusion cannot be reached.',
                     'Placebo has better effect.',
@@ -177,7 +177,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following organic molecules has ester bonds in its molecular structure?',
+                'question_text' => 'Which one of the following organic molecules has ester bonds in its molecular structure?',
                 'options' => [
                     'Triglyceride',
                     'Glycogen',
@@ -187,7 +187,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following statement is correct about the structural organization of hemoglobin? It is formed',
+                'question_text' => 'Which one of the following statement is correct about the structural organization of hemoglobin? It is formed',
                 'options' => [
                     'when a polypeptide chain folds itself during protein synthesis.',
                     'through the association of two or more polypeptide chains.',
@@ -197,7 +197,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The presence of large amount of lipid reduces the density of an animal. Which function of triglycerides is related to this fact?',
+                'question_text' => 'The presence of large amount of lipid reduces the density of an animal. Which function of triglycerides is related to this fact?',
                 'options' => [
                     'Thermal insulation',
                     'Buoyancy',
@@ -207,7 +207,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The missing number represented by the letter "n" in the formula of maltose ($C_{12}H_nO_{11}$) is',
+                'question_text' => 'The missing number represented by the letter "n" in the formula of maltose ($C_{12}H_nO_{11}$) is',
                 'options' => [
                     '12',
                     '11',
@@ -217,7 +217,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the main objective of the United Nations Framework Convention on Climate Change (UNFCCC)?',
+                'question_text' => 'What was the main objective of the United Nations Framework Convention on Climate Change (UNFCCC)?',
                 'options' => [
                     'Reduction of the monopole utilization...',
                     'Prevention of dangerous man-made interference with the climate system',
@@ -227,7 +227,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following research activities has been conducted at Armauer Hansen Research Institute (AHRI)?',
+                'question_text' => 'Which one of the following research activities has been conducted at Armauer Hansen Research Institute (AHRI)?',
                 'options' => [
                     'Improving crop production through genetic engineering',
                     'Conserving the genes of endemic plants and animals',
@@ -237,7 +237,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following alternatives contains only protein rich cereals?',
+                'question_text' => 'Which one of the following alternatives contains only protein rich cereals?',
                 'options' => [
                     'Red kidney beans, maize and white pea',
                     'White kidney beans, red kidney beans and chickpea',
@@ -247,7 +247,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following statements is correct about the process of digestion in the stomach?',
+                'question_text' => 'Which one of the following statements is correct about the process of digestion in the stomach?',
                 'options' => [
                     'Pepsin hydrolyzes protein molecules into amino acids.',
                     'Lipase hydrolyzes fat molecules into fatty acids and glycerol.',
@@ -257,7 +257,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is a characteristic of the lysogenic cycle of a virus?',
+                'question_text' => 'Which one of the following is a characteristic of the lysogenic cycle of a virus?',
                 'options' => [
                     'The host cell is destroyed immediately.',
                     'Viral DNA integrates into the host genome as a prophage.',
@@ -267,7 +267,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The term "Bacteriophage" refers to a virus that infects:',
+                'question_text' => 'The term "Bacteriophage" refers to a virus that infects:',
                 'options' => [
                     'Plants',
                     'Animals',
@@ -277,7 +277,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which of the following is a DNA virus?',
+                'question_text' => 'Which of the following is a DNA virus?',
                 'options' => [
                     'HIV',
                     'Influenza',
@@ -287,7 +287,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'The mutation that changes the triplet (GAG) in normal hemoglobin to another triplet (GTG) in sickle-cell hemoglobin is:',
+                'question_text' => 'The mutation that changes the triplet (GAG) in normal hemoglobin to another triplet (GTG) in sickle-cell hemoglobin is:',
                 'options' => [
                     'Deletion mutation',
                     'Insertion mutation',
@@ -297,7 +297,7 @@ class Biology2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following statements correctly explains genetic drift? It is a change in allele frequency due to:',
+                'question_text' => 'Which one of the following statements correctly explains genetic drift? It is a change in allele frequency due to:',
                 'options' => [
                     'Independent assortment of chromosomes.',
                     'Non-random mating of individuals.',

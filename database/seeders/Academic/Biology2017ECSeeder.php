@@ -107,7 +107,7 @@ class Biology2017ECSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which one of the following Ethiopian biological research institutes is known for housing a major gene bank in Africa?',
+                'question_text' => 'Which one of the following Ethiopian biological research institutes is known for housing a major gene bank in Africa?',
                 'options' => [
                     'Addis Ababa University Biology Department',
                     'Institute of Biodiversity Conservation',
@@ -117,7 +117,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'A grade 12 student marked two dots close to each other using a pen on a piece of paper and observed them under a microscope. The two dots appeared well separated under the microscope. This was due to:',
+                'question_text' => 'A grade 12 student marked two dots close to each other using a pen on a piece of paper and observed them under a microscope. The two dots appeared well separated under the microscope. This was due to:',
                 'options' => [
                     'resolution',
                     'magnification',
@@ -127,7 +127,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'From the following alternatives select the common features that are found both in animal and plant cells.',
+                'question_text' => 'From the following alternatives select the common features that are found both in animal and plant cells.',
                 'options' => [
                     'Cell membrane, nucleus, cytoplasm, lysosome and Golgi apparatus',
                     'Cell membrane, nucleus, cytoplasm, mitochondria and endoplasmic reticulum',
@@ -137,7 +137,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'A biology teacher grouped his students into two groups and ordered group I to place a slice of potato in hypertonic solution and group II in hypotonic solution. What will happen to the potato slice in group I and group II?',
+                'question_text' => 'A biology teacher grouped his students into two groups and ordered group I to place a slice of potato in hypertonic solution and group II in hypotonic solution. What will happen to the potato slice in group I and group II?',
                 'options' => [
                     'turgid while for group II it will be flaccid.',
                     'haemolyzed while for group II it will be flaccid.',
@@ -147,7 +147,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'A man eats only vegetables, beans, banana and orange for one week continuously in his lunch and dinner. For this man, what nutrients are most likely missed in his meal to be a balanced diet?',
+                'question_text' => 'A man eats only vegetables, beans, banana and orange for one week continuously in his lunch and dinner. For this man, what nutrients are most likely missed in his meal to be a balanced diet?',
                 'options' => [
                     'Carbohydrates',
                     'Lipids',
@@ -157,7 +157,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is correct about the process of digestion or absorption of food in the small intestine?',
+                'question_text' => 'Which of the following is correct about the process of digestion or absorption of food in the small intestine?',
                 'options' => [
                     'Proteins are converted into amino acids by the action of hydrochloric acid and amylase.',
                     'Bile emulsifies fats to increase the surface area to make it easier for lipase.',
@@ -167,7 +167,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'In an experiment, students wanted to prove that enzymatic digestion begins in the mouth using certain chewed food coated with their own saliva. In order to get a positive result for their experiment, what type of food sample and testing solution should the students use?',
+                'question_text' => 'In an experiment, students wanted to prove that enzymatic digestion begins in the mouth using certain chewed food coated with their own saliva. In order to get a positive result for their experiment, what type of food sample and testing solution should the students use?',
                 'options' => [
                     'Potato and iodine solution',
                     'Meat and Benedict\'s solution',
@@ -177,7 +177,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Compared to the inhaled air, what are the percentage of nitrogen, oxygen and carbon dioxide gases in exhaled air, respectively?',
+                'question_text' => 'Compared to the inhaled air, what are the percentage of nitrogen, oxygen and carbon dioxide gases in exhaled air, respectively?',
                 'options' => [
                     '80%, 16% and 4%',
                     '80%, 4% and 16%',
@@ -187,7 +187,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Three students carried out different experiments in exhaled air as indicated below: Student I uses cold glass and blue cobalt chloride paper Student II uses ice cubes Student III uses tube containing lime solution and straw Based on their setup, which student plans to demonstrate the presence of water vapour and carbon dioxide, respectively?',
+                'question_text' => 'Three students carried out different experiments in exhaled air as indicated below: Student I uses cold glass and blue cobalt chloride paper Student II uses ice cubes Student III uses tube containing lime solution and straw Based on their setup, which student plans to demonstrate the presence of water vapour and carbon dioxide, respectively?',
                 'options' => [
                     'II and III',
                     'I and II',
@@ -197,7 +197,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'If your body cannot make enough red blood cells, which one of the following mineral-rich foods can correct this problem?',
+                'question_text' => 'If your body cannot make enough red blood cells, which one of the following mineral-rich foods can correct this problem?',
                 'options' => [
                     'Iron-rich food',
                     'Calcium-rich food',
@@ -207,7 +207,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'A biology teacher provided common names of three organisms: human being, dog and housefly, to his students to write the correct scientific names of each organism. In which of the following ways should the students write the correct scientific names, respectively?',
+                'question_text' => 'A biology teacher provided common names of three organisms: human being, dog and housefly, to his students to write the correct scientific names of each organism. In which of the following ways should the students write the correct scientific names, respectively?',
                 'options' => [
                     'Homo Sapiens, Canis Familiaris and Musca Domestica',
                     'Homo sapiens, Canis familiaris and Musca domestica',
@@ -217,7 +217,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Identify the typical examples for division Gymnospermae and Angiospermae, respectively?',
+                'question_text' => 'Identify the typical examples for division Gymnospermae and Angiospermae, respectively?',
                 'options' => [
                     'Mosses and ferns',
                     'Liverworts and palm trees',
@@ -227,7 +227,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'A student made a collection of plants having flowers and seeds... single seed leaf embryo, long and thin leaves with parallel veins, and stems with scattered vascular bundles. Which option contains plants that can be categorized under his collection?',
+                'question_text' => 'A student made a collection of plants having flowers and seeds... single seed leaf embryo, long and thin leaves with parallel veins, and stems with scattered vascular bundles. Which option contains plants that can be categorized under his collection?',
                 'options' => [
                     'Grasses, orchids, teff and roses',
                     'Grasses, orchids, teff and beans',
@@ -237,7 +237,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Food chain: Leaves → Grasshoppers → Rodents → Leopards. What will happen if the number of rodents significantly decreases?',
+                'question_text' => 'Food chain: Leaves → Grasshoppers → Rodents → Leopards. What will happen if the number of rodents significantly decreases?',
                 'options' => [
                     'an increase in the number of leopards.',
                     'fewer grasshoppers in the chain.',
@@ -247,7 +247,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which of the following is NOT a key process involved in the carbon cycle?',
+                'question_text' => 'Which of the following is NOT a key process involved in the carbon cycle?',
                 'options' => [
                     'Evaporation',
                     'Cellular respiration',
@@ -257,7 +257,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following is correct about mitosis? It is a division of:',
+                'question_text' => 'Which of the following is correct about mitosis? It is a division of:',
                 'options' => [
                     'somatic cells to make daughter cells with half chromosome.',
                     'sex cells to make identical daughter cells with doubled chromosome.',
@@ -267,7 +267,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following features is common for mitosis and meiosis? They both involve:',
+                'question_text' => 'Which one of the following features is common for mitosis and meiosis? They both involve:',
                 'options' => [
                     'replication of DNA and the formation of daughter cells.',
                     'production of daughter cells identical to the parent cell.',
@@ -277,7 +277,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which tissues of plant leaves are involved in waterproofing, major photosynthetic, and major gas exchange activities, respectively?',
+                'question_text' => 'Which tissues of plant leaves are involved in waterproofing, major photosynthetic, and major gas exchange activities, respectively?',
                 'options' => [
                     'Guard cells, palisade mesophyll and epidermis',
                     'Guard cells, palisade mesophyll and spongy mesophyll',
@@ -287,7 +287,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which of the following is correct about the movement of water in plants? It moves:',
+                'question_text' => 'Which of the following is correct about the movement of water in plants? It moves:',
                 'options' => [
                     'against a water potential gradient.',
                     'across the phloem tissue by diffusion.',
@@ -297,7 +297,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What will happen to the growth of the plant when you remove indole-acetic acid (IAA) from the main shoot part of the plant?',
+                'question_text' => 'What will happen to the growth of the plant when you remove indole-acetic acid (IAA) from the main shoot part of the plant?',
                 'options' => [
                     'The plant will bush out.',
                     'It stimulates dropping of leaves.',
@@ -307,7 +307,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following is correct about animals? They are:',
+                'question_text' => 'Which of the following is correct about animals? They are:',
                 'options' => [
                     'Respire, excrete, autotrophic and reproduce',
                     'Unicellular, excrete, heterotrophic and motility',
@@ -317,7 +317,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'A grade 11 student observed and identified some animal groups having closed circulatory system, centralized nervous system with brain and sensory organs. Based on their identification, select one of the following animals that can belong to this group?',
+                'question_text' => 'A grade 11 student observed and identified some animal groups having closed circulatory system, centralized nervous system with brain and sensory organs. Based on their identification, select one of the following animals that can belong to this group?',
                 'options' => [
                     'Snails',
                     'Earthworm',
@@ -327,7 +327,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What does it mean if an animal is poikilothermic? It:',
+                'question_text' => 'What does it mean if an animal is poikilothermic? It:',
                 'options' => [
                     'changes its body temperature with environmental condition.',
                     'increases its metabolic rate during cold and hot conditions.',
@@ -337,7 +337,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following statements is correct about the catalytic activities of enzymes? They:',
+                'question_text' => 'Which one of the following statements is correct about the catalytic activities of enzymes? They:',
                 'options' => [
                     'change the overall nature of the products.',
                     'allow reactions in cells to take place quickly.',
@@ -347,7 +347,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Four students draw different protein structure posters: I: Polypeptide folded into α-helix and β-sheet II: Amino acid sequences and peptide bonds III: Multiple folded protein subunits in a multi-subunit complex IV: Side chain interaction and overall 3-D shape Which student drew secondary and quaternary structures, respectively?',
+                'question_text' => 'Four students draw different protein structure posters: I: Polypeptide folded into α-helix and β-sheet II: Amino acid sequences and peptide bonds III: Multiple folded protein subunits in a multi-subunit complex IV: Side chain interaction and overall 3-D shape Which student drew secondary and quaternary structures, respectively?',
                 'options' => [
                     'I and IV',
                     'II and III',
@@ -357,7 +357,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'How does the induced-fit model explain enzyme specificity? They:',
+                'question_text' => 'How does the induced-fit model explain enzyme specificity? They:',
                 'options' => [
                     'change the shape of active site slightly to fit substrates precisely.',
                     'have a rigid active site that can just bind to single substrate.',
@@ -367,7 +367,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What happens to the substrate molecule when a competitive inhibitor binds with an enzyme? It:',
+                'question_text' => 'What happens to the substrate molecule when a competitive inhibitor binds with an enzyme? It:',
                 'options' => [
                     'undergoes conformational change.',
                     'cannot bind with the active site.',
@@ -377,7 +377,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What will happen to the reaction if you add a certain inhibitor or activator to the substrate having allosteric enzyme set up?',
+                'question_text' => 'What will happen to the reaction if you add a certain inhibitor or activator to the substrate having allosteric enzyme set up?',
                 'options' => [
                     'Inhibitor binds to active site to speed up the reaction.',
                     'Inhibitor binds to regulatory site to increase rate of reaction.',
@@ -387,7 +387,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following classes of enzyme and type of reactions they catalyze is correctly matched?',
+                'question_text' => 'Which one of the following classes of enzyme and type of reactions they catalyze is correctly matched?',
                 'options' => [
                     'Oxidoreductases - transfer functional groups',
                     'Transferases - transfer of electrons',
@@ -397,7 +397,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'If an enzyme works only between 20–45°C and pH 4–9, which works best during optimization?',
+                'question_text' => 'If an enzyme works only between 20–45°C and pH 4–9, which works best during optimization?',
                 'options' => [
                     'Temperature below 20°C makes it more active.',
                     'pH above 9 increases collisions.',
@@ -407,7 +407,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'All of the following features define a chromosome EXCEPT:',
+                'question_text' => 'All of the following features define a chromosome EXCEPT:',
                 'options' => [
                     'contains hundreds to thousands of genes.',
                     'exists in pairs in diploid organisms.',
@@ -417,7 +417,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which structural and functional difference is observed between DNA and RNA?',
+                'question_text' => 'Which structural and functional difference is observed between DNA and RNA?',
                 'options' => [
                     'Same bases but different sugars.',
                     'RNA produces DNA through transcription.',
@@ -427,7 +427,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'All of the following events occur during telophase I of meiosis I EXCEPT:',
+                'question_text' => 'All of the following events occur during telophase I of meiosis I EXCEPT:',
                 'options' => [
                     'crossing over takes place.',
                     'each of the spindle fibers disappears.',
@@ -437,7 +437,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'In a cross (AA x aa), F1 is Aa. What is the count of heterozygous dominant (Aa) if 1000 offspring are produced by self-crossing F1 (Aa x Aa)?',
+                'question_text' => 'In a cross (AA x aa), F1 is Aa. What is the count of heterozygous dominant (Aa) if 1000 offspring are produced by self-crossing F1 (Aa x Aa)?',
                 'options' => [
                     '200',
                     '750',
@@ -447,7 +447,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'If a test cross of a green pod plant results in 100% green pod offspring, the parent genotype was:',
+                'question_text' => 'If a test cross of a green pod plant results in 100% green pod offspring, the parent genotype was:',
                 'options' => [
                     'homozygous dominant.',
                     'homozygous recessive.',
@@ -457,7 +457,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following are examples of non-Mendelian inheritance? Inflated pod dominant over pinched. Red cow + white bull = roan calf (codominance). AB blood type (codominance). Red + white roses = pink rose (incomplete dominance).',
+                'question_text' => 'Which of the following are examples of non-Mendelian inheritance? Inflated pod dominant over pinched. Red cow + white bull = roan calf (codominance). AB blood type (codominance). Red + white roses = pink rose (incomplete dominance).',
                 'options' => [
                     '1, 2, 3',
                     '1, 3, 4',
@@ -467,7 +467,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Farmers want to maintain sheep with long tails through breeding sheep from their own locality. This is:',
+                'question_text' => 'Farmers want to maintain sheep with long tails through breeding sheep from their own locality. This is:',
                 'options' => [
                     'Inbreeding',
                     'Crossbreeding',
@@ -477,7 +477,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'If progesterone remains high after ovulation, what will be the most likely outcome?',
+                'question_text' => 'If progesterone remains high after ovulation, what will be the most likely outcome?',
                 'options' => [
                     'FSH will be produced rapidly.',
                     'Oestrogen will decrease, closing the lining.',
@@ -487,7 +487,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'The most reliable contraceptive method requiring surgery that prevents ovum travel is:',
+                'question_text' => 'The most reliable contraceptive method requiring surgery that prevents ovum travel is:',
                 'options' => [
                     'contraceptive injection.',
                     'spermicide.',
@@ -497,7 +497,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which of the following increases the risk of being infected by STIs?',
+                'question_text' => 'Which of the following increases the risk of being infected by STIs?',
                 'options' => [
                     'No history of infections',
                     'Misuse of drugs that inhibit judgment',
@@ -507,7 +507,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Two women used different contraceptives. Woman I had a device fitted in her uterus that blocked sperm. Woman II used a method that prevented ovulation via hormones. Which methods did they use?',
+                'question_text' => 'Two women used different contraceptives. Woman I had a device fitted in her uterus that blocked sperm. Woman II used a method that prevented ovulation via hormones. Which methods did they use?',
                 'options' => [
                     'Sterilization and Injectable contraceptives',
                     'Post pill and copper-coated intrauterine device',
@@ -517,7 +517,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'The study in village 1 showed harmful practices like forcing underage girls to get married based on norms. This practice is:',
+                'question_text' => 'The study in village 1 showed harmful practices like forcing underage girls to get married based on norms. This practice is:',
                 'options' => [
                     'Gender equality',
                     'Early marriage',
@@ -527,7 +527,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is a benefit of family planning?',
+                'question_text' => 'Which of the following is a benefit of family planning?',
                 'options' => [
                     'Increasing the rate of population growth',
                     'Improving the health of the mother and child',
@@ -537,7 +537,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which part of the male reproductive system is responsible for the production of sperm and testosterone?',
+                'question_text' => 'Which part of the male reproductive system is responsible for the production of sperm and testosterone?',
                 'options' => [
                     'Vas deferens',
                     'Prostate gland',
@@ -547,7 +547,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'As a clinical microbiologist, suppose you want to collect microbes from a food sample and isolate them via serial dilution. How do you determine the isolated colonies that grow on artificial media?',
+                'question_text' => 'As a clinical microbiologist, suppose you want to collect microbes from a food sample and isolate them via serial dilution. How do you determine the isolated colonies that grow on artificial media?',
                 'options' => [
                     'counting the number of strains on the plate',
                     'cross checking with other preserved specimens',
@@ -557,7 +557,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the main difference between anabolism and catabolism in cellular metabolic pathways?',
+                'question_text' => 'What is the main difference between anabolism and catabolism in cellular metabolic pathways?',
                 'options' => [
                     'Anabolism absorbs energy while catabolism releases energy.',
                     'Anabolism is destructive while catabolism is constructive process.',
@@ -567,7 +567,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following molecules serves as the primary energy currency of the cell?',
+                'question_text' => 'Which of the following molecules serves as the primary energy currency of the cell?',
                 'options' => [
                     'DNA',
                     'Glucose',
@@ -577,7 +577,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'In photosynthesis, what is the functional difference between the thylakoid and the stroma? The thylakoid is the site for:',
+                'question_text' => 'In photosynthesis, what is the functional difference between the thylakoid and the stroma? The thylakoid is the site for:',
                 'options' => [
                     'cyclic pathway while stroma is a site for non-cyclic pathway.',
                     'photolysis of water while stroma is a site for carbon fixation.',
@@ -587,7 +587,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following comparisons between cyclic and non-cyclic photophosphorylation is correct?',
+                'question_text' => 'Which one of the following comparisons between cyclic and non-cyclic photophosphorylation is correct?',
                 'options' => [
                     'Non-cyclic produces ATP, NADPH and O2, but cyclic produces ATP only.',
                     'Non-cyclic uses oxygen as the final electron acceptor.',
@@ -597,7 +597,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'All of the following events happen in the reduction stages of the Calvin cycle EXCEPT:',
+                'question_text' => 'All of the following events happen in the reduction stages of the Calvin cycle EXCEPT:',
                 'options' => [
                     'combining of CO2 with RuBP.',
                     'utilization of ATP and NADPH molecules.',
@@ -607,7 +607,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the net gain of ATP molecules produced from one molecule of glucose during glycolysis?',
+                'question_text' => 'What is the net gain of ATP molecules produced from one molecule of glucose during glycolysis?',
                 'options' => [
                     '4 ATP',
                     '2 ATP',
@@ -617,7 +617,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Photosynthesis helps in reducing global warming by:',
+                'question_text' => 'Photosynthesis helps in reducing global warming by:',
                 'options' => [
                     'releasing oxygen into the atmosphere',
                     'absorbing carbon dioxide from the atmosphere',
@@ -627,7 +627,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the difference between substrate-level phosphorylation and oxidative phosphorylation?',
+                'question_text' => 'What is the difference between substrate-level phosphorylation and oxidative phosphorylation?',
                 'options' => [
                     'Substrate-level occurs in the mitochondria only.',
                     'Substrate-level occurs during glycolysis and Kreb\'s cycle while oxidative occurs during the electron transport chain.',
@@ -637,7 +637,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following is correct about the energy liberation phase of glycolysis? It:',
+                'question_text' => 'Which one of the following is correct about the energy liberation phase of glycolysis? It:',
                 'options' => [
                     'hydrolyses two ATP molecules.',
                     'breaks six carbon molecules into two G3P.',
@@ -647,7 +647,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Where does the Krebs Cycle (Citric Acid Cycle) take place in eukaryotic cells?',
+                'question_text' => 'Where does the Krebs Cycle (Citric Acid Cycle) take place in eukaryotic cells?',
                 'options' => [
                     'Cytoplasm',
                     'Mitochondrial matrix',
@@ -657,7 +657,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'In the absence of oxygen, yeast cells undergo fermentation to produce:',
+                'question_text' => 'In the absence of oxygen, yeast cells undergo fermentation to produce:',
                 'options' => [
                     'Lactic acid and ATP',
                     'Ethanol, CO2, and ATP',
@@ -667,7 +667,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the difference between aerobic and anaerobic respirations?',
+                'question_text' => 'What is the difference between aerobic and anaerobic respirations?',
                 'options' => [
                     'Aerobic ends with different products while the same product results in anaerobic.',
                     'Proteins are the main respiratory substrate for both.',
@@ -677,7 +677,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following statements disproves spontaneous generation theory based on stepwise experimental work?',
+                'question_text' => 'Which one of the following statements disproves spontaneous generation theory based on stepwise experimental work?',
                 'options' => [
                     'Life is an inherent property of the universe.',
                     'Life was created by a supreme being.',
@@ -687,7 +687,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Based on comparative anatomy, chimpanzees are the closest relatives to humans because of similarities in their:',
+                'question_text' => 'Based on comparative anatomy, chimpanzees are the closest relatives to humans because of similarities in their:',
                 'options' => [
                     'DNA sequences',
                     'Skeletal structure and vestigial organs',
@@ -697,7 +697,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the term for the formation of a new species due to a population being divided by a physical barrier like a mountain?',
+                'question_text' => 'What is the term for the formation of a new species due to a population being divided by a physical barrier like a mountain?',
                 'options' => [
                     'Sympatric speciation',
                     'Allopatric speciation',
@@ -707,7 +707,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is the correct order of the human evolutionary time line? Use of fire/tools | 2. Increase in brain size | 3. Homo sapiens | 4. Bipedal walking',
+                'question_text' => 'Which of the following is the correct order of the human evolutionary time line? Use of fire/tools | 2. Increase in brain size | 3. Homo sapiens | 4. Bipedal walking',
                 'options' => [
                     '2, 1, 3, 4',
                     '1, 3, 4, 2',
@@ -717,7 +717,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which of the following is NOT a common cause of genetic mutation?',
+                'question_text' => 'Which of the following is NOT a common cause of genetic mutation?',
                 'options' => [
                     'Exposure to UV radiation',
                     'Errors in DNA replication',
@@ -727,7 +727,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which genetic phenomenon is common for both bottleneck and founder effects?',
+                'question_text' => 'Which genetic phenomenon is common for both bottleneck and founder effects?',
                 'options' => [
                     'High mutation rate',
                     'Genetic drift that reduces diversity',
@@ -737,7 +737,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'If a population of male black lions joins a white lion population on an island (Gene Flow), it will:',
+                'question_text' => 'If a population of male black lions joins a white lion population on an island (Gene Flow), it will:',
                 'options' => [
                     'Increase genetic variation in the island population.',
                     'Decrease mutation rates.',
@@ -747,7 +747,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following is an example of an anthropogenic (human-caused) driving factor that contributes to species extinction?',
+                'question_text' => 'Which of the following is an example of an anthropogenic (human-caused) driving factor that contributes to species extinction?',
                 'options' => [
                     'Earthquake',
                     'Volcanic eruption',
@@ -757,7 +757,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following statements is correct about the nervous system?',
+                'question_text' => 'Which one of the following statements is correct about the nervous system?',
                 'options' => [
                     'Takes air into and out of the body to supply oxygen.',
                     'Uses blood vessels to transport blood around the body.',
@@ -767,7 +767,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What is the best justification for the role of voltage-gated ion channels in nerve impulse transmission?',
+                'question_text' => 'What is the best justification for the role of voltage-gated ion channels in nerve impulse transmission?',
                 'options' => [
                     'Actively respond to membrane potential changes, leading to depolarization.',
                     'Block the ions movement across the membrane to sustain neuron.',
@@ -777,7 +777,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which neurotransmitter is primarily involved in transmitting signals across the neuromuscular junction?',
+                'question_text' => 'Which neurotransmitter is primarily involved in transmitting signals across the neuromuscular junction?',
                 'options' => [
                     'Dopamine',
                     'Acetylcholine',
@@ -787,7 +787,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Identify the correct sequence of a reflex arc, such as the sudden touching of a hot plate.',
+                'question_text' => 'Identify the correct sequence of a reflex arc, such as the sudden touching of a hot plate.',
                 'options' => [
                     'Interneuron → receptor → motor neuron → effector',
                     'Sensory neuron → motor neuron → spinal cord → effector',
@@ -797,7 +797,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Select the option that contains the correct match of human ear structure and its function.',
+                'question_text' => 'Select the option that contains the correct match of human ear structure and its function.',
                 'options' => [
                     'Eustachian tube - balancing air pressure of the middle ear and throat',
                     'Semicircular canals - concerned with production of nerve impulse for hearing',
@@ -807,7 +807,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following describes the correct order of events during hearing? IV → I → II → III',
+                'question_text' => 'Which of the following describes the correct order of events during hearing? IV → I → II → III',
                 'options' => [
                     'IV → I → II → III',
                     'I → IV → II → III',
@@ -817,7 +817,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following conditions is caused by a deficiency of thyroxine in adults?',
+                'question_text' => 'Which of the following conditions is caused by a deficiency of thyroxine in adults?',
                 'options' => [
                     'Extreme hypothyroidism (Myxedema)',
                     'Malfunction of adrenal cortex',
@@ -827,7 +827,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'If a woman is admitted to hospital for giving birth, which hormone is helping her in the delivery of her baby and releasing of milk?',
+                'question_text' => 'If a woman is admitted to hospital for giving birth, which hormone is helping her in the delivery of her baby and releasing of milk?',
                 'options' => [
                     'Vasopressin',
                     'Aldosterone',
@@ -837,7 +837,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'How does ultrafiltration take place in the human kidney?',
+                'question_text' => 'How does ultrafiltration take place in the human kidney?',
                 'options' => [
                     'Increasing concentration in the muscular sac.',
                     'Building pressure in the knot of blood vessels (glomerulus) in the Bowman\'s capsule.',
@@ -847,7 +847,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'How does insulin regulate the blood glucose level if it is high? It stimulates:',
+                'question_text' => 'How does insulin regulate the blood glucose level if it is high? It stimulates:',
                 'options' => [
                     'glycolysis, which converts glucose into pyruvate.',
                     'glycogenesis, which converts glucose into glycogen in the liver.',
@@ -857,7 +857,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'When the body is dehydrated, the brain signals the:',
+                'question_text' => 'When the body is dehydrated, the brain signals the:',
                 'options' => [
                     'thyroid to increase metabolism.',
                     'hypothalamus to release aldosterone.',
@@ -867,7 +867,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the most likely responsible greenhouse gas for global warming and its major source?',
+                'question_text' => 'What is the most likely responsible greenhouse gas for global warming and its major source?',
                 'options' => [
                     'Methane - aluminum smelting',
                     'Carbon dioxide - fossil fuel combustion and deforestation',
@@ -877,7 +877,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The effect of increased climate change on agricultural productivity is associated with:',
+                'question_text' => 'The effect of increased climate change on agricultural productivity is associated with:',
                 'options' => [
                     'expansion of monoculture.',
                     'shifts in rainfall patterns and increased frequency of extreme weather.',
@@ -887,7 +887,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is a primary consumer in an ecosystem?',
+                'question_text' => 'Which of the following is a primary consumer in an ecosystem?',
                 'options' => [
                     'Grass',
                     'Lion',
@@ -897,7 +897,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the ecological role of fungi and bacteria in a food web?',
+                'question_text' => 'What is the ecological role of fungi and bacteria in a food web?',
                 'options' => [
                     'Producers',
                     'Decomposers',
@@ -907,7 +907,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Consider a pyramid of biomass. Which statement is correct?',
+                'question_text' => 'Consider a pyramid of biomass. Which statement is correct?',
                 'options' => [
                     'All organisms at the first level are eaten by those above.',
                     'Most of the producer\'s materials are turned into secondary consumers.',
@@ -917,7 +917,7 @@ class Biology2017ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'In a diagram of the human heart, which part is used for forcing oxygenated blood out of the heart and around the body?',
+                'question_text' => 'In a diagram of the human heart, which part is used for forcing oxygenated blood out of the heart and around the body?',
                 'options' => [
                     'Right Atrium',
                     'Right Ventricle',

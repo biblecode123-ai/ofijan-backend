@@ -107,7 +107,7 @@ class Geography2017ExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'What progress has been achieved by Ethiopia in relation to sustainable development goals?',
+                'question_text' => 'What progress has been achieved by Ethiopia in relation to sustainable development goals?',
                 'options' => [
                     'Provision of quality education for the needy',
                     'Eradication of poverty once and for all',
@@ -117,7 +117,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is a non-renewable natural resource?',
+                'question_text' => 'Which one of the following is a non-renewable natural resource?',
                 'options' => [
                     'Soil',
                     'Minerals',
@@ -127,7 +127,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What type of scarcity is associated with a conflict arising between people due to unequal access to gold mine?',
+                'question_text' => 'What type of scarcity is associated with a conflict arising between people due to unequal access to gold mine?',
                 'options' => [
                     'Population growth-induced scarcity',
                     'Demand-induced scarcity',
@@ -137,7 +137,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'If you are a member of an Environmental Protection Club in your locality, how would you ensure good governance of natural resources?',
+                'question_text' => 'If you are a member of an Environmental Protection Club in your locality, how would you ensure good governance of natural resources?',
                 'options' => [
                     'By taking part in collaborative management practices',
                     'By minimizing the level of community participation',
@@ -147,7 +147,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Why are indigenous conflict resolution practices effective in reducing the acts of revenge, and bringing peace in the society? This is because',
+                'question_text' => 'Why are indigenous conflict resolution practices effective in reducing the acts of revenge, and bringing peace in the society? This is because',
                 'options' => [
                     'the mediators enforce disputants to adhere to the formal laws.',
                     '[Missing Option]',
@@ -157,7 +157,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What is the central argument of radical theories on population growth and economic development?',
+                'question_text' => 'What is the central argument of radical theories on population growth and economic development?',
                 'options' => [
                     'Population growth has a neutral role in economic development.',
                     'Population growth retards economic development.',
@@ -167,7 +167,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the success story of most developing countries that adopted anti-natalist population policy?',
+                'question_text' => 'What is the success story of most developing countries that adopted anti-natalist population policy?',
                 'options' => [
                     'Restricting the provision of family planning services',
                     'Lowering the rate of fertility and population growth',
@@ -177,7 +177,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What does the concept of poverty imply?',
+                'question_text' => 'What does the concept of poverty imply?',
                 'options' => [
                     'Deficiency in basic human needs',
                     'Shortage of natural resources',
@@ -187,7 +187,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following explains the link between conflict and poverty?',
+                'question_text' => 'Which one of the following explains the link between conflict and poverty?',
                 'options' => [
                     'Poverty prevents conflict to thrive.',
                     'Conflict can reduce the risk of poverty.',
@@ -197,7 +197,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'How does trade imbalance negatively affect the economy of nations?',
+                'question_text' => 'How does trade imbalance negatively affect the economy of nations?',
                 'options' => [
                     'By increasing consumption of domestic products',
                     'By enhancing reliance on export of goods and services',
@@ -207,7 +207,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Where in Africa does the highest income inequality prevail?',
+                'question_text' => 'Where in Africa does the highest income inequality prevail?',
                 'options' => [
                     'Mauritania',
                     'South Africa',
@@ -217,7 +217,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the type of corruption that involves the diversion of community funds from their intended use to individuals\' pockets?',
+                'question_text' => 'What is the type of corruption that involves the diversion of community funds from their intended use to individuals\' pockets?',
                 'options' => [
                     'Kick-backs',
                     'Bribery',
@@ -227,7 +227,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the major cause for the prevalence of frequent weather changes in the Temperate Zone?',
+                'question_text' => 'What is the major cause for the prevalence of frequent weather changes in the Temperate Zone?',
                 'options' => [
                     'The absence of dry landmass in the region',
                     'The prevalence of overhead sun throughout the year',
@@ -237,7 +237,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following is the characteristic of Coniferous Forest Region?',
+                'question_text' => 'Which one of the following is the characteristic of Coniferous Forest Region?',
                 'options' => [
                     'It is found only in the northern hemisphere.',
                     'It experiences invariable temperature conditions.',
@@ -247,7 +247,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the distinctive feature of the Frigid Zone?',
+                'question_text' => 'What is the distinctive feature of the Frigid Zone?',
                 'options' => [
                     'Its temperature is above freezing point throughout the year.',
                     'It is only found in the southern hemisphere.',
@@ -257,7 +257,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What differentiates the Polar Ice Cap region from Tundra? The Polar Ice Cap',
+                'question_text' => 'What differentiates the Polar Ice Cap region from Tundra? The Polar Ice Cap',
                 'options' => [
                     'has relatively longer summer season.',
                     'has extremely cold temperature.',
@@ -267,7 +267,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which component of an ecosystem changes plant and animal remains into soil?',
+                'question_text' => 'Which component of an ecosystem changes plant and animal remains into soil?',
                 'options' => [
                     'Omnivores',
                     'Herbivores',
@@ -277,7 +277,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What is the impact of development in transport and communication technology on the location of economic activities?',
+                'question_text' => 'What is the impact of development in transport and communication technology on the location of economic activities?',
                 'options' => [
                     'It has enabled consumers to access perishable goods easily.',
                     'It has caused location of industries to be raw material-oriented.',
@@ -287,7 +287,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Why did the global human population keep growing at high rates starting from the 15th century?',
+                'question_text' => 'Why did the global human population keep growing at high rates starting from the 15th century?',
                 'options' => [
                     'Growing interest in pro-natalist population policy',
                     'The genetic change in human reproduction system',
@@ -297,7 +297,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the major cause of mass wasting in an area?',
+                'question_text' => 'What is the major cause of mass wasting in an area?',
                 'options' => [
                     'Angle of the sun',
                     'Gravity of the earth',
@@ -307,7 +307,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the effect of folding on the earth\'s surface?',
+                'question_text' => 'What is the effect of folding on the earth\'s surface?',
                 'options' => [
                     'It is a cause for the existence of the Ethiopian highlands.',
                     'It results in the creation of the rift valley.',
@@ -317,7 +317,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following countries lies in the Pacific Ring of Fire?',
+                'question_text' => 'Which one of the following countries lies in the Pacific Ring of Fire?',
                 'options' => [
                     'Australia',
                     'Japan',
@@ -327,7 +327,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What does climate change refer to?',
+                'question_text' => 'What does climate change refer to?',
                 'options' => [
                     'It is a long time persistent variability in the properties of climate.',
                     'It is a short term change in character of elements of climate.',
@@ -337,7 +337,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What was the cause for the emphasis of geography on the study of relationship between humans and the environment during the 18th century?',
+                'question_text' => 'What was the cause for the emphasis of geography on the study of relationship between humans and the environment during the 18th century?',
                 'options' => [
                     '[Missing Option]',
                     'The development of advanced quantitative techniques',
@@ -347,7 +347,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which branch of physical geography is concerned with the study of distribution of landforms and forces that change them?',
+                'question_text' => 'Which branch of physical geography is concerned with the study of distribution of landforms and forces that change them?',
                 'options' => [
                     'Oceanography',
                     'Climatology',
@@ -357,7 +357,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What makes the subject of geography a science?',
+                'question_text' => 'What makes the subject of geography a science?',
                 'options' => [
                     'The systematic investigation and mapping of phenomenon on earth',
                     'The emphasis on speculative philosophical idea',
@@ -367,7 +367,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Among the following landforms, which one is formed when magma solidifies in a vertical or near vertical crack?',
+                'question_text' => 'Among the following landforms, which one is formed when magma solidifies in a vertical or near vertical crack?',
                 'options' => [
                     'Laccolith',
                     'Dike',
@@ -377,7 +377,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'How do reverse faults occur? They occur due to the action of',
+                'question_text' => 'How do reverse faults occur? They occur due to the action of',
                 'options' => [
                     'shearing forces.',
                     'tensional forces.',
@@ -387,7 +387,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which geologic process mainly involves the breaking of rocks into pieces and formation of new substances?',
+                'question_text' => 'Which geologic process mainly involves the breaking of rocks into pieces and formation of new substances?',
                 'options' => [
                     'Deposition',
                     'Weathering',
@@ -397,7 +397,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Why is climate change becoming a pressing environmental issue of the current time? It is because',
+                'question_text' => 'Why is climate change becoming a pressing environmental issue of the current time? It is because',
                 'options' => [
                     'its causes are mainly attributed to natural factors and process.',
                     'its impact is confined to developed nations of the world.',
@@ -407,7 +407,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is the effect of desertification?',
+                'question_text' => 'Which one of the following is the effect of desertification?',
                 'options' => [
                     'It enhances the vulnerability of the land to climate change.',
                     'It raises the agricultural productive capacity of the land.',
@@ -417,7 +417,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What type of drought occurs when a soil moisture deficit happens consistently?',
+                'question_text' => 'What type of drought occurs when a soil moisture deficit happens consistently?',
                 'options' => [
                     'Hydrological drought',
                     'Agricultural drought',
@@ -427,7 +427,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What differentiates the qualitative research approach from the quantitative one? A qualitative research approach',
+                'question_text' => 'What differentiates the qualitative research approach from the quantitative one? A qualitative research approach',
                 'options' => [
                     'applies statistical method of data analysis.',
                     'utilizes measures that produce discrete data.',
@@ -437,7 +437,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What makes ocean water flow from the equator towards the pole?',
+                'question_text' => 'What makes ocean water flow from the equator towards the pole?',
                 'options' => [
                     'Low wind speed',
                     'High pressure',
@@ -447,7 +447,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Why do we use the method of regional study?',
+                'question_text' => 'Why do we use the method of regional study?',
                 'options' => [
                     'To describe each element of the earth in detail',
                     'To study all aspects of the earth at a time',
@@ -457,7 +457,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is among the characteristic of the Equatorial Rain Forest Region?',
+                'question_text' => 'Which one of the following is among the characteristic of the Equatorial Rain Forest Region?',
                 'options' => [
                     'It has low annual range of temperature.',
                     'It forms a continuous belt around the world.',
@@ -467,7 +467,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Where are most of the lowlands of Ethiopia found? They are found in the',
+                'question_text' => 'Where are most of the lowlands of Ethiopia found? They are found in the',
                 'options' => [
                     'central parts of the country.',
                     'southwestern parts of the country.',
@@ -477,7 +477,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'How is a lagoon formed by the action of sea waves? It is formed when',
+                'question_text' => 'How is a lagoon formed by the action of sea waves? It is formed when',
                 'options' => [
                     'a sand hill is formed with a crescent moon shape.',
                     'a narrow ridge of sand is projected into sea and attached to land.',
@@ -487,7 +487,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following is the feature of the Mesosphere?',
+                'question_text' => 'Which one of the following is the feature of the Mesosphere?',
                 'options' => [
                     'It has constant temperature than the other layers.',
                     'It experiences frequent meteorites burn and disintegration.',
@@ -497,7 +497,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the major cause of frontal rainfall in high latitude areas?',
+                'question_text' => 'What is the major cause of frontal rainfall in high latitude areas?',
                 'options' => [
                     'Convergence of warm and cold air masses',
                     'Presence of large number of elevated landmasses',
@@ -507,7 +507,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the characteristic of the cumulonimbus cloud type?',
+                'question_text' => 'What is the characteristic of the cumulonimbus cloud type?',
                 'options' => [
                     'It is the major type of low clouds.',
                     'It is thin and appears in sheets in sky.',
@@ -517,7 +517,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'A hypothetical town is located along the beach where its temperature is modified by the local wind. Which type of wind does this town commonly experience during the daytime?',
+                'question_text' => 'A hypothetical town is located along the beach where its temperature is modified by the local wind. Which type of wind does this town commonly experience during the daytime?',
                 'options' => [
                     'Valley breeze',
                     'Sea breeze',
@@ -527,7 +527,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Why do many parts of Ethiopia experience a cooler temperature despite the country\'s location in the tropics? This is due to',
+                'question_text' => 'Why do many parts of Ethiopia experience a cooler temperature despite the country\'s location in the tropics? This is due to',
                 'options' => [
                     'the effect of cool ocean currents.',
                     'the larger land area of the country.',
@@ -537,7 +537,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'In which one of the following continents were the least COVID-19 cases reported in 2021?',
+                'question_text' => 'In which one of the following continents were the least COVID-19 cases reported in 2021?',
                 'options' => [
                     'South America',
                     'North America',
@@ -547,7 +547,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'How can the problems of environmental sustainability be reduced?',
+                'question_text' => 'How can the problems of environmental sustainability be reduced?',
                 'options' => [
                     'By minimizing the emission of greenhouse gasses',
                     'By promoting intensive application of agricultural inputs',
@@ -557,7 +557,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is the characteristic of environmental education?',
+                'question_text' => 'Which one of the following is the characteristic of environmental education?',
                 'options' => [
                     'It is a short term training on environmental issues.',
                     'It is limited to the natural aspect of an environment.',
@@ -567,7 +567,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which type of environmental movement recommends promotion of property rights as a tool for conserving the environment?',
+                'question_text' => 'Which type of environmental movement recommends promotion of property rights as a tool for conserving the environment?',
                 'options' => [
                     'Preservation environmentalism',
                     'Free market environmentalism',
@@ -577,7 +577,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the common environment-friendly indigenous knowledge practice in wet highland landscape of Western Ethiopia?',
+                'question_text' => 'What is the common environment-friendly indigenous knowledge practice in wet highland landscape of Western Ethiopia?',
                 'options' => [
                     'Construction of stone terraces along the hills',
                     'Refraining from using natural resources',
@@ -587,7 +587,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following differentiates climate change mitigation strategies from adaptation? Mitigation strategies',
+                'question_text' => 'Which one of the following differentiates climate change mitigation strategies from adaptation? Mitigation strategies',
                 'options' => [
                     'consider climate change as an opportunity rather than a challenge.',
                     'involve traditional soil conservation mechanisms.',
@@ -597,7 +597,7 @@ class Geography2017ExamSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Of the following, which one indicates the strength of the Kyoto Protocol (2005)?',
+                'question_text' => 'Of the following, which one indicates the strength of the Kyoto Protocol (2005)?',
                 'options' => [
                     'It introduced compulsory targets in reducing emission of greenhouse gases.',
                     'It established financial support for developing nations to address climate change.',

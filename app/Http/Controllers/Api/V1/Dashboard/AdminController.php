@@ -15,6 +15,7 @@ use App\Models\UserActivityLog;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -22,6 +23,19 @@ use Illuminate\Support\Facades\Schema;
 class AdminController extends BaseController
 {
     public function dashboard(): JsonResponse
+    {
+        // Cache dashboard for 2 minutes to prevent NPROC exhaustion from repeated heavy queries
+        $cacheKey = 'ofijan:admin:dashboard:' . date('Y-m-d-H-i'); // Rotates every minute
+        $cacheKey = 'ofijan:admin:dashboard'; // 2-min TTL instead
+
+        $data = Cache::remember($cacheKey, 120, function () {
+            return $this->buildDashboardData();
+        });
+
+        return $this->successResponse($data);
+    }
+
+    private function buildDashboardData(): array
     {
         $safeFallback = [
             'total_users' => 0,
@@ -307,7 +321,7 @@ class AdminController extends BaseController
                 Log::warning('AdminController::dashboard - Exam attempts by month failed: ' . $e->getMessage());
             }
 
-            return $this->successResponse([
+            return [
                 'total_users' => $totalUsers,
                 'total_students' => $totalStudents ?? 0,
                 'total_admins' => $totalAdmins ?? 0,
@@ -331,7 +345,7 @@ class AdminController extends BaseController
                 'user_growth' => $userGrowth,
                 'revenue_by_month' => $revenueByMonth,
                 'exam_attempts_by_month' => $examAttemptsByMonth,
-            ]);
+            ];
 
         } catch (\Exception $e) {
             Log::error('AdminController::dashboard - CRITICAL ERROR: ' . $e->getMessage(), [
@@ -340,7 +354,7 @@ class AdminController extends BaseController
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return $this->successResponse($safeFallback, 'Dashboard data retrieved with fallback values');
+            return $safeFallback;
         }
     }
 
