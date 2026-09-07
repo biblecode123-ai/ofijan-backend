@@ -136,12 +136,18 @@ class TelegramService
      */
     public function notifyAdmins($message)
     {
-        $admins = User::where('role', 'admin')
+        // Queued: Telegram HTTP calls blocked API responses when run inline.
+        // Fire-and-forget by contract (no caller uses a return value), so every
+        // admin alert goes through the queue with retries.
+        $chatIds = User::where('role', 'admin')
             ->whereNotNull('telegram_chat_id')
-            ->get();
+            ->pluck('telegram_chat_id');
 
-        foreach ($admins as $admin) {
-            $this->sendMessage($admin->telegram_chat_id, "🔔 <b>Admin Alert</b>\n\n{$message}");
+        foreach ($chatIds as $chatId) {
+            \App\Jobs\SendTelegramMessageJob::dispatch(
+                $chatId,
+                "🔔 <b>Admin Alert</b>\n\n{$message}"
+            );
         }
     }
 
