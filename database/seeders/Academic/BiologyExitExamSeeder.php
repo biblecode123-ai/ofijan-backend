@@ -24,8 +24,7 @@ class BiologyExitExamSeeder extends Seeder
 
         $questions = [
             [
-                'question_text' => 'Suppose you are in parasitology lab to examine and identify parasitic infections in the given fecal specimen by your instructor. You made direct saline test using laboratory manual protocols and observed a rapid unidirectional motile trophozoit. Then you might suggest that this parasite is a trophozoite of', 'answer' => 'Entamoeba histolytica', 'explanation' => '',
-                'options' => [
+                'question_text' => 'Suppose you are in parasitology lab to examine and identify parasitic infections in the given fecal specimen by your instructor. You made direct saline test using laboratory manual protocols and observed a rapid unidirectional motile trophozoit. Then you might suggest that this parasite is a trophozoite of', 'answer' => 'Entamoeba histolytica', 'explanation' => 'The rapid unidirectional motile trophozoite observed in direct saline wet mount is characteristic of Entamoeba histolytica, which causes amoebic dysentery.', 'options' => [
                     ['label' => 'a', 'text' => 'Entamoeba coli', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Entamoeba dispar', 'is_correct' => 0],
                     ['label' => 'c', 'text' => 'Enteamoeba gingivalis', 'is_correct' => 0],
@@ -33,7 +32,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'An association in which both of the partners are benefitted', 'answer' => 'Mutualism', 'explanation' => '',
+                'question_text' => 'An association in which both of the partners are benefitted', 'answer' => 'Mutualism', 'explanation' => 'Mutualism is a symbiotic relationship where both organisms benefit from the interaction, unlike parasitism or commensalism.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Parasitism', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Commensalism', 'is_correct' => 0],
@@ -42,7 +41,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Which one of the following genetic defects arises from monosomy?', 'answer' => 'Turner syndrome', 'explanation' => '',
+                'question_text' => 'Which one of the following genetic defects arises from monosomy?', 'answer' => 'Turner syndrome', 'explanation' => 'Turner syndrome (45,X) results from monosomy of the X chromosome, where a female has only one X chromosome instead of two.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Down syndrome', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Klinefter syndrome', 'is_correct' => 0],
@@ -51,7 +50,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Among the following, choose the wrong statement about the formation of the replication fork.', 'answer' => 'It is created by ligases', 'explanation' => '',
+                'question_text' => 'Among the following, choose the wrong statement about the formation of the replication fork.', 'answer' => 'It is created by ligases', 'explanation' => 'The replication fork is created by helicase, not ligases. Ligases join Okazaki fragments on the lagging strand after replication.',
                 'options' => [
                     ['label' => 'a', 'text' => 'It results in a structure having two branching “pongs”.', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'It is created by ligases', 'is_correct' => 1],
@@ -60,7 +59,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'The presence of cilia and flagella in some eukaryotes illustrates:', 'answer' => 'ability to move from place to place', 'explanation' => '',
+                'question_text' => 'The presence of cilia and flagella in some eukaryotes illustrates:', 'answer' => 'ability to move from place to place', 'explanation' => 'Cilia and flagella are locomotor organelles that enable eukaryotic cells to move through liquid environments.',
                 'options' => [
                     ['label' => 'a', 'text' => 'ability to move from place to place', 'is_correct' => 1],
                     ['label' => 'b', 'text' => 'lack of true nucleus', 'is_correct' => 0],
@@ -69,7 +68,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'In which one of the following ecological natality is correctly described?', 'answer' => 'It refers to population increase under actual environmental conditions', 'explanation' => '',
+                'question_text' => 'In which one of the following ecological natality is correctly described?', 'answer' => 'It refers to population increase under actual environmental conditions', 'explanation' => 'Natality refers to the actual rate of reproduction in a population under real environmental conditions, not the maximum potential.',
                 'options' => [
                     ['label' => 'a', 'text' => 'It is a constant natality for a population', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'It occurs when there are no ecological limiting factors', 'is_correct' => 0],
@@ -78,7 +77,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Which one of the following does not indicate research misconduct?', 'answer' => 'Paraphrasing', 'explanation' => '',
+                'question_text' => 'Which one of the following does not indicate research misconduct?', 'answer' => 'Paraphrasing', 'explanation' => 'Paraphrasing is a legitimate academic practice when properly cited. Research misconduct includes fabrication, falsification, and plagiarism.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Paraphrasing', 'is_correct' => 1],
                     ['label' => 'b', 'text' => 'Plagiarizing', 'is_correct' => 0],
@@ -87,7 +86,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Suppose you want to sterilize microbial tools using heat. Which one of the following is correct with regard to your sterilization?', 'answer' => 'Dry heating is less effective than moist heat sterilization.', 'explanation' => '',
+                'question_text' => 'Suppose you want to sterilize microbial tools using heat. Which one of the following is correct with regard to your sterilization?', 'answer' => 'Dry heating is less effective than moist heat sterilization.', 'explanation' => 'Moist heat (autoclaving) is more effective than dry heat because steam penetrates better and kills organisms at lower temperatures through protein denaturation.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Saturated steam is less effective to destroy vegetative cells.', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Steam sterilization is done using autoclave at 1210c temperature and 15 lbs of pressure.', 'is_correct' => 0],
@@ -96,7 +95,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Which one of the following population distribution is very common in nature?', 'answer' => 'Clumped distribution', 'explanation' => '',
+                'question_text' => 'Which one of the following population distribution is very common in nature?', 'answer' => 'Clumped distribution', 'explanation' => 'Clumped distribution is the most common pattern in nature because resources, shelter, and social behavior tend to aggregate organisms.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Uniform distribution', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Random distribution', 'is_correct' => 0],
@@ -105,7 +104,7 @@ class BiologyExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'After performing purification of DNA extract, the biologist wants to quantify it in the laboratory. How can he/she proceed with the quantifications?', 'answer' => 'By measuring absorbance', 'explanation' => '',
+                'question_text' => 'After performing purification of DNA extract, the biologist wants to quantify it in the laboratory. How can he/she proceed with the quantifications?', 'answer' => 'By measuring absorbance', 'explanation' => 'DNA concentration is measured by UV spectrophotometry at 260nm, where absorbance directly correlates with DNA concentration.',
                 'options' => [
                     ['label' => 'a', 'text' => 'By measuring absorbance', 'is_correct' => 1],
                     ['label' => 'b', 'text' => 'By measuring pressure', 'is_correct' => 0],
