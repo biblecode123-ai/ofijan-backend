@@ -16,51 +16,48 @@ class QuestionsSeeder extends Seeder
             echo "Seeding questions...\n";
             $allPivotData = [];
 
-                for ($i = 1; $i <= 48; $i++) {
-                    $method = "seedPart{$i}";
-                    if (method_exists($this, $method)) {
-                        $rows = $this->$method();
-                        $processed = [];
-                        foreach ($rows as $row) {
-                            $examId = $row['exam_id'] ?? 1;
-                            if (!$examId) {
-                                $examId = 1;
-                            }
-                            if (!isset($row['topic_id']) || $row['topic_id'] === null) {
-                                $row['topic_id'] = 1;
-                            }
-                            unset($row['exam_id']);
-                            $processed[] = $row;
-                            $allPivotData[] = [
-                                'exam_id'      => $examId,
-                                'question_id'  => $row['id'],
-                                'order_number' => $row['order_number'] ?? 0,
-                                'points'       => $row['points'] ?? 1,
-                            ];
+            for ($i = 1; $i <= 48; $i++) {
+                $method = "seedPart{$i}";
+                if (method_exists($this, $method)) {
+                    $rows = $this->$method();
+                    $processed = [];
+                    foreach ($rows as $row) {
+                        $examId = $row['exam_id'] ?? 1;
+                        if (!$examId) {
+                            $examId = 1;
                         }
-                        DB::table('questions')->insertOrIgnore($processed);
+                        if (!isset($row['topic_id']) || $row['topic_id'] === null) {
+                            $row['topic_id'] = 1;
+                        }
+                        unset($row['exam_id']);
+                        $processed[] = $row;
+                        $allPivotData[] = [
+                            'exam_id'      => $examId,
+                            'question_id'  => $row['id'],
+                            'order_number' => $row['order_number'] ?? 0,
+                            'points'       => $row['points'] ?? 1,
+                        ];
                     }
+                    DB::table('questions')->insertOrIgnore($processed);
                 }
-
-                echo "Syncing exam_questions pivot table...\n";
-                if (!empty($allPivotData)) {
-                    foreach (array_chunk($allPivotData, 1000) as $chunk) {
-                        DB::table('exam_questions')->insertOrIgnore($chunk);
-                    }
-                    echo "Synced " . count($allPivotData) . " questions to exam_questions pivot table.\n";
-                } else {
-                    echo "No pivot data to sync.\n";
-                }
-
-                DB::commit();
-                echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
-            } catch (\Exception $e) {
-                if (DB::transactionLevel() > 0) {
-                    DB::rollBack();
-                }
-                throw $e;
             }
+
+            echo "Syncing exam_questions pivot table...\n";
+            if (!empty($allPivotData)) {
+                foreach (array_chunk($allPivotData, 1000) as $chunk) {
+                    DB::table('exam_questions')->insertOrIgnore($chunk);
+                }
+                echo "Synced " . count($allPivotData) . " questions to exam_questions pivot table.\n";
+            } else {
+                echo "No pivot data to sync.\n";
+            }
+
+            DB::commit();
+            echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
         } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
             echo "Error seeding questions: " . $e->getMessage() . "\n";
             throw $e;
         } finally {
