@@ -26,19 +26,22 @@ class QuestionsSeeder extends Seeder
                         $rows = $this->$method();
                         $processed = [];
                         foreach ($rows as $row) {
-                            $examId = $row['exam_id'] ?? null;
-                            unset($row['exam_id']);
-                            $processed[] = $row;
-                            if ($examId) {
-                                $allPivotData[] = [
-                                    'exam_id'      => $examId,
-                                    'question_id'  => $row['id'],
-                                    'order_number' => $row['order_number'] ?? 0,
-                                    'points'       => $row['points'] ?? 1,
-                                    'created_at'   => $row['created_at'] ?? now(),
-                                    'updated_at'   => $row['updated_at'] ?? now(),
-                                ];
+                            $examId = $row['exam_id'] ?? 1;
+                            if (!$examId) {
+                                $examId = 1;
                             }
+                            if (!isset($row['topic_id']) || $row['topic_id'] === null) {
+                                $row['topic_id'] = 1;
+                            }
+                            $processed[] = $row;
+                            $allPivotData[] = [
+                                'exam_id'      => $examId,
+                                'question_id'  => $row['id'],
+                                'order_number' => $row['order_number'] ?? 0,
+                                'points'       => $row['points'] ?? 1,
+                                'created_at'   => $row['created_at'] ?? now(),
+                                'updated_at'   => $row['updated_at'] ?? now(),
+                            ];
                         }
                         DB::table('questions')->insertOrIgnore($processed);
                     }
