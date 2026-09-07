@@ -53,8 +53,7 @@ class MathEuee2017Seeder extends Seeder
                     ]);
 
                     DB::table('exam_questions')->insert([
-                        'exam_id' => $exam->id,
-                        'question_id' => $question->id,
+                                                'question_id' => $question->id,
                         'order_number' => $index + 1,
                         'points' => 1,
                     ]);

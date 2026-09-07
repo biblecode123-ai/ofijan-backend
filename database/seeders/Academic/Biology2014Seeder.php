@@ -66,9 +66,8 @@ class Biology2014Seeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $biologyTopic->id,
                         'answer' => $questionData['answer'] ?? null,

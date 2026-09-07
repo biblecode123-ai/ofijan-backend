@@ -56,9 +56,8 @@ class PsychologyMidtermSeeder extends Seeder
                 foreach ($this->getTrueFalseQuestions() as $qData) {
                     $order++;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'true_false',
                         'answer' => $qData['answer'],
                         'points' => 1,
@@ -84,8 +83,7 @@ class PsychologyMidtermSeeder extends Seeder
                 foreach ($this->getMatchingData() as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],
@@ -108,9 +106,8 @@ class PsychologyMidtermSeeder extends Seeder
                     $order++;
                     $answerText = $qData['options'][$qData['correct_answer']] ?? null;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'multiple_choice',
                         'answer' => $answerText,
                         'points' => 1,

@@ -54,9 +54,8 @@ class EmergingTechMidtermSeeder extends Seeder
                 foreach ($questions as $qData) {
                     $order++;
                     Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => $qData['type'],
                         'points' => $qData['points'] ?? 5,
                         'answer' => $qData['answer'] ?? null,
