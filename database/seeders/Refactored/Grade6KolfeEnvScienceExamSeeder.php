@@ -15,13 +15,13 @@ class Grade6KolfeEnvScienceExamSeeder extends Seeder
         $courseName = 'Environmental Science';
 
         $categoryId = DB::table('exam_categories')->whereRaw('LOWER(TRIM(slug)) = ?', ['grade-6'])->value('id');
-        $deptId = DB::table('departments')->whereRaw('LOWER(TRIM(name)) LIKE ?', ['%grade 6%'])->where('college_id', 113)->value('id');
+        $deptId = DB::table('departments')->whereRaw('LOWER(TRIM(name)) LIKE ?', ['%grade 6%'])->value('id');
         
         if (!$categoryId) {
              throw new \Exception("Category 'Grade 6' not found. Existing: " . DB::table('exam_categories')->pluck('name')->implode(', '));
         }
         if (!$deptId) {
-             throw new \Exception("Department 'Grade 6' not found for college 113. Existing: " . DB::table('departments')->where('college_id', 113)->pluck('name')->implode(', '));
+             throw new \Exception("Department 'Grade 6' not found. Existing: " . DB::table('departments')->pluck('name')->implode(', '));
         }
         
         $courseId = DB::table('courses')->where('name', $courseName)->value('id');
