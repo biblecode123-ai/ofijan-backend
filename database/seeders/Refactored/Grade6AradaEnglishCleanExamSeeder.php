@@ -22,14 +22,13 @@ class Grade6AradaEnglishCleanExamSeeder extends Seeder
 
         $dept = DB::table('departments')
             ->where('name', 'Grade 6')
-            ->where('college_id', 113)
             ->first();
 
         if (!$category) {
              throw new \Exception("Category 'Grade 6' not found. Available slugs: " . DB::table('exam_categories')->pluck('slug')->implode(', '));
         }
         if (!$dept) {
-             throw new \Exception("Department 'Grade 6' not found for college 113. Available departments: " . DB::table('departments')->where('college_id', 113)->pluck('name')->implode(', '));
+             throw new \Exception("Department 'Grade 6' not found. Available departments: " . DB::table('departments')->pluck('name')->implode(', '));
         }
 
         $categoryId = $category->id;

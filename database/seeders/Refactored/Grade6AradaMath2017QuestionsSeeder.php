@@ -16,6 +16,13 @@ class Grade6AradaMath2017QuestionsSeeder extends Seeder
             return;
         }
 
+        // Idempotency: skip if questions already exist for this exam
+        $existingCount = DB::table('exam_questions')->where('exam_id', $examId)->count();
+        if ($existingCount > 0) {
+            $this->command->info("Questions for '$examTitle' already exist (" . $existingCount . ' questions). Skipping.');
+            return;
+        }
+
         $createdBy = 1;
         $now = now();
 
