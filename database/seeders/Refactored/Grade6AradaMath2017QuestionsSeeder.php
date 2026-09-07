@@ -76,6 +76,7 @@ class Grade6AradaMath2017QuestionsSeeder extends Seeder
                 'question_text' => $q['text'],
                 'question_type' => $q['type'],
                 'answer' => $q['answer'],
+                'bloom_level' => 'apply',
                 'approved' => 1,
                 'points' => 1,
                 'order_number' => $order,
