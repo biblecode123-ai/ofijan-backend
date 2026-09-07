@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\ExamMode;
 use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -336,6 +337,85 @@ class Exam extends Model
     public function isGaming(): bool
     {
         return $this->category && $this->category->slug === 'gaming';
+    }
+
+    /*
+     * ─── Attempt Modes ───────────────────────────────────────────────
+     *
+     * An exam may explicitly configure which attempt modes it supports
+     * (exam_allowed_modes pivot). When unconfigured, the category-derived
+     * defaults (ExamCategory::getAllowedModes()) remain in force so legacy
+     * exams keep their current behavior.
+     */
+
+    /**
+     * Canonical mode name for any client-supplied alias.
+     * 'real-exam', 'real_exam', 'realexam', 'real_state' → 'real_state' (catalog name).
+     */
+    public static function normalizeModeName(?string $mode): ?string
+    {
+        if ($mode === null) {
+            return null;
+        }
+
+        $name = strtolower(trim(str_replace(['-', ' '], '_', $mode)));
+
+        return match ($name) {
+            'realexam', 'real_exam', 'real_state' => 'real_state',
+            'study', 'test', 'gaming' => $name,
+            default => $name,
+        };
+    }
+
+    /**
+     * Modes explicitly configured for this exam (pivot).
+     */
+    public function allowedModes()
+    {
+        return $this->belongsToMany(ExamMode::class, 'exam_allowed_modes', 'exam_id', 'exam_mode_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * Effective allowed mode names for this exam: explicit pivot
+     * configuration wins; otherwise fall back to the category defaults.
+     *
+     * @return string[] Catalog names (study, test, gaming, real_state).
+     */
+    public function getAllowedModeNames(): array
+    {
+        $configured = $this->allowedModes->pluck('name')->all();
+
+        if (!empty($configured)) {
+            return $configured;
+        }
+
+        try {
+            return $this->category?->getAllowedModes() ?? ['test', 'study'];
+        } catch (\Throwable $e) {
+            return ['test', 'study'];
+        }
+    }
+
+    /**
+     * Replace this exam's explicit mode configuration.
+     * Validated against the exam_modes catalog; empty array clears
+     * the configuration (reverting to category defaults).
+     */
+    public function syncAllowedModes(array $modeNames): void
+    {
+        $ids = ExamMode::query()
+            ->whereIn('name', array_map(
+                fn ($m) => self::normalizeModeName((string) $m),
+                $modeNames
+            ))
+            ->pluck('id');
+
+        if ($ids->count() !== count(array_unique($modeNames))) {
+            throw new \InvalidArgumentException('One or more allowed modes do not exist in the exam_modes catalog.');
+        }
+
+        $this->allowedModes()->sync($ids);
     }
 
     /**

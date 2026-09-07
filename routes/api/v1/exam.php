@@ -23,6 +23,12 @@ Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
+
+// Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/exam-modes', [ExamController::class, 'modes']);
+    Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
+});
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
 Route::middleware('auth:sanctum')->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 

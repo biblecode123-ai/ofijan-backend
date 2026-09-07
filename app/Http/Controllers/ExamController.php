@@ -248,6 +248,9 @@ class ExamController extends Controller
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
             'instructions.*.is_active' => 'nullable|boolean',
+            // Per-exam allowed attempt modes (validated against the exam_modes catalog)
+            'allowed_modes' => 'nullable|array',
+            'allowed_modes.*' => 'string',
         ]);
 
         if ($validator->fails()) {
@@ -258,6 +261,8 @@ class ExamController extends Controller
             $data = $validator->validated();
             $instructions = $data['instructions'] ?? null;
             unset($data['instructions']);
+            $allowedModes = $data['allowed_modes'] ?? null;
+            unset($data['allowed_modes']);
 
             // Derive audience from legacy is_premium when not explicitly provided
             if (! array_key_exists('audience', $data)) {
@@ -286,6 +291,11 @@ class ExamController extends Controller
             // Sync specific-student assignments
             $exam->syncAudienceUsers($audienceUserIds);
 
+            // Persist explicit allowed attempt modes (empty array = category defaults)
+            if (is_array($allowedModes)) {
+                $exam->syncAllowedModes($allowedModes);
+            }
+
             // Create instructions if provided
             if ($instructions) {
                 foreach ($instructions as $index => $instruction) {
@@ -308,7 +318,7 @@ class ExamController extends Controller
                     ->increment('current_count');
             }
 
-            return new ExamResource($exam->load(['category', 'creator', 'instructions']));
+            return new ExamResource($exam->load(['category', 'creator', 'instructions', 'allowedModes']));
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Server Error: '.$e->getMessage(),
@@ -317,6 +327,56 @@ class ExamController extends Controller
                 'trace' => $e->getTraceAsString(),
             ], 500);
         }
+    }
+
+    /**
+     * Exam attempt modes catalog (study / test / gaming / real_state).
+     * Consumed by the CMS exam editor and the student mode-selection UI.
+     */
+    public function modes(): \Illuminate\Http\JsonResponse
+    {
+        $modes = \App\Models\ExamMode::orderBy('id')
+            ->get(['id', 'name', 'description'])
+            ->map(function ($m) {
+                return [
+                    'id' => $m->id,
+                    'name' => $m->name,
+                    'description' => $m->description,
+                    'label' => match ($m->name) {
+                        'study' => 'Study Mode',
+                        'test' => 'Test Mode',
+                        'gaming' => 'Gaming Mode',
+                        'real_state' => 'Real Exam Mode',
+                        default => ucfirst($m->name),
+                    },
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $modes,
+        ]);
+    }
+
+    /**
+     * Effective allowed attempt modes for one exam. Used by the student
+     * mode-selection page so the frontend never decides availability itself.
+     */
+    public function allowedModes($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::with(['allowedModes', 'category'])->find($id);
+
+        if (!$exam) {
+            return response()->json(['message' => 'Exam not found'], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'exam_id' => (int) $id,
+                'allowed_modes' => $exam->getAllowedModeNames(),
+            ],
+        ]);
     }
 
     /**
@@ -479,6 +539,9 @@ class ExamController extends Controller
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
             'instructions.*.is_active' => 'nullable|boolean',
+            // Per-exam allowed attempt modes (validated against the exam_modes catalog)
+            'allowed_modes' => 'nullable|array',
+            'allowed_modes.*' => 'string',
         ]);
 
         if ($validator->fails()) {
@@ -488,6 +551,8 @@ class ExamController extends Controller
         $data = $validator->validated();
         $instructions = $data['instructions'] ?? null;
         unset($data['instructions']);
+        $allowedModes = array_key_exists('allowed_modes', $data) ? $data['allowed_modes'] : null;
+        unset($data['allowed_modes']);
 
         // Derive audience from legacy is_premium when not explicitly provided
         if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
@@ -500,6 +565,12 @@ class ExamController extends Controller
 
         // Sync specific-student assignments
         $exam->syncAudienceUsers($audienceUserIds);
+
+        // Sync explicit allowed attempt modes (only when the client sent the field;
+        // empty array = revert to category defaults)
+        if (is_array($allowedModes)) {
+            $exam->syncAllowedModes($allowedModes);
+        }
 
         // Sync instructions if provided
         if ($instructions !== null) {
@@ -534,7 +605,7 @@ class ExamController extends Controller
             }
         }
 
-        return new ExamResource($exam->load(['category', 'creator', 'instructions', 'audienceAssignments']));
+        return new ExamResource($exam->load(['category', 'creator', 'instructions', 'audienceAssignments', 'allowedModes']));
     }
 
     /**

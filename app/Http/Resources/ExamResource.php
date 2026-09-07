@@ -39,6 +39,20 @@ class ExamResource extends JsonResource
             'updated_at' => $this->updated_at,
             'questions_count' => $this->whenCounted('questions') ?? ($this->questions_count ?? 0),
 
+            // Effective allowed attempt modes. Explicit per-exam configuration
+            // wins; otherwise the category-derived defaults are returned so the
+            // student UI shows exactly what the backend will accept.
+            'allowed_modes' => $this->when(
+                $this->relationLoaded('allowedModes') || $this->relationLoaded('category'),
+                function () {
+                    try {
+                        return $this->getAllowedModeNames();
+                    } catch (\Throwable $e) {
+                        return ['test', 'study'];
+                    }
+                }
+            ),
+
             'is_time_limited_quiz' => $this->when($this->category, function () {
                 try {
                     return $this->isTimeLimitedQuiz();

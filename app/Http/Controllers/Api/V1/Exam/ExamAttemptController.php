@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamMode;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
 use App\Models\QuestionFlag;
@@ -141,7 +142,7 @@ class ExamAttemptController extends BaseController
         }
 
         $attempts = ExamAttempt::where('user_id', $userId)
-            ->with(['exam', 'exam.category'])
+            ->with(['exam', 'exam.category', 'examMode'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -159,7 +160,7 @@ class ExamAttemptController extends BaseController
         $user = $request->user();
         
         $attempts = ExamAttempt::where('user_id', $user->id)
-            ->with(['exam', 'exam.category'])
+            ->with(['exam', 'exam.category', 'examMode'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -201,15 +202,29 @@ class ExamAttemptController extends BaseController
 
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
-            'mode' => 'required|string|in:study,test,gaming,real_exam',
+            'mode' => 'required|string',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $exam = Exam::with('category')->findOrFail($request->exam_id);
+        $exam = Exam::with(['category', 'allowedModes'])->findOrFail($request->exam_id);
         $category = $exam->category;
+
+        // Normalize any client alias (real-exam / real_exam / real_state ...) to
+        // the canonical catalog name, then resolve the catalog row. The mode
+        // column on attempts is the exam_mode_id FK — it must be persisted,
+        // otherwise mode-based analytics silently lose every attempt.
+        $modeName = Exam::normalizeModeName($request->mode);
+        $examMode = $modeName ? ExamMode::where('name', $modeName)->first() : null;
+
+        if (!$examMode) {
+            return response()->json([
+                'success' => false,
+                'message' => "Unknown exam mode '{$request->mode}'.",
+            ], 422);
+        }
 
         // Audience entitlement: students must have the plan required by the exam
         if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
@@ -220,12 +235,13 @@ class ExamAttemptController extends BaseController
             ], 403);
         }
 
-        // SaaS Rule: Validate mode
-        $allowedModes = $category->getAllowedModes();
-        if (!in_array($request->mode, $allowedModes)) {
+        // Per-exam mode enforcement (explicit configuration, falling back to
+        // category defaults). The frontend list is advisory only — never trust it.
+        $allowedModes = $exam->getAllowedModeNames();
+        if (!in_array($modeName, $allowedModes, true)) {
             return response()->json([
                 'success' => false,
-                'message' => "Mode '{$request->mode}' is not allowed for category '{$category->name}'. Allowed modes: " . implode(', ', $allowedModes),
+                'message' => "Mode '{$modeName}' is not allowed for this exam. Allowed modes: " . implode(', ', $allowedModes),
             ], 422);
         }
 
@@ -290,7 +306,7 @@ class ExamAttemptController extends BaseController
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
             'exam_id' => $request->exam_id,
-            'mode' => $request->mode,
+            'exam_mode_id' => $examMode->id,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'status' => 'started',
@@ -465,7 +481,7 @@ class ExamAttemptController extends BaseController
         $averageTime = ExamAttempt::where('user_id', $userId)->where('status', 'completed')->avg('time_taken');
 
         $recentAttempts = ExamAttempt::where('user_id', $userId)
-            ->with(['exam', 'exam.category'])
+            ->with(['exam', 'exam.category', 'examMode'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->paginate(10);
@@ -1183,7 +1199,7 @@ class ExamAttemptController extends BaseController
         // Get all completed attempts for this student
         $attempts = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
-            ->with(['exam', 'exam.category'])
+            ->with(['exam', 'exam.category', 'examMode'])
             ->get();
 
         if ($attempts->isEmpty()) {
@@ -1228,18 +1244,51 @@ class ExamAttemptController extends BaseController
         $totalTimeSpent = 0;
         $totalTimeWithAnswers = 0;
 
+        // Completed-attempt level aggregates (pass/fail, by-mode, best/lowest)
+        $examsPassed = 0;
+        $examsFailed = 0;
+        $scores = [];
+        $byMode = [];
+
+        foreach ($attempts as $attempt) {
+            $score = (float) ($attempt->score ?? 0);
+            $passMark = (float) ($attempt->exam->passing_percentage ?? 50);
+            $passed = $score >= $passMark;
+            if ($passed) {
+                $examsPassed++;
+            } else {
+                $examsFailed++;
+            }
+            $scores[] = $score;
+
+            $modeName = $attempt->examMode?->name ?? 'Not Specified';
+            if (!isset($byMode[$modeName])) {
+                $byMode[$modeName] = [
+                    'mode' => $modeName,
+                    'attempts' => 0,
+                    'score_sum' => 0.0,
+                    'questions' => 0,
+                    'correct' => 0,
+                ];
+            }
+            $byMode[$modeName]['attempts']++;
+            $byMode[$modeName]['score_sum'] += $score;
+            $byMode[$modeName]['questions'] += (int) ($attempt->total_questions ?? 0);
+            $byMode[$modeName]['correct'] += (int) ($attempt->correct_answers ?? 0);
+        }
+
         foreach ($allAnswers as $answer) {
             $question = $answer->question;
             if (!$question) continue;
 
             $isCorrect = $answer->is_correct;
             $timeSpent = $answer->time_taken_seconds ?? 0;
-            $courseName = $question->course?->name ?? 'Uncategorized';
-            $topicName = $question->topic?->topic_name ?? $question->topic?->name ?? 'Unknown';
-            $chapterName = $question->chapter?->name ?? 'Unknown';
-            $bloomLevel = $question->bloom_level ?? 'Unspecified';
-            $difficulty = $question->difficulty ?? 'Unspecified';
-            $domain = $question->domain ?? 'Unspecified';
+            $courseName = $question->course?->name ?? 'Not Specified';
+            $topicName = $question->topic?->topic_name ?? $question->topic?->name ?? 'Not Specified';
+            $chapterName = $question->chapter?->name ?? 'Not Specified';
+            $bloomLevel = $question->bloom_level ?? 'Not Specified';
+            $difficulty = $question->difficulty ?? 'Not Specified';
+            $domain = $question->domain ?? 'Not Specified';
             $questionType = $question->question_type ?? 'unknown';
 
             $totalQuestions++;
@@ -1359,7 +1408,9 @@ class ExamAttemptController extends BaseController
                 'date' => $attempt->created_at->format('Y-m-d'),
                 'exam_title' => $attempt->exam->exam_title,
                 'category' => $attempt->exam->category?->name,
+                'mode' => $attempt->examMode?->name,
                 'score' => $attempt->score,
+                'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
                 'correct' => $attempt->correct_answers,
                 'total' => $attempt->total_questions,
             ];
@@ -1379,6 +1430,12 @@ class ExamAttemptController extends BaseController
                 // Overall summary
                 'overview' => [
                     'total_attempts' => $attempts->count(),
+                    'exams_passed' => $examsPassed,
+                    'exams_failed' => $examsFailed,
+                    'pass_rate' => $attempts->count() > 0 ? round(($examsPassed / $attempts->count()) * 100, 2) : 0,
+                    'average_score' => count($scores) > 0 ? round(array_sum($scores) / count($scores), 2) : 0,
+                    'best_score' => count($scores) > 0 ? round(max($scores), 2) : 0,
+                    'lowest_score' => count($scores) > 0 ? round(min($scores), 2) : 0,
                     'total_questions_attempted' => $totalQuestions,
                     'total_correct' => $totalCorrect,
                     'total_incorrect' => $totalQuestions - $totalCorrect,
@@ -1395,6 +1452,14 @@ class ExamAttemptController extends BaseController
                 'by_difficulty' => $sortByAccuracy($formatBreakdown($byDifficulty)),
                 'by_domain' => $sortByAccuracy($formatBreakdown($byDomain)),
                 'by_question_type' => $sortByAccuracy($formatBreakdown($byQuestionType)),
+                'by_mode' => array_values(array_map(function ($m) {
+                    return [
+                        'mode' => $m['mode'],
+                        'attempts' => $m['attempts'],
+                        'avg_score' => $m['attempts'] > 0 ? round($m['score_sum'] / $m['attempts'], 2) : 0,
+                        'accuracy' => $m['questions'] > 0 ? round(($m['correct'] / $m['questions']) * 100, 2) : 0,
+                    ];
+                }, $byMode)),
 
                 // Insights
                 'insights' => [
