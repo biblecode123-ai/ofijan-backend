@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
@@ -1192,15 +1193,28 @@ class ExamAttemptController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getStudentPerformanceOverview()
+    public function getStudentPerformanceOverview(Request $request)
     {
         $userId = auth()->id();
 
         // Get all completed attempts for this student
         $attempts = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
-            ->with(['exam', 'exam.category', 'examMode'])
-            ->get();
+            ->with(['exam', 'exam.category', 'examMode']);
+
+        // Optional category scope (slug) — e.g. ?category=quiz limits the whole
+        // overview (including recent_activity) to that exam category. 'quiz'
+        // also includes the legacy time-limited quiz slugs for backward
+        // compatibility, mirroring ExamCategory::isTimeLimitedQuiz().
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+        }
+
+        $attempts = $attempts->get();
 
         if ($attempts->isEmpty()) {
             return response()->json([
@@ -1541,16 +1555,25 @@ class ExamAttemptController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getPerformanceTrends()
+    public function getPerformanceTrends(Request $request)
     {
         $userId = auth()->id();
 
         // Get all completed attempts grouped by month
         $attempts = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
-            ->whereNotNull('completed_at')
-            ->orderBy('completed_at')
-            ->get();
+            ->whereNotNull('completed_at');
+
+        // Optional category scope (slug) — same semantics as the overview.
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+        }
+
+        $attempts = $attempts->orderBy('completed_at')->get();
 
         if ($attempts->isEmpty()) {
             return response()->json([
