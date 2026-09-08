@@ -58,6 +58,7 @@ class BlueprintController extends Controller
             'academic_year_ec' => 'sometimes|string|max:255',
             'published_date' => 'nullable|string|max:255',
             'compiled_by' => 'nullable|string',
+            'is_active' => 'sometimes|boolean',
         ]);
 
         return response()->json([
@@ -382,6 +383,7 @@ class BlueprintController extends Controller
     public function updateCompetency(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
+            'blueprint_area_id' => 'sometimes|exists:blueprint_areas,id',
             'chapter_id' => 'sometimes|exists:chapters,id',
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'sub_topic_id' => 'sometimes|nullable|exists:sub_topics,id',
@@ -394,8 +396,19 @@ class BlueprintController extends Controller
 
         $competency = \App\Models\BlueprintCompetency::findOrFail($id);
 
+        if (isset($validated['blueprint_area_id'])) {
+            $newArea = \App\Models\BlueprintArea::findOrFail($validated['blueprint_area_id']);
+            if ((int) $newArea->blueprint_id !== (int) $competency->blueprintArea?->blueprint_id) {
+                return response()->json([
+                    'message' => 'Invalid blueprint area: it belongs to a different blueprint.',
+                    'errors' => ['blueprint_area_id' => ['The target area belongs to a different blueprint.']],
+                ], 422);
+            }
+        }
+
         if (isset($validated['chapter_id'])) {
-            $area = \App\Models\BlueprintArea::findOrFail($competency->blueprint_area_id);
+            $areaId = $validated['blueprint_area_id'] ?? $competency->blueprint_area_id;
+            $area = \App\Models\BlueprintArea::findOrFail($areaId);
             $chapter = \App\Models\Chapter::find($validated['chapter_id']);
             if ($area->course_id && $chapter && (int) $chapter->course_id !== (int) $area->course_id) {
                 return response()->json([
