@@ -249,6 +249,8 @@ class DatabaseSeeder extends Seeder
             Academic\DentalMedicineSet2ExamSeeder::class,
             Academic\DentalMedicineSet3ExamSeeder::class,
             Academic\MidwiferyExitExamSeeder::class,
+            Academic\DVMExitExamSeeder::class,
+            Academic\DVMExitExamQuestionsSeeder::class,
             LawCourseSeeder::class,
             ComputerScienceCourseSeeder::class,
             CoSc1012CourseContentSeeder::class,
