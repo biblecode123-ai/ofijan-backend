@@ -16,6 +16,7 @@ class Department extends Model
         'abbreviation',
         'college_id',
         'exam_category_id',
+        'description',
     ];
 
     public function college()
