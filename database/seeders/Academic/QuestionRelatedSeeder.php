@@ -83,6 +83,13 @@ class QuestionRelatedSeeder extends Seeder
                 'created_by' => 1,
                                 'order_number' => $index + 1,
             ]));
+
+            DB::table('exam_questions')->insert([
+                'question_id' => $question->id,
+                'exam_id' => $exam->id,
+                'order_number' => $index + 1,
+                'points' => 1,
+            ]);
         }
 
         $this->command->info('Sample questions created successfully.');

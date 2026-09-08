@@ -433,6 +433,13 @@ class GATExamSeeder extends Seeder
                 'is_correct' => $optIndex === $qData['correct_answer'],
             ]);
         }
+
+            DB::table('exam_questions')->insert([
+                'question_id' => $question->id,
+                'exam_id' => $exam->id,
+                'order_number' => $order,
+                'points' => 1,
+            ]);
     }
 
     // ================================================================

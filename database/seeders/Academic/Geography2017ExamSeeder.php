@@ -85,6 +85,13 @@ class Geography2017ExamSeeder extends Seeder
                             'is_correct' => $optionIndex === $questionData['correct_answer'],
                         ]);
                     }
+
+                        DB::table('exam_questions')->insert([
+                            'question_id' => $question->id,
+                            'exam_id' => $exam->id,
+                            'order_number' => $index + 1,
+                            'points' => 1,
+                        ]);
                 }
                 
                 DB::commit();
