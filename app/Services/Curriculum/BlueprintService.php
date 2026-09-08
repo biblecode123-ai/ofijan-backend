@@ -11,10 +11,21 @@ use Illuminate\Support\Collection;
 
 class BlueprintService
 {
-    public function getBlueprintTree(int $departmentId): Collection
+    /** Eager-load payload shared by tree() and show(): curriculum-referencing
+     *  areas/competencies (the CMS structure builder) plus the legacy
+     *  themes/courses/outcomes structure (study-plan weighting). */
+    private function blueprintRelations(): array
     {
-        return Blueprint::where('department_id', $departmentId)
-            ->with(['themes.courses' => function ($q) {
+        return [
+            'areas' => fn ($q) => $q->with([
+                'course:id,code,name,slug',
+                'competencies' => fn ($cq) => $cq->with([
+                    'chapter:id,course_id,name',
+                    'topic:id,chapter_id,name',
+                    'subTopic:id,topic_id,name',
+                ])->orderBy('order_index'),
+            ])->orderBy('order_index'),
+            'themes.courses' => function ($q) {
                 $q->with([
                     'course:id,code,name,credit_hours,slug,description',
                     'itemDistribution',
@@ -22,7 +33,14 @@ class BlueprintService
                     'outcomes.topic',
                     'outcomes.subtopic',
                 ]);
-            }])
+            },
+        ];
+    }
+
+    public function getBlueprintTree(int $departmentId): Collection
+    {
+        return Blueprint::where('department_id', $departmentId)
+            ->with($this->blueprintRelations())
             ->get();
     }
 
@@ -45,15 +63,7 @@ class BlueprintService
 
     public function getBlueprint(int $id): Blueprint
     {
-        return Blueprint::with(['themes.courses' => function ($q) {
-            $q->with([
-                'course:id,code,name,credit_hours,slug,description',
-                'itemDistribution',
-                'outcomes.chapter',
-                'outcomes.topic',
-                'outcomes.subtopic',
-            ]);
-        }])->findOrFail($id);
+        return Blueprint::with($this->blueprintRelations())->findOrFail($id);
     }
 
     // Theme CRUD
@@ -99,6 +109,42 @@ class BlueprintService
             ['blueprint_course_id' => $blueprintCourseId],
             $data
         );
+    }
+
+    // Area CRUD (curriculum-referencing: area = Course)
+    public function createArea(array $data): BlueprintArea
+    {
+        return BlueprintArea::create($data);
+    }
+
+    public function updateArea(int $id, array $data): BlueprintArea
+    {
+        $area = BlueprintArea::findOrFail($id);
+        $area->update($data);
+        return $area;
+    }
+
+    public function deleteArea(int $id): void
+    {
+        BlueprintArea::findOrFail($id)->delete();
+    }
+
+    // Competency CRUD (curriculum-referencing: competency = Chapter/Topic/Subtopic)
+    public function createCompetency(array $data): BlueprintCompetency
+    {
+        return BlueprintCompetency::create($data);
+    }
+
+    public function updateCompetency(int $id, array $data): BlueprintCompetency
+    {
+        $competency = BlueprintCompetency::findOrFail($id);
+        $competency->update($data);
+        return $competency;
+    }
+
+    public function deleteCompetency(int $id): void
+    {
+        BlueprintCompetency::findOrFail($id)->delete();
     }
 
     // Outcome CRUD

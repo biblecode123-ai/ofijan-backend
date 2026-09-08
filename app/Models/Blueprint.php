@@ -17,6 +17,7 @@ class Blueprint extends Model
         'academic_year_ec',
         'published_date',
         'compiled_by',
+        'is_active',
     ];
 
     public function department(): BelongsTo
