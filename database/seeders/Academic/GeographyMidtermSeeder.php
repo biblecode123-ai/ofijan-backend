@@ -56,9 +56,8 @@ class GeographyMidtermSeeder extends Seeder
                 foreach ($tfQuestions as $qData) {
                     $order++;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'true_false',
                         'answer' => $qData['answer'],
                         'points' => 1,
@@ -86,9 +85,8 @@ class GeographyMidtermSeeder extends Seeder
                 foreach ($mcQuestions as $qData) {
                     $order++;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'multiple_choice',
                         'answer' => $qData['answer'],
                         'points' => 1,
@@ -113,8 +111,7 @@ class GeographyMidtermSeeder extends Seeder
                 foreach ($matchingData as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],

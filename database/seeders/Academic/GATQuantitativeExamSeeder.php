@@ -403,8 +403,7 @@ class GATQuantitativeExamSeeder extends Seeder
 
             foreach ($questions as $q) {
                 $question = Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $q['topic_id'],
+                                        'topic_id' => $q['topic_id'],
                     'passage_id' => null,
                     'question_text' => $q['text'],
                     'question_type' => 'mcq',

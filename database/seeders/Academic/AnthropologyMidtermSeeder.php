@@ -60,9 +60,8 @@ class AnthropologyMidtermSeeder extends Seeder
                     }
 
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $anthropologyTopic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $anthropologyTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => $qData['type'],
                         'points' => $qData['points'] ?? 1,
                         'answer' => $answerText,
@@ -71,6 +70,13 @@ class AnthropologyMidtermSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
 
                     if (!empty($qData['options'])) {

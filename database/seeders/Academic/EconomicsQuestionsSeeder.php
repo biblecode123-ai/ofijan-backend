@@ -66,9 +66,8 @@ class EconomicsQuestionsSeeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $economicsTopic->id,
                         'points' => 1,
@@ -77,7 +76,14 @@ class EconomicsQuestionsSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $index + 1,
+                        'points' => 1,
+                    ]);
+
                     // Create options
                     foreach ($questionData['options'] as $optionIndex => $optionText) {
                         QuestionOption::create([

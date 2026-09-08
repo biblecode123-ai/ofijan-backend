@@ -60,9 +60,8 @@ class PhysicsMidtermSeeder extends Seeder
                     }
 
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $physicsTopic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $physicsTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => $qData['type'],
                         'points' => $qData['points'] ?? 1,
                         'answer' => $answerText,

@@ -56,9 +56,8 @@ class Geography2015EueeSeeder extends Seeder
             
             foreach ($questions as $index => $questionData) {
                 $question = Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $geographyTopic->id,
-                    'question_text' => $questionData['question'],
+                                        'topic_id' => $geographyTopic->id,
+                    'question_text' => $questionData['question_text'],
                     'question_type' => 'multiple_choice',
                     'difficulty' => 'medium',
                     'points' => 2,

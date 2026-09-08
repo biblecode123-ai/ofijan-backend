@@ -75,10 +75,9 @@ class EnglishPassageSeeder extends Seeder
                 foreach ($this->getTrueFalseQuestions() as $qData) {
                     $order++;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'passage_id' => $passage->id,
-                        'question_text' => $qData['question'],
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'true_false',
                         'answer' => $qData['answer'],
                         'points' => 0.5,
@@ -87,6 +86,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     QuestionOption::create(['question_id' => $question->id, 'option_text' => 'True', 'is_correct' => $qData['correct'] === 'true']);
                     QuestionOption::create(['question_id' => $question->id, 'option_text' => 'False', 'is_correct' => $qData['correct'] === 'false']);
@@ -97,9 +103,8 @@ class EnglishPassageSeeder extends Seeder
                     $order++;
                     $answerText = $qData['options'][$qData['correct_answer']] ?? null;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'multiple_choice',
                         'answer' => $answerText,
                         'points' => 0.5,
@@ -108,6 +113,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     foreach ($qData['options'] as $optIndex => $optText) {
                         QuestionOption::create([
@@ -121,10 +133,9 @@ class EnglishPassageSeeder extends Seeder
                 // ===== PART I-C: REFERENCE QUESTIONS (4 blank) =====
                 foreach ($this->getReferenceQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.5,
@@ -134,14 +145,20 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART I-D: MATCHING (4 items) =====
                 foreach ($this->getContextualMatchingData() as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],
@@ -151,6 +168,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     MatchingPair::create([
                         'question_id' => $q->id,
@@ -162,10 +186,9 @@ class EnglishPassageSeeder extends Seeder
                 // ===== PART II-A: GRAMMAR TENSES (10 blank) =====
                 foreach ($this->getGrammarTenseQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $grammarTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $grammarTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.25,
@@ -174,16 +197,22 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                 }
 
                 // ===== PART II-B: CONDITIONAL SENTENCES (10 blank) =====
                 foreach ($this->getConditionalQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $grammarTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $grammarTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.25,
@@ -193,15 +222,21 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART III-A: VOCABULARY SENTENCE COMPLETION (5 blank) =====
                 foreach ($this->getVocabularyFillQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $vocabTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $vocabTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 1,
@@ -211,14 +246,20 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART III-B: VOCABULARY MATCHING (5 items) =====
                 foreach ($this->getVocabularyMatchingData() as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $vocabTopic->id,
+                                                'topic_id' => $vocabTopic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],
@@ -229,6 +270,13 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                     MatchingPair::create([
                         'question_id' => $q->id,
                         'left_item' => $pair['left'],
@@ -238,9 +286,8 @@ class EnglishPassageSeeder extends Seeder
 
                 // ===== PART IV: WRITING (1 essay) =====
                 $order++;
-                Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $writingTopic->id,
+                $q = Question::create([
+                                        'topic_id' => $writingTopic->id,
                     'question_text' => 'Choose ONE topic and write a paragraph of about 150 words: (1) Cellphones have a lot of advantages. (2) Living in dormitory has both advantages and disadvantages.',
                     'question_type' => 'essay',
                     'points' => 10,
@@ -249,6 +296,13 @@ class EnglishPassageSeeder extends Seeder
                     'approved' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
+                ]);
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $q->id,
+                    'order_number' => $order,
+                    'points' => 1,
                 ]);
 
                 DB::commit();

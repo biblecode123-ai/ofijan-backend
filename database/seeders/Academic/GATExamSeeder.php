@@ -412,10 +412,9 @@ class GATExamSeeder extends Seeder
     {
         $answerText = $qData['options'][$qData['correct_answer']] ?? null;
         $question = Question::create([
-            'exam_id' => $exam->id,
-            'topic_id' => $topicId,
+                        'topic_id' => $topicId,
             'passage_id' => $passageId,
-            'question_text' => $qData['question'],
+            'question_text' => $qData['question_text'],
             'question_type' => 'multiple_choice',
             'answer' => $answerText,
             'points' => 1,

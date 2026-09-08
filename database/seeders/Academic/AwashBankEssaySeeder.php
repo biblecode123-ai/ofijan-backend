@@ -64,8 +64,7 @@ class AwashBankEssaySeeder extends Seeder
         // Essay questions data with reference answers
         $essayQuestions = [
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'What are the major functions of banking?',
                 'reference_answer' => 'The major functions of banking include:
 1. Acceptance of deposit - Banks accept deposits from customers and provide safety for their money
@@ -78,8 +77,7 @@ class AwashBankEssaySeeder extends Seeder
 8. Agency service - Banks act as agents for various financial services',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'What are the major qualities you should have as a banker?',
                 'reference_answer' => 'A banker should possess the following major qualities:
 1. Being honest to the job - Maintaining integrity and ethical standards
@@ -91,8 +89,7 @@ class AwashBankEssaySeeder extends Seeder
 7. Cooperative and professional personality in interaction with customers - Maintaining professionalism and cooperation',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'Explain the difference between growth and development',
                 'reference_answer' => 'Growth and development are distinct concepts:
 
@@ -114,8 +111,7 @@ Development:
 - Focuses on the quality aspect rather than just quantity',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'In what way do you think you can make a contribution to Awash Bank?',
                 'reference_answer' => 'I can contribute to Awash Bank in the following ways:
 1. By being honest - Maintaining ethical standards and integrity in all dealings
@@ -128,8 +124,7 @@ Development:
 8. Maintaining and managing existing accounts - Proper account management and customer retention',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'What are the functions of a manager?',
                 'reference_answer' => 'The functions of a manager include:
 1. Planning - Setting objectives, developing strategies, and determining courses of action
@@ -139,8 +134,7 @@ Development:
 5. Controlling - Monitoring performance, comparing results with goals, and taking corrective action',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'What are the threats of long-term banking?',
                 'reference_answer' => 'The major threats to long-term banking include:
 1. Credit risk - Risk of borrowers defaulting on loans
@@ -154,8 +148,7 @@ Development:
 9. Reputational risk - Risk of damage to bank\'s reputation',
             ],
             [
-                'exam_id' => $exam->id,
-                'topic_id' => $topic->id,
+                                'topic_id' => $topic->id,
                 'question_text' => 'What are the duties of a banker?',
                 'reference_answer' => 'The duties of a banker include:
 A. Obligation to honor checks - Properly processing and honoring valid checks
@@ -176,8 +169,7 @@ E. Collecting and paying cash - Proper handling of cash transactions',
         // Insert essay questions and reference answers
         foreach ($essayQuestions as $index => $questionData) {
             $question = Question::create([
-                'exam_id' => $questionData['exam_id'],
-                'topic_id' => $questionData['topic_id'],
+                                'topic_id' => $questionData['topic_id'],
                 'question_text' => $questionData['question_text'],
                 'question_image' => null,
                 'question_type' => 'essay',

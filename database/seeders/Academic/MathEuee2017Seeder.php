@@ -14,11 +14,10 @@ class MathEuee2017Seeder extends Seeder
     public function run(): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
+
         try {
             $this->command->info('Seeding EUEE Mathematics 2017 questions...');
-            
-            // Find or create the Mathematics topic
+
             $mathTopic = Topic::where('topic_name', 'Mathematics')->first();
             if (!$mathTopic) {
                 $mathTopic = Topic::create([
@@ -26,28 +25,25 @@ class MathEuee2017Seeder extends Seeder
                     'created_by' => 1,
                 ]);
             }
-            
-            // Find or create EUEE 2017 Mathematics exam
+
             $exam = Exam::where('exam_title', 'EUEE Mathematics 2017')->first();
             if (!$exam) {
                 $exam = Exam::create([
                     'exam_title' => 'EUEE Mathematics 2017',
-                    'category_id' => 1, // Assuming this exists
+                    'category_id' => 1,
                     'total_time' => 120,
                     'created_by' => 1,
                 ]);
             }
-            
-            // Parse the questions from the text file
+
             $questions = $this->parseQuestions();
-            
+
             DB::beginTransaction();
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
                         'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $mathTopic->id,
                         'points' => 1,
@@ -55,8 +51,13 @@ class MathEuee2017Seeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    
-                    // Create options
+
+                    DB::table('exam_questions')->insert([
+                                                'question_id' => $question->id,
+                        'order_number' => $index + 1,
+                        'points' => 1,
+                    ]);
+
                     foreach ($questionData['options'] as $optionIndex => $optionText) {
                         QuestionOption::create([
                             'question_id' => $question->id,
@@ -65,15 +66,13 @@ class MathEuee2017Seeder extends Seeder
                         ]);
                     }
                 }
-                
+
                 DB::commit();
                 $this->command->info("Successfully seeded " . count($questions) . " EUEE Mathematics 2017 questions.");
-                
             } catch (\Exception $e) {
                 DB::rollBack();
                 throw $e;
             }
-            
         } catch (\Exception $e) {
             $this->command->error('Error seeding EUEE Mathematics 2017 questions: ' . $e->getMessage());
             throw $e;
@@ -81,49 +80,43 @@ class MathEuee2017Seeder extends Seeder
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
-    
+
     private function parseQuestions(): array
     {
         $content = file_get_contents(database_path('seeders/data/math euee 2017.txt'));
         $questions = [];
-        
-        // Split by question number pattern (e.g., "1. ", "2. ", etc.)
+
         $pattern = '/(\d+)\.\s*(.*?)(?=\d+\.\s*|$)/s';
         preg_match_all($pattern, $content, $matches, PREG_SET_ORDER);
-        
+
         foreach ($matches as $match) {
             $questionNumber = (int)$match[1];
             $questionContent = trim($match[2]);
-            
+
             if (empty($questionContent)) continue;
-            
-            // Extract answer, topic, and explanation
+
             $answerPattern = '/Answer:\s*([A-D])\s*\|\s*Topic:\s*([^|]+)\s*\|\s*Explanation:\s*(.+)$/s';
             if (preg_match($answerPattern, $questionContent, $answerMatch)) {
                 $answer = $answerMatch[1];
                 $topic = trim($answerMatch[2]);
                 $explanation = trim($answerMatch[3]);
-                
-                // Remove the answer part from the question content
+
                 $questionText = preg_replace($answerPattern, '', $questionContent);
                 $questionText = trim($questionText);
-                
-                // Extract options (A, B, C, D)
+
                 $options = [];
                 $optionPattern = '/([A-D])\.\s*([^A-D]+?)(?=[A-D]\.|Answer:|$)/s';
                 preg_match_all($optionPattern, $questionText, $optionMatches, PREG_SET_ORDER);
-                
+
                 foreach ($optionMatches as $optionMatch) {
                     $options[] = trim($optionMatch[2]);
                 }
-                
-                // Remove options from question text to get the main question
+
                 $mainQuestion = preg_replace($optionPattern, '', $questionText);
                 $mainQuestion = trim($mainQuestion);
-                
-                // Find correct option index
+
                 $correctOptionIndex = ord($answer) - ord('A');
-                
+
                 $questions[] = [
                     'question_text' => $mainQuestion,
                     'options' => $options,
@@ -134,7 +127,7 @@ class MathEuee2017Seeder extends Seeder
                 ];
             }
         }
-        
+
         return $questions;
     }
 }

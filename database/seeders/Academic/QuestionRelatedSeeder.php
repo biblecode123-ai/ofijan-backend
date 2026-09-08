@@ -81,8 +81,7 @@ class QuestionRelatedSeeder extends Seeder
         foreach ($questions as $index => $questionData) {
             $question = Question::create(array_merge($questionData, [
                 'created_by' => 1,
-                'exam_id' => $exam->id,
-                'order_number' => $index + 1,
+                                'order_number' => $index + 1,
             ]));
         }
 
