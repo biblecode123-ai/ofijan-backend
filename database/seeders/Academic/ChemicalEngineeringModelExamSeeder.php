@@ -42,6 +42,13 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
         $examId = DB::table('exams')->where('exam_title', 'Chemical Engineering Model Examination')->value('id');
 
         $jsonContent = file_get_contents(base_path('parsed_questions.json'));
+
+        // json_decode only accepts UTF-8 — fail fast with a clear message otherwise
+        if (!mb_check_encoding($jsonContent, 'UTF-8')) {
+            $this->command->error('parsed_questions.json is not UTF-8 (likely UTF-16/UTF-8 BOM issue). Re-save the file as UTF-8 without BOM.');
+            return;
+        }
+
         $questions = json_decode($jsonContent, true);
 
         // Seeding the questions
