@@ -76,7 +76,14 @@ class Biology2017ECSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $index + 1,
+                        'points' => 1,
+                    ]);
+
                     // Create options
                     foreach ($questionData['options'] as $optionIndex => $optionText) {
                         QuestionOption::create([

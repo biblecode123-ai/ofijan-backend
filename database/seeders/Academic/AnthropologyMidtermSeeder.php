@@ -72,6 +72,13 @@ class AnthropologyMidtermSeeder extends Seeder
                         'updated_at' => now(),
                     ]);
 
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
+
                     if (!empty($qData['options'])) {
                         foreach ($qData['options'] as $optIndex => $optText) {
                             QuestionOption::create([

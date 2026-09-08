@@ -111,7 +111,6 @@ class PsychologyChapter2Seeder extends Seeder
     {
         $answerText = $q['options'][$q['correct']] ?? null;
         $question = Question::create([
-            'exam_id' => $examId,
             'topic_id' => $this->topicMap[$q['topic']],
             'sub_topic_id' => isset($q['subtopic']) ? ($this->subtopicMap[$q['subtopic']] ?? null) : null,
             'question_text' => $q['text'],
@@ -123,6 +122,12 @@ class PsychologyChapter2Seeder extends Seeder
             'approved' => true,
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
         ]);
         foreach ($q['options'] as $i => $opt) {
             QuestionOption::create([
@@ -136,7 +141,6 @@ class PsychologyChapter2Seeder extends Seeder
     private function createTrueFalse(int $examId, array $q, int $order): void
     {
         $question = Question::create([
-            'exam_id' => $examId,
             'topic_id' => $this->topicMap[$q['topic']],
             'sub_topic_id' => isset($q['subtopic']) ? ($this->subtopicMap[$q['subtopic']] ?? null) : null,
             'question_text' => $q['text'],
@@ -149,14 +153,19 @@ class PsychologyChapter2Seeder extends Seeder
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
+        ]);
         QuestionOption::create(['question_id' => $question->id, 'option_text' => 'True', 'is_correct' => $q['correct'] === 'true']);
         QuestionOption::create(['question_id' => $question->id, 'option_text' => 'False', 'is_correct' => $q['correct'] === 'false']);
     }
 
     private function createBlank(int $examId, array $q, int $order): void
     {
-        Question::create([
-            'exam_id' => $examId,
+        $question = Question::create([
             'topic_id' => $this->topicMap[$q['topic']],
             'question_text' => $q['text'],
             'question_type' => 'blank',
@@ -168,12 +177,17 @@ class PsychologyChapter2Seeder extends Seeder
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
+        ]);
     }
 
     private function createMatching(int $examId, array $q, int $order): void
     {
         $question = Question::create([
-            'exam_id' => $examId,
             'topic_id' => $this->topicMap[$q['topic']],
             'question_text' => $q['text'],
             'question_type' => 'matching',
@@ -183,6 +197,12 @@ class PsychologyChapter2Seeder extends Seeder
             'approved' => true,
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
         ]);
         foreach ($q['pairs'] as $pair) {
             MatchingPair::create([
@@ -196,7 +216,6 @@ class PsychologyChapter2Seeder extends Seeder
     private function createEssay(int $examId, array $q, int $order): void
     {
         $question = Question::create([
-            'exam_id' => $examId,
             'topic_id' => $this->topicMap[$q['topic']],
             'question_text' => $q['text'],
             'question_type' => 'essay',
@@ -206,6 +225,12 @@ class PsychologyChapter2Seeder extends Seeder
             'approved' => true,
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
         ]);
         DB::table('essay_answers')->insert([
             'question_id' => $question->id,

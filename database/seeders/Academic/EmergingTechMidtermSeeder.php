@@ -53,8 +53,8 @@ class EmergingTechMidtermSeeder extends Seeder
             try {
                 foreach ($questions as $qData) {
                     $order++;
-                    Question::create([
-                                                'topic_id' => $topic->id,
+                    $question = Question::create([
+                        'topic_id' => $topic->id,
                         'question_text' => $qData['question_text'],
                         'question_type' => $qData['type'],
                         'points' => $qData['points'] ?? 5,
@@ -64,6 +64,13 @@ class EmergingTechMidtermSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                 }
 
