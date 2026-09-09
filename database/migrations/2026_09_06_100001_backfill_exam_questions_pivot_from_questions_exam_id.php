@@ -21,6 +21,13 @@ return new class extends Migration
             return;
         }
 
+        // Only meaningful on databases that still carry the legacy
+        // questions.exam_id column. On the canonical pivot-only schema
+        // (2026_06_20_133838 removed it) there is nothing to backfill.
+        if (! Schema::hasColumn('questions', 'exam_id')) {
+            return;
+        }
+
         $orphans = DB::table('questions')
             ->whereNotNull('exam_id')
             ->whereNotExists(function ($query) {

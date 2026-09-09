@@ -830,20 +830,8 @@ class ExamController extends Controller
             // include answer keys, correct options, or explanations.
             $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
 
-            return response()->json([
-                'id' => $exam->id,
-                'exam_title' => $exam->exam_title,
-                'category_id' => $exam->category_id,
-                'created_by' => $exam->created_by,
-                'created_at' => $exam->created_at,
-                'category' => $exam->category,
-                'creator' => $exam->creator,
-                'has_password' => $exam->password ? true : false,
-                'is_active' => $exam->is_active ?? true,
-                'is_premium' => $exam->is_premium ?? false,
-                'audience' => $exam->audience ?? 'public',
-                'total_time' => $exam->total_time,
-                'questions' => $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+            // Build the mapped question payload first, then return it.
+            $mapped = $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
                     $questionData = [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
@@ -879,7 +867,24 @@ class ExamController extends Controller
                             'topic_name' => $question->topic->topic_name,
                         ] : null,
                     ];
-                }),
+
+                    return $questionData;
+                });
+
+            return response()->json([
+                'id' => $exam->id,
+                'exam_title' => $exam->exam_title,
+                'category_id' => $exam->category_id,
+                'created_by' => $exam->created_by,
+                'created_at' => $exam->created_at,
+                'category' => $exam->category,
+                'creator' => $exam->creator,
+                'has_password' => $exam->password ? true : false,
+                'is_active' => $exam->is_active ?? true,
+                'is_premium' => $exam->is_premium ?? false,
+                'audience' => $exam->audience ?? 'public',
+                'total_time' => $exam->total_time,
+                'questions' => $mapped,
             ]);
         } catch (\Throwable $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
