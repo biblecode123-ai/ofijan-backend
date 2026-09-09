@@ -256,6 +256,7 @@ class DatabaseSeeder extends Seeder
             WCOGPaper3QuestionsSeeder::class,
             CostManagementQuestionsSeeder::class,
             ITModelExamQuestionsSeeder::class,
+            DentalMedicineExitExamQuestionsSeeder::class,
             LawCourseSeeder::class,
             ComputerScienceCourseSeeder::class,
             CivilEngineeringCourseSeeder::class,
