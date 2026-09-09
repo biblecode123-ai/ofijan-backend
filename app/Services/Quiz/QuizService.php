@@ -81,6 +81,26 @@ class QuizService
         return ['ok' => true];
     }
 
+    /**
+     * Compute the availability state of a quiz relative to server time:
+     * 'upcoming' | 'active' | 'expired' (spec §10 — the backend is the
+     * source of truth; the frontend renders this value verbatim).
+     */
+    public function availabilityStatus(Exam $exam): string
+    {
+        $now = now();
+
+        if ($exam->active_from && $now->lt($exam->active_from)) {
+            return 'upcoming';
+        }
+
+        if ($exam->active_until && $now->gt($exam->active_until)) {
+            return 'expired';
+        }
+
+        return 'active';
+    }
+
     /* ------------------------------------------------------------------
      | Start / resume
      | ------------------------------------------------------------------ */
@@ -97,35 +117,110 @@ class QuizService
             return $check;
         }
 
-        $attempt = ExamAttempt::where('user_id', $user->id)
-            ->where('exam_id', $exam->id)
-            ->whereIn('status', ['started', 'in_progress'])
-            ->first();
+        // One attempt per quiz per student — enforced inside a transaction
+        // with a serialized row-level guard so double-clicks, two tabs, or
+        // racing requests cannot create two attempts (spec §4/§34). The DB
+        // unique index on live quiz attempts is the backstop: if a racing
+        // request wins the insert race, the loser resumes the winner's
+        // attempt instead of 500-ing.
+        try {
+            $attempt = DB::transaction(function () use ($user, $exam) {
+            // MySQL advisory lock serializes concurrent starts for this
+            // user+exam pair across connections. SQLite (tests) has no
+            // get_lock and no real concurrency, so it is skipped there.
+            $useAdvisoryLock = DB::getDriverName() === 'mysql';
+            $lockKey = $this->startLockKey($user->id, $exam->id);
 
-        if ($attempt) {
-            return ['ok' => true, 'attempt' => $attempt, 'resumed' => true];
+            if ($useAdvisoryLock) {
+                DB::select('select get_lock(?, 5)', [$lockKey]);
+            }
+
+            try {
+                $resumable = ExamAttempt::where('user_id', $user->id)
+                    ->where('exam_id', $exam->id)
+                    ->whereIn('status', ['started', 'in_progress'])
+                    ->first();
+
+                if ($resumable) {
+                    return ['ok' => true, 'attempt' => $resumable, 'resumed' => true];
+                }
+
+                $completed = ExamAttempt::where('user_id', $user->id)
+                    ->where('exam_id', $exam->id)
+                    ->where('status', 'completed')
+                    ->exists();
+
+                if ($completed) {
+                    return ['ok' => false, 'message' => 'You have already completed this Quiz.', 'code' => 'QUIZ_ALREADY_COMPLETED'];
+                }
+
+                $created = ExamAttempt::create([
+                    'user_id' => $user->id,
+                    'exam_id' => $exam->id,
+                    'source' => 'quiz',
+                    'start_time' => now(),
+                    'status' => 'started',
+                    'attempt_status' => 'active',
+                    'total_questions' => $exam->questions()->count(),
+                    'time_taken' => 0,
+                ]);
+
+                return ['ok' => true, 'attempt' => $created, 'resumed' => false];
+            } finally {
+                if ($useAdvisoryLock) {
+                    DB::select('select release_lock(?)', [$lockKey]);
+                }
+            }
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (! $this->isDuplicateAttempt($e)) {
+                throw $e;
+            }
+
+            // Lost the insert race at the DB level. Resolve to the same
+            // resume / already-completed semantics as a serialized start.
+            $resumable = ExamAttempt::where('user_id', $user->id)
+                ->where('exam_id', $exam->id)
+                ->whereIn('status', ['started', 'in_progress'])
+                ->first();
+            if ($resumable) {
+                return ['ok' => true, 'attempt' => $resumable, 'resumed' => true];
+            }
+
+            $completed = ExamAttempt::where('user_id', $user->id)
+                ->where('exam_id', $exam->id)
+                ->where('status', 'completed')
+                ->exists();
+            if ($completed) {
+                return ['ok' => false, 'message' => 'You have already completed this Quiz.', 'code' => 'QUIZ_ALREADY_COMPLETED'];
+            }
+
+            throw $e;
         }
 
-        // One attempt per quiz per student (matches the legacy daily-quiz rule).
-        if (ExamAttempt::where('user_id', $user->id)
-            ->where('exam_id', $exam->id)
-            ->where('status', 'completed')
-            ->exists()) {
-            return ['ok' => false, 'message' => 'You have already completed this Quiz.', 'code' => 'QUIZ_ALREADY_COMPLETED'];
-        }
+        return $attempt;
+    }
 
-        $attempt = ExamAttempt::create([
-            'user_id' => $user->id,
-            'exam_id' => $exam->id,
-            'source' => 'quiz',
-            'start_time' => now(),
-            'status' => 'started',
-            'attempt_status' => 'active',
-            'total_questions' => $exam->questions()->count(),
-            'time_taken' => 0,
-        ]);
+    /**
+     * Whether the QueryException is the single-quiz-attempt unique index
+     * rejecting a concurrent duplicate insert (MySQL/MariaDB 1062/1022,
+     * SQLSTATE 23000).
+     */
+    private function isDuplicateAttempt(\Illuminate\Database\QueryException $e): bool
+    {
+        $pdoCode = $e->getPrevious()?->errorInfo[1] ?? null;
 
-        return ['ok' => true, 'attempt' => $attempt, 'resumed' => false];
+        return in_array($pdoCode, [1062, 1022], true)
+            || str_contains($e->getMessage(), 'exam_attempts_single_quiz_attempt_unique');
+    }
+
+    /**
+     * Named-lock key serializing quiz starts per user+exam. get_lock works
+     * across connections, unlike an application-level if() check.
+     */
+    private function startLockKey(int $userId, int $examId): string
+    {
+        return "quiz_start:{$userId}:{$examId}";
     }
 
     /**

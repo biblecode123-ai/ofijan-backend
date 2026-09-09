@@ -173,10 +173,11 @@ class QuizStreakLeagueXpTest extends QuizTestCase
         $this->assertDatabaseHas('league_leaderboards', ['league_id' => $accounting->id, 'user_id' => $userB->id, 'period_type' => 'all_time', 'total_xp' => 30]);
         $this->assertDatabaseMissing('league_leaderboards', ['league_id' => $accounting->id, 'user_id' => $userA->id]);
 
-        // Ranks were recalculated on the correct boards.
+        // Ranks were recalculated on the correct boards. The leaderboard API
+        // nests the user: {user: {id, name}, total_xp, ...}.
         $this->getJson("/api/v1/leagues/{$science->id}/leaderboard?period=all_time")
             ->assertOk()
-            ->assertJsonFragment(['user_id' => $userA->id, 'total_xp' => 20]);
+            ->assertJsonFragment(['user' => ['id' => $userA->id, 'name' => $userA->name], 'total_xp' => 20]);
     }
 
     public function test_general_xp_leaderboard_and_rank(): void

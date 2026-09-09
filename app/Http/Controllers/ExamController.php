@@ -276,6 +276,14 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Real exam categories require a password.'], 422);
             }
 
+            // Category mode rules (server-enforced): Quiz = Gaming only,
+            // Real Exam = Real Exam Mode only (spec §3/§27).
+            $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+            if (! $modeCheck['ok']) {
+                return response()->json(['message' => $modeCheck['message']], 422);
+            }
+            $allowedModes = $modeCheck['modes'] ?? $allowedModes;
+
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
                 $data['created_by'] = auth()->id();
@@ -560,6 +568,30 @@ class ExamController extends Controller
         }
         $audienceUserIds = $data['audience_user_ids'] ?? [];
         unset($data['audience_user_ids']);
+
+        // Category rules on update: mode enforcement + conversion guard.
+        // If the category is changing, block conversions that would rewrite
+        // the meaning of existing attempt history (spec §24).
+        $targetCategoryId = $data['category_id'] ?? $exam->category_id;
+        if ($targetCategoryId != $exam->category_id) {
+            $newCategory = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+            if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
+                $attemptCount = $exam->examAttempts()->count();
+                return response()->json([
+                    'message' => $attemptCount > 0
+                        ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
+                        : 'Cannot convert this exam between quiz and non-quiz categories.',
+                    'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
+                ], 422);
+            }
+        }
+
+        $category = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+        $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+        if (! $modeCheck['ok']) {
+            return response()->json(['message' => $modeCheck['message']], 422);
+        }
+        $allowedModes = $modeCheck['modes'] ?? $allowedModes;
 
         $exam->update($data);
 

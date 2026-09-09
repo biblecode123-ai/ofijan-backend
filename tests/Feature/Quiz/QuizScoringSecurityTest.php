@@ -34,13 +34,17 @@ class QuizScoringSecurityTest extends QuizTestCase
 
         $attemptId = $this->asUser($user)->startQuiz($quiz);
 
-        $this->postJson("/api/v1/quizzes/attempts/{$attemptId}/submit", [
+        $response = $this->postJson("/api/v1/quizzes/attempts/{$attemptId}/submit", [
             'answers' => $this->answersFor([$q1, $q2, $q3]),
-        ])->assertOk()
+        ]);
+
+        // exam_attempts.score is decimal(8,2); Laravel 9 serializes 100.0
+        // as 100, so compare numerically instead of by JSON type.
+        $response->assertOk()
             ->assertJsonPath('data.question_xp', 35)
-            ->assertJsonPath('data.score', 100.0)
             ->assertJsonPath('data.correct_answers', 3)
             ->assertJsonPath('data.total_questions', 3);
+        $this->assertSame(100.0, (float) $response->json('data.score'));
 
         $this->assertDatabaseCount('xp_awards', 3);
         $this->assertEquals(35, XpAward::where('user_id', $user->id)->sum('xp_amount'));
