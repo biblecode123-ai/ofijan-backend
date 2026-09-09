@@ -64,12 +64,16 @@ class UserResource extends JsonResource
                 'abbreviation' => $this->department->abbreviation,
             ]),
             'university_id' => $this->university_id,
-            'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
-                'id' => $this->university->id,
-                'name_en' => $this->university->name_en,
-                'name_am' => $this->university->name_am,
-                'slug' => $this->university->slug,
-                'institution_type' => $this->university->institution_type,
+            // NOTE: users has a legacy `university` string COLUMN that shadows
+            // the university() relation ($this->university resolves to the
+            // column, null). Read the loaded relation explicitly so the
+            // university object is actually returned when set.
+            'university' => $this->when($this->relationLoaded('university') && $this->getRelationValue('university'), fn() => [
+                'id' => $this->getRelationValue('university')->id,
+                'name_en' => $this->getRelationValue('university')->name_en,
+                'name_am' => $this->getRelationValue('university')->name_am,
+                'slug' => $this->getRelationValue('university')->slug,
+                'institution_type' => $this->getRelationValue('university')->institution_type,
             ]),
             'profile_completion_percentage' => $profileCompletionPercentage,
             'created_at' => $this->created_at,
