@@ -79,6 +79,10 @@ class DatabaseSeeder extends Seeder
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
             Refactored\Grade9to11Seeder::class,
+            // Departments must never be uncategorized (DepartmentObserver
+            // enforces the invariant for every writer) — backfill any department
+            // the seeders above created without an exam_category_id.
+            DepartmentCategorySeeder::class,
             Academic\CourseSeeder::class,
             Refactored\FreshmanCoursesSeeder::class,
             Academic\BaseTopicsSeeder::class,
