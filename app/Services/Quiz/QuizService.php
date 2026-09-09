@@ -81,6 +81,28 @@ class QuizService
         return ['ok' => true];
     }
 
+    /**
+     * Lifecycle status of a quiz relative to its availability window.
+     * One of: 'upcoming' | 'active' | 'expired'. Consumed by
+     * QuizController::index/show (card badges) and the ?status= filter.
+     */
+    public function availabilityStatus(Exam $exam): string
+    {
+        $now = now();
+
+        if ($exam->active_from && $now->lt($exam->active_from)) {
+            return 'upcoming';
+        }
+        if ($exam->active_until && $now->gt($exam->active_until)) {
+            return 'expired';
+        }
+        if (! $exam->is_active) {
+            return 'expired';
+        }
+
+        return 'active';
+    }
+
     /* ------------------------------------------------------------------
      | Start / resume
      | ------------------------------------------------------------------ */

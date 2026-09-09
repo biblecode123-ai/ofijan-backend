@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -20,7 +19,12 @@ class StudentShortNoteResource extends JsonResource
      * sanitized upstream by ShortNoteProtectionService (script/style/iframes
      * and event-handler attributes stripped, safe subset of markup kept).
      */
-    public function toArray(Request $request): array
+    /**
+     * Signature matches the parent JsonResource::toArray($request) verbatim —
+     * adding parameter/return types here is a fatal incompatibility on
+     * PHP < 8.1 covariance rules for this Laravel version.
+     */
+    public function toArray($request)
     {
         return [
             'id' => $this->id,
@@ -29,16 +33,18 @@ class StudentShortNoteResource extends JsonResource
             'content' => $this->when(isset($this->resource->protected_content), $this->resource->protected_content),
             'material_type' => $this->material_type,
             'youtube_id' => $this->youtube_id,
-            'course' => $this->when($this->relationLoaded('course'), fn () => [
+            // Guard on the loaded relation being non-null as well: materials
+            // without a course/chapter/topic load the relation as null.
+            'course' => $this->when($this->relationLoaded('course') && $this->course, fn () => [
                 'id' => $this->course->id,
                 'name' => $this->course->name,
                 'code' => $this->course->code,
             ]),
-            'chapter' => $this->when($this->relationLoaded('chapter'), fn () => [
+            'chapter' => $this->when($this->relationLoaded('chapter') && $this->chapter, fn () => [
                 'id' => $this->chapter->id,
                 'name' => $this->chapter->name,
             ]),
-            'topic' => $this->when($this->relationLoaded('topic'), fn () => [
+            'topic' => $this->when($this->relationLoaded('topic') && $this->topic, fn () => [
                 'id' => $this->topic->id,
                 'name' => $this->topic->name ?? $this->topic->topic_name ?? null,
             ]),
@@ -61,6 +67,9 @@ class StudentShortNoteResource extends JsonResource
             'id' => $resource->id,
             'title' => $resource->title,
             'description' => $resource->description,
+            // Hard-capped teaser lines for card UIs (max 5 × 140 chars) —
+            // never the full note body.
+            'content_bullets' => $resource->content_bullets,
             'material_type' => $resource->material_type,
             'audience' => $resource->audience ?? 'public',
             'course' => $resource->relationLoaded('course') && $resource->course ? [
