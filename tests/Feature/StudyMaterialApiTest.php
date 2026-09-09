@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\College;
+use App\Models\Course;
 use App\Models\Department;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTarget;
@@ -19,24 +21,28 @@ class StudyMaterialApiTest extends TestCase
     protected StudyPlan $studyPlan;
     protected StudyPlanTask $task;
     protected StudyPlanTarget $target;
+    protected Course $course;
 
     protected function setUp(): void
     {
         parent::setUp();
         
-        $this->student = User::factory()->create(['role_id' => 3]);
-        $department = Department::factory()->create();
+        $this->student = User::factory()->create();
+
+        $college = College::create(['name' => 'Test College']);
+        $department = Department::create(['name' => 'Test Department', 'college_id' => $college->id]);
 
         $this->studyPlan = StudyPlan::factory()->create([
             'student_id' => $this->student->id,
             'department_id' => $department->id,
         ]);
 
+        $this->course = Course::create(['code' => 'TPC-101', 'name' => 'Test Course', 'is_active' => true]);
+
         $this->target = StudyPlanTarget::create([
             'study_plan_id' => $this->studyPlan->id,
             'target_type' => 'course',
-            'course_id' => 1,
-            'chapter_id' => 2,
+            'course_id' => $this->course->id,
         ]);
 
         $this->task = StudyPlanTask::create([
@@ -58,23 +64,23 @@ class StudyMaterialApiTest extends TestCase
             'type' => 'other',
             'file_path' => 'materials/test.pdf',
             'file_extension' => 'pdf',
-            'course_id' => 1,
-            'chapter_id' => 2,
+            'course_id' => $this->course->id,
             'created_by' => $this->student->id,
             'is_active' => true,
         ]);
-        
+
+        $otherCourse = Course::create(['code' => 'TPC-999', 'name' => 'Unrelated Course', 'is_active' => true]);
         StudyMaterial::create([
             'title' => 'Wrong Material',
             'type' => 'other',
             'file_path' => 'materials/wrong.pdf',
             'file_extension' => 'pdf',
-            'course_id' => 99, // Should not match
+            'course_id' => $otherCourse->id, // Should not match
             'created_by' => $this->student->id,
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
                          ->getJson("/api/study-plan-tasks/{$this->task->id}/materials");
 
         $response->assertStatus(200)
@@ -84,9 +90,9 @@ class StudyMaterialApiTest extends TestCase
 
     public function test_unauthorized_user_cannot_get_materials()
     {
-        $otherUser = User::factory()->create(['role_id' => 3]);
+        $otherUser = User::factory()->create();
 
-        $response = $this->actingAs($otherUser)
+        $response = $this->actingAs($otherUser, 'sanctum')
                          ->getJson("/api/study-plan-tasks/{$this->task->id}/materials");
 
         $response->assertStatus(403);

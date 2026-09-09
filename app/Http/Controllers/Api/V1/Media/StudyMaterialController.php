@@ -181,7 +181,7 @@ class StudyMaterialController extends BaseController
 
         $studyMaterial->load(['course', 'chapter', 'topic', 'subTopic', 'creator', 'audienceAssignments']);
 
-        return $this->resourceResponse($studyMaterial);
+        return $this->resourceResponse(new \App\Http\Resources\StudyMaterialResource($studyMaterial));
     }
 
     public function download(StudyMaterial $studyMaterial)
@@ -210,7 +210,11 @@ class StudyMaterialController extends BaseController
             'type' => 'sometimes|in:blueprint,short_note,book,other',
             'level' => 'sometimes|in:department,course,chapter,topic,sub_topic',
             'status' => 'sometimes|in:published,draft,archived',
+            'material_type' => 'nullable|in:pdf,doc,docx,ppt,pptx,txt,zip,image,video,youtube_link,other',
+            'file' => 'nullable|file|max:51200',
+            'material_url' => 'nullable|url',
             'course_id' => 'sometimes|required|exists:courses,id',
+            'department_id' => 'nullable|exists:departments,id',
             'chapter_id' => 'nullable|exists:chapters,id',
             'topic_id' => 'nullable|exists:topics,id',
             'sub_topic_id' => 'nullable|exists:sub_topics,id',
@@ -230,6 +234,39 @@ class StudyMaterialController extends BaseController
         $audienceUserIds = $data['audience_user_ids'] ?? [];
         unset($data['audience_user_ids']);
 
+        // Media replacement (mirrors store): an uploaded file or a link may be
+        // swapped on update. Auto-derive material_type from the extension.
+        if (empty($data['material_type']) && $request->hasFile('file')) {
+            $ext = strtolower($request->file('file')->getClientOriginalExtension());
+            $extMap = [
+                'pdf' => 'pdf', 'doc' => 'doc', 'docx' => 'docx',
+                'ppt' => 'ppt', 'pptx' => 'pptx', 'txt' => 'txt',
+                'jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'gif' => 'image', 'webp' => 'image',
+                'mp4' => 'video', 'avi' => 'video', 'mov' => 'video',
+            ];
+            $data['material_type'] = $extMap[$ext] ?? 'other';
+        }
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+
+            // Remove the previous file so replacements do not leak storage.
+            if ($studyMaterial->file_path && Storage::disk('public')->exists($studyMaterial->file_path)) {
+                Storage::disk('public')->delete($studyMaterial->file_path);
+            }
+
+            $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $data['file_path'] = $file->storeAs('study_materials', $fileName, 'public');
+            $data['original_filename'] = $file->getClientOriginalName();
+            $data['file_extension'] = $file->getClientOriginalExtension();
+            $data['file_size'] = $file->getSize();
+        } elseif (!empty($data['material_url']) && empty($studyMaterial->file_path) && !str_starts_with($studyMaterial->file_path ?? '', 'study_materials/')) {
+            // file_path is NOT NULL without a default; URL-carried rows get a
+            // placeholder so inline/link materials never need a physical file.
+            $data['file_path'] = 'study_materials/url_' . uniqid() . '.link';
+            $data['material_type'] = $data['material_type'] ?? 'other';
+        }
+
         // Full parent-child consistency on the EFFECTIVE values (submitted +
         // persisted), so a partial update cannot create a broken chain.
         $hierarchy = \App\Support\CurriculumHierarchy::validate(
@@ -245,8 +282,12 @@ class StudyMaterialController extends BaseController
 
         $studyMaterial->update($data);
 
-        // Sync specific-student assignments
-        $studyMaterial->syncAudienceUsers($audienceUserIds);
+        // Sync specific-student assignments only when the request carries the
+        // audience state — a partial update (e.g. a status toggle) must never
+        // silently wipe existing assignments.
+        if ($request->has('audience') || $request->has('audience_user_ids')) {
+            $studyMaterial->syncAudienceUsers($audienceUserIds);
+        }
 
         return $this->successResponse($studyMaterial->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material updated successfully');
     }

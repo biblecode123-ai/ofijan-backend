@@ -20,7 +20,7 @@ class StudentShortNoteResource extends JsonResource
      * sanitized upstream by ShortNoteProtectionService (script/style/iframes
      * and event-handler attributes stripped, safe subset of markup kept).
      */
-    public function toArray(Request $request): array
+    public function toArray($request)
     {
         return [
             'id' => $this->id,
@@ -29,16 +29,16 @@ class StudentShortNoteResource extends JsonResource
             'content' => $this->when(isset($this->resource->protected_content), $this->resource->protected_content),
             'material_type' => $this->material_type,
             'youtube_id' => $this->youtube_id,
-            'course' => $this->when($this->relationLoaded('course'), fn () => [
+            'course' => $this->when($this->relationLoaded('course') && $this->course, fn () => [
                 'id' => $this->course->id,
                 'name' => $this->course->name,
                 'code' => $this->course->code,
             ]),
-            'chapter' => $this->when($this->relationLoaded('chapter'), fn () => [
+            'chapter' => $this->when($this->relationLoaded('chapter') && $this->chapter, fn () => [
                 'id' => $this->chapter->id,
                 'name' => $this->chapter->name,
             ]),
-            'topic' => $this->when($this->relationLoaded('topic'), fn () => [
+            'topic' => $this->when($this->relationLoaded('topic') && $this->topic, fn () => [
                 'id' => $this->topic->id,
                 'name' => $this->topic->name ?? $this->topic->topic_name ?? null,
             ]),

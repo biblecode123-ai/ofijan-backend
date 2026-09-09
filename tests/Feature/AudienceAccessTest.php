@@ -47,7 +47,7 @@ class AudienceAccessTest extends TestCase
                 'start_date' => now()->subDays(10),
                 'end_date' => $expired ? now()->subDay() : now()->addMonths(11),
                 'status' => 'active',
-                'source' => 'test',
+                'source' => 'admin',
             ]);
         }
 
@@ -56,7 +56,7 @@ class AudienceAccessTest extends TestCase
 
     private function makeExam(string $audience = 'public'): Exam
     {
-        $category = ExamCategory::create(['name' => 'Test Category', 'slug' => 'test-category']);
+        $category = ExamCategory::create(['name' => 'Test Category', 'slug' => 'test-category-'.uniqid()]);
         $creator = User::factory()->create();
 
         return Exam::create([

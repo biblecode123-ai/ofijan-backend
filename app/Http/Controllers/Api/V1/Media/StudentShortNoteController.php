@@ -55,7 +55,7 @@ class StudentShortNoteController extends BaseController
         }
 
         $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
-        $materials = $query->with(['course:id,code,name', 'chapter:id,course_id,name', 'topic:id,chapter_id,name,topic_name'])
+        $materials = $query->with(['course:id,code,name', 'chapter:id,course_id,name', 'topic:id,chapter_id,topic_name'])
             ->orderByDesc('is_recommended')
             ->orderByDesc('rating')
             ->orderByDesc('created_at')
@@ -81,7 +81,7 @@ class StudentShortNoteController extends BaseController
     {
         $user = $request->user();
 
-        $material = StudyMaterial::with(['course:id,code,name', 'chapter:id,course_id,name', 'topic:id,chapter_id,name,topic_name'])
+        $material = StudyMaterial::with(['course:id,code,name', 'chapter:id,course_id,name', 'topic:id,chapter_id,topic_name'])
             ->find($id);
 
         if (!$material) {
@@ -107,8 +107,9 @@ class StudentShortNoteController extends BaseController
             'viewer_label' => $user->name,
         ];
 
-        $material->view_count = $material->view_count + 1;
-        $material->save();
+        // Persist only the real column — protected_content / protection_flags
+        // are transient response attributes and must never reach the DB layer.
+        $material->increment('view_count');
 
         ShortNoteProtectionService::logAccess($user, $material, 'view', $request->ip(), (string) $request->userAgent());
 

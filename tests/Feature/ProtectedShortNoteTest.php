@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
+use App\Models\Department;
 use App\Models\StudyMaterial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,14 +22,23 @@ class ProtectedShortNoteTest extends TestCase
 
     private User $student;
 
+    private Course $course;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         // Tests throttle to a low limit so the throttle assertion runs fast.
         config(['services.short_notes.rate_limit_per_minute' => 30]);
-
         $this->student = User::factory()->create();
+
+        // course_id 1 below needs a real row: MySQL enforces
+        // study_materials_course_id_foreign (SQLite ignores FKs).
+        $college = \App\Models\College::create(['name' => 'Test College']);
+        $this->course = Course::create(['code' => 'ANAT', 'name' => 'Anatomy']);
+        $this->course->departments()->attach(
+            Department::create(['name' => 'Test Department', 'college_id' => $college->id])->id
+        );
     }
 
     private function makeNote(array $overrides = []): StudyMaterial
@@ -39,7 +50,7 @@ class ProtectedShortNoteTest extends TestCase
             'status' => 'published',
             'material_type' => 'txt',
             'content' => '<p>The cardiac cycle has <script>alert(1)</script>four phases</p>',
-            'course_id' => 1,
+            'course_id' => $this->course->id,
             'created_by' => $this->student->id,
             'is_active' => true,
             'audience' => 'public',
