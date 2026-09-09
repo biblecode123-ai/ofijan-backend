@@ -254,6 +254,7 @@ class DatabaseSeeder extends Seeder
             CivilEngineeringModelExitExamSeeder::class,
             CivilEngineeringModelExitExamQuestionsSeeder::class,
             WCOGPaper3QuestionsSeeder::class,
+            MiscPaperQuestionsSeeder::class,
             CostManagementQuestionsSeeder::class,
             LawCourseSeeder::class,
             ComputerScienceCourseSeeder::class,
