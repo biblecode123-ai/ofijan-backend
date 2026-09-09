@@ -49,16 +49,32 @@ class StudentAnswerController extends BaseController
         } catch (\Exception $e) {
             return $this->notFoundResponse('Exam attempt not found');
         }
-        
+
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
+        if ($attempt->user_id !== $user->id) {
             return $this->forbiddenResponse('Unauthorized. You can only submit answers for your own exam attempts.');
+        }
+
+        // SECURITY: no answers after the attempt is finished or expired.
+        if ($attempt->status === 'completed') {
+            return $this->errorResponse('This attempt is already completed.', 422);
+        }
+        if ($attempt->hasTimeExpired()) {
+            return $this->errorResponse('The time limit for this attempt has expired.', 422);
         }
 
         try {
             $question = Question::with('options')->findOrFail($request->question_id);
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
+        }
+
+        // SECURITY: the answered question must belong to the attempt's exam.
+        $belongsToExam = \App\Models\ExamQuestion::where('exam_id', $attempt->exam_id)
+            ->where('question_id', $question->id)
+            ->exists();
+        if (! $belongsToExam) {
+            return $this->errorResponse('This question is not part of the attempt\'s exam.', 422);
         }
 
         $isCorrect = false;

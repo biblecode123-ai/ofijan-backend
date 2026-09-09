@@ -368,7 +368,7 @@ class ExamAttemptController extends BaseController
             return response()->json(['message' => 'This exam attempt is already completed'], 422);
         }
 
-        $userId = $request->user()->id ?? $request->user_id;
+        $userId = $request->user()->id; // never trust a client-sent user_id
         if ($attempt->user_id != $userId) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
