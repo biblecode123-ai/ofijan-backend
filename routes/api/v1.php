@@ -40,6 +40,7 @@ require __DIR__ . '/v1/delta-sync.php';
 require __DIR__ . '/v1/telegram.php';
 require __DIR__ . '/v1/template.php';
 require __DIR__ . '/v1/ad.php';
+require __DIR__ . '/v1/tutorial-package.php';
 require __DIR__ . '/v1/notification.php';
 require __DIR__ . '/v1/user.php';
 require __DIR__ . '/v1/university.php';
