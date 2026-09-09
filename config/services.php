@@ -54,4 +54,8 @@ return [
         'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
         'timeout' => env('OPENAI_TIMEOUT', 60),
     ],
+
+    'short_notes' => [
+        'rate_limit_per_minute' => env('SHORT_NOTE_RATE_LIMIT_PER_MINUTE', 30),
+    ],
 ];

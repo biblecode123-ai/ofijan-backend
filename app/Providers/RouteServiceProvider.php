@@ -70,6 +70,13 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->user()?->id ?: $request->ip());
         });
 
+        // Protected short-note content: per-user limit to deter automated
+        // bulk extraction while leaving normal studying untouched.
+        RateLimiter::for('short-notes', function (Request $request) {
+            return Limit::perMinute((int) config('services.short_notes.rate_limit_per_minute', 30))
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
         // Stricter limits for sensitive auth endpoints
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)

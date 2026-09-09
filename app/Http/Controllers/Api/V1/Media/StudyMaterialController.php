@@ -64,6 +64,12 @@ class StudyMaterialController extends BaseController
 
         $materials = $query->latest()->paginate(15);
 
+        // Never ship note content (or extraction artifacts) through list
+        // endpoints — the protected detail endpoint is the only content path.
+        $materials->getCollection()->each(function ($m) {
+            $m->makeHidden(['content', 'extracted_content', 'cleaned_content']);
+        });
+
         return $this->paginatedResponse($materials);
     }
 
