@@ -169,14 +169,160 @@ class BlueprintService
         BlueprintOutcome::findOrFail($id)->delete();
     }
 
-    public function getBlueprintCoverage(int $blueprintId): array
+    /**
+     * Full pre-publish validation report for the areas/competencies structure.
+     *
+     * Runs the SAME rules the write endpoints enforce inline (course ∈
+     * department, chapter ∈ area's course, topic ∈ chapter, subtopic ∈ topic,
+     * one area per course, one competency per curriculum target, area weights
+     * ≤ 100) over the entire stored tree — so legacy rows and rows mutated
+     * through paths that skip a guard are caught before publishing.
+     *
+     * @return array{valid: bool, can_publish: bool, summary: array, issues: array}
+     */
+    public function validateBlueprint(int $blueprintId): array
     {
-        $blueprint = Blueprint::with([
-            'themes.courses.itemDistribution',
-            'themes.courses.outcomes',
-        ])->withCount([
-            'themes.courses.outcomes as outcomes_count',
-        ])->findOrFail($blueprintId);
+        $blueprint = Blueprint::with(['areas.course:id,code,name', 'areas.competencies.chapter:id,course_id,name', 'areas.competencies.topic:id,chapter_id,topic_name', 'areas.competencies.subTopic:id,topic_id,name'])
+            ->findOrFail($blueprintId);
+
+        $issues = [];
+        $add = function (string $severity, string $category, string $message, array $refs = []) use (&$issues) {
+            $issues[] = ['severity' => $severity, 'category' => $category, 'message' => $message] + $refs;
+        };
+
+        $departmentId = (int) $blueprint->department_id;
+        $areas = $blueprint->areas;
+
+        // ---- Reference integrity: areas -> curriculum ----
+        $courseIds = $areas->pluck('course_id')->filter()->unique();
+        $validCourseIds = $courseIds->isEmpty()
+            ? collect()
+            : \App\Models\Course::whereKey($courseIds)
+                ->whereHas('departments', fn ($q) => $q->whereKey($departmentId))
+                ->pluck('id');
+        $validCourseIdSet = $validCourseIds->flip();
+
+        foreach ($areas as $area) {
+            if (empty($area->course_id)) {
+                $add('error', 'reference', "Area \"{$area->name}\" has no course reference.", ['area_id' => $area->id, 'area_name' => $area->name]);
+                continue;
+            }
+            if (! $validCourseIdSet->has($area->course_id)) {
+                $add('error', 'reference', "Area \"{$area->name}\" references course #{$area->course_id} which does not exist or does not belong to this blueprint's department.", ['area_id' => $area->id, 'area_name' => $area->name]);
+            }
+        }
+
+        // ---- Reference integrity: competencies -> curriculum ----
+        $competencies = $areas->flatMap->competencies;
+        $chapterIds = $competencies->pluck('chapter_id')->filter()->unique();
+        $chapterCourseMap = $chapterIds->isEmpty()
+            ? collect()
+            : \App\Models\Chapter::whereKey($chapterIds)->pluck('course_id', 'id');
+        $topicIds = $competencies->pluck('topic_id')->filter()->unique();
+        $topicChapterMap = $topicIds->isEmpty()
+            ? collect()
+            : \App\Models\Topic::whereKey($topicIds)->pluck('chapter_id', 'id');
+        $subTopicIds = $competencies->pluck('sub_topic_id')->filter()->unique();
+        $subTopicTopicMap = $subTopicIds->isEmpty()
+            ? collect()
+            : \App\Models\SubTopic::whereKey($subTopicIds)->pluck('topic_id', 'id');
+
+        foreach ($competencies as $comp) {
+            $area = $areas->firstWhere('id', $comp->blueprint_area_id);
+            $areaName = $area->name ?? "area #{$comp->blueprint_area_id}";
+            $refs = ['competency_id' => $comp->id, 'area_id' => $comp->blueprint_area_id, 'area_name' => $areaName];
+            $compLabel = $comp->chapter?->name ?: ($comp->name ?: "#{$comp->id}");
+
+            if (empty($comp->chapter_id)) {
+                $add('error', 'reference', "Item \"{$compLabel}\" in \"{$areaName}\" has no chapter reference.", $refs);
+            } elseif (! $chapterCourseMap->has($comp->chapter_id)) {
+                $add('error', 'reference', "Item \"{$compLabel}\" in \"{$areaName}\" references chapter #{$comp->chapter_id} which does not exist.", $refs);
+            } elseif ($area && $area->course_id && (int) $chapterCourseMap->get($comp->chapter_id) !== (int) $area->course_id) {
+                $add('error', 'hierarchy', "Item \"{$compLabel}\" references a chapter outside its area's course \"{$area->name}\".", $refs);
+            }
+
+            if (! empty($comp->topic_id)) {
+                if (! $topicChapterMap->has($comp->topic_id)) {
+                    $add('error', 'reference', "Item \"{$compLabel}\" in \"{$areaName}\" references topic #{$comp->topic_id} which does not exist.", $refs);
+                } elseif ((int) $topicChapterMap->get($comp->topic_id) !== (int) $comp->chapter_id) {
+                    $add('error', 'hierarchy', "Item \"{$compLabel}\" references a topic that does not belong to its chapter.", $refs);
+                }
+            }
+
+            if (! empty($comp->sub_topic_id)) {
+                if (! $subTopicTopicMap->has($comp->sub_topic_id)) {
+                    $add('error', 'reference', "Item \"{$compLabel}\" in \"{$areaName}\" references subtopic #{$comp->sub_topic_id} which does not exist.", $refs);
+                } elseif ((int) $subTopicTopicMap->get($comp->sub_topic_id) !== (int) $comp->topic_id) {
+                    $add('error', 'hierarchy', "Item \"{$compLabel}\" references a subtopic that does not belong to its topic.", $refs);
+                }
+            }
+
+            if ((int) ($comp->question_count ?? 0) <= 0) {
+                $add('warning', 'content', "Item \"{$compLabel}\" in \"{$areaName}\" requires 0 questions.", $refs);
+            }
+        }
+
+        // ---- Duplicates ----
+        $seenAreas = [];
+        foreach ($areas as $area) {
+            if (! empty($area->course_id)) {
+                $key = (int) $area->course_id;
+                if (isset($seenAreas[$key])) {
+                    $add('error', 'duplicate', "Two areas map the same course: \"{$seenAreas[$key]}\" and \"{$area->name}\".", ['area_id' => $area->id, 'area_name' => $area->name]);
+                } else {
+                    $seenAreas[$key] = $area->name;
+                }
+            }
+        }
+
+        $seenTargets = [];
+        foreach ($competencies as $comp) {
+            $area = $areas->firstWhere('id', $comp->blueprint_area_id);
+            $areaName = $area->name ?? "area #{$comp->blueprint_area_id}";
+            $key = implode(':', [(int) $comp->blueprint_area_id, (int) $comp->chapter_id, (int) $comp->topic_id, (int) $comp->sub_topic_id]);
+            if (isset($seenTargets[$key])) {
+                $add('error', 'duplicate', "\"{$areaName}\" maps the same curriculum target twice: \"{$seenTargets[$key]}\" and \"{$comp->name}\".", ['competency_id' => $comp->id, 'area_id' => $comp->blueprint_area_id, 'area_name' => $areaName]);
+            } else {
+                $seenTargets[$key] = $comp->name ?: ("#{$comp->id}");
+            }
+        }
+
+        // ---- Weight distribution ----
+        $weightSum = round((float) $areas->sum('weight_percentage'), 2);
+        if ($areas->isNotEmpty() && $weightSum > 100.0) {
+            $add('error', 'weights', "Area weights total {$weightSum}% — they cannot exceed 100%.");
+        }
+
+        // ---- Emptiness ----
+        if ($areas->isEmpty()) {
+            $add('error', 'structure', 'Blueprint has no areas mapped. Nothing will be tested.');
+        } else {
+            foreach ($areas as $area) {
+                if ($area->competencies->isEmpty()) {
+                    $add('warning', 'structure', "Area \"{$area->name}\" has no items mapped.", ['area_id' => $area->id, 'area_name' => $area->name]);
+                }
+            }
+        }
+
+        $errors = count(array_filter($issues, fn ($i) => $i['severity'] === 'error'));
+        $warnings = count($issues) - $errors;
+
+        return [
+            'valid' => $errors === 0,
+            'can_publish' => $errors === 0,
+            'summary' => [
+                'errors' => $errors,
+                'warnings' => $warnings,
+                'areas' => $areas->count(),
+                'items' => $competencies->count(),
+                'weight_total' => $weightSum,
+            ],
+            'issues' => $issues,
+        ];
+    }
+
+    /**
+     * Required-vs-available question inventory for the areas/competencies
 
         $totalItems = 0;
         $themeCoverage = [];

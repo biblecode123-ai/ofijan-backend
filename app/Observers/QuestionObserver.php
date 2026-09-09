@@ -4,11 +4,54 @@ namespace App\Observers;
 
 use App\Models\Question;
 use App\Models\Topic;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class QuestionObserver
 {
+    /**
+     * Cached answer to "does this database still carry questions.exam_id?".
+     * The canonical schema is pivot-only (2026_06_20_133838 dropped the column),
+     * but some environments may still carry it.exam questions are ALWAYS linked
+     * through the exam_questions pivot; the column, when it exists, is kept in
+     * sync as a legacy mirror.
+     */
+    private static ?bool $hasExamIdColumn = null;
+
+    /**
+     * exam_id values stashed in `creating` for models on pivot-only schemas,
+     * keyed by object id, consumed in `created`.
+     */
+    private static array $pendingExamIds = [];
+
+    private static function hasExamIdColumn(): bool
+    {
+        if (self::$hasExamIdColumn === null) {
+            self::$hasExamIdColumn = Schema::hasColumn('questions', 'exam_id');
+        }
+
+        return self::$hasExamIdColumn;
+    }
+
+    /**
+     * Attach the question to its exam through the exam_questions pivot
+     * (the authoritative link used by Exam::questions()).
+     */
+    private static function syncPivot(Question $question, ?int $legacyExamId = null): void
+    {
+        $examId = $question->exam_id ?? $legacyExamId;
+        if (empty($examId)) {
+            return;
+        }
+
+        DB::table('exam_questions')->updateOrInsert(
+            ['exam_id' => $examId, 'question_id' => $question->id],
+            ['order_number' => $question->order_number ?? 0, 'points' => $question->points ?? 1]
+        );
+    }
+
     /**
      * Handle the Question "creating" event.
      */
@@ -20,15 +63,37 @@ class QuestionObserver
             ]);
         }
 
+        // On the canonical pivot-only schema, exam_id sent by clients has no
+        // column to land in. Stash it for the created hook, which writes the
+        // pivot, and remove it from the attributes so the INSERT does not fail.
+        if (!self::hasExamIdColumn() && array_key_exists('exam_id', $question->getAttributes())) {
+            $raw = $question->getAttributes()['exam_id'];
+            if (!empty($raw)) {
+                self::$pendingExamIds[spl_object_id($question)] = (int) $raw;
+            }
+            unset($question->exam_id);
+        }
+
         Log::info("Creating question for exam {$question->exam_id}, topic {$question->topic_id}");
     }
 
     /**
      * Handle the Question "created" event.
-     * Logs the creation for audit purposes.
+     * Links the question to its exam through the exam_questions pivot — the
+     * authoritative relationship read by Exam::questions(). Without this, a
+     * question created with an exam_id is invisible on /admin/exams/{id}/questions.
      */
     public function created(Question $question): void
     {
+        try {
+            $stashed = self::$pendingExamIds[spl_object_id($question)] ?? null;
+            unset(self::$pendingExamIds[spl_object_id($question)]);
+            self::syncPivot($question, $stashed);
+        } catch (\Throwable $e) {
+            // Never block question creation on pivot sync.
+            Log::warning("Pivot sync failed for question {$question->id}: ".$e->getMessage());
+        }
+
         Log::info("Question {$question->id} created successfully in topic {$question->topic_id}, exam {$question->exam_id}");
     }
 
@@ -38,8 +103,8 @@ class QuestionObserver
      */
     public function updating(Question $question): void
     {
-        // Prevent removing exam_id
-        if (empty($question->exam_id) && $question->getOriginal('exam_id')) {
+        // Prevent removing exam association (only meaningful when the column exists)
+        if (self::hasExamIdColumn() && empty($question->exam_id) && $question->getOriginal('exam_id')) {
             throw ValidationException::withMessages([
                 'exam_id' => 'Cannot remove exam association from a question.',
             ]);
@@ -54,31 +119,39 @@ class QuestionObserver
     }
 
     /**
+     * Handle the Question "updated" event.
+     * Re-syncs the exam_questions pivot when a question moves between exams,
+     * so the old exam no longer lists it and the new exam does.
+     */
+    public function updated(Question $question): void
+    {
+        if (! $question->wasChanged('exam_id') && ! $question->wasChanged('order_number') && ! $question->wasChanged('points')) {
+            return;
+        }
+
+        try {
+            $originalExamId = self::hasExamIdColumn() ? $question->getOriginal('exam_id') : null;
+
+            // Detach from the previous exam on a move (column-based detection)
+            if (! empty($originalExamId) && $originalExamId != $question->exam_id) {
+                DB::table('exam_questions')
+                    ->where('question_id', $question->id)
+                    ->where('exam_id', $originalExamId)
+                    ->delete();
+            }
+
+            self::syncPivot($question);
+        } catch (\Throwable $e) {
+            Log::warning("Pivot re-sync failed for question {$question->id}: ".$e->getMessage());
+        }
+    }
+
+    /**
      * Handle the Question "deleting" event.
      * Validates business rules before allowing deletion.
      */
     public function deleting(Question $question): void
     {
-        // Check if this is the last question in the topic
-        $topicQuestionCount = Question::where('topic_id', $question->topic_id)
-            ->where('id', '!=', $question->id)
-            ->count();
-
-        if ($topicQuestionCount === 0) {
-            // This is the last question - topic will become empty
-            // With cascade delete, the topic can remain but will have no questions
-            // This is logged for monitoring purposes
-            Log::warning("Deleting last question ({$question->id}) in topic {$question->topic_id}. Topic will have no questions.");
-        }
-
-        Log::info("Deleting question {$question->id} from topic {$question->topic_id}, exam {$question->exam_id}");
-    }
-
-    /**
-     * Handle the Question "deleted" event.
-     */
-    public function deleted(Question $question): void
-    {
-        Log::info("Question {$question->id} deleted successfully");
+        //
     }
 }
