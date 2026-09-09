@@ -79,6 +79,18 @@ class BlueprintController extends Controller
         ]);
     }
 
+    /**
+     * Pre-publish validation report: reference, hierarchy, duplicate, weight,
+     * and structural problems across the whole areas/competencies tree.
+     * (Named validationReport: `validate` is reserved by ValidatesRequests.)
+     */
+    public function validationReport(int $id): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->blueprintService->validateBlueprint($id),
+        ]);
+    }
+
     // Theme CRUD
     public function storeTheme(Request $request): JsonResponse
     {
