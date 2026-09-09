@@ -1709,6 +1709,51 @@ class ExamAttemptController extends BaseController
     }
 
     /**
+     * Attempt list for one month (Y-m) — powers trend drill-down.
+     * Same category-scoping semantics as overview/trends.
+     */
+    public function getAttemptsByMonth(Request $request)
+    {
+        $request->validate(['month' => ['required', 'date_format:Y-m']]);
+
+        $attempts = ExamAttempt::where('user_id', auth()->id())
+            ->where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->whereRaw("DATE_FORMAT(completed_at, '%Y-%m') = ?", [$request->query('month')])
+            ->with(['exam:id,exam_title,passing_percentage,category_id', 'exam.category:id,name,slug', 'examMode:id,name'])
+            ->orderByDesc('completed_at')
+            ->get();
+
+        // Optional category scope (slug) — same semantics as the overview.
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts = $attempts->filter(fn ($a) => in_array($a->exam?->category?->slug, $slugs, true))->values();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'month' => $request->query('month'),
+                'total_attempts' => $attempts->count(),
+                'attempts' => $attempts->map(fn ($attempt) => [
+                    'attempt_id' => $attempt->id,
+                    'date' => $attempt->completed_at->format('Y-m-d'),
+                    'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
+                    'category' => $attempt->exam->category?->name,
+                    'mode' => $attempt->examMode?->name,
+                    'score' => $attempt->score,
+                    'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
+                    'correct' => $attempt->correct_answers,
+                    'total' => $attempt->total_questions,
+                ]),
+            ],
+        ]);
+    }
+
+    /**
      * Calculate current improvement streak.
      */
     private function calculateStreak(array $trends): int

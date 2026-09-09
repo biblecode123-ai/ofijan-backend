@@ -110,6 +110,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
         Route::get('/student/performance/overview', [ExamAttemptController::class, 'getStudentPerformanceOverview']);
         Route::get('/student/performance/trends', [ExamAttemptController::class, 'getPerformanceTrends']);
+        Route::get('/student/performance/attempts-by-month', [ExamAttemptController::class, 'getAttemptsByMonth']);
         Route::get('/student/exams/attempts/{attemptId}/result', [ExamAttemptController::class, 'getAttemptResult']);
         Route::post('/student/exams/attempts/{attemptId}/flag', [ExamAttemptController::class, 'flagQuestion']);
         Route::get('/student/exams/attempts/{attemptId}/flags', [ExamAttemptController::class, 'getFlags']);
