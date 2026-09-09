@@ -230,7 +230,8 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
+    ->middleware('throttle:exam-content');
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/exams/{id}/full', [ExamController::class, 'full']);
 Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
@@ -238,10 +239,15 @@ Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
-Route::get('/questions', [QuestionController::class, 'index']);
-Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
-Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+// SECURITY: question-bank reads previously returned raw models with answer
+// keys to anonymous callers, and question DELETEs were public. CMS calls
+// these through its authenticated proxy, so require a staff role.
+Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+    Route::get('/questions', [QuestionController::class, 'index']);
+    Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+    Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
+    Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+});
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 

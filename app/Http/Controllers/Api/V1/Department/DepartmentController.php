@@ -108,14 +108,38 @@ class DepartmentController extends BaseController
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
             'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'description' => 'sometimes|nullable|string',
         ]);
 
         try {
-            $department = Department::create($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
-            return $this->createdResponse($department, 'Department created successfully');
+            $department = Department::create($this->departmentPayload($request));
+            return $this->createdResponse($department->load('examCategory'), 'Department created successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create department');
         }
+    }
+
+    /**
+     * Normalize the write payload: accept exam_category_id (canonical) with
+     * category_id as an alias, and carry description where provided.
+     */
+    private function departmentPayload(Request $request): array
+    {
+        $data = $request->only(['name', 'abbreviation', 'college_id', 'exam_category_id', 'description']);
+
+        if (!array_key_exists('exam_category_id', $data) || $data['exam_category_id'] === null) {
+            if ($request->filled('category_id')) {
+                $data['exam_category_id'] = $request->integer('category_id');
+            }
+        }
+
+        // Explicit null clears the assignment; absent key leaves it untouched.
+        if ($request->exists('exam_category_id') && $request->input('exam_category_id') === null && !$request->filled('category_id')) {
+            $data['exam_category_id'] = null;
+        }
+
+        return $data;
     }
 
     /**
@@ -131,12 +155,14 @@ class DepartmentController extends BaseController
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
             'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'description' => 'sometimes|nullable|string',
         ]);
 
         try {
             $department = Department::findOrFail($id);
-            $department->update($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
-            $department->refresh();
+            $department->update($this->departmentPayload($request));
+            $department->refresh()->load('examCategory');
             return $this->successResponse($department, 'Department updated successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update department');

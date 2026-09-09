@@ -14,10 +14,12 @@ class BlueprintArea extends Model
 
     protected $fillable = [
         'blueprint_id',
+        'course_id',
         'name',
         'description',
         'weight_percentage',
         'order_index',
+        'is_active',
     ];
 
     protected function casts(): array
@@ -25,12 +27,19 @@ class BlueprintArea extends Model
         return [
             'weight_percentage' => 'decimal:2',
             'order_index' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 
     public function blueprint(): BelongsTo
     {
         return $this->belongsTo(Blueprint::class);
+    }
+
+    /** The registered curriculum course this area covers (null = legacy text-only row). */
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
     }
 
     public function competencies(): HasMany

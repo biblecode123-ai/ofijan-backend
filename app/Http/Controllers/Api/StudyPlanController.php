@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStudyPlanRequest;
+use Illuminate\Support\Facades\DB;
 use App\Http\Requests\UpdateStudyPlanRequest;
 use App\Http\Resources\StudyPlanResource;
 use App\Http\Resources\StudyPlanTaskResource;
@@ -62,41 +63,46 @@ class StudyPlanController extends Controller
     {
         $validated = $request->validated();
 
-        $studyPlan = StudyPlan::create([
-            'student_id'    => auth()->id() ?? 1,
-            'department_id' => $validated['department_id'],
-            'purpose'       => $validated['purpose'],
-            'stream'        => $validated['stream'] ?? null,
-            'exam_date'     => $validated['exam_date'] ?? null,
-            'status'        => 'active',
-        ]);
+        // Plan + availabilities + targets + generated tasks must commit
+        // together — a partial plan (no tasks) is worse than a failed request.
+        $studyPlan = DB::transaction(function () use ($validated) {
+            $studyPlan = StudyPlan::create([
+                'student_id'    => auth()->id(),
+                'department_id' => $validated['department_id'],
+                'purpose'       => $validated['purpose'],
+                'stream'        => $validated['stream'] ?? null,
+                'exam_date'     => $validated['exam_date'] ?? null,
+                'status'        => 'active',
+            ]);
 
-        // Process Availabilities
-        if (!empty($validated['availabilities'])) {
-            $studyPlan->availabilities()->createMany($validated['availabilities']);
-        }
-
-        // Process Targets and generate tasks based on purpose
-        if ($validated['purpose'] === 'exit_exam') {
-            // Blueprint-driven: targets + tasks created by the service
-            $this->blueprintGenerator->generateForExitExam($studyPlan);
-        } elseif ($validated['purpose'] === 'entrance_exam') {
-            // Stream-driven: targets + tasks created by the service
-            $this->blueprintGenerator->generateForEntranceExam($studyPlan);
-        } elseif (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
-            if (!empty($validated['targets'])) {
-                $studyPlan->targets()->createMany($validated['targets']);
+            // Process Availabilities
+            if (!empty($validated['availabilities'])) {
+                $studyPlan->availabilities()->createMany($validated['availabilities']);
             }
-        }
 
-        $studyPlan->refresh()->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+            // Process Targets and generate tasks based on purpose
+            if ($validated['purpose'] === 'exit_exam') {
+                // Blueprint-driven: targets + tasks created by the service
+                $this->blueprintGenerator->generateForExitExam($studyPlan);
+            } elseif ($validated['purpose'] === 'entrance_exam') {
+                // Stream-driven: targets + tasks created by the service
+                $this->blueprintGenerator->generateForEntranceExam($studyPlan);
+            } elseif (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
+                if (!empty($validated['targets'])) {
+                    $studyPlan->targets()->createMany($validated['targets']);
+                }
+            }
 
-        // Auto-generate tasks for non-blueprint plans (final/mid/other)
-        if (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
-            $this->taskGenerator->generate($studyPlan);
-        }
+            // Auto-generate tasks for non-blueprint plans (final/mid/other)
+            if (in_array($validated['purpose'], ['final_exam', 'mid_exam', 'other'])) {
+                $studyPlan->refresh()->load(['targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+                $this->taskGenerator->generate($studyPlan);
+            }
 
-        $studyPlan->load('tasks');
+            return $studyPlan;
+        });
+
+        $studyPlan->refresh()->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities', 'tasks']);
 
         return response()->json([
             'success' => true,
@@ -281,7 +287,7 @@ class StudyPlanController extends Controller
     {
         try {
             $service = app(\App\Services\StudyPlanService::class);
-            $summary = $service->getDashboardSummary(auth()->id() ?? 1);
+            $summary = $service->getDashboardSummary(auth()->id());
 
             return response()->json([
                 'success' => true,
@@ -347,7 +353,7 @@ class StudyPlanController extends Controller
      */
     public function resume(StudyPlan $studyPlan): JsonResponse
     {
-        if ($studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($studyPlan->student_id !== auth()->id()) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 

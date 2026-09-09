@@ -20,7 +20,8 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
+    ->middleware('throttle:exam-content');
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 
@@ -30,7 +31,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
-Route::middleware('auth:sanctum')->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::middleware('auth:sanctum')->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
+    ->middleware('throttle:exam-content');
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -108,6 +110,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
         Route::get('/student/performance/overview', [ExamAttemptController::class, 'getStudentPerformanceOverview']);
         Route::get('/student/performance/trends', [ExamAttemptController::class, 'getPerformanceTrends']);
+        Route::get('/student/performance/attempts-by-month', [ExamAttemptController::class, 'getAttemptsByMonth']);
         Route::get('/student/exams/attempts/{attemptId}/result', [ExamAttemptController::class, 'getAttemptResult']);
         Route::post('/student/exams/attempts/{attemptId}/flag', [ExamAttemptController::class, 'flagQuestion']);
         Route::get('/student/exams/attempts/{attemptId}/flags', [ExamAttemptController::class, 'getFlags']);

@@ -91,6 +91,12 @@ class StudyMaterialController extends Controller
 
         $materials = $this->materialService->searchMaterials($searchTerm, $filters);
 
+        // Content never ships through search results — only the protected
+        // viewer endpoint delivers note content.
+        if (method_exists($materials, 'getCollection')) {
+            $materials->getCollection()->each(fn ($m) => $m->makeHidden(['content', 'extracted_content', 'cleaned_content']));
+        }
+
         return response()->json([
             'success' => true,
             'data' => $materials,
@@ -114,6 +120,9 @@ class StudyMaterialController extends Controller
 
         $limit = $request->get('limit', 10);
         $materials = $this->materialService->getMaterialsByHierarchy($filters, $limit);
+
+        // Same rule: list/hierarchy results are identification-only.
+        $materials->each(fn ($m) => $m->makeHidden(['content', 'extracted_content', 'cleaned_content']));
 
         return response()->json([
             'success' => true,
@@ -140,6 +149,12 @@ class StudyMaterialController extends Controller
         $perPage = $request->get('per_page', 20);
         $materials = $this->materialService->getShortNotes($filters, $perPage);
 
+        // List responses identify notes — content is delivered only by the
+        // authorized protected-viewer endpoint, never through lists.
+        $materials->getCollection()->each(function ($m) {
+            $m->makeHidden(['content', 'extracted_content', 'cleaned_content']);
+        });
+
         return response()->json([
             'success' => true,
             'data' => $materials,
@@ -158,6 +173,9 @@ class StudyMaterialController extends Controller
         $limit = $request->get('limit', 20);
 
         $materials = $this->materialService->getWeakAreaRecommendations($weakAreas, $limit);
+
+        // Identification-only recommendations; content stays behind the viewer.
+        $materials->each(fn ($m) => $m->makeHidden(['content', 'extracted_content', 'cleaned_content']));
 
         return response()->json([
             'success' => true,

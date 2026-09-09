@@ -17,8 +17,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Public endpoints (no auth required)
-Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics']);
-Route::get('study-plans', [StudyPlanController::class, 'index']);
+// Platform-wide aggregates; harmless but no reason to serve to guests.
+Route::get('study-plans/statistics', [StudyPlanController::class, 'statistics'])->middleware('auth:sanctum');
+// NOTE: study-plans index requires auth — it lists students' personal study
+// plans, and the controller only scopes by student_id when a user is present.
+Route::get('study-plans', [StudyPlanController::class, 'index'])->middleware('auth:sanctum');
 
 // Admin study plans endpoints (with auth)
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {

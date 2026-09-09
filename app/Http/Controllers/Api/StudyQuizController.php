@@ -20,7 +20,7 @@ class StudyQuizController extends Controller
     {
         $task = StudyPlanTask::with('target')->findOrFail($taskId);
         
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -34,20 +34,26 @@ class StudyQuizController extends Controller
             return response()->json(['message' => 'Task has no associated target'], 400);
         }
 
-        $query = Question::where('approved', true);
+        // Scope questions by the target's curriculum anchor. The questions table
+        // anchors on topic_id + sub_topic_id only (course_id/chapter_id columns
+        // were removed in 2026_06_20_133838), so course/chapter targets are
+        // resolved through the curriculum hierarchy.
+        $query = Question::query()->where('approved', true);
 
-        if ($target->course_id) {
-            $query->where('course_id', $target->course_id);
-        }
-        if ($target->chapter_id) {
-            $query->where('chapter_id', $target->chapter_id);
-        }
         if ($target->topic_id) {
             $query->where('topic_id', $target->topic_id);
-        }
-        // Sub topic might not be natively on Question, check if it exists
-        if ($target->sub_topic_id && \Illuminate\Support\Facades\Schema::hasColumn('questions', 'sub_topic_id')) {
-            $query->where('sub_topic_id', $target->sub_topic_id);
+            if ($target->sub_topic_id) {
+                $query->where('sub_topic_id', $target->sub_topic_id);
+            }
+        } elseif ($target->chapter_id) {
+            // Topics registered under the chapter (topics.chapter_id).
+            $query->whereHas('topic', function ($tq) use ($target) {
+                $tq->where('chapter_id', $target->chapter_id);
+            });
+        } elseif ($target->course_id) {
+            $query->whereHas('topic.chapter', function ($cq) use ($target) {
+                $cq->where('course_id', $target->course_id);
+            });
         }
 
         $questions = $query->inRandomOrder()->limit($size)->get();
@@ -58,7 +64,7 @@ class StudyQuizController extends Controller
 
         $quiz = StudyQuiz::create([
             'study_plan_task_id' => $task->id,
-            'student_id' => auth()->id() ?? 1,
+            'student_id' => auth()->id(),
             'size' => $questions->count(),
             'status' => 'pending',
         ]);
@@ -89,7 +95,7 @@ class StudyQuizController extends Controller
     {
         $quiz = StudyQuiz::findOrFail($quizId);
 
-        if ($quiz->student_id !== (auth()->id() ?? 1)) {
+        if ($quiz->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -185,7 +191,7 @@ class StudyQuizController extends Controller
             'answers.question.options'
         ])->findOrFail($quizId);
 
-        if ($quiz->student_id !== (auth()->id() ?? 1)) {
+        if ($quiz->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
@@ -367,7 +368,7 @@ class ExamAttemptController extends BaseController
             return response()->json(['message' => 'This exam attempt is already completed'], 422);
         }
 
-        $userId = $request->user()->id ?? $request->user_id;
+        $userId = $request->user()->id; // never trust a client-sent user_id
         if ($attempt->user_id != $userId) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
@@ -1192,15 +1193,28 @@ class ExamAttemptController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getStudentPerformanceOverview()
+    public function getStudentPerformanceOverview(Request $request)
     {
         $userId = auth()->id();
 
         // Get all completed attempts for this student
         $attempts = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
-            ->with(['exam', 'exam.category', 'examMode'])
-            ->get();
+            ->with(['exam', 'exam.category', 'examMode']);
+
+        // Optional category scope (slug) — e.g. ?category=quiz limits the whole
+        // overview (including recent_activity) to that exam category. 'quiz'
+        // also includes the legacy time-limited quiz slugs for backward
+        // compatibility, mirroring ExamCategory::isTimeLimitedQuiz().
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+        }
+
+        $attempts = $attempts->get();
 
         if ($attempts->isEmpty()) {
             return response()->json([
@@ -1541,16 +1555,25 @@ class ExamAttemptController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getPerformanceTrends()
+    public function getPerformanceTrends(Request $request)
     {
         $userId = auth()->id();
 
         // Get all completed attempts grouped by month
         $attempts = ExamAttempt::where('user_id', $userId)
             ->where('status', 'completed')
-            ->whereNotNull('completed_at')
-            ->orderBy('completed_at')
-            ->get();
+            ->whereNotNull('completed_at');
+
+        // Optional category scope (slug) — same semantics as the overview.
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+        }
+
+        $attempts = $attempts->orderBy('completed_at')->get();
 
         if ($attempts->isEmpty()) {
             return response()->json([
@@ -1681,6 +1704,51 @@ class ExamAttemptController extends BaseController
                     'total_months' => count($trends),
                     'current_streak' => $this->calculateStreak($trends),
                 ],
+            ],
+        ]);
+    }
+
+    /**
+     * Attempt list for one month (Y-m) — powers trend drill-down.
+     * Same category-scoping semantics as overview/trends.
+     */
+    public function getAttemptsByMonth(Request $request)
+    {
+        $request->validate(['month' => ['required', 'date_format:Y-m']]);
+
+        $attempts = ExamAttempt::where('user_id', auth()->id())
+            ->where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->whereRaw("DATE_FORMAT(completed_at, '%Y-%m') = ?", [$request->query('month')])
+            ->with(['exam:id,exam_title,passing_percentage,category_id', 'exam.category:id,name,slug', 'examMode:id,name'])
+            ->orderByDesc('completed_at')
+            ->get();
+
+        // Optional category scope (slug) — same semantics as the overview.
+        $categorySlug = $request->query('category');
+        if ($categorySlug) {
+            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
+                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
+                : [$categorySlug];
+            $attempts = $attempts->filter(fn ($a) => in_array($a->exam?->category?->slug, $slugs, true))->values();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'month' => $request->query('month'),
+                'total_attempts' => $attempts->count(),
+                'attempts' => $attempts->map(fn ($attempt) => [
+                    'attempt_id' => $attempt->id,
+                    'date' => $attempt->completed_at->format('Y-m-d'),
+                    'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
+                    'category' => $attempt->exam->category?->name,
+                    'mode' => $attempt->examMode?->name,
+                    'score' => $attempt->score,
+                    'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
+                    'correct' => $attempt->correct_answers,
+                    'total' => $attempt->total_questions,
+                ]),
             ],
         ]);
     }

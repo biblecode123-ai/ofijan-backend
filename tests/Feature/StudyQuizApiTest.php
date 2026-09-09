@@ -28,10 +28,12 @@ class StudyQuizApiTest extends TestCase
         $student->assignRole('student');
 
         $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $topic = \App\Models\Topic::factory()->create();
         $target = StudyPlanTarget::factory()->create([
             'study_plan_id' => $plan->id,
-            'course_id' => 1,
-            'topic_id' => 2,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'topic_id' => $topic->id,
         ]);
 
         $task = StudyPlanTask::factory()->create([
@@ -40,11 +42,12 @@ class StudyQuizApiTest extends TestCase
             'status' => 'pending',
         ]);
 
-        // Create some matching questions
+        // Create some matching questions.
+        // NOTE: questions anchor on topic_id/sub_topic_id only — the
+        // course_id/chapter_id columns were removed from the questions table.
         for ($i = 0; $i < 6; $i++) {
             $q = Question::factory()->create([
-                'course_id' => 1,
-                'topic_id' => 2,
+                'topic_id' => $topic->id,
                 'approved' => true,
             ]);
             QuestionOption::factory()->count(4)->create([

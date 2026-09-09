@@ -15,27 +15,34 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// ---------- PUBLIC ----------
-Route::get('/questions/{id}/related', [QuestionController::class, 'getWithRelated']);
-Route::get('/questions', [QuestionController::class, 'index']);
-Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
-Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
-Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
-Route::get('/questions/search', [QuestionController::class, 'search']);
-Route::get('/questions/random', [QuestionController::class, 'getRandom']);
-Route::get('/questions/pending', [QuestionController::class, 'getPending']);
-Route::post('/questions/{id}/submit-answer', [QuestionController::class, 'submitAnswer']);
-Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
-Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
-Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
-Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
-Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
-Route::get('/questions/topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
-Route::get('/questions/topic/{topicId}/all', [QuestionController::class, 'getTopicQuestions']);
+// ---------- SECURITY ----------
+// Question-bank reads previously lived in a public block and returned raw
+// models (options with is_correct, answer, explanation) — the whole bank
+// with answer keys was downloadable by anyone. The student exam flow gets
+// its questions through /exams/public/{id}/questions (keys stripped); these
+// bank endpoints are CMS tooling and therefore require a staff role.
+// Moved into the multi-role group below.
 
 // ---------- MULTI-ROLE CRUD ----------
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+    // Question-bank reads (CMS tooling) — see SECURITY note above.
+    Route::get('/questions/{id}/related', [QuestionController::class, 'getWithRelated']);
+    Route::get('/questions', [QuestionController::class, 'index']);
+    Route::get('/questions/top-five', [QuestionController::class, 'getTopFive']);
+    Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+    Route::get('/questions/type/{type}', [QuestionController::class, 'getByType']);
+    Route::get('/questions/approved', [QuestionController::class, 'getApproved']);
+    Route::get('/questions/search', [QuestionController::class, 'search']);
+    Route::get('/questions/random', [QuestionController::class, 'getRandom']);
+    Route::get('/questions/pending', [QuestionController::class, 'getPending']);
+    Route::get('/questions/creator/{creatorId}', [QuestionController::class, 'getByCreator']);
+    Route::get('/questions/with-options', [QuestionController::class, 'getWithOptions']);
+    Route::get('/questions/without-options', [QuestionController::class, 'getWithoutOptions']);
+    Route::get('/questions/statistics', [QuestionController::class, 'getStatistics']);
+    Route::get('/questions/exam-prep', [QuestionController::class, 'getForExamPrep']);
+    Route::get('/questions/topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
+    Route::get('/questions/topic/{topicId}/all', [QuestionController::class, 'getTopicQuestions']);
+
     Route::post('/questions', [QuestionController::class, 'store']);
     Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
     Route::put('/questions/{id}', [QuestionController::class, 'update']);
@@ -89,7 +96,16 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::get('/student/answers', [StudentAnswerController::class, 'getMyAnswers']);
     Route::get('/student/answers/performance', [StudentAnswerController::class, 'getMyPerformance']);
-    Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer']);
+    Route::post('/student/answers/submit', [StudentAnswerController::class, 'submitAnswer'])
+        ->middleware('throttle:60,1');
+});
+
+// Practice-check endpoint: returns correct answer + explanation, so it must
+// never be callable anonymously (it previously leaked keys for any question
+// ID without auth). Student-only + throttled.
+Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::post('/questions/{id}/submit-answer', [QuestionController::class, 'submitAnswer'])
+        ->middleware('throttle:20,1');
 });
 
 Route::middleware('auth:sanctum')->group(function () {

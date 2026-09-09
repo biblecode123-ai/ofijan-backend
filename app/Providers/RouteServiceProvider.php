@@ -70,6 +70,21 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->user()?->id ?: $request->ip());
         });
 
+        // Protected short-note content: per-user limit to deter automated
+        // bulk extraction while leaving normal studying untouched.
+        RateLimiter::for('short-notes', function (Request $request) {
+            return Limit::perMinute((int) config('services.short_notes.rate_limit_per_minute', 30))
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Exam content delivery: an exam's questions are fetched once per
+        // attempt, so 10/min per user is far above normal play but blocks
+        // scripted bank enumeration through the public exam endpoints.
+        RateLimiter::for('exam-content', function (Request $request) {
+            return Limit::perMinute(10)
+                ->by($request->user()?->id ?: $request->ip());
+        });
+
         // Stricter limits for sensitive auth endpoints
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)
