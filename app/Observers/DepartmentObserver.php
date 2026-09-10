@@ -6,6 +6,7 @@ use App\Models\Department;
 use App\Models\ExamCategory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Enforces the exam_category_id invariant on departments.
@@ -25,9 +26,23 @@ use Illuminate\Support\Facades\Log;
  */
 class DepartmentObserver
 {
+    /** Per-process memo of Schema::hasColumn results, both directions. */
+    private static array $schemaHasColumnCache = [];
+
     public function saving(Department $department): void
     {
         if ($department->exam_category_id !== null) {
+            return;
+        }
+
+        // Legacy/test schemas predate exam_category_id — skipping keeps the
+        // observer inert there instead of failing every write with an SQL
+        // error about the missing column (tests hand-roll minimal tables).
+        $table = $department->getTable();
+        if (!array_key_exists($table, self::$schemaHasColumnCache)) {
+            self::$schemaHasColumnCache[$table] = Schema::hasColumn($table, 'exam_category_id');
+        }
+        if (!self::$schemaHasColumnCache[$table]) {
             return;
         }
 
