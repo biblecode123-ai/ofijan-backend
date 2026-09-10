@@ -66,8 +66,11 @@ class StudyMaterialController extends BaseController
 
         // Never ship note content (or extraction artifacts) through list
         // endpoints — the protected detail endpoint is the only content path.
+        // `content_bullets` is an appended, hard-capped teaser accessor (see
+        // StudyMaterial::getContentBulletsAttribute), not the note body.
         $materials->getCollection()->each(function ($m) {
             $m->makeHidden(['content', 'extracted_content', 'cleaned_content']);
+            $m->append('content_bullets');
         });
 
         return $this->paginatedResponse($materials);

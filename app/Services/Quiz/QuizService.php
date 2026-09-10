@@ -82,9 +82,9 @@ class QuizService
     }
 
     /**
-     * Compute the availability state of a quiz relative to server time:
-     * 'upcoming' | 'active' | 'expired' (spec §10 — the backend is the
-     * source of truth; the frontend renders this value verbatim).
+     * Lifecycle status of a quiz relative to its availability window.
+     * One of: 'upcoming' | 'active' | 'expired'. Consumed by
+     * QuizController::index/show (card badges) and the ?status= filter.
      */
     public function availabilityStatus(Exam $exam): string
     {
@@ -93,8 +93,10 @@ class QuizService
         if ($exam->active_from && $now->lt($exam->active_from)) {
             return 'upcoming';
         }
-
         if ($exam->active_until && $now->gt($exam->active_until)) {
+            return 'expired';
+        }
+        if (! $exam->is_active) {
             return 'expired';
         }
 

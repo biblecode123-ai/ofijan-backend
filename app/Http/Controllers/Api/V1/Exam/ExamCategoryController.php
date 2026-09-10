@@ -21,6 +21,32 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamCategoryController extends BaseController
 {
+    /** Cache key holding every source_context index key handed out. */
+    private const INDEX_KEY_REGISTRY = 'exam_categories_index_keys';
+
+    /** Remember that an exam_categories_index_* key exists, so deletes can bust it. */
+    private static function trackIndexCacheKey(string $key): void
+    {
+        $keys = (array) Cache::get(self::INDEX_KEY_REGISTRY, []);
+        if (!in_array($key, $keys, true)) {
+            $keys[] = $key;
+            Cache::put(self::INDEX_KEY_REGISTRY, $keys, now()->addDay());
+        }
+    }
+
+    /** Forget every tracked exam_categories_index_* key plus the canonical ones. */
+    public static function flushIndexCache(): void
+    {
+        foreach ((array) Cache::get(self::INDEX_KEY_REGISTRY, []) as $key) {
+            Cache::forget((string) $key);
+        }
+        Cache::forget(self::INDEX_KEY_REGISTRY);
+
+        foreach (['default', 'home', 'www'] as $source) {
+            Cache::forget('exam_categories_index_' . $source);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -42,6 +68,8 @@ class ExamCategoryController extends BaseController
                     }])
                     ->get();
             });
+
+            static::trackIndexCacheKey($cacheKey);
 
             // Question count aggregation (cached separately, with timeout safeguard)
             $questionCounts = collect();
@@ -155,6 +183,12 @@ class ExamCategoryController extends BaseController
             'slug'        => $slug,
             'description' => $request->description,
         ]);
+
+        // The index is cached per source_context — bust it so open student
+        // tabs (revalidating on TTL/focus) pick the new category up without
+        // waiting for the cache TTL.
+        static::flushIndexCache();
+
         return new ExamCategoryResource($category);
     }
 
@@ -207,6 +241,11 @@ class ExamCategoryController extends BaseController
         }
 
         $category->update($updateData);
+
+        // Renames/description changes must reach the tabs immediately, not
+        // after the index cache TTL.
+        static::flushIndexCache();
+
         return new ExamCategoryResource($category);
     }
 
@@ -221,9 +260,30 @@ class ExamCategoryController extends BaseController
         try {
             $category = ExamCategory::findOrFail($id);
 
+            // Guard: a category that departments still reference must not be
+            // deleted. The departments FK is nullOnDelete(), so a delete would
+            // silently uncategorize every referencing department and drop the
+            // category from every tab surface (Exams page, Short Notes,
+            // Blueprint, Tutorial department scoping).
+            $referencingDepartments = $category->departments()->withTrashed()->count();
+            if ($referencingDepartments > 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot delete this exam category: {$referencingDepartments} department(s) still reference it. Reassign them to another category first.",
+                    'referencing_departments' => $referencingDepartments,
+                ], 409);
+            }
+
             // Cascade delete: exams with this category_id will be auto-deleted
             // due to cascadeOnDelete() foreign key constraint
             $category->delete();
+
+            // The index endpoint caches its listing per source_context — bust
+            // every tracked entry so a deleted category leaves the tabs
+            // immediately instead of lingering for the cache TTL. Sources are
+            // open-ended (X-Source header or the host's first label), so a
+            // fixed list like ['default','home','www'] silently misses some.
+            static::flushIndexCache();
 
             return response()->json(['message' => 'Exam category deleted successfully']);
         } catch (\Exception $e) {
@@ -241,6 +301,7 @@ class ExamCategoryController extends BaseController
     {
         $category = ExamCategory::findOrFail($id);
         $category->update(['is_active' => true]);
+        static::flushIndexCache();
 
         return response()->json([
             'success' => true,
@@ -256,6 +317,7 @@ class ExamCategoryController extends BaseController
     {
         $category = ExamCategory::findOrFail($id);
         $category->update(['is_active' => false]);
+        static::flushIndexCache();
 
         return response()->json([
             'success' => true,

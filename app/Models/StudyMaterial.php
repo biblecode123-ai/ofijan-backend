@@ -9,6 +9,46 @@ class StudyMaterial extends Model
 {
     use HasFactory;
 
+    /**
+     * Short teaser bullets for list/card UIs — never the full document.
+     *
+     * Derived on the fly from the note body (content → cleaned_content →
+     * extracted_content, falling back to description) and hard-capped at
+     * 5 lines x 140 chars, so the protected detail endpoint remains the
+     * only path that can deliver complete note content.
+     */
+    public function getContentBulletsAttribute(): array
+    {
+        $source = (string) ($this->content ?: $this->cleaned_content ?: $this->extracted_content ?: $this->description ?: '');
+
+        $lines = array_values(array_filter(
+            array_map(fn ($line) => trim(strip_tags((string) $line)), preg_split('/\r\n|\r|\n/', $source) ?: []),
+            fn ($line) => $line !== '',
+        ));
+
+        // Prefer lines that already look like bullets ("-", "•", "*", "1."),
+        // then fill up with the remaining opening lines of the note.
+        $bullets = array_values(array_filter(
+            $lines,
+            fn ($line) => (bool) preg_match('/^([-•*·●]|\d+[.)])/u', $line),
+        ));
+
+        foreach ($lines as $line) {
+            if (count($bullets) >= 5) {
+                break;
+            }
+            if (! in_array($line, $bullets, true)) {
+                $bullets[] = $line;
+            }
+        }
+
+        return array_slice(
+            array_map(fn ($line) => mb_strimwidth($line, 0, 140, '…'), $bullets),
+            0,
+            5,
+        );
+    }
+
     protected $fillable = [
         'title',
         'description',

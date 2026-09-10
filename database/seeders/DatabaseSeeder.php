@@ -79,6 +79,10 @@ class DatabaseSeeder extends Seeder
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
             Refactored\Grade9to11Seeder::class,
+            // Departments must never be uncategorized (DepartmentObserver
+            // enforces the invariant for every writer) — backfill any department
+            // the seeders above created without an exam_category_id.
+            DepartmentCategorySeeder::class,
             Academic\CourseSeeder::class,
             Refactored\FreshmanCoursesSeeder::class,
             Academic\BaseTopicsSeeder::class,
@@ -177,6 +181,11 @@ class DatabaseSeeder extends Seeder
             Academic\ManagementExitExamSeeder::class,
             Academic\MarketingExitExamSeeder::class,
             Academic\ComputerScienceExitExamSeeder::class,
+            Academic\ComputerScienceModelExitExamSeeder::class,
+            Academic\ComputerScienceExitExam2018Seeder::class,
+            Academic\ComputerScienceModelExitExamSet2Seeder::class,
+            Academic\ComputerScienceDesignAnalysisSeeder::class,
+            Academic\ComputerSciencePart11Seeder::class,
             Academic\ITBedExitExamSeeder::class,
             Academic\AgroEconomicsExitExamSeeder::class,
             Academic\AfaanOromoExitExamSeeder::class,
@@ -256,6 +265,7 @@ class DatabaseSeeder extends Seeder
             WCOGPaper3QuestionsSeeder::class,
             CostManagementQuestionsSeeder::class,
             ITModelExamQuestionsSeeder::class,
+            DentalMedicineExitExamQuestionsSeeder::class,
             LawCourseSeeder::class,
             ComputerScienceCourseSeeder::class,
             CivilEngineeringCourseSeeder::class,

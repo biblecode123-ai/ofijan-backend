@@ -56,6 +56,8 @@ class StudentShortNoteController extends BaseController
 
         $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
         $materials = $query->with(['course:id,code,name', 'chapter:id,course_id,name', 'topic:id,chapter_id,topic_name'])
+            // NOTE: `topics` has no `name` column — Topic::name is a model
+            // accessor over topic_name, so it must not appear in selects.
             ->orderByDesc('is_recommended')
             ->orderByDesc('rating')
             ->orderByDesc('created_at')
@@ -95,6 +97,13 @@ class StudentShortNoteController extends BaseController
 
         $flags = ShortNoteProtectionService::flags();
 
+        // Persist the view count FIRST: `protected_content` / `protection_flags`
+        // are transient, authorization-gated attributes and must be attached
+        // only AFTER save(), otherwise Eloquent includes them in the UPDATE
+        // and fails on environments without those columns.
+        $material->view_count = $material->view_count + 1;
+        $material->save();
+
         // Content is attached post-authorization so it can never leak through
         // an unauthenticated or unauthorized path.
         $material->protected_content = ShortNoteProtectionService::sanitize(
@@ -106,10 +115,6 @@ class StudentShortNoteController extends BaseController
         $material->protection_flags = $flags + [
             'viewer_label' => $user->name,
         ];
-
-        // Persist only the real column — protected_content / protection_flags
-        // are transient response attributes and must never reach the DB layer.
-        $material->increment('view_count');
 
         ShortNoteProtectionService::logAccess($user, $material, 'view', $request->ip(), (string) $request->userAgent());
 

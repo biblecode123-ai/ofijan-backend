@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class DepartmentController extends BaseController
 {
@@ -107,7 +108,9 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
-            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            // Required on create: departments are always categorized (the
+            // observer enforces the same invariant for non-HTTP writers).
+            'exam_category_id' => 'required|integer|exists:exam_categories,id',
             'category_id' => 'sometimes|nullable|exists:exam_categories,id',
             'description' => 'sometimes|nullable|string',
         ]);
@@ -115,6 +118,9 @@ class DepartmentController extends BaseController
         try {
             $department = Department::create($this->departmentPayload($request));
             return $this->createdResponse($department->load('examCategory'), 'Department created successfully');
+        } catch (ValidationException $e) {
+            // The observer's invariant guard must surface as a 422, not a 500.
+            throw $e;
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create department');
         }
@@ -154,7 +160,16 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
-            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            // Required on update only when changing the category (an existing
+            // department already has one); explicit null would strip the
+            // category, which the invariant forbids. If provided it must be a
+            // real category.
+            'exam_category_id' => [
+                $request->exists('exam_category_id') ? 'required' : 'sometimes',
+                'nullable',
+                'integer',
+                'exists:exam_categories,id',
+            ],
             'category_id' => 'sometimes|nullable|exists:exam_categories,id',
             'description' => 'sometimes|nullable|string',
         ]);
@@ -164,6 +179,9 @@ class DepartmentController extends BaseController
             $department->update($this->departmentPayload($request));
             $department->refresh()->load('examCategory');
             return $this->successResponse($department, 'Department updated successfully');
+        } catch (ValidationException $e) {
+            // The observer's invariant guard must surface as a 422, not a 500.
+            throw $e;
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update department');
         }
