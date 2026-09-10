@@ -11,17 +11,17 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\TestCase;
-
-/**
+use Tests\TestCase;/**
  * Regression tests for the production failures observed on
  * ofijan.barakaagroplc.com:
  *
- *   1. GET /api/v1/exams/daily-quizzes → 404  (frontend path was never registered)
- *   2. GET /api/v1/exams/public        → 500  (withCount('questionsLegacy') — the
+ *   1. GET /api/v1/exams/public        → 500  (withCount('questionsLegacy') — the
  *                                              relation does not exist on Exam)
- *   3. GET /api/v1/exams/public?category=quiz → 500 (same root cause)
- */
+ *   2. GET /api/v1/exams/public?category=quiz → 500 (same root cause)
+ *
+ * The historical /exams/daily-quizzes regression tests were removed: those
+ * routes were retired by the quiz-engine refactor and nothing calls them.
+ */
 class PublicExamEndpointsTest extends TestCase
 {
     protected function setUp(): void
@@ -118,6 +118,10 @@ class PublicExamEndpointsTest extends TestCase
             $table->unsignedBigInteger('created_by')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_premium')->default(true);
+            // The Exam model's creating hook derives audience from is_premium;
+            // without this column every Exam::create() fails since the model
+            // started persisting it (2026_08_13_143522 migration).
+            $table->enum('audience', ['public', 'premium', 'tutorial', 'specific'])->default('public');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -175,6 +179,11 @@ class PublicExamEndpointsTest extends TestCase
             'created_by'    => $creator->id,
             'is_active'     => true,
             'is_premium'    => true,
+            // The guest-facing public listing filters on audience
+            // (EntitlementService); the model would otherwise derive
+            // 'premium' from is_premium and hide the exam from this suite's
+            // unauthenticated requests.
+            'audience'      => 'public',
         ]);
 
         for ($i = 0; $i < $questionCount; $i++) {
@@ -242,28 +251,6 @@ class PublicExamEndpointsTest extends TestCase
     }
 
     /** @test */
-    public function daily_quizzes_endpoint_returns_200_via_alias_path()
-    {
-        $this->makeExam('Daily Quiz Three', 'daily-quiz', 1);
-
-        // Regression: the frontend calls /api/v1/exams/daily-quizzes, which
-        // previously fell through to /exams/{id} and returned 404.
-        $response = $this->getJson('/api/v1/exams/daily-quizzes');
-
-        $response->assertStatus(200);
-    }
-
-    /** @test */
-    public function daily_quizzes_endpoint_still_works_on_legacy_path()
-    {
-        $this->makeExam('Daily Quiz Four', 'daily-quiz', 1);
-
-        $response = $this->getJson('/api/v1/daily-quizzes');
-
-        $response->assertStatus(200);
-    }
-
-    /** @test */
     public function public_exam_show_returns_200_with_count()
     {
         $exam = $this->makeExam('Detailed Exam', 'entrance', 4);
@@ -301,6 +288,7 @@ class PublicExamEndpointsTest extends TestCase
             'created_by'  => $creator->id,
             'is_active'   => true,
             'is_premium'  => true,
+            'audience'    => 'public',
         ]);
 
         for ($i = 0; $i < 2; $i++) {
