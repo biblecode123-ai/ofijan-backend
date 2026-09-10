@@ -273,4 +273,35 @@ class ExamCategoryTabsContractTest extends TestCase
 
         $this->assertDatabaseHas('exam_categories', ['id' => $category->id]);
     }
+
+    /** @test */
+    public function store_and_update_leave_the_tabs_immediately_fresh()
+    {
+        // Warm the 5-minute index cache so the mutations must genuinely bust
+        // it for these assertions to pass.
+        $this->getJson('/api/v1/exam-categories')->assertStatus(200);
+
+        $response = $this->actingAs($this->makeAdmin(), 'sanctum')
+            ->postJson('/api/v1/exam-categories', [
+                'name' => 'Brand New Category',
+                'description' => 'Created from the CMS',
+            ]);
+
+        $response->assertStatus(201);
+        $newId = $response->json('data.id');
+
+        // The cached listing must serve the new category immediately (the
+        // create busts the per-source index cache), not after the TTL.
+        $data = collect($this->getJson('/api/v1/exam-categories')->json('data'));
+        $this->assertContains($newId, $data->pluck('id')->all());
+
+        // Rename via update: the cached listing must reflect it immediately.
+        $rename = $this->actingAs($this->makeAdmin(), 'sanctum')
+            ->putJson("/api/v1/exam-categories/{$newId}", ['name' => 'Renamed Category']);
+        $rename->assertStatus(200);
+
+        $data = collect($this->getJson('/api/v1/exam-categories')->json('data'));
+        $this->assertContains('Renamed Category', $data->pluck('name')->all());
+        $this->assertNotContains('Brand New Category', $data->pluck('name')->all());
+    }
 }

@@ -183,6 +183,12 @@ class ExamCategoryController extends BaseController
             'slug'        => $slug,
             'description' => $request->description,
         ]);
+
+        // The index is cached per source_context — bust it so open student
+        // tabs (revalidating on TTL/focus) pick the new category up without
+        // waiting for the cache TTL.
+        static::flushIndexCache();
+
         return new ExamCategoryResource($category);
     }
 
@@ -235,6 +241,11 @@ class ExamCategoryController extends BaseController
         }
 
         $category->update($updateData);
+
+        // Renames/description changes must reach the tabs immediately, not
+        // after the index cache TTL.
+        static::flushIndexCache();
+
         return new ExamCategoryResource($category);
     }
 
@@ -290,6 +301,7 @@ class ExamCategoryController extends BaseController
     {
         $category = ExamCategory::findOrFail($id);
         $category->update(['is_active' => true]);
+        static::flushIndexCache();
 
         return response()->json([
             'success' => true,
@@ -305,6 +317,7 @@ class ExamCategoryController extends BaseController
     {
         $category = ExamCategory::findOrFail($id);
         $category->update(['is_active' => false]);
+        static::flushIndexCache();
 
         return response()->json([
             'success' => true,
