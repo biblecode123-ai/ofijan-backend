@@ -10,7 +10,7 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
     public function run(): void
     {
         $this->command->info('Seeding Chemical Engineering Model Examination...');
-        
+
         // Ensure a category exists with a valid positive ID
         $category = DB::table('exam_categories')->where('slug', 'model-exam')->first();
         if ($category && $category->id > 0) {
@@ -31,15 +31,16 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
         $exam = DB::table('exams')->updateOrInsert(
             ['exam_title' => 'Chemical Engineering Model Examination'],
             [
-                'description' => '100% Model Examination', 
+                'description' => '100% Model Examination',
                 'category_id' => $categoryId,
                 'created_by' => 1, // Assuming admin ID is 1
                 'total_time' => 1440, // Default
-                'created_at' => now(), 
+                'created_at' => now(),
                 'updated_at' => now()
             ]
         );
         $examId = DB::table('exams')->where('exam_title', 'Chemical Engineering Model Examination')->value('id');
+        $userId = DB::table('users')->value('id') ?? 1;
 
         $jsonContent = file_get_contents(base_path('parsed_questions.json'));
 
@@ -59,13 +60,14 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
                 $qId = DB::table('questions')->insertGetId([
                     'question_text' => $q['text'] ?? 'No text',
                     'question_type' => 'multiple_choice',
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'created_by'   => $userId,
+                    'created_at'   => now(),
+                    'updated_at'   => now(),
                 ]);
 
                 DB::table('exam_questions')->insert([
-                    'exam_id' => $examId,
-                    'question_id' => $qId,
+                    'exam_id'    => $examId,
+                    'question_id'=> $qId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -73,16 +75,14 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
                 if (isset($q['options']) && is_array($q['options'])) {
                     foreach ($q['options'] as $index => $option) {
                         $optionText = is_array($option) ? ($option['text'] ?? 'No option text') : $option;
-                        // For this specific JSON structure, is_correct might not be available, default to 0
                         $isCorrect = is_array($option) ? ($option['is_correct'] ?? 0) : 0;
-                        
                         DB::table('question_options')->insert([
                             'question_id' => $qId,
                             'option_text' => $optionText,
-                            'option_label' => chr(65 + $index),
-                            'is_correct' => $isCorrect,
-                            'created_at' => now(),
-                            'updated_at' => now(),
+                            'option_label'=> chr(65 + $index),
+                            'is_correct'  => $isCorrect,
+                            'created_at'  => now(),
+                            'updated_at'  => now(),
                         ]);
                     }
                 }
