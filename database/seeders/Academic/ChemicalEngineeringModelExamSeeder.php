@@ -50,6 +50,10 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
             return;
         }
 
+        // Strip C++ style comments from JSON if present
+        $jsonContent = preg_replace('/\/\/.*/', '', $jsonContent);
+        $jsonContent = preg_replace('/\/\*[\s\S]*?\*\//', '', $jsonContent);
+
         $questions = json_decode($jsonContent, true);
 
         // Seeding the questions
