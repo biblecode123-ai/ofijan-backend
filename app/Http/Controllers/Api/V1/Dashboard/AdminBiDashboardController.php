@@ -211,7 +211,6 @@ class AdminBiDashboardController extends Controller
     }
 
     /**
-    /**
      * GET /admin/bi/dashboard/exam-analytics
      * Optional: date_from, date_to (Y-m-d), limit (default 50).
      */
@@ -282,8 +281,9 @@ class AdminBiDashboardController extends Controller
             \Illuminate\Support\Facades\Log::error('BI mode analytics error: ' . $e->getMessage());
             return response()->json(['success' => false, 'data' => []], 500);
         }
-    /**
     }
+
+    /**
      * GET /admin/bi/dashboard/all
      * Returns all metrics in a single call for the main dashboard page.
      */
