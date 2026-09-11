@@ -211,6 +211,79 @@ class AdminBiDashboardController extends Controller
     }
 
     /**
+    /**
+     * GET /admin/bi/dashboard/exam-analytics
+     * Optional: date_from, date_to (Y-m-d), limit (default 50).
+     */
+    public function examAnalytics(Request $request): JsonResponse
+    {
+        try {
+            $data = $this->dashboardService->getExamAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+                max(1, min(200, (int) $request->get('limit', 50))),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI exam analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/category-analytics
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function categoryAnalytics(Request $request): JsonResponse
+    {
+        try {
+            $data = $this->dashboardService->getCategoryAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI category analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/retakes
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function retakes(Request $request): JsonResponse
+    {
+        try {
+            $data = $this->dashboardService->getRetakeAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI retakes error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/mode-analytics
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function modeAnalytics(Request $request): JsonResponse
+    {
+        try {
+            $data = $this->dashboardService->getModeAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI mode analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    /**
+    }
      * GET /admin/bi/dashboard/all
      * Returns all metrics in a single call for the main dashboard page.
      */
