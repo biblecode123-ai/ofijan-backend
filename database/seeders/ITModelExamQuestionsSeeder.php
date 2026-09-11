@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,8 +10,19 @@ class ITModelExamQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(['title' => '2015 Model Examination for IT 4th year'], ['exam_category_id' => 1]); // Assuming category ID 1
-        
+        // The exams table uses exam_title + category_id (there are no
+        // title/exam_category_id columns), and questions need created_by plus
+        // an exam_questions pivot row to actually appear on the exam.
+        $exam = Exam::updateOrCreate(
+            ['exam_title' => '2015 Model Examination for IT 4th year'],
+            [
+                'category_id' => 2,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1,
+            ]
+        );
+
         $questions = [
             ['text' => 'Which one of the following is not true about SDLC?', 'options' => ['It is a conceptual model that describes the stages involves in system development.', 'It enables to create high quality software as quickly, safely and cost', 'It involves mostly 5-7 phases of stages.', 'None'], 'answer' => 3],
             ['text' => 'In which one of the following phase of SDLC, you meet customers or prospective customers, analyzing market requirements and features that are in demand. You also find out if there is a real need in the market for the software product you are trying to develop.', 'options' => ['Planning', 'Requirement Gathering', 'Analysis and design', 'Implementation'], 'answer' => 1],
@@ -87,27 +96,61 @@ class ITModelExamQuestionsSeeder extends Seeder
             ['text' => 'Which one of the following attribute type can get its value by calculating from other attributes?', 'options' => ['Composite', 'Derived', 'Simple', 'Multi-valued'], 'answer' => 1],
             ['text' => 'If A and B are attributes in table R, the expression A-> B shows ______', 'options' => ['If we know A then we know B', 'If we know B then we know A', 'A is functionally dependent on B', 'B is functionally dependent on A', 'A and D are correct'], 'answer' => 4],
             ['text' => 'Which one of the following does not causes conflict?', 'options' => ['read(Q),read(Q).', 'read(Q),write(Q).', 'write(Q),read(Q).', 'write(Q),write(Q).'], 'answer' => 0],
-        ];
+            ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads - without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

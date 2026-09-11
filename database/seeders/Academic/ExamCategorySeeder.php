@@ -40,19 +40,32 @@ class ExamCategorySeeder extends Seeder
     private function linkDepartmentsToCategories(): void
     {
         $collegeToCategory = [
-            6  => 4,  // COC college       -> COC exam category
-            14 => 7,  // GAT college       -> GAT exam category
-            13 => 6,  // Job college       -> Job Exam exam category
-            19 => 11, // Freshman college  -> Freshman Exam exam category
+            6  => 'coc',           // COC college       -> COC exam category
+            14 => 'gat',           // GAT college       -> GAT exam category
+            13 => 'job-exam',      // Job college       -> Job Exam exam category
+            19 => 'freshman-exam', // Freshman college  -> Freshman Exam exam category
         ];
 
-        foreach ($collegeToCategory as $collegeId => $categoryId) {
+        foreach ($collegeToCategory as $collegeId => $categorySlug) {
+            // Resolve the category by slug — ids differ between environments
+            // (a hardcoded id caused FK violations on databases where the
+            // categories were seeded with different ids).
+            $categoryId = DB::table('exam_categories')
+                ->where('slug', $categorySlug)
+                ->whereNull('deleted_at')
+                ->value('id');
+
+            if (!$categoryId) {
+                $this->command->warn("Exam category '{$categorySlug}' not found - skipped linking college {$collegeId}.");
+                continue;
+            }
+
             $updated = DB::table('departments')
                 ->where('college_id', $collegeId)
                 ->whereNull('deleted_at')
                 ->update(['exam_category_id' => $categoryId]);
 
-            $this->command->info("Linked $updated department(s) (college_id=$collegeId) to exam_category_id=$categoryId.");
+            $this->command->info("Linked $updated department(s) (college_id=$collegeId) to exam_category_id=$categoryId ({$categorySlug}).");
         }
     }
 }

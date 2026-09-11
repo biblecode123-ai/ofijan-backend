@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Question;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\QuestionResource;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\MatchingPair;
 use App\Models\Milestone;
 use App\Models\Question;
@@ -963,6 +964,34 @@ class QuestionController extends BaseController
         try {
             $question = Question::with('options')->findOrFail($id);
             $selectedAnswer = $request->selectedAnswer;
+            // C-2 (security audit): this practice endpoint reveals the correct
+            // answer and explanation. Deny it while the student has an active
+            // test/real-exam attempt on any exam containing this question, so
+            // it cannot be used as a live answer-key lookup mid-exam.
+            $hasActiveSecureAttempt = ExamAttempt::query()
+                ->where('user_id', $request->user()->id)
+                ->whereIn('mode', ['test', 'real_exam'])
+                ->whereIn('status', ['started', 'in_progress'])
+                ->where(function ($q) {
+                    $q->whereNull('end_time')->orWhere('end_time', '>', now());
+                })
+                ->whereHas('exam.questions', function ($q) use ($id) {
+                    $q->where('questions.id', $id);
+                })
+                ->exists();
+
+            if ($hasActiveSecureAttempt) {
+                Log::warning('Practice answer-key request blocked during active exam attempt', [
+                    'user_id' => $request->user()->id,
+                    'question_id' => (int) $id,
+                ]);
+
+                return $this->errorResponse(
+                    'Answer keys are locked while you have an active exam attempt. Submit your exam first.',
+                    403
+                );
+            }
+
 
             $result = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
 

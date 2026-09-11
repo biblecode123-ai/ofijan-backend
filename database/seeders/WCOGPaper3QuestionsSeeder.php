@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,8 +10,27 @@ class WCOGPaper3QuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(['title' => 'WCOG_Paper3'], ['exam_category_id' => 1]); // Assuming category ID 1
-        
+        // The exams table has no title/exam_category_id columns: it uses
+        // exam_title and category_id (same convention as
+        // CivilEngineeringModelExitExamSeeder). The original seeder's
+        // "category ID 1" intent is preserved by resolving the first
+        // category from the database instead of hardcoding the id.
+        $categoryId = DB::table('exam_categories')->orderBy('id')->value('id');
+        if (!$categoryId) {
+            $this->command->error('No exam categories found! Run a category seeder first.');
+            return;
+        }
+
+        $exam = Exam::updateOrCreate(
+            ['exam_title' => 'WCOG_Paper3'],
+            [
+                'category_id' => $categoryId,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1, // required FK (users.id) on exams.created_by
+            ]
+        );
+
         $questions = [
             ['text' => 'In a Dumpy level, there are ____ bubble tube/s .', 'options' => ['One', 'Two', 'Three', 'Four'], 'answer' => 1],
             ['text' => 'The correct formula for the calculation of toughness index of soil mass is ____', 'options' => ['Plasticity index / flow index', 'Plasticity index + flow index', 'Plasticity index × flow index', 'flow index / Plasticity index'], 'answer' => 0],
@@ -109,25 +126,61 @@ class WCOGPaper3QuestionsSeeder extends Seeder
             ['text' => 'In case of the following structures, the HFL of the drain is sufficiently below the bottom of the canal', 'options' => ['Syphon', 'Aqueduct', 'Superpassage', 'Aqueduct siphon'], 'answer' => 1],
         ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK; WCOG is civil-engineering
+        // content, so prefer a Civil Engineering topic, else any topic.
+        $topicId = DB::table('topics')->where('topic_name', 'Civil Engineering')->value('id')
+            ?? DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads — without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

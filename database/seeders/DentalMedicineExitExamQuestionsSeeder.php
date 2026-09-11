@@ -2,9 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,11 +9,32 @@ class DentalMedicineExitExamQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(
-            ['title' => 'Dental Medicine National Exit Exam 2024'], 
-            ['exam_category_id' => 1] // Assuming category ID 1
-        );
-        
+        // The canonical Dental Medicine exit exam is created (and its 100
+        // questions seeded) by Academic\DentalMedicineExitExamSeeder, which
+        // owns exam id 10032. The exams table has no title/exam_category_id
+        // columns, so the original lookup here would have silently created a
+        // phantom exam. Follow the DVM pattern instead: attach to the
+        // canonical exam and skip when it is already populated.
+        $examId = 10032;
+
+        if (!DB::table('exams')->where('id', $examId)->exists()) {
+            $this->command->info('Dental Medicine exit exam (id ' . $examId . ') not found - run Academic\DentalMedicineExitExamSeeder first. Skipping.');
+            return;
+        }
+
+        $existing = DB::table('exam_questions')->where('exam_id', $examId)->count();
+        if ($existing > 0) {
+            $this->command?->info("Dental Medicine Exit Exam questions already seeded ({$existing} questions). Skipping.");
+            return;
+        }
+
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
+
         $questions = [
             ['text' => 'After utilizing a set of dental instruments in a clinic, a dentist sorted them out into different categories so that they would be ready for processing. The instruments which were in contact with non-intact skin, mucous membranes or body fluid were in one category and they were sent for high-level disinfection since they are heat-sensitive to be put in a heat sterilizer. In which category do these instruments fall?', 'options' => ['Highly-critical', 'Semi-critical', 'Critical', 'Non-critical'], 'answer' => 1],
             ['text' => 'A patient was presented to the emergency department with a machine injury to the lower lip. The clinical examination revealed clear full thickness laceration of a third of the lower lip. What is the most effective management in this case?', 'options' => ['One-layer suturing', 'Two-layer suturing', 'Three-layer suturing', 'Four-layer suturing'], 'answer' => 2],
@@ -35,25 +53,44 @@ class DentalMedicineExitExamQuestionsSeeder extends Seeder
             ['text' => 'A 55-year-old patient with a history of Type II DM and hypertension was on lifestyle modifications. Assessment shows the presence of severe periodontal infections with overall poor oral health. The dental surgeon is looking for the strongest evidence to use an electronic toothbrush rather than the manual toothbrush to aid maintenance of effective oral hygiene. What is the most likely study design that can produce strong evidence to be used by the dental surgeon?', 'options' => ['Opinions of authorities', 'Randomized control trials', 'Cross-sectional comparative study', 'Cohort or Case control analytical study'], 'answer' => 1],
         ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            $order = DB::table('exam_questions')->where('exam_id', $examId)->max('order_number') ?? 0;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $examId,
+                    'question_id' => $qId,
+                    'order_number' => ++$order,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $examId . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

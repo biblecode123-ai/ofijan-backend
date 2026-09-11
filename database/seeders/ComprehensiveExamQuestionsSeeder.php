@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,8 +10,19 @@ class ComprehensiveExamQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(['title' => 'Comprehensive Exit Exam'], ['exam_category_id' => 1]);
-        
+        // The exams table uses exam_title + category_id (there are no
+        // title/exam_category_id columns), and questions need created_by plus
+        // an exam_questions pivot row to actually appear on the exam.
+        $exam = Exam::updateOrCreate(
+            ['exam_title' => 'Comprehensive Exit Exam'],
+            [
+                'category_id' => 3,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1,
+            ]
+        );
+
         $questions = [
             ['text' => 'How many times is the phrase "In the loop" printed when the following code is executed?', 'options' => ['20', '10', '3', '2'], 'answer' => 3],
             ['text' => 'What is the output of the following code snippet? (a=5, x=1, y=0, z=4; a = (x && y) || ++z)', 'options' => ['51', '52', '41', '48'], 'answer' => 0],
@@ -114,27 +123,61 @@ class ComprehensiveExamQuestionsSeeder extends Seeder
             ['text' => 'If L1 and L2 are two regular languages, which one of the following is true', 'options' => ['L1 U L2 is a regular language only if empty string is not a member', 'L1* is the same with L2* and are both regular languages', 'L1L2 is also a regular language', 'L1R is a regular language and is equivalent to L1'], 'answer' => 2],
             ['text' => 'Let G = {N,T,P,S} be a grammar where: N={S,A}, T={0,1}, S={S} and P = {S → 11S | 0A | 1A, A → 0 | 1 | 0S} Which one of the following is a sentential form?', 'options' => ['111011110S', '11111101', '0000111001AS', '00001110A'], 'answer' => 0],
             ['text' => 'Which one of the following properties of a graph represents the derivation steps performed to generate a valid string?', 'options' => ['Root of the graph', 'Degree of the vertex', 'Path of a vertex from the root', 'Parent vertex'], 'answer' => 2],
-        ];
+            ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads - without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }
