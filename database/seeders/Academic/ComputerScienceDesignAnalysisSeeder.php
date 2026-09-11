@@ -90,11 +90,14 @@ class ComputerScienceDesignAnalysisSeeder extends Seeder
                 'answer' => $q['answer'],
                 'explanation' => $q['explanation'],
                 'bloom_level' => $q['bloom_level'],
+                'created_by' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
             DB::table('exam_questions')->insert([
                 'exam_id' => $examId,
                 'question_id' => $questionId,
-                'order' => $order,
+                'order_number' => $order,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
