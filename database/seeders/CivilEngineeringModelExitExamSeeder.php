@@ -10,7 +10,13 @@ class CivilEngineeringModelExitExamSeeder extends Seeder
 {
     public function run(): void
     {
-        $category = ExamCategory::firstOrCreate(['name' => 'Civil Engineering']);
+        $category = ExamCategory::firstOrCreate(
+            ['name' => 'Civil Engineering'],
+            [
+                'slug' => 'civil-engineering',
+                'description' => 'Civil Engineering Category'
+            ]
+        );
         Exam::updateOrCreate(
             ['title' => 'Civil Engineering Model Exit Exam 2 June 2023'],
             [
