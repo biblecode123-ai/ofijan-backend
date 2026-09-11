@@ -12,6 +12,12 @@ class PointsSettingsSeeder extends Seeder
      */
     public function run(): void
     {
+        try {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE points_settings MODIFY COLUMN `group` VARCHAR(50) DEFAULT 'learning'");
+        } catch (\Throwable $e) {
+            // Ignore if table doesn't exist yet or DB user lacks alter permissions
+        }
+
         $settings = [
             // REFERRAL SETTINGS
             [
