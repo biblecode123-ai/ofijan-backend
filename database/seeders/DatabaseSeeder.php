@@ -206,6 +206,7 @@ class DatabaseSeeder extends Seeder
             Academic\Biology2017ECSeeder::class,
             Academic\Grade12SocialStudiesSeeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
+            Academic\DeduplicateQuestionsSeeder::class, // Deduplicate questions by text to prevent duplicate questions
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,

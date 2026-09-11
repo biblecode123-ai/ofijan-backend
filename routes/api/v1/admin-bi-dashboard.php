@@ -37,5 +37,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/bi/dashboard')-
     Route::get('/marketing/student-list', [AdminBiDashboardController::class, 'marketingStudentList']);
 
     // ─── ALL METRICS (single call) ────────────────────────────
+
+    // ─── SECTION 6: PARTICIPATION & PERFORMANCE (Phase 2) ─────
+    Route::get('/exam-analytics', [AdminBiDashboardController::class, 'examAnalytics']);
+    Route::get('/category-analytics', [AdminBiDashboardController::class, 'categoryAnalytics']);
+    Route::get('/retakes', [AdminBiDashboardController::class, 'retakes']);
+    Route::get('/mode-analytics', [AdminBiDashboardController::class, 'modeAnalytics']);
     Route::get('/all', [AdminBiDashboardController::class, 'allMetrics']);
 });

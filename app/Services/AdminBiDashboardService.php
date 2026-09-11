@@ -291,7 +291,7 @@ class AdminBiDashboardService
      * Raw joins intentionally bypass the soft-delete scope: attempts against
      * since-deleted exams remain real history and surface as "Deleted Exam".
      *
-     * @param string $keySelectExpr e.g. 'exam_attempts.exam_id as key'
+     * @param string $keySelectExpr e.g. 'exam_attempts.exam_id as group_key'
      * @param string $keyGroupExpr  e.g. 'exam_attempts.exam_id' (column, no alias)
      */
     private function attemptMetrics(array $window, string $keySelectExpr, string $keyGroupExpr): array
@@ -317,7 +317,7 @@ class AdminBiDashboardService
         }
 
         return $q->get()->map(fn ($r) => [
-            'key' => $r->key,
+            'key' => $r->group_key,
             'total_attempts' => (int) $r->total_attempts,
             'completed_attempts' => (int) $r->completed_attempts,
             'unique_students' => (int) $r->unique_students,
@@ -338,7 +338,7 @@ class AdminBiDashboardService
         $cacheKey = 'bi_exam_analytics_' . $this->windowKeySuffix($from, $to) . '_' . $limit;
 
         return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($from, $to, $limit) {
-            $rows = $this->attemptMetrics([$from, $to], 'exam_attempts.exam_id as key', 'exam_attempts.exam_id');
+            $rows = $this->attemptMetrics([$from, $to], 'exam_attempts.exam_id as group_key', 'exam_attempts.exam_id');
 
             $exams = Exam::with('category')
                 ->whereIn('id', collect($rows)->pluck('key')->all())
@@ -370,7 +370,7 @@ class AdminBiDashboardService
         $cacheKey = 'bi_category_analytics_' . $this->windowKeySuffix($from, $to);
 
         return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($from, $to) {
-            $rows = $this->attemptMetrics([$from, $to], 'exams.category_id as key', 'exams.category_id');
+            $rows = $this->attemptMetrics([$from, $to], 'exams.category_id as group_key', 'exams.category_id');
 
             $cats = ExamCategory::whereIn('id', collect($rows)->pluck('key')->all())->get()->keyBy('id');
 
@@ -470,7 +470,7 @@ class AdminBiDashboardService
         $cacheKey = 'bi_mode_analytics_' . $this->windowKeySuffix($from, $to);
 
         return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($from, $to) {
-            return collect($this->attemptMetrics([$from, $to], 'exam_attempts.mode as key', 'exam_attempts.mode'))
+            return collect($this->attemptMetrics([$from, $to], 'exam_attempts.mode as group_key', 'exam_attempts.mode'))
                 ->sortByDesc('total_attempts')
                 ->values()
                 ->all();
