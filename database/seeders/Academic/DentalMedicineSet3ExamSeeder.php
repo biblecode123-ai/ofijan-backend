@@ -1298,7 +1298,7 @@ class DentalMedicineSet3ExamSeeder extends Seeder
         foreach ($questions as $q) {
             $order++;
             $questionId = DB::table('questions')->insertGetId([
-                'question_text' => $q['question'],
+                'question_text' => $q['question_text'] ?? $q['question'],
                 'answer' => $q['answer'],
                 'explanation' => $q['explanation'],
                 'question_type' => 'multiple_choice',
