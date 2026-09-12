@@ -300,13 +300,20 @@ class AttemptOwnershipAndScoringTest extends TestCase
             'answer' => 'A', 'points' => 1, 'created_by' => $creatorId,
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        // A real, valid option - but belonging to a question outside this exam's pivot
+        $foreignOpt = (int) DB::table('question_options')->insertGetId([
+            'question_id' => $foreignQ,
+            'option_label' => 'a', 'option_text' => 'Foreign option',
+            'is_correct' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
 
         $qids = array_keys($data['correct']);
         $correct = array_values($data['correct']);
 
         $this->actingAs($owner, 'sanctum')
             ->postJson($this->attemptUrl($attempt->id, 'submit'), ['answers' => [
-                ['question_id' => $foreignQ, 'selected_option_id' => 1],
+                ['question_id' => $foreignQ, 'selected_option_id' => $foreignOpt],
                 ['question_id' => $qids[0], 'selected_option_id' => $correct[0]],
             ]])
             ->assertStatus(200);
