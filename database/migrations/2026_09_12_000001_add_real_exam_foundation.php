@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -40,11 +41,11 @@ return new class extends Migration
             if (!Schema::hasColumn('exam_attempts', 'last_activity_at')) {
                 $table->timestamp('last_activity_at')->nullable()->after('session_token_hash');
             }
-            if (!Schema::hasColumn('exam_attempts', 'violation_count')) {
-                $table->unsignedInteger('violation_count')->default(0)->after('last_activity_at');
+            if (!Schema::hasColumn('exam_attempts', 'violation_score')) {
+                $table->unsignedInteger('violation_score')->default(0)->after('last_activity_at');
             }
             if (!Schema::hasColumn('exam_attempts', 'auto_submitted_at')) {
-                $table->timestamp('auto_submitted_at')->nullable()->after('violation_count');
+                $table->timestamp('auto_submitted_at')->nullable()->after('violation_score');
             }
             if (!Schema::hasColumn('exam_attempts', 'question_order')) {
                 $table->json('question_order')->nullable()->after('auto_submitted_at');
@@ -52,8 +53,7 @@ return new class extends Migration
 
             // Query patterns: active-attempt lookup per (exam, user), and
             // expiry sweeps by status + expires_at.
-            $hasLookupIndex = collect(Schema::getIndexes('exam_attempts'))
-                ->contains(fn (array $idx) => ($idx['name'] ?? '') === 'real_exam_active_lookup');
+            $hasLookupIndex = count(DB::select('SHOW INDEX FROM exam_attempts WHERE Key_name = ?', ['real_exam_active_lookup'])) > 0;
             if (!$hasLookupIndex) {
                 $table->index(['exam_id', 'user_id', 'attempt_status'], 'real_exam_active_lookup');
             }
@@ -86,13 +86,12 @@ return new class extends Migration
         Schema::dropIfExists('exam_attempt_events');
 
         Schema::table('exam_attempts', function (Blueprint $table) {
-            foreach (['attempt_number', 'session_token_hash', 'last_activity_at', 'violation_count', 'auto_submitted_at', 'question_order'] as $col) {
+            foreach (['attempt_number', 'session_token_hash', 'last_activity_at', 'violation_score', 'auto_submitted_at', 'question_order'] as $col) {
                 if (Schema::hasColumn('exam_attempts', $col)) {
                     $table->dropColumn($col);
                 }
             }
-            $hasLookupIndex = collect(Schema::getIndexes('exam_attempts'))
-                ->contains(fn (array $idx) => ($idx['name'] ?? '') === 'real_exam_active_lookup');
+            $hasLookupIndex = count(DB::select('SHOW INDEX FROM exam_attempts WHERE Key_name = ?', ['real_exam_active_lookup'])) > 0;
             if ($hasLookupIndex) {
                 $table->dropIndex('real_exam_active_lookup');
             }

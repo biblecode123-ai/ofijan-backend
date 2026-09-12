@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Api\V1\Exam;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\ExamAttemptEvent;
-use App\Services\RealExam\RealExamPasswordService;
 use App\Services\RealExam\RealExamService;
 use App\Services\RealExam\RealExamSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class RealExamAttemptController extends BaseController
 {
@@ -21,9 +18,7 @@ class RealExamAttemptController extends BaseController
      */
     public function verifyPassword(Request $request, Exam $exam): JsonResponse
     {
-        $user = $request->user();
-
-        if (!RealExamService::isRealExam($exam)) {
+        if (! RealExamService::isRealExam($exam)) {
             return $this->errorResponse('Exam not found.', 404);
         }
 
@@ -31,29 +26,30 @@ class RealExamAttemptController extends BaseController
             'password' => 'required|string|max:255',
         ]);
 
-        $preflight = RealExamService::preflight($exam, $user, $request->input('password'));
+        [$ok, $status, $reason] = RealExamService::preflight($exam, $request->user(), (string) $request->input('password'));
 
-        if (!($preflight['ok'] ?? false)) {
-            return $this->errorResponse($preflight['reason'] ?? 'Unable to start exam.', 422);
+        if (! $ok) {
+            return $this->errorResponse($reason, $status);
         }
+
+        $settings = new RealExamSettings($exam);
 
         return $this->successResponse([
             'exam_id'       => $exam->id,
-            'attempt_limit' => $preflight['attempt_limit'],
-            'attempts_used' => $preflight['attempts_used'],
-            'settings'      => $preflight['settings'],
+            'attempt_limit' => $settings->attemptLimit(),
+            'settings'      => $settings->toPublicArray(),
         ], 'Password verified.');
     }
 
     /**
      * POST /real-exams/{exam}/start
-     * Transactional attempt creation with concurrency protection.
+     * Transactional attempt creation. If an active session already exists
+     * (e.g. page refresh), the existing attempt is resumed - a second
+     * attempt is never created and the timer is never reset.
      */
     public function start(Request $request, Exam $exam): JsonResponse
     {
-        $user = $request->user();
-
-        if (!RealExamService::isRealExam($exam)) {
+        if (! RealExamService::isRealExam($exam)) {
             return $this->errorResponse('Exam not found.', 404);
         }
 
@@ -61,39 +57,66 @@ class RealExamAttemptController extends BaseController
             'password' => 'required|string|max:255',
         ]);
 
-        $result = RealExamService::start($exam, $user, $request->input('password'));
+        [$ok, $status, $reason] = RealExamService::preflight($exam, $request->user(), (string) $request->input('password'));
 
-        if (!($result['ok'] ?? false)) {
-            return $this->errorResponse($result['reason'] ?? 'Unable to start exam.', 422);
+        if (! $ok) {
+            return $this->errorResponse($reason, $status);
         }
 
-        /** @var ExamAttempt $attempt */
-        $attempt = $result['attempt'];
+        [$status, $data, $error] = RealExamService::start($exam, $request->user());
 
-        return $this->successResponse(
-            RealExamService::attemptSnapshot($attempt),
-            $result['resumed'] ? 'Existing attempt resumed.' : 'Exam started.'
-        );
+        if ($status === 409) {
+            // Active session exists: resume it (no new attempt, timer intact).
+            $active = ExamAttempt::where('exam_id', $exam->id)
+                ->where('user_id', $request->user()->id)
+                ->where('attempt_status', 'active')
+                ->first();
+
+            if ($active) {
+                [, $data, $error] = RealExamService::resume($active, $request->user());
+
+                return $this->successResponse($data, 'Existing attempt resumed.');
+            }
+        }
+
+        if ($error !== null || $data === null) {
+            return $this->errorResponse($error ?? 'Unable to start exam.', $status);
+        }
+
+        return $this->successResponse($data, 'Exam started.');
     }
 
     /**
      * GET /real-exam-attempts/{attempt}
-     * Attempt snapshot: server clock, remaining time, answered map, settings.
+     * Attempt snapshot: server clock, remaining time, answered count, settings.
      */
     public function show(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
 
-        return $this->successResponse(RealExamService::attemptSnapshot($attempt->fresh()));
+        $fresh = $attempt->fresh();
+
+        if (RealExamService::isExpired($fresh)) {
+            RealExamService::finalizeExpired($fresh);
+            $fresh->refresh();
+        }
+
+        return $this->successResponse(RealExamService::attemptSnapshot($fresh));
     }
+
 
     /**
      * GET /real-exam-attempts/{attempt}/questions
-     * Student-safe questions in the attempt's stable order. No answer key, no explanations.
+     * Student-safe questions in the attempt stable order.
+     * Never exposes is_correct, correct answers, or explanations.
      */
     public function questions(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
 
         $fresh = $attempt->fresh();
 
@@ -108,16 +131,10 @@ class RealExamAttemptController extends BaseController
 
         $questions = [];
         foreach ($order as $index => $qid) {
-            /** @var \App\Models\Question|null $q */
             $q = $byId[$qid] ?? null;
-            if (!$q) {
+            if (! $q) {
                 continue;
             }
-
-            $options = $q->options->map(fn ($o) => [
-                'id'          => $o->id,
-                'option_text' => $o->option_text,
-            ])->values();
 
             $questions[] = [
                 'id'            => $q->id,
@@ -125,24 +142,30 @@ class RealExamAttemptController extends BaseController
                 'question_text' => $q->question_text,
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
-                'options'       => $options,
+                'options'       => $q->options->map(fn ($o) => [
+                    'id'          => $o->id,
+                    'option_text' => $o->option_text,
+                ])->values(),
             ];
         }
 
         return $this->successResponse([
-            'exam_id'   => $fresh->exam_id,
+            'exam_id'    => $fresh->exam_id,
             'attempt_id' => $fresh->id,
-            'questions' => $questions,
+            'questions'  => $questions,
         ]);
     }
 
     /**
      * POST /real-exam-attempts/{attempt}/answers
-     * Idempotent progressive answer save (upsert).
+     * Idempotent progressive answer save (upsert). Network retries
+     * cannot create duplicate answer rows.
      */
     public function saveAnswer(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
 
         $request->validate([
             'question_id' => 'required|integer',
@@ -150,7 +173,7 @@ class RealExamAttemptController extends BaseController
             'answer_text' => 'nullable|string|max:10000',
         ]);
 
-        $result = RealExamService::saveAnswer(
+        [$status, $data, $error] = RealExamService::saveAnswer(
             $attempt->fresh(),
             $request->user(),
             (int) $request->input('question_id'),
@@ -158,24 +181,23 @@ class RealExamAttemptController extends BaseController
             $request->input('answer_text')
         );
 
-        if (!($result['ok'] ?? false)) {
-            return $this->errorResponse($result['reason'] ?? 'Unable to save answer.', 422);
+        if ($error !== null) {
+            return $this->errorResponse($error, $status);
         }
 
-        return $this->successResponse([
-            'attempt_id'  => $attempt->id,
-            'question_id' => (int) $request->input('question_id'),
-            'answered'    => true,
-        ], 'Answer saved.');
+        return $this->successResponse($data, 'Answer saved.');
     }
 
     /**
      * POST /real-exam-attempts/{attempt}/heartbeat
-     * Update last_activity_at; server validates state and remaining time.
+     * Update last_activity_at; response carries the authoritative
+     * server clock and remaining time.
      */
     public function heartbeat(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
 
         $fresh = $attempt->fresh();
 
@@ -188,21 +210,24 @@ class RealExamAttemptController extends BaseController
         $fresh->forceFill(['last_activity_at' => now()])->save();
 
         return $this->successResponse([
-            'attempt_id'      => $fresh->id,
-            'server_time'     => now()->toIso8601String(),
-            'expires_at'      => optional($fresh->expires_at)->toIso8601String(),
+            'attempt_id'        => $fresh->id,
+            'server_time'       => now()->toIso8601String(),
+            'expires_at'        => optional($fresh->expires_at)->toIso8601String(),
             'remaining_seconds' => $fresh->getRemainingTime(),
-            'status'          => $fresh->status,
+            'status'            => $fresh->attempt_status,
         ]);
     }
 
     /**
      * POST /real-exam-attempts/{attempt}/events
-     * Anti-cheating event reporting from the student client.
+     * Anti-cheating event reporting. Weights and the auto-submit
+     * threshold are evaluated server-side only.
      */
     public function reportEvent(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
 
         $request->validate([
             'event_type' => 'required|string|max:64',
@@ -211,61 +236,65 @@ class RealExamAttemptController extends BaseController
 
         $fresh = $attempt->fresh();
 
-        if (!in_array($fresh->status, ['in_progress', 'IN_PROGRESS'], true)) {
+        if ($fresh->attempt_status !== 'active') {
             return $this->errorResponse('Attempt is not active.', 422);
         }
 
-        $event = RealExamService::recordEvent(
+        [$event, $score, $error] = RealExamService::recordEvent(
             $fresh,
-            $request->input('event_type'),
-            $request->input('metadata', []),
+            $request->user(),
+            (string) $request->input('event_type'),
+            (array) $request->input('metadata', []),
             'client'
         );
 
-        if ($event === null) {
-            return $this->errorResponse('Unknown event type.', 422);
+        if ($error !== null || $event === null) {
+            return $this->errorResponse($error ?? 'Unknown event type.', 422);
         }
 
         return $this->successResponse([
             'recorded'         => true,
-            'violation_score'  => (int) $fresh->fresh()->violation_score,
-            'threshold'        => (int) (RealExamSettings::for($fresh->exam)->violationThreshold()),
+            'event_type'       => $event->event_type,
+            'severity'         => $event->severity,
+            'violation_score'  => (int) $score,
+            'auto_submitted'   => $fresh->fresh()->attempt_status !== 'active',
         ], 'Event recorded.');
     }
 
     /**
      * POST /real-exam-attempts/{attempt}/submit
-     * Final submission; backend grades. Idempotent.
+     * Final submission; graded by the backend. Idempotent.
      */
     public function submit(Request $request, ExamAttempt $attempt): JsonResponse
     {
-        $this->authorizeAttempt($attempt);
-
-        $result = RealExamService::submit($attempt->fresh(), $request->user());
-
-        if (!($result['ok'] ?? false)) {
-            return $this->errorResponse($result['reason'] ?? 'Unable to submit exam.', 422);
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
         }
 
-        return $this->successResponse($result['result'], 'Exam submitted.');
+        [$status, $data, $error] = RealExamService::submit($attempt->fresh(), $request->user());
+
+        if ($error !== null) {
+            return $this->errorResponse($error, $status);
+        }
+
+        return $this->successResponse($data, 'Exam submitted.');
     }
 
     /**
-     * Ownership + validity guard. 404 (not 403) to avoid revealing
-     * other students' attempt ids.
+     * Ownership + validity guard. Returns null when authorized, otherwise
+     * a 404 response (not 403) so other students attempt ids are not
+     * distinguishable from nonexistent ones.
      */
-    private function authorizeAttempt(ExamAttempt $attempt): void
+    private function authorizeAttempt(ExamAttempt $attempt): ?JsonResponse
     {
-        abort_unless(
-            $attempt->student_id === auth()->id(),
-            404,
-            'Attempt not found.'
-        );
+        if ((int) $attempt->user_id !== (int) auth()->id()) {
+            return $this->errorResponse('Attempt not found.', 404);
+        }
 
-        abort_unless(
-            RealExamService::isRealExam($attempt->exam),
-            404,
-            'Attempt not found.'
-        );
+        if (! RealExamService::isRealExam($attempt->exam)) {
+            return $this->errorResponse('Attempt not found.', 404);
+        }
+
+        return null;
     }
 }

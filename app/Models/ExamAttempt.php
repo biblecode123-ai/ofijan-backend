@@ -91,6 +91,7 @@ class ExamAttempt extends Model
         'session_token_hash',
         'last_activity_at',
         'violation_count',
+        'violation_score',
         'auto_submitted_at',
         'question_order',
         'pass_mark',
@@ -114,6 +115,7 @@ class ExamAttempt extends Model
         'auto_submitted_at' => 'datetime',
         'question_order' => 'array',
         'violation_count' => 'integer',
+        'violation_score' => 'integer',
         'attempt_number' => 'integer',
     ];
 

@@ -409,4 +409,110 @@ final class RealExamService
             \Log::warning('real_exam_event_log_failed', ['error' => $e->getMessage()]);
         }
     }
+
+    /**
+     * Record a reported anti-cheating event: validates the type, applies the
+     * configured violation weight, and auto-submits when the threshold is hit.
+     *
+     * @return array{0:AppModelsExamAttemptEvent|null,1:int,2:?string} [event, newScore, error]
+     */
+    public static function recordEvent(ExamAttempt $attempt, $user, string $type, array $metadata = [], string $source = 'client'): array
+    {
+        if (! RealExamEventTypes::isValid($type)) {
+            return [null, (int) $attempt->violation_score, 'Unknown event type.'];
+        }
+
+        $settings = new RealExamSettings($attempt->exam);
+        [$severity, $defaultWeight] = RealExamEventTypes::meta($type);
+        $weight = $settings->weightFor($type, $defaultWeight);
+
+        $score = (int) $attempt->violation_score;
+        $event = null;
+
+        DB::transaction(function () use ($attempt, $user, $type, $severity, $weight, $metadata, $source, $settings, &$score, &$event) {
+            $locked = ExamAttempt::whereKey($attempt->id)->lockForUpdate()->first();
+
+            if (! $locked || $locked->attempt_status !== 'active') {
+                return;
+            }
+
+            $score = (int) $locked->violation_score + $weight;
+            $locked->forceFill(['violation_score' => $score, 'last_activity_at' => now()])->save();
+
+            $meta = array_merge(['source' => $source], $metadata);
+            $event = self::writeEvent($locked, $user, $type, $severity, $weight, $meta);
+
+            if (
+                $settings->autoSubmitOnThreshold()
+                && $weight > 0
+                && $score >= $settings->violationThreshold()
+            ) {
+                self::writeEvent($locked, $user, RealExamEventTypes::VIOLATION_THRESHOLD_REACHED, RealExamEventTypes::SEVERITY_CRITICAL, 0, ['score' => $score]);
+                self::gradeAndClose($locked, true, false);
+                self::writeEvent($locked, $user, RealExamEventTypes::AUTO_SUBMITTED, RealExamEventTypes::SEVERITY_INFO, 0, ['reason' => 'violation_threshold']);
+            }
+        });
+
+        return [$event, $score, null];
+    }
+
+    /** Whether an active attempt has passed its expires_at. */
+    public static function isExpired(ExamAttempt $attempt): bool
+    {
+        return $attempt->attempt_status === 'active' && $attempt->hasTimeExpired();
+    }
+
+    /**
+     * Full client-facing attempt state. server_time + remaining_seconds are
+     * authoritative — the frontend timer only renders them.
+     */
+    public static function attemptSnapshot(ExamAttempt $attempt): array
+    {
+        $settings = new RealExamSettings($attempt->exam);
+        $active = $attempt->attempt_status === 'active';
+
+        return [
+            'attempt_id' => $attempt->id,
+            'exam_id' => $attempt->exam_id,
+            'attempt_number' => $attempt->attempt_number,
+            'status' => $attempt->attempt_status,
+            'started_at' => optional($attempt->start_time)->toIso8601String(),
+            'expires_at' => optional($attempt->expires_at)->toIso8601String(),
+            'server_time' => now()->toIso8601String(),
+            'remaining_seconds' => $active ? $attempt->getRemainingTime() : 0,
+            'total_questions' => (int) $attempt->total_questions,
+            'answered_count' => AppModelsStudentAnswer::where('attempt_id', $attempt->id)->whereNotNull('selected_option_id')->orWhere(function ($q) use ($attempt) { $q->where('attempt_id', $attempt->id)->whereNotNull('answer_text'); })->count(),
+            'question_order' => $attempt->question_order ?: [],
+            'violation_score' => (int) $attempt->violation_score,
+            'violation_threshold' => $settings->violationThreshold(),
+            'auto_submitted_at' => optional($attempt->auto_submitted_at)->toIso8601String(),
+            'score' => $attempt->score !== null ? (float) $attempt->score : null,
+            'passed' => $active ? null : $attempt->getEffectivePassed(),
+            'settings' => $settings->toPublicArray(),
+        ];
+    }
+
+    /** Direct event-row writer used by recordEvent (logEvent wraps this). */
+    private static function writeEvent(
+        ExamAttempt $attempt,
+        $user,
+        string $type,
+        string $severity,
+        int $weight,
+        array $metadata = []
+    ): AppModelsExamAttemptEvent {
+        return AppModelsExamAttemptEvent::create([
+            'attempt_id' => $attempt->id,
+            'exam_id' => $attempt->exam_id,
+            'user_id' => $user?->id ?? $attempt->user_id,
+            'event_type' => $type,
+            'severity' => $severity,
+            'violation_weight' => $weight,
+            'metadata' => $metadata ?: null,
+            'ip_address' => request()?->ip(),
+            'user_agent' => substr((string) request()?->userAgent(), 0, 500),
+            'occurred_at' => now(),
+        ]);
+    }
+
 }
