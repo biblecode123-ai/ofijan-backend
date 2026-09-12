@@ -1,0 +1,412 @@
+<?php
+
+namespace App\Services\RealExam;
+
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\ExamAttemptEvent;
+use App\Models\Question;
+use App\Services\ExamSubmissionService;
+use App\Support\RealExamEventTypes;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Real Exam Mode — server-authoritative attempt lifecycle.
+ *
+ * The existing exam domain (exams / exam_questions / exam_attempts /
+ * student_answers + ExamSubmissionService grading) is reused; this service
+ * adds only the Real Exam policy layer: password gate, attempt limit,
+ * single active session, stable per-attempt randomization, violation
+ * accounting, and auto-finalization on expiry or threshold.
+ */
+final class RealExamService
+{
+    /**
+     * Whether this exam is a Real Exam (category-resolved, never an ID).
+     */
+    public static function isRealExam(Exam $exam): bool
+    {
+        return (string) $exam->category?->slug === 'real-exam' || (bool) $exam->category?->is_real_exam;
+    }
+
+    /**
+     * Verify password + window + eligibility without creating anything.
+     *
+     * @return array{0:bool,1:int,2:string} [ok, httpStatus, message]
+     */
+    public static function preflight(Exam $exam, $user, string $password): array
+    {
+        if (! self::isRealExam($exam)) {
+            return [false, 404, 'Real exam not found.'];
+        }
+
+        if (! $exam->is_active) {
+            return [false, 403, 'This exam is not currently available.'];
+        }
+
+        $now = now();
+        if ($exam->active_from && $now->lt($exam->active_from)) {
+            return [false, 403, 'This exam is not open yet.'];
+        }
+        if ($exam->active_until && $now->gt($exam->active_until)) {
+            return [false, 403, 'This exam window has closed.'];
+        }
+
+        if (! RealExamPasswordService::verify($exam, $password)) {
+            return [false, 422, 'Incorrect exam password.'];
+        }
+
+        return [true, 200, ''];
+    }
+
+    /**
+     * Transactional attempt start. Rejects when the attempt limit is reached
+     * or an active session already exists. Race-safe: the active-session
+     * check re-runs inside the transaction against a locked exam row.
+     *
+     * @return array{0:int,1:array<string,mixed>|null,2:?string}
+     */
+    public static function start(Exam $exam, $user): array
+    {
+        $settings = new RealExamSettings($exam);
+
+        return DB::transaction(function () use ($exam, $user, $settings) {
+
+            // Lock the exam row: parallel start requests serialize here, so
+            // the limit/active-session checks below cannot both pass.
+            $lockedExam = Exam::whereKey($exam->id)->lockForUpdate()->first();
+
+            $used = ExamAttempt::where('exam_id', $exam->id)
+                ->where('user_id', $user->id)
+                ->whereIn('attempt_status', ['active', 'submitted', 'completed', 'graded'])
+                ->count();
+
+            if ($used >= $settings->attemptLimit()) {
+                return [403, null, 'Attempt limit reached for this exam.'];
+            }
+
+            $active = ExamAttempt::where('exam_id', $exam->id)
+                ->where('user_id', $user->id)
+                ->whereIn('attempt_status', ['active'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($active) {
+                // Never silently create a parallel session.
+                return [409, null, 'You already have an active session for this exam. Resume it instead.'];
+            }
+
+            $usedActive = ExamAttempt::where('exam_id', $exam->id)
+                ->where('user_id', $user->id)
+                ->whereIn('attempt_status', ['active', 'submitted', 'completed', 'graded'])
+                ->count();
+
+            $attempt = ExamAttempt::create([
+                'exam_id' => $exam->id,
+                'user_id' => $user->id,
+                'mode' => 'test',
+                'source' => 'real_exam',
+                'exam_mode_id' => optional(\App\Models\ExamMode::where('name', 'real_state')->first())->id
+                    ?? optional(\App\Models\ExamMode::first())->id,
+                'attempt_number' => $usedActive + 1,
+                'status' => 'started',
+                'attempt_status' => 'active',
+                'total_questions' => (int) DB::table('exam_questions')->where('exam_id', $exam->id)->count(),
+                'start_time' => now(),
+                'expires_at' => $exam->getExpiresAtFor(now()),
+                'last_activity_at' => now(),
+                'session_token_hash' => hash('sha256', $token = self::newSessionToken()),
+            ]);
+
+            // Stable per-attempt question ordering (spec: refresh keeps order).
+            $order = self::questionOrderFor($lockedExam, $settings);
+            $attempt->forceFill(['question_order' => $order])->save();
+
+            self::logEvent($attempt, $user, RealExamEventTypes::EXAM_STARTED, [
+                'attempt_number' => $attempt->attempt_number,
+            ]);
+
+            return [200, [
+                'attempt_id' => $attempt->id,
+                'session_token' => $token,
+                'attempt_number' => $attempt->attempt_number,
+                'started_at' => $attempt->start_time?->toIso8601String(),
+                'expires_at' => $attempt->expires_at?->toIso8601String(),
+                'remaining_seconds' => max(0, now()->diffInSeconds($attempt->expires_at, false)),
+                'total_questions' => $attempt->total_questions,
+                'settings' => $settings->toPublicArray(),
+            ], null];
+        });
+    }
+
+    /** Deterministic per-attempt question order (stable across refreshes). */
+    private static function questionOrderFor(Exam $exam, RealExamSettings $settings): array
+    {
+        $ids = DB::table('exam_questions')
+            ->where('exam_id', $exam->id)
+            ->orderBy('order_number')
+            ->pluck('question_id')
+            ->map(fn ($v) => (int) $v)
+            ->all();
+
+        if (! $settings->randomizeQuestions() || count($ids) < 2) {
+            return $ids;
+        }
+
+        // The shuffled order is persisted on the attempt row, so it is
+        // stable for this attempt across refreshes (storage, not re-derivation).
+        shuffle($ids);
+
+        return $ids;
+    }
+
+    /** Fresh opaque session token (returned once; only its hash is stored). */
+    public static function newSessionToken(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+    /**
+     * Resume an active attempt: validates ownership, liveness, and expiry.
+     * The timer is never reset — expires_at is authoritative.
+     *
+     * @return array{0:int,1:array<string,mixed>|null,2:?string}
+     */
+    public static function resume(ExamAttempt $attempt, $user): array
+    {
+        if ((int) $attempt->user_id !== (int) $user->id) {
+            return [403, null, 'Unauthorized'];
+        }
+
+        if ($attempt->attempt_status !== 'active') {
+            return [422, null, 'This attempt is no longer active.'];
+        }
+
+        if ($attempt->hasTimeExpired()) {
+            self::finalizeExpired($attempt);
+
+            return [422, null, 'This attempt has expired and was finalized.'];
+        }
+
+        $attempt->forceFill(['last_activity_at' => now()])->saveQuietly();
+        self::logEvent($attempt, $user, RealExamEventTypes::EXAM_RESUMED, []);
+
+        $settings = new RealExamSettings($attempt->exam);
+
+        return [200, [
+            'attempt_id' => $attempt->id,
+            'attempt_number' => $attempt->attempt_number,
+            'started_at' => $attempt->start_time?->toIso8601String(),
+            'expires_at' => $attempt->expires_at?->toIso8601String(),
+            'remaining_seconds' => $attempt->getRemainingTime(),
+            'total_questions' => $attempt->total_questions,
+            'settings' => $settings->toPublicArray(),
+        ], null];
+    }
+
+    /**
+     * Idempotent answer autosave. Network retries cannot duplicate rows.
+     */
+    public static function saveAnswer(ExamAttempt $attempt, $user, int $questionId, ?int $optionId, ?string $answerText): array
+    {
+        if ((int) $attempt->user_id !== (int) $user->id) {
+            return [403, null, 'Unauthorized'];
+        }
+
+        if ($attempt->attempt_status !== 'active') {
+            return [422, null, 'This attempt is no longer active.'];
+        }
+
+        if ($attempt->hasTimeExpired()) {
+            self::finalizeExpired($attempt);
+
+            return [422, null, 'Time is up - the attempt was finalized.'];
+        }
+
+        $inExam = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->where('question_id', $questionId)
+            ->exists();
+        if (! $inExam) {
+            return [422, null, 'Question does not belong to this exam.'];
+        }
+
+        if ($optionId !== null) {
+            $validOption = DB::table('question_options')
+                ->where('id', $optionId)
+                ->where('question_id', $questionId)
+                ->exists();
+            if (! $validOption) {
+                return [422, null, 'Option does not belong to this question.'];
+            }
+        }
+
+        return DB::transaction(function () use ($attempt, $user, $questionId, $optionId, $answerText) {
+            $attempt->lockForUpdate();
+
+            $existing = \App\Models\StudentAnswer::where('attempt_id', $attempt->id)
+                ->where('question_id', $questionId)
+                ->lockForUpdate()
+                ->first();
+
+            $now = now();
+            if ($existing) {
+                $existing->forceFill([
+                    'selected_option_id' => $optionId,
+                    'answer_text' => $answerText,
+                    'answered_at' => $now,
+                ])->saveQuietly();
+            } else {
+                \App\Models\StudentAnswer::create([
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $questionId,
+                    'selected_option_id' => $optionId,
+                    'answer_text' => $answerText,
+                    'answered_at' => $now,
+                ]);
+            }
+
+            $attempt->forceFill(['last_activity_at' => $now])->saveQuietly();
+
+            return [200, ['saved' => true, 'question_id' => $questionId], null];
+        });
+    }
+
+    /**
+     * Final submission. Transactional, idempotent, graded by the existing
+     * ExamSubmissionService. The client cannot influence scoring.
+     */
+    public static function submit(ExamAttempt $attempt, $user, bool $auto = false): array
+    {
+        if ((int) $attempt->user_id !== (int) $user->id) {
+            return [403, null, 'Unauthorized'];
+        }
+
+        if (in_array($attempt->attempt_status, ['submitted', 'completed', 'graded'], true)) {
+            return [200, self::submissionSnapshot($attempt), null];
+        }
+
+        return DB::transaction(function () use ($attempt, $user, $auto) {
+            $locked = ExamAttempt::whereKey($attempt->id)->lockForUpdate()->first();
+
+            if (in_array($locked->attempt_status, ['submitted', 'completed', 'graded'], true)) {
+                return [200, self::submissionSnapshot($locked), null];
+            }
+
+            $expired = $locked->hasTimeExpired();
+            if (! $expired && $auto) {
+                // A stray auto flag from the client must not finalize early.
+                $auto = false;
+            }
+
+            self::gradeAndClose($locked, $auto, $expired);
+
+            self::logEvent($locked, $user, RealExamEventTypes::EXAM_SUBMITTED, [
+                'auto' => $auto,
+            ]);
+
+            $settings = new RealExamSettings($locked->exam);
+            $snap = self::submissionSnapshot($locked);
+            $snap['result_visibility'] = $settings->resultVisibility();
+
+            return [200, $snap, null];
+        });
+    }
+
+    /** Snapshot of a finalized attempt (idempotent submit response). */
+    private static function submissionSnapshot(ExamAttempt $attempt): array
+    {
+        return [
+            'already_submitted' => true,
+            'attempt_id' => $attempt->id,
+            'score' => $attempt->score !== null ? (float) $attempt->score : null,
+            'passed' => $attempt->getEffectivePassed(),
+            'pass_mark' => $attempt->getEffectivePassMark(),
+            'submitted_at' => optional($attempt->completed_at)->toIso8601String(),
+            'auto_submitted' => (bool) $attempt->auto_submitted_at,
+        ];
+    }
+
+    /** Finalize an attempt whose expires_at has passed (idempotent). */
+    public static function finalizeExpired(ExamAttempt $attempt): void
+    {
+        if (! in_array($attempt->attempt_status, ['active'], true)) {
+            return;
+        }
+
+        DB::transaction(function () use ($attempt) {
+            $locked = ExamAttempt::whereKey($attempt->id)->lockForUpdate()->first();
+
+            if (! $locked || ! in_array($locked->attempt_status, ['active'], true)) {
+                return;
+            }
+
+            self::gradeAndClose($locked, true, true);
+
+            self::logEvent($locked, $locked->user, RealExamEventTypes::TIME_EXPIRED, []);
+            self::logEvent($locked, $locked->user, RealExamEventTypes::AUTO_SUBMITTED, []);
+        });
+    }
+
+    /** Shared finalization: grade via ExamSubmissionService, close the attempt. */
+    private static function gradeAndClose(ExamAttempt $locked, bool $auto, bool $expired): void
+    {
+        $service = new ExamSubmissionService();
+        $answers = \App\Models\StudentAnswer::where('attempt_id', $locked->id)->get()->toArray();
+        $service->processSubmission($locked, $answers);
+
+        $locked->refresh();
+        $locked->forceFill([
+            'attempt_status' => 'submitted',
+            'status' => 'completed',
+            'end_time' => now(),
+            'completed_at' => now(),
+            'auto_submitted_at' => $auto ? now() : $locked->auto_submitted_at,
+            'time_expired' => $expired ? true : $locked->time_expired,
+            'last_activity_at' => now(),
+        ])->save();
+    }
+
+    /** Auto-submit for violation thresholds (records AUTO_SUBMITTED). */
+    private static function autoSubmit(ExamAttempt $attempt, string $reason): void
+    {
+        DB::transaction(function () use ($attempt, $reason) {
+            $locked = ExamAttempt::whereKey($attempt->id)->lockForUpdate()->first();
+
+            if (! $locked || ! in_array($locked->attempt_status, ['active'], true)) {
+                return;
+            }
+
+            self::gradeAndClose($locked, true, false);
+
+            self::logEvent($locked, $locked->user, RealExamEventTypes::AUTO_SUBMITTED, ['reason' => $reason]);
+        });
+    }
+
+    /** Audit-trail writer (never throws - observability must not break exams). */
+    private static function logEvent(
+        ExamAttempt $attempt,
+        $user,
+        string $type,
+        array $metadata = [],
+        ?string $severity = null,
+        int $weight = 0
+    ): void {
+        try {
+            [$defaultSeverity,] = RealExamEventTypes::meta($type);
+            \App\Models\ExamAttemptEvent::create([
+                'attempt_id' => $attempt->id,
+                'exam_id' => $attempt->exam_id,
+                'user_id' => $user?->id ?? $attempt->user_id,
+                'event_type' => $type,
+                'severity' => $severity ?? $defaultSeverity,
+                'violation_weight' => $weight,
+                'metadata' => $metadata ?: null,
+                'ip_address' => request()?->ip(),
+                'user_agent' => substr((string) request()?->userAgent(), 0, 500),
+                'occurred_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('real_exam_event_log_failed', ['error' => $e->getMessage()]);
+        }
+    }
+}

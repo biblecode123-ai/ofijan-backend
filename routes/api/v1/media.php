@@ -36,6 +36,12 @@ Route::get('/short-notes', [StudentShortNoteController::class, 'index']);
 Route::middleware(['auth:sanctum', 'throttle:short-notes'])
     ->get('/short-notes/{id}', [StudentShortNoteController::class, 'show']);
 
+Route::middleware(['auth:sanctum', 'throttle:short-notes'])
+    ->post('/short-notes/{id}/protection-events', [StudentShortNoteController::class, 'reportProtectionEvents']);
+
+Route::middleware(['auth:sanctum', 'throttle:short-notes'])
+    ->post('/short-notes/{id}/reauthorize', [StudentShortNoteController::class, 'reauthorize']);
+
 // ---------- TEMPLATES (Public Read) ----------
 Route::get('/template-categories', [TemplateCategoryController::class, 'index']);
 Route::get('/template-categories/{id}', [TemplateCategoryController::class, 'show']);

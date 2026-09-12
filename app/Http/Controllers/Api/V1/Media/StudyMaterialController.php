@@ -193,6 +193,23 @@ class StudyMaterialController extends BaseController
             return $this->notFoundResponse('Material not found or inactive');
         }
 
+        $user = request()->user('sanctum');
+
+        // Short-note file downloads honor the protection settings: when the
+        // admin disables downloads, students cannot pull the underlying file
+        // even though the viewer protects the on-screen content. Staff exempt.
+        if ((string) $studyMaterial->type === 'short_note'
+            && !\App\Services\EntitlementService::isStaff($user)
+            && (\App\Services\ShortNoteProtectionService::settings()['short_note_download_disabled'] ?? true)
+        ) {
+            if ($user) {
+                \App\Services\ShortNoteProtectionService::logAccess(
+                    $user, $studyMaterial, 'download_denied', request()->ip(), (string) request()->userAgent()
+                );
+            }
+            return $this->errorResponse('Downloads are disabled for this content.', 403);
+        }
+
         if (!Storage::disk('public')->exists($studyMaterial->file_path)) {
             return $this->notFoundResponse('File not found on server');
         }

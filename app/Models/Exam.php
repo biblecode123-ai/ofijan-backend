@@ -79,6 +79,7 @@ class Exam extends Model
         'active_from',
         'active_until',
         'league_id',
+        'real_exam_settings',
     ];
 
     protected $casts = [
@@ -88,10 +89,12 @@ class Exam extends Model
         'is_premium' => 'boolean',
         'active_from' => 'datetime',
         'active_until' => 'datetime',
+        'real_exam_settings' => 'array',
     ];
 
     protected $hidden = [
         'password',
+        'exam_password_hash',
     ];
 
     /**

@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Department;
 use App\Models\StudyMaterial;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -24,9 +25,36 @@ class ProtectedShortNoteTest extends TestCase
 
     private Course $course;
 
+    public function refreshDatabase(): void
+    {
+        // Fast path shared with the BI suite: BI_SKIP_MIGRATE=1 trusts the
+        // pre-migrated shared test DB and wraps each test in a transaction
+        // rolled back on teardown, so no suite can ever run migrate:fresh
+        // against the shared database mid-run.
+        if (env('BI_SKIP_MIGRATE')) {
+            $database = $this->app->make('db');
+            $database->connection()->beginTransaction();
+            $this->beforeApplicationDestroyed(function () use ($database) {
+                $database->connection()->rollBack();
+            });
+            return;
+        }
+        parent::refreshDatabase();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+        // The DepartmentObserver falls back to the first exam_categories row
+        // when a department has no explicit category — guarantee one exists in
+        // the (schema-only) shared test database.
+        if (!DB::table('exam_categories')->exists()) {
+            DB::table('exam_categories')->insert([
+                'name' => 'Exit Exam', 'slug' => 'exit-exam',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
 
         // Tests throttle to a low limit so the throttle assertion runs fast.
         config(['services.short_notes.rate_limit_per_minute' => 30]);

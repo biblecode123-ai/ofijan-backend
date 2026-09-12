@@ -1,0 +1,116 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class MOECourseAndBlueprintSeeder extends Seeder
+{
+    public function run()
+    {
+        $this->command->info('Seeding MOE programs: courses first, then blueprints...');
+
+        $courseSeeders = [
+            Academic\AfanOromoAndLiteratureCourseSeeder::class,
+            Academic\ApparelAndFashionDesignCourseSeeder::class,
+            Academic\BankingAndFinanceCourseSeeder::class,
+            Academic\BiomedicalEngineeringCourseSeeder::class,
+            Academic\BusinessAdministrationAndInformationSystemCourseSeeder::class,
+            Academic\COTMCourseSeeder::class,
+            Academic\MarketingManagementCourseSeeder::class,
+            Academic\NursingCourseSeeder::class,
+            Academic\ChemicalEngineeringCourseSeeder::class,
+            Academic\ChemistryCourseSeeder::class,
+            Academic\ComputerScienceCourseSeeder::class,
+            Academic\CooperativeAccountingAndAuditingCourseSeeder::class,
+            Academic\CooperativeBusinessManagementCourseSeeder::class,
+            Academic\DisasterRiskManagementAndSustainableDevelopmentCourseSeeder::class,
+            Academic\EconomicsCourseSeeder::class,
+            Academic\ElectricalAndComputerEngineeringCourseSeeder::class,
+            Academic\ElectroMechanicalEngineeringCourseSeeder::class,
+            Academic\EngineeringDrawingAndDesignCourseSeeder::class,
+            Academic\EnglishLanguageAndLiteratureCourseSeeder::class,
+            Academic\FinanceAndDevelopmentEconomicsCourseSeeder::class,
+            Academic\CivilEngineeringCourseSeeder::class,
+            Academic\FoodEngineeringCourseSeeder::class,
+            Academic\FoodScienceAndPostHarvestTechnologyCourseSeeder::class,
+            Academic\GeneralBusinessEducationCourseSeeder::class,
+            Academic\GeologyCourseSeeder::class,
+            Academic\HorticultureCourseSeeder::class,
+            Academic\HospitalityAndTourismManagementCourseSeeder::class,
+            Academic\HotelManagementCourseSeeder::class,
+            Academic\IndustrialEngineeringCourseSeeder::class,
+            Academic\InformationScienceCourseSeeder::class,
+            Academic\InformationSystemsCourseSeeder::class,
+            Academic\JournalismAndCommunicationCourseSeeder::class,
+            Academic\LawCourseSeeder::class,
+            Academic\LeatherProductEngineeringCourseSeeder::class,
+            Academic\LogisticsAndSupplyChainManagementCourseSeeder::class,
+            Academic\ManagementCourseSeeder::class,
+            Academic\MathematicsCourseSeeder::class,
+            Academic\MechanicalEngineeringCourseSeeder::class,
+            Academic\PhysicsCourseSeeder::class,
+            Academic\PublicAdministrationAndDevelopmentManagementCourseSeeder::class,
+            Academic\RealPropertyValuationCourseSeeder::class,
+            Academic\SociologyCourseSeeder::class,
+            Academic\SoftwareEngineeringCourseSeeder::class,
+            Academic\StatisticsCourseSeeder::class,
+            Academic\TextileChemicalProcessEngineeringCourseSeeder::class,
+            Academic\TourismManagementCourseSeeder::class,
+            Academic\UrbanTransportManagementCourseSeeder::class,
+        ];
+
+        $blueprintSeeders = [
+            AfanOromoAndLiteratureBlueprintSeeder::class,
+            ApparelAndFashionDesignBlueprintSeeder::class,
+            BankingAndFinanceBlueprintSeeder::class,
+            BiomedicalEngineeringBlueprintSeeder::class,
+            BusinessAdministrationAndInformationSystemBlueprintSeeder::class,
+            COTMBlueprintSeeder::class,
+            MarketingManagementBlueprintSeeder::class,
+            NursingBlueprintSeeder::class,
+            ChemicalEngineeringBlueprintSeeder::class,
+            ChemistryBlueprintSeeder::class,
+            ComputerScienceBlueprintSeeder::class,
+            CooperativeAccountingAndAuditingBlueprintSeeder::class,
+            CooperativeBusinessManagementBlueprintSeeder::class,
+            DisasterRiskManagementAndSustainableDevelopmentBlueprintSeeder::class,
+            EconomicsBlueprintSeeder::class,
+            ElectricalAndComputerEngineeringBlueprintSeeder::class,
+            ElectroMechanicalEngineeringBlueprintSeeder::class,
+            EngineeringDrawingAndDesignBlueprintSeeder::class,
+            EnglishLanguageAndLiteratureBlueprintSeeder::class,
+            FinanceAndDevelopmentEconomicsBlueprintSeeder::class,
+            CivilEngineeringBlueprintSeeder::class,
+            FoodEngineeringBlueprintSeeder::class,
+            FoodScienceAndPostHarvestTechnologyBlueprintSeeder::class,
+            GeneralBusinessEducationBlueprintSeeder::class,
+            GeologyBlueprintSeeder::class,
+            HorticultureBlueprintSeeder::class,
+            HospitalityAndTourismManagementBlueprintSeeder::class,
+            HotelManagementBlueprintSeeder::class,
+            IndustrialEngineeringBlueprintSeeder::class,
+            InformationScienceBlueprintSeeder::class,
+            InformationSystemsBlueprintSeeder::class,
+            JournalismAndCommunicationBlueprintSeeder::class,
+            LawBlueprintSeeder::class,
+            LeatherProductEngineeringBlueprintSeeder::class,
+            LogisticsAndSupplyChainManagementBlueprintSeeder::class,
+            ManagementBlueprintSeeder::class,
+            MathematicsBlueprintSeeder::class,
+            MechanicalEngineeringBlueprintSeeder::class,
+            PhysicsBlueprintSeeder::class,
+            PublicAdministrationAndDevelopmentManagementBlueprintSeeder::class,
+            RealPropertyValuationBlueprintSeeder::class,
+            SociologyBlueprintSeeder::class,
+            SoftwareEngineeringBlueprintSeeder::class,
+            StatisticsBlueprintSeeder::class,
+            TextileChemicalProcessEngineeringBlueprintSeeder::class,
+            TourismManagementBlueprintSeeder::class,
+            UrbanTransportManagementBlueprintSeeder::class,
+        ];
+
+        $this->call($courseSeeders);
+        $this->call($blueprintSeeders);
+    }
+}

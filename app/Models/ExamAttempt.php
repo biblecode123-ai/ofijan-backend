@@ -87,6 +87,12 @@ class ExamAttempt extends Model
         'points',
         'current_question_index',
         'attempt_status',
+        'attempt_number',
+        'session_token_hash',
+        'last_activity_at',
+        'violation_count',
+        'auto_submitted_at',
+        'question_order',
         'pass_mark',
         'passed',
     ];
@@ -104,6 +110,11 @@ class ExamAttempt extends Model
         'current_question_index' => 'integer',
         'pass_mark' => 'integer',
         'passed' => 'boolean',
+        'last_activity_at' => 'datetime',
+        'auto_submitted_at' => 'datetime',
+        'question_order' => 'array',
+        'violation_count' => 'integer',
+        'attempt_number' => 'integer',
     ];
 
     /**
@@ -152,6 +163,11 @@ class ExamAttempt extends Model
     public function studentAnswers()
     {
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
+    }
+
+    public function events(): Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\ExamAttemptEvent::class, 'attempt_id');
     }
 
     public function flags()
