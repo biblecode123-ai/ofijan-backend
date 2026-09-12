@@ -55,6 +55,7 @@ class ExamCategory extends Model
         'is_real_exam',
         'encrypted_name',
         'encrypted_description',
+        'time_limit_unit_seconds',
         'time_limit_minutes',
         'has_countdown',
         'countdown_type',
@@ -65,6 +66,7 @@ class ExamCategory extends Model
         'encrypted_name' => 'encrypted',
         'encrypted_description' => 'encrypted',
         'has_countdown' => 'boolean',
+        'time_limit_unit_seconds' => 'boolean',
         'time_limit_minutes' => 'integer',
     ];
 

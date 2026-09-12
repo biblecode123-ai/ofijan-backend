@@ -23,6 +23,21 @@ class BiDashboardAnalyticsTest extends TestCase
 
     public function refreshDatabase(): void
     {
+        // Fast path for slow local environments: BI_SKIP_MIGRATE=1 skips the
+        // full re-migration and trusts an already-migrated BI_TEST_DB. Fixtures
+        // are still transaction-isolated and cleaned up in tearDown(). CI and
+        // normal runs never set this and take the standard RefreshDatabase path.
+        if (env('BI_SKIP_MIGRATE')) {
+            // Wrap each test in a transaction and roll it back on teardown,
+            // so the pre-migrated shared database stays pristine (same
+            // mechanics as the DatabaseTransactions trait).
+            $database = $this->app->make('db');
+            $database->connection()->beginTransaction();
+            $this->beforeApplicationDestroyed(function () use ($database) {
+                $database->connection()->rollBack();
+            });
+            return;
+        }
         try {
             $this->beforeRefreshingDatabase();
 
@@ -72,7 +87,7 @@ class BiDashboardAnalyticsTest extends TestCase
             'total_time' => 60,
             'is_active' => 1,
             'audience' => 'public',
-            'created_by' => 1,
+            'created_by' => $this->creatorId(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -97,6 +112,16 @@ class BiDashboardAnalyticsTest extends TestCase
     }
 
     private ?int $catId = null;
+
+    private ?int $creator = null;
+
+    private function creatorId(): int
+    {
+        if ($this->creator === null) {
+            $this->creator = $this->adminUser()->id;
+        }
+        return $this->creator;
+    }
 
     private function categoryId(): int
     {
@@ -138,7 +163,7 @@ class BiDashboardAnalyticsTest extends TestCase
             [$u2->id, $y, 'real_exam', 'started', null, $now],
         ];
         foreach ($rows as [$uid, $eid, $mode, $status, $score, $ts]) {
-            $this->attempt($uid, $eid, compact('mode', 'status', 'score', 'ts'));
+            $this->attempt($uid, $eid, ['mode' => $mode, 'status' => $status, 'score' => $score, 'created_at' => $ts, 'updated_at' => $ts]);
         }
 
         return compact('x', 'y', 'u1', 'u2');
@@ -289,4 +314,126 @@ class BiDashboardAnalyticsTest extends TestCase
             ->getJson('/api/v1/admin/bi/dashboard/mode-analytics')->assertStatus(403);
     }
 
+
+    /* ── Phase 2 completion: previously-missing endpoints ────── */
+
+    private function departmentId(): int
+    {
+        $collegeId = (int) DB::table('colleges')->insertGetId([
+            'name' => 'BI Test College',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return (int) DB::table('departments')->insertGetId([
+            'name' => 'BI Test Department',
+            'college_id' => $collegeId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** @test */
+    public function top_exams_top_categories_and_top_departments_endpoints_work()
+    {
+        $this->seedFixture();
+        $deptId = $this->departmentId();
+        $admin = $this->adminUser();
+
+        foreach (['top-exams' => 'total_attempts', 'top-categories' => 'total_attempts'] as $uri => $sortField) {
+            $res = $this->biGet($admin, $uri);
+            $res->assertOk()->assertJson(['success' => true]);
+            $rows = $res->json('data');
+            $this->assertIsArray($rows);
+            $this->assertNotEmpty($rows, "$uri should return rows after seeding");
+        }
+
+        $topExams = $this->biGet($admin, 'top-exams')->json('data');
+        $x = collect($topExams)->firstWhere('exam_title', 'BI Test Exam X');
+        $this->assertNotNull($x, 'exam X present in top-exams');
+        $this->assertEquals(4, $x['total_attempts']);
+        $this->assertArrayHasKey('category_name', $x);
+        $this->assertArrayHasKey('is_active', $x);
+
+        $topCats = $this->biGet($admin, 'top-categories')->json('data');
+        $cat = $topCats[0] ?? null;
+        $this->assertNotNull($cat);
+        $this->assertEquals(9, $cat['total_attempts']);
+        $this->assertEquals(2, $cat['unique_students']);
+        $this->assertArrayHasKey('total_exams', $cat);
+    }
+
+    /** @test */
+    public function top_departments_reports_attempts_and_student_stats()
+    {
+        $this->seedFixture();
+        $deptId = $this->departmentId();
+        DB::table('exams')->whereIn('id', [DB::table('exams')->where('exam_title', 'BI Test Exam X')->value('id'), DB::table('exams')->where('exam_title', 'BI Test Exam Y')->value('id')])->update(['department_id' => $deptId]);
+        $admin = $this->adminUser();
+
+        $res = $this->biGet($admin, 'top-departments');
+        $res->assertOk()->assertJson(['success' => true]);
+        $rows = $res->json('data');
+        $dept = collect($rows)->firstWhere('department', 'BI Test Department');
+        $this->assertNotNull($dept, 'department appears in top-departments');
+        $this->assertEquals(9, $dept['total_attempts']);
+        $this->assertArrayHasKey('total_students', $dept);
+        $this->assertArrayHasKey('active_users', $dept);
+        $this->assertArrayHasKey('premium_users', $dept);
+    }
+
+    /** @test */
+    public function department_analytics_supports_window_and_pass_fail_semantics()
+    {
+        $this->seedFixture();
+        $deptId = $this->departmentId();
+        DB::table('exams')->whereIn('id', [DB::table('exams')->where('exam_title', 'BI Test Exam X')->value('id'), DB::table('exams')->where('exam_title', 'BI Test Exam Y')->value('id')])->update(['department_id' => $deptId]);
+        $admin = $this->adminUser();
+
+        $res = $this->biGet($admin, 'department-analytics', ['limit' => 100]);
+        $res->assertOk()->assertJson(['success' => true]);
+
+        $dept = collect($res->json('data'))->firstWhere('department_name', 'BI Test Department');
+        $this->assertNotNull($dept);
+        $this->assertEquals(9, $dept['total_attempts']);
+        $this->assertEquals(2, $dept['unique_students']);
+        $this->assertEquals(7, $dept['completed_attempts']);
+        $this->assertEquals(5, $dept['passes']);
+        $this->assertEquals(2, $dept['fails']);
+        $this->assertEquals(71.4, $dept['pass_rate']);
+
+        // Window excluding the 100-day-old attempt: 8 attempts, u1 first-ever inside window
+        $res2 = $this->biGet($admin, 'department-analytics', ['date_from' => now()->subDays(30)->toDateString()]);
+        $dept2 = collect($res2->json('data'))->firstWhere('department_name', 'BI Test Department');
+        $this->assertEquals(8, $dept2['total_attempts']);
+    }
+
+    /** @test */
+    public function all_endpoint_returns_all_metric_blocks_including_phase_2()
+    {
+        $this->seedFixture();
+        $admin = $this->adminUser();
+
+        $res = $this->biGet($admin, 'all');
+        $res->assertOk()->assertJson(['success' => true]);
+
+        $data = $res->json('data');
+        foreach (['summary', 'top_exams', 'top_categories', 'top_departments', 'user_distribution', 'university_statistics', 'revenue', 'marketing', 'exam_analytics', 'category_analytics', 'department_analytics', 'mode_analytics', 'retakes'] as $key) {
+            $this->assertArrayHasKey($key, $data, "/all response includes $key");
+        }
+        $this->assertNotEmpty($data['exam_analytics']);
+        $this->assertNotEmpty($data['retakes']['attempts_per_user_exam'] ?? []);
+    }
+
+    /** @test */
+    public function phase2_endpoints_reject_invalid_date_windows_with_422()
+    {
+        $admin = $this->adminUser();
+
+        $this->biGet($admin, 'exam-analytics', ['date_from' => 'not-a-date'])->assertStatus(422);
+        $this->biGet($admin, 'category-analytics', ['date_to' => '2035-01-01'])->assertStatus(422);
+        $this->biGet($admin, 'retakes', ['limit' => 999])->assertStatus(422);
+        $this->biGet($admin, 'mode-analytics', ['date_from' => '2026-05-01', 'date_to' => '2026-01-01'])->assertStatus(422);
+        $this->biGet($admin, 'department-analytics', ['date_from' => 'garbage'])->assertStatus(422);
+    }
 }

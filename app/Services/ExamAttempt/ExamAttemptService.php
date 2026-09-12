@@ -137,6 +137,7 @@ class ExamAttemptService
             'mode' => $mode,
             'source' => $source,
             'start_time' => now(),
+            'expires_at' => $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,

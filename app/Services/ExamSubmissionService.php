@@ -267,12 +267,18 @@ class ExamSubmissionService
             ? round(($score / $maxPoints) * 100, 2)
             : 0;
 
+        $exam = $attempt->exam ?? \App\Models\Exam::find($attempt->exam_id);
+        $passMark = (int) ($exam?->passing_percentage ?? 50);
+        $passed = (float) $percentageScore >= (float) $passMark;
+
         $attempt->update([
             'score' => $percentageScore,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $wrongAnswers,
             'skipped_answers' => $skippedAnswers,
             'total_questions' => $totalQuestions,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
             'end_time' => now(),
             'status' => 'completed',
         ]);

@@ -549,6 +549,7 @@ class PublicExamController extends BaseController
         $attemptData = [
             'exam_id' => $id,
             'start_time' => now(),
+            'expires_at' => $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionsToAttempt,
@@ -569,6 +570,7 @@ class PublicExamController extends BaseController
                 'exam_mode_id' => $attempt->exam_mode_id,
                 'mode' => $mode, // Keep for backward compatibility in response
                 'start_time' => $attempt->start_time,
+                'expires_at' => $attempt->expires_at,
             ],
             'remaining_attempts' => $this->getRemainingAttempts($user) - 1,
             'access_info' => [

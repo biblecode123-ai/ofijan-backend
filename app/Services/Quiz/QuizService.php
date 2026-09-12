@@ -161,6 +161,7 @@ class QuizService
                     'exam_id' => $exam->id,
                     'source' => 'quiz',
                     'start_time' => now(),
+                    'expires_at' => $exam->getExpiresAtFor(),
                     'status' => 'started',
                     'attempt_status' => 'active',
                     'total_questions' => $exam->questions()->count(),

@@ -517,4 +517,34 @@ class Exam extends Model
 
         return $remainingTime !== null && $remainingTime <= 0;
     }
+
+    /**
+     * C-1 Timer normalization: the attempt engine's canonical duration in
+     * SECONDS. Academic exams (120/180) store total_time in MINUTES; legacy
+     * quiz categories (600) store SECONDS. Both are honored via the unit flag.
+     */
+    public function getDurationSeconds(): int
+    {
+        $limit = $this->getEffectiveTimeLimit() ?? 1440;
+
+        return $this->hasSecondsTimeLimit() ? $limit : $limit * 60;
+    }
+
+    /**
+     * C-1: legacy quiz categories set total_time in SECONDS (e.g. 600 = 10 min);
+     * academic exams use MINUTES (e.g. 120 = 2 hours). The flag lives on the
+     * category so it migrates with the catalog, not with per-exam edits.
+     */
+    public function hasSecondsTimeLimit(): bool
+    {
+        return (bool) ($this->category?->time_limit_unit_seconds ?? false);
+    }
+
+    /**
+     * The authoritative expiry timestamp for an attempt started at $start.
+     */
+    public function getExpiresAtFor(?\Illuminate\Support\Carbon $start = null): \Illuminate\Support\Carbon
+    {
+        return ($start ?? now())->copy()->addSeconds($this->getDurationSeconds());
+    }
 }

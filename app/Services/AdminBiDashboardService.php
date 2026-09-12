@@ -294,7 +294,7 @@ class AdminBiDashboardService
      * @param string $keySelectExpr e.g. 'exam_attempts.exam_id as group_key'
      * @param string $keyGroupExpr  e.g. 'exam_attempts.exam_id' (column, no alias)
      */
-    private function attemptMetrics(array $window, string $keySelectExpr, string $keyGroupExpr): array
+    private function attemptMetrics(array $window, string $keySelectExpr, string $keyGroupExpr, ?callable $configure = null): array
     {
         [$from, $to] = $window;
 
@@ -304,10 +304,14 @@ class AdminBiDashboardService
             ->selectRaw('COUNT(*) as total_attempts')
             ->selectRaw("SUM(CASE WHEN exam_attempts.status = 'completed' THEN 1 ELSE 0 END) as completed_attempts")
             ->selectRaw('COUNT(DISTINCT exam_attempts.user_id) as unique_students')
-            ->selectRaw('SUM(CASE WHEN exam_attempts.score IS NOT NULL AND exam_attempts.score >= COALESCE(exams.passing_percentage, 50) THEN 1 ELSE 0 END) as passes')
-            ->selectRaw('SUM(CASE WHEN exam_attempts.score IS NOT NULL AND exam_attempts.score < COALESCE(exams.passing_percentage, 50) THEN 1 ELSE 0 END) as fails')
+            ->selectRaw('SUM(CASE WHEN exam_attempts.score IS NOT NULL AND (CASE WHEN exam_attempts.passed IS NOT NULL THEN exam_attempts.passed ELSE exam_attempts.score >= COALESCE(exam_attempts.pass_mark, exams.passing_percentage, 50) END) THEN 1 ELSE 0 END) as passes')
+            ->selectRaw('SUM(CASE WHEN exam_attempts.score IS NOT NULL AND (CASE WHEN exam_attempts.passed IS NOT NULL THEN NOT exam_attempts.passed ELSE exam_attempts.score < COALESCE(exam_attempts.pass_mark, exams.passing_percentage, 50) END) THEN 1 ELSE 0 END) as fails')
             ->selectRaw("AVG(CASE WHEN exam_attempts.status = 'completed' THEN exam_attempts.score END) as average_score")
             ->groupBy(DB::raw($keyGroupExpr));
+        if ($configure) {
+            $configure($q);
+        }
+
 
         if ($from) {
             $q->where('exam_attempts.created_at', '>=', $from);
@@ -398,7 +402,6 @@ class AdminBiDashboardService
     {
         [$from, $to] = $this->resolveWindow($dateFrom, $dateTo);
         $cacheKey = 'bi_retakes_' . $this->windowKeySuffix($from, $to);
-
         return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($from, $to) {
             // (user, exam) attempt-count pairs inside the window
             $distQuery = DB::table('exam_attempts')
@@ -1152,6 +1155,172 @@ class AdminBiDashboardService
 
     // ────────────────────────────────────────────────────────────
     //  BONUS: GET ALL METRICS IN ONE CALL (for dashboard)
+
+    /**
+     * GET /admin/bi/dashboard/top-exams
+     * Most-attempted exams. C-7 aware: pass/fail uses the snapshotted
+     * pass_mark/passed when present, falling back to exam config.
+     */
+    public function getTopExams(int $limit = 10): array
+    {
+        return $this->cacheOrCompute('bi_top_exams_' . $limit, self::CACHE_TTL, function () use ($limit) {
+            $rows = $this->attemptMetrics(
+                [null, null],
+                'exam_attempts.exam_id as group_key',
+                'exam_attempts.exam_id',
+                fn ($q) => $q->orderByDesc('total_attempts')->limit($limit)
+            );
+
+            $exams = Exam::with('category')
+                ->whereIn('id', collect($rows)->pluck('key')->all())
+                ->get()
+                ->keyBy('id');
+
+            return collect($rows)
+                ->map(function ($row) use ($exams) {
+                    $exam = $exams->get($row['key']);
+                    return [
+                        'exam_id' => (int) $row['key'],
+                        'exam_title' => $exam?->exam_title ?? 'Deleted Exam',
+                        'category_name' => $exam?->category?->name ?? 'Unknown',
+                        'total_attempts' => $row['total_attempts'],
+                        'is_active' => (bool) ($exam?->is_active ?? false),
+                    ];
+                })
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * GET /admin/bi/dashboard/top-categories
+     * Categories ranked by attempts with unique students.
+     */
+    public function getTopExamCategories(int $limit = 10): array
+    {
+        return $this->cacheOrCompute('bi_top_categories_' . $limit, self::CACHE_TTL, function () use ($limit) {
+            $rows = $this->attemptMetrics(
+                [null, null],
+                'exams.category_id as group_key',
+                'exams.category_id',
+                fn ($q) => $q->orderByDesc('total_attempts')->limit($limit)
+            );
+
+            $cats = ExamCategory::whereIn('id', collect($rows)->pluck('key')->all())
+                ->withCount('exams')
+                ->get()
+                ->keyBy('id');
+
+            return collect($rows)
+                ->map(function ($row) use ($cats) {
+                    $cat = $cats->get($row['key']);
+                    return [
+                        'id' => (int) $row['key'],
+                        'name' => $cat?->name ?? 'Unknown',
+                        'slug' => $cat?->slug,
+                        'total_exams' => (int) ($cat?->exams_count ?? 0),
+                        'total_attempts' => $row['total_attempts'],
+                        'unique_students' => $row['unique_students'],
+                    ];
+                })
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * GET /admin/bi/dashboard/top-departments
+     * Per-department participation joined with student counts — the
+     * DepartmentStat contract consumed by the CMS.
+     */
+    public function getTopDepartments(int $limit = 10): array
+    {
+        return $this->cacheOrCompute('bi_top_departments_' . $limit, self::CACHE_TTL, function () use ($limit) {
+            $rows = $this->attemptMetrics(
+                [null, null],
+                'exams.department_id as group_key',
+                'exams.department_id',
+                fn ($q) => $q->whereNotNull('exams.department_id')->orderByDesc('total_attempts')->limit($limit)
+            );
+
+            // Student / active / premium counts per department (students only).
+            $deptIdKey = Schema::hasColumn('users', 'dept_id') ? 'dept_id' : 'department_id';
+            $studentStats = DB::table('users')
+                ->join('roles', 'roles.id', '=', 'users.role_id')
+                ->where('roles.slug', 'student')
+                ->selectRaw("users.{$deptIdKey} as dept_id, COUNT(*) as total_students")
+                ->selectRaw("SUM(CASE WHEN users.is_active = 1 THEN 1 ELSE 0 END) as active_users")
+                ->selectRaw("SUM(CASE WHEN users.is_premium = 1 THEN 1 ELSE 0 END) as premium_users")
+                ->whereNotNull("users.{$deptIdKey}")
+                ->groupBy("users.{$deptIdKey}")
+                ->get()
+                ->keyBy('dept_id');
+
+            $departments = Department::whereIn('id', collect($rows)->pluck('key')->all())
+                ->get()
+                ->keyBy('id');
+
+            // Departments with students but no attempts still belong in the
+            // CMS table (0 attempts), so seed from student stats too.
+            $keys = collect($rows)->pluck('key')
+                ->merge($studentStats->keys())
+                ->unique()
+                ->take($limit);
+
+            return $keys
+                ->map(function ($deptId) use ($rows, $studentStats, $departments) {
+                    $row = collect($rows)->firstWhere('key', (int) $deptId) ?? ['total_attempts' => 0];
+                    $dept = $departments->get($deptId);
+                    $stats = $studentStats->get($deptId);
+
+                    return [
+                        'department' => $dept?->name ?? 'Unknown',
+                        'total_students' => (int) ($stats->total_students ?? 0),
+                        'total_attempts' => $row['total_attempts'],
+                        'active_users' => (int) ($stats->active_users ?? 0),
+                        'premium_users' => (int) ($stats->premium_users ?? 0),
+                    ];
+                })
+                ->sortByDesc('total_attempts')
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * GET /admin/bi/dashboard/department-analytics?date_from=&date_to=
+     * Phase 2 windowed participation + performance per department
+     * (snapshot-aware pass/fail, same semantics as exam/category analytics).
+     */
+    public function getDepartmentAnalytics(?string $dateFrom = null, ?string $dateTo = null, int $limit = 50): array
+    {
+        [$from, $to] = $this->resolveWindow($dateFrom, $dateTo);
+        $cacheKey = 'bi_department_analytics_' . $this->windowKeySuffix($from, $to) . '_' . $limit;
+
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($from, $to, $limit) {
+            $rows = $this->attemptMetrics(
+                [$from, $to],
+                'exams.department_id as group_key',
+                'exams.department_id',
+                fn ($q) => $q->whereNotNull('exams.department_id')
+            );
+
+            $depts = Department::whereIn('id', collect($rows)->pluck('key')->all())
+                ->get()
+                ->keyBy('id');
+
+            return collect($rows)
+                ->map(function ($row) use ($depts) {
+                    $dept = $depts->get($row['key']);
+                    $row['department_name'] = $dept?->name ?? 'Unknown';
+                    return $row;
+                })
+                ->sortByDesc('total_attempts')
+                ->take($limit)
+                ->values()
+                ->all();
+        });
+    }
     // ────────────────────────────────────────────────────────────
 
     public function getAllMetrics(): array
@@ -1165,6 +1334,12 @@ class AdminBiDashboardService
             'university_statistics' => $this->getUniversityStatistics(),
             'revenue' => $this->getRevenueAnalytics(),
             'marketing' => $this->getMarketingAnalytics(),
+            // Phase 2: windowed participation & performance (null window = all time)
+            'exam_analytics' => $this->getExamAnalytics(),
+            'category_analytics' => $this->getCategoryAnalytics(),
+            'department_analytics' => $this->getDepartmentAnalytics(),
+            'mode_analytics' => $this->getModeAnalytics(),
+            'retakes' => $this->getRetakeAnalytics(),
         ];
     }
 }
