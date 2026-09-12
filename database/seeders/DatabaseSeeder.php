@@ -243,6 +243,8 @@ class DatabaseSeeder extends Seeder
             Academic\GATExamSeeder::class,
             Academic\GATQuantitativeExamSeeder::class,
             Academic\GATFullLengthExamSeeder::class,
+            Academic\BiologyCourseSeeder::class,
+            Academic\BiotechnologyCourseSeeder::class,
             Academic\AccountingExitExamSeeder::class,
             Academic\FinancialAccountingExitExamSeeder::class,
             Academic\CostAndManagementAccountingExitExamSeeder::class,
