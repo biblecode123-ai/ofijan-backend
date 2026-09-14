@@ -1056,7 +1056,7 @@ class AdminController extends Controller
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query()->with(['role', 'dept', 'university']);
+            $query = User::query()->with(['role', 'dept', 'university', 'telegramAccount']);
 
             // Search by name or email
             if ($search) {
@@ -1121,6 +1121,8 @@ class AdminController extends Controller
                     'role_slug' => $role?->slug ?? 'student',
                     'is_active' => $user->is_active,
                     'is_premium' => $user->is_premium,
+                    'email_verified' => $user->hasVerifiedEmail(),
+                    'telegram_linked' => $user->hasLinkedTelegram(),
                     'joined' => $user->created_at?->format('Y-m-d'),
                     'created_at' => $user->created_at,
                     'dept_id' => $user->dept_id,
