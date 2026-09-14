@@ -20,26 +20,40 @@ class GoogleAuthController extends Controller
      */
     public function handleGoogleMobile(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'google_id' => 'required|string',
-            'email' => 'required|email',
-            'name' => 'required|string',
-            'avatar' => 'nullable|string',
-        ]);
+        // SECURITY: The client now sends a Google-issued ID token. Identity
+        // claims (google_id, email, name, avatar) are read ONLY from the
+        // verified token payload — never from client-supplied fields, which
+        // previously allowed anyone to sign in as any known email address.
+        $verification = \App\Services\Auth\GoogleTokenVerifier::verify($request->input('id_token'));
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+        if (! $verification['ok']) {
+            \Log::warning('google_mobile_login.rejected', ['reason' => $verification['reason'], 'ip' => $request->ip()]);
+
+            return response()->json([
+                'error' => 'Authentication failed',
+                'message' => 'Google authentication failed. Please try again.',
+            ], 401);
         }
 
-        // Check if user already exists with this Google ID
-        $user = User::where('google_id', $request->google_id)->first();
+        $claims = $verification['claims'];
+
+        // Account linking matches users by email, so only tokens whose email
+        // Google itself has verified may drive that match.
+        if (! $claims['email_verified']) {
+            \Log::warning('google_mobile_login.rejected', ['reason' => 'email_not_verified', 'ip' => $request->ip()]);
+
+            return response()->json([
+                'error' => 'Email not verified',
+                'message' => 'Your Google account email is not verified. Verify it with Google and try again.',
+            ], 403);
+        }
+
+        $user = User::where('google_id', $claims['sub'])->first();
 
         if ($user) {
-            // User exists, log them in
             Auth::login($user);
             $token = $user->createToken('auth-token')->plainTextToken;
 
-            // Log activity
             UserActivityLog::create([
                 'user_id' => $user->id,
                 'activity_type' => 'login',
@@ -62,21 +76,28 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        // Check if user exists with the same email
-        $existingUser = User::where('email', $request->email)->first();
+        $existingUser = User::where('email', $claims['email'])->first();
 
         if ($existingUser) {
-            // Link Google account to existing user
+            // Never overwrite an existing Google link with a different one —
+            // that would silently move the account to a different identity.
+            if ($existingUser->google_id !== null) {
+                return response()->json([
+                    'error' => 'Account conflict',
+                    'message' => 'This email is already associated with another Google account.',
+                    'code' => 'GOOGLE_EMAIL_CONFLICT',
+                ], 409);
+            }
+
             $existingUser->update([
-                'google_id' => $request->google_id,
-                'avatar' => $request->avatar ?? $existingUser->avatar,
+                'google_id' => $claims['sub'],
+                'avatar' => $claims['picture'] !== '' ? $claims['picture'] : $existingUser->avatar,
                 'email_verified' => true,
             ]);
 
             Auth::login($existingUser);
             $token = $existingUser->createToken('auth-token')->plainTextToken;
 
-            // Log activity
             UserActivityLog::create([
                 'user_id' => $existingUser->id,
                 'activity_type' => 'login',
@@ -99,12 +120,11 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        // Create new user
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'google_id' => $request->google_id,
-            'avatar' => $request->avatar,
+            'name' => $claims['name'] !== '' ? $claims['name'] : $claims['email'],
+            'email' => $claims['email'],
+            'google_id' => $claims['sub'],
+            'avatar' => $claims['picture'] !== '' ? $claims['picture'] : null,
             'email_verified' => true,
             'password' => Hash::make(\Illuminate\Support\Str::random(24)),
             'role' => 'student',
@@ -121,7 +141,6 @@ class GoogleAuthController extends Controller
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
 
-        // Log activity
         UserActivityLog::create([
             'user_id' => $user->id,
             'activity_type' => 'registration',
