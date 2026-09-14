@@ -650,6 +650,7 @@ class ExamController extends Controller
             'shuffle_questions' => 'sometimes|boolean',
             'question_shuffle_seed' => 'sometimes|nullable|integer',
             'is_active' => 'sometimes|boolean',
+            'real_exam_settings' => 'sometimes|array',
         ]);
 
         if ($validator->fails()) {
@@ -663,7 +664,24 @@ class ExamController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $exam->update($validator->validated());
+        $data = $validator->validated();
+
+        // Real-exam settings (protection, watermark, escalation…) merge over
+        // the stored config: partial updates never wipe existing keys. The
+        // sanitizer validates and drops anything outside the allowlist.
+        if (array_key_exists('real_exam_settings', $data)) {
+            try {
+                $merged = array_merge(
+                    is_array($exam->real_exam_settings) ? $exam->real_exam_settings : [],
+                    $data['real_exam_settings']
+                );
+                $data['real_exam_settings'] = \App\Services\RealExam\RealExamSettings::sanitize($merged);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json(['errors' => ['real_exam_settings' => [$e->getMessage()]]], 422);
+            }
+        }
+
+        $exam->update($data);
 
         return response()->json([
             'message' => 'Exam settings updated successfully',

@@ -35,6 +35,8 @@ final class RealExamSettings
             'result_visibility' => 'score_only',     // score_only | full_review
             'escalation_warn_at' => 3,               // violations before the student is warned
             'escalation_lock_at' => 5,               // violations before the attempt locks (re-auth), when auto-submit is off
+            'watermark_enabled' => true,             // identity watermark over exam content
+            'watermark_text' => 'OFIJAN PROTECTED EXAM',
         ];
     }
 
@@ -93,6 +95,19 @@ final class RealExamSettings
     {
         return max(2, (int) ($this->data['escalation_lock_at'] ?? 5));
     }
+
+    /** Identity watermark over exam content (screenshots stay attributable). */
+    public function watermarkEnabled(): bool
+    {
+        return (bool) ($this->data['watermark_enabled'] ?? true);
+    }
+
+    public function watermarkText(): string
+    {
+        $text = (string) ($this->data['watermark_text'] ?? 'OFIJAN PROTECTED EXAM');
+
+        return $text !== '' ? mb_substr($text, 0, 100) : 'OFIJAN PROTECTED EXAM';
+    }
     /** Override map for event violation weights (event_type => weight). */
     public function violationWeights(): array
     {
@@ -124,6 +139,8 @@ final class RealExamSettings
             'result_visibility' => $this->resultVisibility(),
             'escalation_warn_at' => $this->escalationWarnAt(),
             'escalation_lock_at' => $this->escalationLockAt(),
+            'watermark_enabled' => $this->watermarkEnabled(),
+            'watermark_text' => $this->watermarkText(),
         ];
     }
 
@@ -159,6 +176,12 @@ final class RealExamSettings
         }
         if (isset($input['result_visibility']) && ! in_array($input['result_visibility'], ['score_only', 'full_review'], true)) {
             $errors['result_visibility'] = 'result_visibility must be score_only or full_review.';
+        }
+        if (isset($input['watermark_enabled']) && ! is_bool($input['watermark_enabled'])) {
+            $errors['watermark_enabled'] = 'watermark_enabled must be a boolean.';
+        }
+        if (isset($input['watermark_text']) && (! is_string($input['watermark_text']) || mb_strlen($input['watermark_text']) > 100)) {
+            $errors['watermark_text'] = 'watermark_text must be a string of at most 100 characters.';
         }
         foreach (['auto_submit_on_threshold', 'randomize_questions', 'randomize_options', 'fullscreen_required', 'tab_switch_detection', 'copy_paste_detection', 'right_click_detection', 'multiple_tab_detection'] as $boolKey) {
             if (array_key_exists($boolKey, $input) && ! is_bool($input[$boolKey])) {

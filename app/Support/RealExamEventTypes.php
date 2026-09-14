@@ -26,6 +26,9 @@ final class RealExamEventTypes
     public const CUT_ATTEMPT = 'CUT_ATTEMPT';
     public const RIGHT_CLICK_ATTEMPT = 'RIGHT_CLICK_ATTEMPT';
 
+    public const SCREENSHOT_ATTEMPT = 'SCREENSHOT_ATTEMPT';
+    public const PRINT_ATTEMPT = 'PRINT_ATTEMPT';
+
     public const MULTIPLE_TAB_DETECTED = 'MULTIPLE_TAB_DETECTED';
     public const PAGE_REFRESH = 'PAGE_REFRESH';
     public const BROWSER_BACK = 'BROWSER_BACK';
@@ -72,6 +75,8 @@ final class RealExamEventTypes
             self::PASTE_ATTEMPT => [self::SEVERITY_MEDIUM, 1],
             self::CUT_ATTEMPT => [self::SEVERITY_MEDIUM, 1],
             self::RIGHT_CLICK_ATTEMPT => [self::SEVERITY_LOW, 0],
+            self::SCREENSHOT_ATTEMPT => [self::SEVERITY_HIGH, 2],
+            self::PRINT_ATTEMPT => [self::SEVERITY_MEDIUM, 1],
             self::MULTIPLE_TAB_DETECTED => [self::SEVERITY_HIGH, 3],
             self::PAGE_REFRESH => [self::SEVERITY_LOW, 0],
             self::BROWSER_BACK => [self::SEVERITY_LOW, 0],
