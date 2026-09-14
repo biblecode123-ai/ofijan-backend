@@ -91,6 +91,12 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->input('email') ?: $request->ip());
         });
 
+        // Email verification resend: authenticated users only; small enough
+        // to deter mail-bombing, generous enough for a misfired inbox.
+        RateLimiter::for('verification-resend', function (Request $request) {
+            return Limit::perHour(3)
+                ->by($request->user()?->id ?: $request->ip());
+        });
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(3)
                 ->by($request->ip());

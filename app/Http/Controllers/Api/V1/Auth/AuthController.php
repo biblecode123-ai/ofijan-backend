@@ -42,7 +42,6 @@ class AuthController extends BaseController
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
@@ -208,7 +207,6 @@ class AuthController extends BaseController
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
             'department_id' => 'nullable|integer|exists:departments,id',
@@ -220,7 +218,7 @@ class AuthController extends BaseController
         }
 
         $user->update($request->only([
-            'name', 'email', 'telegram_username', 'telegram_chat_id',
+            'name', 'email', 'telegram_username',
             'phone_number', 'gender', 'department_id', 'university_id',
         ]));
 
@@ -258,7 +256,6 @@ class AuthController extends BaseController
                 'is_active' => true,
                 'must_change_password' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
@@ -345,15 +342,15 @@ class AuthController extends BaseController
      */
     public function forgotPassword(Request $request): JsonResponse
     {
+        // F-4: no `exists` rule and no user-specific failures. Every caller
+        // receives the same response whether or not the address exists, so
+        // the endpoint cannot be used to enumerate registered emails.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         if ($validator->fails()) {
-            return $this->validationErrorResponse(
-                $validator->errors()->toArray(),
-                'We could not find a user with that email address.'
-            );
+            return $this->validationErrorResponse($validator->errors()->toArray(), 'Invalid input data.');
         }
 
         $status = Password::sendResetLink(
@@ -361,10 +358,20 @@ class AuthController extends BaseController
         );
 
         if ($status === Password::RESET_LINK_SENT) {
-            return $this->successResponse(null, 'We have emailed your password reset link to your registered email address!');
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
         }
 
-        return $this->serverErrorResponse('Unable to send reset link. Please try again later.');
+        if ($status === Password::RESET_THROTTLED) {
+            // Deliberately indistinguishable from the success path; the real
+            // throttle state lives in the broker's storage, not the response.
+            \Log::info('Password reset throttled', ['ip' => $request->ip()]);
+
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
+        }
+
+        \Log::warning('Password reset broker error', ['status' => $status, 'ip' => $request->ip()]);
+
+        return $this->serverErrorResponse('Unable to process the request. Please try again later.');
     }
 
     /**
@@ -376,7 +383,9 @@ class AuthController extends BaseController
     public function resetPassword(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            // F-4: no `exists` rule — Password::reset fails safely and
+            // uniformly for unknown emails, so existence is not revealed.
+            'email' => 'required|email',
             'password' => 'required|string|min:8|confirmed',
             'token' => 'required|string',
         ]);

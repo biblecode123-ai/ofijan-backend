@@ -41,7 +41,10 @@ return [
 
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
-        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'), // MUST be set in .env - no default for security
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'), // MUST be set in .env - no default for security,
+
+        // Login Widget payload freshness (replay window) in seconds.
+        'auth_max_age_seconds' => env('TELEGRAM_AUTH_MAX_AGE_SECONDS', 86400),
     ],
 
     'gemini' => [
