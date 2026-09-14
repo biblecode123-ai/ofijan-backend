@@ -40,6 +40,10 @@ final class RealExamEventTypes
     public const AUTO_SUBMITTED = 'AUTO_SUBMITTED';
     public const VIOLATION_THRESHOLD_REACHED = 'VIOLATION_THRESHOLD_REACHED';
 
+    public const ESCALATION_WARNED = 'ESCALATION_WARNED';
+    public const ESCALATION_LOCKED = 'ESCALATION_LOCKED';
+    public const ESCALATION_REAUTHORIZED = 'ESCALATION_REAUTHORIZED';
+
     public const SEVERITY_INFO = 'info';
     public const SEVERITY_LOW = 'low';
     public const SEVERITY_MEDIUM = 'medium';
@@ -78,6 +82,9 @@ final class RealExamEventTypes
             self::TIME_EXPIRED => [self::SEVERITY_INFO, 0],
             self::AUTO_SUBMITTED => [self::SEVERITY_INFO, 0],
             self::VIOLATION_THRESHOLD_REACHED => [self::SEVERITY_CRITICAL, 0],
+            self::ESCALATION_WARNED => [self::SEVERITY_MEDIUM, 0],
+            self::ESCALATION_LOCKED => [self::SEVERITY_HIGH, 0],
+            self::ESCALATION_REAUTHORIZED => [self::SEVERITY_INFO, 0],
         ];
     }
 

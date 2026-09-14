@@ -53,7 +53,7 @@ return new class extends Migration
 
             // Query patterns: active-attempt lookup per (exam, user), and
             // expiry sweeps by status + expires_at.
-            $hasLookupIndex = count(DB::select('SHOW INDEX FROM exam_attempts WHERE Key_name = ?', ['real_exam_active_lookup'])) > 0;
+            $hasLookupIndex = $this->indexExists('exam_attempts', 'real_exam_active_lookup');
             if (!$hasLookupIndex) {
                 $table->index(['exam_id', 'user_id', 'attempt_status'], 'real_exam_active_lookup');
             }
@@ -81,6 +81,19 @@ return new class extends Migration
         }
     }
 
+    private function indexExists(string $table, string $indexName): bool
+    {
+        try {
+            if (DB::getDriverName() === 'sqlite') {
+                return collect(DB::select("PRAGMA index_list({$table})"))
+                    ->contains(fn ($i) => $i->name === $indexName);
+            }
+
+            return DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]) !== [];
+        } catch (Throwable) {
+            return false;
+        }
+    }
     public function down(): void
     {
         Schema::dropIfExists('exam_attempt_events');
@@ -91,7 +104,7 @@ return new class extends Migration
                     $table->dropColumn($col);
                 }
             }
-            $hasLookupIndex = count(DB::select('SHOW INDEX FROM exam_attempts WHERE Key_name = ?', ['real_exam_active_lookup'])) > 0;
+            $hasLookupIndex = $this->indexExists('exam_attempts', 'real_exam_active_lookup');
             if ($hasLookupIndex) {
                 $table->dropIndex('real_exam_active_lookup');
             }

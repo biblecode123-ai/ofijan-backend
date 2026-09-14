@@ -150,6 +150,8 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
             ->middleware('throttle:120,1');
         Route::post('/events', [RealExamAttemptController::class, 'reportEvent'])
             ->middleware('throttle:60,1');
+        Route::post('/reauthorize', [RealExamAttemptController::class, 'reauthorize'])
+            ->middleware('throttle:password');
         Route::post('/submit', [RealExamAttemptController::class, 'submit'])
             ->middleware('throttle:10,1');
     });

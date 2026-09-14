@@ -33,6 +33,8 @@ final class RealExamSettings
             'multiple_tab_detection' => true,
             'network_disconnect_policy' => 'resume', // resume | submit
             'result_visibility' => 'score_only',     // score_only | full_review
+            'escalation_warn_at' => 3,               // violations before the student is warned
+            'escalation_lock_at' => 5,               // violations before the attempt locks (re-auth), when auto-submit is off
         ];
     }
 
@@ -73,11 +75,24 @@ final class RealExamSettings
 
     public function resultVisibility(): string
     {
-        return in_array($this->data['result_visibility'] ?? 'score_only', ['score_only', 'full_review'], true)
-            ? $this->data['result_visibility']
+        $visibility = $this->data['result_visibility'] ?? 'score_only';
+
+        return in_array($visibility, ['score_only', 'full_review'], true)
+            ? $visibility
             : 'score_only';
     }
 
+    /** Violation score at which the student is warned (per-attempt). */
+    public function escalationWarnAt(): int
+    {
+        return max(1, (int) ($this->data['escalation_warn_at'] ?? 3));
+    }
+
+    /** Violation score at which the attempt locks pending re-auth (per-attempt). */
+    public function escalationLockAt(): int
+    {
+        return max(2, (int) ($this->data['escalation_lock_at'] ?? 5));
+    }
     /** Override map for event violation weights (event_type => weight). */
     public function violationWeights(): array
     {
@@ -107,6 +122,8 @@ final class RealExamSettings
             'multiple_tab_detection' => (bool) ($this->data['multiple_tab_detection'] ?? true),
             'network_disconnect_policy' => $this->submitsOnDisconnect() ? 'submit' : 'resume',
             'result_visibility' => $this->resultVisibility(),
+            'escalation_warn_at' => $this->escalationWarnAt(),
+            'escalation_lock_at' => $this->escalationLockAt(),
         ];
     }
 
@@ -128,6 +145,17 @@ final class RealExamSettings
         }
         if (isset($input['network_disconnect_policy']) && ! in_array($input['network_disconnect_policy'], ['resume', 'submit'], true)) {
             $errors['network_disconnect_policy'] = 'network_disconnect_policy must be resume or submit.';
+        }
+        foreach (['escalation_warn_at' => [1, 100], 'escalation_lock_at' => [2, 100]] as $tKey => [$tMin, $tMax]) {
+            if (isset($input[$tKey]) && (!is_numeric($input[$tKey]) || (int) $input[$tKey] < $tMin || (int) $input[$tKey] > $tMax)) {
+                $errors[$tKey] = "{$tKey} must be an integer between {$tMin} and {$tMax}.";
+            }
+        }
+        // Escalation thresholds must be ordered: lock never below warn.
+        $warn = isset($input['escalation_warn_at']) ? (int) $input['escalation_warn_at'] : null;
+        $lock = isset($input['escalation_lock_at']) ? (int) $input['escalation_lock_at'] : null;
+        if ($warn !== null && $lock !== null && $lock < $warn) {
+            $errors['escalation_lock_at'] = 'escalation_lock_at must be greater than or equal to escalation_warn_at.';
         }
         if (isset($input['result_visibility']) && ! in_array($input['result_visibility'], ['score_only', 'full_review'], true)) {
             $errors['result_visibility'] = 'result_visibility must be score_only or full_review.';

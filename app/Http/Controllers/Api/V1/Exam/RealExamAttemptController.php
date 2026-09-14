@@ -126,6 +126,10 @@ class RealExamAttemptController extends BaseController
             return $this->errorResponse('This exam attempt has expired.', 423);
         }
 
+        if ($fresh->attempt_status !== 'active') {
+            return $this->errorResponse('This exam attempt has ended.', 423);
+        }
+
         $order = $fresh->question_order ?: [];
         $byId = $fresh->exam->questions->getDictionary();
 
@@ -261,6 +265,33 @@ class RealExamAttemptController extends BaseController
         ], 'Event recorded.');
     }
 
+    /**
+     * POST /real-exam-attempts/{attempt}/reauthorize
+     * Unlocks an escalation-locked attempt after the student re-enters their
+     * account password. The timer keeps running; the event is audited.
+     */
+    public function reauthorize(Request $request, ExamAttempt $attempt): JsonResponse
+    {
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
+
+        $request->validate([
+            'password' => 'required|string|max:255',
+        ]);
+
+        [$status, $data, $error] = RealExamService::reauthorize(
+            $attempt->fresh(),
+            $request->user(),
+            (string) $request->input('password')
+        );
+
+        if ($error !== null) {
+            return $this->errorResponse($error, $status);
+        }
+
+        return $this->successResponse($data, 'Attempt unlocked.');
+    }
     /**
      * POST /real-exam-attempts/{attempt}/submit
      * Final submission; graded by the backend. Idempotent.

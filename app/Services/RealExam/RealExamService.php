@@ -76,6 +76,18 @@ final class RealExamService
             // the limit/active-session checks below cannot both pass.
             $lockedExam = Exam::whereKey($exam->id)->lockForUpdate()->first();
 
+            // Resume-first: an existing active session (e.g. page refresh)
+            // is resumed, never counted against the attempt limit.
+            $active = ExamAttempt::where('exam_id', $exam->id)
+                ->where('user_id', $user->id)
+                ->where('attempt_status', 'active')
+                ->lockForUpdate()
+                ->first();
+
+            if ($active) {
+                return [409, null, 'You already have an active session for this exam. Resume it instead.'];
+            }
+
             $used = ExamAttempt::where('exam_id', $exam->id)
                 ->where('user_id', $user->id)
                 ->whereIn('attempt_status', ['active', 'submitted', 'completed', 'graded'])
@@ -85,16 +97,6 @@ final class RealExamService
                 return [403, null, 'Attempt limit reached for this exam.'];
             }
 
-            $active = ExamAttempt::where('exam_id', $exam->id)
-                ->where('user_id', $user->id)
-                ->whereIn('attempt_status', ['active'])
-                ->lockForUpdate()
-                ->first();
-
-            if ($active) {
-                // Never silently create a parallel session.
-                return [409, null, 'You already have an active session for this exam. Resume it instead.'];
-            }
 
             $usedActive = ExamAttempt::where('exam_id', $exam->id)
                 ->where('user_id', $user->id)
@@ -210,6 +212,10 @@ final class RealExamService
     {
         if ((int) $attempt->user_id !== (int) $user->id) {
             return [403, null, 'Unauthorized'];
+        }
+
+        if ($attempt->attempt_status === 'locked') {
+            return [423, null, 'This attempt is locked. Re-enter your account password to continue.'];
         }
 
         if ($attempt->attempt_status !== 'active') {
@@ -414,7 +420,7 @@ final class RealExamService
      * Record a reported anti-cheating event: validates the type, applies the
      * configured violation weight, and auto-submits when the threshold is hit.
      *
-     * @return array{0:AppModelsExamAttemptEvent|null,1:int,2:?string} [event, newScore, error]
+     * @return array{0:\App\Models\ExamAttemptEvent|null,1:int,2:?string} [event, newScore, error]
      */
     public static function recordEvent(ExamAttempt $attempt, $user, string $type, array $metadata = [], string $source = 'client'): array
     {
@@ -436,11 +442,32 @@ final class RealExamService
                 return;
             }
 
-            $score = (int) $locked->violation_score + $weight;
+            $prevScore = (int) $locked->violation_score;
+            $score = $prevScore + $weight;
             $locked->forceFill(['violation_score' => $score, 'last_activity_at' => now()])->save();
 
             $meta = array_merge(['source' => $source], $metadata);
             $event = self::writeEvent($locked, $user, $type, $severity, $weight, $meta);
+
+            // Warn escalation: fires once, when the score first reaches the
+            // warn threshold (crossing guard, so weight jumps cannot skip it).
+            $warnAt = $settings->escalationWarnAt();
+            if ($weight > 0 && $prevScore < $warnAt && $score >= $warnAt) {
+                self::writeEvent($locked, $user, RealExamEventTypes::ESCALATION_WARNED, RealExamEventTypes::SEVERITY_MEDIUM, 0, ['score' => $score]);
+            }
+
+            // Lock escalation: only when auto-submit is disabled (otherwise the
+            // violation threshold auto-submits instead of locking).
+            $lockAt = $settings->escalationLockAt();
+            if (
+                ! $settings->autoSubmitOnThreshold()
+                && $weight > 0
+                && $prevScore < $lockAt
+                && $score >= $lockAt
+            ) {
+                self::writeEvent($locked, $user, RealExamEventTypes::ESCALATION_LOCKED, RealExamEventTypes::SEVERITY_HIGH, 0, ['score' => $score]);
+                $locked->forceFill(['attempt_status' => 'locked'])->save();
+            }
 
             if (
                 $settings->autoSubmitOnThreshold()
@@ -456,6 +483,42 @@ final class RealExamService
         return [$event, $score, null];
     }
 
+    /**
+     * Escalation re-auth: verifies the student's own account password and
+     * unlocks a locked attempt. The timer keeps running (expires_at is never
+     * touched); every attempt, successful or not, is logged.
+     *
+     * @return array{0:int,1:array<string,mixed>|null,2:?string}
+     */
+    public static function reauthorize(ExamAttempt $attempt, $user, string $password): array
+    {
+        if ((int) $attempt->user_id !== (int) $user->id) {
+            return [404, null, 'Attempt not found.'];
+        }
+
+        if ($attempt->attempt_status !== 'locked') {
+            return [422, null, 'This attempt is not locked.'];
+        }
+
+        if (! \Hash::check($password, $user->password)) {
+            self::writeEvent($attempt, $user, RealExamEventTypes::ESCALATION_LOCKED, RealExamEventTypes::SEVERITY_HIGH, 0, ['reauth' => 'failed']);
+
+            return [422, null, 'Incorrect password.'];
+        }
+
+        DB::transaction(function () use ($attempt, $user) {
+            $locked = ExamAttempt::whereKey($attempt->id)->lockForUpdate()->first();
+
+            if (! $locked || $locked->attempt_status !== 'locked') {
+                return;
+            }
+
+            $locked->forceFill(['attempt_status' => 'active', 'last_activity_at' => now()])->save();
+            self::writeEvent($locked, $user, RealExamEventTypes::ESCALATION_REAUTHORIZED, RealExamEventTypes::SEVERITY_INFO, 0, ['reauth' => 'success']);
+        });
+
+        return [200, self::attemptSnapshot($attempt->fresh()), null];
+    }
     /** Whether an active attempt has passed its expires_at. */
     public static function isExpired(ExamAttempt $attempt): bool
     {
@@ -481,7 +544,7 @@ final class RealExamService
             'server_time' => now()->toIso8601String(),
             'remaining_seconds' => $active ? $attempt->getRemainingTime() : 0,
             'total_questions' => (int) $attempt->total_questions,
-            'answered_count' => AppModelsStudentAnswer::where('attempt_id', $attempt->id)->whereNotNull('selected_option_id')->orWhere(function ($q) use ($attempt) { $q->where('attempt_id', $attempt->id)->whereNotNull('answer_text'); })->count(),
+            'answered_count' => \App\Models\StudentAnswer::where('attempt_id', $attempt->id)->whereNotNull('selected_option_id')->orWhere(function ($q) use ($attempt) { $q->where('attempt_id', $attempt->id)->whereNotNull('answer_text'); })->count(),
             'question_order' => $attempt->question_order ?: [],
             'violation_score' => (int) $attempt->violation_score,
             'violation_threshold' => $settings->violationThreshold(),
@@ -500,8 +563,8 @@ final class RealExamService
         string $severity,
         int $weight,
         array $metadata = []
-    ): AppModelsExamAttemptEvent {
-        return AppModelsExamAttemptEvent::create([
+    ): \App\Models\ExamAttemptEvent {
+        return \App\Models\ExamAttemptEvent::create([
             'attempt_id' => $attempt->id,
             'exam_id' => $attempt->exam_id,
             'user_id' => $user?->id ?? $attempt->user_id,

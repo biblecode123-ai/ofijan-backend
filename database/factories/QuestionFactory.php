@@ -15,7 +15,6 @@ class QuestionFactory extends Factory
     public function definition(): array
     {
         return [
-            'exam_id'       => Exam::factory(),
             'topic_id'      => Topic::factory(),
             'question_text' => fake()->sentence(6),
             'question_type' => 'multiple_choice',
