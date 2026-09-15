@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Dashboard\AdminController;
 use App\Http\Controllers\Api\V1\Dashboard\AnalyticsController;
 use App\Http\Controllers\Api\V1\Dashboard\AdminAnalyticsController;
+use App\Http\Controllers\Api\V1\Dashboard\StudentEngagementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,6 +35,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('/admin/exam-categories/analytics', [AdminAnalyticsController::class, 'getCategoryAnalytics']);
     Route::get('/admin/exams/analytics', [AdminAnalyticsController::class, 'getExamAnalytics']);
     Route::get('/admin/dashboard/stats', [AdminAnalyticsController::class, 'getDashboardStats']);
+
+    // Student Engagement & Activity Analytics (derived from domain records)
+    Route::get('/admin/analytics/student-engagement/overview', [StudentEngagementController::class, 'overview']);
+    Route::get('/admin/analytics/student-engagement/departments', [StudentEngagementController::class, 'departments']);
+    Route::get('/admin/analytics/student-engagement/universities', [StudentEngagementController::class, 'universities']);
+    Route::get('/admin/analytics/student-engagement/trend', [StudentEngagementController::class, 'trend']);
+    Route::get('/admin/analytics/student-engagement/features', [StudentEngagementController::class, 'features']);
+    Route::get('/admin/analytics/student-engagement/breakdown', [StudentEngagementController::class, 'breakdown']);
 
     // Reports
     Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
