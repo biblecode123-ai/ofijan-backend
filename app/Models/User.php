@@ -151,7 +151,11 @@ class User extends Authenticatable
      */
     public function sendPasswordResetNotification($token)
     {
-        $baseUrl = config('app.url') ?? url('/');
+        // The reset link must land on the SPA (which then calls the API),
+        // mirroring the verification-link routing. Falls back to APP_URL
+        // when no frontend origin is configured.
+        $frontend = rtrim((string) config('app.frontend_url'), '/');
+        $baseUrl = $frontend !== '' ? $frontend : (config('app.url') ?? url('/'));
         $url = $baseUrl.'/reset-password?token='.$token.'&email='.urlencode($this->email);
 
         $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));

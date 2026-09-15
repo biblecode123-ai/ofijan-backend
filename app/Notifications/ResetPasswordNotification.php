@@ -64,7 +64,7 @@ class ResetPasswordNotification extends Notification implements ShouldQueue
             ->action('Reset Password', $this->url)
             ->line('This password reset link will expire in 60 minutes.')
             ->line('If you did not request a password reset, please ignore this email or contact support if you have concerns.')
-            ->salutation('Best regards, '.config('app.name').' Team');
+            ->salutation('Best regards, The Ofijan Team');
     }
 
     /**

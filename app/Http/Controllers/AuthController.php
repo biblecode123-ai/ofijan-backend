@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
 use App\Models\UserActivityLog;
 use App\Models\User;
@@ -40,6 +41,15 @@ class AuthController extends Controller
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             // Create token for the user
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -222,14 +232,15 @@ class AuthController extends Controller
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,'.$user->id,
             'phone_number' => 'nullable|string|max:20',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user->update($request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']));
+        // F-3: telegram_chat_id is never client-writable — the notification
+        // target is owned exclusively by the verified bot link flow.
+        $user->update($request->only(['name', 'email', 'telegram_username']));
 
         // Reload role to ensure UserResource returns the correct slug
         $user->load('role');

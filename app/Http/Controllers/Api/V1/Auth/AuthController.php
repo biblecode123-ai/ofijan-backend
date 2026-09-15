@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\Role;
@@ -47,6 +48,15 @@ class AuthController extends BaseController
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -261,6 +271,15 @@ class AuthController extends BaseController
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
