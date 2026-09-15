@@ -10,6 +10,33 @@ class DVMExitExamQuestionsSeeder extends Seeder
     public function run(): void
     {
         $examId = 10050;
+        $userId = DB::table('users')->value('id') ?? 1;
+
+        if (!DB::table('exams')->where('id', $examId)->exists()) {
+            $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 1;
+            $deptId = DB::table('departments')->where('name', 'Veterinary Medicine')->whereNull('deleted_at')->value('id');
+            if (! $deptId) {
+                $deptId = DB::table('departments')->insertGetId([
+                    'name' => 'Veterinary Medicine',
+                    'college_id' => 1,
+                    'exam_category_id' => $categoryId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            DB::table('exams')->insert([
+                'id' => $examId,
+                'exam_title' => 'Doctor of Veterinary Medicine (DVM) National Exit Examination',
+                'category_id' => $categoryId,
+                'department_id' => $deptId,
+                'total_time' => 180,
+                'passing_percentage' => 50,
+                'is_active' => 1,
+                'created_by' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
         $existing = DB::table('exam_questions')->where('exam_id', $examId)->count();
         if ($existing > 0) {
@@ -1126,6 +1153,7 @@ class DVMExitExamQuestionsSeeder extends Seeder
             ],
         ];
 
+        $userId = DB::table('users')->value('id') ?? 1;
         $created = 0;
         foreach ($questions as $i => $q) {
             $order = $i + 1;
@@ -1136,7 +1164,7 @@ class DVMExitExamQuestionsSeeder extends Seeder
                 'explanation' => $q['explanation'],
                 'bloom_level' => $q['bloom_level'] ?? 'apply',
                 'difficulty' => $q['difficulty'] ?? 'medium',
-                'created_by' => 1,
+                'created_by' => $userId,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

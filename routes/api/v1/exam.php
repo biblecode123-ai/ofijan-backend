@@ -4,6 +4,7 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
+use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use Illuminate\Support\Facades\Route;
 
@@ -129,5 +130,29 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/exam-attempts/{id}/extend-time', [ExamAttemptController::class, 'extendTime']);
         Route::post('/exam-attempts/{id}/grade', [ExamAttemptController::class, 'manualGrade']);
         Route::post('/exam-attempts/auto-submit-expired', [ExamAttemptController::class, 'autoSubmitExpired']);
+    });
+});
+
+// ---------- REAL EXAM (high-control mode) ----------
+Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
+        ->middleware('throttle:password');
+    Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
+        ->middleware('throttle:password');
+
+    Route::prefix('/real-exam-attempts/{attempt}')->group(function () {
+        Route::get('/', [RealExamAttemptController::class, 'show']);
+        Route::get('/questions', [RealExamAttemptController::class, 'questions'])
+            ->middleware('throttle:exam-content');
+        Route::post('/answers', [RealExamAttemptController::class, 'saveAnswer'])
+            ->middleware('throttle:60,1');
+        Route::post('/heartbeat', [RealExamAttemptController::class, 'heartbeat'])
+            ->middleware('throttle:120,1');
+        Route::post('/events', [RealExamAttemptController::class, 'reportEvent'])
+            ->middleware('throttle:60,1');
+        Route::post('/reauthorize', [RealExamAttemptController::class, 'reauthorize'])
+            ->middleware('throttle:password');
+        Route::post('/submit', [RealExamAttemptController::class, 'submit'])
+            ->middleware('throttle:10,1');
     });
 });

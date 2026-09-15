@@ -11,13 +11,23 @@ class ComputerScienceExitExam2018Seeder extends Seeder
     public function run()
     {
         $examId = 10007;
+        $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
+        if (! $categoryId) {
+            $categoryId = DB::table('exam_categories')->insertGetId([
+                'name' => 'Exit Exam',
+                'slug' => 'exit-exam',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         // Ensure exam exists or create it
         $examExists = DB::table('exams')->where('id', $examId)->exists();
         if (! $examExists) {
             DB::table('exams')->insert([
                 'id' => $examId,
                 'exam_title' => 'Computer Science Exit Exam 2018',
-                'category_id' => DB::table('exam_categories')->where('slug', 'exit-exam')->value('id'),
+                'category_id' => $categoryId,
                 // 'exam_type' column omitted as it may not exist in current schema
 
                 'total_time' => 120,
@@ -33,6 +43,10 @@ class ComputerScienceExitExam2018Seeder extends Seeder
             return;
         }
         $questions = json_decode(File::get($jsonPath), true);
+        if (!is_array($questions)) {
+            $this->command->error('Invalid JSON in ' . $jsonPath);
+            return;
+        }
         foreach ($questions as $questionData) {
             // Insert or get existing question
             $question = DB::table('questions')
@@ -52,18 +66,23 @@ class ComputerScienceExitExam2018Seeder extends Seeder
                 $questionId = $question->id;
             }
 
-            // Options (assume array of ['label'=>..., 'option_text'=>...])
+            // Options
             if (!empty($questionData['options'])) {
                 foreach ($questionData['options'] as $opt) {
+                    $label = $opt['label'] ?? $opt['option_label'] ?? 'a';
+                    $text = $opt['text'] ?? $opt['option_text'] ?? '';
+                    $isCorrect = $opt['is_correct'] ?? 0;
+
                     $exists = DB::table('question_options')
                         ->where('question_id', $questionId)
-                        ->where('label', $opt['label'])
+                        ->where('option_label', $label)
                         ->exists();
                     if (! $exists) {
                         DB::table('question_options')->insert([
                             'question_id' => $questionId,
-                            'label'       => $opt['label'],
-                            'option_text' => $opt['option_text'],
+                            'option_label'=> $label,
+                            'option_text' => $text,
+                            'is_correct'  => $isCorrect,
                             'created_at'  => now(),
                             'updated_at'  => now(),
                         ]);

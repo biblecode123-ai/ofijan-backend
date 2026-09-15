@@ -10,10 +10,13 @@ use App\Models\Affiliate\AffiliateWithdrawal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Traits\SkipsOnSqliteForeignKeys;
 
 class AffiliateAuthorizationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SkipsOnSqliteForeignKeys {
+        SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    }
 
     protected User $admin;
     protected User $student;

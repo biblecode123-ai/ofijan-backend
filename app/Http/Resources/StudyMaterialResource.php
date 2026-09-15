@@ -19,6 +19,9 @@ class StudyMaterialResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
+            'level' => $this->level,
+            'status' => $this->status,
+            'department_id' => $this->department_id,
             'material_type' => $this->material_type,
             'youtube_id' => $this->youtube_id,
             'file_path' => $this->file_path,
@@ -31,9 +34,17 @@ class StudyMaterialResource extends JsonResource
             'chapter_id' => $this->chapter_id,
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
-            'content' => $this->content,
-            'extracted_content' => $this->when($this->extracted_content, $this->extracted_content),
-            'cleaned_content' => $this->when($this->cleaned_content, $this->cleaned_content),
+            // Full note content is staff-only: students must read short notes
+            // through the protected viewer endpoint (auth + entitlement + rate
+            // limit + sanitize + access logging). Generic material detail is for
+            // CMS editing, so raw content never reaches student payloads.
+            // Full note content is staff-only: students must read short notes
+            // through the protected viewer endpoint (auth + entitlement + rate
+            // limit + sanitize + access logging). Generic material detail is
+            // for CMS editing, so raw content never reaches student payloads.
+            'content' => $this->when(self::staffContentAllowed(), $this->content),
+            'extracted_content' => $this->when(self::staffContentAllowed() && $this->extracted_content, $this->extracted_content),
+            'cleaned_content' => $this->when(self::staffContentAllowed() && $this->cleaned_content, $this->cleaned_content),
             'content_indexed' => $this->content_indexed,
             'indexed_at' => $this->indexed_at,
             'created_by' => $this->created_by,
@@ -57,5 +68,16 @@ class StudyMaterialResource extends JsonResource
             'sub_topic' => new SubTopicResource($this->whenLoaded('subTopic')),
             'creator' => new UserResource($this->whenLoaded('creator')),
         ];
+    }
+
+    /**
+     * Whether the current request comes from CMS staff (admin/encoder/teacher).
+     * Evaluated once per serialization; guests/students always get false.
+     */
+    private static function staffContentAllowed(): bool
+    {
+        $user = function_exists('request') ? request()->user('sanctum') : null;
+
+        return \App\Services\EntitlementService::isStaff($user);
     }
 }

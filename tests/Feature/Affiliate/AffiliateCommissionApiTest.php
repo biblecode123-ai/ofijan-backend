@@ -7,10 +7,13 @@ use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Traits\SkipsOnSqliteForeignKeys;
 
 class AffiliateCommissionApiTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SkipsOnSqliteForeignKeys {
+        SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    }
 
     protected User $admin;
     protected AffiliatePromoter $promoter;

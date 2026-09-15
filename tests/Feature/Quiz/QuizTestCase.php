@@ -51,6 +51,7 @@ abstract class QuizTestCase extends TestCase
             'question_type' => 'multiple_choice',
             'approved' => true,
             'points' => $points,
+            'created_by' => User::factory()->create()->id,
         ]);
 
         ExamQuestion::create([

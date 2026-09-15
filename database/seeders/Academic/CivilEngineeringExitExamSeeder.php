@@ -9,6 +9,7 @@ class CivilEngineeringExitExamSeeder extends Seeder
 {
     public function run(): void
     {
+        $userId = DB::table('users')->value('id') ?? 1;
         $examId = 10024;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
         if (!$categoryId) {
@@ -55,7 +56,7 @@ class CivilEngineeringExitExamSeeder extends Seeder
             'course_id' => 36,
             'total_time' => 180,
             'is_active' => 1,
-            'created_by' => 3,
+            'created_by' => $userId,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -1299,7 +1300,7 @@ class CivilEngineeringExitExamSeeder extends Seeder
                 'answer' => $q['answer'],
                 'explanation' => $q['explanation'],
                 'bloom_level' => $q['bloom_level'] ?? null,
-                'created_by' => 3,
+                'created_by' => $userId,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

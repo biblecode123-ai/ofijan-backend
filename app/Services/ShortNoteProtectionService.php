@@ -30,6 +30,8 @@ class ShortNoteProtectionService
             'short_note_print_disabled' => true,
             'short_note_download_disabled' => true,
             'short_note_rate_limit_per_minute' => 30,
+            'short_note_escalation_warn_at' => 3,
+            'short_note_escalation_lock_at' => 5,
         ];
 
         $settings = $defaults;
@@ -62,6 +64,8 @@ class ShortNoteProtectionService
             'copy_protection' => (bool) $s['short_note_copy_protection_enabled'],
             'print_disabled' => (bool) $s['short_note_print_disabled'],
             'download_disabled' => (bool) $s['short_note_download_disabled'],
+            'escalation_warn_at' => max(1, (int) $s['short_note_escalation_warn_at']),
+            'escalation_lock_at' => max(2, (int) $s['short_note_escalation_lock_at']),
         ];
     }
 

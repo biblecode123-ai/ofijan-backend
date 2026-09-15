@@ -9,6 +9,7 @@ use App\Services\EntitlementService;
 use App\Services\ShortNoteProtectionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 
@@ -127,5 +128,68 @@ class StudentShortNoteController extends BaseController
         }
 
         return $this->resourceResponse(new StudentShortNoteResource($material));
+    }
+
+    /**
+     * Client-side protection telemetry: copy/screenshot/print attempts and
+     * blur escapes reported by the viewer. Behind auth + rate limiting;
+     * event names are strictly allowlisted and the note must be a real
+     * short note, so the audit trail cannot be polluted with noise.
+     */
+    public function reportProtectionEvents(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'event' => ['required', 'string', 'in:copy_attempt,save_attempt,print_attempt,screenshot_attempt,focus_loss,escape_blur_attempt,escalation_locked'],
+        ]);
+
+        $exists = StudyMaterial::query()
+            ->where('type', 'short_note')
+            ->whereKey($id)
+            ->exists();
+
+        if (! $exists) {
+            return $this->errorResponse('Short note not found.', 404);
+        }
+
+        $user = $request->user();
+        $eventName = (string) $request->string('event');
+
+        try {
+            \App\Models\UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'short_note_protection_event_' . $eventName,
+                'reference_id' => $id,
+                "description" => "Client reported '{$eventName}' on short note #{$id}",
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('short_note_protection_event_log_failed', ['error' => $e->getMessage()]);
+        }
+
+        return $this->successResponse(null, 'Event recorded.');
+    }
+
+
+    /**
+     * Progressive-escalation re-authentication: a student whose viewer has
+     * been locked (repeated protection violations) must confirm their own
+     * account password to continue reading. Hash-verified server-side,
+     * rate-limited by the same throttle as the viewer, fully audited.
+     */
+    public function reauthorize(Request $request, int $id): JsonResponse
+    {
+        $request->validate(['password' => ['required', 'string']]);
+
+        $user = $request->user();
+
+        if (! Hash::check((string) $request->input('password'), $user->password)) {
+            ShortNoteProtectionService::logAccess($user, StudyMaterial::findOrNew($id), 'reauth_failed', $request->ip(), (string) $request->userAgent());
+            return $this->errorResponse('Password incorrect. The note stays locked.', 422);
+        }
+
+        ShortNoteProtectionService::logAccess($user, StudyMaterial::findOrNew($id), 'reauthorized', $request->ip(), (string) $request->userAgent());
+
+        return $this->successResponse(null, 'Note unlocked for this session.');
     }
 }

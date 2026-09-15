@@ -71,6 +71,7 @@ class ExamAttempt extends Model
         'exam_mode_id',
         'score',
         'start_time',
+        'expires_at',
         'end_time',
         'completed_at',
         'session_id',
@@ -86,18 +87,36 @@ class ExamAttempt extends Model
         'points',
         'current_question_index',
         'attempt_status',
+        'attempt_number',
+        'session_token_hash',
+        'last_activity_at',
+        'violation_count',
+        'violation_score',
+        'auto_submitted_at',
+        'question_order',
+        'pass_mark',
+        'passed',
     ];
 
     protected $casts = [
         'score' => 'decimal:2',
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'expires_at' => 'datetime',
         'completed_at' => 'datetime',
         'extra_time_used' => 'integer',
         'time_expired' => 'boolean',
         'deleted_at' => 'datetime',
         'points' => 'integer',
         'current_question_index' => 'integer',
+        'pass_mark' => 'integer',
+        'passed' => 'boolean',
+        'last_activity_at' => 'datetime',
+        'auto_submitted_at' => 'datetime',
+        'question_order' => 'array',
+        'violation_count' => 'integer',
+        'violation_score' => 'integer',
+        'attempt_number' => 'integer',
     ];
 
     /**
@@ -148,6 +167,11 @@ class ExamAttempt extends Model
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
     }
 
+    public function events(): Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\ExamAttemptEvent::class, 'attempt_id');
+    }
+
     public function flags()
     {
         return $this->hasMany(QuestionFlag::class, 'attempt_id');
@@ -170,17 +194,50 @@ class ExamAttempt extends Model
     {
         return now()->diffInSeconds($this->start_time ?? $this->created_at);
     }
-
     public function hasTimeExpired(): bool
     {
-        $timeLimit = $this->exam?->total_time ?? 1440;
-        return $this->getTimeElapsed() >= $timeLimit;
+        if ($this->expires_at) {
+            return now()->gte($this->expires_at);
+        }
+
+        // Fallback for legacy attempts without expires_at: derive and persist it
+        $expiresAt = $this->exam?->getExpiresAtFor($this->start_time ?? $this->created_at);
+        if ($expiresAt && ($this->status === 'started' || $this->status === 'in_progress')) {
+            $this->forceFill(['expires_at' => $expiresAt])->saveQuietly();
+        }
+
+        return now()->gte($expiresAt ?? now()->addMinute());
     }
 
     public function getRemainingTime(): int
     {
-        $timeLimit = $this->exam?->total_time ?? 1440;
-        $remaining = $timeLimit - $this->getTimeElapsed();
-        return max(0, $remaining);
+        if (! $this->expires_at && in_array($this->status, ['started', 'in_progress'], true)) {
+            $this->hasTimeExpired(); // triggers derivation + persistence
+        }
+
+        return $this->expires_at
+            ? max(0, now()->diffInSeconds($this->expires_at, false))
+            : 0;
+    }
+
+    public function getExpiresAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->expires_at;
+    }
+
+
+
+    public function getEffectivePassMark(): float
+    {
+        return (float) ($this->pass_mark ?? $this->exam?->passing_percentage ?? 50);
+    }
+
+    public function getEffectivePassed(): bool
+    {
+        if ($this->passed !== null) {
+            return (bool) $this->passed;
+        }
+        $score = (float) ($this->score ?? 0);
+        return $score >= $this->getEffectivePassMark();
     }
 }

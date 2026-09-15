@@ -10,11 +10,7 @@ class CivilEngineeringModelExitExamQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::where('title', 'Civil Engineering Model Exit Exam 2 June 2023')->first();
-        if (!$exam) return;
 
-        DB::beginTransaction();
-        try {
             $questions = [
                 ['text' => 'Select the behavior of Stress-Strain curve for low concrete grade', 'options' => ['Sharper the peak of the curve', 'High failure strain', 'Less failure strain', 'The Behavior cannot be affected by the strength of the concrete'], 'answer' => 2],
                 ['text' => 'Which of the following design philosophy uses factor of safety for materials and loads?', 'options' => ['Working Stress Method', 'Ultimate Load Method', 'Limit state Design Method', 'Working Stress & Ultimate Load Method'], 'answer' => 2],
@@ -117,4 +113,65 @@ class CivilEngineeringModelExitExamQuestionsSeeder extends Seeder
                 ['text' => 'Which one is the correct sequence from the reservoir in the direction of the flow of water for the installation of a hydropower plant?', 'options' => ['Reservoir, Head Race Tunnel , surge tank, turbine, penstock', 'Reservoir, Head Race Tunnel, , surge tank, penstock , turbine', 'Reservoir, Head Race Tunnel , penstock, surge tank , turbine', 'Reservoir, Head Race Tunnel , surge tank, turbine , penstock'], 'answer' => 1],
                 ['text' => 'Which of the following application Software is used to analyze and solve the factor of safety of embankment dams for slope stability and locate phreatic line through the body of the dam?', 'options' => ['Crop WAT', 'HEC-RAS', 'GeoSLOPE', 'ArcGIS'], 'answer' => 2],
                 ['text' => 'A reservoir of glycerin has a mass of 1200Kg and a volume of 0.952m3. The glycerin weight (W); mass density (ρ); Specific weight (γ); and Specific gravity (Sg) respectively are______', 'options' => ['11,870N , 1161kg/m3 , 11.36KN/m3 , 1.36', '12,770N , 1361kg/m3 , 12.56KN/m3 , 1.16', '11,670N , 1061kg/m3 , 11.66KN/m3 , 1.36', '11,770N , 1261kg/m3 , 12.36KN/m3 , 1.26'], 'answer' => 3],
-            ];', filePath: 'C:\Users\PC\Documents\ofijan-backend\database\seeders\CivilEngineeringModelExitExamQuestionsSeeder.php')
+            ];
+
+        $exam = Exam::where('exam_title', 'Civil Engineering Model Exit Exam 2 June 2023')->first();
+        if (!$exam) {
+            $this->command->error('Exam not found! Run CivilEngineeringModelExitExamSeeder first.');
+            return;
+        }
+
+        // questions.topic_id is a required FK; prefer a Civil Engineering topic.
+        $topicId = DB::table('topics')->where('topic_name', 'Civil Engineering')->value('id')
+            ?? DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
+
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
+            }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+}

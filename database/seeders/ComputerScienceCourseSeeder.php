@@ -13,6 +13,9 @@ class ComputerScienceCourseSeeder extends Seeder
     {
         $dept = Department::firstOrCreate(['name' => 'Computer Science'], ['abbreviation' => 'CoSc', 'college_id' => 1]);
         $courses = [
+            ['code' => 'CoSc1012', 'name' => 'Computer Programming', 'credit_hours' => 3],
+            ['code' => 'CoSc2041', 'name' => 'Fundamentals of Database Systems', 'credit_hours' => 3],
+            ['code' => 'CoSc2042', 'name' => 'Advanced Database Systems', 'credit_hours' => 3],
             ['code' => 'CoSc1001', 'name' => 'Software Engineering', 'credit_hours' => 3],
             ['code' => 'CoSc1002', 'name' => 'Web Programming', 'credit_hours' => 4],
             ['code' => 'CoSc1003', 'name' => 'Fundamental of Database Systems', 'credit_hours' => 3],

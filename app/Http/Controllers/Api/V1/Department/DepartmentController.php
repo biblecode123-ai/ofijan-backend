@@ -48,6 +48,17 @@ class DepartmentController extends BaseController
     }
 
     /**
+     * Correlated subquery: distinct questions across this
+     * department's non-deleted exams (the exam_questions pivot - the same
+     * basis the student-facing exam listing uses, so the numbers reconcile).
+     */
+    private function questionsCountSql(): string
+    {
+        return '(select count(distinct `exam_questions`.`question_id`) from `exam_questions` inner join `exams` on `exams`.`id` = `exam_questions`.`exam_id`'
+            . ' where `exams`.`department_id` = `departments`.`id` and `exams`.`deleted_at` is null)';
+    }
+
+    /**
      * Get a paginated list of all departments.
      *
      * @return \Illuminate\Http\JsonResponse
@@ -55,7 +66,12 @@ class DepartmentController extends BaseController
     public function index(): JsonResponse
     {
         try {
-            $departments = Department::with(['college', 'examCategory'])->withCount('exams')->paginate(10);
+            $departments = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->with(['college', 'examCategory'])
+                ->withCount('exams')
+                ->paginate(10);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments');
@@ -71,7 +87,10 @@ class DepartmentController extends BaseController
     public function indexByCollege($collegeId): JsonResponse
     {
         try {
-            $departments = Department::where('college_id', $collegeId)
+            $departments = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->where('college_id', $collegeId)
                 ->with('examCategory')
                 ->withCount('exams')
                 ->paginate(10);
@@ -90,7 +109,12 @@ class DepartmentController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $department = Department::with(['college', 'examCategory', 'exams'])->findOrFail($id);
+            $department = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->with(['college', 'examCategory', 'exams'])
+                ->withCount('exams')
+                ->findOrFail($id);
             return $this->successResponse($department, 'Department retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Department not found');

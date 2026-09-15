@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -127,6 +128,10 @@ class Handler extends ExceptionHandler
 
         if ($exception instanceof AuthorizationException) {
             return $this->buildJsonResponse(403, 'Unauthorized', $exception->getMessage(), version: $version);
+        }
+
+        if ($exception instanceof HttpException) {
+            return $this->buildJsonResponse($exception->getStatusCode(), 'Request denied', $exception->getMessage() ?: 'Request denied', version: $version);
         }
 
         if ($exception instanceof TooManyRequestsHttpException) {

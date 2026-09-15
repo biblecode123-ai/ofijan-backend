@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('key', 100)->unique();
             $table->text('value');
-            $table->enum('group', ['referral', 'learning', 'social', 'session', 'limits', 'premium'])->default('learning');
+            $table->enum('group', ['referral', 'learning', 'social', 'session', 'limits', 'premium', 'quiz'])->default('learning');
             $table->string('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();

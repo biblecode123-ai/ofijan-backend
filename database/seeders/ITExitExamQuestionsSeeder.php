@@ -10,8 +10,19 @@ class ITExitExamQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(['title' => 'Information Technology (BSC) Exit Exam'], ['exam_category_id' => 1]);
-        
+        // The exams table uses exam_title + category_id (there are no
+        // title/exam_category_id columns), and questions need created_by plus
+        // an exam_questions pivot row to actually appear on the exam.
+        $exam = Exam::updateOrCreate(
+            ['exam_title' => 'Information Technology (BSC) Exit Exam'],
+            [
+                'category_id' => 3,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1,
+            ]
+        );
+
         $questions = [
             ['text' => 'It\'s possible to have several methods with the same name that each operate on different type or numbers of arguments. This feature is called method _____', 'options' => ['activation', 'expression', 'overflow', 'overloading'], 'answer' => 3],
             ['text' => '_____ is a built in function that return lower bound of an array.', 'options' => ['BRbound()', 'LRbound()', 'Lowbound()', 'Lbound()'], 'answer' => 3],
@@ -86,27 +97,61 @@ class ITExitExamQuestionsSeeder extends Seeder
             ['text' => 'One of the following is a reason that the Ethernet protocol uses physical addresses?', 'options' => ['It defines a logical address scheme for devices.', 'It uniquely identifies devices at layer 2.', 'It creates a differentiation between layer 2 and layer 3 communications.', 'It allows the node to decide if the device is remote or local.'], 'answer' => 1],
             ['text' => 'Based on IEE standard, how many bits is the OUI assigned?', 'options' => ['48 bits', '6 bits', '24 bits', '22 bits'], 'answer' => 2],
             ['text' => 'Which of the following is false to compiling and executing an app with multiple classes?', 'options' => ['The javac command can compile multiple classes at once', 'Simply list the source-code filenames after the command with each filename separated by a space from the next', 'The asterisk (*) in java.* indicates that all files in the current directory ending with the filename extension "java" should be compiled', 'If the directory containing the app includes only one app\'s files, you can compile all of its classes with the command javac *.java'], 'answer' => 2],
-        ];
+            ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads - without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

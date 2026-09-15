@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,8 +10,19 @@ class MiscPaperQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
-        $exam = Exam::updateOrCreate(['title' => 'Misc Paper Questions'], ['exam_category_id' => 1]);
-        
+        // The exams table uses exam_title + category_id (there are no
+        // title/exam_category_id columns), and questions need created_by plus
+        // an exam_questions pivot row to actually appear on the exam.
+        $exam = Exam::updateOrCreate(
+            ['exam_title' => 'Misc Paper Questions'],
+            [
+                'category_id' => 3,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1,
+            ]
+        );
+
         $questions = [
             ['text' => 'For an Entity set Citizen, an attribute name "Address" consists of Street number, City, and Region. Such kind of attribute in a database is known as _____', 'options' => ['Derived Attribute', 'Complex Attribute', 'Composite Attribute', 'Multi-Valued Attribute'], 'answer' => 2],
             ['text' => 'Which of the following video connectors has an analog variety and a digital variety?', 'options' => ['DVI', 'VGA', 'DisplayPort', 'HDMI'], 'answer' => 0],
@@ -83,27 +92,61 @@ class MiscPaperQuestionsSeeder extends Seeder
             ['text' => '_____ is a powerful tool of object-oriented analysis; and can be used to drive the process of classical analysis, behavior analysis, and Learning Domain analysis.', 'options' => ['Measurement', 'Scenarios', 'Hierarchy', 'Documentation'], 'answer' => 1],
             ['text' => 'If you play music as a background (service), which of the following is not a state in the service lifecycle?', 'options' => ['Running', 'Destroyed', 'Start', 'Paused'], 'answer' => 2],
             ['text' => '_____ initializes app wide resources.', 'options' => ['MainActivity', 'activity_main.xml', 'Activity', 'AndroidManifest.xml'], 'answer' => 0],
-        ];
+            ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads - without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

@@ -3,20 +3,26 @@
 namespace Database\Seeders;
 
 use App\Models\Exam;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class CostManagementExamQuestionsSeeder extends Seeder
+class CostManagementQuestionsSeeder extends Seeder
 {
     public function run(): void
     {
+        // The exams table uses exam_title + category_id (there are no
+        // title/exam_category_id columns), and questions need created_by plus
+        // an exam_questions pivot row to actually appear on the exam.
         $exam = Exam::updateOrCreate(
-            ['title' => 'Cost and Management Accounting Model Exam'], 
-            ['exam_category_id' => 1] // Assuming category ID for Accounting/Management
+            ['exam_title' => 'Cost and Management Accounting Model Exam'],
+            [
+                'category_id' => 2,
+                'total_time' => 120,
+                'is_active' => true,
+                'created_by' => 1,
+            ]
         );
-        
+
         $questions = [
             ['text' => 'A co is preparing a tender for a new contract to build a bridge. The contracts manager has spent 40 hours researching the contract and preparing the tender. She is paid a fixed annual salary of Br 96,000 per year for working 48 weeks of 40 hours each. How much should be included in the relevant cost of building the bridge for contracts manager’s time?', 'options' => ['Br. 8,000', 'Br. 16,000', 'Br. 0', 'Br. 96,000'], 'answer' => 2],
             ['text' => 'Which products should be processed further? (X: 2500 units, Sell @ 3 vs 5, Cost 10000; Y: 1500 units, Sell @ 5 vs 10, Cost 8000; Z: 2000 units, Sell @ 8 vs 15, Cost 12000)', 'options' => ['X,Y and Z', 'X and Y', 'X only', 'Z only'], 'answer' => 3],
@@ -68,27 +74,61 @@ class CostManagementExamQuestionsSeeder extends Seeder
             ['text' => 'One of the following can increase breakeven point,', 'options' => ['Decrease in Variable cost', 'Decrease in Fixed cost', 'An increase in selling price', 'An increase in variable cost'], 'answer' => 3],
             ['text' => 'Which of the following is Correct about a Market based pricing approach', 'options' => ['Very competitive market that consider customers preference and ability to purchase.', 'Very competitive market that consider competitor capacities and reaction to market price.', 'An important form of market based pricing is target pricing.', 'All'], 'answer' => 3],
             ['text' => 'A firm has a negative contribution margin. To reach breakeven, it must;', 'options' => ['Increase Units selling Price', 'Increase sales volume', 'Decrease fixed cost', 'Decrease sales volume'], 'answer' => 0],
-        ];
+            ];
 
-        foreach ($questions as $q) {
-            $qId = DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
-                'question_text' => $q['text'],
-                'question_type' => 'multiple_choice',
-                'topic_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // questions.topic_id is a required FK.
+        $topicId = DB::table('topics')->min('id');
+        if (!$topicId) {
+            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+            return;
+        }
 
-            foreach ($q['options'] as $index => $option) {
-                DB::table('question_options')->insert([
-                    'question_id' => $qId,
-                    'option_text' => $option,
-                    'is_correct' => ($index === $q['answer']),
+        DB::beginTransaction();
+        try {
+            // Idempotent: clear previous seed of this exam before re-inserting,
+            // so re-running never duplicates questions.
+            $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
+            DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
+            DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
+
+            $order = 1;
+            $labels = ['a', 'b', 'c', 'd'];
+            foreach ($questions as $q) {
+                $qId = DB::table('questions')->insertGetId([
+                    'topic_id' => $topicId,
+                    'question_text' => $q['text'],
+                    'question_type' => 'multiple_choice',
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $i => $optText) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $qId,
+                        'option_label' => $labels[$i] ?? null,
+                        'option_text' => $optText,
+                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                // exam_questions pivot is what the exam engine reads - without
+                // it the exam would serve zero questions at runtime.
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $qId,
+                    'order_number' => $order++,
+                ]);
             }
+
+            DB::commit();
+            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
     }
 }

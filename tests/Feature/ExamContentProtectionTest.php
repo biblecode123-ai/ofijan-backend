@@ -81,7 +81,6 @@ class ExamContentProtectionTest extends TestCase
     public function students_cannot_list_the_question_bank()
     {
         $student = User::factory()->create();
-        $student->assignRole('student');
 
         $this->actingAs($student, 'sanctum')
             ->getJson('/api/v1/questions')
@@ -113,9 +112,7 @@ class ExamContentProtectionTest extends TestCase
     public function answer_submission_rejects_other_users_attempts()
     {
         $owner = User::factory()->create();
-        $owner->assignRole('student');
         $attacker = User::factory()->create();
-        $attacker->assignRole('student');
 
         $attempt = $this->attemptFor($owner);
         $question = $this->questionWithCorrectOption();
@@ -133,7 +130,6 @@ class ExamContentProtectionTest extends TestCase
     public function answer_submission_rejects_questions_outside_the_attempts_exam()
     {
         $student = User::factory()->create();
-        $student->assignRole('student');
 
         $attempt = $this->attemptFor($student);
         $question = $this->questionWithCorrectOption(); // not attached to the attempt's exam
@@ -151,7 +147,6 @@ class ExamContentProtectionTest extends TestCase
     public function answer_submission_rejects_completed_attempts()
     {
         $student = User::factory()->create();
-        $student->assignRole('student');
 
         $attempt = $this->attemptFor($student, ['status' => 'completed', 'end_time' => now()]);
         $question = $this->questionWithCorrectOption();
@@ -169,7 +164,6 @@ class ExamContentProtectionTest extends TestCase
     public function students_cannot_delete_questions()
     {
         $student = User::factory()->create();
-        $student->assignRole('student');
 
         $question = $this->questionWithCorrectOption();
 

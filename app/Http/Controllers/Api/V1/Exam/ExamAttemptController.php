@@ -310,6 +310,7 @@ class ExamAttemptController extends BaseController
             'exam_mode_id' => $examMode->id,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
+            'expires_at' => $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
@@ -778,6 +779,7 @@ class ExamAttemptController extends BaseController
 
         $attempt->update([
             'extra_time_used' => $newExtraTime,
+            'expires_at' => $attempt->expires_at ? $attempt->expires_at->copy()->addSeconds($additionalSeconds) : now()->addMinutes((int) $request->additional_minutes),
         ]);
 
         UserActivityLog::create([
@@ -796,6 +798,7 @@ class ExamAttemptController extends BaseController
             'success' => true,
             'message' => "Time extended by {$request->additional_minutes} minutes",
             'extra_time_used' => $newExtraTime,
+            'expires_at' => $attempt->fresh()->expires_at,
             'remaining_time' => $attempt->fresh()->getRemainingTime(),
         ]);
     }
@@ -900,7 +903,7 @@ class ExamAttemptController extends BaseController
 
         // Authorization check
         $user = auth()->user();
-        if ($user->role === 'student' && $attempt->user_id !== $user->id) {
+        if ($user->hasRole('student') && $attempt->user_id !== $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -1080,6 +1083,7 @@ class ExamAttemptController extends BaseController
                     'time_taken' => $attempt->time_taken,
                     'total_time' => $attempt->exam->total_time,
                     'start_time' => $attempt->start_time,
+                'expires_at' => $attempt->expires_at,
                     'end_time' => $attempt->end_time,
                     'completed_at' => $attempt->completed_at,
                 ],
@@ -1092,8 +1096,8 @@ class ExamAttemptController extends BaseController
                     'skipped_count' => $skippedCount,
                     'total_time_spent_seconds' => $totalTimeSpent,
                     'average_time_per_question' => $averageTimePerQuestion,
-                    'passed' => $attempt->score >= ($attempt->exam->passing_percentage ?? 50),
-                    'passing_percentage' => $attempt->exam->passing_percentage ?? 50,
+                    'passed' => $attempt->getEffectivePassed(),
+                    'passing_percentage' => $attempt->getEffectivePassMark(),
                 ],
 
                 // Question-by-question review
@@ -1266,8 +1270,8 @@ class ExamAttemptController extends BaseController
 
         foreach ($attempts as $attempt) {
             $score = (float) ($attempt->score ?? 0);
-            $passMark = (float) ($attempt->exam->passing_percentage ?? 50);
-            $passed = $score >= $passMark;
+            $passMark = $attempt->getEffectivePassMark();
+            $passed = $attempt->getEffectivePassed();
             if ($passed) {
                 $examsPassed++;
             } else {
@@ -1424,7 +1428,7 @@ class ExamAttemptController extends BaseController
                 'category' => $attempt->exam->category?->name,
                 'mode' => $attempt->examMode?->name,
                 'score' => $attempt->score,
-                'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
+                'passed' => $attempt->getEffectivePassed(),
                 'correct' => $attempt->correct_answers,
                 'total' => $attempt->total_questions,
             ];

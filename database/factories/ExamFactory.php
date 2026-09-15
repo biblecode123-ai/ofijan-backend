@@ -21,7 +21,6 @@ class ExamFactory extends Factory
         return [
             'exam_title' => fake()->sentence(3),
             'category_id' => ExamCategory::factory(),
-            'exam_type' => 'normal',
             'total_time' => 60,
             'created_by' => User::factory(),
         ];

@@ -21,7 +21,7 @@ class StudyAdminController extends Controller
         try {
             $query = StudyPlan::with([
                 'student.department:id,name',
-                'student.university:id,name',
+                'student.university:id,name_en,name_am',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
@@ -85,7 +85,7 @@ class StudyAdminController extends Controller
         try {
             $plan = StudyPlan::with([
                 'student.department:id,name',
-                'student.university:id,name',
+                'student.university:id,name_en,name_am',
                 'department:id,name',
                 'targets.course:id,name',
                 'targets.chapter:id,name',
@@ -98,9 +98,13 @@ class StudyAdminController extends Controller
             ])->findOrFail($id);
 
             return response()->json(new \App\Http\Resources\StudyPlanResource($plan));
-        } catch (\Exception $e) {
-            Log::error('StudyAdmin::planDetail error: ' . $e->getMessage());
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['message' => 'Study plan not found'], 404);
+        } catch (\Exception $e) {
+            // A server error must not masquerade as 404 — the CMS treats 404
+            // as "plan deleted" and silently bounces the admin to the list.
+            Log::error('StudyAdmin::planDetail error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to load study plan', 'error' => $e->getMessage()], 500);
         }
     }
 

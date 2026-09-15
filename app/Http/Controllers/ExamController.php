@@ -276,6 +276,14 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Real exam categories require a password.'], 422);
             }
 
+            // Category mode rules (server-enforced): Quiz = Gaming only,
+            // Real Exam = Real Exam Mode only (spec §3/§27).
+            $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+            if (! $modeCheck['ok']) {
+                return response()->json(['message' => $modeCheck['message']], 422);
+            }
+            $allowedModes = $modeCheck['modes'] ?? $allowedModes;
+
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
                 $data['created_by'] = auth()->id();
@@ -561,6 +569,30 @@ class ExamController extends Controller
         $audienceUserIds = $data['audience_user_ids'] ?? [];
         unset($data['audience_user_ids']);
 
+        // Category rules on update: mode enforcement + conversion guard.
+        // If the category is changing, block conversions that would rewrite
+        // the meaning of existing attempt history (spec §24).
+        $targetCategoryId = $data['category_id'] ?? $exam->category_id;
+        if ($targetCategoryId != $exam->category_id) {
+            $newCategory = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+            if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
+                $attemptCount = $exam->examAttempts()->count();
+                return response()->json([
+                    'message' => $attemptCount > 0
+                        ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
+                        : 'Cannot convert this exam between quiz and non-quiz categories.',
+                    'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
+                ], 422);
+            }
+        }
+
+        $category = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+        $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+        if (! $modeCheck['ok']) {
+            return response()->json(['message' => $modeCheck['message']], 422);
+        }
+        $allowedModes = $modeCheck['modes'] ?? $allowedModes;
+
         $exam->update($data);
 
         // Sync specific-student assignments
@@ -618,6 +650,7 @@ class ExamController extends Controller
             'shuffle_questions' => 'sometimes|boolean',
             'question_shuffle_seed' => 'sometimes|nullable|integer',
             'is_active' => 'sometimes|boolean',
+            'real_exam_settings' => 'sometimes|array',
         ]);
 
         if ($validator->fails()) {
@@ -631,7 +664,24 @@ class ExamController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $exam->update($validator->validated());
+        $data = $validator->validated();
+
+        // Real-exam settings (protection, watermark, escalation…) merge over
+        // the stored config: partial updates never wipe existing keys. The
+        // sanitizer validates and drops anything outside the allowlist.
+        if (array_key_exists('real_exam_settings', $data)) {
+            try {
+                $merged = array_merge(
+                    is_array($exam->real_exam_settings) ? $exam->real_exam_settings : [],
+                    $data['real_exam_settings']
+                );
+                $data['real_exam_settings'] = \App\Services\RealExam\RealExamSettings::sanitize($merged);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json(['errors' => ['real_exam_settings' => [$e->getMessage()]]], 422);
+            }
+        }
+
+        $exam->update($data);
 
         return response()->json([
             'message' => 'Exam settings updated successfully',

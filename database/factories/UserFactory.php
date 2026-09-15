@@ -66,9 +66,11 @@ class UserFactory extends Factory
     }
 
     /**
-     * Resolve a role id by slug from the roles table when it exists,
-     * falling back to the canonical seeded ids (1=admin, 2=student,
-     * 3=teacher, 4=encoder) so the factory works on fresh schemas.
+     * Resolve a role id by slug from the roles table when it exists.
+     * On a fresh schema the roles table is empty, so create the canonical
+     * role on demand — the hardcoded fallback ids below cannot satisfy
+     * users_role_id_foreign on MySQL (SQLite ignores the FK, which is why
+     * this only surfaced under MySQL).
      */
     private function roleIdFor(string $slug): int
     {
@@ -77,6 +79,13 @@ class UserFactory extends Factory
             if ($id !== null) {
                 return (int) $id;
             }
+
+            $role = Role::firstOrCreate(
+                ['slug' => $slug],
+                ['name' => ucfirst($slug), 'description' => ucfirst($slug)]
+            );
+
+            return (int) $role->id;
         }
 
         return ['admin' => 1, 'teacher' => 3, 'encoder' => 4][$slug] ?? 2;

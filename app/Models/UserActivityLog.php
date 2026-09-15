@@ -57,6 +57,11 @@ class UserActivityLog extends Model
      * Get the student (user) associated with this activity log.
      * Alias for user() relationship - used by controllers.
      */
+    /** The study material (short note) this event refers to, when any. */
+    public function note()
+    {
+        return $this->belongsTo(\App\Models\StudyMaterial::class, 'reference_id');
+    }
     public function student()
     {
         return $this->belongsTo(User::class, 'user_id');
