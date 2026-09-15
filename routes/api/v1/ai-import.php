@@ -14,6 +14,15 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('ai-import')-
     Route::get('/', [AIImportController::class, 'index']);
     Route::get('/documents', [AIImportController::class, 'index']);
     Route::get('/history', [AIImportController::class, 'history']);
+
+    // Review workflow for extracted questions (deterministic import)
+    Route::get('/{id}/items', [AIImportController::class, 'items']);
+    Route::post('/{id}/items/bulk-approve', [AIImportController::class, 'bulkApproveItems']);
+    Route::patch('/items/{itemId}', [AIImportController::class, 'updateItem']);
+    Route::post('/items/{itemId}/approve', [AIImportController::class, 'approveItem']);
+    Route::post('/items/{itemId}/reject', [AIImportController::class, 'rejectItem']);
+    Route::post('/{id}/import-approved', [AIImportController::class, 'importApproved']);
+
     Route::get('/{id}', [AIImportController::class, 'show']);
     Route::post('/{id}/process', [AIImportController::class, 'process']);
     Route::get('/{id}/preview', [AIImportController::class, 'preview']);

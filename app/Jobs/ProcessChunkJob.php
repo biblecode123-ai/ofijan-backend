@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\DocumentChunk;
-use App\Services\AIImport\AIImportService;
+use App\Services\AIImport\QuestionImportPipeline;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -27,7 +27,7 @@ class ProcessChunkJob implements ShouldQueue
 
         if ($chunk->status === 'completed') return;
 
-        $service = new AIImportService();
+        $service = app(QuestionImportPipeline::class);
         $service->processChunk($chunk);
 
         $document = $chunk->document;
