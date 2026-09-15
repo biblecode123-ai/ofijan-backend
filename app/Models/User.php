@@ -138,6 +138,7 @@ class User extends Authenticatable
         'premium_started_at' => 'datetime',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'email_verified' => 'boolean',
         'telegram_link_expires_at' => 'datetime',
         'must_change_password' => 'boolean',
     ];
@@ -150,7 +151,11 @@ class User extends Authenticatable
      */
     public function sendPasswordResetNotification($token)
     {
-        $baseUrl = config('app.url') ?? url('/');
+        // The reset link must land on the SPA (which then calls the API),
+        // mirroring the verification-link routing. Falls back to APP_URL
+        // when no frontend origin is configured.
+        $frontend = rtrim((string) config('app.frontend_url'), '/');
+        $baseUrl = $frontend !== '' ? $frontend : (config('app.url') ?? url('/'));
         $url = $baseUrl.'/reset-password?token='.$token.'&email='.urlencode($this->email);
 
         $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));
@@ -448,9 +453,36 @@ class User extends Authenticatable
     /**
      * Check if user has linked their Telegram account.
      */
-    public function hasLinkedTelegram(): bool
+public function hasLinkedTelegram(): bool
     {
-        return ! empty($this->telegram_user_id) || ! empty($this->telegram_chat_id);
+        // Auth identity lives in telegram_accounts; the users.telegram_chat_id
+        // fallback covers users linked before that table existed.
+        return $this->telegramAccount()->exists()
+            || ! empty($this->telegram_user_id)
+            || ! empty($this->telegram_chat_id);
+    }
+
+    /**
+     * The Telegram authentication identity for this user (if linked).
+     */
+    public function telegramAccount()
+    {
+        return $this->hasOne(\App\Models\TelegramAccount::class);
+    }
+
+    /**
+     * Whether the user's email address has been verified.
+     *
+     * Reads the real timestamp column, falling back to the legacy boolean
+     * during the deprecation window.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        if ($this->email_verified_at !== null) {
+            return true;
+        }
+
+        return (bool) ($this->email_verified ?? false);
     }
 
     /**

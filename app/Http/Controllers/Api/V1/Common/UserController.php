@@ -267,7 +267,6 @@ class UserController extends BaseController
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -302,9 +301,8 @@ class UserController extends BaseController
             if ($request->filled('telegram_username')) {
                 $userData['telegram_username'] = trim($request->telegram_username);
             }
-            if ($request->filled('telegram_chat_id')) {
-                $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
-            }
+            // F-3: telegram_chat_id is never client-writable, even by admins —
+            // the notification target is owned by the verified bot link flow.
 
             \Log::info('Creating user with data:', ['email' => $userData['email'], 'role' => $role->slug]);
 
@@ -412,14 +410,14 @@ class UserController extends BaseController
             'password' => 'sometimes|required|string|min:8',
             'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']);
+        // F-3: telegram_chat_id is never client-writable, even by admins.
+        $data = $request->only(['name', 'email', 'telegram_username']);
         
         if ($request->has('role')) {
             $role = Role::where('slug', $request->role)->first();

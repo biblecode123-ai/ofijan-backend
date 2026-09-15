@@ -33,7 +33,6 @@ class UserStoreRequest extends FormRequest
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ];
     }
 

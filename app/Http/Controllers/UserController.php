@@ -276,7 +276,6 @@ class UserController extends Controller
             'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'commission_rate' => 'nullable|numeric|min:0|max:100',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -312,7 +311,6 @@ class UserController extends Controller
                 $userData['telegram_username'] = trim($request->telegram_username);
             }
             if ($request->filled('telegram_chat_id')) {
-                $userData['telegram_chat_id'] = trim($request->telegram_chat_id);
             }
 
             \Log::info('Creating user with data:', ['email' => $userData['email'], 'role_id' => $userData['role_id']]);
@@ -437,7 +435,6 @@ class UserController extends Controller
             'password' => 'sometimes|required|string|min:8',
             'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {

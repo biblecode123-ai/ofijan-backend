@@ -48,6 +48,38 @@ class UserResource extends JsonResource
             'premium_expires_at' => $this->premium_expires_at,
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
+
+            // Email verification status (soft intro: surfaced, not enforced).
+            'email_verified' => $this->hasVerifiedEmail(),
+            'email_verified_at' => $this->email_verified_at,
+
+            // Telegram auth identity (Phase 2). Falls back to the legacy
+            // users.telegram_user_id column for bot-linked accounts.
+            'telegram_linked' => $this->hasLinkedTelegram(),
+            'telegram' => $this->whenLoaded('telegramAccount', function () {
+                $account = $this->telegramAccount;
+
+                if (! $account && ! empty($this->telegram_user_id)) {
+                    // Legacy bot-linked identity (pre-telegram_accounts).
+                    return [
+                        'telegram_user_id' => $this->telegram_user_id,
+                        'username' => $this->telegram_username,
+                        'first_name' => null,
+                        'last_name' => null,
+                        'photo_url' => null,
+                        'linked_at' => null,
+                    ];
+                }
+
+                return $account ? [
+                    'telegram_user_id' => $account->telegram_user_id,
+                    'username' => $account->telegram_username,
+                    'first_name' => $account->telegram_first_name,
+                    'last_name' => $account->telegram_last_name,
+                    'photo_url' => $account->telegram_photo_url,
+                    'linked_at' => $account->linked_at?->toIso8601String(),
+                ] : null;
+            }),
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'dept_id' => $this->dept_id,

@@ -39,12 +39,7 @@ class RegisterRequest extends FormRequest
                 'string',
                 'max:255',
                 'regex:/^[a-zA-Z0-9_]+$/',
-            ],
-            'telegram_chat_id' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
+            ],
             'phone_number' => [
                 'nullable',
                 'string',

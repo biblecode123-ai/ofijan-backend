@@ -1,41 +1,802 @@
 [
   {
-    "question_text": "Assume you are requested to model the library management system of the classes, and there is the relationship that a library contains students and books. From these classes which of the following relationship is not true?",
+    "question_text": "Consider `nav ul { list-style-type: none; margin: 0; padding: 0; }` — What problem does this solve when creating a navigation bar?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "list-style-type: none removes bullets; margin: 0; padding: 0 removes default spacing.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which AI approach most directly supports understanding biological intelligence behavior as a scientific goal?",
     "question_type": "multiple_choice",
     "answer": "c",
-    "explanation": "A library does not own books in a strict composition sense (books can exist without the library), so composition is not true; aggregation is more appropriate.",
+    "explanation": "Cognitive AI models human thought processes to understand intelligence scientifically.",
     "bloom_level": "understand",
-    "options": [
-      { "label": "a", "text": "The relationship between library and books is aggregation", "is_correct": 0 },
-      { "label": "b", "text": "The relationship between library and student is aggregation", "is_correct": 0 },
-      { "label": "c", "text": "The relationship between library and books is composition.", "is_correct": 1 },
-      { "label": "d", "text": "The relationship between books and student is association", "is_correct": 0 }
-    ]
+    "options": []
   },
   {
-    "question_text": "Based on the scenario (File, Icon, TrashCan, Folder, Disk, Pointer), which of the following is true?",
+    "question_text": "In client-server database architecture, what is the primary role of the server?",
     "question_type": "multiple_choice",
-    "answer": "d",
-    "explanation": "Entity objects represent persistent data (files, folders, disks). Icons, pointers, and TrashCan are boundary/interface objects.",
-    "bloom_level": "understand",
-    "options": [
-      { "label": "a", "text": "File, Folder, and pointer are boundary objects", "is_correct": 0 },
-      { "label": "b", "text": "File, Folder, Disk, and TrashCan are control Objects", "is_correct": 0 },
-      { "label": "c", "text": "Icon, TrashCan, and pointer are entity objects", "is_correct": 0 },
-      { "label": "d", "text": "File, Folder, and Disk are Entity objects", "is_correct": 1 }
-    ]
+    "answer": "c",
+    "explanation": "The server manages shared data, enforces ACID, and handles client requests.",
+    "bloom_level": "remember",
+    "options": []
   },
   {
-    "question_text": "Which one of the following statements is incorrect?",
+    "question_text": "Which automaton is powerful enough to recognize the language L = {aⁿbⁿcⁿ | n ≥ 1}?",
     "question_type": "multiple_choice",
     "answer": "b",
-    "explanation": "Weak coupling means changes in one subsystem are less likely to affect others; the statement is incorrect.",
+    "explanation": "{aⁿbⁿcⁿ} is context-sensitive, requiring an LBA.",
     "bloom_level": "understand",
-    "options": [
-      { "label": "a", "text": "High cohesion subsystem contains related objects performing similar tasks", "is_correct": 0 },
-      { "label": "b", "text": "In weakly coupled, changes to one subsystem likely to affect the other", "is_correct": 1 },
-      { "label": "c", "text": "Low cohesion subsystem contains a number of unrelated objects", "is_correct": 0 },
-      { "label": "d", "text": "In strongly coupled, changes to one subsystem likely to affect the other", "is_correct": 0 }
-    ]
+    "options": []
+  },
+  {
+    "question_text": "In two-phase locking (2PL), during which phase may a transaction acquire locks but not release any?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "In 2PL, the growing phase acquires locks; the shrinking phase releases them.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "To extend the connectivity of processor bus we use:",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "A multi-bus architecture extends bus connectivity.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Combinational circuit differs from sequential circuit primarily because",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Combinational outputs depend only on current inputs; sequential outputs depend on past states.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Why is Greedy Best-First Search not guaranteed to be optimal or complete?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Greedy BFS uses only the heuristic, which can mislead and cause suboptimal/incomplete search.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "From the following statement which is correct about this pointer in C++?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "`this` is passed implicitly to non-static member functions (PDF wording mentions variables, but intent is non-static members).",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "In class diagram, if class Car has solid diamond points to class Engine, what does this indicate?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "A solid (filled) diamond denotes composition — strong ownership where the part cannot exist independently.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "The amount of time the algorithm takes on the smallest possible set of inputs is called",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Best-case time is measured on the most favorable/smallest input.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "For a weak entity set to be meaningful, it must be associated with another entity set, called the",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "A weak entity depends on a strong (owner) entity set for identification.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is not the application level service?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "QoS is a network-level concern, not an application-level service.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "A language that allows the DBA or user to describe and name the entities, attributes, and relationships required for the application is",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "DDL defines schema, entities, attributes, and relationships.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is linear data structure?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Arrays store elements in a linear sequence.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the main purpose of syntax‑directed translation in a compiler?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Syntax‑directed translation attaches semantic rules/attributes to grammar productions.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "What will be the output of the following program segment?\n```java\npublic class Calculation {\n  public static void main(String[] args) {\n    int sum = 0;\n    for(int j = 1; j <= 10; j++) { sum = sum + j; }\n    System.out.println(+sum);\n  }\n}\n```",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Sum of 1 to 10 = 55.",
+    "bloom_level": "apply",
+    "options": []
+  },
+  {
+    "question_text": "Which keyword is used in Java to create a subclass that inherits from a superclass?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "`extends` is used for class inheritance.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the output of the following C++ code fragment?\n```cpp\nint a=6, b=8; int x=2, y=4;\nint c(x>y? (a--; x): (b--; y));\n```",
+    "question_type": "multiple_choice",
+    "answer": "",
+    "explanation": "The conditional operator cannot contain statements like `a--; x`. This snippet would not compile.",
+    "bloom_level": "analyze",
+    "options": []
+  },
+  {
+    "question_text": "______ is a collection of related fields that can be treated as a unit by some application program.",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "A record is a collection of related fields treated as a unit.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Straight directed translation uses:",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Syntax‑directed translation uses grammars with semantic rules/attributes.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is the first operation or step in CPU instruction cycle?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "The instruction cycle begins with fetching the instruction from memory.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which search strategy tries to expand the node closest to the goal, evaluating nodes by f(n) = h(n)?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Greedy best‑first search uses only the heuristic h(n).",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is a top‑down parser without backtracking?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Predictive parsers are top‑down and do not backtrack.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "How many layers are there in OSI reference model?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "The OSI model has 7 layers.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is a computer structural component that provides for communication among CPU, main memory and I/O?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "System interconnection (buses) enables communication among CPU, memory, and I/O.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Assume that we are able to specify that Mr. Getahun can view the database record, but cannot change the value of the record. Which security management technique was used?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Access control specifies read‑only vs. write permissions.",
+    "bloom_level": "apply",
+    "options": []
+  },
+  {
+    "question_text": "Suppose a developer proposes using deferred update with no checkpoints in a high‑transaction OLTP system. What is the most serious drawback?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Without checkpoints, recovery must scan the entire log, which is costly.",
+    "bloom_level": "analyze",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following functions of operating system is categorized under process management?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "CPU allocation/scheduling is process management.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which statement is TRUE?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Regular ⊂ Context‑free ⊂ Context‑sensitive ⊂ Recursive ⊂ RE.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "______ is a data transfer method in computer organization and architecture that allows an I/O device to transfer data directly to or from memory without the involvement of the CPU.",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "DMA transfers data directly between I/O and memory without CPU intervention.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following PHP methods is used to retrieve the information from the form control through the parameters sent in the URL?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "`$_REQUEST` collects data from GET, POST, and COOKIE; `$_GET` is more specific to URL parameters.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which statement is NOT true about digital signature?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "The sender signs with the **private** key, not the public key.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following IP address class uses first two octets for network addresses and last two for host addressing?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Class B uses 2 octets for network and 2 for host.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following best defines a heuristic in the context of AI search?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "A heuristic estimates the cost from a state to the goal.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following party performs the technical evaluation work, using the evidence supplied by the developers, and additional testing of the product, to confirm that it satisfies the functional and assurance requirements specified in the security target?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "The evaluator performs independent technical evaluation.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Assume that you have a huge company like university; bank industry, etc. have their own data center to store and control the different type of the data. Which type of RAID technology is the most preferable to use?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "RAID 1 (mirroring) provides high reliability/fault tolerance, preferred for critical data.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which analysis technique is INAPPROPRIATE for determining the lower bound of comparison‑based sorting, and why?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "The decision tree model is appropriate; recurrence relations are not used for lower‑bound proofs.",
+    "bloom_level": "analyze",
+    "options": []
+  },
+  {
+    "question_text": "In CSS, which property is used to change the text color of an element?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "`color` sets the text color in CSS.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "From the following function which one is used to create the table",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "SQL uses `CREATE TABLE table_name (column_name column_type);`.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the primary function of an operating system?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "The OS mediates between user applications and hardware.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "How much time units or T(n) taken to compute the following piece of code?\n```c\nint total(int n) { int sum=0; for (int i=1;i<=n;i++) sum=sum+1; return sum; }\n```",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Per PDF answer key; counting basic operations gives a linear expression.",
+    "bloom_level": "apply",
+    "options": []
+  },
+  {
+    "question_text": "An object oriented principle that contains information in an object, exposing only selected information is",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Encapsulation hides internal data and exposes only selected information.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Stack follows ______ policy:",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Stack is Last‑In‑First‑Out.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "From the following alternatives which one is FALSE about database system?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "DBMS provides good protection, so the claim that protection is difficult is false.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is categorized under Log based Recovery Techniques in database?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "ARIES is a log‑based recovery algorithm.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the first step to convert context free grammar (CFG) into Greibach Normal Form (GNF)?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Eliminating left recursion is the first step before converting to GNF.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "A user installs a new printer. The OS automatically detects and configures it. This is an example of:",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Plug‑and‑play allows automatic detection and configuration.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is NOT property of an algorithm?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Algorithms are platform‑independent; platform dependence is not a property.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which Redundant Array of Independent Disks (RAID) is known by striping with parity and fault tolerance?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "RAID 5 uses striping with distributed parity and provides fault tolerance.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Assume that you are computer science expert and you need to develop large programs within short period of time. Finally, you have planned to provide portable program to the concerned body. Which type of programming language is preferable for the above scenario?",
+    "question_type": "multiple_choice",
+    "answer": "",
+    "explanation": "High‑level programming languages are portable and faster to develop with.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which type of heuristic search strategy evaluates nodes by combining g(n) and h(n): f(n) = g(n) + h(n)?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "A* uses f(n) = g(n) + h(n).",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "If input is \"a\" is for syntax tree, which function is used to create tree?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "`mknode` creates internal nodes with operator and children.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Suppose Mr. Negesa might act as Mr. Dereje and send message to Registrar X. What type of attack has Mr. Negesa committed?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Masquerade is impersonating another entity.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "From the following statement which one is disadvantage of waterfall model?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Waterfall cannot accommodate changing requirements well.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Consider a directed line (→) from the relationship set advisor to both entity sets instructor and student. This indicates cardinality",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Arrows to both entities in a ternary relationship indicate many‑to‑one cardinality.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "In a system, resources cannot be forcibly taken from processes; they must be released voluntarily. Which deadlock condition does this represent?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "No preemption means resources are released only voluntarily.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which statement is WRONGLY described about code generation?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Code generation is a later phase, not the start of compilation.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "______ is a service that allows organizations and individuals to post a website or a web page onto the Internet.",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Web hosting services host websites on Internet‑accessible servers.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "In singly linked list, the node contains",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "A singly linked list node has data and one next pointer.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following statement is non‑functional requirement?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Performance/response time is a non‑functional requirement.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "In object design, what does the contract typically include?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Design‑by‑contract specifies invariants, preconditions, and postconditions.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following OSI layers is NOT correctly matched to its corresponding data Units (PDU)?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Network layer PDU is a packet; frames belong to the Data Link layer.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which data structure follows LIFO principle?",
+    "question_type": "multiple_choice",
+    "answer": "",
+    "explanation": "Stack follows LIFO.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which OOP concept is illustrated when Dog provides its own version of sound?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Subclass provides its own implementation of a superclass method.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which type of grammar is used to generate all possible patterns of strings in a given formal language?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "RE grammars (unrestricted) generate all possible patterns/languages recognized by TMs.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which tool is used to troubleshoot the network connectivity?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Ping tests network connectivity between hosts.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "The time complexity for binary search is",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Binary search halves the search space each step.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which type of access specifier is accessible within the same package or subclasses in a different package?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Protected members are accessible in the same package and by subclasses elsewhere.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the basic goal of Normalization?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Normalization reduces data redundancy and anomalies.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which protocol is mostly used for communication between client and server in a web application?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "HTTP is the standard web client‑server communication protocol.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following layers is responsible for encryption, translation and compression?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Presentation layer handles encryption, translation, and compression.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "What is the extension of JavaScript file?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "JavaScript files use the `.js` extension.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Why is perception still a challenge for AI—even though systems can recognize faces?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Real‑world perception needs common sense and open‑world understanding.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which service used to translate domain names to IP address?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "DNS translates domain names to IP addresses.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of following monitors incoming and outgoing network traffic and decides whether to allow or block specific traffic based on a defined set of security rules?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Firewalls filter traffic based on security rules.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Consider attributes ID, CITY and NAME. Which one of this can be considered as a super key?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "ID uniquely identifies a record and is a super key.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "You want to ensure that a method calculateTax() in class Employee cannot be overridden by any subclass. What declaration achieves this?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "`final` prevents method overriding.",
+    "bloom_level": "apply",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following identifier name is INVALID in C++ programming language?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "`delete` is a reserved keyword in C++.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following UML building block that defines the static part of the model and represents physical and conceptual elements?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Structural things represent static, physical/conceptual elements of UML models.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which scenario is best suited for UDP rather than TCP protocol?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Live streaming tolerates some loss and benefits from UDP's low latency.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which type of transparency in distributed database system distributes a relation into sub relations where each sub relation is defined by a subset of the columns of the original relation?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Vertical fragmentation splits a relation by columns.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "In which of the following Learning methods an agent receives feedback in the form of rewards or penalties to maximize cumulative reward?",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "RL agents learn from rewards/penalties to maximize cumulative reward.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "After deploying a new software system, users reports that the system slows during peak hour. Which software quality attribute primarily affected?",
+    "question_type": "multiple_choice",
+    "answer": "",
+    "explanation": "Slowness under peak load is a performance issue.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is WRONGLY stated about an importance of security policy?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Security policies promote active protection, not passive system use.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following is NOT a task of the lexical analyzer?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Parse trees are generated by the parser, not the lexical analyzer.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which sorting algorithm compares each pair of adjacent elements from the beginning of an array and, if they are in reversed order, swaps them; if at least one swap has been done, repeat step 1.",
+    "question_type": "multiple_choice",
+    "answer": "b",
+    "explanation": "Bubble sort repeatedly swaps adjacent out‑of‑order elements.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following computer security goal prevents the disclosure of sensitive information to unauthorized users or systems on computer networks?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Confidentiality prevents unauthorized disclosure.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Convert 11000001 10000011 00011011 11111111 into dotted decimal notation.",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "11000001=193, 10000011=131, 00011011=27, 11111111=255.",
+    "bloom_level": "apply",
+    "options": []
+  },
+  {
+    "question_text": "Grammar G1 = ({S, A, B}, {a, b}, S, {S → AB, A → a, B → b}). Which one is terminal symbol?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Terminals are the actual input symbols: a and b.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Among the following one is NOT the application of queue in the real world.",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "DFS uses a stack, not a queue.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is disadvantage of circuit switching?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "Circuit switching reserves resources, limiting scalability.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "A developer stores user login status in both `$_SESSION['user_id']` on the server and `document.cookie = \"logged_in=1\"` on the client. An attacker tampers with cookies to set `logged_in=1` without authenticating. Which statement is most accurate?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "The system is vulnerable — cookie‑only checks bypass server session validation.",
+    "bloom_level": "analyze",
+    "options": []
+  },
+  {
+    "question_text": "The language L = {wwᴿ | w ∈ {a,b}*} (even‑length palindromes) is:",
+    "question_type": "multiple_choice",
+    "answer": "",
+    "explanation": "Even‑length palindromes are context‑free but not regular.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "______ is one of the candidate keys chosen by the database designer to uniquely identify the entity set.",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "The primary key is the candidate key chosen by the designer.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "Which of the following statement about function overloading is TRUE?",
+    "question_type": "multiple_choice",
+    "answer": "a",
+    "explanation": "Overloading requires the same name but different parameter lists/types.",
+    "bloom_level": "remember",
+    "options": []
+  },
+  {
+    "question_text": "How does an operating system improve efficiency in a multi‑user environment?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Time‑sharing and scheduling allocate CPU time fairly among users and processes.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Which one of the following is not feature of dynamic web page?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "Static pages serve the same pre‑built content; dynamic pages change.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "Why should form `<input>` elements include an associated `<label>` with the `for` attribute?",
+    "question_type": "multiple_choice",
+    "answer": "d",
+    "explanation": "`<label for=\"...\">` improves accessibility: screen readers announce the label when the input is focused.",
+    "bloom_level": "understand",
+    "options": []
+  },
+  {
+    "question_text": "What is the name of logic gate based on the following graphical symbol?",
+    "question_type": "multiple_choice",
+    "answer": "c",
+    "explanation": "An AND gate with a bubble at the output is a NAND gate.",
+    "bloom_level": "remember",
+    "options": []
   }
 ]
