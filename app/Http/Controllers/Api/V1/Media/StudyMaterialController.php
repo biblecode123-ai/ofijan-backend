@@ -51,6 +51,11 @@ class StudyMaterialController extends BaseController
             $query->where('course_id', $request->course_id);
         }
 
+        // Drill-down support: notes not attached to any course
+        if ($request->boolean('without_course')) {
+            $query->whereNull('course_id');
+        }
+
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
