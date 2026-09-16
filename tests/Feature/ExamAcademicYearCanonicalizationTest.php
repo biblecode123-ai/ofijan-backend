@@ -100,7 +100,8 @@ class ExamAcademicYearCanonicalizationTest extends TestCase
 
         $res->assertStatus(201);
 
-        return (int) $res->json('exam.id');
+        // Store returns the ExamResource under `data`.
+        return (int) $res->json('data.id');
     }
 
     /* ── create ──────────────────────────────────────────────── */
