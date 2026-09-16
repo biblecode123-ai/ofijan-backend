@@ -148,6 +148,31 @@ class ExamSubmissionService
         // Create question snapshot for historical accuracy
         $question = \App\Models\Question::with('options')->find($questionId);
         $questionSnapshot = null;
+
+        // Some clients (notably the study-mode completion payload) identify the
+        // chosen option by its text/label only. evaluate() scores multiple
+        // choice and true/false answers from selected_option_id, so without
+        // resolving it here the student's real choice is recorded as incorrect.
+        $selectedOptionId = $answerData['selected_option_id'] ?? null;
+        $selectedOption = $answerData['selected_option'] ?? null;
+        $answerText = $answerData['answer_text'] ?? null;
+
+        if (! $selectedOptionId && $question) {
+            $rawChoice = $selectedOption ?? $answerText;
+            if ($rawChoice !== null && $rawChoice !== '') {
+                $matchedOption = $question->options->first(function ($option) use ($rawChoice) {
+                    return (string) $option->id === (string) $rawChoice
+                        || (string) $option->option_text === (string) $rawChoice
+                        || (string) ($option->option_label ?? '') === (string) $rawChoice;
+                });
+
+                if ($matchedOption) {
+                    $selectedOptionId = $matchedOption->id;
+                    $selectedOption = $matchedOption->option_text;
+                }
+            }
+        }
+
         if ($question) {
             $questionSnapshot = [
                 'question_text' => $question->question_text,
@@ -164,9 +189,9 @@ class ExamSubmissionService
         $answer = StudentAnswer::create([
             'attempt_id' => $attemptId,
             'question_id' => $questionId,
-            'selected_option' => $answerData['selected_option'] ?? null,
-            'selected_option_id' => $answerData['selected_option_id'] ?? null,
-            'answer_text' => $answerData['answer_text'] ?? null,
+            'selected_option' => $selectedOption,
+            'selected_option_id' => $selectedOptionId,
+            'answer_text' => $answerText,
             'time_taken_seconds' => $answerData['time_taken_seconds'] ?? $answerData['time_spent'] ?? null,
             'confidence_level' => $answerData['confidence_level'] ?? null,
             'metadata' => $answerData['metadata'] ?? null,
