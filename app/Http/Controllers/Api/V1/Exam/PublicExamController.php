@@ -695,7 +695,7 @@ class PublicExamController extends BaseController
 
         // Optimized query - only load necessary data
         $query = Exam::where('category_id', $categoryId)
-            ->select(['id', 'exam_title', 'total_time', 'category_id', 'department_id', 'course_id', 'created_at'])
+            ->select(['id', 'exam_title', 'total_time', 'academic_year', 'category_id', 'department_id', 'course_id', 'created_at'])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
@@ -728,6 +728,7 @@ class PublicExamController extends BaseController
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
+                    'academic_year' => $exam->academic_year,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
                     'audience' => $exam->audience ?? 'public',

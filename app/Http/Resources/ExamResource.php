@@ -26,6 +26,8 @@ class ExamResource extends JsonResource
                 return $this->audienceAssignments->pluck('user_id');
             }),
             'total_time' => $this->total_time,
+            // Academic year label (e.g. "2017 E.C."); null when unclassified.
+            'academic_year' => $this->academic_year,
             'passing_percentage' => $this->passing_percentage ?? 50,
             // Quiz-specific availability window + optional League (null for non-quiz)
             'active_from' => $this->active_from,
