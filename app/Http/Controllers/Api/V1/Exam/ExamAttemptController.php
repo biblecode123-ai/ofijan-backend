@@ -272,6 +272,36 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
+        // QUIZ CATEGORY: attempts run through the standard exam flow in gaming
+        // mode (the only mode the quiz category allows). The quiz-engine's
+        // once-only semantics are mirrored here: an ongoing attempt resumes
+        // (200, not the generic 422) and a completed attempt blocks re-entry.
+        if ($exam->isQuiz()) {
+            $quizExisting = ExamAttempt::where('user_id', $userId)
+                ->where('exam_id', $request->exam_id)
+                ->whereIn('status', ['started', 'in_progress'])
+                ->first();
+
+            if ($quizExisting) {
+                return response()->json([
+                    'attempt' => new ExamAttemptResource($quizExisting),
+                    'resumed' => true,
+                ]);
+            }
+
+            $quizCompleted = ExamAttempt::where('user_id', $userId)
+                ->where('exam_id', $request->exam_id)
+                ->where('status', 'completed')
+                ->exists();
+
+            if ($quizCompleted) {
+                return response()->json([
+                    'message' => 'You have already completed this Quiz.',
+                    'error_code' => 'QUIZ_ALREADY_COMPLETED',
+                ], 422);
+            }
+        }
+
         // For time-limited quizzes, check if user already has an attempt
         if ($exam->isTimeLimitedQuiz()) {
             $existingAttempt = ExamAttempt::where('user_id', $userId)
@@ -393,6 +423,12 @@ class ExamAttemptController extends BaseController
 
         // Process the exam completion
         $result = $this->processExamCompletion($attempt, $request);
+
+        // QUIZ: a Quiz attempted through the standard exam flow earns the same
+        // gamification as the quiz-engine path (XP per correct answer, streak,
+        // milestone, league contribution). All awards are idempotent, so re-running
+        // this endpoint can never double-award. No-op for every other category.
+        app(\App\Services\Quiz\QuizService::class)->awardForCompletedAttempt($attempt->fresh());
 
         return response()->json([
             'message' => $timeExpired ? 'Time expired. Exam auto-submitted.' : 'Exam completed successfully',
