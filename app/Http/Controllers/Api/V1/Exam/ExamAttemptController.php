@@ -246,8 +246,12 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        // SaaS Rule: Game Mode requires Premium
-        if ($request->mode === 'gaming') {
+        // SaaS Rule: Game Mode requires Premium — EXCEPT for the quiz
+        // category: quizzes ARE the gamified surface and were playable by any
+        // entitled student through the quiz engine (QuizService::start only
+        // checks audience entitlement, never premium). Routing quizzes through
+        // gaming mode must not silently paywall them.
+        if ($request->mode === 'gaming' && ! $exam->isQuiz()) {
             $user = User::findOrFail($userId);
             if (!$user->isPremium()) {
                 return response()->json([
