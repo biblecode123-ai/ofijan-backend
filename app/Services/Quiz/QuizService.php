@@ -17,6 +17,7 @@ use App\Services\ExamSubmissionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * The SINGLE authoritative implementation of the Quiz feature.
@@ -319,69 +320,127 @@ class QuizService
                     : 0,
             ];
 
-            // 3) XP ledger — question point values come from the DB, never
-            //    from the request. One award per correct question, each with
-            //    its own idempotency key (DB unique constraint as backstop).
-            //    league_id is stamped ONLY when the student is an active
-            //    member of the quiz's league, so the leaderboard rebuild can
-            //    safely aggregate xp_awards by league.
-            $leagueIdForAwards = $this->leagueIdForAwards($locked, $exam);
-
-            $questionXp = 0;
-            $awardedCount = 0;
-            StudentAnswer::where('attempt_id', $locked->id)->get()->each(function (StudentAnswer $answer) use ($locked, $exam, $leagueIdForAwards, &$questionXp, &$awardedCount) {
-                if (! $answer->is_correct) {
-                    return;
-                }
-
-                $points = (int) ($answer->points ?? 1);
-                $questionXp += $points;
-
-                if ($this->award([
-                    'user_id' => $locked->user_id,
-                    'source_type' => XpAward::SOURCE_QUESTION_CORRECT,
-                    'source_id' => $answer->question_id,
-                    'xp_amount' => $points,
-                    'description' => 'Correct answer in "'.$exam->exam_title.'"',
-                    'exam_id' => $exam->id,
-                    'league_id' => $leagueIdForAwards,
-                    'idempotency_key' => "quiz:{$locked->id}:question:{$answer->question_id}",
-                ])) {
-                    $awardedCount++;
-                }
-            });
-
-            $result['question_xp'] = $questionXp;
-            $result['xp_awarded_count'] = $awardedCount;
-
-            // 4) Participation streak (a finalized attempt counts regardless
-            //    of score — participation is separate from correctness).
-            $streak = $this->recordParticipation($locked->user_id);
-            $result['streak'] = $streak;
-
-            // 5) Streak milestone reward — at most once per streak cycle.
-            $milestone = $this->awardMilestone($locked->user_id, $streak, $exam->id);
-            $result['streak_reward_xp'] = $milestone['xp'];
-            $result['milestone_awarded'] = $milestone['awarded'];
-            $result['milestone'] = $milestone['milestone'];
-
-            // 6) Optional League contribution (only for active members of the
-            //    quiz's specific league).
-            $league = $this->recordLeagueContribution($locked, $exam, $questionXp);
-            $result['league'] = $league['league'];
-            $result['league_points'] = $league['points'];
-
-            // 7) Ranks are computed server-side from the ledger/leaderboards.
-            $result['league_rank'] = $league['league']
-                ? $this->leagueRank($league['league']['id'], $locked->user_id, LeagueLeaderboard::PERIOD_ALL_TIME)
-                : null;
-            $result['general_rank'] = $this->generalRank($locked->user_id, 'all_time');
-            $result['general_rank_daily'] = $this->generalRank($locked->user_id, 'daily');
-
-            $result['total_xp_this_quiz'] = $questionXp + $milestone['xp'];
+            // 3-7) XP ledger, participation streak, milestone reward, league
+            //      contribution and ranks — shared with the standard exam-flow
+            //      completion path so a Quiz attempted through gaming mode
+            //      earns exactly the same gamification.
+            $result = array_merge($result, $this->awardForSubmission($locked));
 
             return $result;
         });
+    }
+
+    /**
+     * Gamification ledger for a graded Quiz attempt: per-question XP awards,
+     * participation streak, streak milestone, league contribution and ranks.
+     *
+     * Called by finalize() (quiz-engine path) and submitExam() (standard
+     * exam-flow path, where the attempt was graded through the regular exam
+     * submission pipeline). Every award is idempotent via its ledger key, so
+     * a path that runs twice can never double-award.
+     */
+    public function awardForSubmission(ExamAttempt $attempt): array
+    {
+        $exam = $attempt->exam()->with('category', 'league')->first();
+
+        $result = [];
+
+        // 3) XP ledger — question point values come from the DB, never
+        //    from the request. One award per correct question, each with
+        //    its own idempotency key (DB unique constraint as backstop).
+        //    league_id is stamped ONLY when the student is an active
+        //    member of the quiz's league, so the leaderboard rebuild can
+        //    safely aggregate xp_awards by league.
+        $leagueIdForAwards = $this->leagueIdForAwards($attempt, $exam);
+
+        $questionXp = 0;
+        $awardedCount = 0;
+        StudentAnswer::where('attempt_id', $attempt->id)->get()->each(function (StudentAnswer $answer) use ($attempt, $exam, $leagueIdForAwards, &$questionXp, &$awardedCount) {
+            if (! $answer->is_correct) {
+                return;
+            }
+
+            $points = (int) ($answer->points ?? 1);
+            $questionXp += $points;
+
+            if ($this->award([
+                'user_id' => $attempt->user_id,
+                'source_type' => XpAward::SOURCE_QUESTION_CORRECT,
+                'source_id' => $answer->question_id,
+                'xp_amount' => $points,
+                'description' => 'Correct answer in "'.$exam->exam_title.'"',
+                'exam_id' => $exam->id,
+                'league_id' => $leagueIdForAwards,
+                'idempotency_key' => "quiz:{$attempt->id}:question:{$answer->question_id}",
+            ])) {
+                $awardedCount++;
+            }
+        });
+
+        $result['question_xp'] = $questionXp;
+        $result['xp_awarded_count'] = $awardedCount;
+
+        // 4) Participation streak (a finalized attempt counts regardless
+        //    of score — participation is separate from correctness).
+        $streak = $this->recordParticipation($attempt->user_id);
+        $result['streak'] = $streak;
+
+        // 5) Streak milestone reward — at most once per streak cycle.
+        $milestone = $this->awardMilestone($attempt->user_id, $streak, $exam->id);
+        $result['streak_reward_xp'] = $milestone['xp'];
+        $result['milestone_awarded'] = $milestone['awarded'];
+        $result['milestone'] = $milestone['milestone'];
+
+        // 6) Optional League contribution (only for active members of the
+        //    quiz's specific league).
+        $league = $this->recordLeagueContribution($attempt, $exam, $questionXp);
+        $result['league'] = $league['league'];
+        $result['league_points'] = $league['points'];
+
+        // 7) Ranks are computed server-side from the ledger/leaderboards.
+        $result['league_rank'] = $league['league']
+            ? $this->leagueRank($league['league']['id'], $attempt->user_id, LeagueLeaderboard::PERIOD_ALL_TIME)
+            : null;
+        $result['general_rank'] = $this->generalRank($attempt->user_id, 'all_time');
+        $result['general_rank_daily'] = $this->generalRank($attempt->user_id, 'daily');
+
+        $result['total_xp_this_quiz'] = $questionXp + $milestone['xp'];
+
+        return $result;
+    }
+
+    /**
+     * Gamification awards for a Quiz attempt completed through the STANDARD
+     * exam flow (gaming mode via submitExam). The exam pipeline already
+     * graded and marked the attempt completed — only the XP/streak/league
+     * ledger is missing, so it is awarded here.
+     *
+     * Returns null (never throws) when the attempt is not a completed Quiz —
+     * the exam submission flow must keep working unchanged for every other
+     * exam category.
+     */
+    public function awardForCompletedAttempt(ExamAttempt $attempt): ?array
+    {
+        try {
+            if ($attempt->status !== 'completed') {
+                return null;
+            }
+
+            $exam = $attempt->exam()->with('category', 'league')->first();
+            if (! $exam || ! $exam->isQuiz()) {
+                return null;
+            }
+
+            return $this->awardForSubmission($attempt);
+        } catch (\Throwable $e) {
+            // Gamification must never break exam submission.
+            Log::warning('Quiz gamification award failed for exam-flow attempt', [
+                'attempt_id' => $attempt->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
     }
 
     /* ------------------------------------------------------------------
