@@ -463,6 +463,7 @@ class DatabaseSeeder extends Seeder
             CoSc1012CourseContentSeeder::class,
             CoSc2041CourseContentSeeder::class,
             CoSc2042CourseContentSeeder::class,
+            DataStructuresChapter3Seeder::class,
         ]);
     }
 
