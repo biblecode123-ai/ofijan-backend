@@ -444,6 +444,16 @@ class AuthController extends BaseController
             return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
         }
 
+        if ($status === Password::INVALID_USER) {
+            // F-4: unknown addresses must be indistinguishable from known
+            // ones. The broker reports INVALID_USER for them; answering with
+            // the same generic success prevents the 200-vs-error differential
+            // from becoming an enumeration oracle (found in production E2E).
+            \Log::info('Password reset requested for unknown email', ['ip' => $request->ip()]);
+
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
+        }
+
         \Log::warning('Password reset broker error', ['status' => $status, 'ip' => $request->ip()]);
 
         return $this->serverErrorResponse('Unable to process the request. Please try again later.');
