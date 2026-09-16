@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/DataStructuresChapter3Seeder.php';
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
