@@ -33,6 +33,7 @@ class StudentAnswerController extends BaseController
             'attempt_id' => 'required|exists:exam_attempts,id',
             'question_id' => 'required|exists:questions,id',
             'selected_option' => 'nullable|string|max:500',
+            'selected_option_id' => 'nullable|integer',
             'answer_text' => 'nullable|string|max:1000',
         ]);
 
@@ -40,8 +41,8 @@ class StudentAnswerController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        if (!$request->has('selected_option') && !$request->has('answer_text')) {
-            return $this->validationErrorResponse(['Either selected_option or answer_text is required']);
+        if (!$request->has('selected_option') && !$request->has('answer_text') && !$request->has('selected_option_id')) {
+            return $this->validationErrorResponse(['Either selected_option_id, selected_option or answer_text is required']);
         }
 
         try {
@@ -81,16 +82,36 @@ class StudentAnswerController extends BaseController
         $correctAnswer = null;
         $pointsEarned = 0;
 
-        if ($question->question_type === 'true_false' || $question->question_type === 'mcq') {
-            $selectedOption = $request->selected_option;
+        // The SPA study flow sends the chosen option's REAL id
+        // (selected_option_id); older clients send a label/text via
+        // selected_option or answer_text. Accept both shapes and grade
+        // choice questions from the resolved option row. Includes the
+        // 'multiple_choice' type the CMS actually stores.
+        $selectedOptionId = $request->input('selected_option_id');
+        $rawChoice = $request->input('selected_option') ?? $request->input('answer_text');
+        $chosenOption = null;
+
+        if (in_array($question->question_type, ['multiple_choice', 'mcq', 'true_false'], true)) {
             $correctOption = $question->options->where('is_correct', true)->first();
-            
+
             if ($correctOption) {
                 $correctAnswer = $correctOption->option_text;
-                $isCorrect = ($selectedOption === $correctOption->option_label || 
-                              $selectedOption === $correctOption->option_text ||
-                              $selectedOption === (string)$correctOption->id);
             }
+
+            if ($selectedOptionId) {
+                $chosenOption = $question->options->firstWhere('id', (int) $selectedOptionId);
+            } elseif ($rawChoice !== null && $rawChoice !== '') {
+                $chosenOption = $question->options->first(function ($option) use ($rawChoice) {
+                    return (string) $option->option_text === (string) $rawChoice
+                        || (string) ($option->option_label ?? '') === (string) $rawChoice;
+                });
+            }
+
+            // An id/text that matches no option of THIS question grades
+            // incorrect gracefully rather than erroring.
+            $isCorrect = $chosenOption !== null && (bool) $chosenOption->is_correct;
+            $selectedOptionId = $chosenOption?->id;
+            $selectedOption = $chosenOption?->option_text;
         } elseif ($question->question_type === 'blank' || $question->question_type === 'essay') {
             $correctAnswer = $question->answer;
             $studentAnswer = strtolower(trim($request->answer_text ?? ''));
@@ -126,7 +147,10 @@ class StudentAnswerController extends BaseController
         $studentAnswer = StudentAnswer::create([
             'attempt_id' => $request->attempt_id,
             'question_id' => $request->question_id,
+            // Persist what the student actually chose, in both shapes, so the
+            // study review and the option statistics stay coherent.
             'selected_option' => $request->selected_option ?? $request->answer_text,
+            'selected_option_id' => $selectedOptionId,
             'is_correct' => $isCorrect,
             'points' => $pointsEarned,
             'answered_at' => now(),

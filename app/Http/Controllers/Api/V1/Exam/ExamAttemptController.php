@@ -68,7 +68,7 @@ class ExamAttemptController extends BaseController
      * @param  int  $id
      * @return ExamAttemptResource
      */
-    public function show($id): ExamAttemptResource
+    public function show($id): \Illuminate\Http\JsonResponse
     {
         $attempt = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
 
@@ -78,7 +78,13 @@ class ExamAttemptController extends BaseController
             abort(403, 'Unauthorized access to this exam attempt.');
         }
 
-        return new ExamAttemptResource($attempt);
+        $recommendationService = app(\App\Services\Exam\ExamAttemptShortNoteRecommendationService::class);
+        $recommendedNotes = $attempt->status === 'completed' ? $recommendationService->getRecommendations($attempt->id) : [];
+
+        return response()->json([
+            'data' => new ExamAttemptResource($attempt),
+            'recommended_short_notes' => $recommendedNotes
+        ]);
     }
 
     /**
