@@ -58,6 +58,11 @@ class UserResource extends JsonResource
             // "set your password" flow in the profile UI.
             'has_password' => $this->hasPassword(),
 
+            // Second recovery identity for the Telegram unlink guard — the
+            // client mirrors the controller's "password OR Google" rule so
+            // the Disconnect button can explain itself before the 422.
+            'google_linked' => $this->google_id !== null && $this->google_id !== '',
+
             // Telegram auth identity (Phase 2). Falls back to the legacy
             // users.telegram_user_id column for bot-linked accounts.
             'telegram_linked' => $this->hasLinkedTelegram(),

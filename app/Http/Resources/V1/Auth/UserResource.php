@@ -30,6 +30,8 @@ class UserResource extends JsonResource
             'premium_expires_at' => $this->premium_expires_at,
             // Lockout protection: false = social sign-up that never chose a password.
             'has_password' => $this->hasPassword(),
+            // Second recovery identity for the Telegram unlink guard.
+            'google_linked' => $this->google_id !== null && $this->google_id !== '',
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,
