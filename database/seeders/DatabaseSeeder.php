@@ -1,13 +1,10 @@
 <?php
 
-require_once __DIR__ . '/DataStructuresChapter3Seeder.php';
-
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
-use Database\Seeders\DataStructuresChapter3Seeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -467,7 +464,7 @@ class DatabaseSeeder extends Seeder
             CoSc1012CourseContentSeeder::class,
             CoSc2041CourseContentSeeder::class,
             CoSc2042CourseContentSeeder::class,
-            DataStructuresChapter3Seeder::class,
+            Academic\DataStructuresChapter3Seeder::class,
         ]);
     }
 
