@@ -67,6 +67,7 @@ class DatabaseSeeder extends Seeder
             Refactored\UsersSeeder::class, // Based on add_studs
             Auth\UserRoleSeeder::class,
             Refactored\PersonalAccessTokensSeeder::class,
+            DataStructuresChapter3Seeder::class,
         ]);
     }
 
