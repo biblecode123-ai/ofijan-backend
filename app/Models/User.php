@@ -109,6 +109,7 @@ class User extends Authenticatable
         'avatar',
         'email_verified',
         'must_change_password',
+        'password_set_at',
         'phone_number',
         'university',
         'university_id',
@@ -141,6 +142,7 @@ class User extends Authenticatable
         'email_verified' => 'boolean',
         'telegram_link_expires_at' => 'datetime',
         'must_change_password' => 'boolean',
+        'password_set_at' => 'datetime',
     ];
 
     /**
@@ -448,6 +450,18 @@ class User extends Authenticatable
     public function examAssignments()
     {
         return $this->hasMany(UserExam::class, 'user_id');
+    }
+
+    /**
+     * Whether the user chose a password themselves.
+     *
+     * Distinct from "password column is non-null": social sign-ups
+     * (Telegram/Google) store a random throwaway hash the user never
+     * knows. password_set_at is the lockout-protection source of truth.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_set_at !== null;
     }
 
     /**

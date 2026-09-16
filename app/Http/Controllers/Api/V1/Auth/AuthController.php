@@ -40,6 +40,7 @@ class AuthController extends BaseController
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'password_set_at' => now(),
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
                 'telegram_username' => $request->telegram_username ?? null,
@@ -348,9 +349,64 @@ class AuthController extends BaseController
 
         $user->update([
             'password' => Hash::make($request->password),
+            'password_set_at' => now(),
         ]);
 
         return $this->successResponse(null, 'Password changed successfully');
+    }
+
+    /**
+     * First-time password setup for social sign-ups (Telegram/Google).
+     *
+     * These accounts carry a random throwaway hash the user never knows, so
+     * the normal change-password flow (current password required) cannot
+     * serve them. This endpoint works only while the user has never set a
+     * password (password_set_at null); afterwards they must use
+     * change-password. Requires a Sanctum session — the social login itself
+     * is the proof of identity.
+     */
+    public function setPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'password' => [
+                'required',
+                'string',
+                'min:12',
+                'confirmed',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/',
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user = $request->user();
+
+        if ($user->hasPassword()) {
+            return $this->errorResponse(
+                'You already have a password. Use change password instead.',
+                409
+            );
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+            'password_set_at' => now(),
+        ]);
+
+        // Activity trail entry, same convention as other auth events.
+        try {
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'password_set',
+                'description' => 'Password set for the first time (social sign-up recovery method added)',
+            ]);
+        } catch (\Exception $e) {
+            \Log::warning('Failed to log password_set activity: ' . $e->getMessage());
+        }
+
+        return $this->successResponse(null, 'Password set successfully. You can now sign in with your password.');
     }
 
     /**
@@ -421,6 +477,7 @@ class AuthController extends BaseController
             function ($user, $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),
+                    'password_set_at' => now(),
                 ])->save();
 
                 $user->tokens()->delete();

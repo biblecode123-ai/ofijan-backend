@@ -37,6 +37,11 @@ Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMo
 Route::post('/auth/telegram', [TelegramAuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
+// Telegram-first registration: creates a student account from a verified
+// widget payload when the identity has no Ofijan account yet.
+Route::post('/auth/telegram/register', [TelegramAuthController::class, 'register'])
+    ->middleware('throttle:5,1');
+
 // ---------- EMAIL VERIFICATION ----------
 // Signed (signature+expiry validated by middleware) and unauthenticated by
 // design: the link arrives by email.
@@ -50,6 +55,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
+    // First-time password setup for social sign-ups (no current password known).
+    Route::post('/set-password', [AuthController::class, 'setPassword'])
+        ->middleware('throttle:5,1');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
 

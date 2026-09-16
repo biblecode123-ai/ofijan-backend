@@ -329,7 +329,9 @@ class GoogleAuthController extends BaseController
             return $this->validationErrorResponse(['google_id' => ['Your account is not linked to Google.']], 'Not linked');
         }
 
-        if (!$user->password) {
+        // password_set_at, not the password column: social sign-ups carry a
+        // throwaway hash, so a non-null column is not a real recovery method.
+        if (!$user->hasPassword()) {
             return $this->validationErrorResponse(
                 ['password' => ['Please set a password before unlinking Google. This is required for security.']],
                 'Cannot unlink'
