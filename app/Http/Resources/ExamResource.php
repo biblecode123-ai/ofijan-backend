@@ -22,7 +22,6 @@ class ExamResource extends JsonResource
             'is_active' => $this->is_active ?? true,
             'is_premium' => $this->is_premium ?? false,
             'audience' => $this->audience ?? 'public',
-            'academic_year' => $this->academic_year,
             'audience_user_ids' => $this->when($this->relationLoaded('audienceAssignments'), function () {
                 return $this->audienceAssignments->pluck('user_id');
             }),
