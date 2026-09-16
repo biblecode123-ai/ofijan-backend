@@ -215,6 +215,14 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password');
 
+// Legacy mirrors for the authed password endpoints. The frontend's apiClient
+// and the Next.js auth proxy call these UNVERSIONED paths; without them the
+// current backend answers 405. Mirrors the versioned group in v1/auth.php.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
+    Route::post('/set-password', [AuthController::class, 'setPassword'])->middleware('throttle:5,1');
+});
+
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);

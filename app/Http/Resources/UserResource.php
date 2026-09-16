@@ -53,6 +53,11 @@ class UserResource extends JsonResource
             'email_verified' => $this->hasVerifiedEmail(),
             'email_verified_at' => $this->email_verified_at,
 
+            // Lockout protection: false = social sign-up that never chose a
+            // password (the stored hash is a random throwaway). Drives the
+            // "set your password" flow in the profile UI.
+            'has_password' => $this->hasPassword(),
+
             // Telegram auth identity (Phase 2). Falls back to the legacy
             // users.telegram_user_id column for bot-linked accounts.
             'telegram_linked' => $this->hasLinkedTelegram(),

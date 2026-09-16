@@ -28,6 +28,8 @@ class UserResource extends JsonResource
             'is_active' => (bool) $this->is_active,
             'is_premium' => (bool) $this->is_premium,
             'premium_expires_at' => $this->premium_expires_at,
+            // Lockout protection: false = social sign-up that never chose a password.
+            'has_password' => $this->hasPassword(),
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,

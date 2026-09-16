@@ -112,6 +112,113 @@ class TelegramAuthController extends BaseController
     }
 
     /**
+     * Register a brand-new student account from a verified Telegram payload.
+     *
+     * Telegram provides no email and no password, so the account is created
+     * with a placeholder email (the student adds a real one in their profile,
+     * where normal email verification applies) and no password (Telegram is
+     * the only credential until one is set). If the identity is already
+     * linked to an account, registration is rejected — one Ofijan account
+     * per Telegram identity, never a duplicate.
+     */
+    public function register(Request $request): JsonResponse
+    {
+        $verification = $this->verifyPayload($request);
+        if ($verification === null) {
+            return $this->errorResponse('Telegram registration failed: invalid or expired payload.', 401);
+        }
+
+        $existing = TelegramAccount::where('telegram_user_id', $verification['id'])->first();
+        if ($existing) {
+            Log::info('telegram_register.identity_exists', [
+                'telegram_user_id' => $verification['id'],
+                'existing_user_id' => $existing->user_id,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->errorResponse(
+                'This Telegram account already has an Ofijan account. Please log in instead.',
+                409
+            );
+        }
+
+        $displayName = trim(collect([
+            $verification['first_name'],
+            $verification['last_name'],
+        ])->filter()->implode(' ')) ?: ($verification['username'] ?? 'Telegram Student');
+
+        $user = null;
+
+        try {
+            $user = DB::transaction(function () use ($verification, $displayName) {
+                $studentRole = \App\Models\Role::where('slug', 'student')->first();
+
+                $created = User::create([
+                    'name' => $displayName,
+                    'email' => "tg-{$verification['id']}@telegram.ofijans.local",
+                    // Telegram supplies no password; same convention as Google
+                    // sign-ups — a random hash the student never uses. They set
+                    // a real password from their profile when they want one.
+                    'password' => Hash::make(Str::random(32)),
+                    // password_set_at stays null: the user never chose this
+                    // hash. The profile's "set your password" flow offers a
+                    // recovery method; until then they must keep Telegram access.
+                    'role_id' => $studentRole?->id,
+                    'is_active' => true,
+                    'telegram_username' => $verification['username'],
+                    'telegram_chat_id' => $verification['id'],
+                ]);
+
+                TelegramAccount::create([
+                    'telegram_user_id' => $verification['id'],
+                    'user_id' => $created->id,
+                    'telegram_username' => $verification['username'],
+                    'telegram_first_name' => $verification['first_name'],
+                    'telegram_last_name' => $verification['last_name'],
+                    'telegram_photo_url' => $verification['photo_url'],
+                    'linked_at' => now(),
+                    'authed_at' => now(),
+                ]);
+
+                return $created;
+            });
+        } catch (\Throwable $e) {
+            Log::error('telegram_register.failed', [
+                'telegram_user_id' => $verification['id'],
+                'error' => $e->getMessage(),
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->errorResponse('Could not create your account. Please try again.', 500);
+        }
+
+        $token = $this->issueStudentToken($user);
+
+        UserActivityLog::create([
+            'user_id' => $user->id,
+            'activity_type' => 'register',
+            'description' => 'Registered with Telegram',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        Log::info('telegram_register_success', [
+            'user_id' => $user->id,
+            'telegram_user_id' => $verification['id'],
+            'ip' => $request->ip(),
+        ]);
+
+        $user->load(['role', 'telegramAccount']);
+
+        return $this->successResponse([
+            'telegram_known' => true,
+            'user' => new UserResource($user),
+            'token' => $token,
+            'token_type' => 'Bearer',
+        ], 'Welcome to Ofijan! Your account has been created.');
+    }
+
+    /**
      * Link the verified Telegram identity to the signed-in Ofijan user.
      *
      * Case A: identity unlinked -> link to the current user.
@@ -205,7 +312,10 @@ class TelegramAuthController extends BaseController
             return $this->notFoundResponse('Your account is not linked to Telegram.');
         }
 
-        $hasOtherMethod = ($user->password !== null && $user->password !== '')
+        // password_set_at — not the password column — is the truth here: the
+        // column is always non-null (throwaway hash for social accounts), but
+        // only a user-chosen password is a real recovery method.
+        $hasOtherMethod = $user->hasPassword()
             || ($user->google_id !== null && $user->google_id !== '');
 
         if (! $hasOtherMethod) {
