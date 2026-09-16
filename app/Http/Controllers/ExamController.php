@@ -191,8 +191,11 @@ class ExamController extends Controller
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $query = Exam::with(['category', 'creator', 'department'])->withCount('questions');
 
-            // Only return active exams for students, unless an admin or specific 'all' flag is provided
-            $user = $request->user();
+            // Only return active exams for students, unless an admin or specific 'all' flag is provided.
+            // This route is public, so resolve the caller from the Sanctum bearer token explicitly:
+            // without it every request looked like a guest, which hid premium and inactive exams
+            // from the CMS admins who manage them (and from entitled subscribers).
+            $user = $request->user() ?? auth('sanctum')->user();
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
@@ -572,27 +575,33 @@ class ExamController extends Controller
         // Category rules on update: mode enforcement + conversion guard.
         // If the category is changing, block conversions that would rewrite
         // the meaning of existing attempt history (spec §24).
+        // An exam can sit in no category at all: category_id 0 is the legacy
+        // "Uncategorized" sentinel. Category rules only apply when there is a real
+        // category to resolve — findOrFail(0) used to make every edit of those
+        // exams fail with 404 "ExamCategory not found".
         $targetCategoryId = $data['category_id'] ?? $exam->category_id;
-        if ($targetCategoryId != $exam->category_id) {
-            $newCategory = \App\Models\ExamCategory::findOrFail($targetCategoryId);
-            if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
-                $attemptCount = $exam->examAttempts()->count();
-                return response()->json([
-                    'message' => $attemptCount > 0
-                        ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
-                        : 'Cannot convert this exam between quiz and non-quiz categories.',
-                    'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
-                ], 422);
+        if ($targetCategoryId) {
+            if ($targetCategoryId != $exam->category_id) {
+                $newCategory = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+                if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
+                    $attemptCount = $exam->examAttempts()->count();
+                    return response()->json([
+                        'message' => $attemptCount > 0
+                            ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
+                            : 'Cannot convert this exam between quiz and non-quiz categories.',
+                        'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
+                    ], 422);
+                }
             }
-        }
 
-        $category = \App\Models\ExamCategory::findOrFail($targetCategoryId);
-        $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
-        if (! $modeCheck['ok']) {
-            return response()->json(['message' => $modeCheck['message']], 422);
-        }
-        $allowedModes = $modeCheck['modes'] ?? $allowedModes;
+            $category = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+            $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+            if (! $modeCheck['ok']) {
+                return response()->json(['message' => $modeCheck['message']], 422);
+            }
+            $allowedModes = $modeCheck['modes'] ?? $allowedModes;
 
+        }
         $exam->update($data);
 
         // Sync specific-student assignments

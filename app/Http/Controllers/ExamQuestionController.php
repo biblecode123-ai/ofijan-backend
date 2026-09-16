@@ -17,8 +17,11 @@ class ExamQuestionController extends Controller
      * @param  int  $examId
      * @return \Illuminate\Http\JsonResponse
      */
-    public function batchAdd(Request $request, $examId)
+    public function batchAdd(Request $request, $examId = null)
     {
+        // Accept the exam id from the route path or the request body — the CMS
+        // client posts to /exam-questions/batch with exam_id in the JSON body.
+        $examId = $examId ?? $request->input('exam_id');
         $validator = Validator::make(array_merge($request->all(), ['exam_id' => $examId]), [
             'exam_id' => 'required|exists:exams,id',
             'question_ids' => 'required|array|min:1',

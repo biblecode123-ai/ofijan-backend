@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
 use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
+use App\Http\Controllers\ExamQuestionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,6 +16,10 @@ use Illuminate\Support\Facades\Route;
 */
 // get all exams
 Route::get('/allexams', [ExamController::class, 'getallexams']);
+
+// ---------- EXAM QUESTIONS ----------
+// Batch-attach questions to an exam (exam_id may come from the path or body).
+Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionController::class, 'batchAdd']);
 
 // ---------- PUBLIC EXAMS ----------
 Route::get('/exams/public', [PublicExamController::class, 'index']);
