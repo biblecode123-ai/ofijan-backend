@@ -267,6 +267,14 @@ class ExamController extends Controller
             $allowedModes = $data['allowed_modes'] ?? null;
             unset($data['allowed_modes']);
 
+            // Canonicalize the academic-year label server-side so API clients
+            // and imports can't reintroduce near-duplicate labels ("2017 ec"
+            // vs "2017 E.C.") that re-split the department-page year tabs.
+            // Whitespace-only input counts as an explicit clear (null).
+            if (array_key_exists('academic_year', $data)) {
+                $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+            }
+
             // Derive audience from legacy is_premium when not explicitly provided
             if (! array_key_exists('audience', $data)) {
                 $data['audience'] = ($data['is_premium'] ?? true) ? 'premium' : 'public';
@@ -564,6 +572,13 @@ class ExamController extends Controller
         unset($data['instructions']);
         $allowedModes = array_key_exists('allowed_modes', $data) ? $data['allowed_modes'] : null;
         unset($data['allowed_modes']);
+
+        // Canonicalize the academic-year label server-side (see store()): the
+        // CMS picker already sends canonical labels, but bulk API scripts and
+        // imports don't have to. Whitespace-only input = explicit clear.
+        if (array_key_exists('academic_year', $data)) {
+            $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+        }
 
         // Derive audience from legacy is_premium when not explicitly provided
         if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
