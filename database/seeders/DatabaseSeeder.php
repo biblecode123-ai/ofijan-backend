@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
+use Database\Seeders\DataStructuresChapter3Seeder;
 
 class DatabaseSeeder extends Seeder
 {
