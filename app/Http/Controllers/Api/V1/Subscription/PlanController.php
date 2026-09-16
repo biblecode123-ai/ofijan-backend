@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1\Subscription;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Plan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Validator;
 
 class PlanController extends BaseController
 {
@@ -43,28 +43,20 @@ class PlanController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'name'             => 'required|string|max:255',
-            'slug'             => 'nullable|string|max:255|unique:plans,slug',
             'price'            => 'required|numeric|min:0',
             'duration_days'    => 'nullable|integer|min:1',
             'description'      => 'nullable|string|max:2000',
             'feature_limits'   => 'nullable|array',
             'is_active'        => 'boolean',
             'has_unlimited_access' => 'boolean',
-            'trial_type'       => 'nullable|string|in:none,day,week,month',
+            'trial_type'       => 'nullable|string|in:time,feature',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $data = $request->all();
-
-        // Auto-generate slug if not provided
-        if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
-        }
-
-        $plan = Plan::create($data);
+        $plan = Plan::create($request->all());
 
         return $this->createdResponse($plan, 'Plan created successfully.');
     }
@@ -79,23 +71,20 @@ class PlanController extends BaseController
 
         $validator = Validator::make($request->all(), [
             'name'             => 'sometimes|required|string|max:255',
-            'slug'             => 'nullable|string|max:255|unique:plans,slug,' . $id,
             'price'            => 'sometimes|required|numeric|min:0',
             'duration_days'    => 'nullable|integer|min:1',
             'description'      => 'nullable|string|max:2000',
             'feature_limits'   => 'nullable|array',
             'is_active'        => 'boolean',
             'has_unlimited_access' => 'boolean',
-            'trial_type'       => 'nullable|string|in:none,day,week,month',
+            'trial_type'       => 'nullable|string|in:time,feature',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $data = $request->all();
-
-        $plan->update($data);
+        $plan->update($request->all());
         $plan->refresh();
 
         return $this->successResponse($plan, 'Plan updated successfully.');
