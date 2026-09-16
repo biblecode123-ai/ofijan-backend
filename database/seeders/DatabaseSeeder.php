@@ -90,6 +90,7 @@ class DatabaseSeeder extends Seeder
             Academic\ChapterSeeder::class, // Course structure (freshman modules)
             Academic\AnthTopicSeeder::class,
             Academic\AnthSubTopicSeeder::class,
+            Academic\AlgorithmAnalysisSeeder::class,
             Academic\BioChapterSeeder::class,
             Academic\BioTopicSeeder::class,
             Academic\BioSubTopicSeeder::class,
