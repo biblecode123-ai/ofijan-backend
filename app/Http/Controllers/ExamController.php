@@ -21,7 +21,6 @@ class ExamController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('audience')->only(['show', 'getWithQuestions', 'full']);
     }
 
     use \App\Http\Controllers\Concerns\HasCursorPagination;

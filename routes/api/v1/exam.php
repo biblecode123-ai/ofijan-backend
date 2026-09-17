@@ -25,11 +25,10 @@ Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionCo
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
-    ->middleware('throttle:exam-content');
+Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::middleware('audience')->get('/exams/{id}', [ExamController::class, 'show']);
 
 // Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
 Route::middleware('auth:sanctum')->group(function () {
@@ -37,8 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
-Route::middleware('auth:sanctum')->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
-    ->middleware('throttle:exam-content');
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -47,7 +45,7 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'audience'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });

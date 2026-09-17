@@ -18,7 +18,6 @@ class PublicExamController extends BaseController
 {
     public function __construct()
     {
-        $this->middleware('audience')->only(['show', 'getQuestions', 'startAttempt', 'submitAttempt']);
     }
 
     /**
