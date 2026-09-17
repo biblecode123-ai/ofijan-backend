@@ -44,6 +44,14 @@ class NursingExitExamSeeder extends Seeder
         $this->call([
             NursingExitExamPart1::class,
             NursingExitExamPart2::class,
+            NursingExitExamPart3::class,
+            NursingExitExamPart4::class,
+            NursingExitExamPart5::class,
+            NursingExitExamPart6::class,
+            NursingExitExamPart7::class,
+            NursingExitExamPart8::class,
+            NursingExitExamPart9::class,
+            NursingExitExamPart10::class,
         ]);
         
         $this->command->info('Nursing Exit Exam seeding completed.');
