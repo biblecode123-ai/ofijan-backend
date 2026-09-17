@@ -27,6 +27,11 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/quizzes/public', [QuizController::class, 'index']);
 
+// Public single-quiz detail for logged-out visitors — show() is null-user safe
+// (my_attempt stays null, is_member false). Registered BEFORE the auth group
+// so the parameterized /quizzes/{id} route can't shadow it.
+Route::get('/quizzes/public/{id}', [QuizController::class, 'show']);
+
 Route::middleware('auth:sanctum')->group(function () {
     // Quizzes
     Route::get('/quizzes', [QuizController::class, 'index']);
@@ -34,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/quizzes/my/streak', [QuizController::class, 'myStreak']);
     Route::get('/quizzes/my/xp-history', [QuizController::class, 'xpHistory']);
     Route::get('/quizzes/my/xp-rank', [QuizController::class, 'myXpRank']);
+    Route::get('/quizzes/my/profile', [QuizController::class, 'myProfile']);
     Route::get('/quizzes/attempts/{attemptId}', [QuizController::class, 'attempt']);
     Route::post('/quizzes/attempts/{attemptId}/submit', [QuizController::class, 'submit']);
     Route::get('/quizzes/attempts/{attemptId}/result', [QuizController::class, 'result']);
@@ -46,6 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/leagues/{id}', [LeagueController::class, 'show']);
     Route::get('/leagues/{id}/leaderboard', [LeagueController::class, 'leaderboard']);
     Route::post('/leagues/{id}/join', [LeagueController::class, 'join']);
+    Route::post('/leagues/{id}/leave', [LeagueController::class, 'leave']);
 });
 
 // Admin (CMS) — leagues + streak milestone configuration

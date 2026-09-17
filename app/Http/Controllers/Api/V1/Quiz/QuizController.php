@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
+use App\Models\League;
+use App\Models\LeagueMembership;
 use App\Models\Streak;
 use App\Models\StreakMilestone;
 use App\Services\EntitlementService;
@@ -52,11 +54,21 @@ class QuizController extends BaseController
                 'exam_title' => $exam->exam_title,
                 'description' => $exam->description,
                 'total_time' => (int) $exam->total_time,
+                // Authoritative duration in seconds — total_time's unit varies
+                // by category (legacy quiz categories store SECONDS), so only
+                // the server can convert reliably.
+                'duration_seconds' => $exam->getDurationSeconds(),
                 'questions_count' => (int) $exam->questions_count,
                 'active_from' => $exam->active_from,
                 'active_until' => $exam->active_until,
                 'availability' => $availability,
                 'league' => $exam->league ? ['id' => $exam->league->id, 'name' => $exam->league->name] : null,
+                'is_member' => $exam->league_id && $user
+                    ? LeagueMembership::where('user_id', $user->id)
+                        ->where('league_id', $exam->league_id)
+                        ->where('is_active', true)
+                        ->exists()
+                    : false,
                 'my_attempt' => $myAttempt ? [
                     'id' => $myAttempt->id,
                     'status' => $myAttempt->status,
@@ -65,7 +77,13 @@ class QuizController extends BaseController
             ];
         });
 
-        return response()->json(['success' => true, 'data' => $quizzes]);
+        // Server clock snapshot for availability countdowns — the client must
+        // never diff a server timestamp against the device clock.
+        return response()->json([
+            'success' => true,
+            'server_time' => now()->toIso8601String(),
+            'data' => $quizzes,
+        ]);
     }
 
     /** Quiz details including availability and the user's attempt state. */
@@ -82,16 +100,24 @@ class QuizController extends BaseController
 
         return response()->json([
             'success' => true,
+            'server_time' => now()->toIso8601String(),
             'data' => [
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
                 'description' => $exam->description,
                 'total_time' => (int) $exam->total_time,
+                'duration_seconds' => $exam->getDurationSeconds(),
                 'questions_count' => (int) $exam->questions_count,
                 'active_from' => $exam->active_from,
                 'active_until' => $exam->active_until,
                 'availability' => $this->quiz->availabilityStatus($exam),
                 'league' => $exam->league ? ['id' => $exam->league->id, 'name' => $exam->league->name] : null,
+                'is_member' => $exam->league_id && $user
+                    ? LeagueMembership::where('user_id', $user->id)
+                        ->where('league_id', $exam->league_id)
+                        ->where('is_active', true)
+                        ->exists()
+                    : false,
                 'my_attempt' => $myAttempt ? [
                     'id' => $myAttempt->id,
                     'status' => $myAttempt->status,
@@ -247,6 +273,88 @@ class QuizController extends BaseController
         ]);
     }
 
+    /**
+     * One-call gamification aggregate for the /quizzes page header: XP, ranks,
+     * streak, active league membership and quiz-scoped performance stats.
+     * Replaces the page's old multi-call phantom contract
+     * (quizEngineApi.me() + stats()) with a single authoritative payload.
+     */
+    public function myProfile(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $streak = Streak::firstOrCreate(['user_id' => $userId]);
+
+        $membership = LeagueMembership::with('league')
+            ->where('user_id', $userId)
+            ->where('is_active', true)
+            ->whereHas('league', fn ($q) => $q->where('is_active', true))
+            ->orderByDesc('total_xp_earned')
+            ->first();
+
+        // Next league tier above the student's lifetime XP.
+        $totalXp = $this->quiz->totalXp($userId);
+        $nextLeague = League::where('is_active', true)
+            ->where('min_xp', '>', $totalXp)
+            ->orderBy('tier_order')
+            ->orderBy('min_xp')
+            ->first();
+
+        // Quiz-scoped performance stats from the same overview pipeline the
+        // performance page uses (limit attempts for one number: completion).
+        $quizStats = null;
+        try {
+            $attemptIds = ExamAttempt::where('user_id', $userId)
+                ->where('status', 'completed')
+                ->whereHas('exam.category', fn ($q) => $q->where('slug', ExamCategory::QUIZ_SLUG))
+                ->limit(500)
+                ->pluck('id');
+            $answered = \App\Models\StudentAnswer::whereIn('attempt_id', $attemptIds)->count();
+            $correct = (int) \App\Models\StudentAnswer::whereIn('attempt_id', $attemptIds)
+                ->where('is_correct', true)->count();
+            $quizStats = [
+                'quizzes_completed' => (int) ExamAttempt::where('user_id', $userId)
+                    ->where('status', 'completed')
+                    ->whereHas('exam.category', fn ($q) => $q->where('slug', ExamCategory::QUIZ_SLUG))
+                    ->count(),
+                'questions_answered' => (int) $answered,
+                'correct_answers' => $correct,
+                'overall_accuracy' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
+            ];
+        } catch (\Throwable) {
+            $quizStats = null; // additive — never block the page
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'lifetime_xp' => $totalXp,
+                'xp_earned_today' => (int) \App\Models\XpAward::where('user_id', $userId)
+                    ->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()])
+                    ->sum('xp_amount'),
+                'rank_all_time' => $this->quiz->generalRank($userId, 'all_time'),
+                'rank_daily' => $this->quiz->generalRank($userId, 'daily'),
+                'streak' => [
+                    'current_streak' => (int) $streak->current_streak,
+                    'longest_streak' => (int) $streak->longest_streak,
+                    'is_at_risk' => $streak->last_active_date !== null
+                        && $streak->last_active_date->lt(now()->startOfDay()),
+                ],
+                'my_league' => $membership?->league ? [
+                    'id' => $membership->league->id,
+                    'name' => $membership->league->name,
+                ] : null,
+                'next_league' => $nextLeague ? [
+                    'id' => $nextLeague->id,
+                    'name' => $nextLeague->name,
+                    'min_xp' => (int) $nextLeague->min_xp,
+                ] : null,
+                'xp_to_next_league' => $nextLeague ? max(0, (int) $nextLeague->min_xp - $totalXp) : null,
+                'stats' => $quizStats,
+            ],
+        ]);
+    }
+
     /** General XP leaderboard (separate from League leaderboards). */
     public function xpLeaderboard(Request $request)
     {
@@ -256,9 +364,20 @@ class QuizController extends BaseController
             return response()->json(['success' => false, 'message' => 'Invalid period.'], 422);
         }
 
+        $ranked = $this->quiz->generalLeaderboard($period, (int) $request->get('limit', 50));
+
+        // Hydrate display names so the SPA leaderboard renders real students
+        // instead of falling back to placeholders.
+        $userIds = collect($ranked)->pluck('user_id')->unique()->values();
+        $names = \App\Models\User::whereIn('id', $userIds)->pluck('name', 'id');
+        foreach ($ranked as &$entry) {
+            $entry['name'] = $names->get($entry['user_id'], 'Student');
+        }
+        unset($entry);
+
         return response()->json([
             'success' => true,
-            'data' => $this->quiz->generalLeaderboard($period, (int) $request->get('limit', 50)),
+            'data' => $ranked,
         ]);
     }
 

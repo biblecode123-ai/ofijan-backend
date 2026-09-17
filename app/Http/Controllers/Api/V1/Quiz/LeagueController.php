@@ -92,6 +92,33 @@ class LeagueController extends BaseController
         ]);
     }
 
+    /**
+     * Student leaves a league. The membership row is kept (XP history stays
+     * coherent) but marked inactive, so league leaderboards stop counting
+     * future contributions — mirroring QuizService's is_active checks.
+     */
+    public function leave(Request $request, $id)
+    {
+        $league = League::findOrFail($id);
+
+        $membership = LeagueMembership::where('user_id', $request->user()->id)
+            ->where('league_id', $league->id)
+            ->first();
+
+        if (! $membership || ! $membership->is_active) {
+            return response()->json(['success' => false, 'message' => 'You are not a member of this League.'], 422);
+        }
+
+        $membership->is_active = false;
+        $membership->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Left {$league->name}.",
+            'data' => ['id' => $membership->id, 'league_id' => $league->id, 'is_active' => false],
+        ]);
+    }
+
     public function myLeagues(Request $request)
     {
         $memberships = LeagueMembership::where('user_id', $request->user()->id)
