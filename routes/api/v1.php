@@ -10,6 +10,7 @@
 |
 */
 
+require __DIR__ . '/v1/reading.php';
 require __DIR__ . '/v1/auth.php';
 require __DIR__ . '/v1/common.php';
 require __DIR__ . '/v1/college.php';
