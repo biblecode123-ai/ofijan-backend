@@ -891,6 +891,11 @@ class ExamController extends Controller
                 'questions.options',
                 'questions.topic',
                 'questions.course',
+                'questions.passage',
+                // Universal instruction system: per-question and passage-scoped
+                // instructions travel with the payload (answer keys do not).
+                'questions.instructions',
+                'questions.passage.instructions',
             ])->find($id);
 
             if (! $exam) {
@@ -939,6 +944,42 @@ class ExamController extends Controller
                         'topic' => $question->topic ? [
                             'id' => $question->topic->id,
                             'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                        // Universal instructions: what the student should do —
+                        // question-scoped first, then passage-scoped. Student-
+                        // visible content; no answer-key exposure.
+                        'instructions' => $question->instructions
+                            ? $question->instructions
+                                ->where('is_active', true)
+                                ->sortBy('order_index')
+                                ->values()
+                                ->map(fn ($i) => [
+                                    'id' => $i->id,
+                                    'content' => $i->content,
+                                    'type' => $i->type,
+                                    'order_index' => $i->order_index,
+                                ])
+                                ->values()
+                                ->all()
+                            : [],
+                        'passage' => $question->passage ? [
+                            'id' => $question->passage->id,
+                            'title' => $question->passage->title,
+                            'content' => $question->passage->content,
+                            'instructions' => $question->passage->instructions
+                                ? $question->passage->instructions
+                                    ->where('is_active', true)
+                                    ->sortBy('order_index')
+                                    ->values()
+                                    ->map(fn ($i) => [
+                                        'id' => $i->id,
+                                        'content' => $i->content,
+                                        'type' => $i->type,
+                                        'order_index' => $i->order_index,
+                                    ])
+                                    ->values()
+                                    ->all()
+                                : [],
                         ] : null,
                     ];
 

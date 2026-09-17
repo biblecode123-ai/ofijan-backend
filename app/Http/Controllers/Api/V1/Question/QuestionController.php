@@ -41,7 +41,7 @@ class QuestionController extends BaseController
     public function index(): JsonResponse
     {
         try {
-            $questions = Question::with(['topic', 'options', 'createdBy'])
+            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
 
@@ -202,7 +202,7 @@ class QuestionController extends BaseController
                     }
                 }
 
-                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage']);
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage.instructions', 'group.instructions', 'instructions']);
 
                 return new QuestionResource($question);
             });
@@ -219,7 +219,7 @@ class QuestionController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats'])->findOrFail($id);
+            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions'])->findOrFail($id);
             return $this->successResponse(new QuestionResource($question), 'Question retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
@@ -315,7 +315,7 @@ class QuestionController extends BaseController
                     }
                 }
 
-                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage']);
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage.instructions', 'group.instructions', 'instructions']);
 
                 return new QuestionResource($question);
             });
@@ -559,7 +559,7 @@ class QuestionController extends BaseController
         }
 
         $count = $request->get('count', 10);
-        $query = Question::with(['topic', 'options', 'createdBy']);
+        $query = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if ($request->has('topic_id')) {
             $query->where('topic_id', $request->topic_id);
@@ -596,7 +596,7 @@ class QuestionController extends BaseController
         $count = $request->get('count', 20);
         $query = Question::where('topic_id', $request->topic_id)
             ->where('approved', true)
-            ->with(['topic', 'options', 'createdBy']);
+            ->with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if ($request->has('difficulty')) {
             $query->where('topic_id', $request->topic_id);
@@ -759,7 +759,7 @@ class QuestionController extends BaseController
             return $this->notFoundResponse('Topic not found');
         }
 
-        $questionsQuery = $topic->questions()->with(['options', 'createdBy', 'topic']);
+        $questionsQuery = $topic->questions()->with(['options', 'createdBy', 'topic', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if (! $includeUnapproved) {
             $questionsQuery->where('approved', true);

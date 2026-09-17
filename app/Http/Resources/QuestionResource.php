@@ -275,27 +275,36 @@ class QuestionResource extends JsonResource
     }
     /**
      * Get merged instructions safely.
+     * Optimized to avoid N+1 queries.
      */
     private function getInstructions()
     {
-        try {
-            // Check if InstructionService exists before trying to use it
-            if (!class_exists(\App\Services\InstructionService::class)) {
-                return [];
-            }
-            
-            $service = app(\App\Services\InstructionService::class);
-            if (!$service) return [];
-            
-            $exam = null;
-            if ($this->exam_id) {
-                $exam = $this->exam;
-            }
-            
-            return $service->getMergedInstructions($this->resource, $exam);
-        } catch (\Throwable $e) {
-            \Log::warning('QuestionResource instructions error: ' . $e->getMessage());
-            return [];
+        $instructions = collect();
+
+        // 1. Question-level instructions
+        if ($this->instructions) {
+            $instructions = $instructions->concat($this->instructions);
         }
+
+        // 2. Passage-level instructions
+        if ($this->whenLoaded('passage') && $this->passage && $this->passage->instructions) {
+            $instructions = $instructions->concat($this->passage->instructions);
+        }
+
+        // 3. Group-level instructions
+        if ($this->whenLoaded('group') && $this->group && $this->group->instructions) {
+            $instructions = $instructions->concat($this->group->instructions);
+        }
+
+        return $instructions->map(function ($instruction) {
+            return [
+                'id' => $instruction->id,
+                'content' => $instruction->content,
+                'type' => $instruction->type,
+                'order_index' => $instruction->order_index,
+                // Adding context info helps the frontend render it correctly
+                'context_type' => $instruction->context_type, 
+            ];
+        })->values();
     }
 }

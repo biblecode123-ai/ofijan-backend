@@ -121,4 +121,27 @@ class StudentPerformanceController extends BaseController
             return $this->serverErrorResponse('Failed to fetch question type analysis: ' . $e->getMessage(), $e);
         }
     }
+
+    /**
+     * GET /api/v1/performance/study-analytics
+     */
+    public function getStudyAnalytics(): JsonResponse
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return $this->unauthorizedResponse();
+        }
+
+        $period = request('period', '30d');
+
+        try {
+            $service = new \App\Services\StudentStudyAnalyticsService();
+            $data = $service->getAnalytics($user->id, $period);
+
+            return $this->successResponse($data);
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Failed to fetch study analytics: ' . $e->getMessage(), $e);
+        }
+    }
 }
