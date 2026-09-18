@@ -17,11 +17,11 @@ class MarketingBlueprintSeeder extends Seeder
         $dept = Department::where('name', 'Marketing Management')->first();
         $blueprint = Blueprint::updateOrCreate(['department_id' => $dept->id], ['academic_year_ec' => '2018 E.C.', 'published_date' => 'September, 2026', 'compiled_by' => 'Marketing Curriculum Committee']);
         $themes = [
-            'Strategic Marketing & Brand Management' => ['share' => 26, 'courses' => [['code' => 'MARK1001', 'weight' => 10], ['code' => 'MARK1002', 'weight' => 9], ['code' => 'MARK1003', 'weight' => 7]]],
-            'Consumer Behavior & Marketing Communications' => ['share' => 21, 'courses' => [['code' => 'MARK2001', 'weight' => 7], ['code' => 'MARK2002', 'weight' => 7], ['code' => 'MARK2003', 'weight' => 7]]],
-            'Marketing Research & Business Analytics' => ['share' => 19, 'courses' => [['code' => 'MARK3001', 'weight' => 10], ['code' => 'MARK3002', 'weight' => 9]]],
-            'Digital Marketing, E-Commerce & Distribution' => ['share' => 19, 'courses' => [['code' => 'MARK4001', 'weight' => 10], ['code' => 'MARK4002', 'weight' => 9]]],
-            'Services Marketing & Sales Management' => ['share' => 15, 'courses' => [['code' => 'MARK5001', 'weight' => 8], ['code' => 'MARK5002', 'weight' => 7]]],
+            'Strategic Marketing & Brand Management' => ['share' => 26, 'courses' => [['code' => 'MKTG-101', 'weight' => 10], ['code' => 'MKTG-102', 'weight' => 9], ['code' => 'MKTG-103', 'weight' => 7]]],
+            'Consumer Behavior & Marketing Communications' => ['share' => 21, 'courses' => [['code' => 'MKTG-104', 'weight' => 7], ['code' => 'MKTG-105', 'weight' => 7], ['code' => 'MKTG-106', 'weight' => 7]]],
+            'Marketing Research & Business Analytics' => ['share' => 19, 'courses' => [['code' => 'MKTG-107', 'weight' => 10], ['code' => 'MKTG-108', 'weight' => 9]]],
+            'Digital Marketing, E-Commerce & Distribution' => ['share' => 19, 'courses' => [['code' => 'MKTG-109', 'weight' => 10], ['code' => 'MKTG-110', 'weight' => 9]]],
+            'Services Marketing & Sales Management' => ['share' => 15, 'courses' => [['code' => 'MKTG-111', 'weight' => 8], ['code' => 'MKTG-112', 'weight' => 7]]],
         ];
         foreach ($themes as $t => $info) {
             $theme = BlueprintTheme::updateOrCreate(['blueprint_id' => $blueprint->id, 'name' => $t], ['theme_share_percentage' => $info['share']]);
