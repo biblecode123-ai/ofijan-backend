@@ -31,10 +31,66 @@ class HomepageService
                 'stats' => $this->platformStats->getStats(),
                 'categories' => $this->getCategories(),
                 'exams' => $this->getPublicExams(),
+                'most_attempted_exams' => $this->getMostAttemptedExams(),
                 'testimonials' => $this->getPublishedTestimonials(),
                 'departments' => $this->getDepartments(),
             ];
         });
+    }
+
+    /**
+     * Top exams by real completed-attempt count for the "Most Attempted"
+     * homepage section. Attempts are counted from exam_attempts (completed
+     * only, soft-delete aware), so the ranking reflects what students actually
+     * attempt — never the API's newest-first order.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getMostAttemptedExams(int $limit = 5): array
+    {
+        // Filter + rank in PHP after the aggregate so the query never depends
+        // on HAVING against a withCount alias (fragile across MySQL modes).
+        // A few hundred active exams max — negligible cost.
+        $exams = Exam::query()
+            ->with(['category:id,name,slug'])
+            ->withCount('questions')
+            ->whereHas('category', function ($q) {
+                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
+            })
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->withCount(['examAttempts as attempts_count' => function ($query) {
+                $query->where('status', 'completed')
+                    ->whereNull('deleted_at');
+            }])
+            ->orderByDesc('created_at')
+            ->limit(300)
+            ->get()
+            ->filter(fn (Exam $exam) => $exam->attempts_count > 0)
+            ->sortByDesc('attempts_count')
+            ->take($limit)
+            ->values();
+
+        return $exams->map(function (Exam $exam) {
+            return [
+                'id' => $exam->id,
+                'name' => $exam->exam_title,
+                'exam_title' => $exam->exam_title,
+                'total_time' => $exam->total_time,
+                'duration' => $exam->total_time,
+                'category' => $exam->category ? [
+                    'id' => $exam->category->id,
+                    'name' => $exam->category->name,
+                    'category_name' => $exam->category->name,
+                    'slug' => $exam->category->slug,
+                ] : null,
+                'category_name' => $exam->category?->name,
+                'attempt_count' => $exam->attempts_count,
+                'question_count' => $exam->questions_count,
+                'total_questions' => $exam->questions_count,
+                'is_premium' => false,
+            ];
+        })->values()->all();
     }
 
     /**
@@ -102,9 +158,9 @@ class HomepageService
                     'slug' => $exam->category->slug,
                 ] : null,
                 'category_name' => $exam->category?->name,
-                'question_count' => $exam->total_questions_count,
-                'total_questions' => $exam->total_questions_count,
-                'total_questions_count' => $exam->total_questions_count,
+                'question_count' => $exam->questions_count,
+                'total_questions' => $exam->questions_count,
+                'total_questions_count' => $exam->questions_count,
                 'has_gaming_mode' => $exam->category && $exam->category->slug === 'quiz',
                 'is_premium' => false,
                 'created_at' => $exam->created_at,
