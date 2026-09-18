@@ -31,7 +31,9 @@ class ExamAttemptShortNoteRecommendationService
         foreach ($incorrectQuestions as $question) {
             $note = $this->findMatchingNote($question);
 
-            if ($note && ShortNoteProtectionService::canAccess(Auth::user(), $note)) {
+            // authorize() returns null when access is granted (EntitlementService
+            // + audience + published checks); [status, message] otherwise.
+            if ($note && ShortNoteProtectionService::authorize(Auth::user(), $note) === null) {
                 $noteId = $note->id;
                 if (!isset($recommendations[$noteId])) {
                     $recommendations[$noteId] = [
@@ -49,8 +51,8 @@ class ExamAttemptShortNoteRecommendationService
                 'id' => $note->id,
                 'title' => $note->title,
                 'description' => $note->description,
-                'course' => ['id' => $note->course_id, 'name' => $note->course->course_name ?? ''],
-                'chapter' => ['id' => $note->chapter_id, 'name' => $note->chapter->chapter_name ?? ''],
+                'course' => ['id' => $note->course_id, 'name' => $note->course->name ?? ''],
+                'chapter' => ['id' => $note->chapter_id, 'name' => $note->chapter->name ?? ''],
                 'topic' => ['id' => $note->topic_id, 'name' => $note->topic->topic_name ?? ''],
                 'subtopic' => ['id' => $note->sub_topic_id, 'name' => $note->subTopic->sub_topic_name ?? ''],
                 'related_incorrect_question_count' => $item['related_incorrect_questions'],
