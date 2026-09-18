@@ -680,4 +680,82 @@ class StudyAdminController extends Controller
         
         return array_values($departments);
     }
+
+    /**
+     * GET /admin/study-analytics/study-time
+     *
+     * Admin endpoint: active study time, session count, and notes completed
+     * per department. Drives the "Study" tab on the CMS engagement page.
+     */
+    public function studyTimeByDepartment(Request $request): \Illuminate\Http\JsonResponse
+    {
+        try {
+            [$dateFrom, $dateTo] = $this->resolveDateRange($request);
+
+            $rows = DB::table('reading_sessions')
+                ->join('study_materials', 'reading_sessions.study_material_id', '=', 'study_materials.id')
+                ->join('departments', 'study_materials.department_id', '=', 'departments.id')
+                ->where('reading_sessions.status', 'completed')
+                ->where('reading_sessions.active_seconds', '>', 0)
+                ->whereDate('reading_sessions.started_at', '>=', $dateFrom)
+                ->whereDate('reading_sessions.started_at', '<=', $dateTo)
+                ->select(
+                    'departments.id as dept_id',
+                    'departments.name as dept_name',
+                    DB::raw('COUNT(DISTINCT reading_sessions.id) as session_count'),
+                    DB::raw('SUM(reading_sessions.active_seconds) as total_active_seconds'),
+                    DB::raw('ROUND(AVG(reading_sessions.active_seconds), 0) as avg_session_seconds'),
+                    DB::raw('COUNT(DISTINCT reading_sessions.user_id) as unique_students'),
+                    DB::raw('SUM(CASE WHEN reading_sessions.progress_percent >= 80 THEN 1 ELSE 0 END) as notes_completed')
+                )
+                ->groupBy('departments.id', 'departments.name')
+                ->orderBy('total_active_seconds', 'desc')
+                ->get();
+
+            // Totals
+            $totals = [
+                'total_active_seconds' => $rows->sum('total_active_seconds'),
+                'total_sessions' => $rows->sum('session_count'),
+                'total_notes_completed' => $rows->sum('notes_completed'),
+                'avg_session_seconds' => $rows->sum('session_count') > 0
+                    ? round($rows->sum('total_active_seconds') / $rows->sum('session_count'))
+                    : 0,
+                'departments_with_activity' => $rows->count(),
+            ];
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'departments' => $rows,
+                    'totals' => $totals,
+                    'period' => ['from' => $dateFrom, 'to' => $dateTo],
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('StudyAdmin::studyTimeByDepartment error: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to fetch study time analytics'], 500);
+        }
+    }
+
+    /** Convert a period slug (or explicit from/to) into a [dateFrom, dateTo] pair. */
+    private function resolveDateRange(Request $request): array
+    {
+        $dateFrom = $request->input('date_from');
+        $dateTo = $request->input('date_to');
+        if ($dateFrom && $dateTo) return [$dateFrom, $dateTo];
+
+        $period = $request->input('period', 'this_month');
+        $now = now();
+        return match ($period) {
+            'today'      => [$now->toDateString(), $now->toDateString()],
+            'yesterday'  => [$now->subDay()->toDateString(), $now->subDay()->toDateString()],
+            'this_week'  => [$now->startOfWeek()->toDateString(), $now->toDateString()],
+            'last_week'  => [$now->copy()->subWeek()->startOfWeek()->toDateString(), $now->copy()->subWeek()->endOfWeek()->toDateString()],
+            'this_month' => [$now->startOfMonth()->toDateString(), $now->toDateString()],
+            'last_month' => [$now->copy()->subMonth()->startOfMonth()->toDateString(), $now->copy()->subMonth()->endOfMonth()->toDateString()],
+            'this_year'  => [$now->startOfYear()->toDateString(), $now->toDateString()],
+            'last_year'  => [$now->copy()->subYear()->startOfYear()->toDateString(), $now->copy()->subYear()->endOfYear()->toDateString()],
+            default      => [$now->subDays(30)->toDateString(), $now->toDateString()],
+        };
+    }
 }
