@@ -57,14 +57,16 @@ class UserActivityLogSeeder extends Seeder
             // Parse each key-value pair, handling escaped quotes in values
             $row = [];
             // Match 'key' => 'value' or 'key' => null patterns
-            preg_match_all("/'(\\w+)'\\s*=>\\s*(?:'((?:[^'\\\\]|\\\\.)*')|null)/", $line, $matches);
+            if ($inData) {
+                preg_match_all("/'(\\w+)'\\s*=>\\s*(?:'((?:[^'\\\\]|\\\\.)*')|null)/", $line, $matches);
 
-            for ($i = 0; $i < count($matches[1]); $i++) {
-                $key = $matches[1][$i];
-                $value = isset($matches[2][$i]) && $matches[2][$i] !== ''
-                    ? stripslashes(trim($matches[2][$i], "'"))
-                    : null;
-                $row[$key] = $value;
+                for ($i = 0; $i < count($matches[1]); $i++) {
+                    $key = $matches[1][$i];
+                    $value = isset($matches[2][$i]) && $matches[2][$i] !== ''
+                        ? stripslashes(trim($matches[2][$i], "'"))
+                        : null;
+                    $row[$key] = $value;
+                }
             }
 
             if (!empty($row)) {
