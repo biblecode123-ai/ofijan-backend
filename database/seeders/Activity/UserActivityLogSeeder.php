@@ -24,18 +24,19 @@ class UserActivityLogSeeder extends Seeder
         if (!$fp) {
             $this->command->warn('Cannot open UserActivityLogSeeder source. Skipping.');
             return;
-        }
-
-        $inData = false;
+        }        $inData = false;
         $chunk = [];
         $totalCount = 0;
         $chunkSize = 500;
-        $columns = ['id', 'user_id', 'activity_type', 'reference_id', 'description', 'user_agent', 'ip_address', 'session_id', 'duration_seconds', 'metadata', 'created_at', 'updated_at'];
 
         while (($line = fgets($fp)) !== false) {
             $line = rtrim($line, "\r\n");
 
-            if (strpos($line, '$data = [') !== false) {
+            // Only a real "$data = [" assignment line opens the data block.
+            // A bare strpos() match also hits this file's own source below,
+            // which made the seeder parse itself and build rows from its
+            // comments (e.g. an insert with only a 'key' column).
+            if (! $inData && preg_match('/^\s*\$data\s*=\s*\[/', $line)) {
                 $inData = true;
                 continue;
             }
@@ -44,7 +45,14 @@ class UserActivityLogSeeder extends Seeder
                 break;
             }
 
-            if (!$inData) continue;
+            if (! $inData) continue;
+
+            // Never treat comments as data rows.
+            $trimmed = ltrim($line);
+            if ($trimmed === '' || str_starts_with($trimmed, '//')
+                || str_starts_with($trimmed, '/*') || str_starts_with($trimmed, '*')) {
+                continue;
+            }
 
             // Parse each key-value pair, handling escaped quotes in values
             $row = [];
@@ -75,6 +83,15 @@ class UserActivityLogSeeder extends Seeder
         }
 
         fclose($fp);
+
+        // The bulk seed data is not tracked in git (large-file cleanup), so a
+        // fresh checkout contains no "$data = [" block. Report that honestly
+        // instead of parsing the file's own source code.
+        if ($totalCount === 0) {
+            $this->command->warn('UserActivityLogSeeder: no embedded $data block found in this checkout (seed data is not tracked in git). Skipped.');
+            return;
+        }
+
         $this->command->info("Seeded {$totalCount} records into 'user_activity_logs'.");
     }
 }

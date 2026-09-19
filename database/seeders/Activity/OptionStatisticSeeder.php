@@ -35,7 +35,11 @@ class OptionStatisticSeeder extends Seeder
         while (($line = fgets($fp)) !== false) {
             $line = rtrim($line, "\r\n");
 
-            if (strpos($line, '$data = [') !== false) {
+            // Only a real "$data = [" assignment line opens the data block.
+            // A bare strpos() match also hits this file's own source below,
+            // which made the seeder parse itself and insert a fabricated row
+            // built from one of its own comments.
+            if (! $inData && preg_match('/^\s*\$data\s*=\s*\[/', $line)) {
                 $inData = true;
                 continue;
             }
@@ -73,6 +77,15 @@ class OptionStatisticSeeder extends Seeder
         }
 
         fclose($fp);
+
+        // The bulk seed data is not tracked in git (large-file cleanup), so a
+        // fresh checkout contains no "$data = [" block. Report that honestly
+        // instead of parsing the file's own source code.
+        if ($totalCount === 0) {
+            $this->command->warn('OptionStatisticSeeder: no embedded $data block found in this checkout (seed data is not tracked in git). Skipped.');
+            return;
+        }
+
         $this->command->info("Seeded {$totalCount} records into 'option_statistics'.");
     }
 }
