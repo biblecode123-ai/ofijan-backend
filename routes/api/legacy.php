@@ -108,10 +108,12 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
         3600,
         fn () => \App\Models\Department::orderBy('name')
             ->with(['college', 'exams.category'])
+            ->withCount('exams as exams_count')
+            ->withCount('studyMaterials as materials_count')
             ->get()
     );
 

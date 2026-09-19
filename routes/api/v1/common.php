@@ -45,7 +45,13 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 
 // ---------- DEPT LIST (Public shorthand) ----------
 Route::get('/dept-list', function () {
-    return response()->json(\App\Models\Department::orderBy('name')->with(['college', 'exams.category'])->get());
+    return response()->json(
+        \App\Models\Department::orderBy('name')
+            ->with(['college', 'exams.category'])
+            ->withCount('exams as exams_count')
+            ->withCount('studyMaterials as materials_count')
+            ->get()
+    );
 });
 
 // ---------- PUBLIC DEPARTMENTS (with error handling) ----------
