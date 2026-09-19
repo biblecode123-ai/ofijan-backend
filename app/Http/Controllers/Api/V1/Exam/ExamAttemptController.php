@@ -1108,7 +1108,19 @@ class ExamAttemptController extends BaseController
         // Calculate summary statistics
         $totalQuestions = count($examQuestions);
         $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
-        $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
+        // Per-answer times are the primary source; when they're absent (older
+        // quiz attempts submitted in bulk without time_taken_seconds) fall back
+        // to the attempt's wall-clock duration so the metric isn't a bare 0s.
+        if ($totalTimeSpent > 0) {
+            $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
+        } else {
+            $wallClockSeconds = ($attempt->start_time && $attempt->completed_at)
+                ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
+                : (int) ($attempt->time_taken ?? 0);
+            $averageTimePerQuestion = ($totalQuestions > 0 && $wallClockSeconds > 0)
+                ? round($wallClockSeconds / $totalQuestions, 2)
+                : 0;
+        }
 
         return response()->json([
             'success' => true,
@@ -1119,7 +1131,10 @@ class ExamAttemptController extends BaseController
                     'exam_id' => $attempt->exam_id,
                     'exam_title' => $attempt->exam->exam_title,
                     'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name,
+                    // exam_mode_id is NULL on legacy quiz attempts (the quiz
+                    // start path didn't stamp it). Resolve a truthful label
+                    // instead of rendering an empty mode badge.
+                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                     'status' => $attempt->status,
                     'score' => $attempt->score,
                     'total_questions' => $totalQuestions,
@@ -1307,6 +1322,7 @@ class ExamAttemptController extends BaseController
         $totalQuestions = 0;
         $totalTimeSpent = 0;
         $totalTimeWithAnswers = 0;
+        $totalWallClockSeconds = 0;
 
         // Completed-attempt level aggregates (pass/fail, by-mode, best/lowest)
         $examsPassed = 0;
@@ -1325,7 +1341,7 @@ class ExamAttemptController extends BaseController
             }
             $scores[] = $score;
 
-            $modeName = $attempt->examMode?->name ?? 'Not Specified';
+            $modeName = $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : 'Not Specified');
             if (!isset($byMode[$modeName])) {
                 $byMode[$modeName] = [
                     'mode' => $modeName,
@@ -1339,6 +1355,12 @@ class ExamAttemptController extends BaseController
             $byMode[$modeName]['score_sum'] += $score;
             $byMode[$modeName]['questions'] += (int) ($attempt->total_questions ?? 0);
             $byMode[$modeName]['correct'] += (int) ($attempt->correct_answers ?? 0);
+
+            // Wall-clock duration per attempt — the fallback time source when
+            // per-answer times are missing (bulk-graded quiz attempts).
+            if ($attempt->start_time && $attempt->completed_at) {
+                $totalWallClockSeconds += max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at));
+            }
         }
 
         foreach ($allAnswers as $answer) {
@@ -1472,7 +1494,7 @@ class ExamAttemptController extends BaseController
                 'date' => $attempt->created_at->format('Y-m-d'),
                 'exam_title' => $attempt->exam->exam_title,
                 'category' => $attempt->exam->category?->name,
-                'mode' => $attempt->examMode?->name,
+                'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                 'score' => $attempt->score,
                 'passed' => $attempt->getEffectivePassed(),
                 'correct' => $attempt->correct_answers,
@@ -1504,7 +1526,11 @@ class ExamAttemptController extends BaseController
                     'total_correct' => $totalCorrect,
                     'total_incorrect' => $totalQuestions - $totalCorrect,
                     'overall_accuracy' => $totalQuestions > 0 ? round(($totalCorrect / $totalQuestions) * 100, 2) : 0,
-                    'average_time_per_question' => $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0,
+                    // Per-answer times preferred; wall-clock fallback keeps the
+                    // metric meaningful for bulk-graded (quiz) attempts.
+                    'average_time_per_question' => $totalTimeSpent > 0
+                        ? ($totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0)
+                        : ($totalQuestions > 0 && $totalWallClockSeconds > 0 ? round($totalWallClockSeconds / $totalQuestions, 2) : 0),
                     'total_study_time_seconds' => $totalTimeSpent,
                     'mastery' => $calculateMastery($totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0),
                 ],
@@ -1793,7 +1819,7 @@ class ExamAttemptController extends BaseController
                     'date' => $attempt->completed_at->format('Y-m-d'),
                     'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
                     'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name,
+                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                     'score' => $attempt->score,
                     'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
                     'correct' => $attempt->correct_answers,
