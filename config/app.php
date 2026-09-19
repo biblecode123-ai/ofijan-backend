@@ -56,9 +56,13 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    // Front-end (SPA) origin used to build verification links that land the
-    // student back in the app instead of on a bare API response.
-    'frontend_url' => env('APP_FRONTEND_URL', env('APP_URL', 'http://localhost')),
+    // Front-end (SPA) origin used to build links that land the student back
+    // in the app instead of on a bare API response — email verification,
+    // welcome mail, and the Google OAuth redirect handoff.
+    // Reads FRONTEND_URL first (the documented key on all environments);
+    // APP_FRONTEND_URL is honoured as a legacy alias, and APP_URL only as a
+    // last resort for single-domain deployments.
+    'frontend_url' => env('FRONTEND_URL', env('APP_FRONTEND_URL', env('APP_URL', 'http://localhost'))),
 
     'asset_url' => env('ASSET_URL'),
 
