@@ -52,8 +52,11 @@ final class RealExamService
             return [false, 403, 'This exam window has closed.'];
         }
 
-        if (! RealExamPasswordService::verify($exam, $password)) {
-            return [false, 422, 'Incorrect exam password.'];
+        // Skip password verification when the exam has no password set.
+        if (RealExamPasswordService::requiresPassword($exam)) {
+            if (! RealExamPasswordService::verify($exam, $password)) {
+                return [false, 422, 'Incorrect exam password.'];
+            }
         }
 
         return [true, 200, ''];
