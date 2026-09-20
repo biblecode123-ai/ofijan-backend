@@ -41,7 +41,9 @@ return [
 
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
-        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'), // MUST be set in .env - no default for security,
+        'bot_username' => env('TELEGRAM_BOT_USERNAME', 'ofijandailyquiz_bot'),
+        'api_base_url' => env('TELEGRAM_API_BASE_URL', 'https://api.telegram.org'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
 
         // Login Widget payload freshness (replay window) in seconds.
         'auth_max_age_seconds' => env('TELEGRAM_AUTH_MAX_AGE_SECONDS', 86400),
