@@ -290,6 +290,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // Exam Attempts
                 Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
                 Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
+                Route::get('/exam-attempts/{id}/events', [ExamAttemptController::class, 'getEvents']);
 
                 // View exam attempts (admin) / own attempts (student via secure route)
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
