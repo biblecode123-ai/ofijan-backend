@@ -47,6 +47,10 @@ return [
 
         // Login Widget payload freshness (replay window) in seconds.
         'auth_max_age_seconds' => env('TELEGRAM_AUTH_MAX_AGE_SECONDS', 86400),
+
+        // Daily Quiz: days of sent-question history excluded from selection
+        // (recent-duplicate avoidance window).
+        'daily_quiz_recent_days' => env('TELEGRAM_DAILY_QUIZ_RECENT_DAYS', 7),
     ],
 
     'gemini' => [
