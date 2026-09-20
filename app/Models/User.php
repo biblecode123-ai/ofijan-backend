@@ -23,6 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $email_verified
  * @property string|null $telegram_username
  * @property string|null $telegram_chat_id
+ * @property bool $telegram_new_question_opt_in
  * @property string|null $telegram_user_id
  * @property string|null $telegram_link_code
  * @property \Illuminate\Support\Carbon|null $telegram_link_expires_at
@@ -99,6 +100,7 @@ class User extends Authenticatable
         'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
+        'telegram_new_question_opt_in',
         'telegram_link_code',
         'telegram_link_expires_at',
         'is_active',
@@ -143,6 +145,7 @@ class User extends Authenticatable
         'telegram_link_expires_at' => 'datetime',
         'must_change_password' => 'boolean',
         'password_set_at' => 'datetime',
+        'telegram_new_question_opt_in' => 'boolean',
     ];
 
     /**

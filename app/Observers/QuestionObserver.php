@@ -95,6 +95,12 @@ class QuestionObserver
         }
 
         Log::info("Question {$question->id} created successfully in topic {$question->topic_id}, exam {$question->exam_id}");
+
+        // A question created directly in the published state counts as a first
+        // publication (Workflow B trigger).
+        if ($question->approved) {
+            event(new \App\Events\QuestionPublished($question));
+        }
     }
 
     /**
@@ -125,6 +131,14 @@ class QuestionObserver
      */
     public function updated(Question $question): void
     {
+        // First publication only: approved flips false -> true. Ordinary edits
+        // (text, options, order, explanation) never fire the notification.
+        if ($question->wasChanged('approved')
+            && $question->approved
+            && ! $question->getOriginal('approved')) {
+            event(new \App\Events\QuestionPublished($question));
+        }
+
         if (! $question->wasChanged('exam_id') && ! $question->wasChanged('order_number') && ! $question->wasChanged('points')) {
             return;
         }

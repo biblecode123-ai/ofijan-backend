@@ -14,6 +14,7 @@ class TelegramDailyPost extends Model
         'telegram_setting_id',
         'chat_id',
         'scheduled_for',
+        'scheduled_date',
         'sent_at',
         'status',
         'question_count',
