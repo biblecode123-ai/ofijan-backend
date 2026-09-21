@@ -22,7 +22,7 @@ class StudentTelegramPreferenceController extends BaseController
         $user = $request->user();
 
         return $this->successResponse([
-            'connected' => $user->hasTelegramConnected(),
+            'connected' => $user->hasLinkedTelegram(),
             'telegram_username' => $user->telegram_username,
             'new_question_opt_in' => (bool) $user->telegram_new_question_opt_in,
         ]);
@@ -39,7 +39,7 @@ class StudentTelegramPreferenceController extends BaseController
         ]);
 
         return $this->successResponse([
-            'connected' => $request->user()->hasTelegramConnected(),
+            'connected' => $request->user()->hasLinkedTelegram(),
             'telegram_username' => $request->user()->telegram_username,
             'new_question_opt_in' => (bool) $request->user()->telegram_new_question_opt_in,
         ], 'Notification preference updated');

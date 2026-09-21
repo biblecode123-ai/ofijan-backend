@@ -16,6 +16,8 @@ class DepartmentTelegramSetting extends Model
         'title',
         'username',
         'enabled',
+        'daily_quiz_enabled',
+        'new_question_notifications_enabled',
         'questions_per_day',
         'send_time',
         'timezone',
@@ -27,6 +29,8 @@ class DepartmentTelegramSetting extends Model
 
     protected $casts = [
         'enabled' => 'boolean',
+        'daily_quiz_enabled' => 'boolean',
+        'new_question_notifications_enabled' => 'boolean',
     ];
 
     public function department()

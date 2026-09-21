@@ -97,9 +97,14 @@ class QuestionObserver
         Log::info("Question {$question->id} created successfully in topic {$question->topic_id}, exam {$question->exam_id}");
 
         // A question created directly in the published state counts as a first
-        // publication (Workflow B trigger).
+        // publication (Workflow B trigger). Notification failures must never
+        // break question creation (sync-queue dev setups run listeners inline).
         if ($question->approved) {
-            event(new \App\Events\QuestionPublished($question));
+            try {
+                event(new \App\Events\QuestionPublished($question));
+            } catch (\Throwable $e) {
+                Log::error("QuestionPublished handling failed for question {$question->id}: ".$e->getMessage());
+            }
         }
     }
 
@@ -133,10 +138,15 @@ class QuestionObserver
     {
         // First publication only: approved flips false -> true. Ordinary edits
         // (text, options, order, explanation) never fire the notification.
+        // Wrapped so notification failures never break question updates.
         if ($question->wasChanged('approved')
             && $question->approved
             && ! $question->getOriginal('approved')) {
-            event(new \App\Events\QuestionPublished($question));
+            try {
+                event(new \App\Events\QuestionPublished($question));
+            } catch (\Throwable $e) {
+                Log::error("QuestionPublished handling failed for question {$question->id}: ".$e->getMessage());
+            }
         }
 
         if (! $question->wasChanged('exam_id') && ! $question->wasChanged('order_number') && ! $question->wasChanged('points')) {

@@ -51,6 +51,9 @@ return [
         // Daily Quiz: days of sent-question history excluded from selection
         // (recent-duplicate avoidance window).
         'daily_quiz_recent_days' => env('TELEGRAM_DAILY_QUIZ_RECENT_DAYS', 7),
+
+        // Master switch for the scheduled daily-quiz command.
+        'daily_questions_enabled' => env('TELEGRAM_DAILY_QUESTIONS_ENABLED', false),
     ],
 
     'gemini' => [

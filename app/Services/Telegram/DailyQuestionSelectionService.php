@@ -49,11 +49,12 @@ class DailyQuestionSelectionService
             ->pluck('tdpq.question_id')
             ->unique();
 
+        // Department scoping via the curriculum chain: question -> topic ->
+        // chapter -> course -> course_department pivot -> this department.
+        $deptId = $department->id;
         $eligible = Question::query()
             ->select('questions.*')
-            ->whereHas('topic.chapter.course.departments', function ($q) use ($department) {
-                $q->where('departments.id', $department->id);
-            })
+            ->whereHas('topic.chapter.course.departments', fn ($d) => $d->where('departments.id', $deptId))
             ->where('approved', true)
             ->when($recentlySent->isNotEmpty(), fn ($q) => $q->whereNotIn('questions.id', $recentlySent->all()));
 
@@ -67,9 +68,7 @@ class DailyQuestionSelectionService
 
             $fallback = Question::query()
                 ->select('questions.*')
-                ->whereHas('topic.chapter.course.departments', function ($q) use ($department) {
-                    $q->where('departments.id', $department->id);
-                })
+                ->whereHas('topic.chapter.course.departments', fn ($d) => $d->where('departments.id', $deptId))
                 ->where('approved', true)
                 ->whereIn('questions.id', $recentlySent->all())
                 ->whereNotIn('questions.id', $existing)

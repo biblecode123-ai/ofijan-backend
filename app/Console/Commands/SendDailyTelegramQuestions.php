@@ -32,13 +32,14 @@ class SendDailyTelegramQuestions extends Command
             return;
         }
 
-        if (! env('TELEGRAM_DAILY_QUESTIONS_ENABLED', false)) {
+        if (! config('services.telegram.daily_questions_enabled')) {
             $this->line('Telegram daily questions disabled (TELEGRAM_DAILY_QUESTIONS_ENABLED).');
             return;
         }
 
         $settings = DepartmentTelegramSetting::with('department')
             ->where('enabled', true)
+            ->where('daily_quiz_enabled', true)
             ->get();
 
         foreach ($settings as $setting) {

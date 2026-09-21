@@ -11,20 +11,19 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin/telegram')->middleware(['auth:sanctum', 'can:admin'])->group(function () {
+Route::prefix('admin/telegram')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
     // Department Groups
     Route::get('/departments', [DepartmentTelegramController::class, 'index']);
     Route::post('/departments/{department}/settings', [DepartmentTelegramController::class, 'updateSettings']);
     Route::post('/departments/{department}/test', [DepartmentTelegramController::class, 'testConnection']);
 
-    // Daily Posts (Workflow A monitoring)
+    // Daily Posts (Workflow A monitoring). Static segments must be
+    // registered BEFORE the {post} wildcard routes or they are shadowed.
     Route::get('/posts', [TelegramPostController::class, 'index']);
-    Route::get('/posts/{post}', [TelegramPostController::class, 'show']);
-    Route::post('/posts/{post}/retry', [TelegramPostController::class, 'retry']);
-
-    // Server-side preview + test send using the REAL selection service
     Route::get('/posts/preview', [TelegramPostController::class, 'preview']);
     Route::post('/posts/send-test', [TelegramPostController::class, 'sendTest']);
+    Route::get('/posts/{post}', [TelegramPostController::class, 'show']);
+    Route::post('/posts/{post}/retry', [TelegramPostController::class, 'retry']);
 
     // New Question Notification monitoring (Workflow B)
     Route::get('/notifications', [TelegramNotificationController::class, 'index']);

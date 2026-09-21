@@ -3,6 +3,7 @@
 namespace App\Services\Telegram;
 
 use App\Events\QuestionPublished;
+use App\Jobs\SendNewQuestionNotificationJob;
 use App\Models\Question;
 use App\Models\TelegramQuestionDelivery;
 use App\Models\User;
@@ -28,8 +29,9 @@ class NewQuestionNotificationService
 {
     /**
      * Question -> department(s) via the authoritative curriculum chain:
-     * questions.topic_id -> topic.chapter.course -> course_department pivot.
-     * Falls back to the question's direct course when present.
+     * questions.topic_id -> topic.chapter.course, then the course's
+     * departments through the course_department pivot (the schema's only
+     * course -> department link).
      *
      * @return Collection<int, int> department ids
      */
@@ -38,20 +40,16 @@ class NewQuestionNotificationService
         $departmentIds = collect();
 
         if ($question->topic_id) {
-            $departmentIds = DB::table('courses')
-                ->join('course_department', 'course_department.course_id', '=', 'courses.id')
-                ->join('chapters', 'chapters.course_id', '=', 'courses.id')
-                ->join('topics', 'topics.chapter_id', '=', 'chapters.id')
+            $courseId = DB::table('topics')
+                ->join('chapters', 'chapters.id', '=', 'topics.chapter_id')
                 ->where('topics.id', $question->topic_id)
-                ->distinct()
-                ->pluck('course_department.department_id');
-        }
+                ->value('chapters.course_id');
 
-        if ($departmentIds->isEmpty() && $question->course_id) {
-            $departmentIds = DB::table('course_department')
-                ->where('course_id', $question->course_id)
-                ->distinct()
-                ->pluck('department_id');
+            if ($courseId) {
+                $departmentIds = DB::table('course_department')
+                    ->where('course_id', $courseId)
+                    ->pluck('department_id');
+            }
         }
 
         return $departmentIds
