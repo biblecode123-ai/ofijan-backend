@@ -38,12 +38,20 @@ class QuestionController extends BaseController
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
-            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions'])
+            // Honor per_page (capped, like the exams endpoint) so admin crawls
+            // fetch the full corpus instead of a hardcoded 10-per-page cap.
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+
+            // `exam` is required by the CMS departments/exams pages: questions
+            // link to exams only through the exam_questions pivot (there is no
+            // exam_id column), so without this eager load the pages cannot
+            // attribute questions to exams/departments at all.
+            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam'])
                 ->orderBy('created_at', 'desc')
-                ->paginate(10);
+                ->paginate($perPage);
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
