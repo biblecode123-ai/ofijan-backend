@@ -19,6 +19,10 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
+    public function __construct()
+    {
+    }
+
     use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get all exams for a specific topic.
@@ -29,12 +33,17 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
             $page = (int) $request->query('page', 1);
-            $cacheKey = "exams_all_p{$page}_pp{$perPage}";
+            $user = $request->user();
+            $cacheKey = "exams_all_p{$page}_pp{$perPage}".($user ? "_u{$user->id}" : '_guest');
 
-            $exams = Cache::remember($cacheKey, 120, function () use ($perPage) {
-                return Exam::with(['category', 'creator', 'department'])
-                    ->orderBy('created_at', 'desc')
-                    ->paginate($perPage);
+            $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
+                $query = Exam::with(['category', 'creator', 'department'])
+                    ->orderBy('created_at', 'desc');
+
+                // Audience filter: hide premium/tutorial/specific exams the user cannot access
+                \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+
+                return $query->paginate($perPage);
             });
 
             return ExamResource::collection($exams);
@@ -152,6 +161,7 @@ class ExamController extends Controller
             'total_time' => 60, // Default time
             'is_active' => true,
             'is_premium' => $request->boolean('is_premium', true),
+            'audience' => $request->input('audience', $request->boolean('is_premium', true) ? 'premium' : 'public'),
             'created_by' => auth()->id() ?? 1,
         ]);
 
@@ -180,8 +190,11 @@ class ExamController extends Controller
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $query = Exam::with(['category', 'creator', 'department'])->withCount('questions');
 
-            // Only return active exams for students, unless an admin or specific 'all' flag is provided
-            $user = $request->user();
+            // Only return active exams for students, unless an admin or specific 'all' flag is provided.
+            // This route is public, so resolve the caller from the Sanctum bearer token explicitly:
+            // without it every request looked like a guest, which hid premium and inactive exams
+            // from the CMS admins who manage them (and from entitled subscribers).
+            $user = $request->user() ?? auth('sanctum')->user();
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
@@ -191,6 +204,9 @@ class ExamController extends Controller
             if ($request->filled('dept_id')) {
                 $query->where('department_id', $request->dept_id);
             }
+
+            // Audience filter: hide premium/tutorial/specific exams the user cannot access
+            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
 
             $exams = $this->paginateWithCursor($query, $request, $perPage);
 
@@ -218,15 +234,25 @@ class ExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'required|exists:departments,id',
+            'department_id' => 'nullable|exists:departments,id',
             'course_id' => 'nullable|exists:courses,id',
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
+            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            'active_from' => 'nullable|date',
+            'active_until' => 'nullable|date|after_or_equal:active_from',
+            'league_id' => 'nullable|exists:leagues,id',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
             'instructions' => 'nullable|array',
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
             'instructions.*.is_active' => 'nullable|boolean',
+            // Per-exam allowed attempt modes (validated against the exam_modes catalog)
+            'allowed_modes' => 'nullable|array',
+            'allowed_modes.*' => 'string',
         ]);
 
         if ($validator->fails()) {
@@ -237,11 +263,36 @@ class ExamController extends Controller
             $data = $validator->validated();
             $instructions = $data['instructions'] ?? null;
             unset($data['instructions']);
+            $allowedModes = $data['allowed_modes'] ?? null;
+            unset($data['allowed_modes']);
+
+            // Canonicalize the academic-year label server-side so API clients
+            // and imports can't reintroduce near-duplicate labels ("2017 ec"
+            // vs "2017 E.C.") that re-split the department-page year tabs.
+            // Whitespace-only input counts as an explicit clear (null).
+            if (array_key_exists('academic_year', $data)) {
+                $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+            }
+
+            // Derive audience from legacy is_premium when not explicitly provided
+            if (! array_key_exists('audience', $data)) {
+                $data['audience'] = ($data['is_premium'] ?? true) ? 'premium' : 'public';
+            }
+            $audienceUserIds = $data['audience_user_ids'] ?? [];
+            unset($data['audience_user_ids']);
 
             $category = \App\Models\ExamCategory::findOrFail($data['category_id']);
             if ($category->is_real_exam && empty($data['password'])) {
                 return response()->json(['message' => 'Real exam categories require a password.'], 422);
             }
+
+            // Category mode rules (server-enforced): Quiz = Gaming only,
+            // Real Exam = Real Exam Mode only (spec §3/§27).
+            $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+            if (! $modeCheck['ok']) {
+                return response()->json(['message' => $modeCheck['message']], 422);
+            }
+            $allowedModes = $modeCheck['modes'] ?? $allowedModes;
 
             // If created_by is not provided or is empty/null, use authenticated user ID
             if (empty($data['created_by']) && auth()->check()) {
@@ -254,6 +305,14 @@ class ExamController extends Controller
             }
 
             $exam = Exam::create($data);
+
+            // Sync specific-student assignments
+            $exam->syncAudienceUsers($audienceUserIds);
+
+            // Persist explicit allowed attempt modes (empty array = category defaults)
+            if (is_array($allowedModes)) {
+                $exam->syncAllowedModes($allowedModes);
+            }
 
             // Create instructions if provided
             if ($instructions) {
@@ -277,7 +336,7 @@ class ExamController extends Controller
                     ->increment('current_count');
             }
 
-            return new ExamResource($exam->load(['category', 'creator', 'instructions']));
+            return new ExamResource($exam->load(['category', 'creator', 'instructions', 'allowedModes']));
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Server Error: '.$e->getMessage(),
@@ -286,6 +345,56 @@ class ExamController extends Controller
                 'trace' => $e->getTraceAsString(),
             ], 500);
         }
+    }
+
+    /**
+     * Exam attempt modes catalog (study / test / gaming / real_state).
+     * Consumed by the CMS exam editor and the student mode-selection UI.
+     */
+    public function modes(): \Illuminate\Http\JsonResponse
+    {
+        $modes = \App\Models\ExamMode::orderBy('id')
+            ->get(['id', 'name', 'description'])
+            ->map(function ($m) {
+                return [
+                    'id' => $m->id,
+                    'name' => $m->name,
+                    'description' => $m->description,
+                    'label' => match ($m->name) {
+                        'study' => 'Study Mode',
+                        'test' => 'Test Mode',
+                        'gaming' => 'Gaming Mode',
+                        'real_state' => 'Real Exam Mode',
+                        default => ucfirst($m->name),
+                    },
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $modes,
+        ]);
+    }
+
+    /**
+     * Effective allowed attempt modes for one exam. Used by the student
+     * mode-selection page so the frontend never decides availability itself.
+     */
+    public function allowedModes($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::with(['allowedModes', 'category'])->find($id);
+
+        if (!$exam) {
+            return response()->json(['message' => 'Exam not found'], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'exam_id' => (int) $id,
+                'allowed_modes' => $exam->getAllowedModeNames(),
+            ],
+        ]);
     }
 
     /**
@@ -298,12 +407,13 @@ class ExamController extends Controller
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'required|exists:departments,id',
+            'department_id' => 'nullable|exists:departments,id',
             'course_id' => 'nullable|exists:courses,id',
             'password' => 'nullable|string|min:4',
             'total_time' => 'nullable|integer|min:1',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
+            'audience' => 'nullable|in:public,premium,tutorial,specific',
         ]);
 
         if ($validator->fails()) {
@@ -340,6 +450,7 @@ class ExamController extends Controller
                 'created_by' => auth()->check() ? auth()->id() : null,
                 'is_active' => $request->is_active ?? true,
                 'is_premium' => $request->boolean('is_premium', true),
+                'audience' => $request->input('audience', $request->boolean('is_premium', true) ? 'premium' : 'public'),
             ]);
 
             // Add questions to the exam via pivot table
@@ -387,7 +498,7 @@ class ExamController extends Controller
     public function show($id)
     {
         try {
-            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
+            $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions', 'audienceAssignments'])->find($id);
 
             if (!$exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
@@ -434,11 +545,21 @@ class ExamController extends Controller
             'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
             'is_premium' => 'sometimes|boolean',
+            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            'active_from' => 'nullable|date',
+            'active_until' => 'nullable|date|after_or_equal:active_from',
+            'league_id' => 'nullable|exists:leagues,id',
+            'audience' => 'sometimes|in:public,premium,tutorial,specific',
+            'audience_user_ids' => 'nullable|array',
+            'audience_user_ids.*' => 'integer|exists:users,id',
             'instructions' => 'nullable|array',
             'instructions.*.id' => 'nullable|integer|exists:instructions,id',
             'instructions.*.content' => 'required|string',
             'instructions.*.order_index' => 'nullable|integer|min:0',
             'instructions.*.is_active' => 'nullable|boolean',
+            // Per-exam allowed attempt modes (validated against the exam_modes catalog)
+            'allowed_modes' => 'nullable|array',
+            'allowed_modes.*' => 'string',
         ]);
 
         if ($validator->fails()) {
@@ -448,8 +569,63 @@ class ExamController extends Controller
         $data = $validator->validated();
         $instructions = $data['instructions'] ?? null;
         unset($data['instructions']);
+        $allowedModes = array_key_exists('allowed_modes', $data) ? $data['allowed_modes'] : null;
+        unset($data['allowed_modes']);
 
+        // Canonicalize the academic-year label server-side (see store()): the
+        // CMS picker already sends canonical labels, but bulk API scripts and
+        // imports don't have to. Whitespace-only input = explicit clear.
+        if (array_key_exists('academic_year', $data)) {
+            $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+        }
+
+        // Derive audience from legacy is_premium when not explicitly provided
+        if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
+            $data['audience'] = $data['is_premium'] ? 'premium' : 'public';
+        }
+        $audienceUserIds = $data['audience_user_ids'] ?? [];
+        unset($data['audience_user_ids']);
+
+        // Category rules on update: mode enforcement + conversion guard.
+        // If the category is changing, block conversions that would rewrite
+        // the meaning of existing attempt history (spec §24).
+        // An exam can sit in no category at all: category_id 0 is the legacy
+        // "Uncategorized" sentinel. Category rules only apply when there is a real
+        // category to resolve — findOrFail(0) used to make every edit of those
+        // exams fail with 404 "ExamCategory not found".
+        $targetCategoryId = $data['category_id'] ?? $exam->category_id;
+        if ($targetCategoryId) {
+            if ($targetCategoryId != $exam->category_id) {
+                $newCategory = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+                if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
+                    $attemptCount = $exam->examAttempts()->count();
+                    return response()->json([
+                        'message' => $attemptCount > 0
+                            ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
+                            : 'Cannot convert this exam between quiz and non-quiz categories.',
+                        'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
+                    ], 422);
+                }
+            }
+
+            $category = \App\Models\ExamCategory::findOrFail($targetCategoryId);
+            $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
+            if (! $modeCheck['ok']) {
+                return response()->json(['message' => $modeCheck['message']], 422);
+            }
+            $allowedModes = $modeCheck['modes'] ?? $allowedModes;
+
+        }
         $exam->update($data);
+
+        // Sync specific-student assignments
+        $exam->syncAudienceUsers($audienceUserIds);
+
+        // Sync explicit allowed attempt modes (only when the client sent the field;
+        // empty array = revert to category defaults)
+        if (is_array($allowedModes)) {
+            $exam->syncAllowedModes($allowedModes);
+        }
 
         // Sync instructions if provided
         if ($instructions !== null) {
@@ -484,7 +660,7 @@ class ExamController extends Controller
             }
         }
 
-        return new ExamResource($exam->load(['category', 'creator', 'instructions']));
+        return new ExamResource($exam->load(['category', 'creator', 'instructions', 'audienceAssignments', 'allowedModes']));
     }
 
     /**
@@ -497,6 +673,7 @@ class ExamController extends Controller
             'shuffle_questions' => 'sometimes|boolean',
             'question_shuffle_seed' => 'sometimes|nullable|integer',
             'is_active' => 'sometimes|boolean',
+            'real_exam_settings' => 'sometimes|array',
         ]);
 
         if ($validator->fails()) {
@@ -510,7 +687,24 @@ class ExamController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $exam->update($validator->validated());
+        $data = $validator->validated();
+
+        // Real-exam settings (protection, watermark, escalation…) merge over
+        // the stored config: partial updates never wipe existing keys. The
+        // sanitizer validates and drops anything outside the allowlist.
+        if (array_key_exists('real_exam_settings', $data)) {
+            try {
+                $merged = array_merge(
+                    is_array($exam->real_exam_settings) ? $exam->real_exam_settings : [],
+                    $data['real_exam_settings']
+                );
+                $data['real_exam_settings'] = \App\Services\RealExam\RealExamSettings::sanitize($merged);
+            } catch (\InvalidArgumentException $e) {
+                return response()->json(['errors' => ['real_exam_settings' => [$e->getMessage()]]], 422);
+            }
+        }
+
+        $exam->update($data);
 
         return response()->json([
             'message' => 'Exam settings updated successfully',
@@ -571,6 +765,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
@@ -588,6 +785,9 @@ class ExamController extends Controller
         if ($request->filled('dept_id')) {
             $query->where('department_id', $request->dept_id);
         }
+
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
 
         $exams = $query->paginate($perPage);
 
@@ -607,6 +807,9 @@ class ExamController extends Controller
         if ($request->filled('dept_id')) {
             $query->where('department_id', $request->dept_id);
         }
+
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
 
         $exams = $query->paginate($perPage);
 
@@ -635,6 +838,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return ExamResource::collection($exams);
@@ -645,9 +851,10 @@ class ExamController extends Controller
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $deptId = $request->query('dept_id');
-        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all');
+        $user = $request->user();
+        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all') . ($user ? '_u' . $user->id : '_guest');
 
-        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId) {
+        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId, $user) {
             $query = Exam::active()
                 ->with(['category', 'creator', 'department', 'course'])
                 ->withCount(['questions'])
@@ -656,6 +863,9 @@ class ExamController extends Controller
             if ($deptId) {
                 $query->where('department_id', $deptId);
             }
+
+            // Audience filter
+            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
 
             return $query->paginate($perPage);
         });
@@ -679,6 +889,12 @@ class ExamController extends Controller
                 'course',
                 'questions.options',
                 'questions.topic',
+                'questions.course',
+                'questions.passage',
+                // Universal instruction system: per-question and passage-scoped
+                // instructions travel with the payload (answer keys do not).
+                'questions.instructions',
+                'questions.passage.instructions',
             ])->find($id);
 
             if (! $exam) {
@@ -686,6 +902,88 @@ class ExamController extends Controller
             }
 
             $questions = $exam->questions ?? collect([]);
+
+            // SECURITY: Determine if this request is from admin/teacher context
+            // (via header or role check). Student-facing responses must NEVER
+            // include answer keys, correct options, or explanations.
+            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+
+            // Build the mapped question payload first, then return it.
+            $mapped = $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+                    $questionData = [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'points' => $question->pivot->points ?? 1,
+                        'order_number' => $question->pivot->order_number ?? 0,
+                        'exam_id' => $exam->id,
+                        'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                            $optionData = [
+                                'id' => $option->id,
+                                'option_text' => $option->option_text,
+                            ];
+                            // SECURITY: Only include is_correct for admin/teacher context
+                            if ($isAdminOrTeacher) {
+                                $optionData['is_correct'] = $option->is_correct;
+                            }
+                            return $optionData;
+                        }) : [],
+                        'course_id' => $question->course_id,
+                        'chapter_id' => $question->chapter_id,
+                        'sub_topic_id' => $question->sub_topic_id,
+                        'difficulty' => $question->difficulty,
+                        'domain' => $question->domain,
+                        'bloom_level' => $question->bloom_level,
+                        'course' => $question->course ? [
+                            'id' => $question->course->id,
+                            'name' => $question->course->name,
+                            'departments' => $question->course->departments->map(fn($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
+                        ] : null,
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                        // Universal instructions: what the student should do —
+                        // question-scoped first, then passage-scoped. Student-
+                        // visible content; no answer-key exposure.
+                        'instructions' => $question->instructions
+                            ? $question->instructions
+                                ->where('is_active', true)
+                                ->sortBy('order_index')
+                                ->values()
+                                ->map(fn ($i) => [
+                                    'id' => $i->id,
+                                    'content' => $i->content,
+                                    'type' => $i->type,
+                                    'order_index' => $i->order_index,
+                                ])
+                                ->values()
+                                ->all()
+                            : [],
+                        'passage' => $question->passage ? [
+                            'id' => $question->passage->id,
+                            'title' => $question->passage->title,
+                            'content' => $question->passage->content,
+                            'instructions' => $question->passage->instructions
+                                ? $question->passage->instructions
+                                    ->where('is_active', true)
+                                    ->sortBy('order_index')
+                                    ->values()
+                                    ->map(fn ($i) => [
+                                        'id' => $i->id,
+                                        'content' => $i->content,
+                                        'type' => $i->type,
+                                        'order_index' => $i->order_index,
+                                    ])
+                                    ->values()
+                                    ->all()
+                                : [],
+                        ] : null,
+                    ];
+
+                    return $questionData;
+                });
 
             return response()->json([
                 'id' => $exam->id,
@@ -698,31 +996,9 @@ class ExamController extends Controller
                 'has_password' => $exam->password ? true : false,
                 'is_active' => $exam->is_active ?? true,
                 'is_premium' => $exam->is_premium ?? false,
+                'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
-                'questions' => $questions->map(function ($question) use ($exam) {
-                    return [
-                        'id' => $question->id,
-                        'question_text' => $question->question_text,
-                        'question_type' => $question->question_type,
-                        'topic_id' => $question->topic_id,
-                        'answer' => $question->answer,
-                        'points' => $question->pivot->points ?? 1,
-                        'order_number' => $question->pivot->order_number ?? 0,
-                        'exam_id' => $exam->id,
-                        'explanation' => $question->explanation,
-                        'options' => $question->options ? $question->options->map(function ($option) {
-                            return [
-                                'id' => $option->id,
-                                'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
-                            ];
-                        }) : [],
-                        'topic' => $question->topic ? [
-                            'id' => $question->topic->id,
-                            'topic_name' => $question->topic->topic_name,
-                        ] : null,
-                    ];
-                }),
+                'questions' => $mapped,
             ]);
         } catch (\Throwable $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
@@ -796,29 +1072,44 @@ class ExamController extends Controller
                 ->with(['options', 'topic'])
                 ->get();
 
-            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam) {
-                return [
+            // SECURITY: Determine if this request is from admin/teacher context
+            // (via header or role check). Student-facing responses must NEVER
+            // include answer keys, correct options, or explanations.
+            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+
+            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+                $questionData = [
                     'id' => $question->id,
                     'question_text' => $question->question_text,
                     'question_type' => $question->question_type,
                     'topic_id' => $question->topic_id,
-                    'answer' => $question->answer,
                     'points' => $question->pivot->points ?? 1,
                     'order_number' => $question->pivot->order_number ?? 0,
                     'exam_id' => $exam->id,
-                    'explanation' => $question->explanation,
-                    'options' => $question->options ? $question->options->map(function ($option) {
-                        return [
+                    'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                        $optionData = [
                             'id' => $option->id,
                             'option_text' => $option->option_text,
-                            'is_correct' => $option->is_correct,
                         ];
+                        // SECURITY: Only include is_correct for admin/teacher context
+                        if ($isAdminOrTeacher) {
+                            $optionData['is_correct'] = $option->is_correct;
+                        }
+                        return $optionData;
                     }) : [],
                     'topic' => $question->topic ? [
                         'id' => $question->topic->id,
                         'topic_name' => $question->topic->topic_name,
                     ] : null,
                 ];
+
+                // SECURITY: Only include answer/explanation for admin/teacher context
+                if ($isAdminOrTeacher) {
+                    $questionData['answer'] = $question->answer;
+                    $questionData['explanation'] = $question->explanation;
+                }
+
+                return $questionData;
             })->toArray();
 
             return response()->json([
@@ -833,6 +1124,7 @@ class ExamController extends Controller
                     'total_time' => $exam->total_time,
                     'is_active' => $exam->is_active,
                     'is_premium' => $exam->is_premium,
+                    'audience' => $exam->audience ?? 'public',
                     'password' => $exam->password ? true : false,
                     'category' => $exam->category,
                     'creator' => $exam->creator,
@@ -955,6 +1247,9 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
+            // Audience filter: hide premium/tutorial/specific exams the user cannot access
+            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
             $exams = $query->paginate($perPage);
 
             return ExamResource::collection($exams);
@@ -963,31 +1258,6 @@ class ExamController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve exams by creator',
-                'error' => config('app.debug') ? $e->getMessage() : 'Server error'
-            ], 500);
-        }
-    }
-
-    public function getDailyQuizzes(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-    {
-        try {
-            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
-            $query = Exam::dailyQuiz()
-                ->with(['category', 'creator', 'department', 'course'])
-                ->orderBy('created_at', 'desc');
-
-            if ($request->filled('dept_id')) {
-                $query->where('department_id', $request->dept_id);
-            }
-
-            $exams = $query->paginate($perPage);
-
-            return ExamResource::collection($exams);
-        } catch (\Exception $e) {
-            \Log::error('ExamController::getDailyQuizzes error: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve daily quizzes',
                 'error' => config('app.debug') ? $e->getMessage() : 'Server error'
             ], 500);
         }
@@ -1477,6 +1747,119 @@ class ExamController extends Controller
             'message' => $newStatus ? 'Exam activated successfully' : 'Exam deactivated successfully',
             'is_active' => $newStatus,
             'exam' => new ExamResource($exam),
+        ]);
+    }
+
+    /**
+     * Apply the exam's curriculum (course_id) to all linked questions
+     * that are currently missing a course_id.
+     */
+    public function inheritCurriculum($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::findOrFail($id);
+
+        if (!$exam->course_id) {
+            return response()->json([
+                'message' => 'This exam does not have a course assigned. Set course_id on the exam first.',
+            ], 422);
+        }
+
+        // Get all question IDs linked to this exam
+        $questionIds = \Illuminate\Support\Facades\DB::table('exam_questions')
+            ->where('exam_id', $exam->id)
+            ->pluck('question_id')
+            ->toArray();
+
+        if (empty($questionIds)) {
+            return response()->json(['message' => 'No questions in this exam', 'updated_count' => 0]);
+        }
+
+        // Update questions that are missing course_id
+        $updatedCount = \App\Models\Question::whereIn('id', $questionIds)
+            ->whereNull('course_id')
+            ->update(['course_id' => $exam->course_id]);
+
+        return response()->json([
+            'message' => "{$updatedCount} question(s) updated with course from exam",
+            'updated_count' => $updatedCount,
+            'course_id' => $exam->course_id,
+        ]);
+    }
+
+    /**
+     * Detect duplicate questions in an exam by text similarity.
+     * Uses word-level Jaccard similarity on normalized text.
+     */
+    public function detectDuplicates($id): \Illuminate\Http\JsonResponse
+    {
+        $exam = Exam::findOrFail($id);
+        $threshold = (float) (request()->input('threshold', 0.7));
+
+        $questions = \Illuminate\Support\Facades\DB::table('exam_questions')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('exam_questions.exam_id', $exam->id)
+            ->select('questions.id', 'questions.question_text', 'questions.question_type')
+            ->get();
+
+        if ($questions->count() < 2) {
+            return response()->json(['duplicates' => [], 'total_questions' => $questions->count()]);
+        }
+
+        // Normalize text to word sets for Jaccard similarity
+        $normalize = function ($text) {
+            $text = strtolower($text);
+            $text = preg_replace('/[^a-z0-9\s]/', ' ', $text);
+            $text = preg_replace('/\s+/', ' ', trim($text));
+            return array_unique(explode(' ', $text));
+        };
+
+        // Pre-compute word sets
+        $wordSets = [];
+        foreach ($questions as $q) {
+            $wordSets[$q->id] = $normalize($q->question_text);
+        }
+
+        // Compare all pairs
+        $duplicates = [];
+        $qArray = $questions->toArray();
+        $count = count($qArray);
+
+        for ($i = 0; $i < $count; $i++) {
+            for ($j = $i + 1; $j < $count; $j++) {
+                $a = $wordSets[$qArray[$i]->id];
+                $b = $wordSets[$qArray[$j]->id];
+                if (empty($a) || empty($b)) continue;
+
+                $intersection = count(array_intersect($a, $b));
+                $union = count(array_unique(array_merge($a, $b)));
+                $similarity = $union > 0 ? round($intersection / $union, 4) : 0;
+
+                if ($similarity >= $threshold) {
+                    $duplicates[] = [
+                        'question_a' => [
+                            'id' => $qArray[$i]->id,
+                            'text' => $qArray[$i]->question_text,
+                            'type' => $qArray[$i]->question_type,
+                        ],
+                        'question_b' => [
+                            'id' => $qArray[$j]->id,
+                            'text' => $qArray[$j]->question_text,
+                            'type' => $qArray[$j]->question_type,
+                        ],
+                        'similarity' => $similarity,
+                    ];
+                }
+            }
+        }
+
+        // Sort by similarity descending
+        usort($duplicates, fn($a, $b) => $b['similarity'] <=> $a['similarity']);
+
+        return response()->json([
+            'duplicates' => $duplicates,
+            'total_questions' => $questions->count(),
+            'total_duplicates' => count($duplicates),
+            'threshold' => $threshold,
         ]);
     }
 

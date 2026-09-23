@@ -14,7 +14,10 @@ return new class extends Migration
     {
         // Change ad_type enum to match controller validation
         // Use DB::statement for enum changes as it's more reliable for existing tables
-        DB::statement("ALTER TABLE ads MODIFY COLUMN ad_type ENUM('banner', 'popup', 'video', 'text') NOT NULL");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE ads MODIFY COLUMN ad_type ENUM('banner', 'popup', 'video', 'text') NOT NULL");
+        }
+        // Non-MySQL drivers (SQLite, Postgres): enum is not enforced — no-op.
     }
 
     /**
@@ -22,6 +25,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE ads MODIFY COLUMN ad_type ENUM('image', 'video', 'text') NOT NULL");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE ads MODIFY COLUMN ad_type ENUM('image', 'video', 'text') NOT NULL");
+        }
     }
 };

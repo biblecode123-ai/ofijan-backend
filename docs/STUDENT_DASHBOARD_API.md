@@ -193,25 +193,6 @@ This document lists all API endpoints necessary for developing the student dashb
 
 ---
 
-## 9. Tutor Marketplace
-
-### Tutor Profiles
-| Method | Endpoint | Description | Database Tables |
-|--------|----------|-------------|-----------------|
-| GET | `/api/tutors/marketplace` | Browse tutors | `tutor_profiles`, `users` |
-| GET | `/api/tutors` | List all tutors | `tutor_profiles`, `users` |
-| POST | `/api/tutors/profile` | Create tutor profile | `tutor_profiles` |
-| GET | `/api/tutors/profile/{studentId}` | Get student tutor profile | `tutor_profiles` |
-
-### Messaging
-| Method | Endpoint | Description | Database Tables |
-|--------|----------|-------------|-----------------|
-| GET | `/api/messages` | Get my messages | `tutor_messages`, `users` |
-| POST | `/api/messages/send` | Send message | `tutor_messages` |
-| PUT | `/api/messages/{id}/read` | Mark message as read | `tutor_messages` |
-
----
-
 ## 10. Notifications
 
 ### Notification Management
@@ -440,14 +421,6 @@ This document lists all API endpoints necessary for developing the student dashb
 | `templates` | PPT templates | id, title, category_id, file_path, thumbnail, download_count, is_premium |
 | `template_downloads` | Download history | user_id, template_id, downloaded_at |
 
-### Tutor System
-| Table | Description | Key Fields |
-|-------|-------------|------------|
-| `tutor_profiles` | Tutor information | user_id, bio, subjects, hourly_rate, is_verified |
-| `tutor_grades` | Tutor ratings | tutor_id, student_id, rating, review |
-| `tutor_messages` | Tutor messaging | sender_id, receiver_id, message, is_read |
-| `teacher_students` | Teacher-student links | teacher_id, student_id |
-
 ### Activity & Logs
 | Table | Description | Key Fields |
 |-------|-------------|------------|
@@ -483,7 +456,6 @@ This document lists all API endpoints necessary for developing the student dashb
 - `/api/scholarships`, `/api/scholarship-types`
 - `/api/posts`, `/api/posts/{slug}`
 - `/api/categories`, `/api/tags`
-- `/api/tutors/marketplace`
 - `/api/study-materials`
 - `/api/templates`, `/api/template-categories`
 - `/api/plans`

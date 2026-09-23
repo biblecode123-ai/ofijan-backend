@@ -68,9 +68,9 @@ class DepartmentSeeder extends Seeder
             ['id' => '56', 'name' => 'Life Long Learning And Community Development', 'college_id' => '2', 'exam_category_id' => '5', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '57', 'name' => '_GAT Graduate Admission Test', 'college_id' => '14', 'exam_category_id' => '5', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '58', 'name' => 'Developmental Economics', 'college_id' => '1', 'exam_category_id' => '5', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
-            ['id' => '59', 'name' => 'Chemical Engineering', 'college_id' => '999', 'exam_category_id' => '5', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
+            ['id' => '59', 'name' => 'Chemical Engineering', 'college_id' => '2', 'exam_category_id' => '5', 'created_at' => null, 'updated_at' => null, 'deleted_at' => null],
             ['id' => '70', 'name' => '.', 'college_id' => '1', 'exam_category_id' => null, 'created_at' => '2026-04-23 12:26:25', 'updated_at' => '2026-04-23 12:26:25', 'deleted_at' => '2025-12-18 00:27:20'],
-            ['id' => '71', 'name' => 'GIS (Geographic Information Systems)', 'college_id' => '0', 'exam_category_id' => '5', 'created_at' => '2026-04-24 10:19:34', 'updated_at' => '2026-04-24 10:19:34', 'deleted_at' => null],
+            ['id' => '71', 'name' => 'GIS (Geographic Information Systems)', 'college_id' => '1', 'exam_category_id' => '5', 'created_at' => '2026-04-24 10:19:34', 'updated_at' => '2026-04-24 10:19:34', 'deleted_at' => null],
             // COC departments (college_id 6) -> exam_category_id 4 (COC)
             ['id' => '84', 'name' => 'HNS', 'college_id' => '6', 'exam_category_id' => '4', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],
             ['id' => '85', 'name' => 'Accounting', 'college_id' => '6', 'exam_category_id' => '4', 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => null],

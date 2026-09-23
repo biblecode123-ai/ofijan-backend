@@ -42,7 +42,6 @@ class MasterSeeder extends Seeder
             ExamCategorySeeder::class,     // exam_categories
             ExamModeSeeder::class,         // exam_modes
             ScholarshipTypeSeeder::class,  // scholarship_types
-            QuizTimeLimitSeeder::class,    // quiz_time_limits
             ExamSeeder::class,             // exams (FK → exam_categories, departments, users)
             ExamShuffleSettingsSeeder::class, // exam_shuffle_settings
         ]);
@@ -102,18 +101,6 @@ class MasterSeeder extends Seeder
         $this->call([
             QuestionStatSeeder::class, // question_stats
             OptionStatisticSeeder::class,   // option_statistics
-        ]);
-
-        // ────────────────────────────────────────────
-        // Phase 9 — Tutor System
-        // (depends on: users)
-        // ────────────────────────────────────────────
-        $this->command->info('[Phase 9] Tutor system');
-        $this->call([
-            TutorProfileSeeder::class,
-            TutorGradeSeeder::class,
-            TutorMessageSeeder::class,
-            ShowcasedStudentSeeder::class,
         ]);
 
         // ────────────────────────────────────────────

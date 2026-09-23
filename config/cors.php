@@ -23,6 +23,7 @@ return [
         'http://localhost:3001',
         'https://ofijan-cms.vercel.app',
         'https://ofijan-cms.barakaagroplc.com',
+        'https://ofijan-new-front.vercel.app',
         'https://ofijan.com',
         'https://www.ofijan.com',
         env('FRONTEND_URL'), // optional — set in .env for custom domains; never default to '*'

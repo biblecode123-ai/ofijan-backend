@@ -9,7 +9,9 @@ use Tests\TestCase;
 
 class TrackingApiTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Traits\SkipsOnSqliteForeignKeys {
+        \Tests\Traits\SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    }
 
     /** @test */
     public function it_tracks_a_click_with_valid_referral_code()

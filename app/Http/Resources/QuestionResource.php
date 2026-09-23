@@ -20,6 +20,12 @@ class QuestionResource extends JsonResource
             'question_image' => $this->question_image,
             'question_type' => $this->question_type,
             'topic_id' => $this->topic_id,
+            'sub_topic_id' => $this->sub_topic_id,
+            'course_id' => $this->course_id,
+            'chapter_id' => $this->chapter_id,
+            'difficulty' => $this->difficulty,
+            'domain' => $this->domain,
+            'bloom_level' => $this->bloom_level,
             'created_by' => $this->created_by,
             'approved' => $this->approved,
             'answer' => $this->when($this->shouldIncludeAnswer($request), $this->answer),
@@ -243,9 +249,11 @@ class QuestionResource extends JsonResource
     {
         // CRITICAL: Answer is only shown for admin and encoder roles
         // Never expose answers to students, even via query parameters
-        if ($request->user() && in_array($request->user()->role, ['admin', 'encoder'])) {
-            return true;
-        }
+        $user = $request->user();
+        if (!$user) return false;
+        $role = $user->role;
+        $roleSlug = is_object($role) ? ($role->slug ?? $role->name ?? '') : (string) $role;
+        return in_array(strtolower($roleSlug), ['admin', 'encoder']);
 
         // Never include answer for any other case
         return false;
@@ -267,27 +275,36 @@ class QuestionResource extends JsonResource
     }
     /**
      * Get merged instructions safely.
+     * Optimized to avoid N+1 queries.
      */
     private function getInstructions()
     {
-        try {
-            // Check if InstructionService exists before trying to use it
-            if (!class_exists(\App\Services\InstructionService::class)) {
-                return [];
-            }
-            
-            $service = app(\App\Services\InstructionService::class);
-            if (!$service) return [];
-            
-            $exam = null;
-            if ($this->exam_id) {
-                $exam = $this->exam;
-            }
-            
-            return $service->getMergedInstructions($this->resource, $exam);
-        } catch (\Throwable $e) {
-            \Log::warning('QuestionResource instructions error: ' . $e->getMessage());
-            return [];
+        $instructions = collect();
+
+        // 1. Question-level instructions
+        if ($this->instructions) {
+            $instructions = $instructions->concat($this->instructions);
         }
+
+        // 2. Passage-level instructions
+        if ($this->whenLoaded('passage') && $this->passage && $this->passage->instructions) {
+            $instructions = $instructions->concat($this->passage->instructions);
+        }
+
+        // 3. Group-level instructions
+        if ($this->whenLoaded('group') && $this->group && $this->group->instructions) {
+            $instructions = $instructions->concat($this->group->instructions);
+        }
+
+        return $instructions->map(function ($instruction) {
+            return [
+                'id' => $instruction->id,
+                'content' => $instruction->content,
+                'type' => $instruction->type,
+                'order_index' => $instruction->order_index,
+                // Adding context info helps the frontend render it correctly
+                'context_type' => $instruction->context_type, 
+            ];
+        })->values();
     }
 }

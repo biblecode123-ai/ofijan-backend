@@ -7,10 +7,13 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Traits\SkipsOnSqliteForeignKeys;
 
 class AffiliateRegistrationWorkflowTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Traits\SkipsOnSqliteForeignKeys {
+        \Tests\Traits\SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    }
 
     protected User $admin;
     protected User $student;

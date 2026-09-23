@@ -103,7 +103,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
-            ], 500);
+            ], 400);
         }
     });
 
@@ -134,23 +134,6 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
         }
     });
 });
-
-// ── Admin: Revenue Dashboard ──────────────────────────────────────────
-
-Route::get('/admin/revenue', function () {
-    try {
-        $user = auth()->user();
-        if (!$user || !$user->hasAnyRole(['admin', 'encoder'])) {
-            abort(403, 'Unauthorized');
-        }
-        $service = app(\App\Services\AdminBiDashboardService::class);
-        $data = $service->getRevenueAnalytics();
-        return view('admin.revenue', ['revenueData' => $data]);
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\Log::error('Revenue dashboard error: ' . $e->getMessage());
-        return view('admin.revenue', ['revenueData' => []]);
-    }
-})->middleware(['auth']);
 
 Route::fallback(function () {
     return view('welcome');

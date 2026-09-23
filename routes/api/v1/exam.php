@@ -3,10 +3,10 @@
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
-use App\Http\Controllers\Api\V1\Exam\QuizAttemptController;
-use App\Http\Controllers\Api\V1\Exam\QuizAnalyticsController;
 use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
+use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
+use App\Http\Controllers\ExamQuestionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,16 +17,26 @@ use Illuminate\Support\Facades\Route;
 // get all exams
 Route::get('/allexams', [ExamController::class, 'getallexams']);
 
+// ---------- EXAM QUESTIONS ----------
+// Batch-attach questions to an exam (exam_id may come from the path or body).
+Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionController::class, 'batchAdd']);
+
 // ---------- PUBLIC EXAMS ----------
-Route::get('/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::get('/exams/{id}', [ExamController::class, 'show']);
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::middleware('audience')->get('/exams/{id}', [ExamController::class, 'show']);
+
+// Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/exam-modes', [ExamController::class, 'modes']);
+    Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
+});
+// SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -35,28 +45,28 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'audience'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
 
-// ---------- QUIZ SYSTEM (Premium) ----------
-Route::middleware(['auth:sanctum', 'premium'])->group(function () {
-    Route::post('/quiz/exams/{id}/start', [QuizAttemptController::class, 'startAttempt']);
-    Route::post('/quiz/exams/{id}/submit', [QuizAttemptController::class, 'submitAttempt']);
-    Route::get('/quiz/exams/{id}/time-remaining', [QuizAttemptController::class, 'getTimeRemaining']);
-    Route::get('/quiz/history', [QuizAttemptController::class, 'getUserHistory']);
-    Route::get('/quiz/leaderboard', [\App\Http\Controllers\Api\V1\Leaderboard\QuizLeaderboardController::class, 'index']);
-    Route::get('/quiz/leaderboard/user/{userId}', [\App\Http\Controllers\Api\V1\Leaderboard\QuizLeaderboardController::class, 'getUserDetails']);
-});
+// ---------- LEGACY QUIZ (DEPRECATED — superseded by /api/v1/quizzes/*) ----------
+// The parallel quiz engines (AdaptiveQuiz, QuizEngine) were removed. The
+// canonical Quiz feature now lives on the existing Exam system under
+// /api/v1/quizzes/*. These legacy paths return 410 Gone.
+Route::middleware('auth:sanctum')->group(function () {
+    $legacyGone = fn () => response()->json([
+        'success' => false,
+        'message' => 'LEGACY_QUIZ_DEPRECATED',
+        'error' => 'The legacy /quiz/* API has been removed. Use /api/v1/quizzes/* (Quiz as an Exam Category).',
+    ], 410);
 
-// Quiz Analytics (Admin)
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    Route::get('/quiz/analytics/today', [QuizAnalyticsController::class, 'getToday']);
-    Route::get('/quiz/analytics/dashboard', [QuizAnalyticsController::class, 'getDashboard']);
-    Route::get('/quiz/analytics/7days', [QuizAnalyticsController::class, 'getLast7Days']);
-    Route::get('/quiz/analytics/30days', [QuizAnalyticsController::class, 'getLast30Days']);
-    Route::get('/quiz/analytics/range/{startDate}/{endDate}', [QuizAnalyticsController::class, 'getRange']);
+    Route::post('/quiz/exams/{id}/start', $legacyGone);
+    Route::post('/quiz/exams/{id}/submit', $legacyGone);
+    Route::get('/quiz/exams/{id}/time-remaining', $legacyGone);
+    Route::get('/quiz/history', $legacyGone);
+    Route::get('/quiz/leaderboard', $legacyGone);
+    Route::get('/quiz/leaderboard/user/{userId}', $legacyGone);
 });
 
 // ---------- MULTI-ROLE EXAM CRUD ----------
@@ -69,6 +79,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/exams/{id}/activate', [ExamController::class, 'activate']);
     Route::post('/exams/{id}/deactivate', [ExamController::class, 'deactivate']);
     Route::post('/exams/{id}/toggle-status', [ExamController::class, 'toggleStatus']);
+    Route::post('/exams/{id}/inherit-curriculum', [ExamController::class, 'inheritCurriculum']);
+    Route::get('/exams/{id}/detect-duplicates', [ExamController::class, 'detectDuplicates']);
     Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
 
     Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
@@ -87,10 +99,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-    Route::get('/content/daily-quizzes', [ExamController::class, 'getDailyQuizzes']);
-    Route::post('/content/daily-quizzes', [ExamController::class, 'store']);
-    Route::put('/content/daily-quizzes/{id}', [ExamController::class, 'update']);
-    Route::delete('/content/daily-quizzes/{id}', [ExamController::class, 'destroy']);
 
 });
 
@@ -99,10 +107,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
-        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer']);
+        Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
+            ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
+        Route::get('/student/performance/overview', [ExamAttemptController::class, 'getStudentPerformanceOverview']);
+        Route::get('/student/performance/trends', [ExamAttemptController::class, 'getPerformanceTrends']);
+        Route::get('/student/performance/attempts-by-month', [ExamAttemptController::class, 'getAttemptsByMonth']);
+        Route::get('/student/exams/attempts/{attemptId}/result', [ExamAttemptController::class, 'getAttemptResult']);
+        Route::post('/student/exams/attempts/{attemptId}/flag', [ExamAttemptController::class, 'flagQuestion']);
+        Route::get('/student/exams/attempts/{attemptId}/flags', [ExamAttemptController::class, 'getFlags']);
     });
 
     // Admin/teacher/student view attempts
@@ -115,5 +130,32 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin exam attempts
     Route::middleware('role:admin')->group(function () {
         Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);
+        Route::post('/exam-attempts/{id}/extend-time', [ExamAttemptController::class, 'extendTime']);
+        Route::post('/exam-attempts/{id}/grade', [ExamAttemptController::class, 'manualGrade']);
+        Route::post('/exam-attempts/auto-submit-expired', [ExamAttemptController::class, 'autoSubmitExpired']);
+    });
+});
+
+// ---------- REAL EXAM (high-control mode) ----------
+Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
+        ->middleware('throttle:password');
+    Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
+        ->middleware('throttle:password');
+
+    Route::prefix('/real-exam-attempts/{attempt}')->group(function () {
+        Route::get('/', [RealExamAttemptController::class, 'show']);
+        Route::get('/questions', [RealExamAttemptController::class, 'questions'])
+            ->middleware('throttle:exam-content');
+        Route::post('/answers', [RealExamAttemptController::class, 'saveAnswer'])
+            ->middleware('throttle:60,1');
+        Route::post('/heartbeat', [RealExamAttemptController::class, 'heartbeat'])
+            ->middleware('throttle:120,1');
+        Route::post('/events', [RealExamAttemptController::class, 'reportEvent'])
+            ->middleware('throttle:60,1');
+        Route::post('/reauthorize', [RealExamAttemptController::class, 'reauthorize'])
+            ->middleware('throttle:password');
+        Route::post('/submit', [RealExamAttemptController::class, 'submit'])
+            ->middleware('throttle:10,1');
     });
 });

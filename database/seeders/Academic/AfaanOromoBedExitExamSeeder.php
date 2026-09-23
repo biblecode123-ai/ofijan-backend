@@ -834,7 +834,7 @@ class AfaanOromoBedExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => '$sql', 'answer' => '', 'explanation' => '',
+                'question_text' => '$sql', 'answer' => '', 'explanation' => 'This question appears to have incomplete content. The SQL query or question text was not properly formatted during data migration.',
                 'options' => [
                 ]
             ],

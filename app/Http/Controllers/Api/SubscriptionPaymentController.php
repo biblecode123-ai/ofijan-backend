@@ -25,13 +25,16 @@ class SubscriptionPaymentController extends Controller
         $data = $request->validated();
 
         // Handle screenshot upload
+        $path = '';
         if ($request->hasFile('screenshot')) {
-            $screenshot = $request->file('screenshot');
-            $path = $screenshot->store('payment-proofs', 'public');
+            $path = $request->file('screenshot')->store('payment-proofs', 'public');
             $data['screenshot'] = $path;
         }
 
-        $payment = $this->paymentService->createPayment(auth()->user(), $data);
+        // Route through the shared, race-safe submission flow (reuse-or-create
+        // under a row lock + partial unique index) instead of a blind insert so
+        // this surface can never create duplicate open requests either.
+        $payment = $this->paymentService->submitPaymentProof(auth()->user(), $data, $path);
 
         return response()->json([
             'success' => true,

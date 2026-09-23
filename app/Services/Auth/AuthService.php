@@ -36,7 +36,6 @@ class AuthService
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 

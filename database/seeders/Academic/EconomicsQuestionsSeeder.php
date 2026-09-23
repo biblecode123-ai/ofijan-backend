@@ -66,9 +66,8 @@ class EconomicsQuestionsSeeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $economicsTopic->id,
                         'points' => 1,
@@ -77,7 +76,14 @@ class EconomicsQuestionsSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                    
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $index + 1,
+                        'points' => 1,
+                    ]);
+
                     // Create options
                     foreach ($questionData['options'] as $optionIndex => $optionText) {
                         QuestionOption::create([
@@ -107,7 +113,7 @@ class EconomicsQuestionsSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which one of the following is a determinant of aggregate demand?',
+                'question_text' => 'Which one of the following is a determinant of aggregate demand?',
                 'options' => [
                     'Availability of credit',
                     'Cost of inputs',
@@ -117,7 +123,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the effect of an exogenous increase in government spending?',
+                'question_text' => 'What is the effect of an exogenous increase in government spending?',
                 'options' => [
                     'Aggregate demand shifts to the right increasing both output and price level.',
                     'Aggregate demand shifts to the left increasing both output and price level',
@@ -127,7 +133,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is correct about factors affecting aggregate supply?',
+                'question_text' => 'Which one of the following is correct about factors affecting aggregate supply?',
                 'options' => [
                     'Higher price of imported raw materials leads to firms to produce more.',
                     'Lower demand for commodities in the market initiates firms to produce more.',
@@ -137,7 +143,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Among the following statements, which one is correct about the short-run aggregate supply curve?',
+                'question_text' => 'Among the following statements, which one is correct about the short-run aggregate supply curve?',
                 'options' => [
                     'It shows the quantity demanded at different price levels, ceteris paribus.',
                     'It reveals that as price level rises, firms decrease the quantity supplied of goods.',
@@ -147,7 +153,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following is true about short-run equilibrium in the economy?',
+                'question_text' => 'Which one of the following is true about short-run equilibrium in the economy?',
                 'options' => [
                     'The occurrence of a shortage of goods leads to firms decrease output and consumption decrease consumption.',
                     'It is the intersection of aggregate demand and aggregate supply.',
@@ -157,7 +163,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Suppose the price level changed from equilibrium of AD and SRAS. Which is correct?',
+                'question_text' => 'Suppose the price level changed from equilibrium of AD and SRAS. Which is correct?',
                 'options' => [
                     'At a lower price level, there will be surplus, and price level decreases.',
                     'At a higher price level there will be shortage, and price level increases.',
@@ -167,7 +173,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Solution for market failure caused by pollution?',
+                'question_text' => 'Solution for market failure caused by pollution?',
                 'options' => [
                     'Taxing the polluting firm',
                     'Subsidizing the polluting firm',
@@ -177,7 +183,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Free rider problem explanation',
+                'question_text' => 'Free rider problem explanation',
                 'options' => [
                     'Free ridership is due to excludable public goods',
                     'Individuals benefit without contributing cost',
@@ -187,7 +193,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Example of positive externality',
+                'question_text' => 'Example of positive externality',
                 'options' => [
                     'Loud music',
                     'Smoking',
@@ -197,7 +203,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Asymmetric information is a situation when',
+                'question_text' => 'Asymmetric information is a situation when',
                 'options' => [
                     'buyers and sellers have different types of information',
                     'same information',
@@ -207,7 +213,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'When an individual builds on their skills by acquiring more education/training, the individual is trying to',
+                'question_text' => 'When an individual builds on their skills by acquiring more education/training, the individual is trying to',
                 'options' => [
                     'free ride the employer.',
                     'screen the employer.',
@@ -217,7 +223,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Why is it necessary the need for consumer protection?',
+                'question_text' => 'Why is it necessary the need for consumer protection?',
                 'options' => [
                     'Consumers often do not exercise their rights.',
                     'Sellers compete with each other aggressively.',
@@ -227,7 +233,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one is among the general objectives of macroeconomic policy?',
+                'question_text' => 'Which one is among the general objectives of macroeconomic policy?',
                 'options' => [
                     'Cost minimization',
                     'Income inequality',
@@ -237,7 +243,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one is a monetary policy tool?',
+                'question_text' => 'Which one is a monetary policy tool?',
                 'options' => [
                     'Taxation',
                     'Discount rate',
@@ -247,7 +253,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'NOT a financial sector reform component of Home Grown Economic Reforms?',
+                'question_text' => 'NOT a financial sector reform component of Home Grown Economic Reforms?',
                 'options' => [
                     'Reduce the supply of credit to the private sector',
                     'Promote market based interest rate',
@@ -257,7 +263,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Advantage of fiscal decentralization',
+                'question_text' => 'Advantage of fiscal decentralization',
                 'options' => [
                     'Local externalities',
                     'Inefficient tax system',
@@ -267,7 +273,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Link between population growth and environment',
+                'question_text' => 'Link between population growth and environment',
                 'options' => [
                     'Reduces unemployment',
                     'Leads to urban pollution due to migration',
@@ -277,7 +283,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Rural development is a strategy focused on',
+                'question_text' => 'Rural development is a strategy focused on',
                 'options' => [
                     'capital intensive resources',
                     'technology intensive resources',
@@ -287,7 +293,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Best description of climate change',
+                'question_text' => 'Best description of climate change',
                 'options' => [
                     'Persistent variation in mean climate state',
                     'Short-lived weather change',
@@ -297,7 +303,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Income policy is true about',
+                'question_text' => 'Income policy is true about',
                 'options' => [
                     'Stabilizes wages and prices',
                     'Facilitates money supply',
@@ -307,7 +313,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Effect of price floor in teff market',
+                'question_text' => 'Effect of price floor in teff market',
                 'options' => [
                     'Below equilibrium → shortage',
                     'Above equilibrium → shortage',
@@ -317,7 +323,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Free market labor wage determination',
+                'question_text' => 'Free market labor wage determination',
                 'options' => [
                     'Demand > supply',
                     'Perfect information',
@@ -327,7 +333,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Disadvantage of floating exchange rate',
+                'question_text' => 'Disadvantage of floating exchange rate',
                 'options' => [
                     'Corrects balance of payments',
                     'Protection from shocks',
@@ -337,7 +343,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Decrease in exchange rate due to market forces',
+                'question_text' => 'Decrease in exchange rate due to market forces',
                 'options' => [
                     'Depreciation',
                     'Devaluation',
@@ -347,7 +353,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Correct statement about taxation',
+                'question_text' => 'Correct statement about taxation',
                 'options' => [
                     'Payment for direct benefit',
                     'Compulsory unrequited payment',
@@ -357,7 +363,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following is the main objective of taxation?',
+                'question_text' => 'Which one of the following is the main objective of taxation?',
                 'options' => [
                     'Stabilizing the economy',
                     'Minimizing income equalities',
@@ -367,7 +373,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'In United Kingdom, what is the main objective of a "sin tax" on tobacco?',
+                'question_text' => 'In United Kingdom, what is the main objective of a "sin tax" on tobacco?',
                 'options' => [
                     'Encouraging administrative efficiency',
                     'Encouraging consumption',
@@ -377,7 +383,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one correctly states tax incidence?',
+                'question_text' => 'Which one correctly states tax incidence?',
                 'options' => [
                     'Distribution of tax burden among economic units',
                     'Legal responsibility of tax payment',
@@ -387,7 +393,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Characteristic feature of a good tax system',
+                'question_text' => 'Characteristic feature of a good tax system',
                 'options' => [
                     'Creates inequality',
                     'Complex and inelastic',
@@ -397,7 +403,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Focus area of macroeconomics',
+                'question_text' => 'Focus area of macroeconomics',
                 'options' => [
                     'Firm profit maximization',
                     'Growth of a firm',
@@ -407,7 +413,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Macroeconomics differs from microeconomics because it studies',
+                'question_text' => 'Macroeconomics differs from microeconomics because it studies',
                 'options' => [
                     'Individual firms',
                     'Aggregate economy behavior',
@@ -417,7 +423,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Key challenge of macroeconomics',
+                'question_text' => 'Key challenge of macroeconomics',
                 'options' => [
                     'Household consumption',
                     'Industry labor hiring',
@@ -427,7 +433,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Balance of trade is the difference between',
+                'question_text' => 'Balance of trade is the difference between',
                 'options' => [
                     'GDP and GNP',
                     'Private and public transfers',
@@ -437,7 +443,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'School dominant before Great Depression',
+                'question_text' => 'School dominant before Great Depression',
                 'options' => [
                     'Monetarist',
                     'Classical',
@@ -447,7 +453,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Classical theory view',
+                'question_text' => 'Classical theory view',
                 'options' => [
                     'Fiscal policy influences output',
                     'Recession is temporary',
@@ -457,7 +463,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'School stressing nominal wage rigidities',
+                'question_text' => 'School stressing nominal wage rigidities',
                 'options' => [
                     'New Classical',
                     'Keynesian',
@@ -467,7 +473,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Difference between monetarist and Keynesian',
+                'question_text' => 'Difference between monetarist and Keynesian',
                 'options' => [
                     'AD always high (Keynesians)',
                     'Fiscal policy solves problems (Monetarists)',
@@ -477,7 +483,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Aggregate demand definition',
+                'question_text' => 'Aggregate demand definition',
                 'options' => [
                     'Government + household spending',
                     'Total willingness to spend by households and firms',
@@ -487,7 +493,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Factor affecting consumption expenditure',
+                'question_text' => 'Factor affecting consumption expenditure',
                 'options' => [
                     'Lower future income increases consumption',
                     'Decrease in wealth increases consumption',
@@ -497,7 +503,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Policy that changes government spending',
+                'question_text' => 'Policy that changes government spending',
                 'options' => [
                     'Exchange rate policy',
                     'Monetary policy',
@@ -507,7 +513,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'In a situation when an economy is facing the problem of deficient demand, what will happen to the economy?',
+                'question_text' => 'In a situation when an economy is facing the problem of deficient demand, what will happen to the economy?',
                 'options' => [
                     'Depression marked by a decline in unemployment',
                     'Depression marked by underproduction',
@@ -517,7 +523,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Important role of fiscal policy in an economy',
+                'question_text' => 'Important role of fiscal policy in an economy',
                 'options' => [
                     'Increasing people\'s income by increasing taxes',
                     'Increasing government expenditure to solve recession',
@@ -527,7 +533,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Impact of monetary policy on aggregate demand',
+                'question_text' => 'Impact of monetary policy on aggregate demand',
                 'options' => [
                     'Lowering interest rate decreases AD',
                     'Increasing discount rate increases AD',
@@ -537,7 +543,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Main issue of macroeconomic policy',
+                'question_text' => 'Main issue of macroeconomic policy',
                 'options' => [
                     'Firm profit maximization',
                     'Controlling inflation',
@@ -547,7 +553,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Objective of national long-term plan (2021–2030 reform)',
+                'question_text' => 'Objective of national long-term plan (2021–2030 reform)',
                 'options' => [
                     'Expanding education and health services',
                     'Agricultural Development Led Industrialization',
@@ -557,7 +563,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Second five-year plan during monarchy regime',
+                'question_text' => 'Second five-year plan during monarchy regime',
                 'options' => [
                     'Technical and vocational education enhancement',
                     'Overvalued currency and pricing policies',
@@ -567,7 +573,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Objective of Home Grown Economic Reform',
+                'question_text' => 'Objective of Home Grown Economic Reform',
                 'options' => [
                     'Encouraging debt vulnerabilities',
                     'Creating inadequate jobs',
@@ -577,7 +583,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Correct description of weather',
+                'question_text' => 'Correct description of weather',
                 'options' => [
                     'Unpredictable atmospheric conditions',
                     'Short-term atmospheric conditions',
@@ -587,7 +593,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Link between global warming and climate change',
+                'question_text' => 'Link between global warming and climate change',
                 'options' => [
                     'Greenhouse gases raise temperature and change climate system',
                     'Global warming unrelated to human activity',
@@ -596,7 +602,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Example of mitigation strategy',
+                'question_text' => 'Example of mitigation strategy',
                 'options' => [
                     'Subsidizing fossil fuels',
                     'Reducing indigenous role',
@@ -606,7 +612,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Responsible for global warming economic link',
+                'question_text' => 'Responsible for global warming economic link',
                 'options' => [
                     'Green growth strategies',
                     'Mitigation policies',
@@ -616,7 +622,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Correct statement about mitigation strategy',
+                'question_text' => 'Correct statement about mitigation strategy',
                 'options' => [
                     'Adjusts to climate impacts',
                     'Equal pollution across countries',
@@ -626,7 +632,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'NOT a renewable energy source',
+                'question_text' => 'NOT a renewable energy source',
                 'options' => [
                     'Solar energy',
                     'Fossil fuel energy',
@@ -636,7 +642,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Correct about green growth',
+                'question_text' => 'Correct about green growth',
                 'options' => [
                     'Erodes natural capital',
                     'Carbon intensive strategy',
@@ -646,7 +652,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'NOT cause of Ethiopia\'s climate vulnerability',
+                'question_text' => 'NOT cause of Ethiopia\'s climate vulnerability',
                 'options' => [
                     'High population growth',
                     'Rain-fed agriculture dependence',
@@ -656,7 +662,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Tax approach linking equity with expenditure side',
+                'question_text' => 'Tax approach linking equity with expenditure side',
                 'options' => [
                     'Benefits approach',
                     'Ability to pay approach',
@@ -665,7 +671,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'In Ethiopia, turnover tax refers to:',
+                'question_text' => 'In Ethiopia, turnover tax refers to:',
                 'options' => [
                     'A tax levied on persons unregistered for VAT',
                     'A tax on hazardous goods',
@@ -675,7 +681,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Correct definition of tax evasion',
+                'question_text' => 'Correct definition of tax evasion',
                 'options' => [
                     'Falsifying tax returns to reduce tax liability',
                     'Legal tax avoidance using provisions',
@@ -685,7 +691,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Comparison with others in economy refers to:',
+                'question_text' => 'Comparison with others in economy refers to:',
                 'options' => [
                     'Poverty headcount index',
                     'Absolute poverty',
@@ -695,7 +701,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Absolute poverty refers to:',
+                'question_text' => 'Absolute poverty refers to:',
                 'options' => [
                     'Comparison with others',
                     'Inability to meet basic needs',
@@ -705,7 +711,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Household income distribution regardless of source refers to:',
+                'question_text' => 'Household income distribution regardless of source refers to:',
                 'options' => [
                     'Social inequality',
                     'Size distribution of income',
@@ -715,7 +721,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Poverty in Sub-Saharan Africa',
+                'question_text' => 'Poverty in Sub-Saharan Africa',
                 'options' => [
                     'Majority of extreme poor live there',
                     'Significant reduction in poverty',
@@ -725,7 +731,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Advantage of cottage industries in poverty reduction',
+                'question_text' => 'Advantage of cottage industries in poverty reduction',
                 'options' => [
                     'Capital intensive',
                     'Insignificant role',
@@ -735,7 +741,7 @@ class EconomicsQuestionsSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Goal of SDPRP in Ethiopia',
+                'question_text' => 'Goal of SDPRP in Ethiopia',
                 'options' => [
                     'Building implementation capacity',
                     'Capacity building in sectors'

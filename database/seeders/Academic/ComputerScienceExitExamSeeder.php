@@ -483,7 +483,7 @@ class ComputerScienceExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Which type of heuristic search strategy that evaluates nodes by combining g ( n), the cost to reach the node, and h ( n.), the cost to get from the node to the goal: f ( n) = g ( n) + h ( n) Since g( n) gives the path cost from the start node to node n, and h( n) is the estimated cost of the cheapest path from n to the goal, we have f ( n) = estimated cost of the cheapest solution through n ?', 'answer' => '', 'explanation' => '',
+                'question_text' => 'Which type of heuristic search strategy that evaluates nodes by combining g ( n), the cost to reach the node, and h ( n.), the cost to get from the node to the goal: f ( n) = g ( n) + h ( n) Since g( n) gives the path cost from the start node to node n, and h( n) is the estimated cost of the cheapest path from n to the goal, we have f ( n) = estimated cost of the cheapest solution through n ?', 'answer' => 'A* search', 'explanation' => 'A* search uses f(n) = g(n) + h(n), combining actual path cost with heuristic estimate to find optimal solutions efficiently.',
                 'options' => [
                     ['label' => 'a', 'text' => 'A* search', 'is_correct' => 0],
                     ['label' => 'b', 'text' => 'Greedy Best-First Search', 'is_correct' => 0],

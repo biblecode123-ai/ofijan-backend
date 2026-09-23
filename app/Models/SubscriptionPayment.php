@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class SubscriptionPayment extends Model
 {
@@ -37,12 +38,54 @@ class SubscriptionPayment extends Model
     ];
 
     protected $casts = [
+        // FK columns are cast to integers so strict ownership comparisons
+        // (e.g. $payment->user_id !== $user->id) work on every driver.
+        // SQLite returns integer columns as strings, which made the strict
+        // re-upload ownership check throw "not your payment" in tests.
+        'user_id'              => 'integer',
+        'plan_id'              => 'integer',
+        'payment_account_id'   => 'integer',
+        'admin_id'             => 'integer',
         'amount'               => 'decimal:2',
         'plan_price'           => 'decimal:2',
         'approved_at'          => 'datetime',
         'receipt_uploaded_at'  => 'datetime',
         'payment_date'         => 'date',
     ];
+
+    // ──────────────────────────────────────────────────
+    // Validation helpers
+    // ──────────────────────────────────────────────────
+
+    /**
+     * Unique rule for transaction_id scoped to OPEN payment requests
+     * (pending / re_upload_requested) for the SAME user.
+     *
+     * A transaction reference is only meaningful while a request is being
+     * reviewed, so an approved or rejected payment (e.g. a renewal) may reuse
+     * the same reference without a confusing "already been taken" 422.
+     * Different users may also share references (manual payments).
+     *
+     * @param  int       $userId   The student who owns the request.
+     * @param  int|null  $ignoreId Optional payment id to exclude (re-upload).
+     */
+    public static function transactionIdUniqueRule(int $userId, ?int $ignoreId = null)
+    {
+        return Rule::unique('subscription_payments', 'transaction_id')
+            ->where(function ($query) use ($userId, $ignoreId) {
+                $query->where('user_id', $userId)
+                    ->whereIn('status', ['pending', 're_upload_requested']);
+
+                if ($ignoreId !== null) {
+                    $query->where('id', '!=', $ignoreId);
+                }
+            });
+    }
+
+    // Custom message for the scoped transaction_id unique rule — kept in one
+    // place so all validators (V1 submit-proof, V1 re-upload, legacy, FormRequest)
+    // stay in sync.
+    public const TX_ID_UNIQUE_MESSAGE = 'This reference number is already in use on an open payment request. Please use a different one or wait for the current request to be processed.';
 
     // ──────────────────────────────────────────────────
     // Valid rejection reasons (application-level enum)

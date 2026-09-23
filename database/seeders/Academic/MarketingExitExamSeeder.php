@@ -345,7 +345,7 @@ class MarketingExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Extracted Text: ___ is the function that links the consumer, customer, and public to the marketer through information—information used to identify and define marketing opportunities and problems; generate, refine, and evaluate marketing actions; monitor marketing performance; and improve understanding of marketing as a process', 'answer' => 'Correct Answer: This is the definition of Marketing Research (None of the options perfectly match, but the question appears incomplete or the answer should be "Marketing Research") This is the official American Marketing Association (AMA) definition of Marketing Research. The options provided (a, b, c, d) are all TYPES of marketing research, but none of them is the complete definition provided. If forced to choose, this question may have an error or missing option for "Marketing Research" itself.', 'explanation' => '',
+                'question_text' => 'Extracted Text: ___ is the function that links the consumer, customer, and public to the marketer through information—information used to identify and define marketing opportunities and problems; generate, refine, and evaluate marketing actions; monitor marketing performance; and improve understanding of marketing as a process', 'answer' => 'Marketing Research', 'explanation' => 'This is the official AMA definition of Marketing Research — the systematic gathering, recording, and analysis of data about issues relating to marketing products and services.',
                 'options' => [
                     ['label' => 'a', 'text' => 'Market Potential Research b. Problem identification research c. Problem-Solving Research d. Market Share Research', 'is_correct' => 0],
                 ]
@@ -533,7 +533,7 @@ class MarketingExitExamSeeder extends Seeder
                 ]
             ],
             [
-                'question_text' => 'Behavior: They make a purchase (Do). ________________________________________', 'answer' => '', 'explanation' => '',
+                'question_text' => 'Behavior: They make a purchase (Do). ________________________________________', 'answer' => 'Do', 'explanation' => 'In the AIDA model (Attention, Interest, Desire, Action), the final stage is Action where the consumer makes the purchase.',
                 'options' => [
                 ]
             ],

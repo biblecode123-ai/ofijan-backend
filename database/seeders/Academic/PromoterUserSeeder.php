@@ -26,35 +26,43 @@ class PromoterUserSeeder extends Seeder
             $this->command->info('Created promoter role.');
         }
 
-        // Create promoter user
-        $promoterUser = User::firstOrCreate(
-            ['email' => 'promoter@ofijan.com'],
-            [
+        // Create promoter user — never create known-password accounts on production.
+        $promoterUser = User::where('email', 'promoter@ofijan.com')->withTrashed()->first();
+        if (! $promoterUser && app()->environment('production')) {
+            $this->command->info('Promoter user does not exist — skipped creation on production.');
+            return;
+        }
+        if (! $promoterUser) {
+            $promoterUser = User::create([
                 'name' => 'Promoter User',
+                'email' => 'promoter@ofijan.com',
                 'password' => Hash::make('Password@123'),
                 'role_id' => $promoterRole->id,
                 'is_active' => 1,
                 'email_verified' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
-        );
-
-        if ($promoterUser->wasRecentlyCreated) {
+            ]);
             $this->command->info('Created promoter user: promoter@ofijan.com');
         } else {
-            // Update role in case it was wrong
-            $promoterUser->update(['role_id' => $promoterRole->id]);
+            if ($promoterUser->trashed()) {
+                $promoterUser->restore();
+            }
+            $promoterUser->update([
+                'role_id' => $promoterRole->id,
+                'is_active' => 1,
+                'email_verified' => 1,
+            ]);
             $this->command->info('Promoter user already exists, role verified.');
         }
 
+        $userId = $promoterUser->id;
+
         // Create promoter profile
-        if (!DB::table('promoter_profiles')->where('user_id', $promoterUser->id)->exists()) {
+        if ($userId && !DB::table('promoter_profiles')->where('user_id', $userId)->exists()) {
             // Generate a unique promoter code
             $code = 'PROMO-' . strtoupper(substr(md5(uniqid()), 0, 6));
 
             DB::table('promoter_profiles')->insert([
-                'user_id' => $promoterUser->id,
+                'user_id' => $userId,
                 'promoter_code' => $code,
                 'commission_rate' => 10.00,
                 'status' => 'active',

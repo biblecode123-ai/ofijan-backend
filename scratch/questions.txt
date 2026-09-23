@@ -1,0 +1,878 @@
+1. A firm moves beyond domestic markets and enters into international trade due to:
+a. The saturation of domestic market potential
+b. Presence of required resources in home country
+c. The discouraging government policy on import-export
+d. The absence of foreign markets potential
+Answer: a
+Explanation: Firms expand internationally when domestic markets become saturated or present limited growth opportunities.
+
+2. The organization breaks out its existing ways and moves towards a totally different systems and structure categorized in which type of change?
+a. Evolutionary change
+b. Revolutionary Change
+c. Planned change
+d. Incremental Change
+Answer: b
+Explanation: Revolutionary change involves completely altering organizational systems and structures, unlike incremental change.
+
+3. A type of financial ratio that measures a firm's ability to meet its long-term obligations is?
+a. Liquidity ratios
+b. Profitability ratios
+c. Leverage ratios
+d. Asset management ratios
+Answer: c
+Explanation: Financial leverage ratios evaluate a firm's long-term solvency and ability to meet long-term debt obligations.
+
+4. Which one of the following is an element of fringe benefits that include social security and medical care, unemployment compensation, workmen's compensation, provident fund, and gratuity?
+a. Contractual benefits
+b. Basic salary
+c. Voluntary fringe benefits
+d. Statutory benefits
+Answer: d
+Explanation: Benefits mandated by law (social security, worker's comp, medical care) are statutory benefits.
+
+5. Licensing, franchising, strategic alliances, and turnkey projects are a best example for:
+a. Participate in international businesses through an intermediary
+b. Contract based method of entering international market
+c. Non Contract based method of entering international market
+d. Export method of entering international market
+Answer: b
+Explanation: Licensing, franchising, and strategic alliances rely on legally binding contracts to operate in foreign markets.
+
+6. Which one of the following is WRONG about project and process?
+a. High uncertainty in project where as in the case of process greater certainty of the result.
+b. People are homogenous in project where in process more heterogeneous.
+c. Time in project is limited where as in process ongoing.
+d. Project will be outside of line organization whereas process will be part of the organization.
+Answer: b
+Explanation: Projects bring together cross-functional, heterogeneous teams to accomplish a unique goal.
+
+7. The numeric value representing the chance, likelihood, or possibility that a particular event will occur is a/an:
+a. Probability
+b. Event
+c. Sample
+d. Experiment
+Answer: a
+Explanation: Probability is defined as the numerical likelihood (from 0 to 1) of an event occurring.
+
+8. The operation process in a bottled water manufacturing company can be classified under:
+a. Intermittent and make to order
+b. Intermittent flow & make to stock
+c. Line flow and make to order
+d. Line flow and make to stock
+Answer: d
+Explanation: Bottled water production follows a high-volume, standardized continuous continuous/line assembly process produced to maintain inventory.
+
+9. Which type of market segmentation is a more narrowly defined group, usually identified by dividing a segment into sub segments or by defining a group with a distinctive set of traits who may seek a special combination of benefits?
+a. Individual marketing
+b. Micro marketing
+c. Niche Marketing
+d. Local marketing
+Answer: c
+Explanation: Niche marketing targets a tightly defined subgroup seeking a specific combination of benefits.
+
+10. Which one of the following is NOT among common methods of descriptive analysis?
+a. Measures of asymmetry
+b. Measures of dispersion
+c. Measure of correlation
+d. Measures of central tendency
+Answer: c
+Explanation: Measures of central tendency, dispersion, and asymmetry describe individual data distributions, whereas correlation measures bivariate relationships.
+
+11. By using PERT/CPM, managers are able to do all but NOT:
+a. Estimate how long any activity can be delayed
+b. Estimate a total cost of a project
+c. Graphically display project activities
+d. Estimate how long the project will take
+Answer: b
+Explanation: Basic PERT/CPM focuses on time tracking, sequence, and critical paths rather than initial cost accounting.
+
+12. Whenever you start the planning process for a given organization, which activity must be done first?
+a. Determining alternative courses of action
+b. Establishing objectives
+c. Evaluating alternative courses of action
+d. Developing premises
+Answer: b
+Explanation: Defining clear goals and objectives is always the foundational first step of planning.
+
+13. Among pictographic data presentation techniques, which graph displays the data by using vertical bars of various heights to represent frequencies?
+a. Pie charts
+b. Ogive
+c. Frequency polygon
+d. Histogram
+Answer: d
+Explanation: Histograms use adjacent vertical bars to illustrate continuous quantitative frequency distributions.
+
+14. The creation of a perceived discrepancy between the existing and ideal state of an organization that generates a desire for change is?
+a. Unfreezing
+b. Transferring
+c. Moving
+d. Refreezing
+Answer: a
+Explanation: According to Lewin’s change model, unfreezing creates motivation to change by breaking down existing paradigms.
+
+15. One of the following is the most sensitive element of a culture?
+a. Religion
+b. Work and Leisure
+c. Education
+d. Material elements
+Answer: d
+Explanation: Material culture (technology, economic status, infrastructure) changes rapidly and reacts sensitively to economic context.
+
+16. Annual plan of production, sales, revenue, and profit are an example of:
+a. Strategic plan
+b. Long range plans
+c. Intermediate range plans
+d. Short range plans
+Answer: d
+Explanation: Operational and annual performance goals span one year or less, making them short-range plans.
+
+17. Getu deposited Br. 1,800 in his savings account on the month of September, 2010. His account earns 6 percent interest compounded annually. How much will he have in his account on the month of September, 2017?
+a. 2,455.75
+b. 2,505.50
+c. 2,706.53
+d. 2,600.45
+Answer: c
+Explanation: $FV = PV(1+r)^t = 1800 \times (1 + 0.06)^7 = 1800 \times 1.50363 = 2,706.53$.
+
+18. Which one of the following statements correctly describes the difference between leadership and management?
+a. Managers do things the right way but, leaders do the right things
+b. While managers have followers, leaders have subordinates
+c. Managers are focused on people but, leaders are emphasized on system
+d. Managers empower followers but, leaders control subordinates
+Answer: a
+Explanation: Management focuses on execution/efficiency ("right way"), whereas leadership focuses on vision/direction ("right things").
+
+19. Which step will come first during the decision-making process?
+a. Identify and define the problem
+b. Choose an alternative
+c. Determine the criteria for evaluating the alternatives
+d. Determine the set of alternative solutions
+Answer: a
+Explanation: A decision process always begins by recognizing and diagnosing the core issue.
+
+20. Among the following alternatives, which one will address the question "How far is the project achieving objectives?"
+a. Effectiveness
+b. Efficiency
+c. Relevance
+d. Impact
+Answer: a
+Explanation: Effectiveness measures the degree to which an intervention achieves its specific objectives.
+
+21. Which one of the following conditions does NOT cause High Rivalry among Competing Firms?
+a. When barriers to entering the market are high
+b. When consumers can switch brands easily
+c. When barriers to leaving the market are high
+d. When fixed costs are high among firms competing
+Answer: a
+Explanation: High entry barriers restrict new competitors, which generally reduces (rather than heightens) industry rivalry.
+
+22. _______ is a process in which conditions of employment are determined by agreement between representatives of the union, on the one hand, and those of the employer, on the other.
+a. Collective bargaining
+b. Trade unionism
+c. Employee discipline
+d. Grievance handling
+Answer: a
+Explanation: The formal negotiation process between trade union leaders and employer management over employment conditions.
+
+23. In negotiation process, bargaining power of the supplier becomes powerful when:
+a. A buyer purchases a large proportion of the seller's product
+b. Alternative suppliers are plentiful in the market
+c. Products are undifferentiated
+d. Supplier industry is dominated by few firms
+Answer: d
+Explanation: Concentrated suppliers selling to fragmented buyers hold high bargaining leverage.
+
+24. Which one of the following statements is FALSE regarding Abraham Maslow's hierarchy of needs theory about motivation?
+a. A satisfied need is not a motivator for the next time
+b. Lower level needs must be satisfied before feeling the need at the next level
+c. The hierarchy goes from the most basic needs to the most complex
+d. The unsatisfied need will never become a priority once again
+Answer: d
+Explanation: Regression can occur; if lower-level needs become threatened later, they regain immediate priority.
+
+25. A product that is packed in special size, color and shaped container for keeping its difference from the products of competitors. This implies the packaging function of:
+a. Product identification
+b. Handling convenience
+c. Product protection
+d. Product promotion
+Answer: a
+Explanation: Unique structural packaging creates distinct visual branding and brand differentiation.
+
+26. Among the following product promotion strategies, _______ emphasize on two-way, personal communication between a company representative and a potential customer.
+a. Public relations and publicity
+b. Sales promotion
+c. Exhibitions, trade fairs
+d. Personal selling
+Answer: d
+Explanation: Personal selling relies on interactive, face-to-face or direct two-way dialogue between buyers and sellers.
+
+27. The term strategy implies:
+a. Anything that a firm does especially well compared to rival firms
+b. The individuals who are responsible for the success or failure of an organization
+c. Direction and scope of an organization over the long term
+d. The art and science of formulating, implementing, and evaluating long-term plan
+Answer: c
+Explanation: Corporate strategy defines long-term market direction, scope, and resource allocation.
+
+28. When you start to write your research report result, which comes first?
+a. Approval Sheet
+b. Acknowledgements
+c. Declaration
+d. Title Page
+Answer: d
+Explanation: The formal structure of an academic report always opens with the Title Page.
+
+29. An inexpensive pair of shoes may have a high quality if they are made according to specifications, and they may have low quality if they do not meet specifications. This is an example of which dimensions of Quality?
+a. Quality of design
+b. Quality of conformance
+c. Reliability and maintainability
+d. Field Service
+Answer: b
+Explanation: Conformance quality assesses whether the finished item directly meets manufacturing standards and target specifications.
+
+30. All the items or individuals about which you want to reach a conclusion is:
+a. Sample
+b. Population
+c. Sample size
+d. Sample frame
+Answer: b
+Explanation: The complete set of individuals or elements that form the subject of investigation.
+
+31. What is the arithmetic mean of the data based on the following data set: (4, 6, 8, 9, 14, 18, 18, 24)?
+a. 18.00
+b. 12.12
+c. 21.21
+d. 11.50
+Answer: b
+Explanation: Mean = 97 / 8 = 12.125.
+
+32. Among the following statements, which one is TRUE?
+a. Span of control implies number of individuals managed by a single manager
+b. Departmentalization implies to whom do individuals and groups report
+c. Narrow span control makes the organization horizontal structure
+d. Wide span of control leads vertical organization structure
+Answer: a
+Explanation: Span of control defines how many direct subordinates report to a supervisor.
+
+33. Promotional pricing tactics, contests, sweepstakes and games, premium and specialties were categorized under which promotional mix element?
+a. Advertising
+b. Public relation
+c. Sales promotion
+d. Direct marketing
+Answer: c
+Explanation: Short-term incentives like games, contests, and pricing discounts fall under sales promotion.
+
+34. In contrast to domestic market, an international market is characterized by:
+a. Single currency transaction process
+b. Minimum government interference
+c. Much more homogeneous marketing practice
+d. Cultural, currency, and languages heterogeneity
+Answer: d
+Explanation: Global markets are defined by diverse cross-border operational contexts, legal structures, and buyer behaviors.
+
+35. Which one of the following is NOT TRUE about hypothesis testing?
+a. Null hypothesis to be tested for possible rejection under the assumption that it is true
+b. Alternative hypothesis is complementary to the null hypothesis
+c. Type I error is the error committed in accepting the null hypothesis when it is false
+d. Type II error is the error committed in accepting the null hypothesis when it is false
+Answer: c
+Explanation: Type I error is rejecting a true null hypothesis, whereas Type II error is accepting/failing to reject a false null hypothesis.
+
+36. _______ risk is one of political risks associated with international marketing in which a host government might take actions to restrict an investor's possession and control of a subsidiary in that host country.
+a. Ownership
+b. Instability
+c. Operation
+d. Transfer
+Answer: a
+Explanation: Ownership risk exposes assets to foreign government regulation, expropriation, or forced domestic equity transfer.
+
+37. Which one of the following is NOT true about Accounting Rate of Return (ARR)?
+a. It considers benefits over the entire life of the project
+b. It is simple to calculate
+c. It is based upon accounting profit, not cash flow
+d. It takes into account the time value of money
+Answer: d
+Explanation: ARR uses unadjusted accounting profits and ignores cash flow timing and present value principles.
+
+38. Which type of controls allow managers to anticipate problems before they arise?
+a. Concurrent controls
+b. Output controls
+c. Feedback controls
+d. Feed forward controls
+Answer: d
+Explanation: Feedforward controls analyze inputs in advance to detect and prevent problems before production occurs.
+
+39. Who is regarded as the father of scientific management?
+a. F.W. Taylor
+b. Henri Fayol
+c. Max Weber
+d. Elton Mayo
+Answer: a
+Explanation: Frederick Winslow Taylor authored The Principles of Scientific Management.
+
+40. A dollar received today is worth more than a dollar to be received in the future. This is due to:
+a. The agency problem
+b. Risk-return trade-off
+c. Incremental cash flows
+d. Time value of money
+Answer: d
+Explanation: Interest-earning capability means money in hand today holds greater value than the same nominal amount in the future.
+
+41. From business plan components, which one of the following is the first impression about the business proposal?
+a. Cover Sheet
+b. The Business
+c. Executive Summary
+d. The Product or Services
+Answer: c
+Explanation: The executive summary provides an overview of the key highlights of the proposal to potential investors.
+
+42. _______ is one of widely used methods for evaluating investment proposals, and in this method the focus is on the recovery of original investment at the earliest possible time.
+a. Pay-back period
+b. Net present value
+c. Profitability index
+d. Internal rate of return
+Answer: a
+Explanation: Payback period measures the exact time needed for net cash inflows to recover the initial investment cost.
+
+43. By using Systematic Sampling method, given the population size N = 1000 and desired sample size n = 200, the sample interval will be:
+a. 10
+b. 20
+c. 5
+d. 15
+Answer: c
+Explanation: K = 1000 / 200 = 5.
+
+44. Defining a product's quality in terms of its fitness for intended use, or how well the product performs its intended functions, is:
+a. A user based view
+b. A value based view
+c. A product based view
+d. A manufacturer based view
+Answer: a
+Explanation: User-based standards define quality around how well the product fits customer usability needs.
+
+45. Which of the following is a FALSE statement about entrepreneur and manager?
+a. Both have to operate under resource constraints
+b. While entrepreneurs are administrative, managers are innovative
+c. Both are decision makers but the decisions are different as their tasks vary
+d. Managers are an employee for somebody but, entrepreneurs are an employer
+Answer: b
+Explanation: The reverse is true: entrepreneurs drive innovation while managers oversee administrative execution.
+
+46. Which one of the following represents an estimate of the "percentage of work completed"?
+a. Earned value
+b. Original Estimate
+c. Planned Value
+d. Actual Cost
+Answer: a
+Explanation: Earned Value (EV) measures completed work expressed in terms of the budget assigned to that work.
+
+47. Team Leader can be categorized in which Level of Management?
+a. Top Level Management
+b. Middle Level Management
+c. First-Line Management
+d. High level management
+Answer: c
+Explanation: Team leaders and operational supervisors directly oversee non-managerial staff at the first tier of management.
+
+48. From Ansoff's Matrix, a given company plans to shift to new customer segments by developing a new product. This can be categorized under which type of marketing strategy?
+a. Market development
+b. Diversification
+c. Market penetration
+d. Product development
+Answer: b
+Explanation: Introducing brand-new products to entirely new customer segments represents a diversification strategy.
+
+49. Which kind of tests will be used for metric data for one or two samples?
+a. Chi-square
+b. Kolmogorov-Smirnov (K-S)
+c. T-tests and z-tests
+d. RUNS tests
+Answer: c
+Explanation: Parametric tests like t-tests and z-tests evaluate continuous metric datasets.
+
+50. Which principle suggests that an employee should have one boss to whom he/she is directly responsible?
+a. The Scalar principle
+b. Unity of Command
+c. Span of management
+d. Division of work principle
+Answer: b
+Explanation: Classical management principles dictate that an employee should receive orders from only one direct supervisor.
+
+51. Which buying behavior is revealed when consumers are highly involved with an expensive, infrequent, or risky purchase, but see little difference among brands?
+a. Habitual
+b. Complex
+c. Variety-seeking
+d. Dissonance-reducing
+Answer: d
+Explanation: Occurs during high-involvement, expensive purchases where available options show minor perceived brand variances.
+
+52. Assume that you deposit Br. 200 in a savings account paying 8 percent simple interest and keep it there for 20 years. Calculate the future value (terminal value) of your money:
+a. 320
+b. 520
+c. 220
+d. 180
+Answer: b
+Explanation: FV = 200 + (200 * 0.08 * 20) = 520.
+
+53. In Strategic Controlling process, which Step comes first?
+a. Compare actual performance to established targets
+b. Create the measuring and monitoring systems
+c. Establish the standards and targets
+d. Initiate corrective action
+Answer: c
+Explanation: Control systems begin by defining target performance metrics.
+
+54. Assume that population (N) = 270 and sample size (n) = 30; then from a list of all population values you will choose every _____ value for a systematic sample.
+a. 10th
+b. 9th
+c. 11th
+d. 8th
+Answer: b
+Explanation: Interval k = 270 / 30 = 9.
+
+55. Among the following statements, which one is FALSE?
+a. Strategy implementation means putting chosen strategies into action
+b. Formulation focuses on effectiveness, implementation focuses on efficiency
+c. Formulating a sound strategy is sufficient without effective implementation
+d. Formulation is an intellectual process, implementation is an operational process
+Answer: c
+Explanation: A strategy cannot succeed without proper execution and resource allocation.
+
+56. ABC Company is contemplating adding a new line of product, which requires leasing a new machine for a monthly payment of fixed cost Br. 8000. Variable costs would be Br. 0.3 per unit, and the product would be sold for Br. 0.8 each. What should be the monthly production capacity of a machine for achieving a breakeven point?
+a. 12000
+b. 13333
+c. 16000
+d. 14000
+Answer: c
+Explanation: BEP = 8000 / (0.8 - 0.3) = 16,000 units.
+
+57. Mr. Kebede, a human resource development and administration directorate officer in XYZ organization, prepared a statement which explains the minimum acceptable qualification that the incumbent must possess. The statement Kebede prepared will be recorded on:
+a. Job specification
+b. Job description
+c. Job analysis
+d. Job design
+Answer: a
+Explanation: Job specifications outline human traits, qualifications, skills, and experience required for a role.
+
+58. Which conflict handling technique focuses on exchanging members of conflicting parties so that each can gain an appreciation of the other's point of view, focusing on superordinate goals such as company survival?
+a. Avoidance
+b. Diffusion
+c. Compromising
+d. Confrontation
+Answer: b
+Explanation: Diffusion strategies minimize emotional conflict through personnel rotation, restructuring, or shared goals.
+
+59. All are qualities of a good entrepreneur EXCEPT:
+a. Opportunity-seeking
+b. Information-seeking
+c. Working for long time
+d. Fear for risk and failure
+Answer: d
+Explanation: Successful entrepreneurs calculate and embrace moderate risk rather than fearing failure.
+
+60. _______ is one of performance appraisal related problems in which the appraiser may perceive one factor as having significant importance to give an overall good or bad rating to an employee.
+a. Leniency error
+b. Strictness error
+c. Halo effect error
+d. Recent behaviour bias
+Answer: c
+Explanation: Occurs when a manager lets a single dominant employee trait skew the entire evaluation positive or negative.
+
+61. The knowledge of Organizational Behaviour will help 21st-century managers to address all of the following issues EXCEPT:
+a. Empowering people
+b. Improving productivity
+c. Managing financial crises
+d. Managing workforce diversity
+Answer: c
+Explanation: Organizational Behavior focuses on human interactions, leadership, and team dynamics rather than macro-financial risk management.
+
+62. Which one of the following is NOT a characteristic of an effective leader?
+a. Sincerity
+b. Weak self-esteem
+c. Willingness to share responsibility
+d. Long-term focus
+Answer: b
+Explanation: Effective leaders exhibit self-confidence and strong self-esteem.
+
+63. "I usually love all the movies he hates, so I want to make sure it's worth seeing!" — this type of communication is an example of:
+a. Data
+b. Information
+c. Knowledge
+d. Input capturing
+Answer: b
+Explanation: Raw observation ("he hates these movies") transformed into actionable personal context represents useful information.
+
+64. _______ approach is one of the modern management theories which seeks that managers must find different ways to fit different situations.
+a. Contingency
+b. Quantitative
+c. System
+d. Synergy
+Answer: a
+Explanation: Contingency theory states there is no single best management approach; actions depend on environmental context.
+
+65. Which one of the following is a TRUE statement regarding manufacturing and service operations?
+a. In case of service operation, uniformity of output is low
+b. An output of a manufacturing operation is intangible
+c. In case of service operation, we can inventory an output
+d. In case of manufacturing operation, level of customer contact is low
+Answer: a
+Explanation: Services involve human interaction, leading to variable, custom outcomes compared to standardized factory assembly.
+
+66. Select one alternative solution when the internal supply of workers exceeds the firm's demand:
+a. Attempt to reduce turnover
+b. Hire temporary employees
+c. Offer incentives for postponing retirement
+d. Offer incentives for early retirement
+Answer: d
+Explanation: Early retirement incentives clear excess internal labor supply without requiring layoffs.
+
+67. All are disadvantages associated with joint-venture establishments EXCEPT:
+a. Shared costs/risks of development of product
+b. Demanding high capital to establish the venture
+c. Political risks in the country where the joint venture is based
+d. Possibility of conflict among partners due to legal system difference
+Answer: a
+Explanation: Risk-sharing is an advantage, not a disadvantage, of entering joint venture partnerships.
+
+68. Which one of the following is NOT true about the Northwest-Corner Method?
+a. It is a systematic approach for developing an initial feasible solution
+b. It is simple to use and easy to understand
+c. It takes transportation costs into account
+d. It begins with the upper left-hand cell, and allocates as many units as possible to that cell
+Answer: c
+Explanation: The Northwest-Corner method allocates goods based on cell position rather than evaluating unit transport costs.
+
+69. Assume that a company manufactures two products X and Y, by using three machines A, B, and C. Each unit of X takes 1 hour on machine A, 3 hours on machine B and 10 hours on machine C. Similarly, product Y takes 1 hour, 8 hours and 7 hours on Machine A, B, and C respectively. In the coming planning period, 40 hours of machine A, 240 hours of machine B and 350 hours of machine C are available for production. Each unit of X brings a profit of Birr 5 and Y brings Birr 7 per unit. In this case, the decision variables are:
+a. Product X and Y
+b. Machine A, B, and C
+c. Available machine hours
+d. Required machine hours
+Answer: a
+Explanation: Decision variables represent the quantities of output units (X and Y) to produce.
+
+70. Mr. Ayele, a finance officer in BMW Company, identified himself with his organization and its goals, and wishes to maintain membership in the organization. This is a best example for:
+a. Job satisfaction
+b. Job involvement
+c. Organizational citizenship
+d. Organizational commitment
+Answer: d
+Explanation: Reflects an employee's dedication to remaining an active member of their organization.
+
+71. _______ change is pertaining to the administrative domain in an organization.
+a. Cultural
+b. Product
+c. Structural
+d. Technological
+Answer: c
+Explanation: Structural changes alter administrative rules, policies, reporting lines, and organizational authority.
+
+72. Which one of the following is governmental action that distorts the free flow of trade in goods, services, or ideas for decidedly adversarial and political, rather than economic, purposes?
+a. Expropriation
+b. Export Controls
+c. Import Controls
+d. Embargoes and Sanctions
+Answer: d
+Explanation: Trade bans applied for political or security reasons rather than commercial trade regulations.
+
+73. Independent variables that are NOT related to the purpose of the study are categorized into which type of variable?
+a. Extraneous variable
+b. Independent variable
+c. Dependent variable
+d. Mediating variable
+Answer: a
+Explanation: Extraneous variables are unexamined external factors that could skew the relationship between dependent and independent variables.
+
+74. According to Gartner et al. (1999), once the opportunity has been evaluated, the next step is to ask pertinent questions about the people who would run the company. This will be categorized under which type of opportunity identification and evaluation stage?
+a. Assessment of the Entrepreneurial team
+b. Scanning the environment
+c. Identifying the opportunity
+d. Developing the opportunity
+Answer: a
+Explanation: Evaluates human capabilities, leadership, and technical readiness before launching a venture.
+
+75. All are advantages associated with filling vacant positions through an internal recruitment approach EXCEPT:
+a. The company has better knowledge of the job candidates
+b. It brings new insights and perspectives to the organization
+c. The job candidates have better knowledge of the organization
+d. It will create promotion opportunities for existing employees
+Answer: b
+Explanation: Fresh perspective is an advantage of external hiring; internal hiring risks cultural stagnation.
+
+76. Which step comes first when we apply Vogel's Approximation Method (VAM)?
+a. Compute a penalty for each row and column in the transportation table
+b. Identify the row and column with the largest penalty
+c. Construct the cost, requirement, and availability matrix
+d. Delete the row (column) in which capacity (demand) is exhausted
+Answer: c
+Explanation: Setting up the core transport grid must occur before calculating row and column penalties.
+
+77. All are among elements of external environment change drivers EXCEPT:
+a. Political factors
+b. Process factors
+c. Economic factors
+d. Technological factors
+Answer: b
+Explanation: Internal operational processes are internal drivers, whereas PESTLE factors drive external change.
+
+78. "There is no significant difference between students who learn in private school and those who learn in public school in their academic achievement." This can be an example for:
+a. Null form hypothesis
+b. Positive form hypothesis
+c. Negative form hypothesis
+d. Question form hypothesis
+Answer: a
+Explanation: A null hypothesis states that no statistically significant difference exists between variables.
+
+79. Among the staffing functions, which one deals with the process of reaching out, motivating, and attempting to attract potential candidates who are capable of and interested in filling available vacant positions of an organization?
+a. Recruitment
+b. Selection
+c. Orientation
+d. Training and Development
+Answer: a
+Explanation: Recruitment encompasses sourcing and attracting candidate pools to apply for open positions.
+
+80. Which management skill is used for the mental ability to analyze and diagnose complex situations?
+a. Conceptual skill
+b. Human skill
+c. Technical skill
+d. Negotiating skill
+Answer: a
+Explanation: Conceptual skills allow managers to visualize systemic relations, analyze abstract scenarios, and formulate solutions.
+
+81. All are alternative and advisable options to protect data and databases from hackers EXCEPT:
+a. Installing outdated antivirus software
+b. Disabling guest accounts and null accounts
+c. No overfriendly log-in procedures for remote users
+d. Installing user authentication and encryption on firewall
+Answer: a
+Explanation: Outdated security software creates vulnerabilities rather than protecting against network threats.
+
+82. According to Maslow's Hierarchy, needs for maximizing one's skill, abilities, and other potentials are classified into:
+a. Physiological needs
+b. Self-actualization needs
+c. Esteem needs
+d. Safety needs
+Answer: b
+Explanation: Self-actualization represents reaching full personal development and realizing one's potential.
+
+83. Refer to the linear programming scenario in Question 69 (manufacture of products X and Y using machines A, B, C): What is the objective function for this case?
+a. 3x + 8y <= 240
+b. 10x + 7y <= 350
+c. Maximize Z = 5x + 7y
+d. Minimize C = 7y - 5x
+Answer: c
+Explanation: Profit maximization model based on $5 profit from Product X and $7 profit from Product Y.
+
+84. Which one of the following is FALSE about modern human resource management approach?
+a. It is emphasized on satisfying individual and group needs
+b. It gives high emphasis to training and development practice
+c. It is reactive and emphasized greatly on administrative aspects
+d. It is focused on integrating employee needs with organizational objectives
+Answer: c
+Explanation: Modern HRM is proactive and strategically aligned, whereas traditional personnel management was reactive.
+
+85. Which performance appraisal method allows each individual to understand how effectively he/she is viewed as an employee, co-worker, or staff member by others?
+a. Critical Incident Method
+b. Multi-Rater Assessment
+c. Management by Objectives
+d. Paired Comparison
+Answer: b
+Explanation: Evaluates performance using feedback collected from supervisors, peers, direct reports, and internal clients.
+
+86. Mr. Alemayehu, a young entrepreneur, made an assessment of his current strengths and weaknesses as well as the opportunities and possible obstacles in the business environment. Alemayehu's assessment result will answer which question?
+a. Where are we now?
+b. How do we get there?
+c. Where do we intend to go?
+d. How will we compete in the market?
+Answer: a
+Explanation: Evaluating current strengths, weaknesses, opportunities, and threats establishes baseline current status.
+
+87. Which marketing mix element brings revenue for the company?
+a. Product
+b. Promotion
+c. Placement
+d. Price
+Answer: d
+Explanation: Price generates business revenue, whereas product, place, and promotion drive costs.
+
+88. To say it is a good research problem, the problem should NOT be:
+a. Novel
+b. Insignificant
+c. Researchable
+d. Feasible for researcher
+Answer: b
+Explanation: Valid academic and professional research must address meaningful, significant problems.
+
+89. Which international marketing entry strategy focuses on exporting process technology to other countries?
+a. Exporting
+b. Turnkey projects
+c. Licensing
+d. Management contracts
+Answer: b
+Explanation: A client hires a foreign partner to design, build, and equip an operational facility before handing over control.
+
+90. In international trade, to minimize the buyer risk of advance payment and the seller risk related with shipment of goods before receiving full payment, the buyer, seller, and banks arrange an international payment transfer system known as:
+a. Open account
+b. Letter of credit
+c. Cash in advance
+d. Consignment sales
+Answer: b
+Explanation: A bank-backed instrument ensuring seller payment upon proof of goods shipment.
+
+91. _______ control is emphasized on monitoring ongoing employee activity to ensure consistency with quality standards in the strategic management process.
+a. Output
+b. Feedback
+c. Concurrent
+d. Feed-forward
+Answer: c
+Explanation: Concurrent control checks process parameters dynamically while work operations are underway.
+
+92. In marketing, companies must measure not only how many people want their product but, more importantly, how many would actually be willing and able to buy it. This is categorized under which core concept of marketing?
+a. Need
+b. Want
+c. Demand
+d. Motive
+Answer: c
+Explanation: Demand represents human wants backed by purchasing power and willingness to spend.
+
+93. Which type of leadership model assumes people will freely respond only to individuals who are chosen as leaders?
+a. Transformational leadership model
+b. Transactional leadership model
+c. Servant leadership model
+d. Autocratic leadership model
+Answer: c
+Explanation: Servant leaders earn authority through trust, empathy, and voluntary follower buy-in.
+
+94. _______ production systems are characterized by manufacturing one or a few quantity of products designed and produced as per the specification of customers within prefixed time and cost.
+a. Batch
+b. Mass
+c. Continuous
+d. Job-shop
+Answer: d
+Explanation: Job shops handle custom, low-volume orders tailored to specific customer specifications.
+
+95. W/ro Abeba is a finance officer in ABC public sector organization and makes routine decisions regarding finance utilization based on the budget plan of the organization. This is an example of:
+a. Strategic decision
+b. Programmed decision
+c. Non-programmed decision
+d. Top level management decision
+Answer: b
+Explanation: Routine decisions governed by explicit rules, financial budgets, and policies are programmed.
+
+96. According to Baum's (World Bank) project life cycle, the first phase is:
+a. Preparation
+b. Identification
+c. Implementation
+d. Appraisal and selection
+Answer: b
+Explanation: The initial stage of the World Bank project cycle focuses on identifying development project concepts.
+
+97. Which type of research is mainly concerned with generalizations and the formulation of a theory?
+a. Applied research
+b. Fundamental research
+c. Descriptive research
+d. Survey research
+Answer: b
+Explanation: Fundamental (or basic) research aims to expand general knowledge and formulate scientific theories.
+
+98. All are basic objectives of an effective facility layout design EXCEPT:
+a. Rising production delay
+b. Efficient utilization of labor
+c. Shortening production cycle
+d. Minimizing materials handling cost
+Answer: a
+Explanation: Efficient facility layouts aim to reduce bottlenecks and operational delays.
+
+99. In data measurement scale classification, the weight and age of the respondents are categorized under which scale of measurement?
+a. Ratio scale
+b. Interval Level
+c. Ordinal scale
+d. Nominal scale
+Answer: a
+Explanation: Age and weight possess constant interval units and a true zero point, making them ratio-level variables.
+
+100. A resource-based project like a cement plant or a steel mill should be located close to the source of the basic material. In this case, the project location decision is based on:
+a. Proximity to markets
+b. Governmental policies
+c. Proximity to raw materials
+d. Availability of infrastructure
+Answer: c
+Explanation: Resource-heavy operations locate near bulk input sources to manage transportation costs.
+
+101. Which of the following is NOT considered as a characteristic of functional conflict?
+a. Conflict that stimulates innovation, creativity, and growth
+b. Due to conflict, individual and group performance is enhanced
+c. Due to conflict, job stress, burnout, and dissatisfaction increased. As a result of conflict, organizational decision making is improved
+Answer: c
+Explanation: Burnout and stress are characteristics of dysfunctional conflict.
+
+102. Which one of the following is NOT a component of operations support systems?
+a. Process controlling system
+b. Transaction processing system
+c. Executive information system
+d. Enterprise collaboration system
+Answer: c
+Explanation: Executive Information Systems serve strategic management, whereas transaction processing and process controls support operations.
+
+103. A hotel guest buying "rest & sleep" is an example of:
+a. Actual product
+b. Augmented product
+c. Additional product
+d. Core product
+Answer: d
+Explanation: Represents the fundamental problem-solving benefit the consumer buys ("sleep and rest").
+
+104. All are true statements regarding consumer goods EXCEPT:
+a. They are non-durable and consumable goods
+b. Consumers exert minimum shopping effort
+c. They are available in a number of convenient locations
+d. They are expensive and demand strong advertising
+Answer: d
+Explanation: Convenience goods are low-cost items requiring minimal deliberation rather than high-value investments.
+
+105. Among the most basic concepts underlying marketing management, which implies desire of potential customers shaped by value and culture of a person?
+a. Want
+b. Need
+c. Buying
+d. Demand
+Answer: a
+Explanation: A basic human need shaped by culture and individual personality becomes a specific want.
+
+106. Among the following statements regarding hypothesis testing, which one is FALSE?
+a. The probability of making Type II error is known as α
+b. Type I error occurs when the null hypothesis is rejected when it is true
+c. Type II error occurs when we fail to reject the null hypothesis that is not true
+d. Rejection of the null hypothesis implies an acceptance of alternative hypothesis
+Answer: a
+Explanation: α represents the probability of committing a Type I error (β represents Type II error).
+
+107. Which one of the following is NOT true about culture and diversity?
+a. Understanding manners and customs is not mandatory for a given work environment
+b. Each organization has its own written or unwritten code of conduct
+c. Certain work groups do have their own subculture which is shared by all the members
+d. Work groups have to conform to the standards imposed in the organizations
+Answer: a
+Explanation: Cross-cultural awareness and understanding local customs are essential for effective teamwork and management.
+
+108. As processes of searching new things, which one of the following is incorrect about research?
+a. Scientific
+b. Objective
+c. Subjective
+d. Systematic
+Answer: c
+Explanation: Rigorous academic research relies on objective, systematic, and empirical evaluation rather than personal bias.
+
+109. From a firm's strategy, which one of the following focuses on adaptability in product design and output, utilizing general-purpose machinery and multi-skilled workers?
+a. Delivery
+b. Flexibility
+c. Quality
+d. Speed
+Answer: b
+Explanation: Operational flexibility relies on versatile equipment and multi-skilled staff to adapt product output.
+
+110. From the types of employee separations, which focuses on temporary removal of an employee from the payroll of the organization due to circumstances beyond the control of the employer?
+a. Resignation
+b. Layoff
+c. Suspension
+d. Retrenchment
+Answer: b
+Explanation: A temporary suspension of employment driven by business downturns or external operational constraints.

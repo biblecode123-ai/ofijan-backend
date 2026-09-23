@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\SystemSetting;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamQuestion;
@@ -22,8 +21,10 @@ class TelegramService
 
     public function __construct()
     {
-        // Try to get token from database first, fallback to config
-        $this->token = SystemSetting::get('telegram_bot_token', config('services.telegram.bot_token'));
+        // SECURITY: the bot token lives ONLY in backend env config
+        // (config/services.php <- TELEGRAM_BOT_TOKEN). Never in the database,
+        // CMS, frontend, logs or API responses.
+        $this->token = config('services.telegram.bot_token');
         $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
     }
 
@@ -131,12 +132,18 @@ class TelegramService
      */
     public function notifyAdmins($message)
     {
-        $admins = User::where('role', 'admin')
+        // Queued: Telegram HTTP calls blocked API responses when run inline.
+        // Fire-and-forget by contract (no caller uses a return value), so every
+        // admin alert goes through the queue with retries.
+        $chatIds = User::where('role', 'admin')
             ->whereNotNull('telegram_chat_id')
-            ->get();
+            ->pluck('telegram_chat_id');
 
-        foreach ($admins as $admin) {
-            $this->sendMessage($admin->telegram_chat_id, "🔔 <b>Admin Alert</b>\n\n{$message}");
+        foreach ($chatIds as $chatId) {
+            \App\Jobs\SendTelegramMessageJob::dispatch(
+                $chatId,
+                "🔔 <b>Admin Alert</b>\n\n{$message}"
+            );
         }
     }
 

@@ -41,10 +41,55 @@ class UserResource extends JsonResource
                     : ($this->role()->first()?->slug ?? 'student'))
                 : 'student',
             'is_active' => (bool) $this->is_active,
-            'is_premium' => (bool) $this->is_premium,
+            'is_premium' => $this->isPremium(),
+            'is_tutorial' => $this->isTutorial(),
+            'plan_label' => $this->isTutorial() ? 'tutorial' : ($this->isPremium() ? 'premium' : 'free'),
+            'subscription_plan' => $this->activeSubscription()?->plan?->name ?? 'free',
             'premium_expires_at' => $this->premium_expires_at,
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
+
+            // Email verification status (soft intro: surfaced, not enforced).
+            'email_verified' => $this->hasVerifiedEmail(),
+            'email_verified_at' => $this->email_verified_at,
+
+            // Lockout protection: false = social sign-up that never chose a
+            // password (the stored hash is a random throwaway). Drives the
+            // "set your password" flow in the profile UI.
+            'has_password' => $this->hasPassword(),
+
+            // Second recovery identity for the Telegram unlink guard — the
+            // client mirrors the controller's "password OR Google" rule so
+            // the Disconnect button can explain itself before the 422.
+            'google_linked' => $this->google_id !== null && $this->google_id !== '',
+
+            // Telegram auth identity (Phase 2). Falls back to the legacy
+            // users.telegram_user_id column for bot-linked accounts.
+            'telegram_linked' => $this->hasLinkedTelegram(),
+            'telegram' => $this->whenLoaded('telegramAccount', function () {
+                $account = $this->telegramAccount;
+
+                if (! $account && ! empty($this->telegram_user_id)) {
+                    // Legacy bot-linked identity (pre-telegram_accounts).
+                    return [
+                        'telegram_user_id' => $this->telegram_user_id,
+                        'username' => $this->telegram_username,
+                        'first_name' => null,
+                        'last_name' => null,
+                        'photo_url' => null,
+                        'linked_at' => null,
+                    ];
+                }
+
+                return $account ? [
+                    'telegram_user_id' => $account->telegram_user_id,
+                    'username' => $account->telegram_username,
+                    'first_name' => $account->telegram_first_name,
+                    'last_name' => $account->telegram_last_name,
+                    'photo_url' => $account->telegram_photo_url,
+                    'linked_at' => $account->linked_at?->toIso8601String(),
+                ] : null;
+            }),
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'dept_id' => $this->dept_id,
@@ -61,11 +106,16 @@ class UserResource extends JsonResource
                 'abbreviation' => $this->department->abbreviation,
             ]),
             'university_id' => $this->university_id,
-            'university' => $this->when($this->relationLoaded('university') && $this->university, fn() => [
-                'id' => $this->university->id,
-                'name_en' => $this->university->name_en,
-                'name_am' => $this->university->name_am,
-                'institution_type' => $this->university->institution_type,
+            // NOTE: users has a legacy `university` string COLUMN that shadows
+            // the university() relation ($this->university resolves to the
+            // column, null). Read the loaded relation explicitly so the
+            // university object is actually returned when set.
+            'university' => $this->when($this->relationLoaded('university') && $this->getRelationValue('university'), fn() => [
+                'id' => $this->getRelationValue('university')->id,
+                'name_en' => $this->getRelationValue('university')->name_en,
+                'name_am' => $this->getRelationValue('university')->name_am,
+                'slug' => $this->getRelationValue('university')->slug,
+                'institution_type' => $this->getRelationValue('university')->institution_type,
             ]),
             'profile_completion_percentage' => $profileCompletionPercentage,
             'created_at' => $this->created_at,

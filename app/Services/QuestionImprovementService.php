@@ -15,8 +15,7 @@ class QuestionImprovementService
 
     public function __construct()
     {
-        $this->aiManager = (new AIProviderManager())
-            ->setFeature('question.improve');
+        $this->aiManager = new AIProviderManager();
     }
 
     /**
@@ -31,6 +30,8 @@ class QuestionImprovementService
 
     public function improveQuestion(int $questionId): array
     {
+        $this->aiManager->setFeature('question.improve');
+        
         // Fail fast if no AI provider is configured
         if (!$this->aiManager->isConfigured()) {
             Log::error('QuestionImprovementService: AI provider is not configured.');

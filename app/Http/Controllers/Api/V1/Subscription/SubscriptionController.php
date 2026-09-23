@@ -42,8 +42,14 @@ class SubscriptionController extends BaseController
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+
+        // Extend from current expiry if still active, otherwise from now
+        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
+            ? $user->premium_expires_at
+            : now();
+
+        $startDate = $baseDate;
+        $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
@@ -57,22 +63,15 @@ class SubscriptionController extends BaseController
             'created_by' => $admin->id,
         ]);
 
-        $currentExpiration = $user->premium_expires_at;
-        $newExpiration = $endDate;
-
-        if ($currentExpiration && $currentExpiration > now()) {
-            $newExpiration = $currentExpiration->addDays($durationDays);
-        }
-
         $user->update([
             'is_premium' => true,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
 
         return $this->successResponse([
             'message' => 'User granted premium access',
             'subscription' => $subscription,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
     }
 
@@ -106,8 +105,14 @@ class SubscriptionController extends BaseController
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+
+        // Extend from current expiry if still active, otherwise from now
+        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
+            ? $user->premium_expires_at
+            : now();
+
+        $startDate = $baseDate;
+        $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
@@ -121,22 +126,15 @@ class SubscriptionController extends BaseController
             'created_by' => $admin->id,
         ]);
 
-        $currentExpiration = $user->premium_expires_at;
-        $newExpiration = $endDate;
-
-        if ($currentExpiration && $currentExpiration > now()) {
-            $newExpiration = $currentExpiration->addDays($durationDays);
-        }
-
         $user->update([
             'is_premium' => true,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
 
         return $this->successResponse([
             'message' => 'Premium giveaway granted to user',
             'subscription' => $subscription,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
     }
 
@@ -175,10 +173,8 @@ class SubscriptionController extends BaseController
                 ->whereHas('role', function ($q) {
                     $q->where('slug', 'student');
                 })
-                ->where(function ($q) use ($now) {
-                    $q->where('premium_expires_at', '>', $now)
-                      ->orWhereNull('premium_expires_at');
-                })->count();
+                ->where('premium_expires_at', '>', $now)
+                ->count();
 
             $paidPremiumCount = User::whereHas('subscriptions', function ($q) use ($now) {
                 $q->where('status', 'active')
@@ -229,10 +225,7 @@ class SubscriptionController extends BaseController
             $limit = 10;
 
             $query = User::where('is_premium', true)
-                ->where(function ($query) {
-                    $query->where('premium_expires_at', '>', Carbon::now())
-                        ->orWhereNull('premium_expires_at');
-                });
+                ->where('premium_expires_at', '>', Carbon::now());
 
             $premiumUsers = $query->with([
                 'subscriptions.plan' => function ($query) {

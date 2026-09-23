@@ -77,6 +77,46 @@ class ExamAttemptController extends Controller
     }
 
     /**
+     * Get security/integrity events for an attempt.
+     * Admin-only: returns the full event timeline with severity, weights,
+     * and metadata for the CMS security viewer.
+     */
+    public function getEvents($id): \Illuminate\Http\JsonResponse
+    {
+        $attempt = \App\Models\ExamAttempt::findOrFail($id);
+
+        $events = \App\Models\ExamAttemptEvent::where('attempt_id', $id)
+            ->orderBy('occurred_at', 'asc')
+            ->get();
+
+        // Aggregate stats
+        $violationEvents = $events->filter(fn ($e) => $e->violation_weight > 0);
+        $totalViolationWeight = $violationEvents->sum('violation_weight');
+        $eventCounts = $events->groupBy('event_type')->map->count();
+        $severityCounts = $events->groupBy('severity')->map->count();
+
+        return response()->json([
+            'data' => $events,
+            'meta' => [
+                'attempt_id' => $attempt->id,
+                'student' => $attempt->user ? ['id' => $attempt->user->id, 'name' => $attempt->user->name, 'email' => $attempt->user->email] : null,
+                'exam' => $attempt->exam ? ['id' => $attempt->exam->id, 'title' => $attempt->exam->exam_title] : null,
+                'status' => $attempt->attempt_status ?? $attempt->status,
+                'score' => $attempt->score,
+                'violation_score' => (int) $attempt->violation_score,
+                'total_events' => $events->count(),
+                'violation_event_count' => $violationEvents->count(),
+                'total_violation_weight' => $totalViolationWeight,
+                'event_counts' => $eventCounts,
+                'severity_counts' => $severityCounts,
+                'started_at' => $attempt->start_time?->toIso8601String(),
+                'ended_at' => optional($attempt->end_time ?? $attempt->completed_at)->toIso8601String(),
+                'auto_submitted' => (bool) $attempt->auto_submitted_at,
+            ],
+        ]);
+    }
+
+    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request

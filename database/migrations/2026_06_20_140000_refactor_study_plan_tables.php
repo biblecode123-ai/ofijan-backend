@@ -11,15 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
+        $isMysql = DB::connection()->getDriverName() === 'mysql';
+
         // 1. Convert purpose to enum in study_plans
         // Use raw SQL to avoid Doctrine DBAL enum type issues
         DB::statement("UPDATE study_plans SET purpose = 'other' WHERE purpose NOT IN ('exit_exam', 'entrance_exam', 'mid_exam', 'final_exam', 'other')");
-        DB::statement("ALTER TABLE study_plans MODIFY COLUMN purpose ENUM('exit_exam', 'entrance_exam', 'mid_exam', 'final_exam', 'other') NOT NULL");
+        if ($isMysql) {
+            DB::statement("ALTER TABLE study_plans MODIFY COLUMN purpose ENUM('exit_exam', 'entrance_exam', 'mid_exam', 'final_exam', 'other') NOT NULL");
+        }
 
         // 2. Convert status to enum in study_plans
         // Use raw SQL to avoid Doctrine DBAL enum type issues
         DB::statement("UPDATE study_plans SET status = 'active' WHERE status NOT IN ('active', 'completed', 'cancelled')");
-        DB::statement("ALTER TABLE study_plans MODIFY COLUMN status ENUM('active', 'completed', 'cancelled') NOT NULL");
+        if ($isMysql) {
+            DB::statement("ALTER TABLE study_plans MODIFY COLUMN status ENUM('active', 'completed', 'cancelled') NOT NULL");
+        }
 
         // 3. Convert sub_topic_id to proper foreign key in study_plan_targets
         // Skip on fresh installs where table doesn't exist yet
@@ -140,12 +146,14 @@ return new class extends Migration
             }
         });
 
-        // 2. Reverse status enum in study_plans
-        // Use raw SQL to avoid Doctrine DBAL enum type issues
-        DB::statement("ALTER TABLE study_plans MODIFY COLUMN status VARCHAR(255) NOT NULL");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            // 2. Reverse status enum in study_plans
+            // Use raw SQL to avoid Doctrine DBAL enum type issues
+            DB::statement("ALTER TABLE study_plans MODIFY COLUMN status VARCHAR(255) NOT NULL");
 
-        // 1. Reverse purpose enum in study_plans
-        // Use raw SQL to avoid Doctrine DBAL enum type issues
-        DB::statement("ALTER TABLE study_plans MODIFY COLUMN purpose VARCHAR(255) NOT NULL");
+            // 1. Reverse purpose enum in study_plans
+            // Use raw SQL to avoid Doctrine DBAL enum type issues
+            DB::statement("ALTER TABLE study_plans MODIFY COLUMN purpose VARCHAR(255) NOT NULL");
+        }
     }
 };

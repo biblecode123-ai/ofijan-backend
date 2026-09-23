@@ -1,0 +1,1128 @@
+                'answer' => 'C. Deficient knowledge related to the disease',
+                'explanation' => 'Deficient knowledge is used when an individual lacks the knowledge to manage a condition.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Noncompliance related to refusal to use eyedrops', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Anxiety related to a new health problem', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Deficient knowledge related to the disease', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Disturbed body image related to need for medication', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is demonstrating how to clean dentures. What should the nurse teach the client?',
+                'answer' => 'B. Inspect the dentures for rough or sharp areas.',
+                'explanation' => 'The client should inspect dentures for rough or sharp areas that could lacerate the gums and lead to infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Rinse dentures under hot running water.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Inspect the dentures for rough or sharp areas.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Clean dentures over the sink with the drain closed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Scrub dentures with a cleaning agent and cold water.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is about to give a back rub to a client after a complete bed bath. How should the nurse proceed?',
+                'answer' => 'B. Massage gently in areas directly over pressure points.',
+                'explanation' => 'Vigorous massage could damage tissues; therefore, massage gently in areas directly over pressure points.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Help the client move to the middle of the bed.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Massage gently in areas directly over pressure points.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Pour a small amount of lotion on the center of the client\'s back.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Remove excess lotion by rubbing briskly with a towel.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with a leg ulcer about wound healing. Which statement by the client indicates teaching has been effective?',
+                'answer' => 'D. "I\'ll eat plenty of fruits and vegetables."',
+                'explanation' => 'Adequate protein and vitamins are needed for tissue healing. The client should eat a high-protein diet with plenty of fruits and vegetables.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I\'ll limit my intake of protein."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll make sure the bandage is wrapped tightly."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"My foot should feel cold."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll eat plenty of fruits and vegetables."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse wants to help a client maintain healthy skin. Which nursing intervention will help achieve this goal?',
+                'answer' => 'A. Keeping the client well-hydrated',
+                'explanation' => 'Keeping the client well-hydrated helps prevent skin cracking and infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Keeping the client well-hydrated', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Avoiding bathing the client with mild soap', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Removing adhesive tape quickly from the skin', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Recommending tight-fitting clothes in hot weather', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with burns on his legs. Which intervention will help prevent contractures?',
+                'answer' => 'A. Applying knee splints',
+                'explanation' => 'Applying knee splints prevents leg contractures by holding the joints in a functional position.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Applying knee splints', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Elevating the foot of the bed', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Hyperextending the client\'s palms', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Performing shoulder ROM exercises', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An obese client is admitted for abusing amphetamines to lose weight. Which nursing intervention is appropriate?',
+                'answer' => 'D. Teaching the client alternative ways to lose weight',
+                'explanation' => 'Teaching alternative weight loss methods is appropriate. The nurse should encourage expression of feelings, not suppression.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encouraging the client to suppress his feelings about obesity', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Reinforcing the client\'s concerns over physical appearance', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Using an abrupt, forceful manner to communicate', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Teaching the client alternative ways to lose weight', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with allergies how to prevent anaphylaxis. Which recommendation is most appropriate?',
+                'answer' => 'B. Wear medical identification.',
+                'explanation' => 'If the client became unconscious or couldn\'t report allergies, medical identification could provide information that health care providers would need to avoid anaphylaxis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Dry mop all hardwood floors.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Wear medical identification.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Have carpeting installed in every room.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Advise family and friends not to visit during winter.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'When assessing a geriatric client, which finding indicates a normal age-related change?',
+                'answer' => 'C. Decreased reaction time',
+                'explanation' => 'Decreased reaction time is a normal age-related change. Intelligence remains intact but the client may learn at a slower rate.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Reduced intelligence', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Electrolyte imbalances', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Decreased reaction time', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Increased vein elasticity', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who had a stroke. Which nursing intervention promotes urinary continence?',
+                'answer' => 'A. Encouraging intake of at least 2 qt (2 L) of fluid daily',
+                'explanation' => 'Encouraging daily fluid intake of at least 2 qt helps fill the bladder, stimulating the urge to void and promoting bladder retraining.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encouraging intake of at least 2 qt of fluid daily', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Giving the client a glass of soda before bedtime', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Taking the client to the bathroom twice per day', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Consulting with a dietitian', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'What should the nurse do to prevent postoperative thrombus formation in the legs?',
+                'answer' => 'A. Encourage the client to dorsiflex and plantar flex the feet.',
+                'explanation' => 'Dorsiflexion and plantar flexion of the feet promote venous return to the heart, reducing the risk of thrombus formation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encourage dorsiflexion and plantar flexion of the feet.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Instruct the client to turn side to side every hour.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Have the client use a trapeze bar to move in bed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Keep the client flat and warm.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is scheduled for an appendectomy. The nurse must teach about incision splinting and leg exercises. When is the best time for teaching?',
+                'answer' => 'D. Before the surgical procedure',
+                'explanation' => 'Teaching is most effective when provided before surgery. After surgery the client may be drowsy from anesthesia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Upon admission to the PACU', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'When the client returns from the PACU', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'During the intraoperative period', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Before the surgical procedure', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing postoperative care for a client who has had spinal anesthesia. The nurse should place the client in which position?',
+                'answer' => 'B. On the left side in Sims\' position',
+                'explanation' => 'Sims\' position facilitates breathing and helps maintain a patent airway if the client vomits. The head should be kept flat to prevent spinal headaches.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'On the right side with two pillows under the head', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'On the left side in Sims\' position', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Supine with a pillow for comfort', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Prone with no pillows', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client injured in a car accident is brought to the ED. Which finding indicates a head injury?',
+                'answer' => 'B. Widening pulse pressure',
+                'explanation' => 'As ICP increases following head injury, systolic BP rises. Widening pulse pressure occurs as the difference between systolic and diastolic BP increases.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tachycardia', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Widening pulse pressure', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Hypotension', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Rapid respiratory rate', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with an acute head injury. Which nursing diagnosis has the highest priority?',
+                'answer' => 'D. Ineffective airway clearance',
+                'explanation' => 'Establishing a patent airway always takes priority. Without an open airway, interventions for other nursing diagnoses will be in vain.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Deficient fluid volume', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ineffective tissue perfusion: Cerebral', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Risk for infection', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Ineffective airway clearance', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with an acute head injury. How should the nurse position the client?',
+                'answer' => 'A. On his side, with the head of the bed elevated',
+                'explanation' => 'Side-lying with HOB elevated reduces airway occlusion risk and aids secretion drainage. It may also reduce ICP.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'On his side, with the head of the bed elevated', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Flat on his back, head turned to the side', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Prone, with knees sharply flexed', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Trendelenburg position', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with an acute head injury, now stable for rehabilitation. When transferring from bed to chair, what should the nurse do to ensure safety?',
+                'answer' => 'C. Lock the brakes on the bed',
+                'explanation' => 'Locking the wheels of the bed (and wheelchair) prevents sliding, thus preventing injuries during transfer.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Raise the side rails on both sides of the bed', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Position the chair approximately 2 ft from the bed', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Lock the brakes on the bed', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Place socks on the client\'s feet', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which nursing action takes priority when admitting a client with right lower lobe pneumonia?',
+                'answer' => 'A. Elevating the head of the bed 45 to 90 degrees',
+                'explanation' => 'Clients with pneumonia breathe easier in Fowler\'s or semi-Fowler\'s position because gravity facilitates diaphragmatic movement.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Elevating the head of the bed 45 to 90 degrees', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Auscultating the chest for adventitious sounds', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Obtaining a sputum specimen for culture', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Notifying the physician of the admission', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A male client who had a segmental left lung resection returns with a chest tube attached to water-seal drainage. Which sign indicates the system is working properly?',
+                'answer' => 'C. The fluid level in the water-seal chamber fluctuates.',
+                'explanation' => 'Fluctuation of fluid level (upward on inspiration, downward on exhalation) in the water-seal chamber indicates a patent tube.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Air is bubbling in the water-seal chamber.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The fluid level in the drainage chamber remains constant.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'The fluid level in the water-seal chamber fluctuates.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'A pneumothorax is present.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a woman with phenylketonuria who wants to start a family. Which guideline should the nurse provide?',
+                'answer' => 'A. Follow a low-phenylalanine diet before trying to conceive.',
+                'explanation' => 'A woman with PKU should begin a low-phenylalanine diet before conception to reduce the risk of microcephaly, mental retardation, and low birth weight.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Follow a low-phenylalanine diet before trying to conceive.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'A low-phenylalanine diet is necessary only during the first trimester.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Begin a low-phenylalanine diet when pregnancy is confirmed.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Dietary restrictions won\'t be necessary.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client for signs of hypoxemia. Which should be interpreted as a late sign?',
+                'answer' => 'C. Diaphoresis',
+                'explanation' => 'Later, as the client works to obtain oxygen, the skin becomes diaphoretic and cool from vasoconstriction. Increased RR, HR, and agitation are early signs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Increased respiratory rate', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Increased heart rate', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Diaphoresis', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Agitation', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 45-year-old male admitted with a retinal detachment in his left eye. What symptoms would the nurse expect?',
+                'answer' => 'A. Flashing lights in the visual field',
+                'explanation' => 'Flashing lights are a common symptom of retinal detachment. Clients may also report spots, floaters, or a curtain being pulled across the eye.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Flashing lights in the visual field', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Sudden eye pain', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Loss of color vision', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Colored halos around lights', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is planning care for a client with retinal detachment who has both eyes patched but is alert. What measure promotes safety?',
+                'answer' => 'D. Placing the call bell within the client\'s reach and making sure he knows how to use it',
+                'explanation' => 'To reduce the risk of injury and falls, the nurse should place the call bell within reach. Restraints are inappropriate for an alert client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Applying a restraining vest to keep him from getting out of bed', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Orienting to the room so he can find the bathroom alone', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Lowering side rails so he can get out of bed more easily', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Placing call bell within reach and ensuring he knows how to use it', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse provides care for a client with a detached retina who has both eyes patched. When communicating, the nurse should:',
+                'answer' => 'C. identify herself every time she enters the room.',
+                'explanation' => 'Each time the nurse enters the room, she should identify herself. The use of touch can be comforting to a visually impaired client.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'avoid touching the client because it may startle him.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'speak in a loud tone of voice so the client can hear.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'identify herself every time she enters the room.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'leave the room quietly so the client isn\'t disturbed.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with a detached retina who underwent scleral buckling with gas injection into the vitreous. Which statement indicates understanding?',
+                'answer' => 'B. "I\'ll lie facedown with my head turned to the left."',
+                'explanation' => 'With gas injection, the client is positioned on the abdomen with head turned to the affected eye (left), so the gas floats up against the retina.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I should lie on my abdomen with my head turned to the right."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll lie facedown with my head turned to the left."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll lie faceup with my head turned to the right."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I should lie on my back with my head turned to the left."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which client is most at risk for developing otosclerosis?',
+                'answer' => 'D. A 24-year-old pregnant woman',
+                'explanation' => 'Otosclerosis is more common in women, with onset in late adolescence or early twenties, and often begins during or after pregnancy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'A 54-year-old man', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'A premenstrual girl', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'A child with chronic otitis media', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'A 24-year-old pregnant woman', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a 32-year-old client with otosclerosis. The nurse should be aware that the client\'s hearing loss:',
+                'answer' => 'B. affects both ears.',
+                'explanation' => 'The hearing loss associated with otosclerosis is bilateral, although one ear may show greater impairment. It develops slowly over time.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'affects one ear only.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'affects both ears.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'occurred suddenly.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'is associated with ear pain.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with otosclerosis is scheduled for a stapedectomy. The client asks when her hearing will improve. Which response is most appropriate?',
+                'answer' => 'D. "Your hearing may improve 3 to 6 weeks after surgery."',
+                'explanation' => 'After stapedectomy, it can take up to 6 weeks for hearing to improve. Hearing may initially worsen due to swelling and fluid accumulation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Hearing may not improve but tinnitus will resolve."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Hearing may be dramatically improved right after surgery."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"You may notice improved hearing within 1 to 2 weeks."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Hearing may improve 3 to 6 weeks after surgery."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who underwent stapedectomy. To prevent postoperative complications, the nurse should instruct the client to:',
+                'answer' => 'A. sneeze with her mouth open.',
+                'explanation' => 'If sneezing can\'t be avoided, sneeze with mouth open to prevent air pressure changes in the middle ear that can dislodge the prosthesis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'sneeze with her mouth open.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'blow her nose frequently.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'clean the operated ear with cotton-tipped applicators.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'resume bending and straining when ear pain subsides.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a male client diagnosed with gonorrhea. Which symptom most likely prompted him to seek medical attention?',
+                'answer' => 'D. Foul-smelling discharge from his penis',
+                'explanation' => 'Symptoms of gonorrhea in men include purulent, foul-smelling drainage from the penis and painful urination.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Rashes on his palms and soles', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Cauliflower-like warts on his penis', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Painful red papules on the shaft of his penis', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Foul-smelling discharge from his penis', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A male client with gonorrhea is receiving ceftriaxone and doxycycline. He asks why he\'s receiving two antibiotics. How should the nurse respond?',
+                'answer' => 'C. "Many people infected with gonorrhea are infected with chlamydia as well."',
+                'explanation' => 'Because many people with gonorrhea have a coexisting chlamydial infection, doxycycline or azithromycin is prescribed as well.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Many resistant strains require multiple antibiotics.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'The combination reduces the risk of reinfection.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Many with gonorrhea are also infected with chlamydia.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'This combination eradicates infection faster.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A male client with gonorrhea asks how to reduce his risk of contracting another STD. The nurse should instruct the client to:',
+                'answer' => 'B. wear a condom every time he has intercourse.',
+                'explanation' => 'Wearing a condom during intercourse considerably reduces the risk of contracting STDs.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ask all potential partners if they have an STD.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Wear a condom every time he has intercourse.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Consider intercourse safer if no visible lesions are present.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Limit sexual partners to fewer than five over his lifetime.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is planning care for a 52-year-old male experiencing an acute addisonian crisis. Which nursing diagnosis should receive the highest priority?',
+                'answer' => 'B. Decreased cardiac output',
+                'explanation' => 'Acute addisonian crisis causes glucocorticoid insufficiency, decreased cardiac output and vascular tone, leading to hypovolemia, tachycardia, hypotension, and possible shock.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Risk for infection', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Decreased cardiac output', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Impaired physical mobility', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Imbalanced nutrition: Less than body requirements', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client experiencing acute addisonian crisis. Which laboratory data would the nurse expect to find?',
+                'answer' => 'A. Hyperkalemia',
+                'explanation' => 'In adrenal insufficiency, hyperkalemia occurs due to reduced aldosterone secretion. BUN increases, hyponatremia occurs, and hypoglycemia is present.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hyperkalemia', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Reduced BUN', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Hypernatremia', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hyperglycemia', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nursing care for the client in addisonian crisis should include which intervention?',
+                'answer' => 'D. Placing the client in a private room',
+                'explanation' => 'A private room is easier to keep quiet, dimly lit, and temperature controlled. Visitors can be limited to reduce noise, promote rest, and decrease infection risk.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encouraging independence with ADLs', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Allowing ambulation as tolerated', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Offering extra blankets and raising the heat', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Placing the client in a private room', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with Addison\'s disease about taking fludrocortisone and hydrocortisone at home. Which statement indicates understanding?',
+                'answer' => 'C. "I\'ll take two-thirds of the dose when I wake up and one-third in the late afternoon."',
+                'explanation' => 'Hydrocortisone should be administered to reflect the body\'s own secretion pattern: two-thirds in the morning and one-third in the late afternoon.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I\'ll take my hydrocortisone in the late afternoon before dinner."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll take all of my hydrocortisone in the morning."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Two-thirds when I wake up and one-third in the late afternoon."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll take the entire dose at bedtime."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client with heart failure. To assess hepatojugular reflux, the nurse should:',
+                'answer' => 'B. press the right upper abdomen.',
+                'explanation' => 'Hepatojugular reflux is assessed with HOB at 45 degrees. The right upper abdomen (over the liver) is compressed for 30-40 seconds while observing the internal jugular vein.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'elevate the client\'s head to 90 degrees.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'press the right upper abdomen.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'press the left upper abdomen.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'lie the client flat in bed.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering captopril to a client with heart failure. Which finding would prompt the nurse to withhold the next dose and notify the physician?',
+                'answer' => 'D. Hyperkalemia',
+                'explanation' => 'Hyperkalemia is an adverse effect of ACE inhibitors, which inhibit potassium excretion. If the client is hyperkalemic, notify the physician before administering.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Hypertension', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Third (S3) heart sound', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Dyspnea and crackles', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hyperkalemia', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who complains of lower back pain. Which instructions should prevent back injury?',
+                'answer' => 'D. Stand close to the object you\'re lifting.',
+                'explanation' => 'Standing close to an object being lifted moves the center of gravity closer to the object, allowing the legs to bear the weight instead of the back.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Bend over the object you\'re lifting.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Narrow the stance when lifting.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Push or pull an object using your arms.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Stand close to the object you\'re lifting.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with lower back pain scheduled for myelography using metrizamide. After the test, the nurse should place the client in which position?',
+                'answer' => 'A. Head of the bed elevated 45 degrees',
+                'explanation' => 'After myelogram with water-soluble dye, HOB is elevated to 45 degrees to slow upward dispersion of the dye.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Head of the bed elevated 45 degrees', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Prone', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Supine with feet raised', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Supine with head lower than trunk', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is planning care for a female client diagnosed with acute hepatitis A virus (HAV). What\'s the primary mode of transmission?',
+                'answer' => 'A. Fecal contamination and oral ingestion',
+                'explanation' => 'HAV is predominantly transmitted by ingestion of fecally contaminated food. Transmission is more likely with poor hygiene and crowded conditions.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Fecal contamination and oral ingestion', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Exposure to contaminated blood', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Sexual activity with an infected partner', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Sharing a contaminated needle or syringe', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching family members of a client with HAV who were exposed and should receive immunoglobulin. The nurse should tell them that immunoglobulin:',
+                'answer' => 'C. must be administered within 2 weeks of exposure.',
+                'explanation' => 'If immunoglobulin is administered within 2 weeks of exposure, it usually prevents HAV. It provides passive immunity for 6-8 weeks only.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'prevents hepatitis infection in all people.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'provides immunity for life.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'must be administered within 2 weeks of exposure.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'should be given even if anti-HAV antibodies are present.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with acute hepatitis about to be discharged. Which activity guideline is most appropriate?',
+                'answer' => 'B. Maintain bed rest except for trips to the bathroom.',
+                'explanation' => 'During the acute phase of viral hepatitis, complete bed rest (with bathroom privileges) is necessary to reduce metabolic demands on the liver.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ambulate for increasing distances at least 3 times per day.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Maintain bed rest except for trips to the bathroom.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Perform active ROM exercises 3 times per day.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Perform mild housework as tolerated.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 32-year-old admitted with pernicious anemia. Which set of findings should the nurse expect?',
+                'answer' => 'B. Pallor, tachycardia, sore tongue',
+                'explanation' => 'Pallor, tachycardia, and a sore tongue are characteristic findings in pernicious anemia. Other signs include anorexia, weight loss, and a smooth beefy red tongue.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Pallor, bradycardia, reduced pulse pressure', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pallor, tachycardia, sore tongue', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Sore tongue, dyspnea, weight gain', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Angina, double vision, anorexia', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with pernicious anemia who requires vitamin B12 replacement. Which statement indicates understanding?',
+                'answer' => 'C. "I\'ll need an injection of vitamin B12 every month for life."',
+                'explanation' => 'In pernicious anemia, intrinsic factor is lacking so oral B12 can\'t be absorbed. B12 must be given IM or deep SC: daily for 2 weeks, then weekly, then monthly for life.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I\'ll swallow one B12 pill every morning for 2 weeks."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I\'ll take a B12 pill once each month for life."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll need an injection of vitamin B12 every month for life."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll need daily injections only until my blood count improves."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a 38-year-old client diagnosed with multiple sclerosis. Which symptoms would the nurse expect to find?',
+                'answer' => 'A. Vision changes',
+                'explanation' => 'Vision changes such as diplopia, nystagmus, and blurred vision are common in MS. Deep tendon reflexes may be increased, and muscles may be spastic.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Vision changes', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Absent deep tendon reflexes', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Tremors at rest', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Flaccid muscles', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with multiple sclerosis how to reduce fatigue. The nurse should tell the client to:',
+                'answer' => 'B. rest in an air-conditioned room.',
+                'explanation' => 'Lowering body temperature by resting in an air-conditioned room may relieve fatigue. Hot baths increase body temperature and worsen fatigue.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'take a hot bath.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'rest in an air-conditioned room.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'increase the dose of muscle relaxants.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'avoid naps during the day.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with a fractured left femur. What signs indicate potential fat emboli?',
+                'answer' => 'D. Cyanosis, decreased PaO2',
+                'explanation' => 'Fat emboli can occur with long bone and pelvis fractures. Clinical manifestations include cyanosis, dyspnea, tachycardia, chest pain, tachypnea, and decreased PaO2.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Increased PaO2, reduced sensation in left leg', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Left leg pain, dyspnea', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Bradycardia, skin bruises', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Cyanosis, decreased PaO2', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client with a fractured humerus in a long arm cast complains of arm pain unrelieved by analgesics 12 hours after cast application. Which action is most appropriate?',
+                'answer' => 'A. Preparing the client for cast removal or bivalving of the cast',
+                'explanation' => 'Pain distal to the fracture not relieved by analgesics is an early sign of compartment syndrome. Removing or bivalving the cast relieves pressure.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Prepare for cast removal or bivalving of the cast.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Obtain an order for a different pain medication.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Encourage the client to wiggle and move his fingers.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Petal the edges of his cast.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a postoperative client. What intervention should prevent thrombophlebitis?',
+                'answer' => 'B. Applying elastic stockings',
+                'explanation' => 'Elastic stockings prevent thrombophlebitis by keeping pressure on muscles, promoting venous return. Legs shouldn\'t be massaged as it may dislodge clots.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Encouraging coughing and deep-breathing exercises', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Applying elastic stockings', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Massaging legs gently', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Encouraging frequent turning', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is administering warfarin to a client with deep vein thrombophlebitis. Which lab value indicates warfarin is at therapeutic levels?',
+                'answer' => 'B. Prothrombin time (PT) 1 to 2 times the control',
+                'explanation' => 'Warfarin is at therapeutic levels when PT is 1-2 times the control. Higher values indicate increased bleeding risk; lower values indicate clot risk.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'PTT 1 to 2 times the control', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'PT 1 to 2 times the control', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'INR of 3 to 4', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hematocrit of 32%', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with a C7 spinal cord injury who develops hypertension, bradycardia, and sweating. Which intervention should the nurse perform first?',
+                'answer' => 'A. Palpating the client\'s bladder',
+                'explanation' => 'These are signs of autonomic dysreflexia. A distended bladder is one of the most common causes. The nurse should palpate the bladder for fullness.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Palpating the client\'s bladder', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Lying the client flat in bed', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Covering the client with a blanket', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Performing a rectal examination', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client taking oral corticosteroids for severe chronic asthma. Which statement indicates understanding of the treatment plan?',
+                'answer' => 'D. "I\'ll tell my other health care providers that I\'m taking a corticosteroid."',
+                'explanation' => 'Other providers need to know because corticosteroids suppress inflammatory and immune responses. They should be taken with food and never stopped abruptly.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I should take corticosteroids on an empty stomach."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Corticosteroids help build up my immune system."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I can stop if I haven\'t had an attack for 1 week."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll tell my other providers that I\'m taking a corticosteroid."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is preparing a client with Crohn\'s disease for a barium enema. What should the nurse do the day before the test?',
+                'answer' => 'C. Encourage plenty of fluids.',
+                'explanation' => 'Adequate fluid intake is necessary to avoid dehydration from bowel preparation and to prevent fecal impaction after the procedure.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Serve the client his usual diet.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Order a high-fiber diet.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Encourage plenty of fluids.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Serve dairy products.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'Which client has the highest risk of ovarian cancer?',
+                'answer' => 'B. 45-year-old woman who has never been pregnant',
+                'explanation' => 'The incidence of ovarian cancer increases in women who have never been pregnant, are infertile, or have menstrual irregularities.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '30-year-old taking oral contraceptive pills', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '45-year-old who has never been pregnant', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '40-year-old with three children', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '36-year-old who had first child at age 22', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 64-year-old client in the ED has substernal chest pain and ECG evidence of myocardial ischemia. Which statement would indicate the client may be a candidate for thrombolytic therapy?',
+                'answer' => 'B. "My chest pain started 3 hours ago."',
+                'explanation' => 'Thrombolytic therapy should be given within 6 hours of chest pain onset. Pain for 2 days or 1 week is beyond the time limit.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I have had chest pain for 2 days."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"My chest pain started 3 hours ago."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"My chest pain stops when I take nitroglycerin."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"I have had chest pain on and off all week."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client who just underwent cardiac catheterization through a femoral access site. Which intervention should be included for the next 8 hours?',
+                'answer' => 'A. Maintaining pressure over the femoral access site',
+                'explanation' => 'Pressure is applied at the access site to control bleeding and allow a clot to form. The client is kept on flat bed rest with leg extended for up to 8 hours.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Maintaining pressure over the femoral access site', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Allowing the client to sit up in bed for meals', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Checking for yellow drainage', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Checking vital signs every 4 hours', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client about sublingual nitroglycerin. Which statement indicates understanding?',
+                'answer' => 'C. "I\'ll keep the nitroglycerin in its original dark, airtight container."',
+                'explanation' => 'To maintain potency, nitroglycerin should be kept in its original dark, airtight container. Tablets are placed under the tongue, not chewed or swallowed.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"I must swallow the tablet whole without chewing."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"I should take a tablet 45 minutes before strenuous activity."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"I\'ll keep it in its original dark, airtight container."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"I\'ll take a tablet every 5 minutes until pain stops."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is teaching a client with a long leg cast how to use crutches while descending a staircase. The nurse should tell the client to:',
+                'answer' => 'B. advance the unaffected leg first.',
+                'explanation' => 'To walk down stairs, body weight is transferred to the unaffected leg first, then both crutches are advanced to the stair below.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'advance both legs first.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'advance the unaffected leg first.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'advance the affected leg first.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'advance both crutches first.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 74-year-old with chronic open-angle glaucoma. After the nurse administers pilocarpine, the client reports blurred vision. Which nursing action is most appropriate?',
+                'answer' => 'D. Explaining that this is an expected adverse effect',
+                'explanation' => 'Pilocarpine constricts the pupil. Blurred vision lasting 1-2 hours after instilling eyedrops is an expected adverse effect.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Holding the next dose and notifying the physician', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Treating the client for an allergic reaction', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Suggesting that the client put on his glasses', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Explaining that this is an expected adverse effect', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with glaucoma who has gradually lost his eyesight. When assisting with ambulation, the nurse should walk:',
+                'answer' => 'A. slightly in front of the client offering an elbow for the client to hold.',
+                'explanation' => 'In the sighted-guide technique, the nurse walks slightly ahead of the blind client and offers an elbow for the client to lightly grasp.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Slightly in front, offering an elbow for the client to hold.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Slightly in front, grasping the client\'s elbow.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Next to the client, offering an elbow to hold.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Next to the client, grasping the client\'s elbow.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client diagnosed with appendicitis. Which signs or symptoms should the nurse expect?',
+                'answer' => 'B. Rebound tenderness, McBurney\'s sign, low-grade fever',
+                'explanation' => 'Rebound tenderness, McBurney\'s sign (pain midway between umbilicus and right iliac crest), and low-grade fever are all signs of appendicitis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Rigid abdomen, Levine\'s sign, pain relief leaning forward', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Rebound tenderness, McBurney\'s sign, low-grade fever', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'RLQ pain, Chvostek\'s sign, muscle guarding', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Periumbilical pain, Trousseau\'s sign, pain relief with pressure', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing pain in a client with appendicitis. Which initial statement or question will be most effective?',
+                'answer' => 'A. "Tell me how you feel."',
+                'explanation' => 'Asking the client to describe what he\'s feeling is an open-ended question allowing for the widest range of responses.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Tell me how you feel."', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '"Point to where you\'re feeling pain."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Does your pain medication relieve your pain?"', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Coughing makes your pain worse, doesn\'t it?"', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing preoperative care to a client scheduled for an appendectomy. Which statement regarding pain control is most appropriate?',
+                'answer' => 'C. "Take your pain medication before your pain becomes intense."',
+                'explanation' => 'When an analgesic is taken before pain becomes severe, less medication is required to control pain, minimizing adverse effects.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"You\'ll receive it on a schedule, no need to ask."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Take pain medication after walking so you won\'t feel dizzy."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Take pain medication before your pain becomes intense."', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '"Use as little pain medication as possible to avoid addiction."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is admitting a client with tuberculosis who is coughing. To minimize transmission, which nursing measure is most appropriate?',
+                'answer' => 'A. Wearing a high-efficiency particulate air (HEPA) mask when entering the client\'s room',
+                'explanation' => 'Because TB is transmitted via airborne droplets, a HEPA mask is necessary. Gloves aren\'t needed unless touching contaminated items.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Wearing a HEPA mask when entering the room', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Wearing gloves and a mask when entering the room', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Restricting visitors until 2 weeks of medication', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Placing the client in a room with open windows', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with TB. The client\'s wife has a positive PPD but no active TB. What treatment would the nurse expect?',
+                'answer' => 'B. Isoniazid (INH) for six months',
+                'explanation' => 'Prophylactic therapy with isoniazid once daily for 6 months is recommended to prevent active disease in those with positive PPD but no active TB.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Bacille Calmette-Guerin vaccine', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Isoniazid (INH) for six months', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Yearly skin testing until negative', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'At least three drugs for 18 months', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse discovers a client on four TB medications isn\'t taking all of them. What is appropriate for the nurse to say?',
+                'answer' => 'D. "Taking many medications can be difficult. Tell me about the difficulties you\'re having."',
+                'explanation' => 'Acknowledging that a multidrug regimen can be difficult conveys empathy and promotes active participation.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Don\'t you realize resistance can develop?"', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"You need to take them as instructed. Do you need supervision?"', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Why aren\'t you taking your medications? Don\'t you want to get better?"', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Taking many medications can be difficult. Tell me about your difficulties."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing a dressing change for a client with a red, granulating foot ulcer. Which action is part of this procedure?',
+                'answer' => 'A. Cleaning the wound with normal saline solution',
+                'explanation' => 'A red, granulating foot ulcer is healing well and should be cleaned with normal saline or nontoxic wound cleaner with minimal force to protect granulation tissue.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Cleaning the wound with normal saline solution', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Fully cleaning the ulcer vigorously', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Applying a dry gauze dressing', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Performing wet-to-dry dressing changes', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with diabetes mellitus. When teaching foot care, which instruction should the nurse provide?',
+                'answer' => 'C. Avoid hot-water bottles and heating pads.',
+                'explanation' => 'Clients with diabetes may have neuropathy and can\'t feel temperature changes. Hot-water bottles and heating pads can cause burns.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Examine feet once per week for redness and blisters.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Apply lotion to dry feet, especially between the toes.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Avoid hot-water bottles and heating pads.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Dry feet vigorously after each bath.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client with hyperthyroidism. What findings should the nurse expect?',
+                'answer' => 'B. Weight loss, nervousness, tachycardia',
+                'explanation' => 'Weight loss, nervousness, and tachycardia are signs of hyperthyroidism. Other signs include exophthalmos, diaphoresis, and diarrhea.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Weight gain, constipation, lethargy', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Weight loss, nervousness, tachycardia', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Exophthalmos, diarrhea, cold intolerance', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Diaphoresis, fever, decreased sweating', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is assessing a client after a thyroidectomy. The assessment reveals muscle twitching and tingling, along with numbness in fingers, toes, and mouth. The nurse should suspect what complication?',
+                'answer' => 'A. Tetany',
+                'explanation' => 'Tetany may result if parathyroid glands are excised or damaged during thyroid surgery, causing hypocalcemia.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Tetany', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Hemorrhage', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Thyroid storm', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Laryngeal nerve damage', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with cholecystitis receiving 1,000 ml of I.V. fluids infused over 12 hours. The set delivers 15 gtt/ml. What should the drip rate be?',
+                'answer' => 'B. 21 gtt/minute',
+                'explanation' => 'Flow rate = (total volume)/(infusion time in minutes) x (drop factor). (1000 ml)/(720 min) x (15 gtt/ml) = 20.8 = 21 gtt/minute.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '15 gtt/minute', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '21 gtt/minute', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '67 gtt/minute', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '84 gtt/minute', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with cholelithiasis. Which sign indicates obstructive jaundice?',
+                'answer' => 'C. Clay-colored stools',
+                'explanation' => 'When a stone obstructs the common bile duct, bile flow to the duodenum is blocked. Lack of bile pigments results in clay-colored stools.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Straw-colored urine', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Reduced hematocrit', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Clay-colored stools', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Elevated urobilinogen in urine', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client receiving spironolactone to treat hypertension. Which instruction should the nurse give?',
+                'answer' => 'D. Avoid salt substitutes.',
+                'explanation' => 'Spironolactone is a potassium-sparing diuretic. Salt substitutes have high potassium content and should be avoided.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Choose foods high in potassium.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Take potassium supplements each day.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Discontinue sodium restrictions.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Avoid salt substitutes.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client undergoing a cystoscopy to diagnose bladder cancer. Following the test, which signs should alert the nurse to a potential complication?',
+                'answer' => 'A. Chills and tachycardia',
+                'explanation' => 'Chills and tachycardia may indicate bladder infection and should be reported immediately.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Chills and tachycardia', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Urinary frequency and burning on urination', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Dizziness and fainting', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Pink-tinged urine and bladder spasms', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with bladder cancer undergoes a total cystectomy and ileal conduit. Postoperatively, the nurse notes mucus in the urine. Which intervention is most appropriate?',
+                'answer' => 'D. Explaining to the client that this is normal after this type of surgery',
+                'explanation' => 'In an ileal conduit, the resected ileum is irritated by urine and secretes mucus. This is normal and not a sign of infection.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Informing the physician of a UTI', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Obtaining a urine specimen for culture', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Monitoring for other signs of infection', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Explaining that mucus is normal after this surgery', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client with hyperthyroidism is started on propylthiouracil. When should the nurse expect noticeable improvement?',
+                'answer' => 'C. In 2 to 4 weeks',
+                'explanation' => 'Propylthiouracil is slow-acting, taking 2 to 4 weeks to produce noticeable improvement.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'In 24 to 48 hours', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'In 6 to 7 days', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'In 2 to 4 weeks', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'In 6 months', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 78-year-old male has been newly diagnosed with hypothyroidism. He lives independently. What would be the best advice the nurse could give?',
+                'answer' => 'D. "Increase fiber and fluids in your diet."',
+                'explanation' => 'Clients with hypothyroidism typically have constipation. A diet high in fiber and fluids can help prevent this.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Stop taking your self-prescribed daily aspirin."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Stop attending group activities."', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '"Keep your apartment cooler than usual."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Increase fiber and fluids in your diet."', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing an otoscopic exam on a client with ear pain. The nurse notes the tympanic membrane is bulging and red. This indicates:',
+                'answer' => 'A. otitis media.',
+                'explanation' => 'The tympanic membrane separates the external and middle ear and may appear red and bulging in a client with otitis media.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'otitis media.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'otosclerosis.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Meniere\'s disease.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'external otitis.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing a cardiac assessment. Where should the nurse place the stethoscope to best auscultate the pulmonic valve?',
+                'answer' => 'A. Second intercostal space, left of the sternum',
+                'explanation' => 'The pulmonic area is best heard at the second intercostal space, just left of the sternum.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Second intercostal space, left of the sternum', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Second intercostal space, right of the sternum', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Fourth intercostal space, left of the sternum', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Fifth intercostal space, left midclavicular line', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A septic client with hypotension is receiving dopamine. There are 400 mg in 250 ml, infusing at 23 ml/hour, client weighs 79.5 kg. How many mcg/kg/min is the client receiving?',
+                'answer' => 'A. 7.71 mcg/kg/min',
+                'explanation' => '400 mg/250 ml = 1.6 mg/ml = 1,600 mcg/ml. Dose = 1,600 mcg/ml x 23 ml/hour / 79.5 kg / 60 min = 7.71 mcg/kg/min.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '7.71 mcg/kg/min', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '5.2 mcg/kg/min', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '10.3 mcg/kg/min', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '3.9 mcg/kg/min', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client with DVT has heparin infusing at 1,500 units/hour. The concentration is 25,000 units/500 ml. How many ml of solution should the nurse document as intake for an 8-hour shift?',
+                'answer' => 'C. 240 ml',
+                'explanation' => '25,000 units/500 ml = 50 units/ml. 1,500 units/hour / 50 units/ml = 30 ml/hour. 30 ml/hour x 8 hours = 240 ml.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '120 ml', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '180 ml', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '240 ml', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => '300 ml', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse suspects a client is in cardiac arrest. According to AHA guidelines, order the following actions in the correct sequence: 1. Activate EMS, 2. Assess responsiveness, 3. Call for defibrillator, 4. Provide two slow breaths, 5. Assess pulse, 6. Assess breathing.',
+                'answer' => 'A. 2, 1, 3, 6, 4, 5',
+                'explanation' => 'Sequence: Assess responsiveness, activate EMS, call for defibrillator, assess breathing, provide two breaths, assess pulse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '2, 1, 3, 6, 4, 5', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => '1, 2, 3, 4, 5, 6', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '2, 3, 1, 6, 4, 5', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '6, 5, 4, 3, 2, 1', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An adult with Hodgkin\'s disease weighing 143 lb is to receive vincristine 25 mcg/kg I.V. What is the correct dose in mcg?',
+                'answer' => 'D. 1,625 mcg',
+                'explanation' => '143 lb / 2.2 = 65 kg. 65 kg x 25 mcg = 1,625 mcg.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '1,250 mcg', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '1,450 mcg', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => '1,575 mcg', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '1,625 mcg', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A client receiving chemotherapy for breast cancer develops myelosuppression. Which instructions should the nurse include in discharge teaching? Select all that apply.',
+                'answer' => 'A. Avoid people who have recently received attenuated vaccines.\nB. Avoid activities that may cause bleeding.\nC. Wash hands frequently.\nE. Avoid crowded places such as shopping malls.',
+                'explanation' => 'Myelosuppression reduces RBCs, WBCs, and platelets. The client should avoid recent vaccine recipients, activities causing bleeding, crowded places, and wash hands frequently. Fresh fruits/vegetables should be avoided.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Avoid people who have recently received attenuated vaccines.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Avoid activities that may cause bleeding.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Wash hands frequently.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Increase intake of fresh fruits and vegetables.', 'is_correct' => 0],
+                    ['option_label' => 'e', 'option_text' => 'Avoid crowded places such as shopping malls.', 'is_correct' => 1],
+                    ['option_label' => 'f', 'option_text' => 'Treat a sore throat with OTC products.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is reviewing causes of GERD with a client. What area of the GI tract should the nurse identify as the cause of reduced pressure associated with GERD?',
+                'answer' => 'A. Lower esophageal sphincter (LES)',
+                'explanation' => 'Normally there is enough pressure around the LES to close it. Reflux occurs when LES pressure is deficient or when stomach pressure exceeds LES pressure.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Lower esophageal sphincter (LES)', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Pyloric sphincter', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Upper esophageal sphincter', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Ileocecal valve', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is being treated for hypothyroidism. The nurse knows thyroid replacement therapy has been inadequate when noting which findings? Select all that apply.',
+                'answer' => 'A. Prolonged QT interval on ECG\nC. Low body temperature\nE. Bradycardia',
+                'explanation' => 'In hypothyroidism, the body is in a hypometabolic state. Prolonged QT, bradycardia, and subnormal body temperature indicate inadequate therapy.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Prolonged QT interval on ECG', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Tachycardia', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Low body temperature', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Nervousness', 'is_correct' => 0],
+                    ['option_label' => 'e', 'option_text' => 'Bradycardia', 'is_correct' => 1],
+                    ['option_label' => 'f', 'option_text' => 'Dry mouth', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A client is experiencing problems with balance, as well as fine and gross motor function. Which area of the brain is malfunctioning?',
+                'answer' => 'A. Cerebellum',
+                'explanation' => 'The cerebellum controls balance and fine and gross motor function.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Cerebellum', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Cerebrum', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Brain stem', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Hypothalamus', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client with chronic renal failure. Lab results indicate hypocalcemia and hyperphosphatemia. The nurse should be alert for which? Select all that apply.',
+                'answer' => 'A. Trousseau\'s sign\nB. Cardiac arrhythmias\nF. Fractures',
+                'explanation' => 'Hypocalcemia causes nerve irritability and muscle spasms. Signs include Trousseau\'s sign, cardiac arrhythmias, and brittle bones leading to fractures.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Trousseau\'s sign', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Cardiac arrhythmias', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Constipation', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Decreased clotting time', 'is_correct' => 0],
+                    ['option_label' => 'e', 'option_text' => 'Drowsiness and lethargy', 'is_correct' => 0],
+                    ['option_label' => 'f', 'option_text' => 'Fractures', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is performing a head and neck assessment. Identify the area to palpate to assess the occipital lymph nodes.',
+                'answer' => 'A. Behind the ears',
+                'explanation' => 'Using the pads of the fingers, the nurse bilaterally palpates the area behind the ears to assess the occipital lymph nodes.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Behind the ears', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'Under the chin', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Along the sternocleidomastoid', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'In the supraclavicular area', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'After assessing a newly admitted 5-year-old child, the nurse makes the diagnosis of Parental role conflict related to child\'s hospitalization. Which defining characteristic would most suggest this diagnosis?',
+                'answer' => 'C. Parents\' failure to use available support systems or agencies to assist in coping',
+                'explanation' => 'Failure to use available support systems is a defining characteristic of Parental role conflict.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Supportive child-parent interaction', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Parents\' active participation in child\'s care', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Failure to use available support systems', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'Evidence of adaptation to role changes', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An 8-year-old child is experiencing anxiety from separation from parents. The nursing diagnosis is Fear related to separation. Which intervention is most likely to help?',
+                'answer' => 'D. Have the parents stay with the child and participate in his care.',
+                'explanation' => 'Allowing parents to stay and participate can provide support to both the parents and the child.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Ask parents not to visit until the child has adjusted.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Ask the physician to explain why he needs to stay.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'Explain that he must act like an adult.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Have the parents stay and participate in his care.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A 13-year-old visits the school nurse with back pain, fatigue, and dyspnea. The nurse suspects scoliosis. The nurse should first:',
+                'answer' => 'B. inspect the child for uneven shoulder height or uneven hip height.',
+                'explanation' => 'Before deciding on any intervention, the school nurse should perform a basic assessment for scoliosis.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'send the child home to recover.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'inspect for uneven shoulder or hip height.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'arrange for spinal X-rays as soon as possible.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'ask the parent to take him to a physician immediately.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a child who has just been immunized. When teaching about potential adverse effects, the nurse should instruct parents to immediately report:',
+                'answer' => 'B. generalized urticaria.',
+                'explanation' => 'Generalized urticaria can herald a life-threatening episode and medical assistance should be sought immediately.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'pain at the injection site.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'generalized urticaria.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'mild temperature elevation.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'local swelling at the injection site.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a child with cystic fibrosis. The parents are having difficulty coping. Which action wouldn\'t be appropriate?',
+                'answer' => 'B. Pointing out to the parents ways in which they might have done things differently',
+                'explanation' => 'The nurse should avoid being critical. The nurse can help by assisting with financial, psychological, and social support.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'Helping obtain necessary equipment and supplies', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'Pointing out ways they could have done things differently', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'Providing referrals to community agencies', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'Encouraging as normal a childhood as possible', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a client in a motor vehicle accident with a chest tube. If the chest tube is accidentally removed, the nurse should immediately:',
+                'answer' => 'C. cover the opening with petroleum gauze.',
+                'explanation' => 'If a chest tube is accidentally removed, cover the insertion site with sterile petroleum gauze and observe for respiratory distress.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'reintroduce the tube and attach to water seal.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'call the physician and obtain a chest tray.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'cover the opening with petroleum gauze.', 'is_correct' => 1],
+                    ['option_label' => 'd', 'option_text' => 'clean the wound and apply a gauze dressing.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is providing CPR to a child age 4. The nurse should:',
+                'answer' => 'D. use the heel of one hand for sternal compressions.',
+                'explanation' => 'For a child, use the heel of one hand and compress 1 to 1.5 inches. Deliver 20 breaths/minute.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'compress with both hands at a depth of 1.5 to 2 inches.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'deliver 12 breaths/minute.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'perform only two-person CPR.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'use the heel of one hand for sternal compressions.', 'is_correct' => 1],
+                ]
+            ],
+            [
+                'question_text' => 'A mist tent creates a cool, moist environment for a child with an upper respiratory infection. The cool humidity helps the child breathe by:',
+                'answer' => 'A. decreasing respiratory tract edema.',
+                'explanation' => 'The mist tent decreases respiratory tract edema, which causes croup. It liquefies secretions rather than drying them.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'decreasing respiratory tract edema.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'lowering anxiety.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'drying secretions.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'increasing fluid intake.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An otherwise healthy adolescent has meningitis and is receiving I.V. and oral fluids. The nurse should monitor fluid intake because fluid overload may cause:',
+                'answer' => 'A. cerebral edema.',
+                'explanation' => 'Because of meningeal inflammation, the client is vulnerable to cerebral edema and increased ICP from fluid overload.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'cerebral edema.', 'is_correct' => 1],
+                    ['option_label' => 'b', 'option_text' => 'dehydration.', 'is_correct' => 0],
+                    ['option_label' => 'c', 'option_text' => 'heart failure.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'hypovolemic shock.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'The nurse is caring for a 16-year-old female who isn\'t sexually active. She asks if she needs a Pap test. The nurse should reply:',
+                'answer' => 'B. "No, you aren\'t sexually active."',
+                'explanation' => 'A 16-year-old who isn\'t sexually active doesn\'t need a Pap test. Pap tests begin when sexually active or at age 18.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"Yes, you should have a Pap test after the onset of menstruation."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"No, you aren\'t sexually active."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Yes, you\'re 16 years old."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"No, you aren\'t 21 years old."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A teenage mother says her 1-year-old can\'t sit alone or roll over. An appropriate response by the nurse would be:',
+                'answer' => 'B. "Let\'s see about further developmental testing."',
+                'explanation' => 'At 12 months, a child should be sitting up and rolling over. This may indicate developmental problems requiring testing.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => '"This is very abnormal, your child must be sick."', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => '"Let\'s see about further developmental testing."', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => '"Don\'t worry, this is normal for her age."', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => '"Maybe you just haven\'t seen her do it."', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'An ED nurse suspects neglect in a 3-year-old boy admitted for failure to thrive. Signs of neglect would include:',
+                'answer' => 'B. poor hygiene and weight loss.',
+                'explanation' => 'Neglect can involve failure to provide food, shelter, health care, or hygiene. Slapping, kicking, and hitting are signs of physical abuse.',
+                'options' => [
+                    ['option_label' => 'a', 'option_text' => 'slapping, kicking, and punching others.', 'is_correct' => 0],
+                    ['option_label' => 'b', 'option_text' => 'poor hygiene and weight loss.', 'is_correct' => 1],
+                    ['option_label' => 'c', 'option_text' => 'loud crying and screaming.', 'is_correct' => 0],
+                    ['option_label' => 'd', 'option_text' => 'pulling hair and hitting.', 'is_correct' => 0],
+                ]
+            ],
+            [
+                'question_text' => 'A 3-year-old boy develops a fever and rash and is diagnosed with rubella. His mother just gave birth. Which statement best indicates she understands the implications?',

@@ -58,9 +58,8 @@ class HistoryEuee2017Seeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $historyTopic->id,
                         'points' => 1,
@@ -78,6 +77,13 @@ class HistoryEuee2017Seeder extends Seeder
                             'is_correct' => $optionIndex === $questionData['correct_answer'],
                         ]);
                     }
+
+                        DB::table('exam_questions')->insert([
+                            'question_id' => $question->id,
+                            'exam_id' => $exam->id,
+                            'order_number' => $index + 1,
+                            'points' => 1,
+                        ]);
                 }
                 
                 DB::commit();
@@ -101,7 +107,7 @@ class HistoryEuee2017Seeder extends Seeder
         return [
             // Questions 1-20 from 2017 EUEE History
             [
-                'question' => 'Which one of the following is a primary source for historians?',
+                'question_text' => 'Which one of the following is a primary source for historians?',
                 'options' => [
                     'Oral traditions',
                     'History books',
@@ -113,7 +119,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Primary sources are original materials created at the time of an event by someone who experienced it directly. Eyewitness accounts provide first-hand testimony that serves as raw data for historical analysis.'
             ],
             [
-                'question' => 'In which of the following pairs of archeological sites in Ethiopia did scientists make major discoveries of the Genus Homo?',
+                'question_text' => 'In which of the following pairs of archeological sites in Ethiopia did scientists make major discoveries of the Genus Homo?',
                 'options' => [
                     'The Afar region and the Omo valley',
                     'The Awash and Omo valleys',
@@ -125,7 +131,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Lower Awash Valley and the Omo Valley are globally recognized for yielding some of the oldest and most significant fossil remains of the genus Homo, contributing greatly to our understanding of human origins.'
             ],
             [
-                'question' => 'Which of the following early states in the Horn of Africa is found in the Egyptian sources?',
+                'question_text' => 'Which of the following early states in the Horn of Africa is found in the Egyptian sources?',
                 'options' => [
                     'Adulis',
                     'Damat',
@@ -137,7 +143,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Ancient Egyptian inscriptions and reliefs describe elaborate trade expeditions to the Land of Punt to acquire gold, aromatic resins (like frankincense and myrrh), and ivory.'
             ],
             [
-                'question' => 'Where is the origin of ancient Chinese civilization?',
+                'question_text' => 'Where is the origin of ancient Chinese civilization?',
                 'options' => [
                     'Hwang Ho Valley',
                     'Yellow River',
@@ -149,7 +155,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Chinese civilization began along the Yellow River (Huang He), where the deposit of fertile loess soil supported the early development of agriculture and settled society.'
             ],
             [
-                'question' => 'Which of the following achievements did ancient civilizations of Egypt, Mesopotamia and China have in common?',
+                'question_text' => 'Which of the following achievements did ancient civilizations of Egypt, Mesopotamia and China have in common?',
                 'options' => [
                     'Construction of huge tombs',
                     'Rule by religious authorities',
@@ -161,7 +167,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'While their scripts differed—hieroglyphics in Egypt, cuneiform in Mesopotamia, and logograms in China—each of these early civilizations independently developed a writing system to record laws, taxes, and history.'
             ],
             [
-                'question' => 'Which of the following is true about Christianity in Aksum?',
+                'question_text' => 'Which of the following is true about Christianity in Aksum?',
                 'options' => [
                     'It spread rapidly after it became a state religion',
                     'It suffered a lot of attack and persecution by the state',
@@ -173,7 +179,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Following the conversion of King Ezana in the mid-4th century, Christianity received royal patronage, which allowed the faith to expand quickly across the empire\'s social and political structures.'
             ],
             [
-                'question' => 'Which of the following practices did Islam inherit from Pre-Islamic Arab communities?',
+                'question_text' => 'Which of the following practices did Islam inherit from Pre-Islamic Arab communities?',
                 'options' => [
                     'Separation of religion and state',
                     'Peaceful relations with neighbors',
@@ -185,7 +191,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Kaaba in Mecca was already a central site of pilgrimage and religious significance for Arab tribes before the advent of Islam; the religion preserved it as the holiest site in the Islamic world.'
             ],
             [
-                'question' => 'What was the major political problem that weakened the Zagwe dynasty?',
+                'question_text' => 'What was the major political problem that weakened the Zagwe dynasty?',
                 'options' => [
                     'Disagreement among the people they ruled',
                     'Conflicts over succession to the throne',
@@ -197,7 +203,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Zagwe dynasty lacked a strict law of succession, leading to internal power struggles between family members that undermined the stability of the throne and contributed to its eventual replacement.'
             ],
             [
-                'question' => 'Why did the Christian kingdom adopt the Gult system after the restoration? It helped to',
+                'question_text' => 'Why did the Christian kingdom adopt the Gult system after the restoration? It helped to',
                 'options' => [
                     'effectively administers the large territories',
                     'reduces the challenges came from bale-rist',
@@ -209,7 +215,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Gult system allowed the monarch to grant land-use rights to regional governors and officials in exchange for military service and administrative loyalty, which was essential for managing a large, decentralized kingdom.'
             ],
             [
-                'question' => 'What was the nature of relation between Muslim Sultanates and other entities in the southern Ethiopia in the medieval period? It characterized by',
+                'question_text' => 'What was the nature of relation between Muslim Sultanates and other entities in the southern Ethiopia in the medieval period? It characterized by',
                 'options' => [
                     'competition and conflict',
                     'commercial in nature',
@@ -221,7 +227,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The relationship was primarily defined by intense competition over the control of trade routes and fertile territories, leading to frequent military conflicts between the Christian Kingdom and various Muslim Sultanates like Ifat.'
             ],
             [
-                'question' => 'How did the Ottoman Turkey diminish European dominance in the Mediterranean region in the 15th and 16th centuries?',
+                'question_text' => 'How did the Ottoman Turkey diminish European dominance in the Mediterranean region in the 15th and 16th centuries?',
                 'options' => [
                     'Conquered vast territories of the region',
                     'Established naval superiority',
@@ -233,7 +239,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Ottoman fleet, under commanders like Barbarossa, achieved naval dominance in the Mediterranean, challenging European maritime power and control of key trade routes.'
             ],
             [
-                'question' => 'What was the main contribution of the Renaissance to European civilization?',
+                'question_text' => 'What was the main contribution of the Renaissance to European civilization?',
                 'options' => [
                     'Religious reform and unity',
                     'Revival of classical learning and humanism',
@@ -245,7 +251,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Renaissance marked a revival of classical Greek and Roman learning, emphasizing humanism, individual potential, and secular inquiry that transformed European culture and intellectual life.'
             ],
             [
-                'question' => 'Which factor contributed most to the Age of Exploration in the 15th century?',
+                'question_text' => 'Which factor contributed most to the Age of Exploration in the 15th century?',
                 'options' => [
                     'Religious missionary zeal',
                     'Search for new trade routes to Asia',
@@ -257,7 +263,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The primary motivation for exploration was the desire to find direct sea routes to Asian markets, particularly for spices, after traditional overland routes were disrupted by Ottoman expansion.'
             ],
             [
-                'question' => 'What was the significance of the printing press invented by Gutenberg?',
+                'question_text' => 'What was the significance of the printing press invented by Gutenberg?',
                 'options' => [
                     'It enabled mass production of books',
                     'It facilitated religious reform',
@@ -269,7 +275,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The printing press revolutionized information dissemination by enabling mass production of books, facilitating religious reform movements like the Protestant Reformation, and accelerating the spread of scientific knowledge.'
             ],
             [
-                'question' => 'Which event marked the beginning of the Protestant Reformation?',
+                'question_text' => 'Which event marked the beginning of the Protestant Reformation?',
                 'options' => [
                     'The Council of Trent',
                     'Martin Luther\'s 95 Theses',
@@ -281,7 +287,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Martin Luther\'s posting of his 95 Theses on the church door in Wittenberg in 1517, challenging Catholic practices like the sale of indulgences, is widely regarded as the start of the Protestant Reformation.'
             ],
             [
-                'question' => 'What was the main purpose of the Counter-Reformation?',
+                'question_text' => 'What was the main purpose of the Counter-Reformation?',
                 'options' => [
                     'To spread Catholicism globally',
                     'To reform the Catholic Church and combat Protestantism',
@@ -293,7 +299,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Counter-Reformation was the Catholic Church\'s response to Protestantism, involving internal reforms, clarification of doctrine, and efforts to combat the spread of Protestant ideas while reasserting Catholic authority.'
             ],
             [
-                'question' => 'Which scientific development revolutionized astronomy in the 16th century?',
+                'question_text' => 'Which scientific development revolutionized astronomy in the 16th century?',
                 'options' => [
                     'The geocentric model',
                     'The heliocentric model',
@@ -305,7 +311,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Copernicus\'s heliocentric model, which placed the Sun rather than Earth at the center of the universe, revolutionized astronomy and challenged the traditional geocentric view that had dominated for centuries.'
             ],
             [
-                'question' => 'What was the impact of the Columbian Exchange on world history?',
+                'question_text' => 'What was the impact of the Columbian Exchange on world history?',
                 'options' => [
                     'It led to the decline of European populations',
                     'It facilitated the transfer of plants, animals, and diseases',
@@ -317,7 +323,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Columbian Exchange involved the widespread transfer of plants, animals, culture, human populations, technology, diseases, and ideas between the Americas and the Old World, fundamentally changing global demographics and ecology.'
             ],
             [
-                'question' => 'Which characterized the relationship between European powers and African states during the early modern period?',
+                'question_text' => 'Which characterized the relationship between European powers and African states during the early modern period?',
                 'options' => [
                     'Mutual respect and equality',
                     'European military superiority',
@@ -331,7 +337,7 @@ class HistoryEuee2017Seeder extends Seeder
 
             // Questions 21-40 - Additional comprehensive history questions
             [
-                'question' => 'What was the main feature of feudalism in medieval Europe?',
+                'question_text' => 'What was the main feature of feudalism in medieval Europe?',
                 'options' => [
                     'Centralized government',
                     'Land-based relationships between lords and vassals',
@@ -343,7 +349,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Feudalism was characterized by a system of land-based relationships where lords granted land (fiefs) to vassals in exchange for military service and loyalty, creating a hierarchical social structure.'
             ],
             [
-                'question' => 'Which empire dominated the Mediterranean world during the classical period?',
+                'question_text' => 'Which empire dominated the Mediterranean world during the classical period?',
                 'options' => [
                     'Persian Empire',
                     'Roman Empire',
@@ -355,7 +361,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Roman Empire achieved dominance over the Mediterranean world, controlling territories from Britain to North Africa and from Spain to the Near East during its peak.'
             ],
             [
-                'question' => 'What was the main contribution of ancient Greek philosophy to Western thought?',
+                'question_text' => 'What was the main contribution of ancient Greek philosophy to Western thought?',
                 'options' => [
                     'Religious doctrine',
                     'Scientific methodology',
@@ -367,7 +373,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Greek philosophy introduced systematic rational inquiry into nature, ethics, politics, and metaphysics, establishing foundations for Western philosophical thought through thinkers like Socrates, Plato, and Aristotle.'
             ],
             [
-                'question' => 'Which river valley civilization developed the earliest writing system?',
+                'question_text' => 'Which river valley civilization developed the earliest writing system?',
                 'options' => [
                     'Nile Valley',
                     'Mesopotamia',
@@ -379,7 +385,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Mesopotamia developed cuneiform writing around 3200 BCE, making it one of the earliest known writing systems in the world, used for record-keeping and administration.'
             ],
             [
-                'question' => 'What was the main cause of the Peloponnesian War?',
+                'question_text' => 'What was the main cause of the Peloponnesian War?',
                 'options' => [
                     'Trade disputes',
                     'Athenian imperialism and Spartan fear',
@@ -391,7 +397,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Peloponnesian War was primarily caused by growing Athenian imperialism and Spartan fear of Athenian dominance, leading to a devastating conflict between the two major Greek powers.'
             ],
             [
-                'question' => 'Which characterized the economy of ancient Egypt?',
+                'question_text' => 'Which characterized the economy of ancient Egypt?',
                 'options' => [
                     'Industrial manufacturing',
                     'Agricultural surplus and centralized distribution',
@@ -403,7 +409,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Ancient Egypt\'s economy was based on agricultural surplus from the Nile floodplain, with centralized collection and redistribution by the state through a complex bureaucracy.'
             ],
             [
-                'question' => 'What was the main achievement of Alexander the Great?',
+                'question_text' => 'What was the main achievement of Alexander the Great?',
                 'options' => [
                     'Economic reforms',
                     'Cultural preservation',
@@ -415,7 +421,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Alexander\'s main achievement was creating one of the largest empires in ancient history and spreading Greek (Hellenistic) culture throughout the conquered territories.'
             ],
             [
-                'question' => 'Which characterized the Maurya Empire in ancient India?',
+                'question_text' => 'Which characterized the Maurya Empire in ancient India?',
                 'options' => [
                     'Military conquest only',
                     'Centralized administration and moral governance',
@@ -427,7 +433,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Maurya Empire, particularly under Ashoka, was known for its centralized administration and emphasis on moral governance based on Buddhist principles of non-violence and welfare.'
             ],
             [
-                'question' => 'What was the main feature of the Silk Road trade network?',
+                'question_text' => 'What was the main feature of the Silk Road trade network?',
                 'options' => [
                     'Maritime trade only',
                     'Overland trade connecting East and West',
@@ -439,7 +445,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Silk Road was an extensive overland trade network connecting China with the Mediterranean world, facilitating the exchange of goods, ideas, and cultures across continents.'
             ],
             [
-                'question' => 'Which characterized the political structure of ancient Athens?',
+                'question_text' => 'Which characterized the political structure of ancient Athens?',
                 'options' => [
                     'Monarchy',
                     'Direct democracy',
@@ -451,7 +457,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Ancient Athens developed a system of direct democracy where citizens could participate directly in political decision-making through assemblies and juries.'
             ],
             [
-                'question' => 'What was the main contribution of Roman law to modern legal systems?',
+                'question_text' => 'What was the main contribution of Roman law to modern legal systems?',
                 'options' => [
                     'Religious law codes',
                     'Systematic legal principles and civil law tradition',
@@ -463,7 +469,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Roman law developed systematic legal principles, particularly in civil law, that influenced modern legal systems throughout Europe and beyond.'
             ],
             [
-                'question' => 'Which characterized the relationship between the Roman Empire and Christianity?',
+                'question_text' => 'Which characterized the relationship between the Roman Empire and Christianity?',
                 'options' => [
                     'Immediate acceptance',
                     'Persecution followed by acceptance and adoption',
@@ -475,7 +481,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Roman Empire initially persecuted Christians, but later accepted Christianity under Constantine and eventually made it the official state religion under Theodosius.'
             ],
             [
-                'question' => 'What was the main cause of the decline of the Western Roman Empire?',
+                'question_text' => 'What was the main cause of the decline of the Western Roman Empire?',
                 'options' => [
                     'Single factor',
                     'Multiple factors including barbarian invasions and internal decay',
@@ -487,7 +493,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The decline of the Western Roman Empire resulted from multiple factors including barbarian invasions, internal political instability, economic problems, and military overextension.'
             ],
             [
-                'question' => 'Which characterized the Byzantine Empire?',
+                'question_text' => 'Which characterized the Byzantine Empire?',
                 'options' => [
                     'Military weakness',
                     'Continuation of Roman traditions in the East',
@@ -499,7 +505,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Byzantine Empire continued Roman traditions in the Eastern Mediterranean, preserving Roman law, administration, and culture while developing its own Orthodox Christian identity.'
             ],
             [
-                'question' => 'What was the main feature of Islamic civilization during its golden age?',
+                'question_text' => 'What was the main feature of Islamic civilization during its golden age?',
                 'options' => [
                     'Military conquest only',
                     'Scientific and cultural achievements',
@@ -511,7 +517,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Islamic golden age was characterized by significant scientific, mathematical, philosophical, and cultural achievements that preserved and expanded upon classical knowledge.'
             ],
             [
-                'question' => 'Which characterized the relationship between the Islamic world and medieval Europe?',
+                'question_text' => 'Which characterized the relationship between the Islamic world and medieval Europe?',
                 'options' => [
                     'Complete isolation',
                     'Cultural and intellectual exchange',
@@ -523,7 +529,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Despite conflicts, the Islamic world and medieval Europe maintained significant cultural and intellectual exchange through trade, translation movements, and scholarly contact.'
             ],
             [
-                'question' => 'What was the main achievement of Charlemagne?',
+                'question_text' => 'What was the main achievement of Charlemagne?',
                 'options' => [
                     'Economic reforms',
                     'Cultural renaissance and political unification',
@@ -535,7 +541,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Charlemagne\'s main achievement was political unification of much of Western Europe and fostering a cultural renaissance that preserved classical learning.'
             ],
             [
-                'question' => 'Which characterized the Viking Age in Europe?',
+                'question_text' => 'Which characterized the Viking Age in Europe?',
                 'options' => [
                     'Peaceful settlement only',
                     'Trade, exploration, and raiding',
@@ -549,7 +555,7 @@ class HistoryEuee2017Seeder extends Seeder
 
             // Questions 41-60 - Medieval and Early Modern Period
             [
-                'question' => 'What was the main purpose of the Crusades?',
+                'question_text' => 'What was the main purpose of the Crusades?',
                 'options' => [
                     'Economic gain only',
                     'Religious pilgrimage and recovery of Holy Land',
@@ -561,7 +567,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Crusades were primarily religious military campaigns sanctioned by the Latin Church to recover the Holy Land from Islamic rule, though they also had economic and cultural dimensions.'
             ],
             [
-                'question' => 'Which characterized the Magna Carta?',
+                'question_text' => 'Which characterized the Magna Carta?',
                 'options' => [
                     'Absolute royal power',
                     'Limitation of royal authority and rule of law',
@@ -573,7 +579,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Magna Carta established the principle that the king was subject to law, limiting royal authority and laying foundations for constitutional government.'
             ],
             [
-                'question' => 'What was the main impact of the Black Death on European society?',
+                'question_text' => 'What was the main impact of the Black Death on European society?',
                 'options' => [
                     'Economic prosperity only',
                     'Population decline and social changes',
@@ -585,7 +591,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Black Death caused massive population decline, leading to significant social changes including labor shortages, economic disruption, and shifts in social structures.'
             ],
             [
-                'question' => 'Which characterized the Hundred Years\' War?',
+                'question_text' => 'Which characterized the Hundred Years\' War?',
                 'options' => [
                     'Brief conflict',
                     'Long struggle between England and France',
@@ -597,7 +603,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Hundred Years\' War was a prolonged conflict between England and France over territorial claims and the French throne, lasting from 1337 to 1453.'
             ],
             [
-                'question' => 'What was the main feature of the Italian Renaissance?',
+                'question_text' => 'What was the main feature of the Italian Renaissance?',
                 'options' => [
                     'Religious revival',
                     'Cultural rebirth and humanism',
@@ -609,7 +615,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Italian Renaissance was characterized by a cultural rebirth emphasizing humanism, classical learning, artistic achievement, and scientific inquiry.'
             ],
             [
-                'question' => 'Which characterized the Spanish Inquisition?',
+                'question_text' => 'Which characterized the Spanish Inquisition?',
                 'options' => [
                     'Religious tolerance',
                     'Religious persecution and orthodoxy enforcement',
@@ -621,7 +627,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Spanish Inquisition was established to maintain Catholic orthodoxy by persecuting suspected heretics, particularly conversos and moriscos.'
             ],
             [
-                'question' => 'What was the main achievement of the Ming Dynasty?',
+                'question_text' => 'What was the main achievement of the Ming Dynasty?',
                 'options' => [
                     'Military conquest',
                     'Cultural restoration and maritime expeditions',
@@ -633,7 +639,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Ming Dynasty restored Chinese rule and achieved cultural renaissance, while also sponsoring maritime expeditions that reached Africa and the Indian Ocean.'
             ],
             [
-                'question' => 'Which characterized the Aztec Empire?',
+                'question_text' => 'Which characterized the Aztec Empire?',
                 'options' => [
                     'Peaceful society',
                     'Military conquest and tribute system',
@@ -645,7 +651,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Aztec Empire was characterized by military conquest of neighboring peoples and a tribute system that extracted resources from subjugated territories.'
             ],
             [
-                'question' => 'What was the main feature of the Inca Empire?',
+                'question_text' => 'What was the main feature of the Inca Empire?',
                 'options' => [
                     'Military weakness',
                     'Centralized administration and road system',
@@ -657,7 +663,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Inca Empire was known for its highly centralized administration, extensive road system, and sophisticated bureaucratic control over a vast territory.'
             ],
             [
-                'question' => 'Which characterized the Reformation\'s impact on European society?',
+                'question_text' => 'Which characterized the Reformation\'s impact on European society?',
                 'options' => [
                     'Religious unity only',
                     'Religious division and political changes',
@@ -669,7 +675,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Reformation led to religious division between Catholics and Protestants, triggering political changes, wars of religion, and reshaping European society.'
             ],
             [
-                'question' => 'What was the main consequence of the Treaty of Westphalia?',
+                'question_text' => 'What was the main consequence of the Treaty of Westphalia?',
                 'options' => [
                     'Religious uniformity',
                     'Recognition of state sovereignty and religious tolerance',
@@ -681,7 +687,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Treaty of Westphalia established the principle of state sovereignty, recognized religious diversity, and laid foundations for the modern international system.'
             ],
             [
-                'question' => 'Which characterized the Scientific Revolution?',
+                'question_text' => 'Which characterized the Scientific Revolution?',
                 'options' => [
                     'Rejection of observation',
                     'Emphasis on empirical observation and mathematical reasoning',
@@ -693,7 +699,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Scientific Revolution emphasized empirical observation, mathematical reasoning, and experimental methods, challenging traditional authorities and transforming knowledge.'
             ],
             [
-                'question' => 'What was the main achievement of Isaac Newton?',
+                'question_text' => 'What was the main achievement of Isaac Newton?',
                 'options' => [
                     'Religious writings',
                     'Laws of motion and universal gravitation',
@@ -705,7 +711,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Isaac Newton\'s main achievement was formulating the laws of motion and universal gravitation, which provided a unified mathematical description of physical phenomena.'
             ],
             [
-                'question' => 'Which characterized the Enlightenment?',
+                'question_text' => 'Which characterized the Enlightenment?',
                 'options' => [
                     'Religious authority',
                     'Reason, progress, and individual rights',
@@ -717,7 +723,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Enlightenment emphasized reason, progress, individual rights, and skepticism toward traditional authority, laying foundations for modern democratic thought.'
             ],
             [
-                'question' => 'What was the main impact of the Enlightenment on political thought?',
+                'question_text' => 'What was the main impact of the Enlightenment on political thought?',
                 'options' => [
                     'Support for absolutism',
                     'Development of democratic and constitutional ideas',
@@ -729,7 +735,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Enlightenment influenced political thought by developing ideas about democracy, constitutional government, separation of powers, and individual rights.'
             ],
             [
-                'question' => 'Which characterized the Agricultural Revolution?',
+                'question_text' => 'Which characterized the Agricultural Revolution?',
                 'options' => [
                     'Traditional methods only',
                     'New farming techniques and increased productivity',
@@ -741,7 +747,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Agricultural Revolution introduced new farming techniques, crop rotation, and enclosures that significantly increased agricultural productivity and transformed rural society.'
             ],
             [
-                'question' => 'What was the main feature of mercantilism?',
+                'question_text' => 'What was the main feature of mercantilism?',
                 'options' => [
                     'Free trade',
                     'State control of trade for national power',
@@ -755,7 +761,7 @@ class HistoryEuee2017Seeder extends Seeder
 
             // Questions 61-80 - Modern Period and Revolutions
             [
-                'question' => 'What was the main cause of the American Revolution?',
+                'question_text' => 'What was the main cause of the American Revolution?',
                 'options' => [
                     'Religious conflict',
                     'Taxation without representation and colonial grievances',
@@ -767,7 +773,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The American Revolution was primarily caused by colonial grievances over taxation without representation and perceived violations of colonial rights by the British government.'
             ],
             [
-                'question' => 'Which characterized the American Constitution?',
+                'question_text' => 'Which characterized the American Constitution?',
                 'options' => [
                     'Absolute monarchy',
                     'Limited government with separation of powers',
@@ -779,7 +785,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The American Constitution established a limited government with separation of powers among executive, legislative, and judicial branches to prevent tyranny.'
             ],
             [
-                'question' => 'What was the main impact of the French Revolution?',
+                'question_text' => 'What was the main impact of the French Revolution?',
                 'options' => [
                     'Reinforcement of monarchy',
                     'Spread of revolutionary ideals and social transformation',
@@ -791,7 +797,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The French Revolution spread revolutionary ideals of liberty, equality, and fraternity, transforming social structures and inspiring political changes across Europe.'
             ],
             [
-                'question' => 'Which characterized Napoleon\'s rule?',
+                'question_text' => 'Which characterized Napoleon\'s rule?',
                 'options' => [
                     'Democratic governance',
                     'Authoritarian reform and legal codification',
@@ -803,7 +809,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Napoleon ruled through authoritarian methods but implemented significant reforms including the Napoleonic Code, which standardized laws and promoted meritocracy.'
             ],
             [
-                'question' => 'What was the main achievement of the Haitian Revolution?',
+                'question_text' => 'What was the main achievement of the Haitian Revolution?',
                 'options' => [
                     'Economic development',
                     'First successful slave revolt and independent nation',
@@ -815,7 +821,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Haitian Revolution was the first successful slave revolt, leading to the establishment of Haiti as the first independent black republic and the first independent nation in Latin America.'
             ],
             [
-                'question' => 'Which characterized the Industrial Revolution?',
+                'question_text' => 'Which characterized the Industrial Revolution?',
                 'options' => [
                     'Agricultural economy',
                     'Factory production and technological innovation',
@@ -827,7 +833,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Industrial Revolution transformed production through factory systems, mechanization, and technological innovations, fundamentally changing economic and social structures.'
             ],
             [
-                'question' => 'What was the main social impact of industrialization?',
+                'question_text' => 'What was the main social impact of industrialization?',
                 'options' => [
                     'Traditional rural society',
                     'Urbanization and class formation',
@@ -839,7 +845,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Industrialization led to rapid urbanization and the formation of new social classes, including industrial bourgeoisie and working class, transforming traditional social structures.'
             ],
             [
-                'question' => 'Which characterized conservatism in the 19th century?',
+                'question_text' => 'Which characterized conservatism in the 19th century?',
                 'options' => [
                     'Revolutionary change',
                     'Support for tradition and order',
@@ -851,7 +857,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => '19th century conservatism emphasized support for traditional institutions, social order, and gradual reform rather than revolutionary change.'
             ],
             [
-                'question' => 'What was the main feature of liberalism?',
+                'question_text' => 'What was the main feature of liberalism?',
                 'options' => [
                     'Authoritarian rule',
                     'Individual rights and constitutional government',
@@ -863,7 +869,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Liberalism emphasized individual rights, constitutional government, free markets, and limited state intervention in economic and social affairs.'
             ],
             [
-                'question' => 'Which characterized nationalism?',
+                'question_text' => 'Which characterized nationalism?',
                 'options' => [
                     'International cooperation',
                     'National unity and independence',
@@ -875,7 +881,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Nationalism emphasized national unity, cultural identity, and political independence, inspiring movements for national unification and liberation across Europe and beyond.'
             ],
             [
-                'question' => 'What was the main achievement of the Congress of Vienna?',
+                'question_text' => 'What was the main achievement of the Congress of Vienna?',
                 'options' => [
                     'Democratic reforms',
                     'European balance of power and restoration',
@@ -887,7 +893,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Congress of Vienna established a balance of power system in Europe and attempted to restore legitimate monarchies while preventing future French expansion.'
             ],
             [
-                'question' => 'Which characterized the Romantic movement?',
+                'question_text' => 'Which characterized the Romantic movement?',
                 'options' => [
                     'Rationalism and order',
                     'Emotion, nature, and individualism',
@@ -899,7 +905,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Romanticism emphasized emotion, nature, individualism, and imagination as reactions against the rationalism and industrialization of the Enlightenment era.'
             ],
             [
-                'question' => 'What was the main impact of the revolutions of 1848?',
+                'question_text' => 'What was the main impact of the revolutions of 1848?',
                 'options' => [
                     'Successful liberal reforms',
                     'Mixed results but spread of liberal ideas',
@@ -911,7 +917,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The revolutions of 1848 had mixed immediate results but spread liberal and nationalist ideas across Europe, influencing future political developments.'
             ],
             [
-                'question' => 'Which characterized the unification of Italy?',
+                'question_text' => 'Which characterized the unification of Italy?',
                 'options' => [
                     'Peaceful diplomacy only',
                     'Combination of diplomacy and military action',
@@ -923,7 +929,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Italian unification was achieved through a combination of diplomatic efforts by Cavour and military campaigns by Garibaldi, creating a unified Italian state.'
             ],
             [
-                'question' => 'What was the main feature of German unification?',
+                'question_text' => 'What was the main feature of German unification?',
                 'options' => [
                     'Liberal democracy',
                     'Prussian leadership and military power',
@@ -935,7 +941,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'German unification was achieved through Prussian political and military leadership under Bismarck, creating a powerful German Empire.'
             ],
             [
-                'question' => 'Which characterized the Second Industrial Revolution?',
+                'question_text' => 'Which characterized the Second Industrial Revolution?',
                 'options' => [
                     'Traditional industries',
                     'Steel, electricity, and chemical industries',
@@ -947,7 +953,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Second Industrial Revolution featured new industries like steel, electricity, chemicals, and telecommunications, transforming global production and communication.'
             ],
             [
-                'question' => 'What was the main impact of Darwin\'s theory of evolution?',
+                'question_text' => 'What was the main impact of Darwin\'s theory of evolution?',
                 'options' => [
                     'Religious acceptance only',
                     'Scientific controversy and social impact',
@@ -959,7 +965,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Darwin\'s theory of evolution generated scientific controversy and had profound social impact, challenging traditional views of human nature and society.'
             ],
             [
-                'question' => 'Which characterized imperialism in the late 19th century?',
+                'question_text' => 'Which characterized imperialism in the late 19th century?',
                 'options' => [
                     'Cultural exchange only',
                     'Territorial expansion and economic exploitation',
@@ -973,7 +979,7 @@ class HistoryEuee2017Seeder extends Seeder
 
             // Questions 81-100 - 20th Century and Contemporary Issues
             [
-                'question' => 'What was the main cause of World War I?',
+                'question_text' => 'What was the main cause of World War I?',
                 'options' => [
                     'Economic prosperity',
                     'Nationalism, alliances, and imperial competition',
@@ -985,7 +991,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'World War I was caused by a complex combination of nationalism, alliance systems, imperial competition, and militarism that created a volatile international situation.'
             ],
             [
-                'question' => 'Which characterized the Russian Revolution of 1917?',
+                'question_text' => 'Which characterized the Russian Revolution of 1917?',
                 'options' => [
                     'Democratic reform',
                     'Bolshevik seizure of power and socialist transformation',
@@ -997,7 +1003,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Russian Revolution resulted in the Bolshevik seizure of power, establishing the world\'s first communist state and attempting to create a socialist society.'
             ],
             [
-                'question' => 'What was the main impact of the Treaty of Versailles?',
+                'question_text' => 'What was the main impact of the Treaty of Versailles?',
                 'options' => [
                     'Lasting peace',
                     'Punitive terms and future resentment',
@@ -1009,7 +1015,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Treaty of Versailles imposed punitive terms on Germany, creating resentment that would contribute to future conflicts and instability in Europe.'
             ],
             [
-                'question' => 'Which characterized the Roaring Twenties?',
+                'question_text' => 'Which characterized the Roaring Twenties?',
                 'options' => [
                     'Economic depression',
                     'Economic prosperity and cultural change',
@@ -1021,7 +1027,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Roaring Twenties was characterized by economic prosperity, technological innovation, and significant cultural changes including the Jazz Age and new social norms.'
             ],
             [
-                'question' => 'What was the main cause of the Great Depression?',
+                'question_text' => 'What was the main cause of the Great Depression?',
                 'options' => [
                     'Government intervention',
                     'Stock market crash and economic policies',
@@ -1033,7 +1039,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Great Depression was caused by the 1929 stock market crash combined with economic policies that failed to address the crisis, leading to worldwide economic collapse.'
             ],
             [
-                'question' => 'Which characterized the New Deal?',
+                'question_text' => 'Which characterized the New Deal?',
                 'options' => [
                     'Laissez-faire economics',
                     'Government intervention and social programs',
@@ -1045,7 +1051,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The New Deal represented a fundamental shift toward government intervention in the economy and the establishment of social programs to address the Great Depression.'
             ],
             [
-                'question' => 'What was the main feature of fascism?',
+                'question_text' => 'What was the main feature of fascism?',
                 'options' => [
                     'Democratic governance',
                     'Authoritarian nationalism and militarism',
@@ -1057,7 +1063,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Fascism combined authoritarian governance, extreme nationalism, militarism, and anti-democratic elements, rejecting both liberal democracy and communism.'
             ],
             [
-                'question' => 'Which characterized the Spanish Civil War?',
+                'question_text' => 'Which characterized the Spanish Civil War?',
                 'options' => [
                     'Peaceful resolution',
                     'Ideological conflict and international involvement',
@@ -1069,7 +1075,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Spanish Civil War was an ideological conflict between Republicans and Nationalists that involved international powers and served as a precursor to World War II.'
             ],
             [
-                'question' => 'What was the main cause of World War II?',
+                'question_text' => 'What was the main cause of World War II?',
                 'options' => [
                     'Economic cooperation',
                     'Aggressive expansion by fascist powers',
@@ -1081,7 +1087,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'World War II was caused by aggressive expansion by fascist powers (Germany, Italy, Japan) and the failure of diplomatic efforts to contain their ambitions.'
             ],
             [
-                'question' => 'Which characterized the Holocaust?',
+                'question_text' => 'Which characterized the Holocaust?',
                 'options' => [
                     'Military conflict',
                     'Systematic genocide and racial ideology',
@@ -1093,7 +1099,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Holocaust was the systematic genocide of six million Jews and millions of others by Nazi Germany, representing racial ideology at its most extreme.'
             ],
             [
-                'question' => 'What was the main turning point in World War II?',
+                'question_text' => 'What was the main turning point in World War II?',
                 'options' => [
                     'Early German victories',
                     'Allied victories at Stalingrad and Midway',
@@ -1105,7 +1111,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Allied victories at Stalingrad and Midway in 1942-1943 marked the turning point, halting Axis advances and beginning the Allied counteroffensive.'
             ],
             [
-                'question' => 'Which characterized the post-war world order?',
+                'question_text' => 'Which characterized the post-war world order?',
                 'options' => [
                     'American isolation',
                     'Cold War bipolarity and decolonization',
@@ -1117,7 +1123,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The post-war world was characterized by Cold War bipolarity between the US and USSR, decolonization movements, and the emergence of new international institutions.'
             ],
             [
-                'question' => 'What was the main feature of the Cold War?',
+                'question_text' => 'What was the main feature of the Cold War?',
                 'options' => [
                     'Direct military conflict',
                     'Ideological competition and proxy wars',
@@ -1129,7 +1135,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Cold War featured ideological competition between capitalism and communism, expressed through proxy wars, arms races, and diplomatic confrontations without direct major power conflict.'
             ],
             [
-                'question' => 'Which characterized decolonization after World War II?',
+                'question_text' => 'Which characterized decolonization after World War II?',
                 'options' => [
                     'Colonial retention',
                     'Independence movements and new nations',
@@ -1141,7 +1147,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Post-war decolonization saw independence movements across Asia and Africa, creating dozens of new nations and transforming the global political map.'
             ],
             [
-                'question' => 'What was the main achievement of the Civil Rights Movement?',
+                'question_text' => 'What was the main achievement of the Civil Rights Movement?',
                 'options' => [
                     'Social segregation',
                     'Legal equality and civil rights legislation',
@@ -1153,7 +1159,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The Civil Rights Movement achieved legal equality through landmark legislation like the Civil Rights Act and Voting Rights Act, ending institutional segregation.'
             ],
             [
-                'question' => 'Which characterized the 1960s cultural revolution?',
+                'question_text' => 'Which characterized the 1960s cultural revolution?',
                 'options' => [
                     'Traditional values',
                     'Social change and counter-culture',
@@ -1165,7 +1171,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The 1960s featured significant social change, counter-cultural movements, challenges to traditional authority, and new forms of cultural expression.'
             ],
             [
-                'question' => 'What was the main impact of globalization?',
+                'question_text' => 'What was the main impact of globalization?',
                 'options' => [
                     'Economic isolation',
                     'Interconnected world economy and culture',
@@ -1177,7 +1183,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'Globalization created an interconnected world economy and culture, transforming trade, communication, and cultural exchange across nations.'
             ],
             [
-                'question' => 'Which characterized the post-Cold War era?',
+                'question_text' => 'Which characterized the post-Cold War era?',
                 'options' => [
                     'Bipolar stability',
                     'American unipolarity and new challenges',
@@ -1189,7 +1195,7 @@ class HistoryEuee2017Seeder extends Seeder
                 'explanation' => 'The post-Cold War era featured American unipolarity but also new challenges including regional conflicts, terrorism, and economic globalization.'
             ],
             [
-                'question' => 'What is the main challenge of the 21st century?',
+                'question_text' => 'What is the main challenge of the 21st century?',
                 'options' => [
                     'Local issues only',
                     'Global interconnected problems and opportunities',

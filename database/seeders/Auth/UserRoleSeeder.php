@@ -46,8 +46,11 @@ class UserRoleSeeder extends Seeder
             }
         }
 
-        // Create 3 test users per role (admin, teacher, encoder) if they don't exist
-        $this->createTestUsers($adminRole, $teacherRole, $encoderRole);
+        // Create 3 test users per role (admin, teacher, encoder) if they don't exist.
+        // Never create known-password accounts on production.
+        if (! app()->environment('production')) {
+            $this->createTestUsers($adminRole, $teacherRole, $encoderRole);
+        }
 
         $this->command->info('User roles assigned successfully!');
     }

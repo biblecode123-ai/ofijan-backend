@@ -12,7 +12,7 @@ class StudyPlanTargetController extends Controller
         $studyPlan = \App\Models\StudyPlan::findOrFail($study_plan);
         
         // Ensure the user has access to this study plan
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -27,7 +27,7 @@ class StudyPlanTargetController extends Controller
     {
         $studyPlan = \App\Models\StudyPlan::findOrFail($study_plan);
 
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -54,7 +54,7 @@ class StudyPlanTargetController extends Controller
         $target = \App\Models\StudyPlanTarget::findOrFail($id);
         
         $studyPlan = $target->studyPlan;
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

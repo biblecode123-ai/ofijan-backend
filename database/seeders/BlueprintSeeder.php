@@ -85,7 +85,6 @@ class BlueprintSeeder extends Seeder
                 ['blueprint_theme_id' => $theme->id, 'course_id' => $course->id],
                 [
                     'weight_percentage' => $info['weight'],
-                    'credit_hours' => $info['credits'],
                     'general_objective' => $info['general_objective'] ?? null,
                 ]
             );
@@ -99,7 +98,7 @@ class BlueprintSeeder extends Seeder
                 ['blueprint_course_id' => $bc->id],
                 [
                     'cognitive_items' => $info['cognitive'] ?? rand(12, 20),
-                    'attitude_items' => $info['attitude'] ?? rand(3, 8),
+                    'affective_items' => $info['attitude'] ?? rand(3, 8),
                     'psychomotor_items' => $info['psychomotor'] ?? rand(2, 5),
                     'total_items' => ($info['cognitive'] ?? 15) + ($info['attitude'] ?? 5) + ($info['psychomotor'] ?? 3),
                 ]

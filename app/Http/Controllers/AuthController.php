@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
 use App\Models\UserActivityLog;
 use App\Models\User;
@@ -35,12 +36,20 @@ class AuthController extends Controller
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             // Create token for the user
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -223,14 +232,15 @@ class AuthController extends Controller
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,'.$user->id,
             'phone_number' => 'nullable|string|max:20',
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user->update($request->only(['name', 'email', 'telegram_username', 'telegram_chat_id']));
+        // F-3: telegram_chat_id is never client-writable — the notification
+        // target is owned exclusively by the verified bot link flow.
+        $user->update($request->only(['name', 'email', 'telegram_username']));
 
         // Reload role to ensure UserResource returns the correct slug
         $user->load('role');
@@ -285,34 +295,42 @@ class AuthController extends Controller
      */
     public function forgotPassword(Request $request): \Illuminate\Http\JsonResponse
     {
+        // F-4: enumeration-safe — identical response whether or not the
+        // email exists; throttling is handled silently by the broker.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'message' => 'We could not find a user with that email address.',
+                'message' => 'Invalid input data.',
                 'errors' => $validator->errors(),
             ], 422);
         }
 
-        // Generate a random token instead of using the default reset link
-        $user = User::where('email', $request->email)->first();
-
-        // Create a simple reset token stored in the user's record or a separate table
-        // For simplicity, we'll use Laravel's built-in password broker
         $status = Password::sendResetLink(
             $request->only('email')
         );
 
-        if ($status === Password::RESET_LINK_SENT) {
+        if ($status === Password::RESET_LINK_SENT || $status === Password::RESET_THROTTLED || $status === Password::INVALID_USER) {
+            if ($status === Password::RESET_THROTTLED) {
+                \Log::info('Password reset throttled', ['ip' => $request->ip()]);
+            }
+            if ($status === Password::INVALID_USER) {
+                // F-4: unknown addresses answer with the identical generic
+                // success — never reveal account existence via a 500.
+                \Log::info('Password reset requested for unknown email', ['ip' => $request->ip()]);
+            }
+
             return response()->json([
-                'message' => 'We have emailed your password reset link to your registered email address!',
+                'message' => 'If an account exists for that email, a reset link has been sent.',
             ], 200);
         }
 
+        \Log::warning('Password reset broker error', ['status' => $status, 'ip' => $request->ip()]);
+
         return response()->json([
-            'message' => 'Unable to send reset link. Please try again later.',
+            'message' => 'Unable to process the request. Please try again later.',
         ], 500);
     }
 
@@ -322,7 +340,8 @@ class AuthController extends Controller
     public function resetPassword(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            // F-4: no `exists` rule (see V1 controller).
+            'email' => 'required|email',
             'password' => 'required|string|min:8|confirmed',
             'token' => 'required|string',
         ]);

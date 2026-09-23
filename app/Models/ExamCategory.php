@@ -41,6 +41,13 @@ class ExamCategory extends Model
 {
     use HasFactory;
 
+    /**
+     * Canonical Quiz category slug — the single source of truth for what a
+     * Quiz is. The legacy daily/weekly/monthly-quiz slugs are historical
+     * aliases only; the Quiz Engine is built exclusively on this slug.
+     */
+    public const QUIZ_SLUG = 'quiz';
+
     protected $fillable = [
         'name',
         'slug',
@@ -48,6 +55,7 @@ class ExamCategory extends Model
         'is_real_exam',
         'encrypted_name',
         'encrypted_description',
+        'time_limit_unit_seconds',
         'time_limit_minutes',
         'has_countdown',
         'countdown_type',
@@ -58,6 +66,7 @@ class ExamCategory extends Model
         'encrypted_name' => 'encrypted',
         'encrypted_description' => 'encrypted',
         'has_countdown' => 'boolean',
+        'time_limit_unit_seconds' => 'boolean',
         'time_limit_minutes' => 'integer',
     ];
 
@@ -134,7 +143,19 @@ class ExamCategory extends Model
     }
 
     /**
-     * Check if this category is a time-limited quiz category
+     * Whether this category IS the canonical Quiz category (slug 'quiz').
+     * All new-engine behavior keys off this single source of truth — never
+     * scattered slug arrays.
+     */
+    public function isQuizCategory(): bool
+    {
+        return $this->slug === self::QUIZ_SLUG;
+    }
+
+    /**
+     * Legacy: whether this category was one of the historical time-limited
+     * quiz slugs (daily/weekly/monthly-quiz). Kept only for backward
+     * compatibility with legacy data — the canonical check is isQuizCategory().
      */
     public function isTimeLimitedQuiz(): bool
     {

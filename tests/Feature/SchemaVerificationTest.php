@@ -87,8 +87,6 @@ class SchemaVerificationTest extends TestCase
 
         // Misc
         'feedback'                   => 6,
-        'tutor_messages'             => 6,
-        'tutor_profiles'             => 6,
     ];
 
     /**

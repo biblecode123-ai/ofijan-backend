@@ -98,44 +98,65 @@ class PaymentController extends BaseController
 
     public function initiate(Request $request)
     {
-        $validator = \Validator::make($request->all(), [
-            'plan_id' => 'required|exists:plans,id',
-        ]);
+        try {
+            $validator = \Validator::make($request->all(), [
+                'plan_id' => 'required|exists:plans,id',
+            ]);
 
-        if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors()->toArray());
+            if ($validator->fails()) {
+                return $this->validationErrorResponse($validator->errors()->toArray());
+            }
+
+            $plan = Plan::findOrFail($request->plan_id);
+
+            if ((float) $plan->price <= 0) {
+                return $this->errorResponse('Cannot initiate payment for a free plan', 400);
+            }
+
+            $user = $request->user();
+
+            $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
+
+            return $this->createdResponse([
+                'payment' => $payment,
+                'plan'    => $plan,
+            ], 'Payment initiated successfully');
+        } catch (\Throwable $e) {
+            \Log::error('Payment initiate failed: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'plan_id' => $request->plan_id,
+                'trace'   => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse('Failed to initiate payment. Please try again.', 500);
         }
-
-        $plan = Plan::findOrFail($request->plan_id);
-
-        if ((float) $plan->price <= 0) {
-            return $this->errorResponse('Cannot initiate payment for a free plan', 400);
-        }
-
-        $user = $request->user();
-
-        $payment = $this->paymentService->createPayment($user, [
-            'plan_id'            => $plan->id,
-            'payment_account_id' => $request->payment_account_id,
-        ]);
-
-        return $this->createdResponse([
-            'payment' => $payment,
-            'plan'    => $plan,
-        ], 'Payment initiated successfully');
     }
 
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
+    {
+        try {
+            return $this->processPaymentProof($request, $telegramService);
+        } catch (\Throwable $e) {
+            \Log::error("Payment proof submission failed unexpectedly: " . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'trace'   => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse('Your payment system hit a temporary issue. Please try again in a few minutes.', 500);
+        }
+    }
+
+    private function processPaymentProof(Request $request, TelegramService $telegramService)
     {
         $validator = \Validator::make($request->all(), [
             'plan_id'            => 'required|exists:plans,id',
             'amount'             => 'required|numeric|min:0',
             'payment_account_id' => 'nullable|exists:payment_accounts,id',
-            'transaction_id'     => 'nullable|string|unique:subscription_payments,transaction_id',
+            'transaction_id'     => ['nullable', 'string', SubscriptionPayment::transactionIdUniqueRule($request->user()->id)],
             'payment_method'     => 'nullable|string|max:100',
             'screenshot'         => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
             'payment_date'       => 'nullable|date|before_or_equal:today',
             'notes'              => 'nullable|string|max:1000',
+        ], [
+            'transaction_id.unique' => SubscriptionPayment::TX_ID_UNIQUE_MESSAGE,
         ]);
 
         if ($validator->fails()) {
@@ -143,50 +164,64 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
-        $plan = Plan::findOrFail($request->plan_id);
+        $plan = Plan::where('is_active', true)->find($request->plan_id);
 
-        // Prevent duplicate pending requests for the same plan
-        $existingPending = SubscriptionPayment::where('user_id', $user->id)
-            ->where('plan_id', $plan->id)
-            ->whereIn('status', ['pending', 're_upload_requested'])
-            ->exists();
-
-        if ($existingPending) {
-            return $this->errorResponse(
-                'You already have a pending payment request for this plan. Please wait for it to be processed.',
-                409
-            );
+        if (!$plan) {
+            return $this->validationErrorResponse([
+                'plan_id' => ['The selected plan is not available for payment.'],
+            ]);
         }
 
-        $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
-        $paymentMethod = $request->payment_method ?? 'Manual';
+        if ((float) $plan->price <= 0) {
+            return $this->errorResponse('Cannot submit payment for a free plan', 400);
+        }
 
-        $path = $request->file('screenshot')->store('payments/proofs', 'public');
-
-        $payment = $this->paymentService->createPayment($user, [
-            'plan_id'            => $plan->id,
-            'payment_account_id' => $request->payment_account_id,
-            'amount'             => $request->amount,
-            'transaction_id'     => $transactionId,
-            'payment_method'     => $paymentMethod,
-            'screenshot'         => $path,
-            'payment_date'       => $request->payment_date,
-            'notes'              => $request->notes,
-        ]);
+        // The whole submission flow (reuse an open request OR create a fresh
+        // one, plus audit trail) lives in the shared service so the V1 and
+        // legacy APIs can never drift. Approved/rejected payments are never
+        // matched, so renewals create a new payment request.
+        try {
+            $path = $request->file('screenshot')->store('payments/proofs', 'public');
+        } catch (\Throwable $e) {
+            \Log::error("Payment screenshot storage failed: " . $e->getMessage());
+            return $this->errorResponse('Failed to upload payment screenshot. Please try again.', 500);
+        }
 
         try {
+            $payment = $this->paymentService->submitPaymentProof($user, [
+                'plan_id'            => $plan->id,
+                'payment_account_id' => $request->payment_account_id,
+                'amount'             => $request->amount,
+                'transaction_id'     => $request->transaction_id,
+                'payment_method'     => $request->payment_method,
+                'payment_date'       => $request->payment_date,
+                'notes'              => $request->notes,
+            ], $path);
+        } catch (\Throwable $e) {
+            \Log::error("Payment creation failed: " . $e->getMessage(), [
+                'user_id'  => $user->id,
+                'plan_id'  => $plan->id,
+                'trace'    => $e->getTraceAsString(),
+            ]);
+            // Never echo the exception (it may contain SQL / constraint text) to
+            // the student; the full detail is in the log above.
+            return $this->errorResponse('Failed to process payment. Please try again.', 500);
+        }
+
+        try {
+            $planName = $payment->plan?->name ?? $plan->name;
             $telegramService->notifyAdmins(
                 "💰 <b>New Manual Payment Proof</b>\n\n" .
                 "User: {$user->name}\n" .
                 "Email: {$user->email}\n" .
-                "Plan: {$payment->plan->name}\n" .
-                "Amount: {$request->amount} ETB\n" .
-                "Method: {$paymentMethod}\n" .
-                "TX ID: {$transactionId}\n" .
+                "Plan: {$planName}\n" .
+                "Amount: {$payment->amount} ETB\n" .
+                "Method: {$payment->payment_method}\n" .
+                "TX ID: {$payment->transaction_id}\n" .
                 ($request->payment_date ? "Payment Date: {$request->payment_date}\n" : '') .
                 "\nPlease review in Admin Panel."
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
@@ -203,10 +238,12 @@ class PaymentController extends BaseController
     {
         $validator = \Validator::make($request->all(), [
             'screenshot'     => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
-            'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id,' . $id,
+            'transaction_id' => ['nullable', 'string', SubscriptionPayment::transactionIdUniqueRule($request->user()->id, $id)],
             'payment_method' => 'nullable|string|max:100',
             'payment_date'   => 'nullable|date|before_or_equal:today',
             'notes'          => 'nullable|string|max:1000',
+        ], [
+            'transaction_id.unique' => SubscriptionPayment::TX_ID_UNIQUE_MESSAGE,
         ]);
 
         if ($validator->fails()) {
@@ -214,6 +251,20 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
+
+        // IDOR guard: a student may only re-upload their OWN payment request.
+        // Check ownership BEFORE storing the screenshot so a cross-student
+        // attempt returns 404 (not a 500 from the service's uncaught exception,
+        // and not a 403 that would leak payment existence) and never leaves an
+        // orphaned file on disk.
+        $payment = SubscriptionPayment::find($id);
+        if (!$payment || (int) $payment->user_id !== (int) $user->id) {
+            return $this->notFoundResponse('Payment request not found.');
+        }
+        if ($payment->status !== 're_upload_requested') {
+            return $this->errorResponse('This payment request is not awaiting re-upload.', 400);
+        }
+
         $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
         $payment = $this->paymentService->reUploadPayment($id, $user, [
@@ -233,7 +284,7 @@ class PaymentController extends BaseController
                 "TX ID: {$payment->transaction_id}\n" .
                 "\nPayment is now pending verification again."
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
@@ -392,24 +443,35 @@ class PaymentController extends BaseController
             );
         }
 
-        $admin   = $request->user();
-        $payment = $this->paymentService->approvePayment($id, $admin);
+        $admin = $request->user();
+        try {
+            $payment = $this->paymentService->approvePayment($id, $admin);
+        } catch (\Throwable $e) {
+            \Log::error("Api/V1/PaymentController approve error for ID {$id}: " . $e->getMessage());
+            return $this->errorResponse($e->getMessage(), 400);
+        }
 
         try {
-            $expiresAt = $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y');
+            $durationDays = $payment->plan?->duration_days ?? 30;
+            $expiresAt = $payment->approved_at ? $payment->approved_at->copy()->addDays($durationDays)->format('M d, Y') : now()->addDays($durationDays)->format('M d, Y');
+            $userName = $payment->user?->name ?? 'Student';
+            $planName = $payment->plan?->name ?? 'Premium Plan';
             $telegramService->notifyAdmins(
                 "✅ <b>Payment Approved!</b>\n\n" .
-                "User: {$payment->user->name}\n" .
-                "Plan: {$payment->plan->name}\n" .
+                "User: {$userName}\n" .
+                "Plan: {$planName}\n" .
                 "Premium active until: {$expiresAt}"
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
+        $durationDays = $payment->plan?->duration_days ?? 30;
+        $approvedAt = $payment->approved_at ?? now();
+
         return $this->successResponse([
             'payment'       => $payment,
-            'premium_until' => $payment->approved_at->addDays($payment->plan->duration_days)->toISOString(),
+            'premium_until' => $approvedAt->copy()->addDays($durationDays)->toISOString(),
         ], 'Payment approved successfully. Premium subscription activated.');
     }
 

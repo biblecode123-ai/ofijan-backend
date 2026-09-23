@@ -8,6 +8,7 @@ use App\Models\StudySession;
 use App\Services\StudyPlanService;
 use Illuminate\Http\Request;
 use App\Http\Requests\RescheduleStudyPlanTaskRequest;
+use Carbon\Carbon;
 
 class StudyPlanTaskController extends Controller
 {
@@ -25,7 +26,7 @@ class StudyPlanTaskController extends Controller
         $task = StudyPlanTask::findOrFail($id);
 
         // Ensure user owns this task via study plan
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -63,7 +64,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -100,7 +101,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -134,7 +135,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::with('target')->findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -156,7 +157,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::with('target')->findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -173,7 +174,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -196,7 +197,7 @@ class StudyPlanTaskController extends Controller
     {
         $task = StudyPlanTask::findOrFail($id);
 
-        if ($task->studyPlan->student_id !== (auth()->id() ?? 1)) {
+        if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

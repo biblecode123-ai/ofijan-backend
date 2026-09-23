@@ -88,7 +88,6 @@ class PsychologyChapter3Seeder extends Seeder
     {
         $answerText = $q['options'][$q['correct']] ?? null;
         $question = Question::create([
-            'exam_id' => $examId,
             'topic_id' => $this->topicMap[$q['topic']],
             'sub_topic_id' => isset($q['subtopic']) ? ($this->subtopicMap[$q['subtopic']] ?? null) : null,
             'question_text' => $q['text'],
@@ -100,6 +99,12 @@ class PsychologyChapter3Seeder extends Seeder
             'approved' => true,
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+        DB::table('exam_questions')->insert([
+            'exam_id' => $examId,
+            'question_id' => $question->id,
+            'order_number' => $order,
+            'points' => 1,
         ]);
         foreach ($q['options'] as $i => $opt) {
             QuestionOption::create([

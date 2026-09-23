@@ -22,6 +22,7 @@ class UpdateExamRequest extends FormRequest
             'passing_percentage' => 'sometimes|nullable|integer|min:0|max:100',
             'category_id' => 'sometimes|required|exists:exam_categories,id',
             'department_id' => 'sometimes|nullable|exists:departments,id',
+            'course_id' => 'nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
         ];
     }

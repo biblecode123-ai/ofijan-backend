@@ -6,22 +6,56 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class DepartmentController extends BaseController
 {
     /**
      * Get all departments for dropdowns (unpaginated).
+     * Supports ?search= query parameter and ?category_id= filter.
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function listAll(): JsonResponse
+    public function listAll(Request $request): JsonResponse
     {
         try {
-            $departments = Department::with('examCategory')->orderBy('name', 'asc')->get();
+            $query = Department::with('examCategory')->orderBy('name', 'asc');
+
+            if ($request->has('search') && $request->search !== '') {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('abbreviation', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->has('category_id') && $request->category_id !== '') {
+                $query->where('exam_category_id', $request->category_id);
+            }
+
+            $departments = $query->get();
+
+            // Add category_label for frontend display
+            $departments->transform(function ($dept) {
+                $dept->category_label = $dept->examCategory?->slug === 'coc' ? 'COC' : null;
+                return $dept;
+            });
+
             return $this->successResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments list');
         }
+    }
+
+    /**
+     * Correlated subquery: distinct questions across this
+     * department's non-deleted exams (the exam_questions pivot - the same
+     * basis the student-facing exam listing uses, so the numbers reconcile).
+     */
+    private function questionsCountSql(): string
+    {
+        return '(select count(distinct `exam_questions`.`question_id`) from `exam_questions` inner join `exams` on `exams`.`id` = `exam_questions`.`exam_id`'
+            . ' where `exams`.`department_id` = `departments`.`id` and `exams`.`deleted_at` is null)';
     }
 
     /**
@@ -32,7 +66,12 @@ class DepartmentController extends BaseController
     public function index(): JsonResponse
     {
         try {
-            $departments = Department::with(['college', 'examCategory'])->withCount('exams')->paginate(10);
+            $departments = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->with(['college', 'examCategory'])
+                ->withCount('exams')
+                ->paginate(10);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments');
@@ -48,7 +87,10 @@ class DepartmentController extends BaseController
     public function indexByCollege($collegeId): JsonResponse
     {
         try {
-            $departments = Department::where('college_id', $collegeId)
+            $departments = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->where('college_id', $collegeId)
                 ->with('examCategory')
                 ->withCount('exams')
                 ->paginate(10);
@@ -67,7 +109,12 @@ class DepartmentController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $department = Department::with(['college', 'examCategory', 'exams'])->findOrFail($id);
+            $department = Department::query()
+                ->select('departments.*')
+                ->selectRaw($this->questionsCountSql() . ' as questions_count')
+                ->with(['college', 'examCategory', 'exams'])
+                ->withCount('exams')
+                ->findOrFail($id);
             return $this->successResponse($department, 'Department retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Department not found');
@@ -85,15 +132,44 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'required|exists:colleges,id',
             'name' => 'required|string|max:255',
-            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            // Required on create: departments are always categorized (the
+            // observer enforces the same invariant for non-HTTP writers).
+            'exam_category_id' => 'required|integer|exists:exam_categories,id',
+            'category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'description' => 'sometimes|nullable|string',
         ]);
 
         try {
-            $department = Department::create($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
-            return $this->createdResponse($department, 'Department created successfully');
+            $department = Department::create($this->departmentPayload($request));
+            return $this->createdResponse($department->load('examCategory'), 'Department created successfully');
+        } catch (ValidationException $e) {
+            // The observer's invariant guard must surface as a 422, not a 500.
+            throw $e;
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create department');
         }
+    }
+
+    /**
+     * Normalize the write payload: accept exam_category_id (canonical) with
+     * category_id as an alias, and carry description where provided.
+     */
+    private function departmentPayload(Request $request): array
+    {
+        $data = $request->only(['name', 'abbreviation', 'college_id', 'exam_category_id', 'description']);
+
+        if (!array_key_exists('exam_category_id', $data) || $data['exam_category_id'] === null) {
+            if ($request->filled('category_id')) {
+                $data['exam_category_id'] = $request->integer('category_id');
+            }
+        }
+
+        // Explicit null clears the assignment; absent key leaves it untouched.
+        if ($request->exists('exam_category_id') && $request->input('exam_category_id') === null && !$request->filled('category_id')) {
+            $data['exam_category_id'] = null;
+        }
+
+        return $data;
     }
 
     /**
@@ -108,14 +184,28 @@ class DepartmentController extends BaseController
         $request->validate([
             'college_id' => 'sometimes|required|exists:colleges,id',
             'name' => 'sometimes|required|string|max:255',
-            'exam_category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            // Required on update only when changing the category (an existing
+            // department already has one); explicit null would strip the
+            // category, which the invariant forbids. If provided it must be a
+            // real category.
+            'exam_category_id' => [
+                $request->exists('exam_category_id') ? 'required' : 'sometimes',
+                'nullable',
+                'integer',
+                'exists:exam_categories,id',
+            ],
+            'category_id' => 'sometimes|nullable|exists:exam_categories,id',
+            'description' => 'sometimes|nullable|string',
         ]);
 
         try {
             $department = Department::findOrFail($id);
-            $department->update($request->only(['name', 'abbreviation', 'college_id', 'exam_category_id']));
-            $department->refresh();
+            $department->update($this->departmentPayload($request));
+            $department->refresh()->load('examCategory');
             return $this->successResponse($department, 'Department updated successfully');
+        } catch (ValidationException $e) {
+            // The observer's invariant guard must surface as a 422, not a 500.
+            throw $e;
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update department');
         }

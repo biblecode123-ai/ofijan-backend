@@ -16,6 +16,10 @@ use Illuminate\Support\Str;
 
 class PublicExamController extends BaseController
 {
+    public function __construct()
+    {
+    }
+
     /**
      * Determine the question limit based on user type and feature settings.
      *
@@ -27,8 +31,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestQuestionLimit();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
-            return -1; // Premium user — unlimited
+        if ($user->isPremium()) {
+            return -1; // Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumQuestionLimit();
@@ -45,8 +49,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
-            return -1; // Premium user — unlimited
+        if ($user->isPremium()) {
+            return -1; // Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumExamLimitPerDay();
@@ -112,11 +116,11 @@ class PublicExamController extends BaseController
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $isPremium = $user && $user->isPremium();
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         // Search by title
@@ -137,6 +141,9 @@ class PublicExamController extends BaseController
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter: hide premium/tutorial/specific exams the user cannot access
+        \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+
         // If not premium, hide quiz/daily-quiz category exams from the main list
         if (! $isPremium) {
             $query->whereHas('category', function ($q) {
@@ -152,6 +159,7 @@ class PublicExamController extends BaseController
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
+                    'audience' => $exam->audience ?? 'public',
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
@@ -201,7 +209,7 @@ class PublicExamController extends BaseController
         }
 
         $exam = Exam::with(['category', 'createdBy'])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
 
         return response()->json([
@@ -239,6 +247,11 @@ class PublicExamController extends BaseController
             }
 
             $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
+            // SECURITY: Answer keys are NEVER exposed through this endpoint.
+            // Study mode answers should only be available after submission via
+            // the results endpoint, not before. This prevents students from
+            // seeing correct answers by adding ?mode=study to the URL.
+            $revealAnswerKey = false;
 
             if ($exam->isGaming() || $isQuiz) {
                 if (! $user) {
@@ -250,8 +263,7 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-                if (! $isPremium) {
+                if (! $user->isPremium()) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -304,7 +316,7 @@ class PublicExamController extends BaseController
                             'exam_title' => $exam->exam_title,
                             'total_time' => $exam->total_time,
                         ],
-                        'questions' => $limitedQuestions->map(function ($question) use ($request) {
+                        'questions' => $limitedQuestions->map(function ($question) use ($request, $revealAnswerKey) {
                             return [
                                 'id' => $question->id,
                                 'order_number' => $question->order_number,
@@ -313,8 +325,8 @@ class PublicExamController extends BaseController
                                     'id' => $question->id,
                                     'question_text' => $question->question_text,
                                     'question_type' => $question->question_type,
-                                    'explanation' => $question->explanation,
-                                    'answer' => $question->answer, // Add answer field for evaluation fallback
+                                    'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                    'answer' => $revealAnswerKey ? $question->answer : null,
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
@@ -324,12 +336,14 @@ class PublicExamController extends BaseController
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'options' => $question->options->map(function ($option) use ($request) {
+                                    'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
                                         $data = [
                                             'id' => $option->id,
                                             'option_text' => $option->option_text,
                                         ];
-                                        if ($request->get('mode') === 'study') {
+                                        // Answer-key protection: is_correct is only
+                                        // revealed to non-quiz study-mode requests.
+                                        if ($revealAnswerKey && $request->get('mode') === 'study') {
                                             $data['is_correct'] = (bool)$option->is_correct;
                                         }
                                         return $data;
@@ -360,7 +374,7 @@ class PublicExamController extends BaseController
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request) {
+                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey) {
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -369,18 +383,20 @@ class PublicExamController extends BaseController
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
-                                'explanation' => $question->explanation,
-                                'answer' => $question->answer, // Add answer field for evaluation fallback
+                                'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                'answer' => $revealAnswerKey ? $question->answer : null,
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) use ($request) {
+                                'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
                                     $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
-                                    if ($request->get('mode') === 'study') {
+                                    // Answer-key protection: is_correct is only
+                                    // revealed to non-quiz study-mode requests.
+                                    if ($revealAnswerKey && $request->get('mode') === 'study') {
                                         $data['is_correct'] = (bool)$option->is_correct;
                                     }
                                     return $data;
@@ -437,8 +453,7 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (! $isPremium) {
+            if (! $user->isPremium()) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
@@ -533,6 +548,7 @@ class PublicExamController extends BaseController
         $attemptData = [
             'exam_id' => $id,
             'start_time' => now(),
+            'expires_at' => $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionsToAttempt,
@@ -553,6 +569,7 @@ class PublicExamController extends BaseController
                 'exam_mode_id' => $attempt->exam_mode_id,
                 'mode' => $mode, // Keep for backward compatibility in response
                 'start_time' => $attempt->start_time,
+                'expires_at' => $attempt->expires_at,
             ],
             'remaining_attempts' => $this->getRemainingAttempts($user) - 1,
             'access_info' => [
@@ -592,13 +609,31 @@ class PublicExamController extends BaseController
         // Get user if authenticated
         $user = $request->user();
 
-        // Verify the attempt belongs to this user/guest session
-        if ($user && $attempt->student_id != $user->id) {
+        // Verify the attempt belongs to this user/guest session (the column
+        // is user_id on exam_attempts; student_id does not exist there).
+        if ($user && $attempt->user_id != $user->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         if (! $user && $attempt->session_id != $request->ip()) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Quiz-category exams enforce the attempt timer server-side: late
+        // submissions are rejected instead of accepted as normal answers.
+        // (Non-quiz exams keep their historical behavior — no regression.)
+        $attemptExam = Exam::with('category')->find($attempt->exam_id);
+        if ($attemptExam) {
+            $attempt->setRelation('exam', $attemptExam); // avoids a second query in hasTimeExpired()
+        }
+        if ($attemptExam?->category?->isQuizCategory() && $attempt->hasTimeExpired()) {
+            $attempt->update(['time_expired' => true]);
+
+            return response()->json([
+                'message' => 'Quiz time expired',
+                'error' => 'The time limit for this quiz attempt has expired.',
+                'code' => 'ATTEMPT_EXPIRED',
+            ], 403);
         }
 
         // Process submission server-side using ExamSubmissionService
@@ -659,7 +694,7 @@ class PublicExamController extends BaseController
 
         // Optimized query - only load necessary data
         $query = Exam::where('category_id', $categoryId)
-            ->select(['id', 'exam_title', 'total_time', 'category_id', 'department_id', 'course_id', 'created_at'])
+            ->select(['id', 'exam_title', 'total_time', 'academic_year', 'category_id', 'department_id', 'course_id', 'created_at'])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
@@ -669,7 +704,7 @@ class PublicExamController extends BaseController
             ->with(['course' => function($query) {
                 $query->select(['id', 'name', 'code']);
             }])
-            ->withCount(['questions', 'questionsLegacy'])
+            ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
         if ($request->has('query')) {
@@ -681,6 +716,9 @@ class PublicExamController extends BaseController
             $query->where('department_id', $request->dept_id);
         }
 
+        // Audience filter: hide premium/tutorial/specific exams the user cannot access
+        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+
         $exams = $query->paginate($perPage);
 
         return response()->json([
@@ -689,8 +727,10 @@ class PublicExamController extends BaseController
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
+                    'academic_year' => $exam->academic_year,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
+                    'audience' => $exam->audience ?? 'public',
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'name' => $exam->category->name,

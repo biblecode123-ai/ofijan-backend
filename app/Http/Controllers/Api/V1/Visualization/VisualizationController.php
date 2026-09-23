@@ -49,6 +49,9 @@ class VisualizationController extends BaseController
             $visualization = $service->generateForQuestion($question);
 
             return $this->successResponse($visualization, 'Visualization generated successfully');
+        } catch (\RuntimeException $e) {
+            // AI service not configured or API key missing — return 503
+            return $this->errorResponse('AI service unavailable: ' . $e->getMessage(), 503);
         } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to generate visualization', $e);
         }
@@ -65,6 +68,8 @@ class VisualizationController extends BaseController
             $visualization = $service->generateForQuestion($question, force: true);
 
             return $this->successResponse($visualization, 'Visualization regenerated successfully');
+        } catch (\RuntimeException $e) {
+            return $this->errorResponse('AI service unavailable: ' . $e->getMessage(), 503);
         } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to regenerate visualization', $e);
         }

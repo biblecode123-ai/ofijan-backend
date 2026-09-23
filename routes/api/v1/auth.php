@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\GoogleAuthController;
+use App\Http\Controllers\Api\V1\Auth\TelegramAuthController;
+use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,14 +33,44 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
 
+// ---------- TELEGRAM LOGIN (v1 only; see AUTH_AUDIT.md F-9) ----------
+Route::post('/auth/telegram', [TelegramAuthController::class, 'login'])
+    ->middleware('throttle:5,1');
+
+// Telegram-first registration: creates a student account from a verified
+// widget payload when the identity has no Ofijan account yet.
+Route::post('/auth/telegram/register', [TelegramAuthController::class, 'register'])
+    ->middleware('throttle:5,1');
+
+// ---------- EMAIL VERIFICATION ----------
+// Signed (signature+expiry validated by middleware) and unauthenticated by
+// design: the link arrives by email.
+Route::get('/auth/email/verify/{userId}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->name('auth.email.verify')
+    ->middleware('signed');
+
 // ---------- PROTECTED AUTH ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::get('/auth/me', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
+    // First-time password setup for social sign-ups (no current password known).
+    Route::post('/set-password', [AuthController::class, 'setPassword'])
+        ->middleware('throttle:5,1');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+
+    // Telegram account linking (identity binding for the signed-in user)
+    Route::post('/auth/telegram/link', [TelegramAuthController::class, 'link'])
+        ->middleware('throttle:5,1');
+    Route::delete('/auth/telegram', [TelegramAuthController::class, 'unlink'])
+        ->middleware('throttle:5,1');
+    Route::get('/auth/telegram/status', [TelegramAuthController::class, 'status']);
+
+    // Email verification resend (throttled per-user; see verification-resend limiter)
+    Route::post('/auth/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:verification-resend');
 
     // Google Account Linking
     Route::get('/auth/google/link', [GoogleAuthController::class, 'linkGoogleAccount']);

@@ -23,8 +23,12 @@ class SubscriptionService
 
     public function makePremium(User $user, User $admin, int $durationDays = 365): array
     {
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
+            ? $user->premium_expires_at
+            : now();
+
+        $startDate = $baseDate;
+        $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
@@ -38,21 +42,14 @@ class SubscriptionService
             'created_by' => $admin->id,
         ]);
 
-        $currentExpiration = $user->premium_expires_at;
-        $newExpiration = $endDate;
-
-        if ($currentExpiration && $currentExpiration > now()) {
-            $newExpiration = $currentExpiration->addDays($durationDays);
-        }
-
         $user->update([
             'is_premium' => true,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
 
         return [
             'subscription' => $subscription,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ];
     }
 
@@ -112,8 +109,12 @@ class SubscriptionService
 
     public function giveaway(User $user, User $admin, int $durationDays = 365): array
     {
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
+            ? $user->premium_expires_at
+            : now();
+
+        $startDate = $baseDate;
+        $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
@@ -127,21 +128,14 @@ class SubscriptionService
             'created_by' => $admin->id,
         ]);
 
-        $currentExpiration = $user->premium_expires_at;
-        $newExpiration = $endDate;
-
-        if ($currentExpiration && $currentExpiration > now()) {
-            $newExpiration = $currentExpiration->addDays($durationDays);
-        }
-
         $user->update([
             'is_premium' => true,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ]);
 
         return [
             'subscription' => $subscription,
-            'premium_expires_at' => $newExpiration,
+            'premium_expires_at' => $endDate,
         ];
     }
 
@@ -174,10 +168,8 @@ class SubscriptionService
                 ->whereHas('role', function ($q) {
                     $q->where('slug', 'student');
                 })
-                ->where(function ($q) use ($now) {
-                    $q->where('premium_expires_at', '>', $now)
-                      ->orWhereNull('premium_expires_at');
-                })->count();
+                ->where('premium_expires_at', '>', $now)
+                ->count();
 
             $paidPremiumCount = User::whereHas('subscriptions', function ($q) use ($now) {
                 $q->where('status', 'active')
@@ -226,10 +218,7 @@ class SubscriptionService
     public function getPremiumUsers(int $limit = 10): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
         $query = User::where('is_premium', true)
-            ->where(function ($query) {
-                $query->where('premium_expires_at', '>', Carbon::now())
-                    ->orWhereNull('premium_expires_at');
-            });
+            ->where('premium_expires_at', '>', Carbon::now());
 
         $premiumUsers = $query->with([
             'subscriptions.plan' => function ($query) {

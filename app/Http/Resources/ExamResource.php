@@ -21,8 +21,18 @@ class ExamResource extends JsonResource
             'has_password' => $this->password ? true : false,
             'is_active' => $this->is_active ?? true,
             'is_premium' => $this->is_premium ?? false,
+            'audience' => $this->audience ?? 'public',
+            'audience_user_ids' => $this->when($this->relationLoaded('audienceAssignments'), function () {
+                return $this->audienceAssignments->pluck('user_id');
+            }),
             'total_time' => $this->total_time,
+            // Academic year label (e.g. "2017 E.C."); null when unclassified.
+            'academic_year' => $this->academic_year,
             'passing_percentage' => $this->passing_percentage ?? 50,
+            // Quiz-specific availability window + optional League (null for non-quiz)
+            'active_from' => $this->active_from,
+            'active_until' => $this->active_until,
+            'league_id' => $this->league_id,
             'category_id' => $this->category_id,
             'department_id' => $this->department_id,
             'course_id' => $this->course_id,
@@ -30,6 +40,20 @@ class ExamResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'questions_count' => $this->whenCounted('questions') ?? ($this->questions_count ?? 0),
+
+            // Effective allowed attempt modes. Explicit per-exam configuration
+            // wins; otherwise the category-derived defaults are returned so the
+            // student UI shows exactly what the backend will accept.
+            'allowed_modes' => $this->when(
+                $this->relationLoaded('allowedModes') || $this->relationLoaded('category'),
+                function () {
+                    try {
+                        return $this->getAllowedModeNames();
+                    } catch (\Throwable $e) {
+                        return ['test', 'study'];
+                    }
+                }
+            ),
 
             'is_time_limited_quiz' => $this->when($this->category, function () {
                 try {
@@ -75,6 +99,15 @@ class ExamResource extends JsonResource
                     'category_name' => $this->category->category_name ?? $this->category->name,
                     'slug' => $this->category->slug,
                     'description' => $this->category->description,
+                ];
+            }),
+
+            'league' => $this->whenLoaded('league', function () {
+                if (!$this->league) return null;
+                return [
+                    'id' => $this->league->id,
+                    'name' => $this->league->name,
+                    'slug' => $this->league->slug,
                 ];
             }),
 

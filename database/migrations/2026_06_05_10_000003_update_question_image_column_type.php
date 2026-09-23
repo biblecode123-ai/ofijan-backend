@@ -13,6 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
+        $driver = \DB::getDriverName();
+        if ($driver === 'sqlite') {
+            // SQLite doesn't support MODIFY COLUMN — skip (column is already flexible)
+            return;
+        }
         // Use raw SQL to avoid Doctrine DBAL enum type issues
         \DB::statement("ALTER TABLE questions MODIFY COLUMN question_image LONGTEXT NULL");
     }
@@ -24,6 +29,10 @@ return new class extends Migration
      */
     public function down()
     {
+        $driver = \DB::getDriverName();
+        if ($driver === 'sqlite') {
+            return;
+        }
         // Use raw SQL to avoid Doctrine DBAL enum type issues
         \DB::statement("ALTER TABLE questions MODIFY COLUMN question_image VARCHAR(255) NULL");
     }

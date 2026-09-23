@@ -2,7 +2,9 @@
 
 namespace App\Services\Affiliate;
 
+use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateWallet;
+use App\Models\Affiliate\AffiliateWithdrawal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -98,7 +100,7 @@ class WalletService
     {
         $wallet = $this->getOrCreate($promoterId);
 
-        $pendingWithdrawals = \App\Models\Affiliate\AffiliateWithdrawal::where('promoter_id', $promoterId)
+        $pendingWithdrawals = AffiliateWithdrawal::where('promoter_id', $promoterId)
             ->whereIn('status', ['pending', 'approved'])
             ->sum('amount');
 
@@ -115,7 +117,7 @@ class WalletService
      */
     public function updateAllBalances(): array
     {
-        $promoters = \App\Models\Affiliate\AffiliatePromoter::where('status', 'active')->get();
+        $promoters = AffiliatePromoter::where('status', 'active')->get();
         $results = ['updated' => 0, 'errors' => 0];
 
         foreach ($promoters as $promoter) {

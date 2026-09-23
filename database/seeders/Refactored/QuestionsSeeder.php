@@ -1,10 +1,7 @@
 <?php
-
 namespace Database\Seeders\Refactored;
-
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
 class QuestionsSeeder extends Seeder
 {
     public function run(): void
@@ -12,115 +9,103 @@ class QuestionsSeeder extends Seeder
         try {
             DB::beginTransaction();
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-            echo "Clearing questions & exam_questions tables...\n";
-            DB::table('questions')->delete();
-            DB::table('exam_questions')->delete();
-            try {
-                echo "Seeding questions...\n";
-                $allPivotData = [];
-
-                for ($i = 1; $i <= 48; $i++) {
-                    $method = "seedPart{$i}";
-                    if (method_exists($this, $method)) {
-                        $rows = $this->$method();
-                        $processed = [];
-                        foreach ($rows as $row) {
-                            $examId = $row['exam_id'] ?? null;
-                            unset($row['exam_id']);
-                            $processed[] = $row;
-                            if ($examId) {
-                                $allPivotData[] = [
-                                    'exam_id'      => $examId,
-                                    'question_id'  => $row['id'],
-                                    'order_number' => $row['order_number'] ?? 0,
-                                    'points'       => $row['points'] ?? 1,
-                                    'created_at'   => $row['created_at'] ?? now(),
-                                    'updated_at'   => $row['updated_at'] ?? now(),
-                                ];
-                            }
+            echo "Seeding questions...\n";
+            $allPivotData = [];
+            for ($i = 1; $i <= 48; $i++) {
+                $method = "seedPart{$i}";
+                if (method_exists($this, $method)) {
+                    $rows = $this->$method();
+                    $processed = [];
+                    foreach ($rows as $row) {
+                        $examId = $row['exam_id'] ?? 1;
+                        if (!$examId) {
+                            $examId = 1;
                         }
-                        DB::table('questions')->insertOrIgnore($processed);
+                        if (!isset($row['topic_id']) || $row['topic_id'] === null) {
+                            $row['topic_id'] = 1;
+                        }
+                        unset($row['exam_id']);
+                        $processed[] = $row;
+                        $allPivotData[] = [
+                            'exam_id'      => $examId,
+                            'question_id'  => $row['id'],
+                            'order_number' => $row['order_number'] ?? 0,
+                            'points'       => $row['points'] ?? 1,
+                        ];
                     }
+                    DB::table('questions')->insertOrIgnore($processed);
                 }
-
-                DB::commit();
-                echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
-
-                echo "Syncing exam_questions pivot table...\n";
-                if (!empty($allPivotData)) {
-                    foreach (array_chunk($allPivotData, 1000) as $chunk) {
-                        DB::table('exam_questions')->insertOrIgnore($chunk);
-                    }
-                    echo "Synced " . count($allPivotData) . " questions to exam_questions pivot table.\n";
-                } else {
-                    echo "No pivot data to sync.\n";
-                }
-            } catch (\Exception $e) {
-                if (DB::transactionLevel() > 0) {
-                    DB::rollBack();
-                }
-                throw $e;
             }
+            echo "Syncing exam_questions pivot table...\n";
+            if (!empty($allPivotData)) {
+                foreach (array_chunk($allPivotData, 1000) as $chunk) {
+                    DB::table('exam_questions')->insertOrIgnore($chunk);
+                }
+                echo "Synced " . count($allPivotData) . " questions to exam_questions pivot table.\n";
+            } else {
+                echo "No pivot data to sync.\n";
+            }
+            DB::commit();
+            echo "Successfully seeded " . DB::table('questions')->count() . " questions.\n";
         } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
             echo "Error seeding questions: " . $e->getMessage() . "\n";
             throw $e;
         } finally {
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
     }
-
     private function seedPart1(): array
     {
         $data = [
-            ['id' => 1, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of bjhjv',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 2, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 3, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 4, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 5, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
-            ['id' => 6, 'created_by' => 16, 'question_text' => 'addis tyake?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:02:50', 'updated_at' => '2023-04-10 03:02:50', 'deleted_at' => NULL],
+            ['id' => 1, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of ',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
+            ['id' => 2, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
+            ['id' => 3, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
+            ['id' => 4, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
+            ['id' => 5, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-09 02:07:17', 'updated_at' => '2023-04-09 02:07:17', 'deleted_at' => NULL],
             ['id' => 7, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 8, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 9, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 10, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
-            ['id' => 11, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 8, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 9, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 10, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
+            ['id' => 11, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-10 03:04:12', 'updated_at' => '2023-04-10 03:04:12', 'deleted_at' => NULL],
             ['id' => 12, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'new ?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-12 09:53:41', 'updated_at' => '2023-04-12 09:53:41', 'deleted_at' => NULL],
-            ['id' => 13, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'hey hey hey?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:01:06', 'updated_at' => '2023-04-22 14:01:06', 'deleted_at' => NULL],
             ['id' => 14, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
-            ['id' => 15, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
-            ['id' => 16, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
-            ['id' => 17, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
-            ['id' => 18, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
+            ['id' => 15, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
+            ['id' => 16, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
+            ['id' => 17, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
+            ['id' => 18, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:14', 'updated_at' => '2023-04-22 14:49:14', 'deleted_at' => NULL],
             ['id' => 19, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
-            ['id' => 20, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
-            ['id' => 21, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
-            ['id' => 22, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
-            ['id' => 23, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
+            ['id' => 20, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
+            ['id' => 21, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
+            ['id' => 22, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
+            ['id' => 23, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:30', 'updated_at' => '2023-04-22 14:49:30', 'deleted_at' => NULL],
             ['id' => 24, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
-            ['id' => 25, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
-            ['id' => 26, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
-            ['id' => 27, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
-            ['id' => 28, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
+            ['id' => 25, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
+            ['id' => 26, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
+            ['id' => 27, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
+            ['id' => 28, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:49:50', 'updated_at' => '2023-04-22 14:49:50', 'deleted_at' => NULL],
             ['id' => 29, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
-            ['id' => 30, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
-            ['id' => 31, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
-            ['id' => 32, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
-            ['id' => 33, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
+            ['id' => 30, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
+            ['id' => 31, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
+            ['id' => 32, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
+            ['id' => 33, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:43', 'updated_at' => '2023-04-22 14:51:43', 'deleted_at' => NULL],
             ['id' => 34, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
-            ['id' => 35, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
-            ['id' => 36, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
-            ['id' => 37, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
-            ['id' => 38, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
+            ['id' => 35, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
+            ['id' => 36, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
+            ['id' => 37, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
+            ['id' => 38, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:51:56', 'updated_at' => '2023-04-22 14:51:56', 'deleted_at' => NULL],
             ['id' => 39, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
-            ['id' => 40, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
-            ['id' => 41, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
-            ['id' => 42, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
-            ['id' => 43, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
+            ['id' => 40, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
+            ['id' => 41, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
+            ['id' => 42, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
+            ['id' => 43, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:54:07', 'updated_at' => '2023-04-22 14:54:07', 'deleted_at' => NULL],
             ['id' => 44, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'MOV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
-            ['id' => 45, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
-            ['id' => 46, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
-            ['id' => 47, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
-            ['id' => 48, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
+            ['id' => 45, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
+            ['id' => 46, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
+            ['id' => 47, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
+            ['id' => 48, 'exam_id' =>  1, 'created_by' => 16, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-22 14:55:01', 'updated_at' => '2023-04-22 14:55:01', 'deleted_at' => NULL],
             ['id' => 49, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'The computer network is\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 06:44:46', 'updated_at' => '2025-05-29 05:53:48', 'deleted_at' => NULL],
             ['id' => 50, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'FDDI used which type of physical topology?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 06:46:25', 'updated_at' => '2023-04-24 06:46:25', 'deleted_at' => NULL],
             ['id' => 51, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'FTP stands for\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 06:48:47', 'updated_at' => '2023-04-24 06:48:47', 'deleted_at' => NULL],
@@ -142,7 +127,6 @@ class QuestionsSeeder extends Seeder
             ['id' => 67, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'The loss in signal power as light travels down the fiber is called .............\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 07:38:07', 'updated_at' => '2023-04-24 07:38:07', 'deleted_at' => NULL],
             ['id' => 68, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following TCP/IP protocols is used for transferring files form one machine to another.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 07:39:31', 'updated_at' => '2023-04-24 07:39:32', 'deleted_at' => NULL],
             ['id' => 69, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'A network that needs human beings to manually route signals is called....\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 07:45:40', 'updated_at' => '2023-04-24 07:45:40', 'deleted_at' => NULL],
-            ['id' => 128, 'exam_id' =>  12, 'created_by' =>  53, 'question_text' => 'Another question with correct answer C\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-28 17:03:04', 'updated_at' => '2023-04-28 17:03:04', 'deleted_at' => NULL],
             ['id' => 72, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the transport layer protocols is connectionless?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 07:52:42', 'updated_at' => '2023-04-27 10:38:37', 'deleted_at' => NULL],
             ['id' => 73, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following applications allows a user to access and change remote files without actual transfer?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 08:03:19', 'updated_at' => '2023-04-24 08:03:19', 'deleted_at' => NULL],
             ['id' => 74, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'The data unit in the TCP/IP layer called a .... \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 08:06:36', 'updated_at' => '2023-04-24 08:06:36', 'deleted_at' => NULL],
@@ -158,13 +142,10 @@ class QuestionsSeeder extends Seeder
             ['id' => 84, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'State whether the following is True or False.\\ \\ \\ \\ i) In bus topology, heavy Network traffic slows down the bus speed.\\ \\ \\ \\ ii) It is multipoint configuration. \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 10:27:48', 'updated_at' => '2023-04-24 10:27:48', 'deleted_at' => NULL],
             ['id' => 85, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following is the logical topology?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 10:38:08', 'updated_at' => '2023-04-24 10:38:08', 'deleted_at' => NULL],
             ['id' => 86, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following is/ are the drawbacks of Ring Topology?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 11:14:09', 'updated_at' => '2023-04-27 10:35:07', 'deleted_at' => NULL],
-            ['id' => 127, 'exam_id' =>  12, 'created_by' =>  53, 'question_text' => 'This is testing question with correct answer A\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-28 17:01:57', 'updated_at' => '2023-04-28 17:01:57', 'deleted_at' => NULL],
             ['id' => 87, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following is not the layer of TCP/IP protocol?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 11:18:09', 'updated_at' => '2023-04-27 10:35:49', 'deleted_at' => NULL],
             ['id' => 88, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Address use 7 bits for the network and 24 bits for the host portion of the IP address.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 11:19:38', 'updated_at' => '2023-04-27 11:19:26', 'deleted_at' => NULL],
-            ['id' => 125, 'exam_id' =>  11, 'created_by' =>  14, 'question_text' => 'what is computer\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-28 10:09:54', 'updated_at' => '2023-04-28 10:09:54', 'deleted_at' => NULL],
             ['id' => 90, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Addresses are reserved for multicasting.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 11:51:25', 'updated_at' => '2023-04-27 10:41:14', 'deleted_at' => NULL],
             ['id' => 91, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'State the following statement is true or false.\\ \\ \\ \\ i) In class B addresses a total of more than 1 billion addresses can be formed.\\ \\ \\ \\ ii) Class E addresses are reserved for future or experimental use.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 11:53:25', 'updated_at' => '2023-04-27 10:42:27', 'deleted_at' => NULL],
-            ['id' => 126, 'exam_id' =>  11, 'created_by' =>  14, 'question_text' => 'what is AI?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-28 10:10:34', 'updated_at' => '2023-04-28 10:26:06', 'deleted_at' => NULL],
             ['id' => 124, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'TCP/IP .................. layer corresponds to the OSI models to three layers. \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-27 10:32:58', 'updated_at' => '2023-04-27 10:32:58', 'deleted_at' => NULL],
             ['id' => 96, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following statement is true?\\ \\ \\ \\ i) An address with all bits 1 is interpreted as all networks.\\ \\ \\ \\ ii) The class A network 128.0.0.0 is defined as the loopback network.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 12:30:53', 'updated_at' => '2023-04-27 10:42:49', 'deleted_at' => NULL],
             ['id' => 97, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Match the following IEEE No to their corresponding Name for IEEE 802 standards for LANs.\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ i) 802.3\\ \\ \\ \\ ii) 802.11\\ \\ \\ \\ iii) 802.15.1\\ \\ \\ \\ iv) 802.16\\ \\ \\ \\ \\ \\ a) WiFi\\ \\ \\ \\ b) WiMa\\ \\ \\ \\ c) Ethernet\\ \\ \\ \\ d) Bluetooth\\ \\ \\ \\ \\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 12:46:45', 'updated_at' => '2023-04-27 10:43:34', 'deleted_at' => NULL],
@@ -176,17 +157,15 @@ class QuestionsSeeder extends Seeder
             ['id' => 103, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => '........... is responsible for converting the higher level protocol addresses to physical Network Addresses.\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 13:03:03', 'updated_at' => '2023-04-27 10:45:19', 'deleted_at' => NULL],
             ['id' => 104, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following is not a mechanism that DHCP supports for IP address allocation?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-24 13:04:14', 'updated_at' => '2023-04-27 10:45:03', 'deleted_at' => NULL],
             ['id' => 105, 'exam_id' =>  6, 'created_by' =>  20, 'question_text' => '\\ \\ \\ \\ convert (8)10 to octal equivalent? \\ \\ \\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-25 07:45:34', 'updated_at' => '2023-04-25 07:45:34', 'deleted_at' => NULL],
-            ['id' => 5049, 'exam_id' =>  9, 'created_by' =>  16, 'question_text' => 'what is computer sciece',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-02-03 12:23:19', 'updated_at' => '2024-02-03 12:23:19', 'deleted_at' => NULL],
             ['id' => 5050, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'Which of the following best describes the purpose of a router in a computer network?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-02-28 12:18:09', 'updated_at' => '2024-02-28 12:18:09', 'deleted_at' => NULL],
             ['id' => 5051, 'exam_id' =>  4, 'created_by' =>  16, 'question_text' => 'What is the primary function of a DNS (Domain Name System) server in a computer network?',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-02-28 12:20:12', 'updated_at' => '2024-02-28 12:20:12', 'deleted_at' => NULL],
             ['id' => 108, 'exam_id' =>  6, 'created_by' =>  20, 'question_text' => '\\ \\ which of the following is not true about computer?\\ \\ \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-25 10:52:19', 'updated_at' => '2023-04-25 10:52:19', 'deleted_at' => NULL],
             ['id' => 116, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'MO saV DX, [BX+08] is example of',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
-            ['id' => 117, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which of the fsasollowing has hjgj the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
-            ['id' => 118, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which onesas is the wrohgkjng statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
-            ['id' => 119, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'If ___________ is set the result sashas even nnhvjumber of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
-            ['id' => 120, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which of the following is not rightasas about Prjhvocessor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
+            ['id' => 117, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which of the following has the highest priority',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
+            ['id' => 118, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which one is the wrong statement',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
+            ['id' => 119, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'If ___________ is set the result has even number of 1s',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
+            ['id' => 120, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'Which of the following is not right about Processor Memory',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-26 08:06:46', 'updated_at' => '2023-04-26 08:06:46', 'deleted_at' => NULL],
             ['id' => 5046, 'exam_id' =>  10, 'created_by' =>  3, 'question_text' => 'hi',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-02-03 11:09:47', 'updated_at' => '2024-02-03 11:09:47', 'deleted_at' => NULL],
-            ['id' => 129, 'exam_id' =>  13, 'created_by' =>  55, 'question_text' => 'the one and only question \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-04-30 13:10:48', 'updated_at' => '2023-04-30 13:10:48', 'deleted_at' => NULL],
             ['id' => 131, 'exam_id' =>  16, 'created_by' =>  59, 'question_text' => 'What is CSS stands for?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 08:14:32', 'updated_at' => '2023-05-02 08:23:31', 'deleted_at' => NULL],
             ['id' => 135, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Founding dynasty of Muslim sultanate of Shewa was-------?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 08:23:46', 'updated_at' => '2023-05-03 09:30:59', 'deleted_at' => NULL],
             ['id' => 132, 'exam_id' =>  16, 'created_by' =>  59, 'question_text' => 'Which of the following tag is used to embed css in html page?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 08:20:36', 'updated_at' => '2023-05-02 08:20:36', 'deleted_at' => NULL],
@@ -227,7 +206,6 @@ class QuestionsSeeder extends Seeder
             ['id' => 175, 'exam_id' =>  18, 'created_by' =>  60, 'question_text' => 'gafi\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 11:46:11', 'updated_at' => '2023-05-02 11:46:11', 'deleted_at' => NULL],
             ['id' => 176, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Which one of the alternatives is false about primary sources?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-03 06:59:00', 'updated_at' => '2023-05-03 06:59:00', 'deleted_at' => NULL],
             ['id' => 171, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Which one of the following statements true about definitions of History?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 10:02:06', 'updated_at' => '2023-05-02 10:02:06', 'deleted_at' => NULL],
-            ['id' => 172, 'exam_id' =>  18, 'created_by' =>  60, 'question_text' => 'what is oop?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 10:50:47', 'updated_at' => '2023-05-02 10:50:47', 'deleted_at' => NULL],
             ['id' => 173, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Which of the followings one is not an example of Primary source?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-02 11:05:37', 'updated_at' => '2023-05-02 11:05:37', 'deleted_at' => NULL],
             ['id' => 177, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Which one of the following fossil was the oldest date in the world for modern Homo sapiens?',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-03 07:02:28', 'updated_at' => '2023-05-03 07:02:29', 'deleted_at' => NULL],
             ['id' => 178, 'exam_id' =>  15, 'created_by' =>  57, 'question_text' => 'Which one of the followings ancient Greek historian, who is often held to be the ‘’Father of History’’ during (c.484-425B.C)?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-03 07:12:30', 'updated_at' => '2023-05-03 07:12:30', 'deleted_at' => NULL],
@@ -326,7 +304,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart2(): array
     {
         $data = [
@@ -344,9 +321,7 @@ class QuestionsSeeder extends Seeder
             ['id' => 306, 'exam_id' =>  49, 'created_by' =>  189, 'question_text' => 'gfgg',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 11:13:11', 'updated_at' => '2023-05-10 11:13:11', 'deleted_at' => NULL],
             ['id' => 307, 'exam_id' =>  49, 'created_by' =>  189, 'question_text' => 'ggvhshdjhvjjfjjvdx?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 11:32:06', 'updated_at' => '2023-05-10 11:32:06', 'deleted_at' => NULL],
             ['id' => 308, 'exam_id' =>  51, 'created_by' =>  3, 'question_text' => 'The question?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 11:50:09', 'updated_at' => '2023-05-10 11:50:09', 'deleted_at' => NULL],
-            ['id' => 5048, 'exam_id' =>  9, 'created_by' =>  16, 'question_text' => 'what is computer',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2024-02-03 12:11:32', 'updated_at' => '2024-02-03 12:11:32', 'deleted_at' => NULL],
             ['id' => 310, 'exam_id' =>  51, 'created_by' =>  3, 'question_text' => 'question number 2?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 11:51:42', 'updated_at' => '2023-05-10 11:51:42', 'deleted_at' => NULL],
-            ['id' => 313, 'exam_id' =>  55, 'created_by' =>  189, 'question_text' => 'dgfggggggg\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 12:07:36', 'updated_at' => '2023-05-10 12:07:36', 'deleted_at' => NULL],
             ['id' => 316, 'exam_id' =>  57, 'created_by' =>  206, 'question_text' => 'Which one of the following is not categorized under fundamental quantities. \\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 12:25:29', 'updated_at' => '2023-05-10 12:25:29', 'deleted_at' => NULL],
             ['id' => 317, 'exam_id' =>  57, 'created_by' =>  206, 'question_text' => 'Which of the following is true about the Uses of dimensional analysis\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-10 12:28:15', 'updated_at' => '2023-05-10 12:28:15', 'deleted_at' => NULL],
             ['id' => 418, 'exam_id' =>  58, 'created_by' =>  139, 'question_text' => 'Which one of the followings reagent strip reaction requires longest reaction time to report?\\',   'question_type' => 'multiple_choice',   'topic_id' => 1, 'created_at' => '2023-05-20 19:56:05', 'updated_at' => '2023-05-20 20:24:06', 'deleted_at' => NULL],
@@ -583,7 +558,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart3(): array
     {
         $data = [
@@ -840,7 +814,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart4(): array
     {
         $data = [
@@ -1097,7 +1070,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart5(): array
     {
         $data = [
@@ -1354,7 +1326,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart6(): array
     {
         $data = [
@@ -1611,7 +1582,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart7(): array
     {
         $data = [
@@ -1868,7 +1838,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart8(): array
     {
         $data = [
@@ -2125,7 +2094,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart9(): array
     {
         $data = [
@@ -2382,7 +2350,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart10(): array
     {
         $data = [
@@ -2639,7 +2606,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart11(): array
     {
         $data = [
@@ -2896,7 +2862,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart12(): array
     {
         $data = [
@@ -3153,7 +3118,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart13(): array
     {
         $data = [
@@ -3410,7 +3374,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart14(): array
     {
         $data = [
@@ -3667,7 +3630,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart15(): array
     {
         $data = [
@@ -3924,7 +3886,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart16(): array
     {
         $data = [
@@ -4181,7 +4142,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart17(): array
     {
         $data = [
@@ -4438,7 +4398,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart18(): array
     {
         $data = [
@@ -4695,7 +4654,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart19(): array
     {
         $data = [
@@ -4952,7 +4910,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart20(): array
     {
         $data = [
@@ -5209,7 +5166,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart21(): array
     {
         $data = [
@@ -5466,7 +5422,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart22(): array
     {
         $data = [
@@ -5723,7 +5678,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart23(): array
     {
         $data = [
@@ -5980,7 +5934,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart24(): array
     {
         $data = [
@@ -6237,7 +6190,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart25(): array
     {
         $data = [
@@ -6494,7 +6446,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart26(): array
     {
         $data = [
@@ -6751,7 +6702,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart27(): array
     {
         $data = [
@@ -7008,7 +6958,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart28(): array
     {
         $data = [
@@ -7265,7 +7214,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart29(): array
     {
         $data = [
@@ -7522,7 +7470,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart30(): array
     {
         $data = [
@@ -7779,7 +7726,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart31(): array
     {
         $data = [
@@ -8036,7 +7982,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart32(): array
     {
         $data = [
@@ -8293,7 +8238,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart33(): array
     {
         $data = [
@@ -8550,7 +8494,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart34(): array
     {
         $data = [
@@ -8807,7 +8750,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart35(): array
     {
         $data = [
@@ -9064,7 +9006,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart36(): array
     {
         $data = [
@@ -9321,7 +9262,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart37(): array
     {
         $data = [
@@ -9578,7 +9518,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart38(): array
     {
         $data = [
@@ -9764,7 +9703,6 @@ class QuestionsSeeder extends Seeder
             ['id' => 11035, 'exam_id' =>  218, 'created_by' =>  16, 'question_text' => 'During a school survey on refraction, a 6 year-old girl was found to have a refractive error of (+3) on the left eye while the right eye was (+6). If the refractive error is not corrected by spectacles, which of the following is LEAST expected to happen?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-01 19:50:04', 'updated_at' => '2025-01-01 19:50:04', 'deleted_at' => NULL],
             ['id' => 11036, 'exam_id' =>  218, 'created_by' =>  16, 'question_text' => 'what is the leading cause of visual impairment globally?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-01 19:51:22', 'updated_at' => '2025-01-01 19:51:22', 'deleted_at' => NULL],
             ['id' => 11037, 'exam_id' =>  218, 'created_by' =>  16, 'question_text' => 'A 51 year-old man came to your OPD complaining he can\\\'t read contact numbers from his mobile phone since 6 months. He used to be able to read by holding the phone further away. He and no other ocular complaints. He had 6/6 distance vision on both eyes. What is the most likely diagnosis?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-01 19:53:38', 'updated_at' => '2025-01-01 19:53:38', 'deleted_at' => NULL],
-            ['id' => 11038, 'exam_id' =>  222, 'created_by' =>  16, 'question_text' => 'is it working',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-01-06 11:12:38', 'updated_at' => '2025-01-06 11:12:38', 'deleted_at' => NULL],
             ['id' => 11050, 'exam_id' =>  223, 'created_by' =>  16, 'question_text' => 'What is the impact of education on economic development?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-11 12:54:37', 'updated_at' => '2025-01-11 12:54:37', 'deleted_at' => NULL],
             ['id' => 11045, 'exam_id' =>  223, 'created_by' =>  16, 'question_text' => 'The most simple and popular method of measuring economic development is to calculate the trend of gross national product (GNP) at',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-07 08:49:08', 'updated_at' => '2025-01-07 08:49:08', 'deleted_at' => NULL],
             ['id' => 11046, 'exam_id' =>  223, 'created_by' =>  16, 'question_text' => 'Which among the following is a characteristic of underdevelopment?',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-01-07 08:50:48', 'updated_at' => '2025-01-07 08:50:48', 'deleted_at' => NULL],
@@ -9835,7 +9773,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart39(): array
     {
         $data = [
@@ -10092,7 +10029,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart40(): array
     {
         $data = [
@@ -10349,7 +10285,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart41(): array
     {
         $data = [
@@ -10606,7 +10541,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart42(): array
     {
         $data = [
@@ -10863,7 +10797,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart43(): array
     {
         $data = [
@@ -11120,7 +11053,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart44(): array
     {
         $data = [
@@ -11377,7 +11309,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart45(): array
     {
         $data = [
@@ -11634,7 +11565,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart46(): array
     {
         $data = [
@@ -11795,19 +11725,13 @@ class QuestionsSeeder extends Seeder
             ['id' => 13669, 'exam_id' =>  272, 'created_by' => 16, 'question_text' => 'Wisdom is defined as:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 05:20:42', 'updated_at' => '2025-09-17 05:20:42', 'deleted_at' => NULL],
             ['id' => 13670, 'exam_id' =>  274, 'created_by' =>  16, 'question_text' => 'vxcvxcvxvcxcvxvcxcvxcvx',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 08:04:12', 'updated_at' => '2025-09-17 08:04:12', 'deleted_at' => NULL],
             ['id' => 13671, 'exam_id' =>  274, 'created_by' =>  16, 'question_text' => 'dfdfdf',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 08:52:49', 'updated_at' => '2025-09-17 08:52:49', 'deleted_at' => NULL],
-            ['id' => 13672, 'exam_id' =>  270, 'created_by' =>  16, 'question_text' => 'sffsfsfsfsff',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 09:58:36', 'updated_at' => '2025-09-17 09:58:36', 'deleted_at' => NULL],
-            ['id' => 13673, 'exam_id' =>  276, 'created_by' => 16, 'question_text' => 'what is computer',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 12:48:21', 'updated_at' => '2025-09-17 12:48:21', 'deleted_at' => NULL],
-            ['id' => 13674, 'exam_id' =>  276, 'created_by' => 16, 'question_text' => 'gdgfgfd',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 13:02:54', 'updated_at' => '2025-09-17 13:02:54', 'deleted_at' => NULL],
             ['id' => 13675, 'exam_id' =>  268, 'created_by' =>  16, 'question_text' => 'Do you want me to recommend one specifically for your React/Ant Design project buttons',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 13:13:03', 'updated_at' => '2025-09-17 13:13:03', 'deleted_at' => NULL],
-            ['id' => 13676, 'exam_id' =>  215, 'created_by' =>  16, 'question_text' => 'fdhg,kfffhfh',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-17 13:16:27', 'updated_at' => '2025-09-17 13:16:27', 'deleted_at' => NULL],
             ['id' => 13677, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'gdgdgd',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:05:11', 'updated_at' => '2025-09-18 07:05:11', 'deleted_at' => NULL],
             ['id' => 13678, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'dsdsdsds',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:11:02', 'updated_at' => '2025-09-18 07:11:02', 'deleted_at' => NULL],
             ['id' => 13679, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'vxv',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:12:21', 'updated_at' => '2025-09-18 07:12:21', 'deleted_at' => NULL],
             ['id' => 13680, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'dsfdsfs',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:15:00', 'updated_at' => '2025-09-18 07:15:00', 'deleted_at' => NULL],
             ['id' => 13681, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'dfsdfsd',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:21:43', 'updated_at' => '2025-09-18 07:21:43', 'deleted_at' => NULL],
-            ['id' => 13682, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'vxvxcvxc',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:22:29', 'updated_at' => '2025-09-18 07:22:29', 'deleted_at' => NULL],
             ['id' => 13683, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'zzzzzzzzzzzzzzzzzzasdadad',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:25:07', 'updated_at' => '2025-09-18 07:25:07', 'deleted_at' => NULL],
-            ['id' => 13684, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'cxzvzvzxv',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:26:04', 'updated_at' => '2025-09-18 07:26:04', 'deleted_at' => NULL],
             ['id' => 13685, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'fsfsdf',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 07:26:58', 'updated_at' => '2025-09-18 07:26:58', 'deleted_at' => NULL],
             ['id' => 13686, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'sasa',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-09-18 09:21:20', 'updated_at' => '2025-09-18 09:21:20', 'deleted_at' => NULL],
             ['id' => 13687, 'exam_id' =>  271, 'created_by' =>  16, 'question_text' => 'What is the capital City of Ethiopia',   'question_type' => 'multiple_choice', 'topic_id' => NULL, 'created_at' => '2025-09-18 10:40:13', 'updated_at' => '2025-09-18 10:40:13', 'deleted_at' => NULL],
@@ -11891,7 +11815,6 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
     private function seedPart47(): array
     {
         $data = [
@@ -11907,7 +11830,6 @@ class QuestionsSeeder extends Seeder
             ['id' => 13838, 'exam_id' =>  288, 'created_by' => 16, 'question_text' => 'which one is not External hardware devices.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-12-29 06:56:14', 'updated_at' => '2025-12-29 06:56:14', 'deleted_at' => NULL],
             ['id' => 13839, 'exam_id' =>  288, 'created_by' => 16, 'question_text' => 'Hardware that keeps data inside the computer for later use and remains persistent even when the computer has no power.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-12-29 06:58:16', 'updated_at' => '2025-12-29 06:58:16', 'deleted_at' => NULL],
             ['id' => 13840, 'exam_id' =>  288, 'created_by' => 16, 'question_text' => '______is a machine that can execute computer programs.',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2025-12-29 07:01:14', 'updated_at' => '2025-12-29 07:01:14', 'deleted_at' => NULL],
-            ['id' => 13841, 'exam_id' =>  288, 'created_by' => 16, 'question_text' => 'jyjryryt',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2026-02-04 13:21:51', 'updated_at' => '2026-02-04 13:21:51', 'deleted_at' => NULL],
             ['id' => 13842, 'exam_id' =>  289, 'created_by' =>  16, 'question_text' => 'Directing includes',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2026-02-28 12:06:36', 'updated_at' => '2026-02-28 12:06:36', 'deleted_at' => NULL],
             ['id' => 13843, 'exam_id' =>  289, 'created_by' =>  16, 'question_text' => 'Managerial skills include:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2026-02-28 12:07:52', 'updated_at' => '2026-02-28 12:07:52', 'deleted_at' => NULL],
             ['id' => 13844, 'exam_id' =>  289, 'created_by' =>  16, 'question_text' => 'The process of monitoring performance and taking corrective action is called:',   'question_type' => 'multiple_choice',   'topic_id' => NULL, 'created_at' => '2026-02-28 12:09:38', 'updated_at' => '2026-02-28 12:09:38', 'deleted_at' => NULL],
@@ -11959,6 +11881,4 @@ class QuestionsSeeder extends Seeder
         ];
         return $data;
     }
-
 }
-

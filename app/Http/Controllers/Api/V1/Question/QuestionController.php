@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Question;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\QuestionResource;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\MatchingPair;
 use App\Models\Milestone;
 use App\Models\Question;
@@ -37,12 +38,20 @@ class QuestionController extends BaseController
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
-            $questions = Question::with(['topic', 'options', 'createdBy'])
+            // Honor per_page (capped, like the exams endpoint) so admin crawls
+            // fetch the full corpus instead of a hardcoded 10-per-page cap.
+            $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+
+            // `exam` is required by the CMS departments/exams pages: questions
+            // link to exams only through the exam_questions pivot (there is no
+            // exam_id column), so without this eager load the pages cannot
+            // attribute questions to exams/departments at all.
+            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam'])
                 ->orderBy('created_at', 'desc')
-                ->paginate(10);
+                ->paginate($perPage);
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
@@ -88,6 +97,13 @@ class QuestionController extends BaseController
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
+            'difficulty' => 'nullable|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'knowledge_domain' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -194,7 +210,7 @@ class QuestionController extends BaseController
                     }
                 }
 
-                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage']);
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage.instructions', 'group.instructions', 'instructions']);
 
                 return new QuestionResource($question);
             });
@@ -211,7 +227,7 @@ class QuestionController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats'])->findOrFail($id);
+            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions'])->findOrFail($id);
             return $this->successResponse(new QuestionResource($question), 'Question retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
@@ -240,6 +256,13 @@ class QuestionController extends BaseController
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
+            'difficulty' => 'nullable|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'knowledge_domain' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -251,6 +274,11 @@ class QuestionController extends BaseController
 
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options']);
+                 // Map frontend field names to database columns
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
+                }
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
@@ -295,7 +323,7 @@ class QuestionController extends BaseController
                     }
                 }
 
-                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage']);
+                $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage.instructions', 'group.instructions', 'instructions']);
 
                 return new QuestionResource($question);
             });
@@ -539,7 +567,7 @@ class QuestionController extends BaseController
         }
 
         $count = $request->get('count', 10);
-        $query = Question::with(['topic', 'options', 'createdBy']);
+        $query = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if ($request->has('topic_id')) {
             $query->where('topic_id', $request->topic_id);
@@ -576,7 +604,7 @@ class QuestionController extends BaseController
         $count = $request->get('count', 20);
         $query = Question::where('topic_id', $request->topic_id)
             ->where('approved', true)
-            ->with(['topic', 'options', 'createdBy']);
+            ->with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if ($request->has('difficulty')) {
             $query->where('topic_id', $request->topic_id);
@@ -739,7 +767,7 @@ class QuestionController extends BaseController
             return $this->notFoundResponse('Topic not found');
         }
 
-        $questionsQuery = $topic->questions()->with(['options', 'createdBy', 'topic']);
+        $questionsQuery = $topic->questions()->with(['options', 'createdBy', 'topic', 'instructions', 'passage.instructions', 'group.instructions']);
 
         if (! $includeUnapproved) {
             $questionsQuery->where('approved', true);
@@ -944,6 +972,34 @@ class QuestionController extends BaseController
         try {
             $question = Question::with('options')->findOrFail($id);
             $selectedAnswer = $request->selectedAnswer;
+            // C-2 (security audit): this practice endpoint reveals the correct
+            // answer and explanation. Deny it while the student has an active
+            // test/real-exam attempt on any exam containing this question, so
+            // it cannot be used as a live answer-key lookup mid-exam.
+            $hasActiveSecureAttempt = ExamAttempt::query()
+                ->where('user_id', $request->user()->id)
+                ->whereIn('mode', ['test', 'real_exam'])
+                ->whereIn('status', ['started', 'in_progress'])
+                ->where(function ($q) {
+                    $q->whereNull('end_time')->orWhere('end_time', '>', now());
+                })
+                ->whereHas('exam.questions', function ($q) use ($id) {
+                    $q->where('questions.id', $id);
+                })
+                ->exists();
+
+            if ($hasActiveSecureAttempt) {
+                Log::warning('Practice answer-key request blocked during active exam attempt', [
+                    'user_id' => $request->user()->id,
+                    'question_id' => (int) $id,
+                ]);
+
+                return $this->errorResponse(
+                    'Answer keys are locked while you have an active exam attempt. Submit your exam first.',
+                    403
+                );
+            }
+
 
             $result = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
 

@@ -7,6 +7,7 @@ use App\Models\OptionStatistic;
 use App\Models\Question;
 use App\Models\QuestionStat;
 use App\Models\StudentAnswer;
+use App\Events\ExamSubmitted;
 use Illuminate\Support\Facades\DB;
 
 class ExamSubmissionService
@@ -18,7 +19,7 @@ class ExamSubmissionService
      */
     public function processSubmission(ExamAttempt $attempt, array $answers)
     {
-        return DB::transaction(function () use ($attempt, $answers) {
+        $result = DB::transaction(function () use ($attempt, $answers) {
             // Get all questions for this exam via the pivot table
             $examQuestionIds = DB::table('exam_questions')
                 ->where('exam_id', $attempt->exam_id)
@@ -102,6 +103,17 @@ class ExamSubmissionService
                 'total_questions' => $totalQuestions,
             ];
         });
+
+        // Dispatch event after transaction commits (for statistics engine)
+        ExamSubmitted::dispatch($attempt->fresh(), $answers);
+
+        return [
+            'score' => $attempt->fresh()->score,
+            'correct_answers' => $attempt->fresh()->correct_answers,
+            'wrong_answers' => $attempt->fresh()->wrong_answers,
+            'skipped_answers' => $attempt->fresh()->skipped_answers,
+            'total_questions' => $attempt->fresh()->total_questions,
+        ];
     }
 
     /**
@@ -114,12 +126,79 @@ class ExamSubmissionService
      */
     private function storeAnswer($attemptId, $questionId, $answerData)
     {
+        // Check if there's an existing answer for this question (answer change tracking)
+        $existingAnswer = StudentAnswer::where('attempt_id', $attemptId)
+            ->where('question_id', $questionId)
+            ->first();
+
+        $changeCount = 0;
+        $initialOptionId = null;
+        $firstAnsweredAt = now();
+
+        if ($existingAnswer) {
+            // Student is changing their answer
+            $changeCount = ($existingAnswer->answer_change_count ?? 0) + 1;
+            $initialOptionId = $existingAnswer->initial_selected_option_id ?? $existingAnswer->selected_option_id;
+            $firstAnsweredAt = $existingAnswer->first_answered_at ?? $existingAnswer->answered_at;
+            
+            // Delete the old answer and create a new one
+            $existingAnswer->delete();
+        }
+
+        // Create question snapshot for historical accuracy
+        $question = \App\Models\Question::with('options')->find($questionId);
+        $questionSnapshot = null;
+
+        // Some clients (notably the study-mode completion payload) identify the
+        // chosen option by its text/label only. evaluate() scores multiple
+        // choice and true/false answers from selected_option_id, so without
+        // resolving it here the student's real choice is recorded as incorrect.
+        $selectedOptionId = $answerData['selected_option_id'] ?? null;
+        $selectedOption = $answerData['selected_option'] ?? null;
+        $answerText = $answerData['answer_text'] ?? null;
+
+        if (! $selectedOptionId && $question) {
+            $rawChoice = $selectedOption ?? $answerText;
+            if ($rawChoice !== null && $rawChoice !== '') {
+                $matchedOption = $question->options->first(function ($option) use ($rawChoice) {
+                    return (string) $option->id === (string) $rawChoice
+                        || (string) $option->option_text === (string) $rawChoice
+                        || (string) ($option->option_label ?? '') === (string) $rawChoice;
+                });
+
+                if ($matchedOption) {
+                    $selectedOptionId = $matchedOption->id;
+                    $selectedOption = $matchedOption->option_text;
+                }
+            }
+        }
+
+        if ($question) {
+            $questionSnapshot = [
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'options' => $question->options->map(fn($opt) => [
+                    'id' => $opt->id,
+                    'text' => $opt->option_text,
+                    'is_correct' => $opt->is_correct,
+                ])->toArray(),
+                'snapshot_at' => now()->toISOString(),
+            ];
+        }
+
         $answer = StudentAnswer::create([
             'attempt_id' => $attemptId,
             'question_id' => $questionId,
-            'selected_option' => $answerData['selected_option'] ?? null,
-            'selected_option_id' => $answerData['selected_option_id'] ?? null,
-            'answer_text' => $answerData['answer_text'] ?? null,
+            'selected_option' => $selectedOption,
+            'selected_option_id' => $selectedOptionId,
+            'answer_text' => $answerText,
+            'time_taken_seconds' => $answerData['time_taken_seconds'] ?? $answerData['time_spent'] ?? null,
+            'confidence_level' => $answerData['confidence_level'] ?? null,
+            'metadata' => $answerData['metadata'] ?? null,
+            'initial_selected_option_id' => $initialOptionId,
+            'answer_change_count' => $changeCount,
+            'first_answered_at' => $firstAnsweredAt,
+            'question_snapshot' => $questionSnapshot,
             'answered_at' => now(),
         ]);
 
@@ -213,12 +292,18 @@ class ExamSubmissionService
             ? round(($score / $maxPoints) * 100, 2)
             : 0;
 
+        $exam = $attempt->exam ?? \App\Models\Exam::find($attempt->exam_id);
+        $passMark = (int) ($exam?->passing_percentage ?? 50);
+        $passed = (float) $percentageScore >= (float) $passMark;
+
         $attempt->update([
             'score' => $percentageScore,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $wrongAnswers,
             'skipped_answers' => $skippedAnswers,
             'total_questions' => $totalQuestions,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
             'end_time' => now(),
             'status' => 'completed',
         ]);

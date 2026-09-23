@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\AdminBiDashboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class AdminBiDashboardController extends Controller
 {
@@ -210,6 +211,140 @@ class AdminBiDashboardController extends Controller
         }
     }
 
+    /**
+     * GET /admin/bi/dashboard/exam-analytics
+     * Optional: date_from, date_to (Y-m-d), limit (default 50).
+     */
+    public function examAnalytics(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules());
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $data = $this->dashboardService->getExamAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+                max(1, min(200, (int) $request->get('limit', 50))),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI exam analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/category-analytics
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function categoryAnalytics(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules());
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $data = $this->dashboardService->getCategoryAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI category analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/retakes
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function retakes(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules());
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $data = $this->dashboardService->getRetakeAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI retakes error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * GET /admin/bi/dashboard/mode-analytics
+     * Optional: date_from, date_to (Y-m-d).
+     */
+    public function modeAnalytics(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules());
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $data = $this->dashboardService->getModeAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI mode analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
+
+    /**
+     * Shared validation for the Phase 2 windowed endpoints.
+     */
+    private function windowRules(int $maxLimit = 200): array
+    {
+        return [
+            'date_from' => ['nullable', 'date', 'before_or_equal:today'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from', 'before_or_equal:today'],
+            'limit' => ['nullable', 'integer', 'min:1', "max:$maxLimit"],
+        ];
+    }
+
+
+    /**
+     * GET /admin/bi/dashboard/department-analytics
+     * Optional: date_from, date_to (Y-m-d), limit (1-200).
+     */
+    public function departmentAnalytics(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules(maxLimit: 200));
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $data = $this->dashboardService->getDepartmentAnalytics(
+                $request->get('date_from'),
+                $request->get('date_to'),
+                max(1, min(200, (int) $request->get('limit', 50))),
+            );
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('BI department analytics error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'data' => []], 500);
+        }
+    }
     /**
      * GET /admin/bi/dashboard/all
      * Returns all metrics in a single call for the main dashboard page.

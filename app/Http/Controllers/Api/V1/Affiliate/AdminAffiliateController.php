@@ -329,7 +329,7 @@ class AdminAffiliateController extends BaseController
     protected function generateUniqueAffiliateCode(): string
     {
         do {
-            $code = 'AFJ-' . strtoupper(Str::random(4)) . '-' . random_int(100, 999);
+            $code = 'OFJ-' . strtoupper(Str::random(4)) . '-' . random_int(100, 999);
         } while (AffiliatePromoter::where('promoter_code', $code)->exists());
 
         return $code;

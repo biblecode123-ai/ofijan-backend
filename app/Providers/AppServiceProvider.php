@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Models\Topic;
 use App\Models\Question;
+use App\Models\Department;
 use App\Observers\TopicObserver;
 use App\Observers\QuestionObserver;
+use App\Observers\DepartmentObserver;
 use App\Services\AI\AIProviderInterface;
 use App\Services\AI\OpenAIService;
 use Illuminate\Database\Eloquent\Model;
@@ -54,5 +56,9 @@ class AppServiceProvider extends ServiceProvider
         // Register observers to enforce database relationship constraints
         Topic::observe(TopicObserver::class);
         Question::observe(QuestionObserver::class);
+
+        // A department must always carry an exam category — enforced for every
+        // writer (API, seeders, tinker, imports).
+        Department::observe(DepartmentObserver::class);
     }
 }

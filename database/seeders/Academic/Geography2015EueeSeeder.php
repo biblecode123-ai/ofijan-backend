@@ -56,9 +56,8 @@ class Geography2015EueeSeeder extends Seeder
             
             foreach ($questions as $index => $questionData) {
                 $question = Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $geographyTopic->id,
-                    'question_text' => $questionData['question'],
+                                        'topic_id' => $geographyTopic->id,
+                    'question_text' => $questionData['question_text'],
                     'question_type' => 'multiple_choice',
                     'difficulty' => 'medium',
                     'points' => 2,
@@ -76,6 +75,13 @@ class Geography2015EueeSeeder extends Seeder
                         'is_correct' => $optionIndex == $questionData['correct_answer'],
                     ]);
                 }
+
+                    DB::table('exam_questions')->insert([
+                        'question_id' => $question->id,
+                        'exam_id' => $exam->id,
+                        'order_number' => $index + 1,
+                        'points' => 1,
+                    ]);
             }
             
             $this->command->info('2015 Geography EUEE questions seeded successfully!');
@@ -92,7 +98,7 @@ class Geography2015EueeSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which of the following is the southern limit of the Western lowlands?',
+                'question_text' => 'Which of the following is the southern limit of the Western lowlands?',
                 'options' => [
                     'Baro-Akobo lowlands',
                     'Abay-Dinder lowlands',
@@ -104,7 +110,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Western Lowlands of Ethiopia stretch from the Humera area in the north down to the Baro-Akobo area. The Baro-Akobo lowlands represent the southernmost part of this specific physiographic sub-region.'
             ],
             [
-                'question' => 'Which one describes the general characteristics of Ethiopian rivers?',
+                'question_text' => 'Which one describes the general characteristics of Ethiopian rivers?',
                 'options' => [
                     'They are very suitable for water transportation.',
                     'Most rivers originate from lowland areas.',
@@ -116,7 +122,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Most Ethiopian rivers are difficult for transport due to rapids and seasonal flow (ruling out A and C) and start in the highlands (ruling out B). However, they frequently serve as natural boundaries between regions or countries (e.g., the Abbay, Wabi-Shebelle, and Baro).'
             ],
             [
-                'question' => 'What characterizes the inland drainage system of Ethiopia?',
+                'question_text' => 'What characterizes the inland drainage system of Ethiopia?',
                 'options' => [
                     'It drains most parts of the northwestern Ethiopia.',
                     'It includes the river basins of the Omo-Ghibe.',
@@ -128,7 +134,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Inland (Closed) drainage system consists of rivers that do not reach the sea. This includes the Omo-Ghibe (which flows into Lake Turkana) and the Awash (which ends in the Danakil depression).'
             ],
             [
-                'question' => 'Which one of the following explains the temporal variation of rainfall in Ethiopia?',
+                'question_text' => 'Which one of the following explains the temporal variation of rainfall in Ethiopia?',
                 'options' => [
                     'Spring is the rainy season in most parts of Ethiopia.',
                     'In Autumn, many places in Ethiopia receive the highest rainfall.',
@@ -140,7 +146,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Rainfall in Ethiopia is highly seasonal. While the Afar region is very dry, what little rain it receives usually occurs during the summer (Kiremt) season when the ITCZ moves north.'
             ],
             [
-                'question' => 'Which one is correct about the Ethiopian Woodland Savanna vegetation?',
+                'question_text' => 'Which one is correct about the Ethiopian Woodland Savanna vegetation?',
                 'options' => [
                     'It is very similar to European Alpine vegetation.',
                     'It is known for dense acacia trees.',
@@ -152,7 +158,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Woodland Savanna is primarily found in the lowlands and is characterized by drought-resistant plants, most notably the various species of Acacia trees.'
             ],
             [
-                'question' => 'If you were asked by a tourist who wanted to see Chelad bahir in Ethiopia, which specific national park would be your recommendation?',
+                'question_text' => 'If you were asked by a tourist who wanted to see Chelad bahir in Ethiopia, which specific national park would be your recommendation?',
                 'options' => [
                     'The Bale Mountains',
                     'The Nechisar Park',
@@ -164,7 +170,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Chew Bahir (Chelad Bahir) is located in the southern Rift Valley near the border of the Southern Nations, Nationalities, and Peoples\' Region and Oromia. Nechisar National Park is the closest major park to this general geographic area.'
             ],
             [
-                'question' => 'If you are asked to propose a strategy for conservation of wildlife where hunting is strictly forbidden, what would be your suggestion as conservation area?',
+                'question_text' => 'If you are asked to propose a strategy for conservation of wildlife where hunting is strictly forbidden, what would be your suggestion as conservation area?',
                 'options' => [
                     'National parks',
                     'Sanctuaries',
@@ -176,7 +182,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'While National Parks allow for some tourism, Sanctuaries are established for the absolute protection of specific endangered species where hunting and most human interference are strictly prohibited.'
             ],
             [
-                'question' => 'Which measure of soil conservation should be widely used against soil erosion in arid and semi-arid areas of the Horn?',
+                'question_text' => 'Which measure of soil conservation should be widely used against soil erosion in arid and semi-arid areas of the Horn?',
                 'options' => [
                     'Terracing',
                     'Intercropping',
@@ -188,7 +194,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'In arid areas, wind is a major cause of erosion. Shelter belts (rows of trees or shrubs) act as windbreaks to protect the soil surface, whereas terracing is more specific to mountainous slopes.'
             ],
             [
-                'question' => 'Which of the following igneous rock has clearly observed crystals and coarse grains?',
+                'question_text' => 'Which of the following igneous rock has clearly observed crystals and coarse grains?',
                 'options' => [
                     'Obsidian',
                     'Granite',
@@ -200,7 +206,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Granite is an intrusive (plutonic) igneous rock that cools slowly beneath the Earth\'s surface, allowing large, coarse crystals to form. Obsidian is volcanic glass (no crystals), and Basalt is fine-grained.'
             ],
             [
-                'question' => 'One of the following is a poorly drained and aerated soil type. Which one is it?',
+                'question_text' => 'One of the following is a poorly drained and aerated soil type. Which one is it?',
                 'options' => [
                     'Loam soils',
                     'Silt soils',
@@ -212,7 +218,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Clay soils have the smallest particle sizes and the least amount of pore space between them. This causes them to hold water too tightly (poor drainage) and prevents air from circulating (poor aeration).'
             ],
             [
-                'question' => 'Which of the following is correct about natural causes of climate change?',
+                'question_text' => 'Which of the following is correct about natural causes of climate change?',
                 'options' => [
                     'Continental drift changes the flow of ocean currents and winds.',
                     'Volcanic eruption leads to atmospheric heating.',
@@ -224,7 +230,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Over millions of years, the movement of continents (Continental Drift) alters the position of landmasses, which fundamentally changes how ocean currents and global wind belts distribute heat around the planet.'
             ],
             [
-                'question' => 'How do you explain the spatio-temporal distribution of temperature in Ethiopia?',
+                'question_text' => 'How do you explain the spatio-temporal distribution of temperature in Ethiopia?',
                 'options' => [
                     'Annual range of temperature is greater than the daily range.',
                     'Temperature decreases from the center to the peripheries.',
@@ -236,7 +242,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'In Ethiopia, the daily (diurnal) range of temperature is much larger than the annual range. During the winter (Bega) season, the lack of cloud cover allows for intense heating by day and rapid cooling by night, leading to a high daily range.'
             ],
             [
-                'question' => 'Which climatic zone of Ethiopia experiences hot temperature, small cloud cover and very windy conditions throughout the year?',
+                'question_text' => 'Which climatic zone of Ethiopia experiences hot temperature, small cloud cover and very windy conditions throughout the year?',
                 'options' => [
                     'Woina Dega',
                     'Bereha',
@@ -248,7 +254,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Bereha is the traditional name for the desert/arid zone (found below 500 meters). It is characterized by extreme heat, low humidity, clear skies (little cloud cover), and high evaporation rates often accelerated by wind.'
             ],
             [
-                'question' => 'Why are some regions of the world more sparsely populated than others? This is because of the',
+                'question_text' => 'Why are some regions of the world more sparsely populated than others? This is because of the',
                 'options' => [
                     'availability of fertile soil.',
                     'presence of a favorable climate.',
@@ -260,7 +266,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Rugged topography (mountains, steep slopes, high elevations) makes settlement, agriculture, and transportation difficult, leading to lower population densities compared to flat, fertile areas.'
             ],
             [
-                'question' => 'How do we generalize the level of the world\'s urbanization across continents?',
+                'question_text' => 'How do we generalize the level of the world\'s urbanization across continents?',
                 'options' => [
                     'Africa has the highest level of urbanization.',
                     'Asia has a higher level of urbanization than Latin America.',
@@ -272,7 +278,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'North America has the highest percentage of its population living in urban areas (over 80%). While Africa and Asia have the fastest rates of urbanization, their overall levels are lower than North America and Europe.'
             ],
             [
-                'question' => 'How do we describe rural and urban settlements?',
+                'question_text' => 'How do we describe rural and urban settlements?',
                 'options' => [
                     'Rural settlements have defined shapes.',
                     'Rural areas are known by dense population.',
@@ -284,7 +290,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'A defining characteristic of urban settlements is modern planning, which includes designated street patterns, zoning for different activities, and high division of labor (specialized jobs).'
             ],
             [
-                'question' => 'Why was hilltops mainly preferred for the establishment of old urban centers of Ethiopia? This was due to their',
+                'question_text' => 'Why was hilltops mainly preferred for the establishment of old urban centers of Ethiopia? This was due to their',
                 'options' => [
                     'water resources.',
                     'defensive locations.',
@@ -296,7 +302,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Historically, Ethiopian settlements (like the many capitals before Addis Ababa) were built on hilltops primarily for defense. High ground provided a strategic vantage point to spot and repel potential invaders.'
             ],
             [
-                'question' => 'What is the size of Africa compared to the sizes of other continents?',
+                'question_text' => 'What is the size of Africa compared to the sizes of other continents?',
                 'options' => [
                     'It is the largest continent next to the Asian continent.',
                     'It constitutes half of the total land surface of the earth.',
@@ -308,7 +314,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Africa is the second-largest continent in the world, covering about 30.3 million km². It is smaller than Asia but larger than North America, South America, Antarctica, Europe, and Australia.'
             ],
             [
-                'question' => 'How do the relative compact shape and unbroken coastline of Africa impact its development?',
+                'question_text' => 'How do the relative compact shape and unbroken coastline of Africa impact its development?',
                 'options' => [
                     'Its compact shape discourages intra-continental movements.',
                     'Its unbroken coastline makes the continent rich in natural harbors.',
@@ -320,7 +326,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Africa\'s "compact" shape (the distance from the center to the edges is relatively equal) makes it theoretically easier to manage and defend. Conversely, its "unbroken" (straight) coastline is actually a disadvantage because it results in very few natural harbors for shipping.'
             ],
             [
-                'question' => 'Which of the following distinguishes the regions of Africa?',
+                'question_text' => 'Which of the following distinguishes the regions of Africa?',
                 'options' => [
                     'Eastern Africa is the smallest in terms of area.',
                     'Western Africa has the highest urban population.',
@@ -332,7 +338,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Central Africa is dominated by the Congo Basin\'s dense tropical rainforests. Due to the thick vegetation and difficult climate, it has the lowest population density (most sparsely populated) compared to other regions like Western or Eastern Africa.'
             ],
             [
-                'question' => 'Which region of Africa lies both in the northern and southern hemispheres?',
+                'question_text' => 'Which region of Africa lies both in the northern and southern hemispheres?',
                 'options' => [
                     'Northern Africa',
                     'Southern Africa',
@@ -344,7 +350,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Equator (0° latitude) passes through several East African countries, including Uganda, Kenya, and Somalia. Therefore, Eastern Africa is the region that spans across both the Northern and Southern Hemispheres.'
             ],
             [
-                'question' => 'Among the following geological events, which one happened during the Cenozoic Era?',
+                'question_text' => 'Among the following geological events, which one happened during the Cenozoic Era?',
                 'options' => [
                     'Formation of Laurasia and Gondwanaland',
                     'Formation of plateau and volcanic mountains',
@@ -356,7 +362,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Cenozoic Era is known for intense tectonic activity. In Africa, this included the uplifting of the Ethiopian plateau and massive volcanic eruptions that created the highlands and the Great Rift Valley system.'
             ],
             [
-                'question' => 'Which of the following is correct about the African plateaus?',
+                'question_text' => 'Which of the following is correct about the African plateaus?',
                 'options' => [
                     'Plateaus account for more than half of the landscape of the continent.',
                     'The Bihé plateau is an example of low plateaus.',
@@ -368,7 +374,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'Africa is often described as the "Plateau Continent" because high-elevation tablelands and plateaus cover the vast majority (well over 50%) of its total land area.'
             ],
             [
-                'question' => 'Which wind type is dominantly affecting the tropical climate of Africa?',
+                'question_text' => 'Which wind type is dominantly affecting the tropical climate of Africa?',
                 'options' => [
                     'Polar easterlies',
                     'Guinea Monsoon',
@@ -380,7 +386,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'The Trade Winds (Northeast and Southeast) converge near the Equator. These winds are the primary atmospheric circulation systems that determine the rainfall and temperature patterns across tropical Africa.'
             ],
             [
-                'question' => 'How do you describe the seasonal temperature condition of Africa?',
+                'question_text' => 'How do you describe the seasonal temperature condition of Africa?',
                 'options' => [
                     'Months from March to May exhibit low temperature in the most parts of the northern Africa.',
                     'The Sahara Desert experiences a relatively high temperature between June to August.',
@@ -392,7 +398,7 @@ class Geography2015EueeSeeder extends Seeder
                 'explanation' => 'From June to August, the Northern Hemisphere is tilted toward the sun (Northern Summer). During this time, the Sahara Desert experiences its peak temperatures. Conversely, December to February is winter in the North and summer in the South.'
             ],
             [
-                'question' => 'One of the following is the main feature of warm temperate continental climatic region of Africa. Which one is it?',
+                'question_text' => 'One of the following is the main feature of warm temperate continental climatic region of Africa. Which one is it?',
                 'options' => [
                     'Its main source of rainfall is from the Atlantic Ocean.',
                     'It is mostly found in the northern parts of Africa.',

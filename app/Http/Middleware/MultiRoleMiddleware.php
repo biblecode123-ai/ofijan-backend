@@ -13,10 +13,16 @@ class MultiRoleMiddleware
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @param  string  $roles  Comma-separated list of allowed role slugs (e.g. "admin,encoder")
+     * @param  string  ...$roles  Allowed role slugs. Laravel splits middleware
+     *                            parameters on commas and passes each as a
+     *                            separate argument, so `roles:admin,student`
+     *                            arrives as two variadic args — NOT as a single
+     *                            comma-joined string. (Previously only the
+     *                            first role was ever honoured, which silently
+     *                            locked every multi-role route to `admin`.)
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    public function handle(Request $request, Closure $next, $roles = '')
+    public function handle(Request $request, Closure $next, ...$roles)
     {
         try {
             // Prevent recursive calls by checking if role check was already done
@@ -31,8 +37,17 @@ class MultiRoleMiddleware
                 ], 401);
             }
 
-            // Split comma-separated roles into an array
-            $allowedRoles = array_map('trim', explode(',', $roles));
+            // Merge the variadic args; each may still contain commas if a
+            // route passes the list as a single parameter (defensive).
+            $allowedRoles = [];
+            foreach ($roles as $role) {
+                foreach (explode(',', (string) $role) as $part) {
+                    $part = trim($part);
+                    if ($part !== '') {
+                        $allowedRoles[] = $part;
+                    }
+                }
+            }
 
             // Get user with minimal attributes to avoid triggering relationships
             $user = Auth::user();

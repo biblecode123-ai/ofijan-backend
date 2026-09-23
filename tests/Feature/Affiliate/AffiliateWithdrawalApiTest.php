@@ -10,7 +10,9 @@ use Tests\TestCase;
 
 class AffiliateWithdrawalApiTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Traits\SkipsOnSqliteForeignKeys {
+        \Tests\Traits\SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    }
 
     protected User $admin;
     protected AffiliatePromoter $promoter;

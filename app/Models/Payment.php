@@ -17,7 +17,6 @@ class Payment extends Model
         'amount',
         'currency',
         'transaction_reference',
-        'chapa_tx_id',
         'payment_status',
         'paid_at',
     ];

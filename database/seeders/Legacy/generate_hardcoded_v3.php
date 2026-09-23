@@ -72,12 +72,6 @@ $tableConfig = [
         'namespace' => 'Database\Seeders\Academic',
         'path' => 'database/seeders/Academic/ExamModeSeeder.php'
     ],
-    'quiz_time_limits' => [
-        'table' => 'quiz_time_limits',
-        'class' => 'QuizTimeLimitSeeder',
-        'namespace' => 'Database\Seeders\Academic',
-        'path' => 'database/seeders/Academic/QuizTimeLimitSeeder.php'
-    ],
     'exam_shuffle_settings' => [
         'table' => 'exam_shuffle_settings',
         'class' => 'ExamShuffleSettingsSeeder',

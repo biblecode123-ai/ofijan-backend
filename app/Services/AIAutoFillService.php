@@ -25,6 +25,31 @@ class AIAutoFillService
      */
     public function getOrGenerateExplanation(Question $question, string $selectedAnswer): array
     {
+        // Defense-in-depth (security audit C-2): every caller of this method
+        // exposes the correct answer. Throw if the student making the call has
+        // an active test/real-exam attempt on any exam containing this
+        // question. The study-mode answer flow never triggers this because
+        // study attempts are not test/real_exam mode.
+        if (function_exists('auth') && auth()->check()
+            && auth()->user() && method_exists($question, 'exams')) {
+            $blocked = \App\Models\ExamAttempt::query()
+                ->where('user_id', auth()->id())
+                ->whereIn('mode', ['test', 'real_exam'])
+                ->whereIn('status', ['started', 'in_progress'])
+                ->where(function ($q) {
+                    $q->whereNull('end_time')->orWhere('end_time', '>', now());
+                })
+                ->whereHas('exam.questions', function ($q) use ($question) {
+                    $q->where('questions.id', $question->id);
+                })
+                ->exists();
+            if ($blocked) {
+                throw new \Illuminate\Auth\Access\AuthorizationException(
+                    'Answer key locked during active exam attempt.'
+                );
+            }
+        }
+
         // 1. Return existing explanation immediately
         if ($question->explanation && trim($question->explanation) !== '') {
             return [

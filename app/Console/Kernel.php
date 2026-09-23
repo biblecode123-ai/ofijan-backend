@@ -23,6 +23,20 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        // --- QUIZ (Quiz as Exam Category) ---
+        // Auto-finalize expired in-progress quiz attempts (server-side timer
+        // enforcement — independent of the frontend countdown).
+        $schedule->command('quiz:expire-attempts')->everyFiveMinutes();
+        // Rebuild league leaderboards from the XP ledger nightly.
+        $schedule->command('quiz:leaderboards')->daily();
+
+        // --- LEADERBOARD SNAPSHOTS ---
+        // Points/referrals/activity snapshots for the legacy points
+        // leaderboard (LeaderboardSnapshot). Was never scheduled before.
+        $schedule->job(new \App\Jobs\GenerateLeaderboardSnapshot('daily'))->dailyAt('23:55');
+        $schedule->job(new \App\Jobs\GenerateLeaderboardSnapshot('weekly'))->weekly()->sundays()->at('23:55');
+        $schedule->job(new \App\Jobs\GenerateLeaderboardSnapshot('monthly'))->monthlyOn(1, '00:05');
+
         // --- SUBSCRIPTION & PREMIUM ---
         // Run hourly to check and expire subscriptions (dedicated command)
         $schedule->command('subscriptions:expire')->hourly();
@@ -34,6 +48,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('studyplan:reminders')->everyFifteenMinutes();
         $schedule->command('studyplan:missed-tasks')->hourly();
 
+        // --- TELEGRAM DAILY DEPARTMENT QUIZ (Workflow A) ---
+        // Runs every minute; the command itself matches each department's
+        // configured send_time and de-duplicates via the daily-post unique
+        // constraint.
+        $schedule->command('telegram:send-daily-questions')->everyMinute();
+
         // --- DATABASE BACKUP ---
         // Daily backup at 2:00 AM UTC
         $schedule->command('db:backup --disk=s3')->dailyAt('02:00');
@@ -41,6 +61,10 @@ class Kernel extends ConsoleKernel
         // --- CLEANUP ---
         // Daily cleanup of expired password reset tokens (Laravel 9)
         $schedule->command('auth:clear-resets')->daily();
+                // --- AI KEY MANAGEMENT ---
+        // Reset AI API key cooldowns, failure counts, and daily usage counters.
+        // Also prunes request logs older than 30 days.
+        $schedule->command('ai:reset-keys', ['--force' => true])->dailyAt('00:30');
 
         // --- STATISTICS SYNC ---
         $schedule->command('sync:statistics')->hourly();

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\ExamMode;
 use App\Traits\DeltaSyncable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Models\Exam
@@ -32,7 +34,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read int|null $questions_count
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Exam active()
- * @method static \Illuminate\Database\Eloquent\Builder|Exam dailyQuiz()
  * @method static \Database\Factories\ExamFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Exam inactive()
  * @method static \Illuminate\Database\Eloquent\Builder|Exam newModelQuery()
@@ -59,7 +60,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Exam extends Model
 {
-    use HasFactory, DeltaSyncable;
+    use HasFactory, DeltaSyncable, SoftDeletes;
 
     protected $fillable = [
         'exam_title',
@@ -74,7 +75,11 @@ class Exam extends Model
         'created_by',
         'is_active',
         'is_premium',
-
+        'audience',
+        'active_from',
+        'active_until',
+        'league_id',
+        'real_exam_settings',
     ];
 
     protected $casts = [
@@ -82,10 +87,14 @@ class Exam extends Model
         'deleted_at' => 'datetime',
         'is_active' => 'boolean',
         'is_premium' => 'boolean',
+        'active_from' => 'datetime',
+        'active_until' => 'datetime',
+        'real_exam_settings' => 'array',
     ];
 
     protected $hidden = [
         'password',
+        'exam_password_hash',
     ];
 
     /**
@@ -97,6 +106,20 @@ class Exam extends Model
         'is_premium' => true,  // All quizzes are premium-only
         'total_time' => 1440,  // 24 minutes in seconds
     ];
+
+    /**
+     * Keep the audience value consistent with the legacy is_premium flag.
+     * The DB default is 'public'; code paths that pass is_premium explicitly
+     * (seeders, scripts, bulk imports) must not accidentally become premium.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Exam $exam) {
+            if ($exam->audience === null) {
+                $exam->audience = $exam->is_premium ? 'premium' : 'public';
+            }
+        });
+    }
 
     /**
      * Get the columns to sync for delta sync.
@@ -148,6 +171,7 @@ class Exam extends Model
             'category_id',
             'total_time',
             'created_by',
+            'audience',
             'created_at',
             'updated_at',
         ];
@@ -156,6 +180,47 @@ class Exam extends Model
     public function category()
     {
         return $this->belongsTo(ExamCategory::class, 'category_id');
+    }
+
+    /**
+     * The optional League this Quiz contributes to (null for non-quiz exams
+     * or quizzes without a league).
+     */
+    public function league()
+    {
+        return $this->belongsTo(League::class, 'league_id');
+    }
+
+    /**
+     * Whether this exam IS a Quiz (canonical category slug 'quiz').
+     * All quiz-specific behavior keys off this single source of truth.
+     */
+    public function isQuiz(): bool
+    {
+        return $this->category && $this->category->isQuizCategory();
+    }
+
+    /**
+     * Availability of the QUIZ WINDOW (active_from → active_until) — the
+     * period during which students may START the quiz. This is entirely
+     * separate from total_time (how long the student has after starting).
+     * Non-quiz exams have no window and are always 'active' here.
+     */
+    public function availabilityStatus(): string
+    {
+        if (! $this->isQuiz()) {
+            return 'active';
+        }
+
+        $now = now();
+        if ($this->active_from && $now->lt($this->active_from)) {
+            return 'upcoming';
+        }
+        if ($this->active_until && $now->gt($this->active_until)) {
+            return 'expired';
+        }
+
+        return 'active';
     }
 
     public function department()
@@ -186,6 +251,38 @@ class Exam extends Model
         return $this->belongsToMany(Question::class, 'exam_questions', 'exam_id', 'question_id')
             ->withPivot('order_number', 'points')
             ->orderByPivot('order_number');
+    }
+
+    /**
+     * Students explicitly assigned to this exam (audience = specific).
+     */
+    public function audienceAssignments()
+    {
+        return $this->morphMany(AudienceAssignment::class, 'audienceable');
+    }
+
+    /**
+     * Whether the given user is explicitly assigned to this exam.
+     */
+    public function isAssignedToUser(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->audienceAssignments()->where('user_id', $user->id)->exists();
+    }
+
+    /**
+     * Sync the assigned students (audience = specific).
+     */
+    public function syncAudienceUsers(array $userIds = []): void
+    {
+        $this->audienceAssignments()->delete();
+
+        foreach (array_unique(array_filter(array_map('intval', $userIds))) as $userId) {
+            $this->audienceAssignments()->create(['user_id' => $userId]);
+        }
     }
 
 
@@ -237,15 +334,6 @@ class Exam extends Model
     }
 
     /**
-     * Check if this exam is a daily quiz exam.
-     * Identified by category slug = 'daily-quiz' or 'quiz'
-     */
-    public function isDailyQuiz(): bool
-    {
-        return $this->category && in_array($this->category->slug, ['daily-quiz', 'quiz']);
-    }
-
-    /**
      * Check if this exam is a gaming mode exam.
      * Identified by category slug = 'gaming'
      */
@@ -254,14 +342,83 @@ class Exam extends Model
         return $this->category && $this->category->slug === 'gaming';
     }
 
-    /**
-     * Scope to filter only daily quiz exams (by category slug).
+    /*
+     * ─── Attempt Modes ───────────────────────────────────────────────
+     *
+     * An exam may explicitly configure which attempt modes it supports
+     * (exam_allowed_modes pivot). When unconfigured, the category-derived
+     * defaults (ExamCategory::getAllowedModes()) remain in force so legacy
+     * exams keep their current behavior.
      */
-    public function scopeDailyQuiz($query)
+
+    /**
+     * Canonical mode name for any client-supplied alias.
+     * 'real-exam', 'real_exam', 'realexam', 'real_state' → 'real_state' (catalog name).
+     */
+    public static function normalizeModeName(?string $mode): ?string
     {
-        return $query->whereHas('category', function ($q) {
-            $q->whereIn('slug', ['daily-quiz', 'quiz']);
-        });
+        if ($mode === null) {
+            return null;
+        }
+
+        $name = strtolower(trim(str_replace(['-', ' '], '_', $mode)));
+
+        return match ($name) {
+            'realexam', 'real_exam', 'real_state' => 'real_state',
+            'study', 'test', 'gaming' => $name,
+            default => $name,
+        };
+    }
+
+    /**
+     * Modes explicitly configured for this exam (pivot).
+     */
+    public function allowedModes()
+    {
+        return $this->belongsToMany(ExamMode::class, 'exam_allowed_modes', 'exam_id', 'exam_mode_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * Effective allowed mode names for this exam: explicit pivot
+     * configuration wins; otherwise fall back to the category defaults.
+     *
+     * @return string[] Catalog names (study, test, gaming, real_state).
+     */
+    public function getAllowedModeNames(): array
+    {
+        $configured = $this->allowedModes->pluck('name')->all();
+
+        if (!empty($configured)) {
+            return $configured;
+        }
+
+        try {
+            return $this->category?->getAllowedModes() ?? ['test', 'study'];
+        } catch (\Throwable $e) {
+            return ['test', 'study'];
+        }
+    }
+
+    /**
+     * Replace this exam's explicit mode configuration.
+     * Validated against the exam_modes catalog; empty array clears
+     * the configuration (reverting to category defaults).
+     */
+    public function syncAllowedModes(array $modeNames): void
+    {
+        $ids = ExamMode::query()
+            ->whereIn('name', array_map(
+                fn ($m) => self::normalizeModeName((string) $m),
+                $modeNames
+            ))
+            ->pluck('id');
+
+        if ($ids->count() !== count(array_unique($modeNames))) {
+            throw new \InvalidArgumentException('One or more allowed modes do not exist in the exam_modes catalog.');
+        }
+
+        $this->allowedModes()->sync($ids);
     }
 
     /**
@@ -362,5 +519,35 @@ class Exam extends Model
         $remainingTime = $this->getRemainingTimeSeconds();
 
         return $remainingTime !== null && $remainingTime <= 0;
+    }
+
+    /**
+     * C-1 Timer normalization: the attempt engine's canonical duration in
+     * SECONDS. Academic exams (120/180) store total_time in MINUTES; legacy
+     * quiz categories (600) store SECONDS. Both are honored via the unit flag.
+     */
+    public function getDurationSeconds(): int
+    {
+        $limit = $this->getEffectiveTimeLimit() ?? 1440;
+
+        return $this->hasSecondsTimeLimit() ? $limit : $limit * 60;
+    }
+
+    /**
+     * C-1: legacy quiz categories set total_time in SECONDS (e.g. 600 = 10 min);
+     * academic exams use MINUTES (e.g. 120 = 2 hours). The flag lives on the
+     * category so it migrates with the catalog, not with per-exam edits.
+     */
+    public function hasSecondsTimeLimit(): bool
+    {
+        return (bool) ($this->category?->time_limit_unit_seconds ?? false);
+    }
+
+    /**
+     * The authoritative expiry timestamp for an attempt started at $start.
+     */
+    public function getExpiresAtFor(?\Illuminate\Support\Carbon $start = null): \Illuminate\Support\Carbon
+    {
+        return ($start ?? now())->copy()->addSeconds($this->getDurationSeconds());
     }
 }

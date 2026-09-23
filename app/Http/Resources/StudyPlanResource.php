@@ -136,7 +136,7 @@ class StudyPlanResource extends JsonResource
 
         // Institution & Department names
         $departmentName = $department?->name ?? $student?->department?->name ?? 'General Department';
-        $institutionName = $student?->university?->name ?? 'Addis Ababa University';
+        $institutionName = $student?->university?->name_en ?? $student?->university?->name ?? 'Addis Ababa University';
 
         // Last activity details
         $lastTopicStudied = 'N/A';

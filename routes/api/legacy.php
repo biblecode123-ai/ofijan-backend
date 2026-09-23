@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\AdminController;
@@ -23,9 +23,6 @@ use App\Http\Controllers\QuestionFeedbackController;
 use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
-use App\Http\Controllers\QuizAnalyticsController;
-use App\Http\Controllers\QuizAttemptController;
-use App\Http\Controllers\QuizLeaderboardController;
 use App\Http\Controllers\UserActivityLogController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
@@ -111,10 +108,12 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
         3600,
         fn () => \App\Models\Department::orderBy('name')
             ->with(['college', 'exams.category'])
+            ->withCount('exams as exams_count')
+            ->withCount('studyMaterials as materials_count')
             ->get()
     );
 
@@ -168,21 +167,8 @@ Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic']);
 // SubTopic questions
 Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic']);
 
-// ---------- UNIVERSITY SYSTEM (Public) ----------
-Route::get('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'index']);
-Route::get('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'show']);
-Route::get('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'index']);
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/universities/{id}/reviews', [\App\Http\Controllers\Api\UniversityReviewController::class, 'store']);
-    Route::delete('/universities/reviews/{reviewId}', [\App\Http\Controllers\Api\UniversityReviewController::class, 'destroy']);
-});
-
-Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
-    Route::post('/universities', [\App\Http\Controllers\Api\UniversityController::class, 'store']);
-    Route::put('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'update']);
-    Route::delete('/universities/{id}', [\App\Http\Controllers\Api\UniversityController::class, 'destroy']);
-});
+// ---------- UNIVERSITY SYSTEM ----------
+// Moved to routes/api/v1/university.php — removed from legacy to prevent duplicate routes.
 
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
@@ -231,6 +217,14 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password');
 
+// Legacy mirrors for the authed password endpoints. The frontend's apiClient
+// and the Next.js auth proxy call these UNVERSIONED paths; without them the
+// current backend answers 405. Mirrors the versioned group in v1/auth.php.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
+    Route::post('/set-password', [AuthController::class, 'setPassword'])->middleware('throttle:5,1');
+});
+
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
@@ -246,7 +240,8 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
+    ->middleware('throttle:exam-content');
 Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 Route::get('/exams/{id}/full', [ExamController::class, 'full']);
 Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
@@ -254,10 +249,15 @@ Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
-Route::get('/questions', [QuestionController::class, 'index']);
-Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
-Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+// SECURITY: question-bank reads previously returned raw models with answer
+// keys to anonymous callers, and question DELETEs were public. CMS calls
+// these through its authenticated proxy, so require a staff role.
+Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+    Route::get('/questions', [QuestionController::class, 'index']);
+    Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
+    Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
+    Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+});
         Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
@@ -290,6 +290,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Exam Attempts
                 Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
                 Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
+                Route::get('/exam-attempts/{id}/events', [ExamAttemptController::class, 'getEvents']);
 
                 // View exam attempts (admin) / own attempts (student via secure route)
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
@@ -458,6 +459,9 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 // Study Sessions
                 Route::post('study-sessions/start', [\App\Http\Controllers\StudySessionController::class, 'start']);
                 Route::post('study-sessions/{id}/end', [\App\Http\Controllers\StudySessionController::class, 'end']);
+                Route::post('study-sessions/{id}/heartbeat', [\App\Http\Controllers\StudySessionController::class, 'heartbeat']);
+                Route::post('study-sessions/{id}/pause', [\App\Http\Controllers\StudySessionController::class, 'pause']);
+                Route::post('study-sessions/{id}/progress', [\App\Http\Controllers\StudySessionController::class, 'progress']);
                 Route::post('study-sessions/track-material-view', [\App\Http\Controllers\StudySessionController::class, 'trackMaterialView']);
                 Route::post('study-sessions/track-pdf-open', [\App\Http\Controllers\StudySessionController::class, 'trackPdfOpen']);
                 Route::post('study-sessions/track-video-view', [\App\Http\Controllers\StudySessionController::class, 'trackVideoView']);
@@ -528,13 +532,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('study-analytics/trend', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'improvementTrend']);
                 Route::get('study-analytics/student/{studentId}', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'forStudent']);
 
-                // Adaptive Quiz Engine
-                Route::post('study-adaptive-quiz/generate', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'generate']);
-                Route::post('study-adaptive-quiz/{quizId}/submit', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'submit']);
-                Route::get('study-adaptive-quiz/{quizId}/result', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'result']);
-                Route::get('study-adaptive-quiz/weak-topics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'weakTopics']);
-                Route::get('study-adaptive-quiz/history', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'history']);
-                Route::get('study-adaptive-quiz/analytics', [\App\Http\Controllers\Api\AdaptiveQuizController::class, 'analytics']);
 
                 // AI Learning Engine
                 Route::post('study-learning/analyze/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'analyze']);
@@ -613,14 +610,10 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::get('/leaderboard/top', [LeaderboardController::class, 'getTopPerformers']);
                 Route::get('/leaderboard/{id}', [LeaderboardController::class, 'show']);
 
-                // Quiz category leaderboards (NEW)
-                Route::get('/leaderboard/quiz/category/{categoryId}', [LeaderboardController::class, 'getQuizCategoryLeaderboard']);
-                Route::get('/leaderboard/quiz/slug/{slug}', [LeaderboardController::class, 'getQuizLeaderboardBySlug']);
-                Route::get('/leaderboard/quiz/category/{categoryId}/user/{userId}', [LeaderboardController::class, 'getUserQuizRank']);
-
-
                 // Payments (initialize/view own)
-                Route::post('/payments/initialize', [PaymentController::class, 'initialize']);
+                // NOTE: 'initialize' was a typo for the controller's 'initiate' method
+                // and would 500 — point it at the real handler.
+                Route::post('/payments/initialize', [PaymentController::class, 'initiate']);
                 Route::get('/user/payments', [PaymentController::class, 'userPayments']);
 
                 // ==============================================================
@@ -629,7 +622,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
                 // User payment flow
                 Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
-                Route::post('/payments/upload-proof', [PaymentController::class, 'uploadProof']);
+                Route::post('/payments/upload-proof', [PaymentController::class, 'submitPaymentProof']);
                 Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
                 Route::get('/payments/my', [PaymentController::class, 'myPayments']);
 
@@ -818,6 +811,7 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::put('/questions/{id}/reject', [\App\Http\Controllers\QuestionController::class, 'reject']);
                 Route::post('/questions/bulk-approve', [\App\Http\Controllers\QuestionController::class, 'bulkApprove']);
                 Route::post('/questions/bulk-reject', [\App\Http\Controllers\QuestionController::class, 'bulkReject']);
+                Route::post('/questions/bulk-update-metadata', [\App\Http\Controllers\QuestionController::class, 'bulkUpdateMetadata']);
 
                 // ==============================================================
                 // TOPICS CRUD
@@ -895,7 +889,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
 
     // SaaS Routes
     Route::get('/categories/current', [ExamCategoryController::class, 'current']);
-    Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
 
     // ============================================================== 
     // GAMIFICATION - AUTHENTICATED ROUTES

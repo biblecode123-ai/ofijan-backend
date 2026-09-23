@@ -74,7 +74,12 @@ class SeederValidationTest extends TestCase
         try {
             $this->artisan('migrate:fresh', ['--force' => true]);
             $this->migrationsReady = true;
-        } catch (QueryException $e) {
+        } catch (QueryException) {
+            // MySQL-specific DDL (e.g. MODIFY COLUMN) fails on SQLite.
+            $this->migrationsReady = false;
+        } catch (\BadMethodCallException) {
+            // SQLite can't drop foreign keys (you would need to re-create the
+            // table) — some migrations do, so the suite skips outside MySQL.
             $this->migrationsReady = false;
         }
     }

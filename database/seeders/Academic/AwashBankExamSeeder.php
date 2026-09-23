@@ -8,7 +8,18 @@ use Carbon\Carbon;
 
 class AwashBankExamSeeder extends Seeder
 {
+    /**
+     * Transactional wrapper: the whole seed runs atomically, so a failure can
+     * never leave the exam half-seeded (e.g. zero rows in exam_questions).
+     */
     public function run(): void
+    {
+        DB::transaction(function (): void {
+            $this->doRun();
+        });
+    }
+
+    public function doRun(): void
     {
         $now = Carbon::now();
         $examTitle = 'Awash Bank Exam';
@@ -24,18 +35,29 @@ class AwashBankExamSeeder extends Seeder
             ]);
         }
         
-        // 2. Create Exam
-        DB::table('exams')->where('exam_title', $examTitle)->delete();
-        $examId = DB::table('exams')->insertGetId([
-            'exam_title' => $examTitle,
-            'category_id' => $categoryId,
-            'department_id' => null, // Using null as department not specified
-            'is_active' => 1,
-            'total_time' => 120,
-            'created_by' => 1,
-            'created_at' => $now,
-            'updated_at' => $now
-        ]);
+        // 2. Upsert Exam - update the existing row in place (stable id, so
+        // attempts/results keep pointing at the same exam); insert only when absent.
+        $existingExamId = DB::table('exams')->where('exam_title', $examTitle)->value('id');
+        if ($existingExamId) {
+            $examId = (int) $existingExamId;
+            DB::table('exams')->where('id', $examId)->update([
+                'category_id' => $categoryId,
+                'is_active' => 1,
+                'total_time' => 120,
+                'updated_at' => $now,
+            ]);
+        } else {
+            $examId = DB::table('exams')->insertGetId([
+                'exam_title' => $examTitle,
+                'category_id' => $categoryId,
+                'department_id' => null, // Using null as department not specified
+                'is_active' => 1,
+                'total_time' => 120,
+                'created_by' => 1,
+                'created_at' => $now,
+                'updated_at' => $now
+            ]);
+        }
         
         // 3. Questions Data (Essay type)
         $questions = [
@@ -106,7 +128,17 @@ class AwashBankExamSeeder extends Seeder
         ];
         
         // 4. Insert Questions and Options
+        // Idempotency map: question_text -> id for questions already linked to
+        // this exam, so re-running seeds content updates instead of duplicates.
+        $existingQuestions = DB::table('exam_questions')
+            ->join('questions', 'questions.id', '=', 'exam_questions.question_id')
+            ->where('exam_questions.exam_id', $examId)
+            ->pluck('questions.id', 'questions.question_text');
+
         foreach ($questions as $qData) {
+            if ($existingQuestions[$qData['text']] ?? null) {
+                continue; // already seeded for this exam
+            }
             // For essay questions, we don't need options, but we'll check if topic exists
             $topicId = DB::table('topics')->where('topic_name', $qData['topic'])->value('id');
             if (! $topicId) {

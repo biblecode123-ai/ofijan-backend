@@ -28,8 +28,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('student_answers', function (Blueprint $table) {
-            $table->dropForeign(['selected_option_id']);
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+        Schema::table('student_answers', function (Blueprint $table) use ($isSqlite) {
+            if (! $isSqlite) {
+                $table->dropForeign(['selected_option_id']);
+            }
             $table->dropColumn(['selected_option_id', 'answer_text']);
         });
     }

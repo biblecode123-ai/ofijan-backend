@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\Role;
@@ -39,15 +40,24 @@ class AuthController extends BaseController
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'password_set_at' => now(),
                 'role_id' => $studentRole?->id,
                 'is_active' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -208,7 +218,6 @@ class AuthController extends BaseController
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
             'telegram_username' => 'nullable|string|max:255',
-            'telegram_chat_id' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
             'department_id' => 'nullable|integer|exists:departments,id',
@@ -220,7 +229,7 @@ class AuthController extends BaseController
         }
 
         $user->update($request->only([
-            'name', 'email', 'telegram_username', 'telegram_chat_id',
+            'name', 'email', 'telegram_username',
             'phone_number', 'gender', 'department_id', 'university_id',
         ]));
 
@@ -258,12 +267,20 @@ class AuthController extends BaseController
                 'is_active' => true,
                 'must_change_password' => true,
                 'telegram_username' => $request->telegram_username ?? null,
-                'telegram_chat_id' => $request->telegram_chat_id ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
+
+            // Email verification: new accounts start unverified and receive the
+            // signed verification link (queued). Never blocks registration —
+            // a mail failure is logged, not thrown.
+            try {
+                $user->notify(new VerifyEmailNotification());
+            } catch (\Throwable $e) {
+                \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -332,9 +349,68 @@ class AuthController extends BaseController
 
         $user->update([
             'password' => Hash::make($request->password),
+            'password_set_at' => now(),
         ]);
 
         return $this->successResponse(null, 'Password changed successfully');
+    }
+
+    /**
+     * First-time password setup for social sign-ups (Telegram/Google).
+     *
+     * These accounts carry a random throwaway hash the user never knows, so
+     * the normal change-password flow (current password required) cannot
+     * serve them. This endpoint works only while the user has never set a
+     * password (password_set_at null); afterwards they must use
+     * change-password. Requires a Sanctum session — the social login itself
+     * is the proof of identity.
+     */
+    public function setPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'password' => [
+                'required',
+                'string',
+                'min:12',
+                'confirmed',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/',
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $user = $request->user();
+
+        if ($user->hasPassword()) {
+            return $this->errorResponse(
+                'You already have a password. Use change password instead.',
+                409
+            );
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+            'password_set_at' => now(),
+            // Social sign-ups carry a placeholder email that can't receive
+            // verification links. Setting a password proves the user is
+            // real — auto-verify so the account isn't stuck in limbo.
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ]);
+
+        // Activity trail entry, same convention as other auth events.
+        try {
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'password_set',
+                'description' => 'Password set for the first time (social sign-up recovery method added)',
+            ]);
+        } catch (\Exception $e) {
+            \Log::warning('Failed to log password_set activity: ' . $e->getMessage());
+        }
+
+        return $this->successResponse(null, 'Password set successfully. You can now sign in with your password.');
     }
 
     /**
@@ -345,14 +421,35 @@ class AuthController extends BaseController
      */
     public function forgotPassword(Request $request): JsonResponse
     {
+        // F-4: no `exists` rule and no user-specific failures. Every caller
+        // receives the same response whether or not the address exists, so
+        // the endpoint cannot be used to enumerate registered emails.
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         if ($validator->fails()) {
-            return $this->validationErrorResponse(
-                $validator->errors()->toArray(),
-                'We could not find a user with that email address.'
+            return $this->validationErrorResponse($validator->errors()->toArray(), 'Invalid input data.');
+        }
+
+        $email = $request->input('email');
+
+        // Telegram/Google placeholder emails (tg-{id}@telegram.ofijans.local
+        // or {id}@google.oijans.local) cannot receive a real reset link.
+        // Detect them early and tell the user to set a password from their
+        // profile instead — the same generic response avoids enumeration.
+        if (preg_match('/^(tg-\d+@telegram\.ofijans\.local|[\w.-]+@google\.oijans\.local)$/i', $email)) {
+            \Log::info('Password reset requested for social placeholder email', [
+                'email' => $email,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                [
+                    'social_account' => true,
+                    'hint' => 'Log in with your social account (Telegram/Google) and set a password from your profile.',
+                ],
+                'If an account exists for that email, a reset link has been sent.'
             );
         }
 
@@ -361,10 +458,30 @@ class AuthController extends BaseController
         );
 
         if ($status === Password::RESET_LINK_SENT) {
-            return $this->successResponse(null, 'We have emailed your password reset link to your registered email address!');
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
         }
 
-        return $this->serverErrorResponse('Unable to send reset link. Please try again later.');
+        if ($status === Password::RESET_THROTTLED) {
+            // Deliberately indistinguishable from the success path; the real
+            // throttle state lives in the broker's storage, not the response.
+            \Log::info('Password reset throttled', ['ip' => $request->ip()]);
+
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
+        }
+
+        if ($status === Password::INVALID_USER) {
+            // F-4: unknown addresses must be indistinguishable from known
+            // ones. The broker reports INVALID_USER for them; answering with
+            // the same generic success prevents the 200-vs-error differential
+            // from becoming an enumeration oracle (found in production E2E).
+            \Log::info('Password reset requested for unknown email', ['ip' => $request->ip()]);
+
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
+        }
+
+        \Log::warning('Password reset broker error', ['status' => $status, 'ip' => $request->ip()]);
+
+        return $this->serverErrorResponse('Unable to process the request. Please try again later.');
     }
 
     /**
@@ -376,7 +493,9 @@ class AuthController extends BaseController
     public function resetPassword(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            // F-4: no `exists` rule — Password::reset fails safely and
+            // uniformly for unknown emails, so existence is not revealed.
+            'email' => 'required|email',
             'password' => 'required|string|min:8|confirmed',
             'token' => 'required|string',
         ]);
@@ -393,6 +512,7 @@ class AuthController extends BaseController
             function ($user, $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),
+                    'password_set_at' => now(),
                 ])->save();
 
                 $user->tokens()->delete();

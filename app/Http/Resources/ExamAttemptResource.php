@@ -19,6 +19,7 @@ class ExamAttemptResource extends JsonResource
             'student_id' => $this->student_id,
             'exam_id' => $this->exam_id,
             'start_time' => $this->start_time,
+            'expires_at' => $this->expires_at,
             'end_time' => $this->end_time,
             'score' => $this->score,
             'total_questions' => $this->total_questions,
@@ -50,7 +51,17 @@ class ExamAttemptResource extends JsonResource
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
                     'total_time' => $this->exam->total_time,
+                    'passing_percentage' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
+                    'pass_mark' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
                 ];
+            }),
+
+            // Result flags (only meaningful for completed attempts; derived
+            // server-side from the authoritative score + pass mark)
+            'wrong_answers' => $this->when($this->wrong_answers !== null, fn () => (int) $this->wrong_answers),
+            'skipped_answers' => $this->when($this->skipped_answers !== null, fn () => (int) $this->skipped_answers),
+            'passed' => $this->when($this->status === 'completed', function () {
+                return $this->getEffectivePassed();
             }),
             
             'exam_category' => $this->whenLoaded('exam.category', function () {

@@ -25,8 +25,17 @@ return new class extends Migration
 
         // Make student_id nullable if it exists
         if (Schema::hasColumn('exam_attempts', 'student_id')) {
-            // Use raw SQL to avoid Doctrine DBAL enum type issues
-            \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN student_id BIGINT UNSIGNED NULL");
+            $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+
+            if ($driver === 'mysql') {
+                // Use raw SQL on MySQL to avoid Doctrine DBAL enum type issues
+                \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN student_id BIGINT UNSIGNED NULL");
+            } else {
+                // Cross-database fallback (SQLite, Postgres, …)
+                Schema::table('exam_attempts', function (Blueprint $table) {
+                    $table->unsignedBigInteger('student_id')->nullable()->change();
+                });
+            }
         }
     }
 

@@ -31,7 +31,12 @@ class ExpireSubscriptions extends Command
         $this->info('Checking for expired subscriptions...');
 
         try {
-            // Find users whose premium has expired
+            // Expire subscriptions whose end_date has passed
+            $subscriptionCount = Subscription::where('status', 'active')
+                ->where('end_date', '<', now())
+                ->update(['status' => 'expired']);
+
+            // Expire users whose premium_expires_at has passed
             $expiredUsers = User::where('is_premium', true)
                 ->where('premium_expires_at', '<', now())
                 ->get();
@@ -39,20 +44,42 @@ class ExpireSubscriptions extends Command
             $userCount = $expiredUsers->count();
 
             foreach ($expiredUsers as $user) {
-                $user->update(['is_premium' => false]);
+                $user->update([
+                    'is_premium' => false,
+                    'premium_started_at' => null,
+                    'premium_expires_at' => null,
+                ]);
             }
 
-            // Update expired subscriptions
-            $subscriptionCount = Subscription::where('status', 'active')
-                ->where('end_date', '<', now())
-                ->update(['status' => 'expired']);
+            // Race condition cleanup: users with is_premium=true but no active subscription
+            $orphanedUsers = User::where('is_premium', true)
+                ->whereDoesntHave('subscriptions', function ($q) {
+                    $q->where('status', 'active')->where('end_date', '>', now());
+                })
+                ->where(function ($q) {
+                    $q->whereNull('premium_expires_at')
+                      ->orWhere('premium_expires_at', '<', now());
+                })
+                ->get();
 
-            $this->info("Expired premium for {$userCount} user(s).");
+            $orphanedCount = $orphanedUsers->count();
+
+            foreach ($orphanedUsers as $user) {
+                $user->update([
+                    'is_premium' => false,
+                    'premium_started_at' => null,
+                    'premium_expires_at' => null,
+                ]);
+            }
+
             $this->info("Expired {$subscriptionCount} subscription(s).");
+            $this->info("Expired premium for {$userCount} user(s) (expired_at).");
+            $this->info("Cleaned up {$orphanedCount} orphaned premium user(s).");
 
             Log::info('Subscription expiry check completed', [
-                'users_expired' => $userCount,
                 'subscriptions_expired' => $subscriptionCount,
+                'users_expired' => $userCount,
+                'orphaned_cleaned' => $orphanedCount,
             ]);
 
             return Command::SUCCESS;

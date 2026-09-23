@@ -82,4 +82,28 @@ class Ad extends Model
     {
         return $this->hasMany(AdMedia::class, 'ad_id')->orderBy('sort_order');
     }
+
+    /**
+     * Get the impressions for this ad.
+     */
+    public function impressions()
+    {
+        return $this->hasMany(AdImpression::class, 'ad_id');
+    }
+
+    /**
+     * Get the total impression count.
+     */
+    public function getImpressionCountAttribute(): int
+    {
+        return $this->impressions()->count();
+    }
+
+    /**
+     * Get the unique impression count.
+     */
+    public function getUniqueImpressionCountAttribute(): int
+    {
+        return $this->impressions()->where('is_unique', true)->count();
+    }
 }

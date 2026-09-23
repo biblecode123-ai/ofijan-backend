@@ -403,8 +403,7 @@ class GATQuantitativeExamSeeder extends Seeder
 
             foreach ($questions as $q) {
                 $question = Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $q['topic_id'],
+                                        'topic_id' => $q['topic_id'],
                     'passage_id' => null,
                     'question_text' => $q['text'],
                     'question_type' => 'mcq',
@@ -424,6 +423,13 @@ class GATQuantitativeExamSeeder extends Seeder
                         'is_correct' => $opt['correct'],
                     ]);
                 }
+
+                DB::table('exam_questions')->insert([
+                    'question_id' => $question->id,
+                    'exam_id' => $exam->id,
+                    'order_number' => $order,
+                    'points' => 1,
+                ]);
 
                 $order++;
             }

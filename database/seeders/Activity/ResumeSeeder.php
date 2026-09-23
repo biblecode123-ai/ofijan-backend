@@ -28,11 +28,6 @@ class ResumeSeeder extends Seeder
             QuestionStatSeeder::class,
             OptionStatisticSeeder::class,
 
-            // Phase 9 — Tutor System
-            TutorProfileSeeder::class,
-            TutorGradeSeeder::class,
-            TutorMessageSeeder::class,
-            ShowcasedStudentSeeder::class,
 
             // Phase 10 — Social / Blog
             CategorySeeder::class,

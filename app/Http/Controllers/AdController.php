@@ -124,7 +124,7 @@ class AdController extends Controller
         }
 
         $ad = Ad::findOrFail($id);
-        $ad->update($request->all());
+        $ad->update($validator->validated());
         
         return new AdResource($ad);
     }

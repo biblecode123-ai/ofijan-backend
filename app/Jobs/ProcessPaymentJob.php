@@ -144,37 +144,12 @@ class ProcessPaymentJob implements ShouldQueue
     protected function verifyWithProvider(Payment $payment): bool
     {
         switch (strtolower($this->provider)) {
-            case 'chapa':
-                return $this->verifyChapaPayment($payment);
             case 'paystack':
                 return $this->verifyPaystackPayment($payment);
             default:
                 // For demo/development, assume success
                 return true;
         }
-    }
-
-    /**
-     * Verify payment with Chapa
-     */
-    protected function verifyChapaPayment(Payment $payment): bool
-    {
-        try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer '.config('services.chapa.secret_key'),
-                'Content-Type' => 'application/json',
-            ])->get(config('services.chapa.api_url').'/transaction/verify/'.($this->transactionRef ?? $payment->transaction_id));
-
-            if ($response->successful()) {
-                $data = $response->json();
-
-                return ($data['data']['status'] ?? '') === 'success';
-            }
-        } catch (\Exception $e) {
-            Log::error('Chapa verification error', ['error' => $e->getMessage()]);
-        }
-
-        return false;
     }
 
     /**

@@ -165,8 +165,11 @@ return new class extends Migration
         });
 
         // Restore exam_attempts mode column
-        Schema::table('exam_attempts', function (Blueprint $table) {
-            $table->dropForeign(['exam_mode_id']);
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+        Schema::table('exam_attempts', function (Blueprint $table) use ($isSqlite) {
+            if (! $isSqlite) {
+                $table->dropForeign(['exam_mode_id']);
+            }
             $table->dropColumn('exam_mode_id');
             $table->enum('mode', ['study', 'test', 'gaming'])->default('study');
         });

@@ -17,7 +17,8 @@ class ExamCategoryFactory extends Factory
     public function definition()
     {
         return [
-            'name' => fake()->word(),
+            'name' => fake()->unique()->word(),
+            'slug' => fake()->unique()->slug(),
             'description' => fake()->sentence(),
         ];
     }

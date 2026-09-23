@@ -55,6 +55,20 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\Affiliate\FraudDetected::class => [
             \App\Listeners\Affiliate\HandleFraudDetected::class,
         ],
+
+        // ==============================================================
+        // EXAM STATISTICS EVENTS
+        // ==============================================================
+        \App\Events\ExamSubmitted::class => [
+            \App\Listeners\UpdateQuestionStatistics::class,
+        ],
+
+        // ==============================================================
+        // TELEGRAM - NEW QUESTION NOTIFICATIONS (Workflow B)
+        // ==============================================================
+        \App\Events\QuestionPublished::class => [
+            \App\Listeners\NotifyStudentsOfNewQuestion::class,
+        ],
     ];
 
     /**

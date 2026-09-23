@@ -63,14 +63,23 @@ return new class extends Migration
             });
         }
 
-        Schema::table('user_exams', function (Blueprint $table) {
+        $isMysql = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'mysql';
+
+        Schema::table('user_exams', function (Blueprint $table) use ($isMysql) {
             if (Schema::hasColumn('user_exams', 'user_id')) {
-                // Use raw SQL to avoid Doctrine DBAL enum type issues
-                \DB::statement("ALTER TABLE user_exams MODIFY COLUMN user_id BIGINT UNSIGNED NOT NULL");
+                if ($isMysql) {
+                    // Use raw SQL on MySQL to avoid Doctrine DBAL enum type issues
+                    \DB::statement("ALTER TABLE user_exams MODIFY COLUMN user_id BIGINT UNSIGNED NOT NULL");
+                } else {
+                    $table->unsignedBigInteger('user_id')->nullable(false)->change();
+                }
             }
             if (Schema::hasColumn('user_exams', 'exam_id')) {
-                // Use raw SQL to avoid Doctrine DBAL enum type issues
-                \DB::statement("ALTER TABLE user_exams MODIFY COLUMN exam_id BIGINT UNSIGNED NOT NULL");
+                if ($isMysql) {
+                    \DB::statement("ALTER TABLE user_exams MODIFY COLUMN exam_id BIGINT UNSIGNED NOT NULL");
+                } else {
+                    $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+                }
             }
         });
 
@@ -87,12 +96,23 @@ return new class extends Migration
                 $table->timestamps();
             }
         });
-        // Use raw SQL to avoid Doctrine DBAL enum type issues
         if (Schema::hasColumn('exam_attempts', 'user_id')) {
-            \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN user_id BIGINT UNSIGNED NOT NULL");
+            if ($isMysql) {
+                \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN user_id BIGINT UNSIGNED NOT NULL");
+            } else {
+                Schema::table('exam_attempts', function (Blueprint $table) {
+                    $table->unsignedBigInteger('user_id')->nullable(false)->change();
+                });
+            }
         }
         if (Schema::hasColumn('exam_attempts', 'exam_id')) {
-            \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN exam_id BIGINT UNSIGNED NOT NULL");
+            if ($isMysql) {
+                \DB::statement("ALTER TABLE exam_attempts MODIFY COLUMN exam_id BIGINT UNSIGNED NOT NULL");
+            } else {
+                Schema::table('exam_attempts', function (Blueprint $table) {
+                    $table->unsignedBigInteger('exam_id')->nullable(false)->change();
+                });
+            }
         }
 
         // 5. Question Stats Refinement

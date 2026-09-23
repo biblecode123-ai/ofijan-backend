@@ -81,5 +81,6 @@ class Kernel extends HttpKernel
         'premium' => \App\Http\Middleware\CheckPremiumAccess::class,
         'xss.protection' => \App\Http\Middleware\XssProtectionMiddleware::class,
         'exam.category.auth' => \App\Http\Middleware\CheckExamCategoryAuth::class,
+        'audience' => \App\Http\Middleware\CheckAudienceEntitlement::class,
     ];
 }

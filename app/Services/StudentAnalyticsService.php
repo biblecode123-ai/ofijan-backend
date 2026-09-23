@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AdaptiveQuiz;
 use App\Models\StudentMasteryProfile;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyQuiz;
@@ -92,6 +91,7 @@ class StudentAnalyticsService
 
         $breakdown = $performances->map(fn($p) => [
             'topic_id' => $p->topic_id,
+            'topic_name' => $p->topic?->topic_name ?? $p->topic?->name,
             'total_questions' => $p->total_questions,
             'correct_answers' => $p->correct_answers,
             'mastery_score' => $p->total_questions > 0
@@ -121,6 +121,7 @@ class StudentAnalyticsService
             ->filter(fn($p) => ($p->correct_answers / $p->total_questions) * 100 < 50)
             ->map(fn($p) => [
                 'topic_id' => $p->topic_id,
+                'topic_name' => $p->topic?->topic_name ?? $p->topic?->name,
                 'mastery_score' => round(($p->correct_answers / $p->total_questions) * 100, 2),
                 'total_questions' => $p->total_questions,
                 'wrong_answers' => $p->wrong_answers,
@@ -141,6 +142,7 @@ class StudentAnalyticsService
             ->filter(fn($p) => ($p->correct_answers / $p->total_questions) * 100 >= 80)
             ->map(fn($p) => [
                 'topic_id' => $p->topic_id,
+                'topic_name' => $p->topic?->topic_name ?? $p->topic?->name,
                 'mastery_score' => round(($p->correct_answers / $p->total_questions) * 100, 2),
                 'total_questions' => $p->total_questions,
                 'correct_answers' => $p->correct_answers,

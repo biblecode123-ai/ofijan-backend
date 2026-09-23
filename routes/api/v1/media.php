@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Media\StudyMaterialController;
+use App\Http\Controllers\Api\V1\Media\StudentShortNoteController;
 use App\Http\Controllers\Api\V1\Media\TemplateController;
 use App\Http\Controllers\Api\V1\Media\TemplateCategoryController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,24 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::put('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'update']);
     Route::delete('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'destroy']);
 });
+
+// ---------- PROTECTED SHORT NOTES (Student Viewer) ----------
+// Lean list for discovery — no note content, ever.
+Route::get('/short-notes', [StudentShortNoteController::class, 'index']);
+
+// Protected detail: auth + entitlement + per-user rate limit + access logging.
+// Content is only ever delivered through this authorized endpoint.
+Route::middleware(['auth:sanctum', 'throttle:short-notes'])->group(function () {
+    Route::get('/short-notes/{id}', [StudentShortNoteController::class, 'show']);
+    Route::get('/short-notes/{id}/stream', [StudentShortNoteController::class, 'stream']);
+    Route::get('/short-notes/{id}/related-questions', [StudentShortNoteController::class, 'relatedQuestions']);
+});
+
+Route::middleware(['auth:sanctum', 'throttle:short-notes'])
+    ->post('/short-notes/{id}/protection-events', [StudentShortNoteController::class, 'reportProtectionEvents']);
+
+Route::middleware(['auth:sanctum', 'throttle:short-notes'])
+    ->post('/short-notes/{id}/reauthorize', [StudentShortNoteController::class, 'reauthorize']);
 
 // ---------- TEMPLATES (Public Read) ----------
 Route::get('/template-categories', [TemplateCategoryController::class, 'index']);

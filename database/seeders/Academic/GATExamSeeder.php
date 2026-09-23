@@ -412,10 +412,9 @@ class GATExamSeeder extends Seeder
     {
         $answerText = $qData['options'][$qData['correct_answer']] ?? null;
         $question = Question::create([
-            'exam_id' => $exam->id,
-            'topic_id' => $topicId,
+                        'topic_id' => $topicId,
             'passage_id' => $passageId,
-            'question_text' => $qData['question'],
+            'question_text' => $qData['question_text'],
             'question_type' => 'multiple_choice',
             'answer' => $answerText,
             'points' => 1,
@@ -434,6 +433,13 @@ class GATExamSeeder extends Seeder
                 'is_correct' => $optIndex === $qData['correct_answer'],
             ]);
         }
+
+            DB::table('exam_questions')->insert([
+                'question_id' => $question->id,
+                'exam_id' => $exam->id,
+                'order_number' => $order,
+                'points' => 1,
+            ]);
     }
 
     // ================================================================
@@ -488,47 +494,47 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Viruses are invisible through the _____ microscope; but we know that they are there because we can see the _____ they cause.',
+                'question_text' => 'Viruses are invisible through the _____ microscope; but we know that they are there because we can see the _____ they cause.',
                 'options' => ['Cheap; Damage', 'Elementary; Harm', 'Simple; Danger', 'Ordinary; Havoc'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'The sea was coming after me as high as a great hill and _____ as a _____ enemy.',
+                'question_text' => 'The sea was coming after me as high as a great hill and _____ as a _____ enemy.',
                 'options' => ['Furious; Charging', 'Dreadful; Advancing', 'Terrible; Charging', 'Angry; Attacking'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Although its publicity has been _____, the film itself is intelligent, well-acted, handsomely produced and altogether _____.',
+                'question_text' => 'Although its publicity has been _____, the film itself is intelligent, well-acted, handsomely produced and altogether _____.',
                 'options' => ['Tasteless; Respectable', 'Extensive; Moderate', 'Sophisticated; Moderate', 'Risqué; Crude'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'It takes _____ character to _____ the extremities of the arctic region.',
+                'question_text' => 'It takes _____ character to _____ the extremities of the arctic region.',
                 'options' => ['An unflappable; Sustain', 'A dictatorial; Brook', 'A Spartan; Negotiate', 'An inimitable; Resist'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'As a journalist who works to overturn erroneous convictions, Griffin Nicholson was opposed to the court ruling _____ appeals for inmates who might be _____.',
+                'question_text' => 'As a journalist who works to overturn erroneous convictions, Griffin Nicholson was opposed to the court ruling _____ appeals for inmates who might be _____.',
                 'options' => ['Barring; Culpable', 'Curbing; Exonerated', 'Encouraging; Innocent', 'Scrutinizing; Eligible'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'Their conversation was unsettling, for the gravity of their topic contrasted so oddly with the _____ of their tone.',
+                'question_text' => 'Their conversation was unsettling, for the gravity of their topic contrasted so oddly with the _____ of their tone.',
                 'options' => ['Uniqueness', 'Rapidity', 'Lightness', 'Precision'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'The driver suddenly applied the brakes when he saw a _____ truck ahead of him.',
+                'question_text' => 'The driver suddenly applied the brakes when he saw a _____ truck ahead of him.',
                 'options' => ['Stationary', 'Moving', 'Static', 'Immobile'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Salma is much too _____ to have anything to do with that obnoxious affair.',
+                'question_text' => 'Salma is much too _____ to have anything to do with that obnoxious affair.',
                 'options' => ['Noble', 'Proud', 'Happy', 'Difficult'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Roberto Clement was seen as _____ during his life because of both his selflessness on the baseball field and his humanitarian work in his native Nicaragua.',
+                'question_text' => 'Roberto Clement was seen as _____ during his life because of both his selflessness on the baseball field and his humanitarian work in his native Nicaragua.',
                 'options' => ['An individualist', 'A grandstander', 'A sybarite', 'An altruist'],
                 'correct_answer' => 1,
             ],
@@ -538,67 +544,67 @@ class GATExamSeeder extends Seeder
     private function getAntonymQuestions(): array
     {
         return [
-            ['question' => 'ABBREVIATE:', 'options' => ['abridge', 'expand', 'achieve', 'accept'], 'correct_answer' => 1],
-            ['question' => 'ABJURE:', 'options' => ['acknowledge', 'disown', 'deny', 'hate'], 'correct_answer' => 0],
-            ['question' => 'ABSURD:', 'options' => ['scarcity', 'adorn', 'rational', 'flourish'], 'correct_answer' => 2],
-            ['question' => 'ABUNDANT:', 'options' => ['ample', 'enough', 'great', 'scant'], 'correct_answer' => 3],
-            ['question' => 'ACERBITY:', 'options' => ['sweat', 'gentleness', 'tasty', 'account'], 'correct_answer' => 1],
-            ['question' => 'BLOOMING:', 'options' => ['fading', 'flowering', 'quiet', 'mild'], 'correct_answer' => 0],
-            ['question' => 'BLISS:', 'options' => ['merge', 'disseminate', 'dull', 'suffering'], 'correct_answer' => 3],
-            ['question' => 'BEWITCH:', 'options' => ['disenchant', 'rapture', 'profit', 'avail'], 'correct_answer' => 0],
-            ['question' => 'BAUBLE:', 'options' => ['plaything', 'valuable', 'modest', 'besiege'], 'correct_answer' => 1],
+            ['question_text' => 'ABBREVIATE:', 'options' => ['abridge', 'expand', 'achieve', 'accept'], 'correct_answer' => 1],
+            ['question_text' => 'ABJURE:', 'options' => ['acknowledge', 'disown', 'deny', 'hate'], 'correct_answer' => 0],
+            ['question_text' => 'ABSURD:', 'options' => ['scarcity', 'adorn', 'rational', 'flourish'], 'correct_answer' => 2],
+            ['question_text' => 'ABUNDANT:', 'options' => ['ample', 'enough', 'great', 'scant'], 'correct_answer' => 3],
+            ['question_text' => 'ACERBITY:', 'options' => ['sweat', 'gentleness', 'tasty', 'account'], 'correct_answer' => 1],
+            ['question_text' => 'BLOOMING:', 'options' => ['fading', 'flowering', 'quiet', 'mild'], 'correct_answer' => 0],
+            ['question_text' => 'BLISS:', 'options' => ['merge', 'disseminate', 'dull', 'suffering'], 'correct_answer' => 3],
+            ['question_text' => 'BEWITCH:', 'options' => ['disenchant', 'rapture', 'profit', 'avail'], 'correct_answer' => 0],
+            ['question_text' => 'BAUBLE:', 'options' => ['plaything', 'valuable', 'modest', 'besiege'], 'correct_answer' => 1],
         ];
     }
 
     private function getAnalogyQuestions(): array
     {
         return [
-            ['question' => 'BOOK : READ', 'options' => ['Ointment : Apply', 'Bat : Ball', 'Watch : Time', 'Marriage : Home'], 'correct_answer' => 0],
-            ['question' => 'SUSPICION : FAITH', 'options' => ['Prisoner : Punishment', 'Court : Justice', 'Rule : Serve', 'Dawn : Morning'], 'correct_answer' => 1],
-            ['question' => 'ENGINE : COMPARTMENT', 'options' => ['Gear : Car', 'Heart : Lungs', 'Needle : Thread', 'Pen : Write'], 'correct_answer' => 2],
-            ['question' => 'EDUCATION : SCHOOL', 'options' => ['Medicine : Hospital', 'Production : Factory', 'Wood : Furniture', 'Milk : Cow'], 'correct_answer' => 1],
-            ['question' => 'RENOVATION : RENEWAL', 'options' => ['Fail : Examination', 'Tumble : Topple', 'Poor : Poverty', 'Up : Climb'], 'correct_answer' => 1],
-            ['question' => 'BUSH : FLORA', 'options' => ['Plant : Fauna', 'Horse : Carriage', 'Fish : Water', 'Blue : Colour'], 'correct_answer' => 3],
-            ['question' => 'HEAVY : LIGHT', 'options' => ['Loophole : Proof', 'Weight : Bulb', 'Dark : Night', 'Water : Fire'], 'correct_answer' => 0],
-            ['question' => 'BOOK : PAGE', 'options' => ['Parliament : Minister', 'Rope : Fibre', 'Ship : Wood', 'Star : Space'], 'correct_answer' => 1],
-            ['question' => 'EXAMINATION : DEGREE', 'options' => ['Doctor : Ph.D', 'Music : Instrument', 'Interview : Selection', 'Sports : Medal'], 'correct_answer' => 2],
+            ['question_text' => 'BOOK : READ', 'options' => ['Ointment : Apply', 'Bat : Ball', 'Watch : Time', 'Marriage : Home'], 'correct_answer' => 0],
+            ['question_text' => 'SUSPICION : FAITH', 'options' => ['Prisoner : Punishment', 'Court : Justice', 'Rule : Serve', 'Dawn : Morning'], 'correct_answer' => 1],
+            ['question_text' => 'ENGINE : COMPARTMENT', 'options' => ['Gear : Car', 'Heart : Lungs', 'Needle : Thread', 'Pen : Write'], 'correct_answer' => 2],
+            ['question_text' => 'EDUCATION : SCHOOL', 'options' => ['Medicine : Hospital', 'Production : Factory', 'Wood : Furniture', 'Milk : Cow'], 'correct_answer' => 1],
+            ['question_text' => 'RENOVATION : RENEWAL', 'options' => ['Fail : Examination', 'Tumble : Topple', 'Poor : Poverty', 'Up : Climb'], 'correct_answer' => 1],
+            ['question_text' => 'BUSH : FLORA', 'options' => ['Plant : Fauna', 'Horse : Carriage', 'Fish : Water', 'Blue : Colour'], 'correct_answer' => 3],
+            ['question_text' => 'HEAVY : LIGHT', 'options' => ['Loophole : Proof', 'Weight : Bulb', 'Dark : Night', 'Water : Fire'], 'correct_answer' => 0],
+            ['question_text' => 'BOOK : PAGE', 'options' => ['Parliament : Minister', 'Rope : Fibre', 'Ship : Wood', 'Star : Space'], 'correct_answer' => 1],
+            ['question_text' => 'EXAMINATION : DEGREE', 'options' => ['Doctor : Ph.D', 'Music : Instrument', 'Interview : Selection', 'Sports : Medal'], 'correct_answer' => 2],
         ];
     }
 
     private function getPassage1Questions(): array
     {
         return [
-            ['question' => 'The purpose of education is to make the student:', 'options' => ['An expert in all fields', 'An expert in his subject', 'Only capable of earning', 'Confident only'], 'correct_answer' => 1],
-            ['question' => 'What, according to the writer, is the end?', 'options' => ['Excellence in the field chosen', 'Passing the examination', 'Earning more and more money', 'Cramming lectures and books'], 'correct_answer' => 0],
-            ['question' => 'The modern civilization has provided:', 'options' => ['Vocational education', 'Art of conversation', 'Adult education', 'Higher education'], 'correct_answer' => 0],
+            ['question_text' => 'The purpose of education is to make the student:', 'options' => ['An expert in all fields', 'An expert in his subject', 'Only capable of earning', 'Confident only'], 'correct_answer' => 1],
+            ['question_text' => 'What, according to the writer, is the end?', 'options' => ['Excellence in the field chosen', 'Passing the examination', 'Earning more and more money', 'Cramming lectures and books'], 'correct_answer' => 0],
+            ['question_text' => 'The modern civilization has provided:', 'options' => ['Vocational education', 'Art of conversation', 'Adult education', 'Higher education'], 'correct_answer' => 0],
         ];
     }
 
     private function getPassage2Questions(): array
     {
         return [
-            ['question' => 'In the given paragraph:', 'options' => ['Aristotle surpasses the earth and all living beings', 'Aristotle tries to explore the nature of physical world', 'Aristotle speaks about all living beings', 'Aristotle tries to explore the nature of happiness'], 'correct_answer' => 3],
-            ['question' => 'Man differs from other animals in having:', 'options' => ['A brain', 'Speaking faculty', 'Thinking faculty', 'Eating faculty'], 'correct_answer' => 2],
+            ['question_text' => 'In the given paragraph:', 'options' => ['Aristotle surpasses the earth and all living beings', 'Aristotle tries to explore the nature of physical world', 'Aristotle speaks about all living beings', 'Aristotle tries to explore the nature of happiness'], 'correct_answer' => 3],
+            ['question_text' => 'Man differs from other animals in having:', 'options' => ['A brain', 'Speaking faculty', 'Thinking faculty', 'Eating faculty'], 'correct_answer' => 2],
         ];
     }
 
     private function getPassage3Questions(): array
     {
         return [
-            ['question' => 'Rights and duties according to the passage are:', 'options' => ['Co-related', 'Two sides of the same coin', 'Neither of the above', 'Both (A) and (B)'], 'correct_answer' => 3],
-            ['question' => 'According to the author, the moral duty is:', 'options' => ['Enjoined upon animals', 'Helping the rich', 'More effective than the legal duty', 'Secondary to the legal duty'], 'correct_answer' => 2],
-            ['question' => 'Where does the duty originate from?', 'options' => ['From responsibility but not from conscience', 'From responsibility which is related with conscience', 'From legal bondage', 'From hypocrisy and diplomacy'], 'correct_answer' => 1],
-            ['question' => 'Point out the incorrect statement.', 'options' => ['Hypocrisy and diplomacy do not support the sense of duty', 'Hypocrisy involves wickedness', 'Duty involves sincerity', 'Sense of duty is not important for the development of civilization'], 'correct_answer' => 3],
-            ['question' => 'The author:', 'options' => ['Has sense of responsibility', 'Doesn\'t have sense of duty', 'Both (A) and (B)', 'Neither (A) nor (B)'], 'correct_answer' => 0],
+            ['question_text' => 'Rights and duties according to the passage are:', 'options' => ['Co-related', 'Two sides of the same coin', 'Neither of the above', 'Both (A) and (B)'], 'correct_answer' => 3],
+            ['question_text' => 'According to the author, the moral duty is:', 'options' => ['Enjoined upon animals', 'Helping the rich', 'More effective than the legal duty', 'Secondary to the legal duty'], 'correct_answer' => 2],
+            ['question_text' => 'Where does the duty originate from?', 'options' => ['From responsibility but not from conscience', 'From responsibility which is related with conscience', 'From legal bondage', 'From hypocrisy and diplomacy'], 'correct_answer' => 1],
+            ['question_text' => 'Point out the incorrect statement.', 'options' => ['Hypocrisy and diplomacy do not support the sense of duty', 'Hypocrisy involves wickedness', 'Duty involves sincerity', 'Sense of duty is not important for the development of civilization'], 'correct_answer' => 3],
+            ['question_text' => 'The author:', 'options' => ['Has sense of responsibility', 'Doesn\'t have sense of duty', 'Both (A) and (B)', 'Neither (A) nor (B)'], 'correct_answer' => 0],
         ];
     }
 
     private function getPassage4Questions(): array
     {
         return [
-            ['question' => 'An appropriate title for the above passage would be:', 'options' => ['The change of nature', 'Courage and panic', 'The will to fight', 'The miracle of confronting danger'], 'correct_answer' => 3],
-            ['question' => 'The author names three different ways in which a man may react to sudden danger. What are they?', 'options' => ['He may be paralysed with fear, or seized with panic, or as if by miracle, become possessed of the necessary courage, and face the danger', 'He may be paralysed with fear, run away or fight', 'He may flee in panic, or fight back or stand still', 'He may be paralysed with fear, seized with panic or act like an inferior animal'], 'correct_answer' => 0],
-            ['question' => 'The distinction between \'inferior animals\' and \'rational beings\' is that:', 'options' => ['The latter are stronger', 'The latter are capable of reasoning things out whereas the former cannot do so', 'The former are incapable of fighting', 'The latter are clever'], 'correct_answer' => 1],
+            ['question_text' => 'An appropriate title for the above passage would be:', 'options' => ['The change of nature', 'Courage and panic', 'The will to fight', 'The miracle of confronting danger'], 'correct_answer' => 3],
+            ['question_text' => 'The author names three different ways in which a man may react to sudden danger. What are they?', 'options' => ['He may be paralysed with fear, or seized with panic, or as if by miracle, become possessed of the necessary courage, and face the danger', 'He may be paralysed with fear, run away or fight', 'He may flee in panic, or fight back or stand still', 'He may be paralysed with fear, seized with panic or act like an inferior animal'], 'correct_answer' => 0],
+            ['question_text' => 'The distinction between \'inferior animals\' and \'rational beings\' is that:', 'options' => ['The latter are stronger', 'The latter are capable of reasoning things out whereas the former cannot do so', 'The former are incapable of fighting', 'The latter are clever'], 'correct_answer' => 1],
         ];
     }
 
@@ -610,122 +616,122 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'The sum of a number and its reciprocals is thrice the difference of the number and its reciprocal. The number is:',
+                'question_text' => 'The sum of a number and its reciprocals is thrice the difference of the number and its reciprocal. The number is:',
                 'options' => ['+/- sqrt(2)', '+/- 2', '+/- sqrt(3)', '+/- 3'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'When the integer k is divided by 17, the quotient is p and the remainder is 5. When k is divided by 23, the quotient is q and the remainder is 14. Which of the following is true?',
+                'question_text' => 'When the integer k is divided by 17, the quotient is p and the remainder is 5. When k is divided by 23, the quotient is q and the remainder is 14. Which of the following is true?',
                 'options' => ['23p + 17q = 19', '14p + 5q = 6', '17p - 23q = 9', '5p - 14q = 6'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'What is the area of a circle whose radius is the diagonal of a square whose area is 9?',
+                'question_text' => 'What is the area of a circle whose radius is the diagonal of a square whose area is 9?',
                 'options' => ['8pi', '18pi', '3pi', '9pi'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'The circumference of a circle is x*pi units, and the area of the circle is y*pi square units. If x = y, then the radius of the circle is:',
+                'question_text' => 'The circumference of a circle is x*pi units, and the area of the circle is y*pi square units. If x = y, then the radius of the circle is:',
                 'options' => ['1', '2', '3pi', '2pi'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'A cylindrical silo (container for storing grain) has a diameter of 14 inches and a height of approximately 6 inches. Since one gallon equals 231 cubic inches, the capacity of the silo is:',
+                'question_text' => 'A cylindrical silo (container for storing grain) has a diameter of 14 inches and a height of approximately 6 inches. Since one gallon equals 231 cubic inches, the capacity of the silo is:',
                 'options' => ['4 gallons', '1 gallons', '2 gallons', '3 gallons'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'What is the volume of a cube whose surface area is 294?',
+                'question_text' => 'What is the volume of a cube whose surface area is 294?',
                 'options' => ['125', '216', '294', '343'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'The ratio of boys to girls in a certain classroom was 2 : 3. If boys represented five more than one-third of the class, how many people were in the classroom?',
+                'question_text' => 'The ratio of boys to girls in a certain classroom was 2 : 3. If boys represented five more than one-third of the class, how many people were in the classroom?',
                 'options' => ['15', '23', '21', '27'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'What is the average of 530, 560, 517, 513 and 590?',
+                'question_text' => 'What is the average of 530, 560, 517, 513 and 590?',
                 'options' => ['542', '520.9', '542.2', '520.5'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If p + 1 < 3p + 5, then:',
+                'question_text' => 'If p + 1 < 3p + 5, then:',
                 'options' => ['p < -2', 'p > -2', 'p = 0', 'p > 2'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'Which of the following numbers cannot be represented by a repeating decimal?',
+                'question_text' => 'Which of the following numbers cannot be represented by a repeating decimal?',
                 'options' => ['1/3', '1/7', '7', 'sqrt(2)'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If an equilateral triangle and a square have the same perimeter, what is the ratio of the lengths of the sides of the equilateral triangle to the lengths of the sides of the square?',
+                'question_text' => 'If an equilateral triangle and a square have the same perimeter, what is the ratio of the lengths of the sides of the equilateral triangle to the lengths of the sides of the square?',
                 'options' => ['3 : 4', '4 : 3', '1 : 2', '1 : 3'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If 1/x + 1/y + 1/z = 12, then x =',
+                'question_text' => 'If 1/x + 1/y + 1/z = 12, then x =',
                 'options' => ['1/4', '1/3', '1/2', '1/6'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If a + 2b = x and a - 2b = y, which of the following expressions is equal to ab?',
+                'question_text' => 'If a + 2b = x and a - 2b = y, which of the following expressions is equal to ab?',
                 'options' => ['(x + y) / 2', 'x - y', '(x^2 - y^2) / 4', '(x^2 - y^2) / 8'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If the sum of the two integers is 42 and their difference is 22, then the greater of the two integers is:',
+                'question_text' => 'If the sum of the two integers is 42 and their difference is 22, then the greater of the two integers is:',
                 'options' => ['25', '32', '8', '10'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'Each of Nazir\'s buckets has a capacity of 11 gallons, while each of Osama\'s buckets can hold 8 gallons. How much more water in gallons can 7 of Nazir\'s buckets hold compared to 7 of Osama\'s buckets?',
+                'question_text' => 'Each of Nazir\'s buckets has a capacity of 11 gallons, while each of Osama\'s buckets can hold 8 gallons. How much more water in gallons can 7 of Nazir\'s buckets hold compared to 7 of Osama\'s buckets?',
                 'options' => ['7 gallons', '9 gallons', '21 gallons', '24 gallons'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'Three equal circles of radius 3 cm each touch each other. The area of the shaded portion enclosed between them is:',
+                'question_text' => 'Three equal circles of radius 3 cm each touch each other. The area of the shaded portion enclosed between them is:',
                 'options' => ['(9sqrt(3) - 3pi) cm2', '(9sqrt(3) + 3pi) cm2', '(9sqrt(3) - 9pi/2) cm2', '(18sqrt(3) - 3pi) cm2'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If two circles touch each other externally at C and AB is a common tangent to the circles, then angle ACB is:',
+                'question_text' => 'If two circles touch each other externally at C and AB is a common tangent to the circles, then angle ACB is:',
                 'options' => ['greater than 120 degrees', 'greater than 90 degrees', 'less than 90 degrees', 'equal to 90 degrees'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'A train running between two towns arrives at its destination 10 minutes late when it goes 40 miles per hour and 16 minutes late when it goes 30 miles per hour. The distance between two towns is:',
+                'question_text' => 'A train running between two towns arrives at its destination 10 minutes late when it goes 40 miles per hour and 16 minutes late when it goes 30 miles per hour. The distance between two towns is:',
                 'options' => ['12 miles', '720 miles', '8 miles', '12.8 miles'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'What is the value of t in the given figure where angles are 30, 80 and t forms a triangle?',
+                'question_text' => 'What is the value of t in the given figure where angles are 30, 80 and t forms a triangle?',
                 'options' => ['45', '30', '40', '55'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'Two trains 132 meters and 108 meters in length are running towards each other on parallel lines, one at the rate of 32 km per hour and another at 40 km per hour. In what time will they be clear of each other from the moment they meet?',
+                'question_text' => 'Two trains 132 meters and 108 meters in length are running towards each other on parallel lines, one at the rate of 32 km per hour and another at 40 km per hour. In what time will they be clear of each other from the moment they meet?',
                 'options' => ['20 sec', '15 sec', '12 sec', '29 sec'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If 2^a = x and 2^b = y, then xy =',
+                'question_text' => 'If 2^a = x and 2^b = y, then xy =',
                 'options' => ['9^(a+b)', '2^(ab)', '4^(a+b)', '2^(a+b)'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If the average (arithmetic mean) of three consecutive integers is M, then which of the following must be true?\nI. Any one of the three numbers is M\nII. The average of two of the three numbers is M\nIII. M is also an integer',
+                'question_text' => 'If the average (arithmetic mean) of three consecutive integers is M, then which of the following must be true?\nI. Any one of the three numbers is M\nII. The average of two of the three numbers is M\nIII. M is also an integer',
                 'options' => ['I only', 'II only', 'III only', 'I, II and III'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If a^2 = 17, then (a + 1)(a - 1) = ?',
+                'question_text' => 'If a^2 = 17, then (a + 1)(a - 1) = ?',
                 'options' => ['15', '12', '17', '16'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'Which of the following cannot be expressed as the sum of three consecutive integers?',
+                'question_text' => 'Which of the following cannot be expressed as the sum of three consecutive integers?',
                 'options' => ['27', '26', '21', '42'],
                 'correct_answer' => 1,
             ],
@@ -736,32 +742,32 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nColumn A: 7 x 7 x 7 x 7\nColumn B: 7^4",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nColumn A: 7 x 7 x 7 x 7\nColumn B: 7^4",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nN is a positive integer.\n\nColumn A: (2)^N\nColumn B: (-2)^(N+1)",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nN is a positive integer.\n\nColumn A: (2)^N\nColumn B: (-2)^(N+1)",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nColumn A: 2^5 - 1\nColumn B: 2^5 - 1",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nColumn A: 2^5 - 1\nColumn B: 2^5 - 1",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nColumn A: (30)(91)\nColumn B: 27^3",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nColumn A: (30)(91)\nColumn B: 27^3",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nx > 1, x != y\n\nColumn A: y^x\nColumn B: x^x",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nx > 1, x != y\n\nColumn A: y^x\nColumn B: x^x",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => "QUANTITATIVE COMPARISON\n\nThe sum of 5 consecutive integers is 0.\n\nColumn A: The product of the integers\nColumn B: The average of the integers",
+                'question_text' => "QUANTITATIVE COMPARISON\n\nThe sum of 5 consecutive integers is 0.\n\nColumn A: The product of the integers\nColumn B: The average of the integers",
                 'options' => ['A (Column A is greater)', 'B (Column B is greater)', 'C (The two quantities are equal)', 'D (Relationship cannot be determined)'],
                 'correct_answer' => 0,
             ],
@@ -776,27 +782,27 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'If the accountant knows that the computer has performed exactly one operation on an account, which of the following must be true?',
+                'question_text' => 'If the accountant knows that the computer has performed exactly one operation on an account, which of the following must be true?',
                 'options' => ['The account is either a type 1 or a type 2', 'The account is either a type 1, a type 2, or a type 3', 'The account is either a type 2, a type 3, or a type 5', 'The account is either a type 2, a type 4, or a type 5', 'The account is either a type 3, a type 4, or a type 5'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If the accountant knows that the computer has performed operation Z on an account but cannot determine solely from traces on the account whether any other operation has been performed, the account could be any one of the five types EXCEPT type:',
+                'question_text' => 'If the accountant knows that the computer has performed operation Z on an account but cannot determine solely from traces on the account whether any other operation has been performed, the account could be any one of the five types EXCEPT type:',
                 'options' => ['1', '2', '3', '4', '5'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Which type of account, if operated on by the computer, must have operation X performed on it?',
+                'question_text' => 'Which type of account, if operated on by the computer, must have operation X performed on it?',
                 'options' => ['Type 1', 'Type 2', 'Type 3', 'Type 4', 'Type 5'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If the accountant knows that operations X and Z are the only operations that have been performed on an account, the account must be a type:',
+                'question_text' => 'If the accountant knows that operations X and Z are the only operations that have been performed on an account, the account must be a type:',
                 'options' => ['1', '2', '3', '4', '5'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If the accountant knows that the computer has performed exactly two operations on a given account, and operation Y was not one of the two, which of the following must be true?',
+                'question_text' => 'If the accountant knows that the computer has performed exactly two operations on a given account, and operation Y was not one of the two, which of the following must be true?',
                 'options' => ['The account is either a type 1 or a type 2', 'The account is either a type 2 or a type 3', 'The account is either a type 2 or a type 4', 'The account is either a type 3 or a type 4', 'The account is either a type 3 or a type 5'],
                 'correct_answer' => 2,
             ],
@@ -807,32 +813,32 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'If the sixth book is a leather-bound book and the eighth book is a clothbound book, which of the following must be a paperback book?',
+                'question_text' => 'If the sixth book is a leather-bound book and the eighth book is a clothbound book, which of the following must be a paperback book?',
                 'options' => ['The first', 'The second', 'The third', 'The fourth', 'The ninth'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'The clothbound books must be next to each other if a paperback book is in which of the following positions?',
+                'question_text' => 'The clothbound books must be next to each other if a paperback book is in which of the following positions?',
                 'options' => ['The first', 'The third', 'The fifth', 'The seventh', 'The ninth'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If the second book is a clothbound book and the third book is a paperback book, which of the following can be a clothbound book?',
+                'question_text' => 'If the second book is a clothbound book and the third book is a paperback book, which of the following can be a clothbound book?',
                 'options' => ['The fourth', 'The sixth', 'The seventh', 'The eighth', 'The ninth'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'If no clothbound book is next to another clothbound book, any of the following could be paperback books EXCEPT the:',
+                'question_text' => 'If no clothbound book is next to another clothbound book, any of the following could be paperback books EXCEPT the:',
                 'options' => ['Second', 'Third', 'Fifth', 'Seventh', 'Eighth'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If the first and seventh books have the same kind of binding, which of the following must be a leather-bound book?',
+                'question_text' => 'If the first and seventh books have the same kind of binding, which of the following must be a leather-bound book?',
                 'options' => ['The first', 'The second', 'The fourth', 'The sixth', 'The eighth'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If a clothbound book is in the fifth position and a leather-bound book is in the ninth position, which of the following pairs of books must have different kinds of binding?',
+                'question_text' => 'If a clothbound book is in the fifth position and a leather-bound book is in the ninth position, which of the following pairs of books must have different kinds of binding?',
                 'options' => ['The first and the second', 'The second and the third', 'The second and the fourth', 'The third and the fourth', 'The third and the fifth'],
                 'correct_answer' => 2,
             ],
@@ -843,27 +849,27 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which of the following seating arrangements, from chair 1 through chair 7, conforms to the rules?',
+                'question_text' => 'Which of the following seating arrangements, from chair 1 through chair 7, conforms to the rules?',
                 'options' => ['E, I, N, P, G, O, H', 'G, P, N, I, H, O, F', 'I, G, N, P, O, F, H', 'I, H, N, P, O, F, G', 'O, F, H, N, I, P, G'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If F sits in chair 6 and H sits in chair 7, which of the following dignitaries must sit in chair 2?',
+                'question_text' => 'If F sits in chair 6 and H sits in chair 7, which of the following dignitaries must sit in chair 2?',
                 'options' => ['G', 'I', 'N', 'O', 'P'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If the seating arrangement, from chair 1 through chair 7, is G, I, N, H, O, F, P, which of the following pairs of dignitaries can exchange seats without violating the rules?',
+                'question_text' => 'If the seating arrangement, from chair 1 through chair 7, is G, I, N, H, O, F, P, which of the following pairs of dignitaries can exchange seats without violating the rules?',
                 'options' => ['F and G', 'G and H', 'G and I', 'H and P', 'I and P'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If O sits in chair 1 and H sits in chair 7, then the number of chairs between F\'s chair and I\'s chair must be:',
+                'question_text' => 'If O sits in chair 1 and H sits in chair 7, then the number of chairs between F\'s chair and I\'s chair must be:',
                 'options' => ['Zero', 'One', 'Two', 'Three', 'Four'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'If H sits in chair 4 and F sits in chair 6, then the dignitaries in chairs 1 and 7, respectively, must be:',
+                'question_text' => 'If H sits in chair 4 and F sits in chair 6, then the dignitaries in chairs 1 and 7, respectively, must be:',
                 'options' => ['G and O', 'G and P', 'I and P', 'O and I', 'P and O'],
                 'correct_answer' => 1,
             ],
@@ -874,32 +880,32 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which of the following is an acceptable selection of sculptures to be displayed on stands 1 through 5?\n\nStand: 1   2   3   4   5',
+                'question_text' => 'Which of the following is an acceptable selection of sculptures to be displayed on stands 1 through 5?\n\nStand: 1   2   3   4   5',
                 'options' => ['M  R  T  P  Q', 'N  T  S  U  Q', 'P  T  S  R  U', 'T  P  R  S  M', 'U  N  Q  P  T'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'If S is on stand 1, which of the following must be true?',
+                'question_text' => 'If S is on stand 1, which of the following must be true?',
                 'options' => ['P is on stand 4', 'R is on stand 3', 'T is on stand 2', 'T is on stand 4', 'U is on stand 5'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'If T is on stand 5, which of the following pairs of sculptures can be on stands that are immediately adjacent to each other?',
+                'question_text' => 'If T is on stand 5, which of the following pairs of sculptures can be on stands that are immediately adjacent to each other?',
                 'options' => ['M and P', 'Q and N', 'Q and P', 'R and T', 'U and R'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'If U is on stand 4, any of the following can be on stand 5 EXCEPT:',
+                'question_text' => 'If U is on stand 4, any of the following can be on stand 5 EXCEPT:',
                 'options' => ['N', 'P', 'Q', 'R', 'T'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'If T is on stand 2, which of the following sculptures must be selected?',
+                'question_text' => 'If T is on stand 2, which of the following sculptures must be selected?',
                 'options' => ['M', 'N', 'R', 'S', 'U'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'If P is not selected and R is on stand 1, which of the following lists, in alphabetical order, those sculptures that must also be selected?',
+                'question_text' => 'If P is not selected and R is on stand 1, which of the following lists, in alphabetical order, those sculptures that must also be selected?',
                 'options' => ['M, Q, T, and U', 'N, Q, S, and T', 'N, Q, S, and U', 'N, S, T, and U', 'Q, S, T, and U'],
                 'correct_answer' => 2,
             ],
@@ -910,42 +916,42 @@ class GATExamSeeder extends Seeder
     {
         return [
             [
-                'question' => 'To fill in the blank in the passage about selfishness, select one of the options:\n\n"Selfishness is a principal evil in our society... This does not mean that individuals are not willing to help one another, on the contrary, _______. However, these are only short-term occurrences, which ultimately serve our long-term goal of personal gain."',
+                'question_text' => 'To fill in the blank in the passage about selfishness, select one of the options:\n\n"Selfishness is a principal evil in our society... This does not mean that individuals are not willing to help one another, on the contrary, _______. However, these are only short-term occurrences, which ultimately serve our long-term goal of personal gain."',
                 'options' => ['We are always trying to undermine others\' endeavours', 'People always deceive one another', 'Even close friends are not trustworthy', 'People want power to control others', 'There are many occasions when we graciously offer our assistance'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'Which among the following options would most strongly contradict the author\'s attitude towards society?',
+                'question_text' => 'Which among the following options would most strongly contradict the author\'s attitude towards society?',
                 'options' => ['The greatest strength of society is altruism', 'We must all learn the art of love', 'Our short-term actions may contradict our long-term goals', 'Morality is the bedrock of a growing community', 'The forces of goodwill ultimately triumph over evil'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Many people do not read the books they purchase. For example, seventeen percent of college students in Pakistan have textbooks, but only forty-five percent of them read more than once a year, and only seventeen percent read more than once a week. Which of the following, if true, casts doubt on the claim that most people read the books they purchase?',
+                'question_text' => 'Many people do not read the books they purchase. For example, seventeen percent of college students in Pakistan have textbooks, but only forty-five percent of them read more than once a year, and only seventeen percent read more than once a week. Which of the following, if true, casts doubt on the claim that most people read the books they purchase?',
                 'options' => ['Readers often exaggerate about their book reading', 'The sale of novels is more than that of other types', 'Many people buy books to pretend themselves as a scholar', 'Regular book readers are most susceptible to eye diseases', 'Reading speed is increased by frequent readings'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => '"The value of a close examination of the circumstances of an aircraft accident lies not only in fixing blame but in learning lessons." The above statement fits most logically into which of the following types of passages?',
+                'question_text' => '"The value of a close examination of the circumstances of an aircraft accident lies not only in fixing blame but in learning lessons." The above statement fits most logically into which of the following types of passages?',
                 'options' => ['A survey of the "scapegoat phenomenon" in modern society', 'An argument in favour of including specific details in any academic essay', 'An argument against the usefulness of the National Transportation Safety Board', 'A brief history of aeronautics', 'A description of the causes of a particular aircraft accident'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'In the first message to Congress, Harry Truman said, "The responsibility of the United States is to serve and not dominate the world." Which of the following is one basic assumption underlying Truman\'s statement?',
+                'question_text' => 'In the first message to Congress, Harry Truman said, "The responsibility of the United States is to serve and not dominate the world." Which of the following is one basic assumption underlying Truman\'s statement?',
                 'options' => ['The United States is capable of dominating the world', 'The United States chooses to serve rather than dominate the world', 'World domination is a virtue', 'One must be decisive when facing a legislative body for the first time', 'The United States, preceding Truman\'s administration, had been irresponsible'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'A researcher has concluded that women are just as capable as men in math but that their skills are not developed because society expects them to develop other and more diverse abilities. Which of the following is a basic assumption of the researcher?',
+                'question_text' => 'A researcher has concluded that women are just as capable as men in math but that their skills are not developed because society expects them to develop other and more diverse abilities. Which of the following is a basic assumption of the researcher?',
                 'options' => ['Ability in math is more important than ability in more diverse subjects', 'Ability in math is less important than ability in more diverse subjects', 'Women and men should be equally capable in math', 'Women might be more capable than men in math', 'Women tend to conform to social expectations'],
                 'correct_answer' => 4,
             ],
             [
-                'question' => 'Researchers have found an inactive virus in dry bread. In previous experiments, researchers found that inactivated viruses could convert healthy cells into cancer cells. It can be concluded that the use of dry bread can cause cancer. Which one of the following, if true, most seriously weakens the argument?',
+                'question_text' => 'Researchers have found an inactive virus in dry bread. In previous experiments, researchers found that inactivated viruses could convert healthy cells into cancer cells. It can be concluded that the use of dry bread can cause cancer. Which one of the following, if true, most seriously weakens the argument?',
                 'options' => ['The result of many studies about the same topic were consistent', 'Many other ingredients in dry bread can neutralize the effect of inactive virus', 'Many cancer patients confirmed the use of dry bread', 'Ten percent of rural population use dry bread', 'Inactive virus cannot be killed by any medicine'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => '"The sum of behaviour is to retain a man\'s dignity without intruding upon the liberty of others," stated Sir Francis Bacon. If this is the case, then not intruding upon another\'s liberty is impossible.\n\nThe conclusion strongly implied by the author\'s arguments is that:',
+                'question_text' => '"The sum of behaviour is to retain a man\'s dignity without intruding upon the liberty of others," stated Sir Francis Bacon. If this is the case, then not intruding upon another\'s liberty is impossible.\n\nThe conclusion strongly implied by the author\'s arguments is that:',
                 'options' => ['Retaining one\'s dignity is impossible without intruding upon another\'s liberty', 'Retaining dignity never involves robbing others of liberty', 'Dignity and liberty are naturally exclusive', 'There is always the possibility of a "dignified intrusion"', 'None of the above'],
                 'correct_answer' => 0,
             ],

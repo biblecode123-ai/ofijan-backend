@@ -28,6 +28,10 @@ class UserResource extends JsonResource
             'is_active' => (bool) $this->is_active,
             'is_premium' => (bool) $this->is_premium,
             'premium_expires_at' => $this->premium_expires_at,
+            // Lockout protection: false = social sign-up that never chose a password.
+            'has_password' => $this->hasPassword(),
+            // Second recovery identity for the Telegram unlink guard.
+            'google_linked' => $this->google_id !== null && $this->google_id !== '',
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
             'phone_number' => $this->phone_number,
@@ -42,6 +46,7 @@ class UserResource extends JsonResource
                 'id' => $this->university->id,
                 'name_en' => $this->university->name_en,
                 'name_am' => $this->university->name_am,
+                'slug' => $this->university->slug,
                 'institution_type' => $this->university->institution_type,
             ]),
             'profile_completion_percentage' => $profileCompletionPercentage,

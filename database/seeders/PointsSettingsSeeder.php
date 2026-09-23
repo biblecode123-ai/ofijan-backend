@@ -12,6 +12,12 @@ class PointsSettingsSeeder extends Seeder
      */
     public function run(): void
     {
+        try {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE points_settings MODIFY COLUMN `group` VARCHAR(50) DEFAULT 'learning'");
+        } catch (\Throwable $e) {
+            // Ignore if table doesn't exist yet or DB user lacks alter permissions
+        }
+
         $settings = [
             // REFERRAL SETTINGS
             [
@@ -176,6 +182,120 @@ class PointsSettingsSeeder extends Seeder
                 'value' => '2500',
                 'group' => 'premium',
                 'description' => 'Points cost to redeem 90 days premium',
+                'is_active' => true,
+            ],
+
+            // QUIZ ENGINE XP SETTINGS (canonical quiz competitive layer)
+            [
+                'key' => 'xp_base_per_question',
+                'value' => '10',
+                'group' => 'quiz',
+                'description' => 'Default base XP per correctly answered question (used when a quiz-question has no explicit points)',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_completion_bonus',
+                'value' => '25',
+                'group' => 'quiz',
+                'description' => 'XP awarded for completing a quiz attempt',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_accuracy_90_bonus',
+                'value' => '15',
+                'group' => 'quiz',
+                'description' => 'Bonus XP when the attempt accuracy is >= 90%',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_difficulty_easy',
+                'value' => '1.0',
+                'group' => 'quiz',
+                'description' => 'Difficulty XP multiplier for easy questions',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_difficulty_medium',
+                'value' => '1.25',
+                'group' => 'quiz',
+                'description' => 'Difficulty XP multiplier for medium questions',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_difficulty_hard',
+                'value' => '1.5',
+                'group' => 'quiz',
+                'description' => 'Difficulty XP multiplier for hard questions',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_enabled',
+                'value' => '1',
+                'group' => 'quiz',
+                'description' => 'Master switch for speed bonus XP (1 = on, 0 = off)',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_1_seconds',
+                'value' => '5',
+                'group' => 'quiz',
+                'description' => 'Speed band 1: answers faster than this many seconds earn the top bonus',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_1_bonus',
+                'value' => '5',
+                'group' => 'quiz',
+                'description' => 'Speed band 1 bonus XP (per correct fast answer)',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_2_seconds',
+                'value' => '10',
+                'group' => 'quiz',
+                'description' => 'Speed band 2: answers faster than this many seconds earn the medium bonus',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_2_bonus',
+                'value' => '3',
+                'group' => 'quiz',
+                'description' => 'Speed band 2 bonus XP (per correct answer)',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_3_seconds',
+                'value' => '20',
+                'group' => 'quiz',
+                'description' => 'Speed band 3: answers faster than this many seconds earn the small bonus',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_speed_band_3_bonus',
+                'value' => '1',
+                'group' => 'quiz',
+                'description' => 'Speed band 3 bonus XP (per correct answer)',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_streak_day_3',
+                'value' => '50',
+                'group' => 'quiz',
+                'description' => 'Streak milestone bonus XP at 3 consecutive days',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_streak_day_7',
+                'value' => '150',
+                'group' => 'quiz',
+                'description' => 'Streak milestone bonus XP at 7 consecutive days',
+                'is_active' => true,
+            ],
+            [
+                'key' => 'xp_streak_day_30',
+                'value' => '500',
+                'group' => 'quiz',
+                'description' => 'Streak milestone bonus XP at 30 consecutive days',
                 'is_active' => true,
             ],
         ];

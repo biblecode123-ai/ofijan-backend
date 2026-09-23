@@ -23,6 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $email_verified
  * @property string|null $telegram_username
  * @property string|null $telegram_chat_id
+ * @property bool $telegram_new_question_opt_in
  * @property string|null $telegram_user_id
  * @property string|null $telegram_link_code
  * @property \Illuminate\Support\Carbon|null $telegram_link_expires_at
@@ -40,11 +41,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
  * @property-read int|null $questions_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $receivedTutorMessages
- * @property-read int|null $received_tutor_messages_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TutorMessage> $sentTutorMessages
- * @property-read int|null $sent_tutor_messages_count
- * @property-read \App\Models\ShowcasedStudent|null $showcasedStudent
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserActivityLog> $UserActivityLogs
  * @property-read int|null $student_activity_logs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StudentExamPreference> $studentExamPreferences
@@ -59,7 +55,6 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read int|null $teacher_students_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
  * @property-read int|null $tokens_count
- * @property-read \App\Models\TutorProfile|null $tutorProfile
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
@@ -105,6 +100,7 @@ class User extends Authenticatable
         'telegram_user_id',
         'telegram_username',
         'telegram_chat_id',
+        'telegram_new_question_opt_in',
         'telegram_link_code',
         'telegram_link_expires_at',
         'is_active',
@@ -115,6 +111,7 @@ class User extends Authenticatable
         'avatar',
         'email_verified',
         'must_change_password',
+        'password_set_at',
         'phone_number',
         'university',
         'university_id',
@@ -144,8 +141,11 @@ class User extends Authenticatable
         'premium_started_at' => 'datetime',
         'premium_expires_at' => 'datetime',
         'email_verified_at' => 'datetime',
+        'email_verified' => 'boolean',
         'telegram_link_expires_at' => 'datetime',
         'must_change_password' => 'boolean',
+        'password_set_at' => 'datetime',
+        'telegram_new_question_opt_in' => 'boolean',
     ];
 
     /**
@@ -156,7 +156,11 @@ class User extends Authenticatable
      */
     public function sendPasswordResetNotification($token)
     {
-        $baseUrl = config('app.url') ?? url('/');
+        // The reset link must land on the SPA (which then calls the API),
+        // mirroring the verification-link routing. Falls back to APP_URL
+        // when no frontend origin is configured.
+        $frontend = rtrim((string) config('app.frontend_url'), '/');
+        $baseUrl = $frontend !== '' ? $frontend : (config('app.url') ?? url('/'));
         $url = $baseUrl.'/reset-password?token='.$token.'&email='.urlencode($this->email);
 
         $this->notify(new \App\Notifications\ResetPasswordNotification($url, $this->name));
@@ -176,7 +180,21 @@ class User extends Authenticatable
         }
 
         // Check subscription-based premium
-        return $this->hasActiveSubscription();
+        $sub = $this->activeSubscription();
+        if (!$sub || !$sub->plan) return false;
+        
+        $name = strtolower($sub->plan->name);
+        return str_contains($name, 'premium') || str_contains($name, 'tutorial');
+    }
+
+    /**
+     * Check if user has tutorial status.
+     * Tutorial is determined by an active subscription to a Tutorial plan.
+     */
+    public function isTutorial(): bool
+    {
+        $sub = $this->activeSubscription();
+        return $sub && $sub->plan && stripos($sub->plan->name, 'tutorial') !== false;
     }
 
     /**
@@ -293,70 +311,6 @@ class User extends Authenticatable
         return $this->hasMany(UserActivityLog::class, 'user_id');
     }
 
-    /**
-     * Get tutor profile for this user.
-     */
-    public function tutorProfile()
-    {
-        return $this->hasOne(TutorProfile::class, 'user_id');
-    }
-
-    /**
-     * Get tutor application for this user.
-     */
-    public function tutorApplication()
-    {
-        return $this->hasOne(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id')
-            ->latest('id');
-    }
-
-    /**
-     * Get all tutor applications for this user.
-     */
-    public function tutorApplications()
-    {
-        return $this->hasMany(\App\Models\TutorMarketplace\TutorApplication::class, 'user_id');
-    }
-
-    /**
-     * Get tutor assignments where this user's tutor profile is assigned.
-     */
-    public function tutorAssignments()
-    {
-        return $this->hasManyThrough(
-            \App\Models\TutorMarketplace\TutorAssignment::class,
-            TutorProfile::class,
-            'user_id',
-            'tutor_profile_id',
-            'id',
-            'id'
-        );
-    }
-
-    /**
-     * Get showcased student record for this user.
-     */
-    public function showcasedStudent()
-    {
-        return $this->hasOne(ShowcasedStudent::class, 'user_id');
-    }
-
-    /**
-     * Get messages sent by this user.
-     */
-    public function sentTutorMessages()
-    {
-        return $this->hasMany(TutorMessage::class, 'sender_id');
-    }
-
-    /**
-     * Get messages received by this user.
-     */
-    public function receivedTutorMessages()
-    {
-        return $this->hasMany(TutorMessage::class, 'receiver_id');
-    }
-
     public function leaderboards()
     {
         return $this->hasMany(Leaderboard::class);
@@ -437,14 +391,24 @@ class User extends Authenticatable
 
     /**
      * Activate premium for user.
+     * If user already has active premium, extends from the current expiry date.
      */
     public function activatePremium(int $durationDays): void
     {
-        $this->update([
+        $baseDate = ($this->premium_expires_at && $this->premium_expires_at->isFuture())
+            ? $this->premium_expires_at->copy()
+            : now();
+
+        $updateData = [
             'is_premium' => true,
-            'premium_started_at' => now(),
-            'premium_expires_at' => now()->addDays($durationDays),
-        ]);
+            'premium_expires_at' => $baseDate->addDays($durationDays),
+        ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'premium_started_at')) {
+            $updateData['premium_started_at'] = $this->premium_started_at ?? now();
+        }
+
+        $this->update($updateData);
     }
 
     /**
@@ -492,11 +456,50 @@ class User extends Authenticatable
     }
 
     /**
+     * Whether the user chose a password themselves.
+     *
+     * Distinct from "password column is non-null": social sign-ups
+     * (Telegram/Google) store a random throwaway hash the user never
+     * knows. password_set_at is the lockout-protection source of truth.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_set_at !== null;
+    }
+
+    /**
      * Check if user has linked their Telegram account.
      */
-    public function hasLinkedTelegram(): bool
+public function hasLinkedTelegram(): bool
     {
-        return ! empty($this->telegram_user_id) || ! empty($this->telegram_chat_id);
+        // Auth identity lives in telegram_accounts; the users.telegram_chat_id
+        // fallback covers users linked before that table existed.
+        return $this->telegramAccount()->exists()
+            || ! empty($this->telegram_user_id)
+            || ! empty($this->telegram_chat_id);
+    }
+
+    /**
+     * The Telegram authentication identity for this user (if linked).
+     */
+    public function telegramAccount()
+    {
+        return $this->hasOne(\App\Models\TelegramAccount::class);
+    }
+
+    /**
+     * Whether the user's email address has been verified.
+     *
+     * Reads the real timestamp column, falling back to the legacy boolean
+     * during the deprecation window.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        if ($this->email_verified_at !== null) {
+            return true;
+        }
+
+        return (bool) ($this->email_verified ?? false);
     }
 
     /**

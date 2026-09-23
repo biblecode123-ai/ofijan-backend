@@ -1,4 +1,8 @@
 <?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
 define('LARAVEL_START', microtime(true));
 
 require __DIR__.'/vendor/autoload.php';
@@ -6,119 +10,76 @@ $app = require_once __DIR__.'/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
-$migrations = [
-    '2026_06_05_11_110000_add_advanced_mcq_shuffle_controls',
-    '2026_06_05_11_130000_add_category_id_to_leaderboards_table',
-    '2026_06_05_13_000000_add_soft_deletes_to_subscription_payments',
-    '2026_06_05_15_000001_enforce_topic_exam_relationships',
-    '2026_06_05_15_000002_fix_exam_attempts_and_leaderboard',
-    '2026_06_05_15_000003_quiz_system_cleanup',
-    '2026_06_05_15_140000_add_feature_limits_to_plans_table',
-    '2026_06_05_16_000001_create_roles_table',
-    '2026_06_05_16_000002_create_permissions_table',
-    '2026_06_05_16_000003_create_role_user_table',
-    '2026_06_05_16_000004_fix_exams_without_category',
-    '2026_06_05_16_000005_fix_questions_without_exam',
-    '2026_06_05_16_141914_add_category_id_to_topics_table',
-    '2026_06_05_16_150000_restore_many_to_many_questions',
-    '2026_06_05_16_150100_remove_unused_columns_from_topics',
-    '2026_06_05_17_150157_add_deleted_at_to_student_activity_logs_table',
-    '2026_06_05_21_051604_add_department_id_to_exams_table',
-    '2026_06_05_21_052220_add_phone_number_to_users_table',
-    '2026_06_05_21_120000_add_department_and_preferences_to_student_exam_preferences',
-    '2026_06_05_22_000000_revert_to_one_to_many_questions',
-    '2026_06_05_22_000001_fix_user_roles_relationship',
-    '2026_06_05_23_064603_align_database_schema_with_feedback',
-    '2026_06_05_23_073623_add_topic_performance_indexes',
-    '2026_06_05_25_000001_add_extra_fields_to_exams_table',
-    '2026_06_05_30_093500_create_study_materials_table',
-    '2026_06_05_30_093600_extend_study_materials_table',
-    '2026_06_06_02_000000_restore_many_to_many_exams_questions',
-    '2026_06_06_04_000001_add_must_change_password_to_users_table',
-    '2026_06_06_04_000002_create_passages_table',
-    '2026_06_06_04_000003_fix_exam_categories_table',
-    '2026_06_06_04_000004_sanitize_invalid_dates',
-    '2026_06_06_04_000005_sanitize_all_invalid_dates',
-    '2026_06_06_04_000006_remove_instruction_columns',
-    '2026_06_06_04_000007_make_exam_id_nullable_in_questions',
-    '2026_06_06_04_093000_create_instructions_table',
-    '2026_06_06_04_093100_create_question_groups_table',
-    '2026_06_06_04_093200_update_questions_table_for_groups',
-    '2026_06_06_065540_create_study_plans_table',
-    '2026_06_06_06_000001_ofijan_saas_refactor_schema',
-    '2026_06_06_070132_create_study_plan_targets_table',
-    '2026_06_06_070200_create_study_plan_availabilities_table',
-    '2026_06_06_07_000000_add_timestamps_to_question_options_table',
-    '2026_06_06_103009_create_study_plan_tasks_table',
-    '2026_06_06_104557_create_study_sessions_table',
-    '2026_06_06_105208_add_sub_topic_id_to_study_materials_table',
-    '2026_06_06_105606_create_study_quizzes_table',
-    '2026_06_06_105608_create_study_quiz_answers_table',
-    '2026_06_06_110817_create_student_topic_performances_table',
-    '2026_06_06_112141_create_study_plan_notifications_table',
-    '2026_06_06_12_132419_add_indexes_to_exams_table_for_performance',
-    '2026_06_06_23_000000_create_ai_question_explanations_table',
-    '2026_06_06_30_000001_create_question_feedback_table',
-    '2026_06_06_31_000000_create_payment_accounts_table',
-    '2026_06_06_31_090000_create_student_testimonials_table',
-    '2026_06_06_31_100000_add_payment_proof_fields_to_subscription_payments',
-    '2026_06_07_074202_add_deleted_at_to_users_table',
-    '2026_06_07_092344_add_is_active_to_exams_table_manual',
-    '2026_06_07_100357_add_student_details_to_users_table',
-    '2026_06_07_120000_add_is_active_and_is_premium_to_exams_table',
-    '2026_06_13_000001_create_sub_topics_table',
-    '2026_06_14_000001_add_curriculum_anchor_to_questions',
-    '2026_06_14_000002_add_question_performance_indexes',
-    '2026_06_14_000003_create_question_settings_table',
-    '2026_06_15_000001_add_referral_fields_to_users_table',
-    '2026_06_15_000002_create_points_settings_table',
-    '2026_06_15_000003_create_points_ledger_table',
-    '2026_06_15_000004_create_user_activity_sessions_table',
-    '2026_06_15_000005_create_fraud_logs_table',
-    '2026_06_15_000006_create_user_rewards_table',
-    '2026_06_15_000007_create_leaderboard_snapshots_table',
-    '2026_06_19_000002_create_course_department_pivot_table',
-    '2026_06_19_121517_create_university_system_tables',
-    '2026_06_19_122836_create_university_reviews_table',
-    '2026_06_20_133838_remove_legacy_columns_from_questions_table',
-    '2026_06_20_140000_refactor_study_plan_tables',
-    '2026_06_20_150000_drop_telegram_campaigns_table',
-    '2026_06_20_160100_update_subscription_payments_table',
-    '2026_06_20_160200_add_premium_fields_to_users_table',
-    '2026_06_21_000001_change_question_type_enum_to_string',
-    '2026_06_21_000001_enhance_study_materials_for_content_extraction',
-    '2026_06_21_000002_create_study_sessions_table',
-    '2026_06_21_000003_create_study_task_completion_requirements_table',
-    '2026_06_22_000001_add_course_chapter_to_questions',
-    '2026_06_22_000002_null_mcq_answers',
-    '2026_06_22_000003_merge_drop_user_exam_attempts',
-    '2026_06_22_000004_add_composite_indexes_to_study_materials',
-    '2026_06_23_000001_add_description_and_credit_hours_to_courses_table',
-    '2026_06_27_175638_add_column_name_to_blueprints_table',
-    '2026_07_14_000001_create_sub_topics_table',
-    '2026_07_14_000002_create_courses_table',
-    '2026_07_14_000003_create_chapters_table',
-    '2026_07_14_000004_add_chapter_id_to_topics_table',
-    '2026_07_14_000005_add_course_id_to_exams_table',
-    '2026_07_14_000006_add_abbreviation_to_departments_table',
-    '2026_07_14_000007_cleanup_exams_table',
-    '2026_07_14_100000_drop_unused_columns_from_exams_table',
-    '2026_07_15_000001_add_missing_columns_to_sub_topics_table',
-    '2026_07_15_000002_make_sub_topics_name_nullable',
-    '2026_07_15_000003_add_missing_columns_to_chapters_table',
-    '2026_07_15_000004_add_missing_columns_to_courses_table',
-];
+// Ensure the migrations table exists before we query it
+if (!Schema::hasTable('migrations')) {
+    echo "Creating migrations table...\n";
+    Artisan::call('migrate:install');
+}
 
-$count = 0;
-foreach ($migrations as $m) {
-    $exists = DB::table('migrations')->where('migration', $m)->exists();
-    if (!$exists) {
+$files = glob(__DIR__.'/database/migrations/*.php');
+if ($files === false) {
+    fwrite(STDERR, "No migration files found.\n");
+    exit(1);
+}
+
+$marked = 0;
+$skipped = 0;
+
+foreach ($files as $file) {
+    $migration = basename($file, '.php');
+    $recorded = DB::table('migrations')->where('migration', $migration)->exists();
+    if ($recorded) {
+        continue;
+    }
+
+    // Extract table names referenced by the migration.
+    $content = file_get_contents($file);
+    $tables = [];
+
+    // Schema::create('table', ...) and Schema::table('table', ...)
+    if (preg_match_all("/Schema::(?:create|table|dropIfExists|drop)\('([^']+)'/", $content, $m1)) {
+        $tables = array_merge($tables, $m1[1]);
+    }
+    // Schema::rename('old', 'new')  -> reference the new name
+    if (preg_match_all("/Schema::rename\('([^']+)', '([^']+)'/", $content, $m2)) {
+        $tables = array_merge($tables, $m2[2]);
+    }
+    // DB::statement('... create table ...') style raw migrations
+    if (preg_match_all('/CREATE\s+TABLE[^`\'(]*[`\'"]?([a-zA-Z_][a-zA-Z0-9_]*)[`\'"]?\s*\(/i', $content, $m3)) {
+        $tables = array_merge($tables, $m3[1]);
+    }
+
+    $tables = array_values(array_unique(array_filter($tables)));
+    if (empty($tables)) {
+        // Can't infer target tables (e.g. pure data migrations).
+        $skipped++;
+        echo "skip {$migration} (no tables referenced)\n";
+        continue;
+    }
+
+    // A migration is considered already applied only if EVERY table it
+    // references already exists in the database.
+    $allExist = true;
+    foreach ($tables as $table) {
+        if (!Schema::hasTable($table)) {
+            $allExist = false;
+            break;
+        }
+    }
+
+    if ($allExist) {
         DB::table('migrations')->insert([
-            'migration' => $m,
-            'batch' => 99
+            'migration' => $migration,
+            'batch' => 99,
         ]);
-        $count++;
+        $marked++;
+        echo "mark  {$migration}\n";
+    } else {
+        $skipped++;
+        echo "keep  {$migration} (missing: "
+            . implode(', ', array_values(array_filter($tables, fn ($t) => !Schema::hasTable($t))))
+            . ")\n";
     }
 }
 
-echo "Marked {$count} pending migrations as done\n";
+echo "Marked {$marked} existing-table migrations as done. {$skipped} left for 'php artisan migrate'.\n";

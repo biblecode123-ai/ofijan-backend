@@ -192,6 +192,13 @@ class QuestionController extends Controller
             'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => [
                 'nullable',
@@ -206,8 +213,6 @@ class QuestionController extends Controller
                 },
             ],
             'topic' => 'nullable|string',
-            'answer' => 'nullable|string',
-            'explanation' => 'nullable|string',
             'points' => 'nullable|integer|min:1',
             'created_by' => 'sometimes|nullable|exists:users,id',
             'approved' => 'nullable|boolean',
@@ -283,8 +288,28 @@ class QuestionController extends Controller
 
                 unset($questionData['topic'], $questionData['topic_name']);
 
+                // Map knowledge_domain -> domain
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
+                }
+
                 // Create the question directly with exam_id and order_number
                 $question = Question::create($questionData);
+
+                // Sync the exam_questions pivot so the question actually appears in the
+                // exam. Exam::questions() is a belongsToMany through exam_questions —
+                // setting only questions.exam_id leaves the pivot empty and the question
+                // invisible on /admin/exams/{id}/questions.
+                if (! empty($questionData['exam_id'])) {
+                    DB::table('exam_questions')->updateOrInsert(
+                        ['exam_id' => $questionData['exam_id'], 'question_id' => $question->id],
+                        [
+                            'order_number' => $questionData['order_number'] ?? null,
+                            'points' => $questionData['points'] ?? 1,
+                        ]
+                    );
+                }
 
                 // Update active milestones for the encoder (wrapped in try-catch to avoid 500 if table missing)
                 try {
@@ -377,6 +402,13 @@ class QuestionController extends Controller
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'explanation' => 'nullable|string',
+            'answer' => 'nullable|string',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => 'nullable|integer',
             'approved' => 'nullable|boolean',
@@ -425,6 +457,12 @@ class QuestionController extends Controller
                         \Illuminate\Support\Facades\Log::error('Failed to decode base64 image on update: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
+                }
+
+                // Map knowledge_domain -> domain
+                if (isset($questionData['knowledge_domain'])) {
+                    $questionData['domain'] = $questionData['knowledge_domain'];
+                    unset($questionData['knowledge_domain']);
                 }
 
                 $question->update($questionData);
@@ -807,6 +845,57 @@ class QuestionController extends Controller
 
         return response()->json([
             'message' => 'Questions rejected successfully',
+            'updated_count' => $updatedCount,
+        ]);
+    }
+
+    /**
+    /**
+     * Bulk update metadata (department, course, chapter, topic, subtopic, difficulty, etc.)
+     * for multiple questions at once.
+     */
+    public function bulkUpdateMetadata(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'question_ids' => 'required|array|min:1',
+            'question_ids.*' => 'required|exists:questions,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'difficulty' => 'nullable|string|in:easy,medium,hard',
+            'knowledge_domain' => 'nullable|string|in:cognitive,affective,psychomotor',
+            'bloom_level' => 'nullable|string|in:remember,understand,apply,analyze,evaluate,create',
+            'points' => 'nullable|integer|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // Build update data — only include fields that were explicitly sent
+        $updateData = [];
+        $updatable = ['course_id', 'chapter_id', 'topic_id', 'sub_topic_id', 'difficulty', 'bloom_level', 'points'];
+        foreach ($updatable as $field) {
+            if ($request->has($field)) {
+                $updateData[$field] = $request->input($field);
+            }
+        }
+
+        // Map knowledge_domain → domain
+        if ($request->has('knowledge_domain')) {
+            $updateData['domain'] = $request->input('knowledge_domain');
+        }
+
+        if (empty($updateData)) {
+            return response()->json(['message' => 'No fields to update'], 422);
+        }
+
+        $updatedCount = Question::whereIn('id', $request->question_ids)
+            ->update($updateData);
+
+        return response()->json([
+            'message' => "{$updatedCount} question(s) metadata updated successfully",
             'updated_count' => $updatedCount,
         ]);
     }
@@ -1280,6 +1369,18 @@ class QuestionController extends Controller
                     'order_number' => $questionInput['exam_id'] ? $index + 1 : 0,
                     'created_by' => $questionData['created_by'] ?? $questionInput['created_by'] ?? null,
                 ]);
+
+                // Sync the exam_questions pivot (same fix as store()) so bulk-created
+                // questions actually appear in the exam they were created for.
+                if (! empty($questionInput['exam_id'])) {
+                    DB::table('exam_questions')->updateOrInsert(
+                        ['exam_id' => $questionInput['exam_id'], 'question_id' => $question->id],
+                        [
+                            'order_number' => $question->order_number ?: null,
+                            'points' => $question->points ?? 1,
+                        ]
+                    );
+                }
 
                 // Update active milestones for encoder
                 if ($question->created_by) {

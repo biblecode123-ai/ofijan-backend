@@ -66,9 +66,8 @@ class Geography2016ECSeeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $geographyTopic->id,
                         'points' => 1,
@@ -86,6 +85,13 @@ class Geography2016ECSeeder extends Seeder
                             'is_correct' => $optionIndex === $questionData['correct_answer'],
                         ]);
                     }
+
+                        DB::table('exam_questions')->insert([
+                            'question_id' => $question->id,
+                            'exam_id' => $exam->id,
+                            'order_number' => $index + 1,
+                            'points' => 1,
+                        ]);
                 }
                 
                 DB::commit();
@@ -107,7 +113,7 @@ class Geography2016ECSeeder extends Seeder
     {
         return [
             [
-                'question' => 'Which soil types of Africa have high humus content?',
+                'question_text' => 'Which soil types of Africa have high humus content?',
                 'options' => [
                     'Ferrasols',
                     'Lixisols',
@@ -117,7 +123,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which statement explains the size of the African population?',
+                'question_text' => 'Which statement explains the size of the African population?',
                 'options' => [
                     'It is more populous than North America',
                     'It is the third populous continent',
@@ -127,7 +133,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one describes a population characteristic of southern African as compared to other regions?',
+                'question_text' => 'Which one describes a population characteristic of southern African as compared to other regions?',
                 'options' => [
                     'Lowest life expectancy',
                     'Highest natural increase',
@@ -137,7 +143,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following describes the sex structure of the African population?',
+                'question_text' => 'Which one of the following describes the sex structure of the African population?',
                 'options' => [
                     'In the Sub-Saharan Africa, the sex ratio is below the world\'s mean',
                     'In Uganda, there is a balanced number of males and females',
@@ -147,7 +153,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is the main disadvantage of migration in the receiving country?',
+                'question_text' => 'Which one of the following is the main disadvantage of migration in the receiving country?',
                 'options' => [
                     'Cultural integration',
                     'Reduced labor shortage',
@@ -157,7 +163,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which statement describes the concept of economic development?',
+                'question_text' => 'Which statement describes the concept of economic development?',
                 'options' => [
                     'Increase in the amount of total agricultural production',
                     'Improvement in the living condition of the people',
@@ -167,7 +173,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following is a good opportunity for the development of the African continent? The availability of:',
+                'question_text' => 'Which one of the following is a good opportunity for the development of the African continent? The availability of:',
                 'options' => [
                     'Skilled labor force',
                     'Political stability',
@@ -177,7 +183,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one shows the agricultural production of Africa?',
+                'question_text' => 'Which one shows the agricultural production of Africa?',
                 'options' => [
                     'Africa is rich in tropical crops demanded in world markets',
                     'The continent produces huge amounts of temperate zone crops',
@@ -187,7 +193,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the effect of latitude on ecosystem diversity? Ecosystem diversity:',
+                'question_text' => 'What is the effect of latitude on ecosystem diversity? Ecosystem diversity:',
                 'options' => [
                     'Increases as we go from the equator to the poles',
                     'Decreases from the poles towards the equator',
@@ -197,7 +203,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which statement refers to the trends of population growth of the world?',
+                'question_text' => 'Which statement refers to the trends of population growth of the world?',
                 'options' => [
                     'The total number of human population was about 4 billion at the beginning of the 1900s',
                     'Population growth was quite low before 5000 BC mainly because of war and use of contraceptives',
@@ -207,7 +213,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which physical factor positively influences the distribution of human population?',
+                'question_text' => 'Which physical factor positively influences the distribution of human population?',
                 'options' => [
                     'Expansion of industrial development',
                     'Optimum temperature and rainfall',
@@ -217,7 +223,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following describes the level of urbanization in the world?',
+                'question_text' => 'Which one of the following describes the level of urbanization in the world?',
                 'options' => [
                     'Africa has higher urban population than other developing regions',
                     'Developing regions have higher urban population than the world\'s average',
@@ -227,7 +233,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Among the following zones of Ethiopia, which one is densely populated?',
+                'question_text' => 'Among the following zones of Ethiopia, which one is densely populated?',
                 'options' => [
                     'East Hararge',
                     'Gedeo',
@@ -237,7 +243,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What will happen by 2030 if the current population growth rate of Ethiopia continues in the same trend?',
+                'question_text' => 'What will happen by 2030 if the current population growth rate of Ethiopia continues in the same trend?',
                 'options' => [
                     'The size of the population will be quadrupled',
                     'The population density will remain the same',
@@ -247,7 +253,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which economic system is criticized for allowing some groups to accumulate huge wealth and play a decisive role in the economy?',
+                'question_text' => 'Which economic system is criticized for allowing some groups to accumulate huge wealth and play a decisive role in the economy?',
                 'options' => [
                     'Command',
                     'Free market',
@@ -257,7 +263,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the main task of the World Trade Organization (WTO)?',
+                'question_text' => 'What is the main task of the World Trade Organization (WTO)?',
                 'options' => [
                     'It enforces regulations related to free trade agreements',
                     'It provides a framework on how to produce exportable items',
@@ -267,7 +273,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the method of extracting metallic minerals from soil called?',
+                'question_text' => 'What is the method of extracting metallic minerals from soil called?',
                 'options' => [
                     'Quarrying',
                     'Placer mining',
@@ -277,7 +283,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the major cause of Africa being unable to exploit its potential resources?',
+                'question_text' => 'What is the major cause of Africa being unable to exploit its potential resources?',
                 'options' => [
                     'Inappropriate allocation of resources',
                     'Unfavorable climate',
@@ -287,7 +293,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which continent is included in the Eurasian plate?',
+                'question_text' => 'Which continent is included in the Eurasian plate?',
                 'options' => [
                     'North Africa',
                     'Australia',
@@ -297,7 +303,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which landmass is formed through the convergence of two oceanic plates?',
+                'question_text' => 'Which landmass is formed through the convergence of two oceanic plates?',
                 'options' => [
                     'The Mariana volcanic feature',
                     'The Himalayas mountain',
@@ -307,7 +313,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the principal agent for the chemical weathering of rocks?',
+                'question_text' => 'What is the principal agent for the chemical weathering of rocks?',
                 'options' => [
                     'Glacier',
                     'Rain water',
@@ -317,7 +323,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following country is found in the \'ring of fire\' zone?',
+                'question_text' => 'Which one of the following country is found in the \'ring of fire\' zone?',
                 'options' => [
                     'Norway',
                     'Brazil',
@@ -327,7 +333,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which statement shows the trend of world climate change?',
+                'question_text' => 'Which statement shows the trend of world climate change?',
                 'options' => [
                     'Temperature has declined in temperate regions since the 1970s',
                     'Precipitation has increased all over the globe since the 1980s',
@@ -337,7 +343,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one is the effect of climate change in the tropical parts of the world?',
+                'question_text' => 'Which one is the effect of climate change in the tropical parts of the world?',
                 'options' => [
                     'Predictable rainfall',
                     'Crop yield',
@@ -347,7 +353,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What are non-renewable resources? They are:',
+                'question_text' => 'What are non-renewable resources? They are:',
                 'options' => [
                     'Replaceable resources if human beings utilize them properly',
                     'Resources that replenish themselves quickly',
@@ -357,7 +363,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following relates to the economic policies of Ethiopia?',
+                'question_text' => 'Which one of the following relates to the economic policies of Ethiopia?',
                 'options' => [
                     'Encouraging over-exploitation of fossil fuels',
                     'Promoting regional administration in economic management',
@@ -367,7 +373,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'In which geological Era is the rift valley of Ethiopia formed?',
+                'question_text' => 'In which geological Era is the rift valley of Ethiopia formed?',
                 'options' => [
                     'The Paleozoic Era',
                     'The Mesozoic Era',
@@ -377,7 +383,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which part of the earth\'s physical environment is referred to as the \'life zone\'?',
+                'question_text' => 'Which part of the earth\'s physical environment is referred to as the \'life zone\'?',
                 'options' => [
                     'The atmosphere',
                     'The biosphere',
@@ -387,7 +393,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following is the basic characteristic of metamorphic rock?',
+                'question_text' => 'Which one of the following is the basic characteristic of metamorphic rock?',
                 'options' => [
                     'It is produced from igneous rock through pressure',
                     'It is mostly created when lava freezes',
@@ -397,7 +403,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which soil type is found in an area where evaporation is high?',
+                'question_text' => 'Which soil type is found in an area where evaporation is high?',
                 'options' => [
                     'Nitosols',
                     'Solonchaks',
@@ -407,7 +413,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Where is the highest mean annual temperature recorded?',
+                'question_text' => 'Where is the highest mean annual temperature recorded?',
                 'options' => [
                     'The Dallol depression',
                     'The Baro lowlands',
@@ -417,7 +423,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which part of Ethiopia is in high drought probability zone?',
+                'question_text' => 'Which part of Ethiopia is in high drought probability zone?',
                 'options' => [
                     'Gojjam',
                     'Wellega',
@@ -427,7 +433,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which physical element is the base to conduct a regional study?',
+                'question_text' => 'Which physical element is the base to conduct a regional study?',
                 'options' => [
                     'Religion',
                     'Culture',
@@ -437,7 +443,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which statement describes the equatorial rainforest region?',
+                'question_text' => 'Which statement describes the equatorial rainforest region?',
                 'options' => [
                     'It forms a continuous belt around the world',
                     'It receives high amount of rainfall throughout the year',
@@ -447,7 +453,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one explains about the lowlands of Ethiopia?',
+                'question_text' => 'Which one explains about the lowlands of Ethiopia?',
                 'options' => [
                     'They are found in between 1000-2000 m heights',
                     'Lowlands are situated at the center of the country',
@@ -457,7 +463,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What characterizes the physical environment of the Tundra Region?',
+                'question_text' => 'What characterizes the physical environment of the Tundra Region?',
                 'options' => [
                     'It is known for its low temperature and rainfall throughout the year',
                     'It is a densely populated region where Eskimos and Lapps are found',
@@ -467,7 +473,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the effect of advancement in transport and communication on the location of economic activities?',
+                'question_text' => 'What is the effect of advancement in transport and communication on the location of economic activities?',
                 'options' => [
                     'It encourages people to deliver their goods and services in person',
                     'It enables delivery and sale of perishable goods at a reasonable price',
@@ -477,7 +483,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which area of the world is sparsely populated mainly due to physical factor?',
+                'question_text' => 'Which area of the world is sparsely populated mainly due to physical factor?',
                 'options' => [
                     'Central Africa',
                     'Peninsular Europe',
@@ -487,7 +493,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which type of economic activities involve top-level decision making?',
+                'question_text' => 'Which type of economic activities involve top-level decision making?',
                 'options' => [
                     'Primary activities',
                     'Quinary activities',
@@ -497,7 +503,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which statement describes the concept of land use?',
+                'question_text' => 'Which statement describes the concept of land use?',
                 'options' => [
                     'Human activities related to land',
                     'Biophysical factors associated with land',
@@ -507,7 +513,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'When a new global pandemic occur, less developed countries can respond by:',
+                'question_text' => 'When a new global pandemic occur, less developed countries can respond by:',
                 'options' => [
                     'Letting their people resolve the crisis by themselves',
                     'Allocating a large proportion of their health care budget to the crisis',
@@ -517,7 +523,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is a challenge to environmental sustainability?',
+                'question_text' => 'Which of the following is a challenge to environmental sustainability?',
                 'options' => [
                     'Use of renewable energy',
                     'Slow growth of population',
@@ -527,7 +533,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which environmental movement focuses on preventing human-induced damage to the natural environment?',
+                'question_text' => 'Which environmental movement focuses on preventing human-induced damage to the natural environment?',
                 'options' => [
                     'Free market environmentalism',
                     'Preservation and conservation',
@@ -537,7 +543,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one is a good practice to minimize the effects of drought?',
+                'question_text' => 'Which one is a good practice to minimize the effects of drought?',
                 'options' => [
                     'Water harvesting',
                     'Intercropping',
@@ -547,7 +553,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the importance of conducting research on an environmental problem?',
+                'question_text' => 'What is the importance of conducting research on an environmental problem?',
                 'options' => [
                     'To document the types of problems',
                     'To create awareness about research',
@@ -557,7 +563,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which sub-section of the quantitative research approaches are used to test a given geographical theory?',
+                'question_text' => 'Which sub-section of the quantitative research approaches are used to test a given geographical theory?',
                 'options' => [
                     'Action research',
                     'Ethnographic research',
@@ -567,7 +573,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which sphere of the earth contains important minerals?',
+                'question_text' => 'Which sphere of the earth contains important minerals?',
                 'options' => [
                     'Hydrosphere',
                     'Lithosphere',
@@ -577,7 +583,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which type of extrusive land feature is formed by volcanism?',
+                'question_text' => 'Which type of extrusive land feature is formed by volcanism?',
                 'options' => [
                     'Batholith',
                     'Sill',
@@ -587,7 +593,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which statement describes the process of faulting?',
+                'question_text' => 'Which statement describes the process of faulting?',
                 'options' => [
                     'Reverse fault is normally associated with strong tensional forces',
                     'Compressional crack results in the formation of normal faulting',
@@ -597,7 +603,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the type of land feature cut off from the sea by sand banks?',
+                'question_text' => 'What is the type of land feature cut off from the sea by sand banks?',
                 'options' => [
                     'Beach',
                     'Tombolo',
@@ -607,7 +613,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'How is conventional rainfall formed?',
+                'question_text' => 'How is conventional rainfall formed?',
                 'options' => [
                     'When moist and less dense air is forced to rise upward',
                     'When dry air forced to rise above a mountain',
@@ -617,7 +623,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What is the effect of Coriolis force on wind direction? It causes:',
+                'question_text' => 'What is the effect of Coriolis force on wind direction? It causes:',
                 'options' => [
                     'Winds to bend to the left in the northern hemisphere',
                     'Winds to turn to the right in the southern hemisphere',
@@ -627,7 +633,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following ocean current has a cooling effect on the southwestern part of Africa?',
+                'question_text' => 'Which one of the following ocean current has a cooling effect on the southwestern part of Africa?',
                 'options' => [
                     'The Mexican Gulf stream',
                     'The Benguela current',
@@ -637,7 +643,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which statement explains about the pressure belts of the world?',
+                'question_text' => 'Which statement explains about the pressure belts of the world?',
                 'options' => [
                     'Horse latitude is an area of high air pressure',
                     'Doldrums is a high pressure belt',
@@ -647,7 +653,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which statement relates to theories on population growth and development?',
+                'question_text' => 'Which statement relates to theories on population growth and development?',
                 'options' => [
                     'Malthusian theory stresses that food production exceeds population growth',
                     'Neo-Malthusianism asserts that socio-economic problems are solved by reducing birth rate',
@@ -657,7 +663,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which statement is about population growth control practices?',
+                'question_text' => 'Which statement is about population growth control practices?',
                 'options' => [
                     'India ratified a child-tax policy',
                     'China supports women to have large families',
@@ -667,7 +673,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is an indicator of social development?',
+                'question_text' => 'Which one of the following is an indicator of social development?',
                 'options' => [
                     'Gross Domestic Product',
                     'Per-capita income',
@@ -677,7 +683,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the effect of rapid population growth on the socio-economic progress of developing countries?',
+                'question_text' => 'What is the effect of rapid population growth on the socio-economic progress of developing countries?',
                 'options' => [
                     'High dependency ratio',
                     'Increased savings',
@@ -687,7 +693,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following refers to the non-physical indicators of development?',
+                'question_text' => 'Which one of the following refers to the non-physical indicators of development?',
                 'options' => [
                     'Good performance in the work place',
                     'Rational attitude towards wealth',
@@ -697,7 +703,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Globalization contributes to the economic development of developing countries mainly through:',
+                'question_text' => 'Globalization contributes to the economic development of developing countries mainly through:',
                 'options' => [
                     'Providing loan',
                     'Creating high tax rates',
@@ -707,7 +713,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Trade imbalance occurs in developing countries when:',
+                'question_text' => 'Trade imbalance occurs in developing countries when:',
                 'options' => [
                     'The amount of import item is less than that of export item',
                     'The value of goods of a country\'s export is higher than its import',
@@ -717,7 +723,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What is the type of corruption committed by a public official to make decisions by receiving money?',
+                'question_text' => 'What is the type of corruption committed by a public official to make decisions by receiving money?',
                 'options' => [
                     'Burglary',
                     'Stealing',
@@ -727,7 +733,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one describes the elements of weather and climate in Africa?',
+                'question_text' => 'Which one describes the elements of weather and climate in Africa?',
                 'options' => [
                     'Its northern part is characterized by high rainfall throughout the year',
                     'Its northern part has maritime climate due to the Mediterranean Sea',
@@ -737,7 +743,7 @@ class Geography2016ECSeeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What is the effect of the Mozambique Ocean current on the south eastern coastal areas of Africa?',
+                'question_text' => 'What is the effect of the Mozambique Ocean current on the south eastern coastal areas of Africa?',
                 'options' => [
                     'Freezing',
                     'Drying',

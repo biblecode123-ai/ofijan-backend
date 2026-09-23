@@ -26,7 +26,7 @@ class StoreStudyPlanRequest extends FormRequest
             'targets.*.course_id' => ['nullable', 'exists:courses,id'],
             'targets.*.chapter_id' => ['nullable', 'exists:chapters,id'],
             'targets.*.topic_id' => ['nullable', 'exists:topics,id'],
-            'targets.*.sub_topic_id' => ['nullable', 'exists:topics,id'],
+            'targets.*.sub_topic_id' => ['nullable', 'exists:sub_topics,id'],
         ];
 
         // Conditional rules based on purpose

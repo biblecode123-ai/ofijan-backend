@@ -5,41 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Models\QuestionStat
- *
- * @property int $id
- * @property int $exam_id
- * @property int $question_id
- * @property int $total_attempts
- * @property int $correct_answers
- * @property int $wrong_answers
- * @property int $skipped_answers
- * @property float $average_score
- * @property int $unique_users_count
- * @property string $difficulty_index
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \App\Models\Exam $exam
- * @property-read string $difficulty_classification
- * @property-read \App\Models\Question $question
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat query()
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereCorrectAnswers($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereDifficultyIndex($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereExamId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereQuestionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereSkippedAnswers($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereTotalAttempts($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereUniqueUsersCount($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|QuestionStat whereWrongAnswers($value)
- * @mixin \Eloquent
- */
 class QuestionStat extends Model
 {
     use HasFactory;
@@ -56,6 +21,16 @@ class QuestionStat extends Model
         'average_score',
         'unique_users_count',
         'difficulty_index',
+        'average_time_seconds',
+        'total_time_seconds',
+        'difficulty_score',
+        'difficulty_level',
+        'confidence_score',
+        'hint_used_count',
+        'ai_explanation_count',
+        'bookmark_count',
+        'report_count',
+        'last_attempted_at',
     ];
 
     protected $casts = [
@@ -66,6 +41,14 @@ class QuestionStat extends Model
         'average_score' => 'decimal:2',
         'unique_users_count' => 'integer',
         'difficulty_index' => 'decimal:4',
+        'average_time_seconds' => 'decimal:2',
+        'total_time_seconds' => 'decimal:2',
+        'difficulty_score' => 'decimal:2',
+        'hint_used_count' => 'integer',
+        'ai_explanation_count' => 'integer',
+        'bookmark_count' => 'integer',
+        'report_count' => 'integer',
+        'last_attempted_at' => 'datetime',
     ];
 
     public function exam()
@@ -79,35 +62,9 @@ class QuestionStat extends Model
     }
 
     /**
-     * Get the difficulty classification based on difficulty index.
-     *
-     * @return string
+     * Record an answer and update all statistics.
      */
-    public function getDifficultyClassificationAttribute()
-    {
-        $index = $this->difficulty_index;
-
-        if ($index >= 0.80) {
-            return 'very easy';
-        } elseif ($index >= 0.60) {
-            return 'easy';
-        } elseif ($index >= 0.40) {
-            return 'medium';
-        } elseif ($index >= 0.20) {
-            return 'difficult';
-        } else {
-            return 'very difficult';
-        }
-    }
-
-    /**
-     * Update statistics after an exam submission.
-     *
-     * @param  bool  $isCorrect
-     * @param  bool  $isSkipped
-     * @return void
-     */
-    public function recordAnswer($isCorrect = false, $isSkipped = false)
+    public function recordAnswer(bool $isCorrect = false, bool $isSkipped = false, int $timeTaken = 0): void
     {
         $this->total_attempts += 1;
 
@@ -119,12 +76,82 @@ class QuestionStat extends Model
             $this->wrong_answers += 1;
         }
 
-        // Recalculate difficulty index and average score
-        if ($this->total_attempts > 0) {
-            $this->difficulty_index = $this->correct_answers / $this->total_attempts;
-            $this->average_score = ($this->correct_answers / $this->total_attempts) * 100;
+        if ($timeTaken > 0) {
+            $this->total_time_seconds += $timeTaken;
+            $this->average_time_seconds = $this->total_time_seconds / $this->total_attempts;
         }
 
+        $this->recalculateDifficulty();
+        $this->last_attempted_at = now();
         $this->save();
+    }
+
+    /**
+     * Recalculate difficulty and confidence scores.
+     */
+    public function recalculateDifficulty(): void
+    {
+        if ($this->total_attempts > 0) {
+            $correctRate = ($this->correct_answers / $this->total_attempts) * 100;
+            $this->difficulty_index = $this->correct_answers / $this->total_attempts;
+            $this->difficulty_score = round($correctRate, 2);
+            $this->difficulty_level = self::getDifficultyLevel($correctRate);
+        }
+
+        $this->confidence_score = self::getConfidenceLevel($this->total_attempts);
+    }
+
+    /**
+     * Get difficulty level from correct rate percentage.
+     */
+    public static function getDifficultyLevel(float $correctRate): string
+    {
+        if ($correctRate >= 90) return 'very easy';
+        if ($correctRate >= 75) return 'easy';
+        if ($correctRate >= 50) return 'medium';
+        if ($correctRate >= 25) return 'hard';
+        return 'very hard';
+    }
+
+    /**
+     * Get confidence level from total attempts.
+     */
+    public static function getConfidenceLevel(int $totalAttempts): string
+    {
+        if ($totalAttempts >= 100) return 'high';
+        if ($totalAttempts >= 30) return 'medium';
+        return 'low';
+    }
+
+    /**
+     * Increment hint usage counter.
+     */
+    public function incrementHintUsage(): void
+    {
+        $this->increment('hint_used_count');
+    }
+
+    /**
+     * Increment AI explanation counter.
+     */
+    public function incrementAiExplanation(): void
+    {
+        $this->increment('ai_explanation_count');
+    }
+
+    /**
+     * Increment bookmark counter.
+     */
+    public function incrementBookmark(): void
+    {
+        $this->increment('bookmark_count');
+    }
+
+    /**
+     * Increment report counter.
+     */
+    public function incrementReport(): void
+    {
+        $this->increment('report_count');
     }
 }

@@ -75,10 +75,9 @@ class EnglishPassageSeeder extends Seeder
                 foreach ($this->getTrueFalseQuestions() as $qData) {
                     $order++;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'passage_id' => $passage->id,
-                        'question_text' => $qData['question'],
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'true_false',
                         'answer' => $qData['answer'],
                         'points' => 0.5,
@@ -87,6 +86,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     QuestionOption::create(['question_id' => $question->id, 'option_text' => 'True', 'is_correct' => $qData['correct'] === 'true']);
                     QuestionOption::create(['question_id' => $question->id, 'option_text' => 'False', 'is_correct' => $qData['correct'] === 'false']);
@@ -97,9 +103,8 @@ class EnglishPassageSeeder extends Seeder
                     $order++;
                     $answerText = $qData['options'][$qData['correct_answer']] ?? null;
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'multiple_choice',
                         'answer' => $answerText,
                         'points' => 0.5,
@@ -108,6 +113,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $question->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     foreach ($qData['options'] as $optIndex => $optText) {
                         QuestionOption::create([
@@ -121,10 +133,9 @@ class EnglishPassageSeeder extends Seeder
                 // ===== PART I-C: REFERENCE QUESTIONS (4 blank) =====
                 foreach ($this->getReferenceQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $topic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.5,
@@ -134,14 +145,20 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART I-D: MATCHING (4 items) =====
                 foreach ($this->getContextualMatchingData() as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $topic->id,
+                                                'topic_id' => $topic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],
@@ -151,6 +168,13 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                     MatchingPair::create([
                         'question_id' => $q->id,
@@ -162,10 +186,9 @@ class EnglishPassageSeeder extends Seeder
                 // ===== PART II-A: GRAMMAR TENSES (10 blank) =====
                 foreach ($this->getGrammarTenseQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $grammarTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $grammarTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.25,
@@ -174,16 +197,22 @@ class EnglishPassageSeeder extends Seeder
                         'approved' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
+                    ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
                     ]);
                 }
 
                 // ===== PART II-B: CONDITIONAL SENTENCES (10 blank) =====
                 foreach ($this->getConditionalQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $grammarTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $grammarTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 0.25,
@@ -193,15 +222,21 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART III-A: VOCABULARY SENTENCE COMPLETION (5 blank) =====
                 foreach ($this->getVocabularyFillQuestions() as $qData) {
                     $order++;
-                    Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $vocabTopic->id,
-                        'question_text' => $qData['question'],
+                    $q = Question::create([
+                                                'topic_id' => $vocabTopic->id,
+                        'question_text' => $qData['question_text'],
                         'question_type' => 'blank',
                         'answer' => $qData['answer'],
                         'points' => 1,
@@ -211,14 +246,20 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                 }
 
                 // ===== PART III-B: VOCABULARY MATCHING (5 items) =====
                 foreach ($this->getVocabularyMatchingData() as $pair) {
                     $order++;
                     $q = Question::create([
-                        'exam_id' => $exam->id,
-                        'topic_id' => $vocabTopic->id,
+                                                'topic_id' => $vocabTopic->id,
                         'question_text' => 'Match: ' . $pair['left'],
                         'question_type' => 'matching',
                         'answer' => $pair['right'],
@@ -229,6 +270,13 @@ class EnglishPassageSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    DB::table('exam_questions')->insert([
+                        'exam_id' => $exam->id,
+                        'question_id' => $q->id,
+                        'order_number' => $order,
+                        'points' => 1,
+                    ]);
                     MatchingPair::create([
                         'question_id' => $q->id,
                         'left_item' => $pair['left'],
@@ -238,9 +286,8 @@ class EnglishPassageSeeder extends Seeder
 
                 // ===== PART IV: WRITING (1 essay) =====
                 $order++;
-                Question::create([
-                    'exam_id' => $exam->id,
-                    'topic_id' => $writingTopic->id,
+                $q = Question::create([
+                                        'topic_id' => $writingTopic->id,
                     'question_text' => 'Choose ONE topic and write a paragraph of about 150 words: (1) Cellphones have a lot of advantages. (2) Living in dormitory has both advantages and disadvantages.',
                     'question_type' => 'essay',
                     'points' => 10,
@@ -249,6 +296,13 @@ class EnglishPassageSeeder extends Seeder
                     'approved' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
+                ]);
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $q->id,
+                    'order_number' => $order,
+                    'points' => 1,
                 ]);
 
                 DB::commit();
@@ -273,11 +327,11 @@ class EnglishPassageSeeder extends Seeder
     private function getTrueFalseQuestions(): array
     {
         return [
-            ['question' => 'The immune system has its own sophisticated checks and balances.', 'correct' => 'true', 'answer' => 'True. The passage states: "The result is a sensitive system of checks and balances."'],
-            ['question' => 'The body\'s immune defenses normally attack tissues that carry a self-marker.', 'correct' => 'false', 'answer' => 'False. The passage explicitly states that "The body\'s immune defenses do not normally attack other body cells [carrying self-markers]."'],
-            ['question' => 'An autoimmune disease is the result of the immune system wrongly identifying self as non-self and attacking it.', 'correct' => 'true', 'answer' => 'True. Paragraph 3 states that an autoimmune disease results when the immune system "wrongly identify self as non-self and execute a misdirected immune attack."'],
-            ['question' => 'Antigens and allergens are parts of the immune system which do the same job.', 'correct' => 'false', 'answer' => 'False. Paragraph 3 highlights that antigens and allergens are distinct and "not to be confused," as allergens provoke an inappropriate/harmful response to harmless substances.'],
-            ['question' => 'What is clearly stated in the passage is the fact that the immune system has a strong connection with the brain and the nervous system.', 'correct' => 'false', 'answer' => 'False. Paragraph 1 compares their level of structural complexity ("equal in complexity to"), but does not state they have a physical or operational connection.'],
+            ['question_text' => 'The immune system has its own sophisticated checks and balances.', 'correct' => 'true', 'answer' => 'True. The passage states: "The result is a sensitive system of checks and balances."'],
+            ['question_text' => 'The body\'s immune defenses normally attack tissues that carry a self-marker.', 'correct' => 'false', 'answer' => 'False. The passage explicitly states that "The body\'s immune defenses do not normally attack other body cells [carrying self-markers]."'],
+            ['question_text' => 'An autoimmune disease is the result of the immune system wrongly identifying self as non-self and attacking it.', 'correct' => 'true', 'answer' => 'True. Paragraph 3 states that an autoimmune disease results when the immune system "wrongly identify self as non-self and execute a misdirected immune attack."'],
+            ['question_text' => 'Antigens and allergens are parts of the immune system which do the same job.', 'correct' => 'false', 'answer' => 'False. Paragraph 3 highlights that antigens and allergens are distinct and "not to be confused," as allergens provoke an inappropriate/harmful response to harmless substances.'],
+            ['question_text' => 'What is clearly stated in the passage is the fact that the immune system has a strong connection with the brain and the nervous system.', 'correct' => 'false', 'answer' => 'False. Paragraph 1 compares their level of structural complexity ("equal in complexity to"), but does not state they have a physical or operational connection.'],
         ];
     }
 
@@ -285,37 +339,37 @@ class EnglishPassageSeeder extends Seeder
     {
         return [
             [
-                'question' => 'What is the comparison used to describe the communications network among the cells in the immune system?',
+                'question_text' => 'What is the comparison used to describe the communications network among the cells in the immune system?',
                 'options' => ['the immune system\'s memory', 'immune troops eliminating intruders', 'bees swarming around a hive', 'a sea of microbes'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'The immune cells and other cells in the body coexist peaceably in a state known as:',
+                'question_text' => 'The immune cells and other cells in the body coexist peaceably in a state known as:',
                 'options' => ['equilibrium', 'self-tolerance', 'harmony', 'tolerance'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'What is the specific term for the substance capable of triggering an inappropriate or harmful immune response to a harmless substance such as ragweed pollen?',
+                'question_text' => 'What is the specific term for the substance capable of triggering an inappropriate or harmful immune response to a harmless substance such as ragweed pollen?',
                 'options' => ['antigen', 'microbe', 'allergen', 'autoimmune disease'],
                 'correct_answer' => 2,
             ],
             [
-                'question' => 'How do the cells in the immune system recognize an antigen as foreign or non-self?',
+                'question_text' => 'How do the cells in the immune system recognize an antigen as foreign or non-self?',
                 'options' => ['through an allergic response', 'through blood type', 'through fine hairs protruding from the antigen surface', 'through characteristic shapes on the antigen surface'],
                 'correct_answer' => 3,
             ],
             [
-                'question' => 'After you have had the chickenpox, your immune system will be able to do all of the following EXCEPT:',
+                'question_text' => 'After you have had the chickenpox, your immune system will be able to do all of the following EXCEPT:',
                 'options' => ['prevent your offspring from infection by the chicken pox virus.', 'distinguish between your body cells and that of the chicken pox virus.', 'remember previous experiences with the chicken pox virus.', 'match up and counteract non-self-molecules in the form of the chicken pox virus.'],
                 'correct_answer' => 0,
             ],
             [
-                'question' => 'Which of the following best expresses the main idea of this passage?',
+                'question_text' => 'Which of the following best expresses the main idea of this passage?',
                 'options' => ['An antigen is any substance that triggers an immune response.', 'The basic function of the immune system is to distinguish between self and non-self.', 'One of the immune system\'s primary functions is the allergic response.', 'The human body presents an opportune habitat for microbes.'],
                 'correct_answer' => 1,
             ],
             [
-                'question' => 'Why would tissue transplanted from father to daughter have a greater risk of being detected as foreign than a tissue transplanted between identical twins?',
+                'question_text' => 'Why would tissue transplanted from father to daughter have a greater risk of being detected as foreign than a tissue transplanted between identical twins?',
                 'options' => ['The age of the twins\' tissue would be the same and, therefore, less likely to be rejected.', 'The identical twin\'s tissue would carry the same self-markers and would, therefore, be less likely to be rejected.', 'The difference in the sex of the father and daughter would cause the tissue to be rejected by the daughter\'s immune system.', 'The twins\' immune systems would remember the same encounters with childhood illnesses.'],
                 'correct_answer' => 1,
             ],
@@ -325,10 +379,10 @@ class EnglishPassageSeeder extends Seeder
     private function getReferenceQuestions(): array
     {
         return [
-            ['question' => 'In paragraph 1, line 4, what does "these cells" refer to?', 'answer' => 'millions and millions of cells (of the immune system)'],
-            ['question' => 'In paragraph 2, line 4, what does "it" refer to?', 'answer' => 'virtually every body cell'],
-            ['question' => 'In paragraph 3, line 2, what does "which" refer to?', 'answer' => 'allergens'],
-            ['question' => 'In paragraph 3, line 5, what does "them" refer to?', 'answer' => 'transplanted tissues'],
+            ['question_text' => 'In paragraph 1, line 4, what does "these cells" refer to?', 'answer' => 'millions and millions of cells (of the immune system)'],
+            ['question_text' => 'In paragraph 2, line 4, what does "it" refer to?', 'answer' => 'virtually every body cell'],
+            ['question_text' => 'In paragraph 3, line 2, what does "which" refer to?', 'answer' => 'allergens'],
+            ['question_text' => 'In paragraph 3, line 5, what does "them" refer to?', 'answer' => 'transplanted tissues'],
         ];
     }
 
@@ -345,43 +399,43 @@ class EnglishPassageSeeder extends Seeder
     private function getGrammarTenseQuestions(): array
     {
         return [
-            ['question' => 'A: I _____ (not/see) you for a long time. (Fill with simple past or present perfect)', 'answer' => 'have not seen'],
-            ['question' => 'B: I _____ (come) back from the Semein Mountains two days ago. (Fill with simple past or present perfect)', 'answer' => 'came'],
-            ['question' => 'A: What _____ (you/do) there? (Fill with simple past or present perfect)', 'answer' => 'did you do'],
-            ['question' => 'B: I _____ (take) a nature tour. (Fill with simple past or present perfect)', 'answer' => 'took'],
-            ['question' => 'B: I _____ (watch) the Walia ibex, the gelada baboon and the Semein fox. (Fill with simple past or present perfect)', 'answer' => 'watched'],
-            ['question' => 'A: _____ (you/spend) a holiday in the Semein Mountains before? (Fill with simple past or present perfect)', 'answer' => 'Have you spent'],
-            ['question' => 'B: Yes, I _____ (travel) to the Semein Mountains twice so far. (Fill with simple past or present perfect)', 'answer' => 'have traveled'],
-            ['question' => 'A: When _____ (you/go) there? (Fill with simple past or present perfect)', 'answer' => 'did you go'],
-            ['question' => 'B: The first time I went there _____ (be) in 1997. (Fill with simple past or present perfect)', 'answer' => 'was'],
-            ['question' => 'B: I absolutely _____ (love) it. (Fill with simple past or present perfect)', 'answer' => 'loved'],
+            ['question_text' => 'A: I _____ (not/see) you for a long time. (Fill with simple past or present perfect)', 'answer' => 'have not seen'],
+            ['question_text' => 'B: I _____ (come) back from the Semein Mountains two days ago. (Fill with simple past or present perfect)', 'answer' => 'came'],
+            ['question_text' => 'A: What _____ (you/do) there? (Fill with simple past or present perfect)', 'answer' => 'did you do'],
+            ['question_text' => 'B: I _____ (take) a nature tour. (Fill with simple past or present perfect)', 'answer' => 'took'],
+            ['question_text' => 'B: I _____ (watch) the Walia ibex, the gelada baboon and the Semein fox. (Fill with simple past or present perfect)', 'answer' => 'watched'],
+            ['question_text' => 'A: _____ (you/spend) a holiday in the Semein Mountains before? (Fill with simple past or present perfect)', 'answer' => 'Have you spent'],
+            ['question_text' => 'B: Yes, I _____ (travel) to the Semein Mountains twice so far. (Fill with simple past or present perfect)', 'answer' => 'have traveled'],
+            ['question_text' => 'A: When _____ (you/go) there? (Fill with simple past or present perfect)', 'answer' => 'did you go'],
+            ['question_text' => 'B: The first time I went there _____ (be) in 1997. (Fill with simple past or present perfect)', 'answer' => 'was'],
+            ['question_text' => 'B: I absolutely _____ (love) it. (Fill with simple past or present perfect)', 'answer' => 'loved'],
         ];
     }
 
     private function getConditionalQuestions(): array
     {
         return [
-            ['question' => 'If we _____ (not/spend) as much as we did, we would have more money now.', 'answer' => 'had not spent'],
-            ['question' => 'If we had not spent as much, we _____ (go) where I suggested.', 'answer' => 'would have gone'],
-            ['question' => 'If we had not spent as much, we _____ (have) some more money now.', 'answer' => 'would have'],
-            ['question' => 'If I _____ (not/be) ill, I would not have met her.', 'answer' => 'had not been'],
-            ['question' => 'If she _____ (not/be) the doctor, we would not have met.', 'answer' => 'had not been'],
-            ['question' => 'If I had not been ill and she had not been the doctor, we _____ (not/meet).', 'answer' => 'would not have met'],
-            ['question' => 'If I had not been ill and she had not been the doctor, we _____ (not/get) married.', 'answer' => 'would not have got'],
-            ['question' => 'If I _____ (have) some money, do you think I would be here?', 'answer' => 'had'],
-            ['question' => 'If I had some money, do you think I _____ (be) here?', 'answer' => 'would be'],
-            ['question' => 'If I had some money, I _____ (be) in Hawassa.', 'answer' => 'would be'],
+            ['question_text' => 'If we _____ (not/spend) as much as we did, we would have more money now.', 'answer' => 'had not spent'],
+            ['question_text' => 'If we had not spent as much, we _____ (go) where I suggested.', 'answer' => 'would have gone'],
+            ['question_text' => 'If we had not spent as much, we _____ (have) some more money now.', 'answer' => 'would have'],
+            ['question_text' => 'If I _____ (not/be) ill, I would not have met her.', 'answer' => 'had not been'],
+            ['question_text' => 'If she _____ (not/be) the doctor, we would not have met.', 'answer' => 'had not been'],
+            ['question_text' => 'If I had not been ill and she had not been the doctor, we _____ (not/meet).', 'answer' => 'would not have met'],
+            ['question_text' => 'If I had not been ill and she had not been the doctor, we _____ (not/get) married.', 'answer' => 'would not have got'],
+            ['question_text' => 'If I _____ (have) some money, do you think I would be here?', 'answer' => 'had'],
+            ['question_text' => 'If I had some money, do you think I _____ (be) here?', 'answer' => 'would be'],
+            ['question_text' => 'If I had some money, I _____ (be) in Hawassa.', 'answer' => 'would be'],
         ];
     }
 
     private function getVocabularyFillQuestions(): array
     {
         return [
-            ['question' => 'She can say the lines of the song _____ along with the singer. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'verbatim'],
-            ['question' => 'There is a general public _____ that the standards of education have been deteriorating. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'perception'],
-            ['question' => 'Students who do not use their time wisely are more _____ to score lower grades. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'prone'],
-            ['question' => 'Improving the quality of education is the _____ for the all-rounded development of our country. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'key'],
-            ['question' => 'To _____ sugar, the sugar cane is crushed, the juice is collected, filtered and boiled. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'extract'],
+            ['question_text' => 'She can say the lines of the song _____ along with the singer. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'verbatim'],
+            ['question_text' => 'There is a general public _____ that the standards of education have been deteriorating. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'perception'],
+            ['question_text' => 'Students who do not use their time wisely are more _____ to score lower grades. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'prone'],
+            ['question_text' => 'Improving the quality of education is the _____ for the all-rounded development of our country. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'key'],
+            ['question_text' => 'To _____ sugar, the sugar cane is crushed, the juice is collected, filtered and boiled. (Fill from: linchpin, access, debut, extract, perception, distractions, prone, key, verbatim)', 'answer' => 'extract'],
         ];
     }
 

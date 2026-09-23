@@ -39,6 +39,7 @@ class RoleMiddleware
             if (! $hasRequiredRole) {
                 $role = $user->role;
                 $userRoleName = $role?->slug ?? 'unknown';
+                \Log::info("User {$user->id} with role {$userRoleName} denied access to route requiring roles: " . $roles);
                 return response()->json([
                     'message' => 'Unauthorized. You do not have permission to access this resource.',
                     'required_roles' => $allowedRoles,

@@ -16,6 +16,7 @@ class Department extends Model
         'abbreviation',
         'college_id',
         'exam_category_id',
+        'description',
     ];
 
     public function college()
@@ -37,5 +38,20 @@ class Department extends Model
     public function exams()
     {
         return $this->hasMany(Exam::class);
+    }
+
+    public function blueprints()
+    {
+        return $this->hasMany(Blueprint::class);
+    }
+
+    public function studyMaterials()
+    {
+        return $this->hasMany(StudyMaterial::class);
+    }
+
+    public function telegramSetting()
+    {
+        return $this->hasOne(DepartmentTelegramSetting::class);
     }
 }

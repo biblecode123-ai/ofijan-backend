@@ -66,9 +66,8 @@ class HistoryEuee2015Seeder extends Seeder
             try {
                 foreach ($questions as $index => $questionData) {
                     $question = Question::create([
-                        'exam_id' => $exam->id,
-                        'created_by' => 1,
-                        'question_text' => $questionData['question'],
+                                                'created_by' => 1,
+                        'question_text' => $questionData['question_text'],
                         'question_type' => 'multiple_choice',
                         'topic_id' => $historyTopic->id,
                         'points' => 1,
@@ -86,6 +85,13 @@ class HistoryEuee2015Seeder extends Seeder
                             'is_correct' => $optionIndex === $questionData['correct_answer'],
                         ]);
                     }
+
+                        DB::table('exam_questions')->insert([
+                            'question_id' => $question->id,
+                            'exam_id' => $exam->id,
+                            'order_number' => $index + 1,
+                            'points' => 1,
+                        ]);
                 }
                 
                 DB::commit();
@@ -107,7 +113,7 @@ class HistoryEuee2015Seeder extends Seeder
     {
         return [
             [
-                'question' => 'Which one of the following was a factor for the Oromo population movement of the 16th century?',
+                'question_text' => 'Which one of the following was a factor for the Oromo population movement of the 16th century?',
                 'options' => [
                     'The desire to expand Oromo religion',
                     'The desire to find new pastures for cattle',
@@ -117,7 +123,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What challenge did Emperor Serse Dingil face beyond the Mereb River in the 1570s?',
+                'question_text' => 'What challenge did Emperor Serse Dingil face beyond the Mereb River in the 1570s?',
                 'options' => [
                     'Turkish expansionism',
                     'Disobedience from the na\'ibs of Arkiko',
@@ -127,7 +133,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What achievements earned Iyasu I the nickname "Iyasu the Great"?',
+                'question_text' => 'What achievements earned Iyasu I the nickname "Iyasu the Great"?',
                 'options' => [
                     'The successful campaign against the Funj Sultanate in the west',
                     'Revision of works related to the legal code and taxation',
@@ -137,7 +143,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What helped the Ching (Qing) dynasty in China to gain the support of the indigenous Han ruling class?',
+                'question_text' => 'What helped the Ching (Qing) dynasty in China to gain the support of the indigenous Han ruling class?',
                 'options' => [
                     'The continuation of Chinese administrative practices by the Ching',
                     'The successful rejection of the "Unequal Treaties" by the Ching',
@@ -147,7 +153,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What was the fundamental source of conflict between Charles I and the English Short Parliament?',
+                'question_text' => 'What was the fundamental source of conflict between Charles I and the English Short Parliament?',
                 'options' => [
                     'Disagreement on the authority of the king to sign treaties without consulting Parliament',
                     'Dispute as to whether or not Presbyterians can be head of the English Church',
@@ -157,7 +163,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which of the following is a dominant idea among Enlightenment thinkers?',
+                'question_text' => 'Which of the following is a dominant idea among Enlightenment thinkers?',
                 'options' => [
                     'Man can attain salvation only through good work',
                     'Humans can achieve progress through the application of reason',
@@ -167,7 +173,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What was behind the outbreak of the Latin American revolutions in the early 19th century?',
+                'question_text' => 'What was behind the outbreak of the Latin American revolutions in the early 19th century?',
                 'options' => [
                     'Implementation of the Monroe Doctrine by the US',
                     'Re-division of Latin America between the Spanish and Portuguese',
@@ -177,7 +183,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the common feature of the 1848 revolutions in Europe?',
+                'question_text' => 'What was the common feature of the 1848 revolutions in Europe?',
                 'options' => [
                     'They were inspired by the idea of establishing a liberal government',
                     'They were primarily led by a coalition of youth groups and bourgeoisie',
@@ -187,7 +193,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Who was responsible for the end of the Funj Sultanate?',
+                'question_text' => 'Who was responsible for the end of the Funj Sultanate?',
                 'options' => [
                     'The Abdallabi',
                     'Iyasu II',
@@ -197,7 +203,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following explains Egypt\'s prosperity under the Mamluks?',
+                'question_text' => 'Which one of the following explains Egypt\'s prosperity under the Mamluks?',
                 'options' => [
                     'The successful participation of Egypt in the Crusades',
                     'The decline of Ottoman control over the Mediterranean',
@@ -207,7 +213,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which of the following people was responsible for invading India in the 14th century?',
+                'question_text' => 'Which of the following people was responsible for invading India in the 14th century?',
                 'options' => [
                     'The Han',
                     'The Arabs',
@@ -217,7 +223,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following is a Central Cushitic language?',
+                'question_text' => 'Which one of the following is a Central Cushitic language?',
                 'options' => [
                     'Gedeo',
                     'Burji',
@@ -227,7 +233,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Where was the ancient state of Punt located?',
+                'question_text' => 'Where was the ancient state of Punt located?',
                 'options' => [
                     'The Eastern coast of the Red Sea',
                     'In Northeast Africa',
@@ -237,7 +243,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What factors facilitated the rise of the Zagwe Dynasty?',
+                'question_text' => 'What factors facilitated the rise of the Zagwe Dynasty?',
                 'options' => [
                     'The popularity that the Agaw gained because of the rock hewn churches',
                     'The increased interaction of the Agaw elite with the Aksumite court',
@@ -247,7 +253,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following was characteristic of Renaissance Humanism?',
+                'question_text' => 'Which of the following was characteristic of Renaissance Humanism?',
                 'options' => [
                     'Desire to recreate the Roman Empire',
                     'Study of classical Islamic literature',
@@ -257,7 +263,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'How did the Solomonic rulers of the medieval period in Ethiopia try to solve the problem of royal succession?',
+                'question_text' => 'How did the Solomonic rulers of the medieval period in Ethiopia try to solve the problem of royal succession?',
                 'options' => [
                     'By inventing a system of a caretaker administration...',
                     'By designing a system in which the decisions of the Church leaders...',
@@ -267,7 +273,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following was a characteristic feature of the Muslim sultanates of Medieval Ethiopia?',
+                'question_text' => 'Which one of the following was a characteristic feature of the Muslim sultanates of Medieval Ethiopia?',
                 'options' => [
                     'Their economy was mainly dependent on trade',
                     'Their rulers exercised limited power and authority',
@@ -277,7 +283,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following is true about the Kingdom of Kafa?',
+                'question_text' => 'Which one of the following is true about the Kingdom of Kafa?',
                 'options' => [
                     'It was ruled by a king who had limited power',
                     'It was created by invaders from neighbouring Enarya',
@@ -287,7 +293,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the main cause for the expansion of the Christian kingdom during the medieval period?',
+                'question_text' => 'What was the main cause for the expansion of the Christian kingdom during the medieval period?',
                 'options' => [
                     'Determination to restore the lost territories of the Aksumites',
                     'Ambition to acquire slaves for export to Arabia',
@@ -297,7 +303,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following factors intensified the conflict between the Christian kingdom and the Sultanate of Adal in the 15th and early 16th centuries?',
+                'question_text' => 'Which one of the following factors intensified the conflict between the Christian kingdom and the Sultanate of Adal in the 15th and early 16th centuries?',
                 'options' => [
                     'The shift of the Christian political center to Shewa',
                     'The introduction of new weapons like muskets',
@@ -307,7 +313,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the factor that led to the decline of the gada institution among the Oromo of the Gibe region?',
+                'question_text' => 'What was the factor that led to the decline of the gada institution among the Oromo of the Gibe region?',
                 'options' => [
                     'Political influence of Sudanese states of the Ethio-Sudan border',
                     'The shift of the economy from pastoralism to agriculture',
@@ -317,7 +323,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which of the following is NOT a correct description of long-distance trade routes of 19th century Ethiopia?',
+                'question_text' => 'Which of the following is NOT a correct description of long-distance trade routes of 19th century Ethiopia?',
                 'options' => [
                     'Jiren-Rogge-Harar-Massawa',
                     'Basso-Darita-Gonder-Metema',
@@ -327,7 +333,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What was Giuseppe Garibaldi\'s role in the unification of Italy?',
+                'question_text' => 'What was Giuseppe Garibaldi\'s role in the unification of Italy?',
                 'options' => [
                     'He brought together the Pope and Cavour to work for unification',
                     'He inspired and led a popular uprising for Italian unification',
@@ -337,7 +343,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'How did the Congress of Vienna of 1815 lay the ground for the German unification?',
+                'question_text' => 'How did the Congress of Vienna of 1815 lay the ground for the German unification?',
                 'options' => [
                     'It made Prussia the leading German state of the confederation',
                     'It brought the different German states under one customs union',
@@ -347,7 +353,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following was a consequence of the American Civil War?',
+                'question_text' => 'Which one of the following was a consequence of the American Civil War?',
                 'options' => [
                     'Industrialization of American economy',
                     'Colonization of the south by the north',
@@ -357,7 +363,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which of the following processes contributed to the emergence of the "Eastern Question"?',
+                'question_text' => 'Which of the following processes contributed to the emergence of the "Eastern Question"?',
                 'options' => [
                     'The discovery of oil in territories ruled by the Ottoman Empire',
                     'The rivalry between the Ottomans and Russians for control of the Mediterranean',
@@ -367,7 +373,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'How did Tewodros II come to power?',
+                'question_text' => 'How did Tewodros II come to power?',
                 'options' => [
                     'By defeating his opponents through military means',
                     'By gaining the support of the Orthodox Church',
@@ -377,7 +383,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What was the significance of the Battle of Assam for Kassa Mircha of Tigray?',
+                'question_text' => 'What was the significance of the Battle of Assam for Kassa Mircha of Tigray?',
                 'options' => [
                     'It convinced the British to support him in his bid to become emperor',
                     'It helped him defeat a major rival and hence become emperor',
@@ -387,7 +393,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What strategy did Menelik use in his expansion to the south prior to 1889?',
+                'question_text' => 'What strategy did Menelik use in his expansion to the south prior to 1889?',
                 'options' => [
                     'Overwhelming force across the whole region',
                     'Force for state societies but negotiation among non-state peoples',
@@ -397,7 +403,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Why did Article 17 of the Wuchale Treaty become a source of conflict between Ethiopia and Italy?',
+                'question_text' => 'Why did Article 17 of the Wuchale Treaty become a source of conflict between Ethiopia and Italy?',
                 'options' => [
                     'Because the Italian version stated that Ethiopia has agreed to become an Italian protectorate',
                     'Because the Amharic and Italian versions did not agree on the boundaries of the two states',
@@ -407,7 +413,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following southern states exercised extensive influence in areas south of the Abbay before the 14th century?',
+                'question_text' => 'Which one of the following southern states exercised extensive influence in areas south of the Abbay before the 14th century?',
                 'options' => [
                     'Damot',
                     'Bizamo',
@@ -417,7 +423,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following was a feature of European society during the "Dark Ages"?',
+                'question_text' => 'Which one of the following was a feature of European society during the "Dark Ages"?',
                 'options' => [
                     'The movement of large number of people from the countryside to the cities',
                     'The decline of Christianity and rise of traditional religious beliefs',
@@ -427,7 +433,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following was a feature of early capitalism in Europe?',
+                'question_text' => 'Which one of the following was a feature of early capitalism in Europe?',
                 'options' => [
                     'The withdrawal of the special privileges granted to cities by rulers',
                     'The growth of conflict between states and merchants over control of markets',
@@ -437,7 +443,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the cause of the conflict between the Christian highland kingdom and the Muslim sultanates in the Medieval period?',
+                'question_text' => 'What was the cause of the conflict between the Christian highland kingdom and the Muslim sultanates in the Medieval period?',
                 'options' => [
                     'The desire of the ruling classes to collect war booty',
                     'The determination by both parties to spread their religions',
@@ -447,7 +453,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following was NOT a consequence of the Oromo population movement of the 16th century?',
+                'question_text' => 'Which one of the following was NOT a consequence of the Oromo population movement of the 16th century?',
                 'options' => [
                     'The adoption of aspects of the gada system by the Christian state',
                     'The shift of some Oromo people to sedentary agriculture',
@@ -457,7 +463,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Why did the Jesuits fail to keep Ethiopia a Catholic country during the reign of Susenyos? Because:',
+                'question_text' => 'Why did the Jesuits fail to keep Ethiopia a Catholic country during the reign of Susenyos? Because:',
                 'options' => [
                     'they failed to bring in the military support they had promised',
                     'their attempt led to widespread opposition by the population',
@@ -467,7 +473,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following southern African peoples were cattle herders?',
+                'question_text' => 'Which of the following southern African peoples were cattle herders?',
                 'options' => [
                     'The Khoi',
                     'The Hausa',
@@ -477,7 +483,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following was a term used for the second phase of the Trans-Atlantic slave trade?',
+                'question_text' => 'Which one of the following was a term used for the second phase of the Trans-Atlantic slave trade?',
                 'options' => [
                     'Legitimate slave trade',
                     'Free Slave trade',
@@ -487,7 +493,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which one of the following was a distinct feature of industrial capitalism in Europe in the 19th century?',
+                'question_text' => 'Which one of the following was a distinct feature of industrial capitalism in Europe in the 19th century?',
                 'options' => [
                     'The emergence of big share companies that traded all over the world',
                     'The transformation of communication through advances in air transportation',
@@ -497,7 +503,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What was the fundamental cause of the American War of Independence?',
+                'question_text' => 'What was the fundamental cause of the American War of Independence?',
                 'options' => [
                     'The formation of closer relationship with the French by the colonists',
                     'Attempts by the British to tighten control over the colonies',
@@ -507,7 +513,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following is true about modernization in Ethiopia under Menelik II?',
+                'question_text' => 'Which of the following is true about modernization in Ethiopia under Menelik II?',
                 'options' => [
                     'It failed mainly for lack of finance',
                     'It was not supported by large sections of the population',
@@ -517,7 +523,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'What was the consequence of Bismarck\'s system of alliances for European politics?',
+                'question_text' => 'What was the consequence of Bismarck\'s system of alliances for European politics?',
                 'options' => [
                     'It helped Germany expand its influence in Europe as well as Asia',
                     'It encouraged resort to diplomacy rather than war',
@@ -527,7 +533,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which of the following was a consequence of the First World War?',
+                'question_text' => 'Which of the following was a consequence of the First World War?',
                 'options' => [
                     'The establishment of British and French dominance in the Middle East',
                     'The partition of Poland among the victorious powers',
@@ -537,7 +543,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Why did the Russian working class support the 1917 Revolution? Because:',
+                'question_text' => 'Why did the Russian working class support the 1917 Revolution? Because:',
                 'options' => [
                     'Conscription of workers had been introduced',
                     'Living conditions of workers had worsened',
@@ -547,7 +553,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What strategy did Italy use to undermine Ethiopian unity before the invasion of 1935?',
+                'question_text' => 'What strategy did Italy use to undermine Ethiopian unity before the invasion of 1935?',
                 'options' => [
                     'Preventing Ethiopia from producing arms locally',
                     'Signing a treaty of peace and friendship with Ethiopia',
@@ -557,7 +563,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Why was the Fascist rule limited largely to the urban centers during the period of Italian occupation of Ethiopia?',
+                'question_text' => 'Why was the Fascist rule limited largely to the urban centers during the period of Italian occupation of Ethiopia?',
                 'options' => [
                     'the small Italian army could only control the towns',
                     'the countryside was a base for the resistance',
@@ -567,7 +573,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What was the fundamental factor for the outbreak of the Second World War?',
+                'question_text' => 'What was the fundamental factor for the outbreak of the Second World War?',
                 'options' => [
                     'The spread of racism in Germany and Italy',
                     'The arms race between the Triple Alliance and the Triple Entente',
@@ -577,7 +583,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which of the following describes the "Great Purge" in the Soviet Union?',
+                'question_text' => 'Which of the following describes the "Great Purge" in the Soviet Union?',
                 'options' => [
                     'A campaign to improve agricultural production',
                     'Stalin\'s attempt to eliminate political rivals and "enemies of the people"',
@@ -587,7 +593,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The 1930 Salt March in India was led by:',
+                'question_text' => 'The 1930 Salt March in India was led by:',
                 'options' => [
                     'Jawaharlal Nehru',
                     'Mahatma Gandhi',
@@ -597,7 +603,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following countries was a member of the Warsaw Pact?',
+                'question_text' => 'Which of the following countries was a member of the Warsaw Pact?',
                 'options' => [
                     'Hungary',
                     'Turkey',
@@ -607,7 +613,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'How does a historian establish the value of a source for his work?',
+                'question_text' => 'How does a historian establish the value of a source for his work?',
                 'options' => [
                     'By carrying out a critical evaluation of the source he/she uses',
                     'By making sure that the source comes from a national archive',
@@ -617,7 +623,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'Which one of the following has been a limitation of Ethiopian historiography?',
+                'question_text' => 'Which one of the following has been a limitation of Ethiopian historiography?',
                 'options' => [
                     'Focus on the pre-modern period rather than the modern period',
                     'Heavy dependence on oral sources rather than documents',
@@ -627,7 +633,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'In which of the following regions did the earliest human ancestors evolve?',
+                'question_text' => 'In which of the following regions did the earliest human ancestors evolve?',
                 'options' => [
                     'The Middle East',
                     'East Africa',
@@ -637,7 +643,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'The transition from hunting and gathering to sedentary farming is known as the:',
+                'question_text' => 'The transition from hunting and gathering to sedentary farming is known as the:',
                 'options' => [
                     'Paleolithic Revolution',
                     'Neolithic Revolution',
@@ -647,7 +653,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'What is the key idea of the theory of Oriental Despotism?',
+                'question_text' => 'What is the key idea of the theory of Oriental Despotism?',
                 'options' => [
                     'That states emerged from the necessity of control over trade routes',
                     'That states came into being as a result of war among despotic tribal leaders',
@@ -657,7 +663,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 2
             ],
             [
-                'question' => 'Which one of the following is an achievement in Egypt during the New Kingdom?',
+                'question_text' => 'Which one of the following is an achievement in Egypt during the New Kingdom?',
                 'options' => [
                     'The unification of upper and lower Egypt',
                     'The development of ideas about the afterlife',
@@ -667,7 +673,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'Which one of the following is an achievement of Sumerian civilization?',
+                'question_text' => 'Which one of the following is an achievement of Sumerian civilization?',
                 'options' => [
                     'The invention of a monotheistic religion',
                     'The development of the first writing system (Cuneiform)',
@@ -677,7 +683,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which civilization is credited with the development of the "Polis" (City-state)?',
+                'question_text' => 'Which civilization is credited with the development of the "Polis" (City-state)?',
                 'options' => [
                     'Ancient Greece',
                     'Ancient Rome',
@@ -687,7 +693,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 0
             ],
             [
-                'question' => 'What role did the Catholic Church play in Europe during the early Middle Ages?',
+                'question_text' => 'What role did the Catholic Church play in Europe during the early Middle Ages?',
                 'options' => [
                     'As a home for the development of democratic ideas',
                     'As a supporter of capitalistic enterprises',
@@ -697,7 +703,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 3
             ],
             [
-                'question' => 'What was the battle that led to the end of the Persian Empire in the 7th century?',
+                'question_text' => 'What was the battle that led to the end of the Persian Empire in the 7th century?',
                 'options' => [
                     'The Battle of Karbala',
                     'The Battle of Nihawand',
@@ -707,7 +713,7 @@ class HistoryEuee2015Seeder extends Seeder
                 'correct_answer' => 1
             ],
             [
-                'question' => 'Which of the following helped Italy achieve unification in the 19th century?',
+                'question_text' => 'Which of the following helped Italy achieve unification in the 19th century?',
                 'options' => [
                     'The adoption of a policy of neutrality by Cavour in the Crimean War',
                     'The weakening of the power of the Pope in Europe',

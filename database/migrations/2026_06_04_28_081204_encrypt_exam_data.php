@@ -17,11 +17,16 @@ return new class extends Migration
     public function up()
     {
         // 1. Change columns to TEXT to hold encrypted payloads
-        // Use raw SQL to avoid Doctrine DBAL enum type issues
-        \DB::statement("ALTER TABLE questions MODIFY COLUMN question_text TEXT NOT NULL");
-        \DB::statement("ALTER TABLE questions MODIFY COLUMN answer TEXT NULL");
-        \DB::statement("ALTER TABLE questions MODIFY COLUMN explanation TEXT NULL");
-        \DB::statement("ALTER TABLE question_options MODIFY COLUMN option_text TEXT NOT NULL");
+        // MySQL needs explicit TEXT so encrypted payloads fit; SQLite is
+        // dynamically typed so the conversion is a no-op there, and Postgres
+        // already stores strings without length limits. Run the raw ALTERs on
+        // MySQL only to keep this migration portable.
+        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'mysql') {
+            \DB::statement("ALTER TABLE questions MODIFY COLUMN question_text TEXT NOT NULL");
+            \DB::statement("ALTER TABLE questions MODIFY COLUMN answer TEXT NULL");
+            \DB::statement("ALTER TABLE questions MODIFY COLUMN explanation TEXT NULL");
+            \DB::statement("ALTER TABLE question_options MODIFY COLUMN option_text TEXT NOT NULL");
+        }
 
         // 2. Encrypt existing data manually via DB facade to avoid Eloquent cast conflicts (Double encryption)
         DB::table('questions')->orderBy('id')->chunk(500, function ($questions) {

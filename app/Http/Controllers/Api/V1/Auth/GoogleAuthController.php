@@ -17,6 +17,35 @@ use Laravel\Socialite\Facades\Socialite;
 class GoogleAuthController extends BaseController
 {
     /**
+     * Build a frontend URL from the configured SPA origin (FRONTEND_URL).
+     *
+     * Used for every Google web-flow redirect so production lands on the
+     * real frontend instead of a hardcoded localhost address.
+     */
+    private function frontendUrl(string $path = ''): string
+    {
+        $base = rtrim((string) config('app.frontend_url'), '/');
+
+        return $path === '' ? $base : $base.'/'.$path;
+    }
+
+    /**
+     * Redirect to the frontend with a query parameter attached.
+     *
+     * Query values are URL-encoded by http_build_query — never interpolate
+     * tokens or error strings into the URL manually.
+     */
+    private function frontendRedirect(string $path, array $query = [])
+    {
+        $url = $this->frontendUrl($path);
+
+        if ($query !== []) {
+            $url .= '?'.http_build_query($query);
+        }
+
+        return redirect($url);
+    }
+    /**
      * Redirect the user to Google for authentication.
      *
      * @return \Illuminate\Http\JsonResponse
@@ -42,7 +71,7 @@ class GoogleAuthController extends BaseController
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return redirect("http://localhost:3000/login?error=google_auth_failed");
+            return $this->frontendRedirect('login', ['error' => 'google_auth_failed']);
         }
 
         $user = User::where('google_id', $googleUser->id)->first();
@@ -59,14 +88,14 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return redirect("http://localhost:3000/auth/success?token={$token}");
+            return $this->frontendRedirect('auth/success', ['token' => $token]);
         }
 
         $existingUser = User::where('email', $googleUser->email)->first();
 
         if ($existingUser) {
             if ($existingUser->google_id !== null) {
-                return redirect("http://localhost:3000/login?error=email_already_linked");
+                return $this->frontendRedirect('login', ['error' => 'email_already_linked']);
             }
 
             $existingUser->update([
@@ -86,7 +115,7 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return redirect("http://localhost:3000/auth/success?token={$token}");
+            return $this->frontendRedirect('auth/success', ['token' => $token]);
         }
 
         // Fetch student role id for foreign key
@@ -113,7 +142,7 @@ class GoogleAuthController extends BaseController
             'user_agent' => request()->userAgent(),
         ]);
 
-        return redirect("http://localhost:3000/auth/success?token={$token}");
+        return $this->frontendRedirect('auth/success', ['token' => $token]);
     }
 
     /**
@@ -124,18 +153,29 @@ class GoogleAuthController extends BaseController
      */
     public function handleGoogleMobile(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'google_id' => 'required|string',
-            'email' => 'required|email',
-            'name' => 'required|string',
-            'avatar' => 'nullable|string',
-        ]);
+        // SECURITY: The client now sends a Google-issued ID token. Identity
+        // claims (google_id, email, name, avatar) are read ONLY from the
+        // verified token payload — never from client-supplied fields, which
+        // previously allowed anyone to sign in as any known email address.
+        $verification = \App\Services\Auth\GoogleTokenVerifier::verify($request->input('id_token'));
 
-        if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors()->toArray());
+        if (! $verification['ok']) {
+            \Log::warning('google_mobile_login.rejected', ['reason' => $verification['reason'], 'ip' => $request->ip()]);
+
+            return $this->errorResponse('Google authentication failed: '.$verification['reason'].'.', 401);
         }
 
-        $user = User::where('google_id', $request->google_id)->first();
+        $claims = $verification['claims'];
+
+        // Account linking matches users by email, so only tokens whose email
+        // Google itself has verified may drive that match.
+        if (! $claims['email_verified']) {
+            \Log::warning('google_mobile_login.rejected', ['reason' => 'email_not_verified', 'ip' => $request->ip()]);
+
+            return $this->errorResponse('Your Google account email is not verified. Verify it with Google and try again.', 403);
+        }
+
+        $user = User::where('google_id', $claims['sub'])->first();
 
         if ($user) {
             Auth::login($user);
@@ -162,12 +202,12 @@ class GoogleAuthController extends BaseController
             ], 'Successfully logged in with Google');
         }
 
-        $existingUser = User::where('email', $request->email)->first();
+        $existingUser = User::where('email', $claims['email'])->first();
 
         if ($existingUser) {
             $existingUser->update([
-                'google_id' => $request->google_id,
-                'avatar' => $request->avatar ?? $existingUser->avatar,
+                'google_id' => $claims['sub'],
+                'avatar' => $claims['picture'] !== '' ? $claims['picture'] : $existingUser->avatar,
                 'email_verified' => true,
             ]);
 
@@ -199,10 +239,10 @@ class GoogleAuthController extends BaseController
         $studentRole = Role::where('slug', 'student')->first();
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'google_id' => $request->google_id,
-            'avatar' => $request->avatar,
+            'name' => $claims['name'] !== '' ? $claims['name'] : $claims['email'],
+            'email' => $claims['email'],
+            'google_id' => $claims['sub'],
+            'avatar' => $claims['picture'] !== '' ? $claims['picture'] : null,
             'email_verified' => true,
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
@@ -268,19 +308,19 @@ class GoogleAuthController extends BaseController
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return redirect("http://localhost:3000/settings?error=google_link_failed");
+            return $this->frontendRedirect('settings', ['error' => 'google_link_failed']);
         }
 
         $user = Auth::user();
 
         if (!$user) {
-            return redirect("http://localhost:3000/login?error=session_expired");
+            return $this->frontendRedirect('login', ['error' => 'session_expired']);
         }
 
         $existingGoogleUser = User::where('google_id', $googleUser->id)->first();
 
         if ($existingGoogleUser && $existingGoogleUser->id !== $user->id) {
-            return redirect("http://localhost:3000/settings?error=google_already_taken");
+            return $this->frontendRedirect('settings', ['error' => 'google_already_taken']);
         }
 
         $existingEmailUser = User::where('email', $googleUser->email)
@@ -288,7 +328,7 @@ class GoogleAuthController extends BaseController
             ->first();
 
         if ($existingEmailUser) {
-            return redirect("http://localhost:3000/settings?error=email_already_registered");
+            return $this->frontendRedirect('settings', ['error' => 'email_already_registered']);
         }
 
         $user->update([
@@ -297,7 +337,7 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
         ]);
 
-        return redirect("http://localhost:3000/settings?success=google_linked");
+        return $this->frontendRedirect('settings', ['success' => 'google_linked']);
     }
 
     /**
@@ -318,7 +358,9 @@ class GoogleAuthController extends BaseController
             return $this->validationErrorResponse(['google_id' => ['Your account is not linked to Google.']], 'Not linked');
         }
 
-        if (!$user->password) {
+        // password_set_at, not the password column: social sign-ups carry a
+        // throwaway hash, so a non-null column is not a real recovery method.
+        if (!$user->hasPassword()) {
             return $this->validationErrorResponse(
                 ['password' => ['Please set a password before unlinking Google. This is required for security.']],
                 'Cannot unlink'

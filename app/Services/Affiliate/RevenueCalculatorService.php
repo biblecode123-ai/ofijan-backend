@@ -2,6 +2,7 @@
 
 namespace App\Services\Affiliate;
 
+use App\Events\Affiliate\AdRevenueCalculated;
 use App\Models\Affiliate\AffiliateAdRevenue;
 use App\Models\Affiliate\AffiliateUserEngagement;
 use Carbon\Carbon;
@@ -52,6 +53,9 @@ class RevenueCalculatorService
 
                 // Create commission record
                 $this->commissionService->createFromAdRevenue($adRevenue);
+
+                // Dispatch event for listeners
+                AdRevenueCalculated::dispatch($adRevenue);
 
                 $results['calculated']++;
             } catch (\Exception $e) {
