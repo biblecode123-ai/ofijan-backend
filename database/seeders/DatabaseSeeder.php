@@ -147,6 +147,7 @@ class DatabaseSeeder extends Seeder
             Academic\ManagementExitExamSeeder::class,
             Academic\MarketingExitExamSeeder::class,
             Academic\ComputerScienceExitExamSeeder::class,
+            Academic\ConstructionTechnologyExitExamSeeder::class,
             Academic\ITBedExitExamSeeder::class,
             Academic\AgroEconomicsExitExamSeeder::class,
             Academic\AfaanOromoExitExamSeeder::class,
