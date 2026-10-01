@@ -1256,6 +1256,7 @@ class NursingExitExam2016Seeder extends Seeder
                 'explanation' => $questionData['explanation'],
                 'bloom_level' => $questionData['bloom_level'],
                 'question_type' => 'mcq',
+                'created_by' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
