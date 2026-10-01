@@ -338,6 +338,7 @@ class DatabaseSeeder extends Seeder
             BiomedicalEngineeringBlueprintSeeder::class,
             BusinessAdministrationAndInformationSystemBlueprintSeeder::class,
             COTMBlueprintSeeder::class,
+            COTMExitExamSeeder::class,
             MarketingManagementBlueprintSeeder::class,
             ChemicalEngineeringBlueprintSeeder::class,
             ChemistryBlueprintSeeder::class,
