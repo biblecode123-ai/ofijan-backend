@@ -517,6 +517,7 @@ class AIProviderManager
 
         if ($response->failed()) {
             $body = $response->body();
+            Log::error("AI API Error: URL: {$url}, Status: {$response->status()}, Body: {$body}");
             throw new \RuntimeException("AI API error (HTTP {$response->status()}): {$body}");
         }
 

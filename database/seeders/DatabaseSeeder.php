@@ -190,6 +190,8 @@ class DatabaseSeeder extends Seeder
             Academic\MarketingExitExam2015Seeder::class,
             Academic\ComputerScienceExitExamSeeder::class,
             Academic\ConstructionTechnologyExitExamSeeder::class,
+            Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
+            Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
             Academic\PharmacyExitExam2017Seeder::class,
