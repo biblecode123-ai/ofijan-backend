@@ -17,7 +17,7 @@ class ExamAttemptSeeder extends Seeder
             DB::table('exam_attempts')->insert([
                 [
                     'id' => 1,
-                    'student_id' => 1,
+                    'user_id' => 1,
                     'exam_id' => 1,
                     'mode' => 'study',
                     'score' => 85.50,
@@ -26,7 +26,7 @@ class ExamAttemptSeeder extends Seeder
                 ],
                 [
                     'id' => 2,
-                    'student_id' => 17,
+                    'user_id' => 17,
                     'exam_id' => 1,
                     'mode' => 'test',
                     'score' => 92.00,
@@ -35,7 +35,7 @@ class ExamAttemptSeeder extends Seeder
                 ],
                 [
                     'id' => 3,
-                    'student_id' => 71,
+                    'user_id' => 71,
                     'exam_id' => 6,
                     'mode' => 'gaming',
                     'score' => 78.50,

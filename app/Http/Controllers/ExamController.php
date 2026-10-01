@@ -21,7 +21,6 @@ class ExamController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('audience')->only(['show', 'getWithQuestions', 'full']);
     }
 
     use \App\Http\Controllers\Concerns\HasCursorPagination;
@@ -266,6 +265,14 @@ class ExamController extends Controller
             unset($data['instructions']);
             $allowedModes = $data['allowed_modes'] ?? null;
             unset($data['allowed_modes']);
+
+            // Canonicalize the academic-year label server-side so API clients
+            // and imports can't reintroduce near-duplicate labels ("2017 ec"
+            // vs "2017 E.C.") that re-split the department-page year tabs.
+            // Whitespace-only input counts as an explicit clear (null).
+            if (array_key_exists('academic_year', $data)) {
+                $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+            }
 
             // Derive audience from legacy is_premium when not explicitly provided
             if (! array_key_exists('audience', $data)) {
@@ -564,6 +571,13 @@ class ExamController extends Controller
         unset($data['instructions']);
         $allowedModes = array_key_exists('allowed_modes', $data) ? $data['allowed_modes'] : null;
         unset($data['allowed_modes']);
+
+        // Canonicalize the academic-year label server-side (see store()): the
+        // CMS picker already sends canonical labels, but bulk API scripts and
+        // imports don't have to. Whitespace-only input = explicit clear.
+        if (array_key_exists('academic_year', $data)) {
+            $data['academic_year'] = \App\Support\AcademicYear::canonicalValue($data['academic_year']);
+        }
 
         // Derive audience from legacy is_premium when not explicitly provided
         if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
@@ -876,6 +890,11 @@ class ExamController extends Controller
                 'questions.options',
                 'questions.topic',
                 'questions.course',
+                'questions.passage',
+                // Universal instruction system: per-question and passage-scoped
+                // instructions travel with the payload (answer keys do not).
+                'questions.instructions',
+                'questions.passage.instructions',
             ])->find($id);
 
             if (! $exam) {
@@ -924,6 +943,42 @@ class ExamController extends Controller
                         'topic' => $question->topic ? [
                             'id' => $question->topic->id,
                             'topic_name' => $question->topic->topic_name,
+                        ] : null,
+                        // Universal instructions: what the student should do —
+                        // question-scoped first, then passage-scoped. Student-
+                        // visible content; no answer-key exposure.
+                        'instructions' => $question->instructions
+                            ? $question->instructions
+                                ->where('is_active', true)
+                                ->sortBy('order_index')
+                                ->values()
+                                ->map(fn ($i) => [
+                                    'id' => $i->id,
+                                    'content' => $i->content,
+                                    'type' => $i->type,
+                                    'order_index' => $i->order_index,
+                                ])
+                                ->values()
+                                ->all()
+                            : [],
+                        'passage' => $question->passage ? [
+                            'id' => $question->passage->id,
+                            'title' => $question->passage->title,
+                            'content' => $question->passage->content,
+                            'instructions' => $question->passage->instructions
+                                ? $question->passage->instructions
+                                    ->where('is_active', true)
+                                    ->sortBy('order_index')
+                                    ->values()
+                                    ->map(fn ($i) => [
+                                        'id' => $i->id,
+                                        'content' => $i->content,
+                                        'type' => $i->type,
+                                        'order_index' => $i->order_index,
+                                    ])
+                                    ->values()
+                                    ->all()
+                                : [],
                         ] : null,
                     ];
 

@@ -48,6 +48,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('studyplan:reminders')->everyFifteenMinutes();
         $schedule->command('studyplan:missed-tasks')->hourly();
 
+        // --- TELEGRAM DAILY DEPARTMENT QUIZ (Workflow A) ---
+        // Runs every minute; the command itself matches each department's
+        // configured send_time and de-duplicates via the daily-post unique
+        // constraint.
+        $schedule->command('telegram:send-daily-questions')->everyMinute();
+
         // --- DATABASE BACKUP ---
         // Daily backup at 2:00 AM UTC
         $schedule->command('db:backup --disk=s3')->dailyAt('02:00');

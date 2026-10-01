@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\AdminController;
@@ -108,10 +108,12 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
         3600,
         fn () => \App\Models\Department::orderBy('name')
             ->with(['college', 'exams.category'])
+            ->withCount('exams as exams_count')
+            ->withCount('studyMaterials as materials_count')
             ->get()
     );
 
@@ -288,6 +290,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // Exam Attempts
                 Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
                 Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
+                Route::get('/exam-attempts/{id}/events', [ExamAttemptController::class, 'getEvents']);
 
                 // View exam attempts (admin) / own attempts (student via secure route)
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
@@ -456,6 +459,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // Study Sessions
                 Route::post('study-sessions/start', [\App\Http\Controllers\StudySessionController::class, 'start']);
                 Route::post('study-sessions/{id}/end', [\App\Http\Controllers\StudySessionController::class, 'end']);
+                Route::post('study-sessions/{id}/heartbeat', [\App\Http\Controllers\StudySessionController::class, 'heartbeat']);
+                Route::post('study-sessions/{id}/pause', [\App\Http\Controllers\StudySessionController::class, 'pause']);
+                Route::post('study-sessions/{id}/progress', [\App\Http\Controllers\StudySessionController::class, 'progress']);
                 Route::post('study-sessions/track-material-view', [\App\Http\Controllers\StudySessionController::class, 'trackMaterialView']);
                 Route::post('study-sessions/track-pdf-open', [\App\Http\Controllers\StudySessionController::class, 'trackPdfOpen']);
                 Route::post('study-sessions/track-video-view', [\App\Http\Controllers\StudySessionController::class, 'trackVideoView']);

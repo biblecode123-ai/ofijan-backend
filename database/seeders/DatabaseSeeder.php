@@ -4,48 +4,89 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Database\Seeders\Legacy\OfijanCleanedSqlSeeder;
 
+/**
+ * PRODUCTION-SAFE default seeder.
+ *
+ * Seeds only configuration & reference data that is required for the app to
+ * function and that is verified idempotent (insert-if-missing / updateOrCreate,
+ * never delete or truncate). Running this on a live database is safe: it never
+ * removes rows, never overwrites live-edited values, and never creates
+ * known-password accounts while APP_ENV=production.
+ *
+ * It intentionally does NOT seed bulk content (exams, questions, courses,
+ * blueprints, universities) or demo data (users, attempts, subscriptions).
+ * For a fresh development database run the full catalog instead:
+ *
+ *   php artisan db:seed --class=FullDatabaseSeeder --force
+ *
+ * Every seeder called below was audited to guarantee:
+ *   - no ->delete() / ->truncate() / ->forceDelete()
+ *   - no known-password test users on production
+ *   - re-running produces no duplicates and no data loss
+ */
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('  Ofijan — Central Database Seeder');
+        $this->command->info('  Ofijan — Production-Safe Seeder');
         $this->command->info('═══════════════════════════════════════');
 
-        // Disable foreign key checks for seeding
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         try {
-            $this->seedAuth();
-            $this->seedAcademic();
-            $this->seedFinance();
-            $this->seedSystem();
-            $this->seedStudyFeatures();
-            $this->seedActivity();
-            
-            $this->seedUniversities();
-            $this->call([UserUniversityDepartmentSeeder::class]);
+            // ── Auth & Authorization ─────────────────────────────────
+            $this->command->info('[1/5] Auth & roles...');
+            $this->call([
+                Refactored\RolesSeeder::class,          // insert-if-missing (pinned ids 1-5)
+                Auth\PermissionSeeder::class,           // insertOrIgnore
+                Auth\PermissionRoleSeeder::class,       // insertOrIgnore
+                Auth\PromoterRolePermissionSeeder::class, // firstOrCreate
+                Academic\PromoterUserSeeder::class,     // create-if-missing; skipped on production
+                Auth\UserRoleSeeder::class,             // assigns roles; demo users only outside production
+                PointsSettingsSeeder::class,            // updateOrCreate
+            ]);
 
-            // Legacy/Migration (Optional)
-            // To run legacy migration: php artisan db:seed --class="Database\Seeders\Legacy\SqlMasterSeeder"
-            // To import the whole cleaned dump (INSERTs only):
-            // php artisan db:seed --class="Database\Seeders\Legacy\OfijanCleanedSqlSeeder"
-            
-        } catch (\Exception $e) {
+            // ── Academic taxonomy (categories & settings only) ───────
+            $this->command->info('[2/5] Exam categories & academic settings...');
+            $this->call([
+                Academic\ExamCategorySeeder::class,     // insertOrIgnore + department backfill
+                DepartmentCategorySeeder::class,        // backfills department exam_category_id
+                Academic\DeptExamCategorySeeder::class, // update-only
+                Academic\ExamShuffleSettingsSeeder::class,   // insertOrIgnore
+                Academic\QuestionShuffleRuleSeeder::class,   // insertOrIgnore
+            ]);
+
+            // ── Finance configuration (plans & payment settings) ─────
+            $this->command->info('[3/5] Finance config...');
+            $this->call([
+                Finance\PaymentSettingSeeder::class,    // updateOrCreate
+                Finance\PlanSeeder::class,              // insert-if-missing (pinned ids 1-3)
+                Finance\PaymentAccountSeeder::class,    // firstOrCreate
+            ]);
+
+            // ── System configuration ─────────────────────────────────
+            $this->command->info('[4/5] System config & AI providers...');
+            $this->call([
+                System\SystemSettingSeeder::class,      // insertOrIgnore by unique key
+                System\FeatureSettingSeeder::class,     // no-op (table dropped)
+                System\TelegramCampaignSeeder::class,   // no-op (table dropped)
+                AIProviderSeeder::class,                // firstOrCreate
+                AIApiKeySeeder::class,                  // skip-if-exists; designed for production
+            ]);
+
+            $this->command->info('[5/5] Done.');
+        } catch (\Throwable $e) {
             $this->command->error('Seeding failed: ' . $e->getMessage());
+            // Fail loudly — never print a success banner after a failure.
+            throw $e;
         } finally {
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
         $this->command->info('═══════════════════════════════════════');
-        $this->command->info('  ✅ All organized seeders completed!');
+        $this->command->info('  ✅ Core seeders completed!');
         $this->command->info('═══════════════════════════════════════');
     }
 
@@ -79,10 +120,6 @@ class DatabaseSeeder extends Seeder
             Refactored\CoCDepartmentsSeeder::class,
             Refactored\Grade12Seeder::class,
             Refactored\Grade9to11Seeder::class,
-            // Departments must never be uncategorized (DepartmentObserver
-            // enforces the invariant for every writer) — backfill any department
-            // the seeders above created without an exam_category_id.
-            DepartmentCategorySeeder::class,
             Academic\CourseSeeder::class,
             Refactored\FreshmanCoursesSeeder::class,
             Academic\BaseTopicsSeeder::class,
@@ -135,7 +172,6 @@ class DatabaseSeeder extends Seeder
             Academic\FlenTopicSeeder::class,
             Academic\FlenSubTopicSeeder::class,
             Academic\ExamCategorySeeder::class,
-            PrimaryLevelSeeder::class,
             Refactored\ExamsSeeder::class,
             Refactored\HolisticMarketingExamSeeder::class,
             Refactored\HolisticMarketingQuestionsSeeder::class,
@@ -143,35 +179,6 @@ class DatabaseSeeder extends Seeder
             Refactored\Grade12MathNaturalQuestionsSeeder::class,
             Refactored\Grade12BioExamSeeder::class,
             Refactored\Grade12BioQuestionsSeeder::class,
-            Refactored\Grade6GibireGebExamSeeder::class,
-            Refactored\Grade6GibireGebQuestionsSeeder::class,
-            Refactored\Grade6AradaAmharic2017ExamSeeder::class,
-            Refactored\Grade6AradaAmharic2017QuestionsSeeder::class,
-            Refactored\Grade6LidetaEnvScience2016ExamSeeder::class,
-            Refactored\Grade6LidetaEnvScience2016QuestionsSeeder::class,
-            Refactored\Grade6KolfeEnvScienceExamSeeder::class,
-            Refactored\Grade6KolfeEnvScienceQuestionsSeeder::class,
-            Refactored\Grade6AradaEnglishCleanExamSeeder::class,
-            Refactored\Grade6AradaEnglishCleanQuestionsSeeder::class,
-            Refactored\Grade6OromooExamSeeder::class,
-            Refactored\Grade6OromooQuestionsSeeder::class,
-            Refactored\Grade6AmharicExamSeeder::class,
-            Refactored\Grade6AmharicQuestionsSeeder::class,
-            Refactored\Grade6AradaAmharicExamSeeder::class,
-            Refactored\Grade6AradaAmharicQuestionsSeeder::class,
-            Refactored\Grade6AradaEnglishExamSeeder::class,
-            Refactored\Grade6AradaEnglishQuestionsSeeder::class,
-            Refactored\Grade6AradaMath2017ExamSeeder::class,
-            Refactored\Grade6AradaMath2017QuestionsSeeder::class,
-            Refactored\Grade6EnvScienceExamSeeder::class,
-            Refactored\Grade6EnvScienceQuestionsSeeder::class,
-            Refactored\Grade6KolfeAmharicExamSeeder::class,
-            Refactored\Grade6KolfeAmharicQuestionsSeeder::class,
-            Refactored\Grade6KolfeEnglish2017ExamSeeder::class,
-            Refactored\Grade6KolfeEnglish2017QuestionsSeeder::class,
-            Refactored\Grade6AradaEnvScience2017ExamSeeder::class,
-            Refactored\Grade6AradaEnvScience2017QuestionsSeeder::class,
-
             Refactored\QuestionsSeeder::class,
             Refactored\QuestionsOptionsSeeder::class,
             // Exit Exams 2018 (New Clean Modular Seeders)
@@ -180,12 +187,18 @@ class DatabaseSeeder extends Seeder
             Academic\GISExitExamSeeder::class,
             Academic\ManagementExitExamSeeder::class,
             Academic\MarketingExitExamSeeder::class,
+            Academic\MarketingExitExam2015Seeder::class,
             Academic\ComputerScienceExitExamSeeder::class,
-            Academic\ComputerScienceModelExitExamSeeder::class,
-            Academic\ComputerScienceExitExam2018Seeder::class,
-            Academic\ComputerScienceModelExitExamSet2Seeder::class,
-            Academic\ComputerScienceDesignAnalysisSeeder::class,
-            Academic\ComputerSciencePart11Seeder::class,
+            Academic\ConstructionTechnologyExitExamSeeder::class,
+            Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
+            Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
+            Academic\CoTMModelExamExplanationsSeeder::class,
+            Academic\PharmacyExitExam2015Seeder::class,
+            Academic\PharmacyExitExam2016Seeder::class,
+            Academic\PharmacyExitExam2017Seeder::class,
+            Academic\NursingExitExam2015Seeder::class,
+            Academic\NursingExitExam2016Seeder::class,
+            Academic\NursingExitExam2017Seeder::class,
             Academic\ITBedExitExamSeeder::class,
             Academic\AgroEconomicsExitExamSeeder::class,
             Academic\AfaanOromoExitExamSeeder::class,
@@ -206,7 +219,6 @@ class DatabaseSeeder extends Seeder
             Academic\Biology2017ECSeeder::class,
             Academic\Grade12SocialStudiesSeeder::class,
             Academic\DataIntegritySeeder::class, // Synchronize pivot table after all questions are seeded
-            Academic\DeduplicateQuestionsSeeder::class, // Deduplicate questions by text to prevent duplicate questions
             Academic\QuestionImageSeeder::class,
             Academic\EssayAnswerSeeder::class,
             Academic\BlankAnswerSeeder::class,
@@ -217,10 +229,12 @@ class DatabaseSeeder extends Seeder
             Academic\ExamShuffleSettingsSeeder::class,
             Academic\QuestionShuffleRuleSeeder::class,
             BloodCirculationSeeder::class,
+            Academic\QuizTimeLimitSeeder::class,
             Academic\AnthropologyMidtermSeeder::class,
             Academic\PhysicsMidtermSeeder::class,
             Academic\EmergingTechMidtermSeeder::class,
             Academic\GeographyMidtermSeeder::class,
+            PrimaryLevelSeeder::class,
             Academic\DeptExamCategorySeeder::class,
             Academic\Grade12GeographySeeder::class,
             Academic\Grade12EconomicsSeeder::class,
@@ -242,225 +256,17 @@ class DatabaseSeeder extends Seeder
             Academic\EnglishPassageSeeder::class,
             Academic\GATExamSeeder::class,
             Academic\GATQuantitativeExamSeeder::class,
-            Academic\GATFullLengthExamSeeder::class,
-            Academic\BiologyCourseSeeder::class,
-            Academic\BiotechnologyCourseSeeder::class,
-            Academic\AfanOromoAndLiteratureCourseSeeder::class,
-            Academic\ApparelAndFashionDesignCourseSeeder::class,
-            Academic\BankingAndFinanceCourseSeeder::class,
-            Academic\BiomedicalEngineeringCourseSeeder::class,
-            Academic\BusinessAdministrationAndInformationSystemCourseSeeder::class,
-            Academic\COTMCourseSeeder::class,
-            Academic\MarketingManagementCourseSeeder::class,
-            Academic\NursingCourseSeeder::class,
-            Academic\ChemicalEngineeringCourseSeeder::class,
-            Academic\ChemistryCourseSeeder::class,
-            Academic\ComputerScienceCourseSeeder::class,
-            Academic\CooperativeAccountingAndAuditingCourseSeeder::class,
-            Academic\CooperativeBusinessManagementCourseSeeder::class,
-            Academic\DisasterRiskManagementAndSustainableDevelopmentCourseSeeder::class,
-            Academic\EconomicsCourseSeeder::class,
-            Academic\ElectricalAndComputerEngineeringCourseSeeder::class,
-            Academic\ElectroMechanicalEngineeringCourseSeeder::class,
-            Academic\EngineeringDrawingAndDesignCourseSeeder::class,
-            Academic\EnglishLanguageAndLiteratureCourseSeeder::class,
-            Academic\FinanceAndDevelopmentEconomicsCourseSeeder::class,
-            Academic\CivilEngineeringCourseSeeder::class,
-            Academic\FoodEngineeringCourseSeeder::class,
-            Academic\FoodScienceAndPostHarvestTechnologyCourseSeeder::class,
-            Academic\GeneralBusinessEducationCourseSeeder::class,
-            Academic\GeologyCourseSeeder::class,
-            Academic\HorticultureCourseSeeder::class,
-            Academic\HospitalityAndTourismManagementCourseSeeder::class,
-            Academic\HotelManagementCourseSeeder::class,
-            Academic\IndustrialEngineeringCourseSeeder::class,
-            Academic\InformationScienceCourseSeeder::class,
-            Academic\InformationSystemsCourseSeeder::class,
-            Academic\JournalismAndCommunicationCourseSeeder::class,
-            Academic\LawCourseSeeder::class,
-            Academic\LeatherProductEngineeringCourseSeeder::class,
-            Academic\LogisticsAndSupplyChainManagementCourseSeeder::class,
-            Academic\ManagementCourseSeeder::class,
-            Academic\MathematicsCourseSeeder::class,
-            Academic\MechanicalEngineeringCourseSeeder::class,
-            Academic\PhysicsCourseSeeder::class,
-            Academic\PublicAdministrationAndDevelopmentManagementCourseSeeder::class,
-            Academic\RealPropertyValuationCourseSeeder::class,
-            Academic\SociologyCourseSeeder::class,
-            Academic\SoftwareEngineeringCourseSeeder::class,
-            Academic\StatisticsCourseSeeder::class,
-            Academic\TextileChemicalProcessEngineeringCourseSeeder::class,
-            Academic\TourismManagementCourseSeeder::class,
-            Academic\UrbanTransportManagementCourseSeeder::class,
-            // 2015 E.C. exit-exam blueprint departments (added in bulk)
-            Academic\AgriculturalEconomicsCourseSeeder::class,
-            Academic\AgriculturalEngineeringCourseSeeder::class,
-            Academic\AnesthesiaCourseSeeder::class,
-            Academic\AutomotiveEngineeringCourseSeeder::class,
-            Academic\BiosystemsEngineeringCourseSeeder::class,
-            Academic\DoctorOfVeterinaryMedicineCourseSeeder::class,
-            Academic\EmergencyAndCriticalCareNursingCourseSeeder::class,
-            Academic\EnvironmentalHealthCourseSeeder::class,
-            Academic\GeomaticsEngineeringCourseSeeder::class,
-            Academic\HealthInformaticsCourseSeeder::class,
-            Academic\HydraulicAndWaterResourcesEngineeringCourseSeeder::class,
-            Academic\LandAdministrationAndSurveyingCourseSeeder::class,
-            Academic\MaterialsScienceEngineeringCourseSeeder::class,
-            Academic\MedicalLaboratoryCourseSeeder::class,
-            Academic\MedicalRadiologyTechnologyCourseSeeder::class,
-            Academic\MedicineCourseSeeder::class,
-            Academic\MeteorologyAndHydrologyCourseSeeder::class,
-            Academic\MidwiferyCourseSeeder::class,
-            Academic\MineralProcessingAndMetallurgicalEngineeringCourseSeeder::class,
-            Academic\NaturalResourceManagementCourseSeeder::class,
-            Academic\NeonatalNursingCourseSeeder::class,
-            Academic\OptometryCourseSeeder::class,
-            Academic\PediatricsNursingCourseSeeder::class,
-            Academic\PetroleumEngineeringCourseSeeder::class,
-            Academic\PhysiotherapyCourseSeeder::class,
-            Academic\PsychiatryCourseSeeder::class,
-            Academic\RuralDevelopmentAndAgriculturalExtensionCourseSeeder::class,
-            Academic\SurgicalNursingCourseSeeder::class,
-            Academic\SurveyingEngineeringCourseSeeder::class,
-            Academic\TextileApparealMerchandizingCourseSeeder::class,
-            Academic\TextileEngineeringCourseSeeder::class,
-            Academic\VeterinaryLaboratoryTechnologyCourseSeeder::class,
-            Academic\VeterinaryPharmacyCourseSeeder::class,
-            Academic\WaterResourcesAndIrrigationEngineeringCourseSeeder::class,
-            Academic\WaterResourcesEngineeringCourseSeeder::class,
-            Academic\WaterSupplyAndEnvironmentalEngineeringCourseSeeder::class,
-            Academic\WildlifeAndEcotourismManagementCourseSeeder::class,
-            BiologyBlueprintSeeder::class,
-            BiotechnologyBlueprintSeeder::class,
-            AfanOromoAndLiteratureBlueprintSeeder::class,
-            ApparelAndFashionDesignBlueprintSeeder::class,
-            BankingAndFinanceBlueprintSeeder::class,
-            BiomedicalEngineeringBlueprintSeeder::class,
-            BusinessAdministrationAndInformationSystemBlueprintSeeder::class,
-            COTMBlueprintSeeder::class,
-            COTMExitExamSeeder::class,
-            MarketingManagementBlueprintSeeder::class,
-            ChemicalEngineeringBlueprintSeeder::class,
-            ChemistryBlueprintSeeder::class,
-            CooperativeAccountingAndAuditingBlueprintSeeder::class,
-            CooperativeBusinessManagementBlueprintSeeder::class,
-            DisasterRiskManagementAndSustainableDevelopmentBlueprintSeeder::class,
-            EconomicsBlueprintSeeder::class,
-            ElectricalAndComputerEngineeringBlueprintSeeder::class,
-            ElectroMechanicalEngineeringBlueprintSeeder::class,
-            EngineeringDrawingAndDesignBlueprintSeeder::class,
-            EnglishLanguageAndLiteratureBlueprintSeeder::class,
-            FinanceAndDevelopmentEconomicsBlueprintSeeder::class,
-            FoodEngineeringBlueprintSeeder::class,
-            FoodScienceAndPostHarvestTechnologyBlueprintSeeder::class,
-            GeneralBusinessEducationBlueprintSeeder::class,
-            GeologyBlueprintSeeder::class,
-            HorticultureBlueprintSeeder::class,
-            HospitalityAndTourismManagementBlueprintSeeder::class,
-            HotelManagementBlueprintSeeder::class,
-            IndustrialEngineeringBlueprintSeeder::class,
-            InformationScienceBlueprintSeeder::class,
-            InformationSystemsBlueprintSeeder::class,
-            JournalismAndCommunicationBlueprintSeeder::class,
-            LeatherProductEngineeringBlueprintSeeder::class,
-            LogisticsAndSupplyChainManagementBlueprintSeeder::class,
-            ManagementBlueprintSeeder::class,
-            MathematicsBlueprintSeeder::class,
-            MechanicalEngineeringBlueprintSeeder::class,
-            PhysicsBlueprintSeeder::class,
-            PublicAdministrationAndDevelopmentManagementBlueprintSeeder::class,
-            RealPropertyValuationBlueprintSeeder::class,
-            SociologyBlueprintSeeder::class,
-            StatisticsBlueprintSeeder::class,
-            TextileChemicalProcessEngineeringBlueprintSeeder::class,
-            TourismManagementBlueprintSeeder::class,
-            UrbanTransportManagementBlueprintSeeder::class,
-            AgriculturalEconomicsBlueprintSeeder::class,
-            AgriculturalEngineeringBlueprintSeeder::class,
-            AnesthesiaBlueprintSeeder::class,
-            AutomotiveEngineeringBlueprintSeeder::class,
-            BiosystemsEngineeringBlueprintSeeder::class,
-            DoctorOfVeterinaryMedicineBlueprintSeeder::class,
-            EmergencyAndCriticalCareNursingBlueprintSeeder::class,
-            EnvironmentalHealthBlueprintSeeder::class,
-            GeomaticsEngineeringBlueprintSeeder::class,
-            HealthInformaticsBlueprintSeeder::class,
-            HydraulicAndWaterResourcesEngineeringBlueprintSeeder::class,
-            LandAdministrationAndSurveyingBlueprintSeeder::class,
-            MaterialsScienceEngineeringBlueprintSeeder::class,
-            MedicalLaboratoryBlueprintSeeder::class,
-            MedicalRadiologyTechnologyBlueprintSeeder::class,
-            MedicineBlueprintSeeder::class,
-            MeteorologyAndHydrologyBlueprintSeeder::class,
-            MidwiferyBlueprintSeeder::class,
-            MineralProcessingAndMetallurgicalEngineeringBlueprintSeeder::class,
-            NaturalResourceManagementBlueprintSeeder::class,
-            NeonatalNursingBlueprintSeeder::class,
-            OptometryBlueprintSeeder::class,
-            PediatricsNursingBlueprintSeeder::class,
-            PetroleumEngineeringBlueprintSeeder::class,
-            PhysiotherapyBlueprintSeeder::class,
-            PsychiatryBlueprintSeeder::class,
-            RuralDevelopmentAndAgriculturalExtensionBlueprintSeeder::class,
-            SurgicalNursingBlueprintSeeder::class,
-            SurveyingEngineeringBlueprintSeeder::class,
-            TextileApparealMerchandizingBlueprintSeeder::class,
-            TextileEngineeringBlueprintSeeder::class,
-            VeterinaryLaboratoryTechnologyBlueprintSeeder::class,
-            VeterinaryPharmacyBlueprintSeeder::class,
-            WaterResourcesAndIrrigationEngineeringBlueprintSeeder::class,
-            WaterResourcesEngineeringBlueprintSeeder::class,
-            WaterSupplyAndEnvironmentalEngineeringBlueprintSeeder::class,
-            WildlifeAndEcotourismManagementBlueprintSeeder::class,
             Academic\AccountingExitExamSeeder::class,
             Academic\FinancialAccountingExitExamSeeder::class,
+            Academic\AccountingFinanceExitExam2016Seeder::class,
             Academic\CostAndManagementAccountingExitExamSeeder::class,
             Academic\FinancialManagementExitExamSeeder::class,
             Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,
             Academic\AuditingPrinciplesAndPracticesExitExamSeeder::class,
             Academic\LawExitExamSeeder::class,
             Academic\NursingExitExamSeeder::class,
-            Academic\PublicHealthOfficerExitExamSeeder::class,
-            Academic\CivilEngineeringExitExamSeeder::class,
-            Academic\MedicalLabScienceExitExamSeeder::class,
-            Academic\PharmacyExitExamSeeder::class,
-            Academic\PublicAdminExitExamSeeder::class,
-            Academic\DentalMedicineExitExamSeeder::class,
-            Academic\DentalMedicineSet2ExamSeeder::class,
-            Academic\DentalMedicineSet3ExamSeeder::class,
-            Academic\MidwiferyExitExamSeeder::class,
-            Academic\NursingLicensureExamSeeder::class,
-            Academic\MedicineLicensureExamSeeder::class,
-            Academic\MedicalLaboratoryScienceLicensureExamSeeder::class,
-            Academic\MidwiferyLicensureExamSeeder::class,
-            Academic\ManagementShortNotesSeeder::class,
-            Academic\DVMExitExamSeeder::class,
-            Academic\DVMExitExamQuestionsSeeder::class,
-            CivilEngineeringModelExitExamSeeder::class,
-            CivilEngineeringModelExitExamQuestionsSeeder::class,
-            WCOGPaper3QuestionsSeeder::class,
-            CostManagementQuestionsSeeder::class,
-            ITModelExamQuestionsSeeder::class,
-            DentalMedicineExitExamQuestionsSeeder::class,
-            // Courses + blueprints for the departments above are seeded by the
-            // Academic\*CourseSeeder/*BlueprintSeeder set (MOE programs). Only
-            // the departments without an Academic counterpart live here.
-            AccountingCourseSeeder::class,
-            AccountingBlueprintSeeder::class,
-            PsychologyCourseSeeder::class,
-            PsychologyBlueprintSeeder::class,
-            ITCourseSeeder::class,
-            ITBlueprintSeeder::class,
-            PharmacyCourseSeeder::class,
-            PharmacyBlueprintSeeder::class,
-            PublicHealthCourseSeeder::class,
-            PublicHealthBlueprintSeeder::class,
-            CivilEngineeringBlueprintSeeder::class,
-            ComputerScienceBlueprintSeeder::class,
-            SoftwareEngineeringBlueprintSeeder::class,
-            LawBlueprintSeeder::class,
-            MarketingBlueprintSeeder::class,
-            NursingBlueprintSeeder::class,
+            LawCourseSeeder::class,
+            ComputerScienceCourseSeeder::class,
             CoSc1012CourseContentSeeder::class,
             CoSc2041CourseContentSeeder::class,
             CoSc2042CourseContentSeeder::class,
@@ -496,11 +302,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             System\SystemSettingSeeder::class,
             System\FeatureSettingSeeder::class,
+            System\QuizSystemSeeder::class,
             System\TelegramCampaignSeeder::class,
             PointsSettingsSeeder::class,
             SeedIntelligenceData::class,
             AIProviderSeeder::class,
-            AIApiKeySeeder::class,
         ]);
     }
 
@@ -528,7 +334,19 @@ class DatabaseSeeder extends Seeder
             Activity\ExamAttemptSeeder::class,
             Activity\UserActivityLogSeeder::class,
             Activity\StudentExamPreferenceSeeder::class,
+            Activity\TutorProfileSeeder::class,
+            Activity\TutorGradeSeeder::class,
+            Activity\TutorApplicationSeeder::class,
+            Activity\TutorAvailabilitySeeder::class,
+            Activity\TutorSubjectSeeder::class,
+            Activity\TutorMessageSeeder::class,
+            Activity\TutorRequestSeeder::class,
+            Activity\TutorAssignmentSeeder::class,
+            Activity\TutorSessionSeeder::class,
+            Activity\TutorPaymentSeeder::class,
+            Activity\TutorReviewSeeder::class,
             StudentTestimonialSeeder::class,
+            Activity\ShowcasedStudentSeeder::class,
             QuestionFeedbackSeeder::class,
             Activity\NotificationSeeder::class,
             Activity\OptionStatisticSeeder::class,
@@ -547,7 +365,9 @@ class DatabaseSeeder extends Seeder
             UniversitySeeder::class,       // 45 public universities (truncates + inserts)
             PrivateUniversitySeeder::class, // 30 private universities (inserts only)
             UniversityReviewSeeder::class,  // User reviews of universities
-            UniversityProfileSeeder::class, // Complete + incomplete profile content model
         ]);
+        $this->command->line('Content (exams, questions, courses, universities) and demo data are');
+        $this->command->line('NOT seeded by default. For a fresh development database run:');
+        $this->command->line('  php artisan db:seed --class=FullDatabaseSeeder --force');
     }
 }

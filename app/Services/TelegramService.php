@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\SystemSetting;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamQuestion;
@@ -22,13 +21,10 @@ class TelegramService
 
     public function __construct()
     {
-        // Try to get token from database first, fallback to config
-        try {
-            $this->token = SystemSetting::get('telegram_bot_token', config('services.telegram.bot_token'));
-        } catch (\Exception $e) {
-            Log::warning('Failed to load Telegram token from system_settings: ' . $e->getMessage());
-            $this->token = config('services.telegram.bot_token');
-        }
+        // SECURITY: the bot token lives ONLY in backend env config
+        // (config/services.php <- TELEGRAM_BOT_TOKEN). Never in the database,
+        // CMS, frontend, logs or API responses.
+        $this->token = config('services.telegram.bot_token');
         $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
     }
 

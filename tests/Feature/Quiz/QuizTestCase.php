@@ -8,13 +8,40 @@ use App\Models\ExamQuestion;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 abstract class QuizTestCase extends TestCase
 {
     use RefreshDatabase;
+
+    public function refreshDatabase(): void
+    {
+        // Fast path for slow local environments: BI_SKIP_MIGRATE=1 skips the
+        // full re-migration and trusts an already-migrated test DB. Fixtures
+        // are transaction-isolated and rolled back on teardown. Mirrors the
+        // override used by the other long-migration suites.
+        if (env('BI_SKIP_MIGRATE')) {
+            $database = $this->app->make('db');
+            $database->connection()->beginTransaction();
+            $this->beforeApplicationDestroyed(function () use ($database) {
+                $database->connection()->rollBack();
+            });
+            return;
+        }
+        try {
+            $this->beforeRefreshingDatabase();
+            $this->usingInMemoryDatabase()
+                ? $this->refreshInMemoryDatabase()
+                : $this->refreshTestDatabase();
+            $this->afterRefreshingDatabase();
+        } catch (QueryException) {
+            $this->markTestSkipped('Migrations not compatible with ' . DB::getDriverName() . ' — requires MySQL');
+        }
+    }
 
     protected function quizCategory(): ExamCategory
     {

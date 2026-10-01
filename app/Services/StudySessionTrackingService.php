@@ -20,12 +20,33 @@ class StudySessionTrackingService
      */
     public function startSession(int $userId, string $sessionType, array $data = []): StudySession
     {
+        // Prevent duplicate active sessions for the same user + material
+        $materialId = $data['study_material_id'] ?? null;
+        if ($materialId && $sessionType === 'note_viewed') {
+            $existing = StudySession::where('user_id', $userId)
+                ->where('study_material_id', $materialId)
+                ->whereIn('status', [StudySession::STATUS_ACTIVE, StudySession::STATUS_PAUSED])
+                ->latest()
+                ->first();
+
+            if ($existing) {
+                // Resume the existing session
+                $existing->update([
+                    'status' => StudySession::STATUS_ACTIVE,
+                    'last_activity_at' => now(),
+                ]);
+                return $existing;
+            }
+        }
+
         return StudySession::create([
             'user_id' => $userId,
             'study_plan_task_id' => $data['study_plan_task_id'] ?? null,
-            'study_material_id' => $data['study_material_id'] ?? null,
+            'study_material_id' => $materialId,
             'session_type' => $sessionType,
+            'status' => StudySession::STATUS_ACTIVE,
             'started_at' => now(),
+            'last_activity_at' => now(),
             'metadata' => $data['metadata'] ?? null,
         ]);
     }
@@ -39,22 +60,127 @@ class StudySessionTrackingService
      */
     public function endSession(StudySession $session, array $data = []): StudySession
     {
+        if ($session->isTerminal()) {
+            return $session;
+        }
+
         $endedAt = $data['ended_at'] ?? now();
         $durationSeconds = $session->started_at ? $session->started_at->diffInSeconds($endedAt) : 0;
         
         $session->update([
+            'status' => StudySession::STATUS_COMPLETED,
             'ended_at' => $endedAt,
             'duration_seconds' => $durationSeconds,
             'completion_percentage' => $data['completion_percentage'] ?? 0,
+            'progress_percent' => $data['progress_percent'] ?? $data['completion_percentage'] ?? 0,
         ]);
 
         // Update material total study time if applicable
         if ($session->study_material_id) {
             $material = StudyMaterial::find($session->study_material_id);
             if ($material) {
-                $material->increment('total_study_time', $durationSeconds);
+                $material->increment('total_study_time', $session->active_seconds);
             }
         }
+
+        return $session;
+    }
+
+    /**
+     * Process a heartbeat from the frontend.
+     *
+     * Validates timing, credits active time (max 60s per heartbeat),
+     * and prevents replay/double-count attacks.
+     */
+    public function heartbeat(StudySession $session): StudySession
+    {
+        if (!$session->canHeartbeat()) {
+            return $session;
+        }
+
+        $now = now();
+        $lastActivity = $session->last_activity_at ?? $session->started_at;
+
+        if (!$lastActivity) {
+            return $session;
+        }
+
+        $elapsed = $lastActivity->diffInSeconds($now);
+
+        // Reject heartbeats too close together (< 15 seconds)
+        if ($elapsed < 15) {
+            return $session;
+        }
+
+        // Credit time: min(elapsed, 60) — never more than 60s per heartbeat
+        $credit = min($elapsed, 60);
+
+        // Reject future timestamps or impossibly long gaps (> 5 minutes)
+        if ($elapsed > 300 || $now->isBefore($session->started_at)) {
+            // Mark as expired — suspicious activity
+            $session->update([
+                'status' => StudySession::STATUS_EXPIRED,
+                'ended_at' => $now,
+            ]);
+            return $session;
+        }
+
+        $session->update([
+            'status' => StudySession::STATUS_ACTIVE,
+            'last_activity_at' => $now,
+            'active_seconds' => $session->active_seconds + $credit,
+        ]);
+
+        return $session;
+    }
+
+    /**
+     * Pause a session (tab hidden / inactivity).
+     */
+    public function pauseSession(StudySession $session): StudySession
+    {
+        if ($session->status !== StudySession::STATUS_ACTIVE) {
+            return $session;
+        }
+
+        $now = now();
+        $lastActivity = $session->last_activity_at ?? $session->started_at;
+        $credit = $lastActivity ? min($lastActivity->diffInSeconds($now), 60) : 0;
+
+        $session->update([
+            'status' => StudySession::STATUS_PAUSED,
+            'last_activity_at' => $now,
+            'active_seconds' => $session->active_seconds + max(0, $credit),
+        ]);
+
+        return $session;
+    }
+
+    /**
+     * Expire sessions that have been inactive for more than 2 minutes.
+     * Called by an artisan command on a schedule.
+     */
+    public function expireStaleSessions(): int
+    {
+        $cutoff = now()->subMinutes(2);
+
+        return StudySession::whereIn('status', [StudySession::STATUS_ACTIVE, StudySession::STATUS_PAUSED])
+            ->where('last_activity_at', '<', $cutoff)
+            ->update([
+                'status' => StudySession::STATUS_EXPIRED,
+                'ended_at' => now(),
+            ]);
+    }
+
+    /**
+     * Update reading progress for a session.
+     */
+    public function updateProgress(StudySession $session, int $percent): StudySession
+    {
+        $session->update([
+            'progress_percent' => max(0, min(100, $percent)),
+            'completion_percentage' => max(0, min(100, $percent)),
+        ]);
 
         return $session;
     }

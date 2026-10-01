@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Student-facing Protected Short Note endpoints.
@@ -128,6 +129,121 @@ class StudentShortNoteController extends BaseController
         }
 
         return $this->resourceResponse(new StudentShortNoteResource($material));
+    }
+
+    /**
+     * Stream the PDF file inline for the protected viewer (Content-Disposition:
+     * inline) so the browser can embed it. Same auth + entitlement gate as
+     * show(); download-disabled short notes are also blocked.
+     */
+    public function stream(Request $request, int $id)
+    {
+        $user = $request->user();
+        $material = StudyMaterial::find($id);
+
+        if (! $material || $material->type !== 'short_note') {
+            return $this->notFoundResponse('Short note not found.');
+        }
+
+        if ($deny = ShortNoteProtectionService::authorize($user, $material)) {
+            return $this->errorResponse($deny[1], $deny[0]);
+        }
+
+        // Enforce download/stream toggle (admin setting).
+        if (! \App\Services\EntitlementService::isStaff($user)
+            && (ShortNoteProtectionService::settings()['short_note_download_disabled'] ?? true)
+        ) {
+            return $this->errorResponse('File access is disabled for this content.', 403);
+        }
+
+        if (! $material->file_path || ! Storage::disk('public')->exists($material->file_path)) {
+            return $this->notFoundResponse('File not found on server');
+        }
+
+        ShortNoteProtectionService::logAccess($user, $material, 'stream', $request->ip(), (string) $request->userAgent());
+
+        return Storage::disk('public')->download(
+            $material->file_path,
+            $material->original_filename ?? 'note.' . ($material->file_extension ?? 'pdf'),
+            ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline']
+        );
+    }
+
+    /**
+     * Related questions for a short note — same topic first, then same course.
+     * Returns questions with options (no answers) so the student can test
+     * their understanding after reading the note.
+     */
+    public function relatedQuestions(Request $request, int $id)
+    {
+        $user = $request->user();
+        $material = StudyMaterial::with(['topic', 'course', 'chapter'])->find($id);
+
+        if (! $material || $material->type !== 'short_note') {
+            return $this->notFoundResponse('Short note not found.');
+        }
+
+        if ($deny = ShortNoteProtectionService::authorize($user, $material)) {
+            return $this->errorResponse($deny[1], $deny[0]);
+        }
+
+        $limit = min(max((int) $request->query('limit', 10), 1), 20);
+
+        // Priority: same topic → same course → same chapter. Deduplicate.
+        $questionIds = collect();
+
+        if ($material->topic_id) {
+            $topicQ = \App\Models\Question::where('topic_id', $material->topic_id)
+                ->where('id', '!=', $questionIds->toArray())
+                ->pluck('id');
+            $questionIds = $questionIds->concat($topicQ);
+        }
+
+        if ($questionIds->count() < $limit && $material->course_id) {
+            $courseQ = \App\Models\Question::where('course_id', $material->course_id)
+                ->whereNotIn('id', $questionIds->toArray())
+                ->pluck('id');
+            $questionIds = $questionIds->concat($courseQ);
+        }
+
+        if ($questionIds->count() < $limit && $material->chapter_id) {
+            $chapterQ = \App\Models\Question::where('chapter_id', $material->chapter_id)
+                ->whereNotIn('id', $questionIds->toArray())
+                ->pluck('id');
+            $questionIds = $questionIds->concat($chapterQ);
+        }
+
+        $questionIds = $questionIds->take($limit);
+
+        if ($questionIds->isEmpty()) {
+            return response()->json(['data' => [], 'meta' => ['total' => 0]]);
+        }
+
+        $questions = \App\Models\Question::with([
+            'options:id,question_id,option_text,is_correct',
+            'topic:id,topic_name',
+            'course:id,name',
+        ])
+            ->whereIn('id', $questionIds)
+            ->get()
+            ->map(fn ($q) => [
+                'id' => $q->id,
+                'question_text' => $q->question_text,
+                'question_type' => $q->question_type,
+                'options' => $q->options->map(fn ($o) => [
+                    'id' => $o->id,
+                    'option_text' => $o->option_text,
+                ]),
+                'topic' => $q->topic ? ['id' => $q->topic->id, 'name' => $q->topic->topic_name] : null,
+                'course' => $q->course ? ['id' => $q->course->id, 'name' => $q->course->name] : null,
+            ]);
+
+        ShortNoteProtectionService::logAccess($user, $material, 'related_questions', $request->ip(), (string) $request->userAgent());
+
+        return response()->json([
+            'data' => $questions,
+            'meta' => ['total' => $questions->count(), 'note_id' => $id],
+        ]);
     }
 
     /**

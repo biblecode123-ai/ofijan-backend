@@ -393,6 +393,10 @@ class AuthController extends BaseController
         $user->update([
             'password' => Hash::make($request->password),
             'password_set_at' => now(),
+            // Social sign-ups carry a placeholder email that can't receive
+            // verification links. Setting a password proves the user is
+            // real — auto-verify so the account isn't stuck in limbo.
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ]);
 
         // Activity trail entry, same convention as other auth events.
@@ -428,6 +432,27 @@ class AuthController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray(), 'Invalid input data.');
         }
 
+        $email = $request->input('email');
+
+        // Telegram/Google placeholder emails (tg-{id}@telegram.ofijans.local
+        // or {id}@google.oijans.local) cannot receive a real reset link.
+        // Detect them early and tell the user to set a password from their
+        // profile instead — the same generic response avoids enumeration.
+        if (preg_match('/^(tg-\d+@telegram\.ofijans\.local|[\w.-]+@google\.oijans\.local)$/i', $email)) {
+            \Log::info('Password reset requested for social placeholder email', [
+                'email' => $email,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                [
+                    'social_account' => true,
+                    'hint' => 'Log in with your social account (Telegram/Google) and set a password from your profile.',
+                ],
+                'If an account exists for that email, a reset link has been sent.'
+            );
+        }
+
         $status = Password::sendResetLink(
             $request->only('email')
         );
@@ -440,6 +465,16 @@ class AuthController extends BaseController
             // Deliberately indistinguishable from the success path; the real
             // throttle state lives in the broker's storage, not the response.
             \Log::info('Password reset throttled', ['ip' => $request->ip()]);
+
+            return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
+        }
+
+        if ($status === Password::INVALID_USER) {
+            // F-4: unknown addresses must be indistinguishable from known
+            // ones. The broker reports INVALID_USER for them; answering with
+            // the same generic success prevents the 200-vs-error differential
+            // from becoming an enumeration oracle (found in production E2E).
+            \Log::info('Password reset requested for unknown email', ['ip' => $request->ip()]);
 
             return $this->successResponse(null, 'If an account exists for that email, a reset link has been sent.');
         }

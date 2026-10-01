@@ -289,4 +289,77 @@ class StudySessionController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Send a heartbeat to keep the study session alive.
+     */
+    public function heartbeat(Request $request, int $id): JsonResponse
+    {
+        $session = \App\Models\StudySession::findOrFail($id);
+
+        if ($session->user_id !== auth()->id()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $session = $this->sessionService->heartbeat($session);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $session->id,
+                'status' => $session->status,
+                'active_seconds' => $session->active_seconds,
+                'last_activity_at' => $session->last_activity_at?->toISOString(),
+            ],
+        ]);
+    }
+
+    /**
+     * Pause a session (tab hidden / inactivity).
+     */
+    public function pause(Request $request, int $id): JsonResponse
+    {
+        $session = \App\Models\StudySession::findOrFail($id);
+
+        if ($session->user_id !== auth()->id()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $session = $this->sessionService->pauseSession($session);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $session->id,
+                'status' => $session->status,
+                'active_seconds' => $session->active_seconds,
+            ],
+        ]);
+    }
+
+    /**
+     * Update reading progress percentage.
+     */
+    public function progress(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'progress_percent' => 'required|integer|min:0|max:100',
+        ]);
+
+        $session = \App\Models\StudySession::findOrFail($id);
+
+        if ($session->user_id !== auth()->id()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $session = $this->sessionService->updateProgress($session, $validated['progress_percent']);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $session->id,
+                'progress_percent' => $session->progress_percent,
+            ],
+        ]);
+    }
 }

@@ -50,11 +50,17 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
             return;
         }
 
-        // Strip C++ style comments from JSON if present
-        $jsonContent = preg_replace('/\/\/.*/', '', $jsonContent);
-        $jsonContent = preg_replace('/\/\*[\s\S]*?\*\//', '', $jsonContent);
+        // Strip full-line // and /* */ comments. A greedy '/\/\/.*/' regex is
+        // NOT used here because it also truncates any question text that
+        // contains a URL (e.g. "http://example.com"), silently corrupting it.
+        $jsonContent = $this->stripJsonComments($jsonContent);
 
         $questions = json_decode($jsonContent, true);
+
+        if (!is_array($questions)) {
+            $this->command->error('Failed to decode questions JSON: ' . json_last_error_msg());
+            return;
+        }
 
         // Seeding the questions
         if (is_array($questions)) {
@@ -96,5 +102,45 @@ class ChemicalEngineeringModelExamSeeder extends Seeder
             $this->command->error('Questions data is not an array.');
             $this->command->error('JSON decode error: ' . json_last_error_msg());
         }
+    }
+
+    /**
+     * Remove comment lines and a UTF-8 BOM from a JSON payload.
+     *
+     * Only full-line comments are stripped, so "//" occurring inside string
+     * values (for example a URL) is preserved.
+     */
+    private function stripJsonComments(string $content): string
+    {
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content) ?? $content;
+
+        $insideBlock = false;
+        $kept = [];
+
+        foreach (preg_split('/\R/', $content) ?: [$content] as $line) {
+            $trimmed = trim($line);
+
+            if ($insideBlock) {
+                if (str_contains($trimmed, '*/')) {
+                    $insideBlock = false;
+                }
+                continue;
+            }
+
+            if (str_starts_with($trimmed, '/*')) {
+                if (! str_contains($trimmed, '*/')) {
+                    $insideBlock = true;
+                }
+                continue;
+            }
+
+            if ($trimmed === '' || str_starts_with($trimmed, '//')) {
+                continue;
+            }
+
+            $kept[] = $line;
+        }
+
+        return implode("\n", $kept);
     }
 }

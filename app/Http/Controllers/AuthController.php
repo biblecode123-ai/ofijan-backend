@@ -312,9 +312,14 @@ class AuthController extends Controller
             $request->only('email')
         );
 
-        if ($status === Password::RESET_LINK_SENT || $status === Password::RESET_THROTTLED) {
+        if ($status === Password::RESET_LINK_SENT || $status === Password::RESET_THROTTLED || $status === Password::INVALID_USER) {
             if ($status === Password::RESET_THROTTLED) {
                 \Log::info('Password reset throttled', ['ip' => $request->ip()]);
+            }
+            if ($status === Password::INVALID_USER) {
+                // F-4: unknown addresses answer with the identical generic
+                // success — never reveal account existence via a 500.
+                \Log::info('Password reset requested for unknown email', ['ip' => $request->ip()]);
             }
 
             return response()->json([

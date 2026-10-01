@@ -1,5 +1,6 @@
-// CompilerDesignSeeder.php – seeds Compiler Design questions (801‑828)
 <?php
+
+// CompilerDesignSeeder.php – seeds Compiler Design questions (801‑828)
 
 namespace Database\Seeders\Academic;
 
@@ -49,9 +50,10 @@ class CompilerDesignSeeder extends Seeder
             $this->command->error('parsed_questions_801_828.json is not UTF-8 encoded.');
             return;
         }
-        $questions = json_decode($jsonContent, true);
+        // The file carries a leading "//" comment line, which is not valid JSON.
+        $questions = json_decode($this->stripLeadingComments($jsonContent), true);
         if (!is_array($questions)) {
-            $this->command->error('Failed to decode questions JSON.');
+            $this->command->error('Failed to decode questions JSON: ' . json_last_error_msg());
             return;
         }
 
@@ -95,6 +97,27 @@ class CompilerDesignSeeder extends Seeder
         }
 
         $this->command->info('Seeded ' . count($questions) . ' Compiler Design questions.');
+    }
+
+    /**
+     * Strip leading "//" and "//" style comment lines from a JSON payload.
+     *
+     * The parsed_questions*.json files begin with a comment line, which makes
+     * them invalid JSON for json_decode().
+     */
+    private function stripLeadingComments(string $content): string
+    {
+        $lines = preg_split('/\R/', $content) ?: [$content];
+        $kept = [];
+
+        foreach ($lines as $line) {
+            if (trim($line) === '' || str_starts_with(trim($line), '//')) {
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return implode("\n", $kept);
     }
 }
 ?>

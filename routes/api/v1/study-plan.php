@@ -56,6 +56,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->group(function () {
     Route::get('admin/study-notifications', [StudyAdminController::class, 'notifications']);
     Route::get('admin/study-students/{id}/insights', [StudyAdminController::class, 'studentInsights']);
     Route::get('admin/study-blueprint-readiness', [StudyAdminController::class, 'getBlueprintReadiness']);
+
+    // Study time by department (CMS Study tab)
+    Route::get('admin/study/study-time', [StudyAdminController::class, 'studyTimeByDepartment']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

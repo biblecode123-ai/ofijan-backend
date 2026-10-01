@@ -163,6 +163,10 @@ class TelegramAuthController extends BaseController
                     // password_set_at stays null: the user never chose this
                     // hash. The profile's "set your password" flow offers a
                     // recovery method; until then they must keep Telegram access.
+                    'email_verified_at' => now(),
+                    // Telegram authentication is itself proof of identity —
+                    // auto-verify so the account isn't stuck in "unverified"
+                    // limbo. The placeholder email can't receive a real link.
                     'role_id' => $studentRole?->id,
                     'is_active' => true,
                     'telegram_username' => $verification['username'],

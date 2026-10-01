@@ -26,8 +26,12 @@ class PromoterUserSeeder extends Seeder
             $this->command->info('Created promoter role.');
         }
 
-        // Create promoter user
+        // Create promoter user — never create known-password accounts on production.
         $promoterUser = User::where('email', 'promoter@ofijan.com')->withTrashed()->first();
+        if (! $promoterUser && app()->environment('production')) {
+            $this->command->info('Promoter user does not exist — skipped creation on production.');
+            return;
+        }
         if (! $promoterUser) {
             $promoterUser = User::create([
                 'name' => 'Promoter User',

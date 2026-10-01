@@ -10,8 +10,13 @@ return new class extends Migration
     {
         // Check if column exists before dropping (for compatibility)
         if (Schema::hasColumn('topics', 'category_id')) {
-            Schema::table('topics', function (Blueprint $table) {
-                $table->dropForeign(['category_id']);
+            // SQLite (test suite) recreates the table on dropColumn, which
+            // removes the FK with it — dropForeign would throw there.
+            $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+            Schema::table('topics', function (Blueprint $table) use ($isSqlite) {
+                if (! $isSqlite) {
+                    $table->dropForeign(['category_id']);
+                }
                 $table->dropColumn('category_id');
             });
         }

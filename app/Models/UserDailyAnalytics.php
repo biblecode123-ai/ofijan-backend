@@ -29,6 +29,10 @@ class UserDailyAnalytics extends Model
         'quizzes_attempted',
         'quizzes_completed',
         'accuracy_rate',
+        'active_study_seconds',
+        'reading_sessions_count',
+        'short_notes_started',
+        'short_notes_completed',
     ];
 
     protected $casts = [
@@ -39,6 +43,10 @@ class UserDailyAnalytics extends Model
         'quizzes_attempted' => 'integer',
         'quizzes_completed' => 'integer',
         'accuracy_rate' => 'decimal:2',
+        'active_study_seconds' => 'integer',
+        'reading_sessions_count' => 'integer',
+        'short_notes_started' => 'integer',
+        'short_notes_completed' => 'integer',
     ];
 
     /**
@@ -89,6 +97,10 @@ class UserDailyAnalytics extends Model
                 'quizzes_attempted' => 0,
                 'quizzes_completed' => 0,
                 'accuracy_rate' => 0,
+                'active_study_seconds' => 0,
+                'reading_sessions_count' => 0,
+                'short_notes_started' => 0,
+                'short_notes_completed' => 0,
             ]
         );
 
@@ -104,6 +116,44 @@ class UserDailyAnalytics extends Model
         // Recalculate accuracy
         $total = $analytics->correct_answers + $analytics->incorrect_answers;
         $analytics->accuracy_rate = $total > 0 ? ($analytics->correct_answers / $total) * 100 : 0;
+        
+        $analytics->save();
+
+        return $analytics;
+    }
+
+    /**
+     * Add study activity to today's analytics
+     */
+    public static function recordStudyActivity(int $userId, int $seconds, bool $started = false, bool $completed = false): self
+    {
+        $today = today()->toDateString();
+        
+        $analytics = static::firstOrCreate(
+            ['user_id' => $userId, 'date' => $today],
+            [
+                'points_earned' => 0,
+                'correct_answers' => 0,
+                'incorrect_answers' => 0,
+                'quizzes_attempted' => 0,
+                'quizzes_completed' => 0,
+                'accuracy_rate' => 0,
+                'active_study_seconds' => 0,
+                'reading_sessions_count' => 0,
+                'short_notes_started' => 0,
+                'short_notes_completed' => 0,
+            ]
+        );
+
+        $analytics->active_study_seconds += $seconds;
+        if ($started) {
+            $analytics->short_notes_started++;
+            $analytics->reading_sessions_count++;
+        }
+        
+        if ($completed) {
+            $analytics->short_notes_completed++;
+        }
         
         $analytics->save();
 

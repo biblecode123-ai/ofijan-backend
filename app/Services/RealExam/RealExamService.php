@@ -44,6 +44,12 @@ final class RealExamService
             return [false, 403, 'This exam is not currently available.'];
         }
 
+        // Department eligibility: the exam must be assigned to a department,
+        // and the student must belong to that same department.
+        if ($exam->department_id && (int) ($user->department_id ?? 0) !== (int) $exam->department_id) {
+            return [false, 403, 'You are not eligible for this exam. It is restricted to a specific department.'];
+        }
+
         $now = now();
         if ($exam->active_from && $now->lt($exam->active_from)) {
             return [false, 403, 'This exam is not open yet.'];
@@ -52,8 +58,11 @@ final class RealExamService
             return [false, 403, 'This exam window has closed.'];
         }
 
-        if (! RealExamPasswordService::verify($exam, $password)) {
-            return [false, 422, 'Incorrect exam password.'];
+        // Skip password verification when the exam has no password set.
+        if (RealExamPasswordService::requiresPassword($exam)) {
+            if (! RealExamPasswordService::verify($exam, $password)) {
+                return [false, 422, 'Incorrect exam password.'];
+            }
         }
 
         return [true, 200, ''];
