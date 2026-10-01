@@ -192,6 +192,7 @@ class DatabaseSeeder extends Seeder
             Academic\ConstructionTechnologyExitExamSeeder::class,
             Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
+            Academic\CoTMModelExamExplanationsSeeder::class,
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
             Academic\PharmacyExitExam2017Seeder::class,
