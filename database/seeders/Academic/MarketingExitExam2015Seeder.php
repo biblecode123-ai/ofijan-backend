@@ -10,11 +10,13 @@ class MarketingExitExam2015Seeder extends Seeder
     public function run(): void
     {
         $examId = 10038;
-        $deptId = DB::table('departments')->where('name', 'Marketing')->value('id');
+        $deptId = DB::table('departments')
+            ->whereIn('name', ['Marketing', 'Marketing Management', 'Marketing Managment'])
+            ->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (!$deptId) {
-            $this->command->error('Marketing department not found.');
+            $this->command->error('Marketing department not found. Seed departments first (name: Marketing Management).');
             return;
         }
 
@@ -756,7 +758,7 @@ class MarketingExitExam2015Seeder extends Seeder
                 ]
             ],
             [
-                'Rolex watch and BMW to new automobile.',
+                'question_text' => 'Rolex watch and BMW to new automobile.',
                 'answer' => 'A',
                 'explanation' => 'Rolex and BMW are specialty goods — high-priced, unique, and purchased with special effort and brand insistence.',
                 'bloom_level' => 'apply',
@@ -828,7 +830,7 @@ class MarketingExitExam2015Seeder extends Seeder
                 ]
             ],
             [
-                'Question text: One the key characteristic of consumer behavior is',
+                'question_text' => 'One the key characteristic of consumer behavior is',
                 'answer' => 'C',
                 'explanation' => 'Consumer behavior is dynamic — it changes over time and across situations. It is not static (A), not the same for everyone (B), and not independent of social influences (D).',
                 'bloom_level' => 'understand',
@@ -1256,6 +1258,7 @@ class MarketingExitExam2015Seeder extends Seeder
                 'explanation' => $questionData['explanation'],
                 'bloom_level' => $questionData['bloom_level'],
                 'question_type' => 'mcq',
+                'created_by' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
