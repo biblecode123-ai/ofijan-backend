@@ -1102,43 +1102,51 @@ class ConstructionTechnologyManagementModelExamQuestionsSeeder extends Seeder
         ];
 
         $order = 1;
-        foreach ($questions as $q) {
-            $questionId = DB::table('questions')->insertGetId([
-                'question_text' => $q['question_text'],
-                'question_type' => 'mcq',
-                'answer' => $q['answer'],
-                'explanation' => $q['explanation'],
-                'bloom_level' => $q['bloom_level'],
-                'approved' => 1,
-                'points' => 1,
-                'created_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            foreach ($q['options'] as $opt) {
-                DB::table('question_options')->insert([
-                    'question_id' => $questionId,
-                    'option_label' => $opt['option_label'],
-                    'option_text' => $opt['option_text'],
-                    'is_correct' => $opt['is_correct'],
+        DB::beginTransaction();
+        try {
+            foreach ($questions as $q) {
+                $questionId = DB::table('questions')->insertGetId([
+                    'question_text' => $q['question_text'],
+                    'question_type' => 'mcq',
+                    'answer' => $q['answer'],
+                    'explanation' => $q['explanation'],
+                    'bloom_level' => $q['bloom_level'],
+                    'approved' => 1,
+                    'points' => 1,
+                    'created_by' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                foreach ($q['options'] as $opt) {
+                    DB::table('question_options')->insert([
+                        'question_id' => $questionId,
+                        'option_label' => $opt['option_label'],
+                        'option_text' => $opt['option_text'],
+                        'is_correct' => $opt['is_correct'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $examId,
+                    'question_id' => $questionId,
+                    'order_number' => $order,
+                    'points' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                $order++;
             }
 
-            DB::table('exam_questions')->insert([
-                'exam_id' => $examId,
-                'question_id' => $questionId,
-                'order_number' => $order,
-                'points' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            $order++;
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
         }
 
-        $this->command->info('Construction Technology and Management Model Exam Questions 1-87 seeded successfully with ' . $order . ' questions.');
+        $this->command->info('Construction Technology and Management Model Exam Questions 1-87 seeded successfully with ' . ($order - 1) . ' questions.');
     }
 }
