@@ -450,6 +450,8 @@ class FullDatabaseSeeder extends Seeder
             CostManagementQuestionsSeeder::class,
             ITModelExamQuestionsSeeder::class,
             DentalMedicineExitExamQuestionsSeeder::class,
+            Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
+            Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
             // Courses + blueprints for the departments above are seeded by the
             // Academic\*CourseSeeder/*BlueprintSeeder set (MOE programs). Only
             // the departments without an Academic counterpart live here.
