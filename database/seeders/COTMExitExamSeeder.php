@@ -121,6 +121,7 @@ class COTMExitExamSeeder extends Seeder
                         'created_by' => $userId,
                         'created_at' => now(),
                         'updated_at' => now(),
+                        'explanation' => $q['explanation'] ?? null,
                     ]);
 
                     foreach ($q['options'] as $i => $opt) {
