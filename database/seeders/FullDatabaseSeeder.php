@@ -192,6 +192,7 @@ class FullDatabaseSeeder extends Seeder
             Academic\ComputerScienceExitExamSeeder::class,
             Academic\ComputerScienceModelExitExamSeeder::class,
             Academic\ComputerScienceModelExitExam2015Seeder::class,
+            Academic\AdvancedDatabaseExitExam2015Seeder::class,
             Academic\ComputerScienceExitExam2017Seeder::class,
             Academic\ComputerScienceExitExam2018Seeder::class,
             Academic\ComputerScienceModelExitExamSet2Seeder::class,
