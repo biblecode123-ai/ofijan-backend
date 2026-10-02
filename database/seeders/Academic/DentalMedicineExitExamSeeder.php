@@ -18,7 +18,7 @@ class DentalMedicineExitExamSeeder extends Seeder
         }
 
         // Create department if missing
-        $deptId = DB::table('departments')->where('topic_name', 'Dental Medicine')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Dental Medicine')->value('id');
         if (!$deptId) {
             $deptId = DB::table('departments')->insertGetId([
                 'id' => 141,
@@ -1334,4 +1334,5 @@ class DentalMedicineExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Dental Medicine Exit Exam.");
     }
 }
+
 

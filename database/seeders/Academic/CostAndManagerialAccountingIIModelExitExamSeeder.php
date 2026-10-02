@@ -12,7 +12,7 @@ class CostAndManagerialAccountingIIModelExitExamSeeder extends Seeder
         $examId = 10056;
         $courseId = 2721;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -703,4 +703,5 @@ class CostAndManagerialAccountingIIModelExitExamSeeder extends Seeder
         $this->command->info('Cost and Managerial Accounting II Model Exit Examination seeded successfully with '.($order - 1).' questions.');
     }
 }
+
 

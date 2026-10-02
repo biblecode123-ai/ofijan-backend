@@ -11,7 +11,7 @@ class ConstructionTechnologyManagementQuestionsSeeder extends Seeder
     {
         $examId = 10051;
         $courseId = 2716;
-        $deptId = DB::table('departments')->where('topic_name', 'Construction Technology and Management')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Construction Technology and Management')->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (! $deptId) {
@@ -1253,4 +1253,5 @@ class ConstructionTechnologyManagementQuestionsSeeder extends Seeder
         $this->command->info('Construction Technology and Management Questions 5-100 seeded successfully with ' . ($order - 1) . ' questions.');
     }
 }
+
 

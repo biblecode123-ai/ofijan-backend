@@ -21,7 +21,7 @@ class DVMExitExamSeeder extends Seeder
             ]);
         }
 
-        $deptId = DB::table('departments')->where('topic_name', 'Veterinary Medicine')->whereNull('deleted_at')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Veterinary Medicine')->whereNull('deleted_at')->value('id');
         if (! $deptId) {
             $deptId = DB::table('departments')->insertGetId([
                 'name' => 'Veterinary Medicine',
@@ -47,4 +47,5 @@ class DVMExitExamSeeder extends Seeder
         $this->command?->info('DVM Exit Exam seeded (ID: ' . $examId . ')');
     }
 }
+
 

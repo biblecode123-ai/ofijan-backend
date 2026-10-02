@@ -18,7 +18,7 @@ class PublicAdminExitExamSeeder extends Seeder
         }
 
         // Create department if missing
-        $deptId = DB::table('departments')->where('topic_name', 'Public Administration')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Public Administration')->value('id');
         if (!$deptId) {
             $deptId = DB::table('departments')->insertGetId([
                 'id' => 140,
@@ -1323,4 +1323,5 @@ class PublicAdminExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Public Administration Exit Exam.");
     }
 }
+
 

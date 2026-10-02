@@ -10,7 +10,7 @@ class AccountingFinanceExitExam2016Seeder extends Seeder
     public function run(): void
     {
         $examId = 10037;
-        $deptId = DB::table('departments')->where('topic_name', 'Accounting and Finance')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Accounting and Finance')->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (!$deptId) {
@@ -1283,4 +1283,5 @@ class AccountingFinanceExitExam2016Seeder extends Seeder
         $this->command->info('Accounting and Finance Exit Exam 2016 seeded successfully with ' . count($questions) . ' questions.');
     }
 }
+
 

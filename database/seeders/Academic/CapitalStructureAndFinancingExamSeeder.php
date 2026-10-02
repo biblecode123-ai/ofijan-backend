@@ -12,7 +12,7 @@ class CapitalStructureAndFinancingExamSeeder extends Seeder
         $examId = 10060;
         $courseId = 2725;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -748,4 +748,5 @@ class CapitalStructureAndFinancingExamSeeder extends Seeder
         $this->command->info('Financial Management: Capital Structure and Financing seeded successfully with '.($order - 1).' questions.');
     }
 }
+
 

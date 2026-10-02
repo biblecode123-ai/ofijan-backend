@@ -10,7 +10,7 @@ class NursingExitExam2016Seeder extends Seeder
     public function run(): void
     {
         $examId = 10035;
-        $deptId = DB::table('departments')->where('topic_name', 'Nursing')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Nursing')->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (!$deptId) {
@@ -1283,4 +1283,5 @@ class NursingExitExam2016Seeder extends Seeder
         $this->command->info('Nursing Exit Exam 2016 seeded successfully with ' . count($questions) . ' questions.');
     }
 }
+
 

@@ -12,7 +12,7 @@ class FinancialManagementIExamSeeder extends Seeder
         $examId = 10059;
         $courseId = 2724;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -668,4 +668,5 @@ class FinancialManagementIExamSeeder extends Seeder
         $this->command->info('Financial Management I seeded successfully with '.($order - 1).' questions.');
     }
 }
+
 

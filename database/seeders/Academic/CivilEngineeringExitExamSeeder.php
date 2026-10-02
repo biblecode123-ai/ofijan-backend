@@ -24,7 +24,7 @@ class CivilEngineeringExitExamSeeder extends Seeder
             ]);
             $this->command->info('Created exit-exam category (id: ' . $categoryId . ').');
         }
-        $civilDeptId = DB::table('departments')->where('topic_name', 'Civil Engineering')->whereNull('deleted_at')->value('id');
+        $civilDeptId = DB::table('departments')->where('name', 'Civil Engineering')->whereNull('deleted_at')->value('id');
 
         if (!$civilDeptId) {
             $civilDeptId = DB::table('departments')->insertGetId([
@@ -1330,4 +1330,5 @@ class CivilEngineeringExitExamSeeder extends Seeder
         $this->command->info('A.A.I.T Civil Engineering Model Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
 

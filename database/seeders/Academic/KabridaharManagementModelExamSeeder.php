@@ -20,7 +20,7 @@ class KabridaharManagementModelExamSeeder extends Seeder
             ]);
         }
 
-        $departmentId = DB::table('departments')->where('topic_name', 'Management')->whereNull('deleted_at')->value('id');
+        $departmentId = DB::table('departments')->where('name', 'Management')->whereNull('deleted_at')->value('id');
         if (!$departmentId) {
             $departmentId = DB::table('departments')->insertGetId([
                 'name' => 'Management', 'college_id' => 1,
@@ -1373,4 +1373,5 @@ class KabridaharManagementModelExamSeeder extends Seeder
         $this->command->info('Kabridahar Management Model Exam created with ' . count($questions) . ' questions.');
     }
 }
+
 

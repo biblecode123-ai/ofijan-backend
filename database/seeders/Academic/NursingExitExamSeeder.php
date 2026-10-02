@@ -11,7 +11,7 @@ class NursingExitExamSeeder extends Seeder
     {
         $examId = 10021;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $nursingDeptId = DB::table('departments')->where('topic_name', 'Nursing')->value('id');
+        $nursingDeptId = DB::table('departments')->where('name', 'Nursing')->value('id');
 
         if (!$nursingDeptId) {
             $this->command->error('Nursing department not found!');
@@ -11361,4 +11361,5 @@ class NursingExitExamSeeder extends Seeder
         $this->command->info('Nursing Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
 

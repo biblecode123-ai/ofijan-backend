@@ -12,7 +12,7 @@ class AdvancedFinancialAccountingITutorialSeeder extends Seeder
         $examId = 10053;
         $courseId = 2718;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -508,4 +508,5 @@ class AdvancedFinancialAccountingITutorialSeeder extends Seeder
         $this->command->info('Advanced Financial Accounting I Tutorial Questions seeded successfully with '.($order - 1).' questions.');
     }
 }
+
 

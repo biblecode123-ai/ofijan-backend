@@ -12,7 +12,7 @@ class MidwiferyLicensureExamSeeder extends Seeder
         $examId = 10103;
         $courseId = 1004;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 2;
-        $midwiferyDeptId = DB::table('departments')->where('topic_name', 'Midwifery')->whereNull('deleted_at')->value('id');
+        $midwiferyDeptId = DB::table('departments')->where('name', 'Midwifery')->whereNull('deleted_at')->value('id');
 
         if (!$midwiferyDeptId) {
             $this->command->error('Midwifery department not found!');
@@ -162,3 +162,4 @@ class MidwiferyLicensureExamSeeder extends Seeder
         $this->command->info('Midwifery Licensure Exam (2019) created with ' . count($questions) . ' questions.');
     }
 }
+

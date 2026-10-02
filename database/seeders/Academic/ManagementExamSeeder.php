@@ -11,7 +11,7 @@ class ManagementExamSeeder extends Seeder
     {
         $examId = 10005;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $departmentId = DB::table('departments')->where('topic_name', 'Management')->value('id');
+        $departmentId = DB::table('departments')->where('name', 'Management')->value('id');
 
         DB::table('exams')->updateOrInsert(['id' => $examId], [
             'exam_title' => 'Management Fundamentals Exam', 
@@ -1271,4 +1271,5 @@ class ManagementExamSeeder extends Seeder
         }
     }
 }
+
 

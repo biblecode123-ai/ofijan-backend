@@ -11,7 +11,7 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
     {
         $examId = 10019;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $accountingDeptId = DB::table('departments')->where('topic_name', 'Accounting')->value('id');
+        $accountingDeptId = DB::table('departments')->where('name', 'Accounting')->value('id');
 
         if (!$accountingDeptId) {
             $this->command->error('Accounting department not found!');
@@ -1035,4 +1035,5 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
         $this->command->info('Auditing Principles and Practices Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
 

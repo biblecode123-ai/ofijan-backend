@@ -15,7 +15,7 @@ class LawExitExamSeeder extends Seeder
         $userId = DB::table('users')->value('id') ?? 1;
 
         // Create Law department under School of Law (college_id: 8)
-        $departmentId = DB::table('departments')->where('topic_name', 'Law')->value('id');
+        $departmentId = DB::table('departments')->where('name', 'Law')->value('id');
         if (!$departmentId) {
             $departmentId = DB::table('departments')->insertGetId([
                 'name' => 'Law',
@@ -1346,4 +1346,5 @@ class LawExitExamSeeder extends Seeder
         $this->command?->info("✅ LL.B Exit Exam seeded: {$order} questions, exam ID {$examId}");
     }
 }
+
 

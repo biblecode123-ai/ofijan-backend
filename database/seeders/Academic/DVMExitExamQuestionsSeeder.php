@@ -14,7 +14,7 @@ class DVMExitExamQuestionsSeeder extends Seeder
 
         if (!DB::table('exams')->where('id', $examId)->exists()) {
             $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 1;
-            $deptId = DB::table('departments')->where('topic_name', 'Veterinary Medicine')->whereNull('deleted_at')->value('id');
+            $deptId = DB::table('departments')->where('name', 'Veterinary Medicine')->whereNull('deleted_at')->value('id');
             if (! $deptId) {
                 $deptId = DB::table('departments')->insertGetId([
                     'name' => 'Veterinary Medicine',
@@ -1197,4 +1197,5 @@ class DVMExitExamQuestionsSeeder extends Seeder
         $this->command?->info("DVM Exit Exam: Created {$created} questions with options and explanations.");
     }
 }
+
 
