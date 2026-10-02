@@ -12,9 +12,9 @@ class ManagementMockExamSeeder extends Seeder
         $this->command->info('Seeding Management Mock Exam (Jimma University)...');
 
         // Find or create department
-        $mgmtDeptId = DB::table('departments')->where('name', 'LIKE', '%Management%')->value('id');
+        $mgmtDeptId = DB::table('departments')->where('topic_name', 'LIKE', '%Management%')->value('id');
         if (!$mgmtDeptId) {
-            $mgmtDeptId = DB::table('departments')->where('name', 'LIKE', '%Business%')->value('id');
+            $mgmtDeptId = DB::table('departments')->where('topic_name', 'LIKE', '%Business%')->value('id');
         }
         if (!$mgmtDeptId) {
             $this->command->error('Management/Business department not found!');
@@ -823,3 +823,4 @@ class ManagementMockExamSeeder extends Seeder
         $this->command->info('Seeded ' . count($questions) . ' questions for Management Mock Exam (Jimma University).');
     }
 }
+

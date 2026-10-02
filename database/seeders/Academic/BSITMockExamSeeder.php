@@ -28,7 +28,7 @@ class BSITMockExamSeeder extends Seeder
 
         // 2. Resolve or create Information Technology Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Information Technology')
+            ->where('topic_name', 'Information Technology')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -1145,3 +1145,4 @@ class BSITMockExamSeeder extends Seeder
         }
     }
 }
+

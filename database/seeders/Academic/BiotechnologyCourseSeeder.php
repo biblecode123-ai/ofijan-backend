@@ -9,7 +9,7 @@ class BiotechnologyCourseSeeder extends Seeder
 {
     public function run(): void
     {
-        $deptId = DB::table('departments')->where('name', 'Biotechnology')->whereNull('deleted_at')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Biotechnology')->whereNull('deleted_at')->value('id');
 
         if (! $deptId) {
             $deptId = DB::table('departments')->insertGetId([

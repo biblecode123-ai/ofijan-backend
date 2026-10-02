@@ -12,7 +12,7 @@ class ComputerScienceDesignAnalysisSeeder extends Seeder
         // Resolve Exit Exam category
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
         if (! $categoryId) {
-            $categoryId = DB::table('exam_categories')->where('name', 'Exit Exam')->value('id');
+            $categoryId = DB::table('exam_categories')->where('topic_name', 'Exit Exam')->value('id');
         }
         if (! $categoryId) {
             $categoryId = DB::table('exam_categories')->insertGetId([
@@ -26,9 +26,9 @@ class ComputerScienceDesignAnalysisSeeder extends Seeder
         }
 
         // Resolve Computer Science department
-        $csDeptId = DB::table('departments')->where('name', 'Computer Science')->whereNull('deleted_at')->value('id');
+        $csDeptId = DB::table('departments')->where('topic_name', 'Computer Science')->whereNull('deleted_at')->value('id');
         if (! $csDeptId) {
-            $csDeptId = DB::table('departments')->where('name', 'Computer Science')->value('id');
+            $csDeptId = DB::table('departments')->where('topic_name', 'Computer Science')->value('id');
         }
         if (! $csDeptId) {
             $csDeptId = DB::table('departments')->insertGetId([
@@ -116,3 +116,4 @@ class ComputerScienceDesignAnalysisSeeder extends Seeder
     }
 }
 ?>
+

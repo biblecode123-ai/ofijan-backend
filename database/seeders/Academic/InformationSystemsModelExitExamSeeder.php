@@ -28,7 +28,7 @@ class InformationSystemsModelExitExamSeeder extends Seeder
 
         // 2. Resolve or create Information Systems Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Information Systems')
+            ->where('topic_name', 'Information Systems')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -67,7 +67,7 @@ class InformationSystemsModelExitExamSeeder extends Seeder
             }
 
             $topic = DB::table('topics')
-                ->where('name', $topicName)
+                ->where('topic_name', $topicName)
                 ->where('department_id', $departmentId)
                 ->first();
 
@@ -78,7 +78,7 @@ class InformationSystemsModelExitExamSeeder extends Seeder
 
             $id = DB::table('topics')->insertGetId([
                 'department_id' => $departmentId,
-                'name' => $topicName,
+                'topic_name' => $topicName,
                 'description' => $topicName . ' questions for exit examination.',
                 'created_by' => $userId,
                 'created_at' => now(),
@@ -904,3 +904,4 @@ class InformationSystemsModelExitExamSeeder extends Seeder
         }
     }
 }
+

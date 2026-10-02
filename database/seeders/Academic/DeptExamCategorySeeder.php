@@ -148,7 +148,7 @@ class DeptExamCategorySeeder extends Seeder
         // On sparse databases the college may not exist yet — create it so
         // the FK holds instead of crashing the whole seeder run.
         $collegeId = DB::table('colleges')->where('id', 13)->value('id')
-            ?? DB::table('colleges')->where('name', 'Job')->value('id');
+            ?? DB::table('colleges')->where('topic_name', 'Job')->value('id');
         if (! $collegeId) {
             $collegeId = DB::table('colleges')->insertGetId([
                 'name' => 'Job',
@@ -189,3 +189,4 @@ class DeptExamCategorySeeder extends Seeder
         $this->command->info("Assigned remaining {$updated} department(s) to exam_category_id=$categoryId (Exit Exam).");
     }
 }
+

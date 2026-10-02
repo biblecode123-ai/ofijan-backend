@@ -13,7 +13,7 @@ class GATFullLengthExamSeeder extends Seeder
         $courseId = 1005;
 
         $categoryId = (int) (DB::table('exam_categories')->where('slug', 'gat')->value('id') ?? 3);
-        $gatDeptId = (int) (DB::table('departments')->where('name', 'GAT')->whereNull('deleted_at')->value('id') ?? 57);
+        $gatDeptId = (int) (DB::table('departments')->where('topic_name', 'GAT')->whereNull('deleted_at')->value('id') ?? 57);
 
         if (!$gatDeptId) {
             $this->command->error('GAT department not found. Aborting.');

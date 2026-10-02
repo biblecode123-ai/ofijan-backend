@@ -28,7 +28,7 @@ class AdvancedProgrammingExitExam2015Seeder extends Seeder
 
         // 2. Resolve or create Computer Science Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Computer Science')
+            ->where('topic_name', 'Computer Science')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -651,3 +651,4 @@ class AdvancedProgrammingExitExam2015Seeder extends Seeder
         }
     }
 }
+

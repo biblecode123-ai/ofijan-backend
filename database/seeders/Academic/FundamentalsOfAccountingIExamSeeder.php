@@ -12,7 +12,7 @@ class FundamentalsOfAccountingIExamSeeder extends Seeder
         $examId = 10062;
         $courseId = 2727;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -752,3 +752,4 @@ class FundamentalsOfAccountingIExamSeeder extends Seeder
         $this->command->info('Fundamentals of Accounting I Model Exit Examination seeded successfully with '.($order - 1).' questions.');
     }
 }
+

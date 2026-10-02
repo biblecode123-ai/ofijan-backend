@@ -12,7 +12,7 @@ class NursingLicensureExamSeeder extends Seeder
         $examId = 10100;
         $courseId = 1001;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 2;
-        $nursingDeptId = DB::table('departments')->where('name', 'Nursing')->whereNull('deleted_at')->value('id');
+        $nursingDeptId = DB::table('departments')->where('topic_name', 'Nursing')->whereNull('deleted_at')->value('id');
 
         if (!$nursingDeptId) {
             $this->command->error('Nursing department not found!');

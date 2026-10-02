@@ -12,7 +12,7 @@ class CooperativeBusinessManagementCourseSeeder extends Seeder
         $deptName = 'Cooperative Business Management';
 
         $dept = DB::table('departments')->where(function ($q) use ($deptName) {
-            $q->where('name', $deptName)->orWhere('name', 'like', $deptName . '%');
+            $q->where('topic_name', $deptName)->orWhere('name', 'like', $deptName . '%');
         })->whereNull('deleted_at')->first(['id']);
 
         if (! $dept) {

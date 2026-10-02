@@ -28,7 +28,7 @@ class ITExitExam2023Seeder extends Seeder
 
         // 2. Resolve or create Information Technology Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Information Technology')
+            ->where('topic_name', 'Information Technology')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -1055,3 +1055,4 @@ class ITExitExam2023Seeder extends Seeder
         }
     }
 }
+

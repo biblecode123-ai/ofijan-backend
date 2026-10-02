@@ -43,8 +43,9 @@ class DatabaseSeeder extends Seeder
                 Auth\PermissionSeeder::class,           // insertOrIgnore
                 Auth\PermissionRoleSeeder::class,       // insertOrIgnore
                 Auth\PromoterRolePermissionSeeder::class, // firstOrCreate
-                Academic\PromoterUserSeeder::class,     // create-if-missing; skipped on production
-                Auth\UserRoleSeeder::class,             // assigns roles; demo users only outside production
+                Auth\CoreUsersSeeder::class,             // one admin + one encoder; skipped on production
+                Academic\PromoterUserSeeder::class,     // one promoter; skipped on production
+                Auth\UserRoleSeeder::class,             // assigns roles; never creates accounts
                 PointsSettingsSeeder::class,            // updateOrCreate
             ]);
 
@@ -101,10 +102,9 @@ class DatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Academic\PromoterUserSeeder::class,
-            Refactored\UsersSeeder::class, // Based on add_studs
+            Auth\CoreUsersSeeder::class, // one admin + one encoder
+            Academic\PromoterUserSeeder::class, // one promoter
             Auth\UserRoleSeeder::class,
-            Refactored\PersonalAccessTokensSeeder::class,
         ]);
     }
 

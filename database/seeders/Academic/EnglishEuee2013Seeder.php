@@ -328,7 +328,7 @@ class EnglishEuee2013Seeder extends Seeder
             return null;
         }
 
-        $id = DB::table('sub_topics')->where('name', $topicName)->value('id');
+        $id = DB::table('sub_topics')->where('topic_name', $topicName)->value('id');
         if ($id !== null) {
             return (int) $id;
         }
@@ -344,3 +344,4 @@ class EnglishEuee2013Seeder extends Seeder
         return (int) DB::table('sub_topics')->insertGetId($insert);
     }
 }
+

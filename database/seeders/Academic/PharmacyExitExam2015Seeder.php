@@ -10,7 +10,7 @@ class PharmacyExitExam2015Seeder extends Seeder
     public function run(): void
     {
         $examId = 10031;
-        $deptId = DB::table('departments')->where('name', 'Pharmacy')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Pharmacy')->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (!$deptId) {
@@ -858,3 +858,4 @@ class PharmacyExitExam2015Seeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Pharmacy Exit Exam 2015.");
     }
 }
+

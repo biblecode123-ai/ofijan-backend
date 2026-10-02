@@ -28,7 +28,7 @@ class ITModel3rdRoundSeeder extends Seeder
 
         // 2. Resolve or create Information Technology Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Information Technology')
+            ->where('topic_name', 'Information Technology')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -67,7 +67,7 @@ class ITModel3rdRoundSeeder extends Seeder
             }
 
             $topic = DB::table('topics')
-                ->where('name', $topicName)
+                ->where('topic_name', $topicName)
                 ->where('department_id', $departmentId)
                 ->first();
 
@@ -78,7 +78,7 @@ class ITModel3rdRoundSeeder extends Seeder
 
             $id = DB::table('topics')->insertGetId([
                 'department_id' => $departmentId,
-                'name' => $topicName,
+                'topic_name' => $topicName,
                 'description' => $topicName . ' questions for exit examination.',
                 'created_by' => $userId,
                 'created_at' => now(),
@@ -1058,3 +1058,4 @@ class ITModel3rdRoundSeeder extends Seeder
         }
     }
 }
+

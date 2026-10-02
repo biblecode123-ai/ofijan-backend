@@ -12,7 +12,7 @@ class MedicalLaboratoryScienceLicensureExamSeeder extends Seeder
         $examId = 10102;
         $courseId = 1003;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 2;
-        $labDeptId = DB::table('departments')->where('name', 'Medical Laboratory')->whereNull('deleted_at')->value('id');
+        $labDeptId = DB::table('departments')->where('topic_name', 'Medical Laboratory')->whereNull('deleted_at')->value('id');
 
         if (!$labDeptId) {
             $this->command->error('Medical Laboratory department not found!');

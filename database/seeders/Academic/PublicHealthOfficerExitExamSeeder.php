@@ -11,7 +11,7 @@ class PublicHealthOfficerExitExamSeeder extends Seeder
     {
         $examId = 10023;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $phDeptId = DB::table('departments')->where('name', 'Public Health officer')->value('id');
+        $phDeptId = DB::table('departments')->where('topic_name', 'Public Health officer')->value('id');
 
         if (!$phDeptId) {
             $this->command->error('Public Health officer department not found!');
@@ -1331,3 +1331,4 @@ class PublicHealthOfficerExitExamSeeder extends Seeder
         $this->command->info('B.Sc. Public Health Officer National Exit Examination created with ' . count($questions) . ' questions.');
     }
 }
+

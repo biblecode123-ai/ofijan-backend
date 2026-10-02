@@ -11,7 +11,7 @@ class DentalMedicineSet2ExamSeeder extends Seeder
     {
         $examId = 10033;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Dental Medicine')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Dental Medicine')->value('id');
 
         if (!$deptId || !$categoryId) {
             $this->command->error('Required records not found!');
@@ -1297,3 +1297,4 @@ class DentalMedicineSet2ExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Dental Medicine Preclinical Sciences Set 2.");
     }
 }
+

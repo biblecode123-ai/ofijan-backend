@@ -12,7 +12,7 @@ class AuditingPrinciplesAndPracticeIModelExamSeeder extends Seeder
         $examId = 10054;
         $courseId = 2719;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -702,3 +702,4 @@ class AuditingPrinciplesAndPracticeIModelExamSeeder extends Seeder
         $this->command->info('Auditing Principles and Practice I Model Examination seeded successfully with '.($order - 1).' questions.');
     }
 }
+

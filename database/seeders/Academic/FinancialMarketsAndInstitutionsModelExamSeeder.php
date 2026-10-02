@@ -12,7 +12,7 @@ class FinancialMarketsAndInstitutionsModelExamSeeder extends Seeder
         $examId = 10061;
         $courseId = 2726;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -716,3 +716,4 @@ class FinancialMarketsAndInstitutionsModelExamSeeder extends Seeder
         $this->command->info('Financial Markets and Institutions Model Exit Examination seeded successfully with '.($order - 1).' questions.');
     }
 }
+

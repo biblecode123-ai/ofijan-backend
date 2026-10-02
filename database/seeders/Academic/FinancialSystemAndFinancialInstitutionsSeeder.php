@@ -12,7 +12,7 @@ class FinancialSystemAndFinancialInstitutionsSeeder extends Seeder
         $examId = 10058;
         $courseId = 2723;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Accounting')->orderBy('id')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Accounting')->orderBy('id')->value('id');
 
         if (! $deptId) {
             $this->command->error('Accounting department not found.');
@@ -388,3 +388,4 @@ class FinancialSystemAndFinancialInstitutionsSeeder extends Seeder
         $this->command->info('Financial System and Financial Institutions seeded successfully with '.($order - 1).' questions.');
     }
 }
+

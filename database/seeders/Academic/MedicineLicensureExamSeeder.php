@@ -12,7 +12,7 @@ class MedicineLicensureExamSeeder extends Seeder
         $examId = 10101;
         $courseId = 1002;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 2;
-        $mediDeptId = DB::table('departments')->where('name', 'Medicine')->whereNull('deleted_at')->value('id');
+        $mediDeptId = DB::table('departments')->where('topic_name', 'Medicine')->whereNull('deleted_at')->value('id');
 
         if (!$mediDeptId) {
             $this->command->error('Medicine department not found!');

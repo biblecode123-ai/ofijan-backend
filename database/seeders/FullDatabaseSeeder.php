@@ -12,7 +12,7 @@ class FullDatabaseSeeder extends Seeder
      * FULL catalog seeder — every seeded exam, course, blueprint and demo row.
      *
      * DEV/FRESH-DB ONLY: several seeders here truncate or delete tables
-     * (UniversitySeeder, UsersSeeder, ExamsSeeder, …). Never run this against
+     * (UniversitySeeder, ExamsSeeder, …). Never run this against
      * a production database with real data.
      *
      * The production-safe default lives in DatabaseSeeder.
@@ -68,10 +68,9 @@ class FullDatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Academic\PromoterUserSeeder::class,
-            Refactored\UsersSeeder::class, // Based on add_studs
+            Auth\CoreUsersSeeder::class, // one admin + one encoder (no bulk user dump)
+            Academic\PromoterUserSeeder::class, // one promoter
             Auth\UserRoleSeeder::class,
-            Refactored\PersonalAccessTokensSeeder::class,
         ]);
     }
 

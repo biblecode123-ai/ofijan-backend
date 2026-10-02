@@ -11,7 +11,7 @@ class FinancialAccountingExitExamSeeder extends Seeder
     {
         $examId = 10015;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $accountingDeptId = DB::table('departments')->where('name', 'Accounting')->value('id');
+        $accountingDeptId = DB::table('departments')->where('topic_name', 'Accounting')->value('id');
 
         if (!$accountingDeptId) {
             $this->command->error('Accounting department not found!');
@@ -2256,3 +2256,4 @@ class FinancialAccountingExitExamSeeder extends Seeder
         $this->command->info('Financial Accounting Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+

@@ -11,7 +11,7 @@ class MedicalLabScienceExitExamSeeder extends Seeder
     {
         $examId = 10029;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Medical Laboratory')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Medical Laboratory')->value('id');
 
         if (!$deptId) {
             $this->command->error('Medical Laboratory department not found!');
@@ -1311,3 +1311,4 @@ class MedicalLabScienceExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Medical Lab Science Exit Exam.");
     }
 }
+

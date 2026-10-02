@@ -28,7 +28,7 @@ class ComputerMaintenanceExitExam2015Seeder extends Seeder
 
         // 2. Resolve or create Computer Science Department
         $departmentId = DB::table('departments')
-            ->where('name', 'Computer Science')
+            ->where('topic_name', 'Computer Science')
             ->whereNull('deleted_at')
             ->value('id');
 
@@ -67,7 +67,7 @@ class ComputerMaintenanceExitExam2015Seeder extends Seeder
             }
 
             $topic = DB::table('topics')
-                ->where('name', $topicName)
+                ->where('topic_name', $topicName)
                 ->where('department_id', $departmentId)
                 ->first();
 
@@ -78,7 +78,7 @@ class ComputerMaintenanceExitExam2015Seeder extends Seeder
 
             $id = DB::table('topics')->insertGetId([
                 'department_id' => $departmentId,
-                'name' => $topicName,
+                'topic_name' => $topicName,
                 'description' => $topicName . ' questions for exit examination.',
                 'created_by' => $userId,
                 'created_at' => now(),
@@ -736,3 +736,4 @@ class ComputerMaintenanceExitExam2015Seeder extends Seeder
         }
     }
 }
+

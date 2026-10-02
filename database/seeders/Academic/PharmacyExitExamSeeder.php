@@ -11,7 +11,7 @@ class PharmacyExitExamSeeder extends Seeder
     {
         $examId = 10030;
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
-        $deptId = DB::table('departments')->where('name', 'Pharmacy')->value('id');
+        $deptId = DB::table('departments')->where('topic_name', 'Pharmacy')->value('id');
 
         if (!$deptId) {
             $this->command->error('Pharmacy department not found!');
@@ -1319,3 +1319,4 @@ class PharmacyExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Pharmacy Exit Exam.");
     }
 }
+
