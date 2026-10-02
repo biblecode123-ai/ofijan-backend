@@ -64,6 +64,24 @@ class SeederValidationTest extends TestCase
         \Database\Seeders\Academic\NursingExitExamSeeder::class,
     ];
 
+    /**
+     * Most recently generated exam seeders.
+     *
+     * These originally wrote to topics columns that do not exist
+     * (name, department_id, created_by) and crashed on their first question.
+     */
+    private array $recentExamSeeders = [
+        \Database\Seeders\Academic\CSModelExamOSSECompilerAOCSeeder::class,
+        \Database\Seeders\Academic\ExitModel2015Seeder::class,
+        \Database\Seeders\Academic\GondarUniversityMockExamSeeder::class,
+        \Database\Seeders\Academic\ITModel3rdRoundSeeder::class,
+        \Database\Seeders\Academic\ITProjectManagementExitExam2015Seeder::class,
+        \Database\Seeders\Academic\InformationAssuranceExitExam2015Seeder::class,
+        \Database\Seeders\Academic\InformationSystemsModelExitExamSeeder::class,
+        \Database\Seeders\Academic\InternetProgrammingIIExitExam2015Seeder::class,
+        \Database\Seeders\Academic\ComputerMaintenanceExitExam2015Seeder::class,
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -320,6 +338,32 @@ class SeederValidationTest extends TestCase
             $this->fail("ChemicalEngineeringModelExamSeeder: {$error}");
         }
 
+        $this->assertTrue(true);
+    }
+
+    /** @test */
+    public function recent_exam_seeders_do_not_throw_constraint_errors()
+    {
+        if (!$this->migrationsReady) {
+            $this->markTestSkipped('Migrations not compatible with ' . DB::getDriverName() . ' — requires MySQL');
+        }
+
+        $this->seedPrerequisites();
+
+        $failures = [];
+        foreach ($this->recentExamSeeders as $seeder) {
+            $shortName = class_basename($seeder);
+            $error = $this->runSeederSafely($seeder);
+            if ($error !== null) {
+                $failures[] = "{$shortName}: {$error}";
+            }
+        }
+
+        if (!empty($failures)) {
+            $this->fail("Recent exam seeders failed:\n  " . implode("\n  ", $failures));
+        }
+
+        // All passed
         $this->assertTrue(true);
     }
 

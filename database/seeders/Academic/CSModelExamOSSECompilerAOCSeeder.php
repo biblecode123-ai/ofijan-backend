@@ -28,7 +28,7 @@ class CSModelExamOSSECompilerAOCSeeder extends Seeder
 
         // 2. Resolve or create Computer Science Department
         $departmentId = DB::table('departments')
-            ->where('topic_name', 'Computer Science')
+            ->where('name', 'Computer Science')
             ->whereNull('deleted_at')
             ->value('id');
 

@@ -28,7 +28,7 @@ class GondarUniversityMockExamSeeder extends Seeder
 
         // 2. Resolve or create Computer Science / IT Department
         $departmentId = DB::table('departments')
-            ->where('topic_name', 'Computer Science')
+            ->where('name', 'Computer Science')
             ->whereNull('deleted_at')
             ->value('id');
 
