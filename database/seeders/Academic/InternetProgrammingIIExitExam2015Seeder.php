@@ -61,32 +61,24 @@ class InternetProgrammingIIExitExam2015Seeder extends Seeder
 
         // 4. Topics helper cache
         $topicCache = [];
-        $getTopicId = function (string $topicName) use (&$topicCache, $departmentId, $userId): int {
+                $getTopicId = function (string $topicName) use (&$topicCache): int {
             if (isset($topicCache[$topicName])) {
                 return $topicCache[$topicName];
             }
 
-            $topic = DB::table('topics')
-                ->where('topic_name', $topicName)
-                ->where('department_id', $departmentId)
-                ->first();
-
-            if ($topic) {
-                $topicCache[$topicName] = $topic->id;
-                return $topic->id;
+            // `topics` only has topic_name (no name / department_id / created_by columns).
+            $tId = DB::table('topics')->where('topic_name', $topicName)->value('id');
+            if (! $tId) {
+                $tId = DB::table('topics')->insertGetId([
+                    'topic_name' => $topicName,
+                    'description' => $topicName . ' questions for exit examination.',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
 
-            $id = DB::table('topics')->insertGetId([
-                'department_id' => $departmentId,
-                'topic_name' => $topicName,
-                'description' => $topicName . ' questions for exit examination.',
-                'created_by' => $userId,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            $topicCache[$topicName] = $id;
-            return $id;
+            $topicCache[$topicName] = $tId;
+            return $tId;
         };
 
         // 5. Clean up existing questions for idempotency
