@@ -61,7 +61,7 @@ class CSModelExamOSSECompilerAOCSeeder extends Seeder
 
         // 4. Topics helper cache
         $topicCache = [];
-                $getTopicId = function (string $topicName) use (&$topicCache): int {
+        $getTopicId = function (string $topicName) use (&$topicCache): int {
             if (isset($topicCache[$topicName])) {
                 return $topicCache[$topicName];
             }
@@ -104,9 +104,9 @@ class CSModelExamOSSECompilerAOCSeeder extends Seeder
             ],
             [
                 'part' => 'Operating Systems',
-                'text' => 'An Operating system: Enables the programmer to draw a flow chart, provides a layer user-friendly interface, Links a program with subroutine it references',
-                'options' => ['All of the above', 'None of the above'],
-                'answer' => 0,
+                'text' => 'An Operating system:',
+                'options' => ['Enables the programmer to draw a flow chart', 'Provides a layer user-friendly interface', 'Links a program with subroutine it references', 'All of the above'],
+                'answer' => 3,
                 'explanation' => 'All are functions and utilities provided directly or via layered tools of an operating system environment.',
             ],
             [
@@ -126,7 +126,7 @@ class CSModelExamOSSECompilerAOCSeeder extends Seeder
             [
                 'part' => 'Automata & Theory of Computation',
                 'text' => 'The set of all strings over Σ = {a,b} in which all strings having bbbb as substring is',
-                'options' => ['(a+b)* bbbb (a+b)*', '(a+b)* bbb (a+b)*', '(a+b)* bbbb (a+b)*', '(a+b)* bbb (a+b)'],
+                'options' => ['(a+b)* bbbb (a+b)*', '(a+b)* bbb (a+b)*', 'bbbb (a+b)*', '(a+b)* bbb (a+b)'],
                 'answer' => 0,
                 'explanation' => '(a+b)* bbbb (a+b)* represents the regular expression matching any string containing "bbbb" as a contiguous substring.',
             ],

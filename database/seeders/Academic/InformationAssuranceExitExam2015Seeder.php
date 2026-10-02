@@ -61,7 +61,7 @@ class InformationAssuranceExitExam2015Seeder extends Seeder
 
         // 4. Topics helper cache
         $topicCache = [];
-                $getTopicId = function (string $topicName) use (&$topicCache): int {
+        $getTopicId = function (string $topicName) use (&$topicCache): int {
             if (isset($topicCache[$topicName])) {
                 return $topicCache[$topicName];
             }

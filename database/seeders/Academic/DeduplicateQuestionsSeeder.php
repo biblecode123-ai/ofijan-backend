@@ -41,7 +41,6 @@ class DeduplicateQuestionsSeeder extends Seeder
                 // Re-point foreign keys
                 $tables = [
                     'exam_questions' => 'question_id',
-                    'question_options' => 'question_id',
                     'student_answers' => 'question_id',
                     'question_statistics' => 'question_id',
                     'option_statistics' => 'question_id',
@@ -65,6 +64,25 @@ class DeduplicateQuestionsSeeder extends Seeder
                                 DB::table($table)->where($column, $dupId)->delete();
                             }
                         }
+                    }
+                }
+
+                // Options must NOT be re-pointed onto the canonical question:
+                // that would give it two full sets of options (duplicate labels,
+                // the same text marked both correct and wrong). Keep the
+                // canonical options and drop the duplicates' ones instead —
+                // unless the canonical question has no options at all.
+                $canonicalHasOptions = DB::table('question_options')
+                    ->where('question_id', $canonicalId)
+                    ->exists();
+
+                foreach ($duplicateIds as $dupId) {
+                    if ($canonicalHasOptions) {
+                        DB::table('question_options')->where('question_id', $dupId)->delete();
+                    } else {
+                        DB::table('question_options')
+                            ->where('question_id', $dupId)
+                            ->update(['question_id' => $canonicalId]);
                     }
                 }
 
