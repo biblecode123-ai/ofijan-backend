@@ -68,8 +68,7 @@ class FullDatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Auth\CoreUsersSeeder::class, // one admin + one encoder (no bulk user dump)
-            Academic\PromoterUserSeeder::class, // one promoter
+            Auth\ProductionUsersSeeder::class, // one admin + one student (CoreUsersSeeder/PromoterUserSeeder were removed)
             Auth\UserRoleSeeder::class,
         ]);
     }
