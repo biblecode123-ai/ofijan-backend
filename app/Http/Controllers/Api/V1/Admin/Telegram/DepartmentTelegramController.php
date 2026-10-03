@@ -12,20 +12,31 @@ class DepartmentTelegramController extends Controller
 {
     public function index()
     {
-        return DepartmentTelegramSetting::with('department')->get();
+        return \App\Models\Department::all()->map(function ($department) {
+            $setting = $department->telegramSetting;
+            return [
+                'id' => $setting ? $setting->id : null,
+                'department_id' => $department->id,
+                'department' => $department,
+                'chat_id' => $setting ? $setting->chat_id : null,
+                'questions_per_day' => $setting ? $setting->questions_per_day : 5,
+                'send_time' => $setting ? $setting->send_time : null,
+                'enabled' => $setting ? $setting->enabled : false,
+            ];
+        });
     }
 
-    public function updateSettings(Request $request, Department $department)
+    public function updateSettings(Request $request, \App\Models\Department $department)
     {
         $validated = $request->validate([
             'chat_id' => 'required|string',
             'enabled' => 'boolean',
-            'questions_per_day' => 'integer|min:3|max:5',
+            'questions_per_day' => 'integer|min:1|max:50',
             'send_time' => 'nullable|date_format:H:i',
             'timezone' => 'string',
         ]);
 
-        $setting = DepartmentTelegramSetting::updateOrCreate(
+        $setting = \App\Models\DepartmentTelegramSetting::updateOrCreate(
             ['department_id' => $department->id],
             $validated
         );
