@@ -97,283 +97,248 @@ class InformationAssuranceExitExam2015Seeder extends Seeder
         $questions = [
             [
                 'part' => 'CIA Security Triad & Principles',
-                'text' => 'Identify the security principle which denotes that only authorized entities are capable of accessing and viewing sensitive information.',
+                'text' => "Identify the term which denotes that only authorized users are capable of accessing the information.",
                 'options' => ['Confidentiality', 'Availability', 'Integrity', 'Non-repudiation'],
                 'answer' => 0, // A
-                'explanation' => 'Confidentiality ensures that information is accessible only to those authorized to have access.',
+                'explanation' => "Confidentiality ensures only authorized access.",
             ],
             [
                 'part' => 'Cloud Security & Infrastructure',
-                'text' => 'Which of the following cloud security platform categories is specifically designed for the safety, posture, and workload protection of server instances in cloud environments?',
-                'options' => ['AWS', 'Cloud workload protection platforms (CWPP)', 'Cloud security protocols', 'OneDrive platforms'],
+                'text' => "Which of the following platforms is used for the safety and protection of information in the cloud?",
+                'options' => ['AWS', 'Cloud workload protection', 'Cloud security protocols', 'One Drive platforms'],
                 'answer' => 1, // B
-                'explanation' => 'Cloud Workload Protection Platforms (CWPP) secure compute workloads across multi-cloud and hybrid environments.',
+                'explanation' => "Cloud workload protection.",
             ],
             [
                 'part' => 'Cryptography & Steganography',
-                'text' => 'Which technique is used to conceal the very existence of a secret message by hiding information inside a digital carrier object such as a picture file?',
+                'text' => "Choose among the following techniques, which are used to hide information inside a picture.",
                 'options' => ['Image rendering', 'Steganography', 'Rootkits', 'Bitmapping'],
                 'answer' => 1, // B
-                'explanation' => 'Steganography hides the existence of secret communications by embedding data within innocent cover files like images or audio.',
+                'explanation' => "Steganography hides information inside images.",
             ],
             [
                 'part' => 'Network & Wireless Security',
-                'text' => 'Which Wi-Fi security standard and protocol provides robust AES-based CCMP encryption and is widely deployed for wireless LAN security?',
-                'options' => ['WPS', 'WPA', 'WPA2', 'WEP'],
+                'text' => "Which protocol is mostly used in Wi-Fi security?",
+                'options' => ['WPS', 'WPA', 'WPA2', 'All'],
                 'answer' => 2, // C
-                'explanation' => 'WPA2 (Wi-Fi Protected Access 2) implements IEEE 802.11i using AES encryption and is the industry-standard Wi-Fi security protocol.',
+                'explanation' => "WPA2 is most widely used.",
             ],
             [
                 'part' => 'Malware & Threat Analysis',
-                'text' => 'Which type of malicious software does NOT self-replicate or clone itself through automated network infection, but masquerades as legitimate software?',
-                'options' => ['Trojans (Trojan Horses)', 'Worms', 'Rootkits', 'Viruses'],
+                'text' => "Which type of malware does not replicate or clone through an infection?",
+                'options' => ['Trojans', 'Worms', 'Rootkits', 'Virus'],
                 'answer' => 0, // A
-                'explanation' => 'Trojan horses do not self-replicate; they rely on social engineering and deceptive packaging to trick users into installing them.',
+                'explanation' => "Trojans do not self-replicate.",
             ],
             [
                 'part' => 'Wireless Security & Encryption',
-                'text' => 'Which of the following wireless encryption algorithms has severe cryptographic flaws and is considered the least secure / obsolete standard?',
-                'options' => ['WPA2', 'WEP (Wired Equivalent Privacy)', 'WPA3', 'WPA'],
+                'text' => "Which of the following is considered as with the least strong security encryption.",
+                'options' => ['WPA2', 'WEP', 'WPA3', 'WPA'],
                 'answer' => 1, // B
-                'explanation' => 'WEP utilizes weak RC4 implementation with short IVs and can be cracked within minutes using automated packet injection tools.',
+                'explanation' => "WEP is weakest and oldest.",
             ],
             [
                 'part' => 'Network Security & IPSec',
-                'text' => 'Which protocol suite operates at the Network Layer (Layer 3) of the OSI model to provide end-to-end encryption, authentication, and integrity for IP packets?',
-                'options' => ['HTTPS', 'SMTP', 'S/MIME', 'IPSec (Internet Protocol Security)'],
+                'text' => "Which of the following is used for encrypting data at the network level?",
+                'options' => ['HTTPS', 'SMTP', 'S/MIME', 'IPSec'],
                 'answer' => 3, // D
-                'explanation' => 'IPSec secures IP communications at the Network Layer using Authentication Header (AH) and Encapsulating Security Payload (ESP).',
+                'explanation' => "IPSec encrypts at network layer.",
             ],
             [
                 'part' => 'Cryptography & Symmetric Ciphers',
-                'text' => 'Identify the symmetric key encryption algorithm that operates as a stream cipher to encrypt data bit-by-bit or byte-by-byte.',
+                'text' => "Identify the type of symmetric key algorithm which uses a streaming cipher to encrypt information.",
                 'options' => ['SHA', 'MD5', 'RC4', 'Blowfish'],
                 'answer' => 2, // C
-                'explanation' => 'RC4 is a widely known symmetric stream cipher, whereas Blowfish and AES are block ciphers, and SHA/MD5 are hash functions.',
+                'explanation' => "RC4 uses streaming cipher.",
             ],
             [
                 'part' => 'Malware & Social Engineering',
-                'text' => 'Which of the following describes unsolicited, bulk commercial electronic messages delivered via email?',
-                'options' => ['Virus', 'Malware', 'Spam', 'Spyware'],
+                'text' => "Which of the following is considered as the unsolicited commercial email?",
+                'options' => ['Virus', 'Malware', 'Spam', 'All of the above'],
                 'answer' => 2, // C
-                'explanation' => 'Spam refers to unsolicited bulk email sent to numerous recipients for marketing, advertising, or phishing purposes.',
+                'explanation' => "Spam is unsolicited commercial email.",
             ],
             [
                 'part' => 'Cyber Threat Classifications',
-                'text' => 'Which of the following is classified as a major primary class of availability-disrupting computer threats?',
-                'options' => ['DoS (Denial of Service) Attack', 'Phishing', 'Soliciting', 'Both B and C'],
+                'text' => "Which one of the following can be considered as the class of computer threats?",
+                'options' => ['DoS Attack', 'Phishing', 'Soliciting', 'Both B and C'],
                 'answer' => 0, // A
-                'explanation' => 'Denial of Service (DoS) is a primary attack class that aims to exhaust system resources and render services unavailable.',
+                'explanation' => "DoS attack is a class of computer threats.",
             ],
             [
                 'part' => 'CIA Security Triad & Principles',
-                'text' => 'Which core security tenet denotes the assurance that data has not been altered, modified, or destroyed by unauthorized users?',
+                'text' => "Identify the term which denotes the protection of data from modification by unknown users.",
                 'options' => ['Confidentiality', 'Authentication', 'Integrity', 'Non-repudiation'],
                 'answer' => 2, // C
-                'explanation' => 'Integrity ensures data accuracy, completeness, and protection against unauthorized modification or deletion.',
+                'explanation' => "Integrity protects from unauthorized modification.",
             ],
             [
                 'part' => 'History of Cryptography & Security',
-                'text' => 'Who formulated the fundamental cryptographic axiom "A cryptosystem should be secure even if everything about the system, except the key, is public knowledge"?',
-                'options' => ['August Kerckhoffs (Kerckhoffs\' Principle)', 'Bob Thomas', 'Robert Morris', 'Charles Babbage'],
+                'text' => "Who is the father of computer security?",
+                'options' => ['August Kerckhoffs', 'Bob Thomas', 'Robert', 'Charles'],
                 'answer' => 0, // A
-                'explanation' => 'August Kerckhoffs formulated Kerckhoffs\' Principle, the foundational doctrine of modern open cryptography.',
+                'explanation' => "August Kerckhoffs.",
             ],
             [
                 'part' => 'Cybersecurity & Cryptography',
-                'text' => 'Which of the following is a standardized legitimate cryptographic encryption algorithm rather than a cybercrime or malicious attack?',
-                'options' => ['Denial of Service', 'Man-in-the-Middle (MitM)', 'Malware injection', 'AES (Advanced Encryption Standard)'],
+                'text' => "Which of the following is not a cybercrime?",
+                'options' => ['Denial of Service', 'Man in the Middle', 'Malware', 'AES'],
                 'answer' => 3, // D
-                'explanation' => 'AES is the NIST-standardized symmetric block cipher used globally for protecting sensitive electronic data.',
+                'explanation' => "AES is a legitimate encryption algorithm.",
             ],
             [
                 'part' => 'Cyber Threat Actors',
-                'text' => 'Highly skilled hacker groups funded, trained, and directed by sovereign governments to conduct cyber espionage or infrastructure defense are termed:',
-                'options' => ['Nation-State Sponsored Hackers (APTs)', 'Script Kiddies', 'Hacktivists', 'Grey Hat Hackers'],
+                'text' => "Governments hired some highly skilled hackers for providing cyber security for the country or state. These types of hackers are termed as",
+                'options' => ['Nation/State sponsored hackers', 'CIA triad', 'Special Hackers', 'Government Hackers'],
                 'answer' => 0, // A
-                'explanation' => 'Nation-state sponsored actors (Advanced Persistent Threats) conduct strategic cyber operations on behalf of government agencies.',
+                'explanation' => "Nation/State sponsored hackers.",
             ],
             [
                 'part' => 'Web Attacks & Social Engineering',
-                'text' => 'A cyber attack that manipulates DNS resolution or host files to covertly redirect legitimate web traffic to fraudulent spoofed websites is:',
-                'options' => ['Pharming (DNS Poisoning)', 'Website-Duplication', 'Mimicking', 'Spamming'],
+                'text' => "Which of the following is the hacking approach where cyber-criminals design fake websites or pages for tricking or gaining additional traffic?",
+                'options' => ['Pharming', 'Website-Duplication', 'Mimicking', 'Spamming'],
                 'answer' => 0, // A
-                'explanation' => 'Pharming corrupts DNS routing or IP mapping to redirect users to malicious duplicate websites even if they typed the correct URL.',
+                'explanation' => "Pharming uses fake websites to redirect users.",
             ],
             [
                 'part' => 'Software Vulnerabilities & Memory Exploitation',
-                'text' => 'An attack where an adversary submits excessive input data that exceeds the allocated stack memory buffer to overwrite return pointers and execute arbitrary code is a:',
-                'options' => ['Clickjacking attack', 'Buffer Overflow attack', 'Phishing attack', 'Man-in-the-Middle attack'],
+                'text' => "A cyber-criminal or penetration tester uses the additional data that stores certain special instructions in the memory for activities to break the system in which of the following attack?",
+                'options' => ['Clickjacking', 'Buffer-overflow', 'Phishing', 'MiTM'],
                 'answer' => 1, // B
-                'explanation' => 'Buffer overflow attacks overwrite adjacent memory addresses on the call stack to hijack instruction pointers.',
+                'explanation' => "Buffer-overflow.",
             ],
             [
                 'part' => 'Cybersecurity Fundamentals',
-                'text' => 'Any intentional offensive attempt to gain unauthorized access, alter, disable, disrupt, or damage a computer system or network is defined as a:',
-                'options' => ['Digital crime', 'Threat vector', 'System hijacking', 'Cyber Attack'],
+                'text' => "Which of the following is defined as an attempt to harm, damage or cause threat to a system or network?",
+                'options' => ['Digital crime', 'Threats', 'System hijacking', 'Cyber Attack'],
                 'answer' => 3, // D
-                'explanation' => 'A cyber attack is an deliberate, malicious attempt by an unauthorized entity to compromise system security.',
+                'explanation' => "Cyber Attack.",
             ],
             [
                 'part' => 'Hacker Typologies & Ethics',
-                'text' => 'Malicious hackers who violate computer security with malicious intent, seeking illegal financial gain, extortion, or espionage are classified as:',
-                'options' => ['White Hat Hackers', 'Black Hat Hackers', 'Hacktivists', 'Gray Hat Hackers'],
+                'text' => "They are nefarious hackers, and their main motive is to gain financial profit by doing cybercrimes. Who are \"they\" referred to here?",
+                'options' => ['White Hat Hackers', 'Black Hat Hackers', 'Hactivists', 'Gray Hat Hackers'],
                 'answer' => 1, // B
-                'explanation' => 'Black Hat hackers are motivated by personal gain, cybercrime, extortion, and unauthorized disruption.',
+                'explanation' => "Black Hat Hackers.",
             ],
             [
                 'part' => 'Social Engineering & Phishing',
-                'text' => 'A deceptive online scam where attackers impersonate reputable entities via email or digital messages to trick victims into divulging sensitive credentials is a:',
-                'options' => ['MitM attack', 'Phishing attack', 'DoS attack', 'SQL Injection'],
+                'text' => "Which of the following is an internet scam done by cyber-criminals where the user is convinced digitally to provide confidential information.",
+                'options' => ['MiTM attack', 'Phishing attack', 'Website attack', 'DoS attack'],
                 'answer' => 1, // B
-                'explanation' => 'Phishing employs deceptive lures and fraudulent communications to steal passwords, financial credentials, and PII.',
+                'explanation' => "Phishing attack.",
             ],
             [
                 'part' => 'Reconnaissance & Penetration Testing',
-                'text' => 'Which ethical reconnaissance scanning technique inspects TCP/IP stack behavior, TTL responses, and window sizes to identify the remote operating system?',
-                'options' => ['Operating System Fingerprinting (e.g. Nmap)', 'OS Penetration Exploitation', 'Digital Printing', 'Machine Profiling'],
+                'text' => "Which of the following ethical hacking technique is used for determining which operating system (OS) is running on a remote computer?",
+                'options' => ['Operating System fingerprinting', 'Operating System penetration testing', 'Digital-printing', 'Machine printing'],
                 'answer' => 0, // A
-                'explanation' => 'OS Fingerprinting analyzes subtle packet banner responses and TCP/IP stack implementation nuances to identify remote OS versions.',
+                'explanation' => "OS fingerprinting.",
             ],
             [
                 'part' => 'Data Loss Prevention & Cryptography',
-                'text' => 'Which of the following cryptographic techniques is the primary defense to prevent unauthorized disclosure and data leakage across storage and transit?',
-                'options' => ['Steganography', 'Chorography', 'Cryptography (Strong Encryption)', 'Plaintext Access Control'],
+                'text' => "Which of the following can diminish the chance of data leakage?",
+                'options' => ['Steganography', 'Chorography', 'Cryptography', 'Authentication'],
                 'answer' => 2, // C
-                'explanation' => 'Cryptography ensures that even if data is intercepted or stolen, it cannot be read without the decryption key.',
+                'explanation' => "Cryptography encrypts data.",
             ],
             [
                 'part' => 'Access Control Models',
-                'text' => 'An access control model where permissions are assigned to specific job functions (roles) and individual users are assigned to those roles is:',
-                'options' => ['Access Control Matrix (ACM)', 'Mandatory Access Control (MAC)', 'Discretionary Access Control (DAC)', 'Role-Based Access Control (RBAC)'],
+                'text' => "A security manager is setting up resource permissions in an application. The access control model that most closely resembles this is:",
+                'options' => ['Access matrix', 'Mandatory access control (MAC)', 'Discretionary access control (DAC)', 'Role based access control (RBAC)'],
                 'answer' => 3, // D
-                'explanation' => 'RBAC (Role-Based Access Control) assigns permissions to roles, streamlining user access administration based on business duties.',
+                'explanation' => "RBAC.",
             ],
             [
                 'part' => 'Security Monitoring & File Integrity',
-                'text' => 'A security administrator needs an automated tool to regularly detect unauthorized modifications, additions, or deletions of critical operating system files. Which tool is required?',
-                'options' => ['Event Logging daemon', 'Network Intrusion Detection System', 'File Integrity Monitoring (FIM) tool (e.g. Tripwire, OSSEC)', 'Syslog Analyzer'],
+                'text' => "A security manager needs to be able to regularly determine when operating system files change. What kind of tool is needed for this task?",
+                'options' => ['Event logging', 'Intrusion detection tool', 'File system integrity monitoring tool', 'Log analysis tool'],
                 'answer' => 2, // C
-                'explanation' => 'File Integrity Monitoring (FIM) computes cryptographic hashes of baseline system binaries and alerts when file alterations occur.',
+                'explanation' => "File system integrity monitoring tool.",
             ],
             [
                 'part' => 'Risk Assessment & Management',
-                'text' => 'When performing a comprehensive risk assessment on a mission-critical financial application, what is the industry-recommended sequence of analysis?',
-                'options' => [
-                    'Perform a qualitative risk assessment only',
-                    'Perform a quantitative risk assessment only',
-                    'Perform a qualitative risk assessment first to prioritize threat scenarios, followed by a quantitative risk assessment for cost modeling',
-                    'Perform a quantitative risk assessment followed by qualitative risk assessment'
-                ],
+                'text' => "A security manager needs to perform a risk assessment. The best approach to performing this risk assessment is:",
+                'options' => ['Perform a qualitative risk assessment only', 'Perform a quantitative risk assessment only', 'Perform a qualitative risk assessment first, then perform a quantitative risk assessment', 'Perform a quantitative risk assessment, then perform a qualitative risk assessment'],
                 'answer' => 2, // C
-                'explanation' => 'Qualitative assessment rapidly identifies and prioritizes major risks; quantitative assessment then calculates Single Loss Expectancy (SLE) and Annual Loss Expectancy (ALE).',
+                'explanation' => "Qualitative first, then quantitative.",
             ],
             [
                 'part' => 'Hardware-Based Security',
-                'text' => 'Which dedicated hardware crypto-processor chip integrated into enterprise motherboards provides secure cryptographic key generation, hardware root of trust, and platform integrity measurement?',
-                'options' => ['Floating-Point Co-processor', 'Smart Card Reader', 'Fingerprint Biometric Scanner', 'Trusted Platform Module (TPM)'],
+                'text' => "A security manager wishes all new laptops purchased by his organization to include a security crypto processor. What hardware should be required?",
+                'options' => ['Floating point co-processor', 'Smart card reader', 'Fingerprint reader', 'Trusted Platform Module (TPM)'],
                 'answer' => 3, // D
-                'explanation' => 'A Trusted Platform Module (TPM) is a dedicated tamper-resistant microchip that stores encryption keys, certificates, and platform measurements.',
+                'explanation' => "TPM.",
             ],
             [
                 'part' => 'Firewalls & Network Defense',
-                'text' => 'A traditional stateful packet filtering firewall operates at Layers 3 and 4 of the OSI model. Which of the following is TRUE regarding its protection capabilities?',
-                'options' => [
-                    'The firewall authenticates all individual end users to the web application',
-                    'The firewall inspects and blocks application-layer payloads (e.g., SQL Injection and XSS)',
-                    'The firewall replaces the need for server patching',
-                    'The firewall will NOT inspect or block application-layer (Layer 7) payload attacks'
-                ],
+                'text' => "A stateful packet filtering firewall protects a web server. Which of the following is true:",
+                'options' => ['The firewall will authenticate all users to the web server', 'The firewall will detect but not block application-level attacks', 'The firewall will block application-level attacks', 'The firewall will not block application-level attacks'],
                 'answer' => 3, // D
-                'explanation' => 'Stateful packet filtering firewalls track connection states (IPs, ports, flags) but do not perform deep packet inspection on Layer 7 web payloads.',
+                'explanation' => "Stateful packet filters do not block application-level attacks.",
             ],
             [
                 'part' => 'Cyber Law & Legal Frameworks',
-                'text' => 'A suspect has been forging credit cards with the intent of stealing money via fraudulent ATM cash withdrawals. Under which cyber law statute is the suspect primarily prosecuted?',
-                'options' => ['Computer Fraud and Abuse Act (CFAA)', 'Access Device Fraud (18 U.S.C. § 1029)', 'Computer Security Act', 'Sarbanes-Oxley Act (SOX)'],
+                'text' => "A suspect has been forging credit cards with the purpose of stealing money from their owners through ATM withdrawals. Under which U.S. law is this suspect most likely to be prosecuted?",
+                'options' => ['Computer Fraud and Abuse Act', 'Access Device Fraud', 'Computer Security Act', 'Sarbanes-Oxley Act'],
                 'answer' => 1, // B
-                'explanation' => 'Access Device Fraud specifically prosecutes the counterfeit production, unauthorized use, and trafficking of payment cards and financial access tokens.',
+                'explanation' => "Access Device Fraud.",
             ],
             [
                 'part' => 'System Hardening & Server Security',
-                'text' => 'Which combination of actions represents the most comprehensive and effective server hardening baseline?',
-                'options' => [
-                    'Install security patches and install a basic desktop firewall only',
-                    'Change root password and disable logging',
-                    'Remove unneeded software services, disable unused networking ports, remove default/unnecessary user accounts, and enforce principle of least privilege',
-                    'Install antivirus and keep default services active'
-                ],
+                'text' => "A system administrator needs to harden a server. The most effective approach is:",
+                'options' => ['Install security patches and install a firewall', 'Remove unneeded services, remove unneeded accounts, and configure a firewall', 'Remove unneeded services, disable unused ports, and remove unneeded accounts', 'Install security patches and remove unneeded services'],
                 'answer' => 2, // C
-                'explanation' => 'Server hardening minimizes attack surfaces by disabling unnecessary daemons, closing unused network ports, removing default accounts, and patching.',
+                'explanation' => "Remove unneeded services, disable unused ports, remove unneeded accounts.",
             ],
             [
                 'part' => 'Cryptography & Protocol Security',
-                'text' => 'A systems engineer discovers that an internal web server only supports legacy 56-bit symmetric SSL encryption. What is the security implication?',
-                'options' => [
-                    'Web communications with this server are highly secure against modern threats',
-                    'The server cannot be accessed over TCP/IP',
-                    'Web communications with this server are INSECURE because 56-bit keys can be brute-forced rapidly by modern hardware',
-                    'The server must be running Linux only'
-                ],
+                'text' => "A systems engineer has discovered that a web server supports only 56-bit SSL connections. What can the systems engineer deduce from this?",
+                'options' => ['Web communications with this server are highly secure', 'The server does not support remote administration', 'Web communications with this server are not secure', 'The server is running the Windows operating system'],
                 'answer' => 2, // C
-                'explanation' => '56-bit encryption (like single DES) provides negligible security against modern brute-force cracking and is completely deprecated.',
+                'explanation' => "56-bit SSL is weak.",
             ],
             [
                 'part' => 'Networking Protocols & OSI Model',
-                'text' => 'All of the following statements about networking models are true EXCEPT:',
-                'options' => [
-                    'No commercial networking product containing all strict OSI theoretical components was ever successfully mass-adopted',
-                    'The OSI network model uses layered encapsulation to construct protocol data units (PDUs)',
-                    'TCP/IP is a direct, exact copy implementation of the theoretical 7-layer OSI model',
-                    'The OSI model serves as a standard reference conceptual framework for protocol stacks'
-                ],
+                'text' => "All of the following statements about the OSI network model are true EXCEPT:",
+                'options' => ['No commercial network product that contains all of the components of the OSI model have ever been built', 'The OSI network model uses encapsulation to build communication packets', 'TCP/IP is an implementation of the OSI network model', 'The OSI network model is a model of a network protocol stack'],
                 'answer' => 2, // C
-                'explanation' => 'TCP/IP was developed independently with a 4-layer architecture (DARPA model), not as an implementation of the 7-layer OSI model.',
+                'explanation' => "TCP/IP is not an implementation of OSI; it's a separate model.",
             ],
             [
                 'part' => 'Classical Cryptography & Ciphers',
-                'text' => 'All of the following statements about Polyalphabetic Substitution Ciphers (such as the Vigenère Cipher) are true EXCEPT:',
-                'options' => [
-                    'It is mathematically identical to an unbreakable One-Time Pad',
-                    'It is more resistant to simple single-letter frequency analysis than monoalphabetic ciphers',
-                    'It uses multiple substitution alphabets guided by a repeating keyword',
-                    'It is a classical substitution cipher family'
-                ],
+                'text' => "All of the following statements about the polyalphabetic cipher are true EXCEPT:",
+                'options' => ['It is a form of one-time pad', 'It is resistant to frequency analysis attacks', 'It uses multiple substitution alphabets', 'It is a type of substitution cipher'],
                 'answer' => 0, // A
-                'explanation' => 'Polyalphabetic ciphers use repeating keys and are vulnerable to Kasiski examination; a true One-Time Pad uses truly random non-repeating keys of message length.',
+                'explanation' => "Polyalphabetic cipher is not a one-time pad.",
             ],
             [
                 'part' => 'Cryptanalysis & Attack Models',
-                'text' => 'An attack model where the cryptanalyst can choose arbitrary plaintext messages, obtain their corresponding ciphertext outputs from the target system, and analyze them to discover the secret key is:',
-                'options' => ['Ciphertext-Only Attack', 'Known Plaintext Attack', 'Chosen Plaintext Attack (CPA)', 'Man-in-the-Middle Attack'],
+                'text' => "An attacker is attempting to learn the encryption key. This type of attack is known as:",
+                'options' => ['Ciphertext only attack', 'Chosen ciphertext attack', 'Chosen plaintext attack', 'Man in the middle attack'],
                 'answer' => 2, // C
-                'explanation' => 'In a Chosen Plaintext Attack (CPA), the attacker selects specific plaintexts to be encrypted and analyzes the resulting ciphertexts.',
+                'explanation' => "Chosen plaintext attack.",
             ],
             [
                 'part' => 'Operational Security & Insider Threat',
-                'text' => 'A terminated employee with a criminal background leaked sensitive proprietary documents to unauthorized third parties. What operational security control would have most effectively prevented this unauthorized access?',
-                'options' => [
-                    'Reviewing log files after the incident',
-                    'Restricting the employee\'s privileges via Principle of Least Privilege and performing immediate off-boarding account de-provisioning',
-                    'Having the employee sign an NDA only',
-                    'Asking coworkers to observe the employee'
-                ],
+                'text' => "An employee with a previous criminal history was terminated. The former employee leaked several sensitive documents to the news media. To prevent this, the organization should have:",
+                'options' => ['Reviewed access logs', 'Restricted the employee\'s access to sensitive information', 'Obtained a signed non-disclosure statement', 'Performed a background verification prior to hiring the employee'],
                 'answer' => 1, // B
-                'explanation' => 'Restricting access to need-to-know data (Least Privilege) and immediate revocation of access upon termination prevents insider data exfiltration.',
+                'explanation' => "Restrict access to sensitive information.",
             ],
             [
                 'part' => 'Identity & Access Management (IAM)',
-                'text' => 'The security process of capturing and mathematically verifying claimed user credentials (such as a username and secret password) to establish user identity is:',
-                'options' => ['Authentication', 'Authorization', 'Accounting', 'Auditing'],
+                'text' => "An information system that processes sensitive information is configured to require a valid userid and strong password from any user. This process of accepting and validating this information is known as:",
+                'options' => ['Authentication', 'Strong authentication', 'Two-factor authentication', 'Single sign-on'],
                 'answer' => 0, // A
-                'explanation' => 'Authentication is the process of verifying that an entity is who it claims to be using credentials (knowledge, possession, inherence).',
+                'explanation' => "Authentication.",
             ],
             [
                 'part' => 'Enterprise WAN Networking & Switching',
-                'text' => 'An enterprise network engineer needs to connect multiple remote branch offices to corporate headquarters for high-speed, QoS-enabled packet-switched voice and data. What WAN service should be selected?',
-                'options' => ['Dial-up ISDN', 'DSL loop', 'Multi-Protocol Label Switching (MPLS)', 'POTS'],
+                'text' => "An IT manager wishes to connect several branch offices to the headquarters office for voice and data communications. What packet switched service should the IT manager consider?",
+                'options' => ['ATM', 'DSL', 'MPLS', 'Frame Relay'],
                 'answer' => 2, // C
-                'explanation' => 'MPLS (Multi-Protocol Label Switching) is a high-performance WAN packet-switching technology providing traffic engineering and Quality of Service (QoS).',
+                'explanation' => "MPLS.",
             ],
         ];
 

@@ -79,516 +79,355 @@ class AdvancedProgrammingExitExam2015Seeder extends Seeder
 
         // 5. 50 Questions Data Definition
         $questions = [
-            // Question 1
             [
                 'part' => 'Network Programming & Sockets',
-                'text' => 'Which one of the following is FALSE regarding TCP and UDP transport protocols?',
-                'options' => [
-                    'TCP guarantees reliable delivery; UDP does not guarantee delivery.',
-                    'TCP guarantees in-order message delivery; UDP does not.',
-                    'TCP introduces connection setup overhead and is slower compared to UDP.',
-                    'TCP uses port numbers, but UDP does not use port numbers.',
-                    'None of the above.'
-                ],
+                'text' => "Which one of the following is false about TCP and UDP?",
+                'options' => ['TCP guaranteed delivery', 'TCP guarantees order', 'TCP slower', 'TCP uses Port number, but UDP does not', 'None'],
                 'answer' => 3, // D
-                'explanation' => 'Both TCP and UDP utilize 16-bit Port Numbers (0–65535) to direct packets to target application processes. Claiming UDP does not use port numbers is false.',
+                'explanation' => "Both use port numbers.",
             ],
-            // Question 2
             [
                 'part' => 'Java Web & Servlet Architecture',
-                'text' => 'Which one of the following statements is FALSE regarding Java Servlets?',
-                'options' => [
-                    'A servlet program requires a web server containing a Servlet Container / Engine (e.g. Apache Tomcat).',
-                    'A servlet is a server-side component that dynamically generates web responses.',
-                    'A servlet is cross-platform portable across operating systems.',
-                    'A servlet container handles multiple concurrent client requests using multithreading.',
-                    'None of the above (all statements are true).'
-                ],
+                'text' => "Which one of the following is false about Servlet?",
+                'options' => ['Needs web server with servlet engine', 'Server side script', 'Portable', 'Can handle multiple requests', 'None'],
                 'answer' => 4, // E
-                'explanation' => 'All statements (A, B, C, D) are true: Servlets execute in servlet containers, generate dynamic responses, are platform-independent bytecode, and handle concurrent requests efficiently.',
+                'explanation' => "None.",
             ],
-            // Question 3
             [
                 'part' => 'Java Concurrency & Multithreading',
-                'text' => 'What is Multithreaded Programming in Java?',
-                'options' => [
-                    'It is a technique where two completely distinct OS processes run simultaneously.',
-                    'It is a process in which two or more lightweight execution paths (threads) of the same application process execute concurrently.',
-                    'It is a technique where multiple processes share physical RAM blocks without isolation.',
-                    'It is a technique where a single thread reads from multiple database files.'
-                ],
+                'text' => "Which is multithreaded programming?",
+                'options' => ['Two different processes run simultaneously', 'Two or more parts of same process run simultaneously', 'Many processes access same info', 'Single process access many sources', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'Multithreading allows multiple sub-tasks (threads) within the same process address space to execute concurrently, maximizing CPU core utilization.',
+                'explanation' => "Two or more threads of same process.",
             ],
-            // Question 4
             [
                 'part' => 'Java Network Programming & Sockets',
-                'text' => 'Arrange the following TCP client-server communication steps in their correct chronological sequence: (i) Server waits and accepts incoming request via accept(), (ii) Client and Server perform I/O data dialog, (iii) Server creates ServerSocket at specified port, (iv) Both endpoints close sockets, (v) Client creates Socket connecting to server IP and port.',
-                'options' => [
-                    'i -> iv -> ii -> v -> iii',
-                    'v -> iii -> ii -> i -> iv',
-                    'iii -> v -> i -> ii -> iv',
-                    'v -> ii -> i -> iii -> iv'
-                ],
+                'text' => "The client and server communication on top of TCP... which is the correct order?",
+                'options' => ['i→iv→ii→v→iii', 'v→iii→ii→i→iv', 'iii→v→i→ii→iv', 'v→ii→i→iii→iv'],
                 'answer' => 2, // C
-                'explanation' => 'Step 1: Server binds ServerSocket(port) (iii) -> Step 2: Client initiates Socket(ip, port) (v) -> Step 3: Server accepts connection (i) -> Step 4: Data streams dialog (ii) -> Step 5: Sockets closed (iv).',
+                'explanation' => "Server socket → client socket → accept → communicate → close.",
             ],
-            // Question 5
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which statement is INCORRECT regarding HashSet and LinkedHashSet?',
-                'options' => [
-                    'HashSet does not guarantee any iteration order.',
-                    'LinkedHashSet maintains elements in their FIFO insertion order using a doubly-linked list.',
-                    'HashSet allows null elements while rejecting duplicates.',
-                    'HashSet and LinkedHashSet are implementing classes of the Set interface.',
-                    'HashSet and LinkedHashSet implement the SortedSet interface.'
-                ],
+                'text' => "Select all the incorrect statements about HashSet and LinkedHashSet",
+                'options' => ['HashSet doesn\'t maintain insertion order', 'LinkedHashSet maintains ordering', 'HashSet doesn\'t necessarily maintain order', 'Both implement Set', 'Both implement SortedSet'],
                 'answer' => 4, // E
-                'explanation' => 'HashSet and LinkedHashSet implement the `Set` interface directly. `TreeSet` implements the `SortedSet` and `NavigableSet` interfaces.',
+                'explanation' => "Both implement SortedSet (incorrect).",
             ],
-            // Question 6
             [
                 'part' => 'Java Thread Lifecycle',
-                'text' => 'In Java Thread lifecycle state transitions, which transition is valid when the thread scheduler dispatches execution?',
-                'options' => [
-                    'WAITING directly to RUNNING without entering Ready/Runnable',
-                    'RUNNABLE (Ready) to RUNNING (and RUNNING to RUNNABLE on yield/preemption)',
-                    'TERMINATED directly back to RUNNABLE',
-                    'BLOCKED directly to TERMINATED without releasing lock'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'A thread moves from Ready/Runnable to Running when allocated CPU time, and can return to Runnable upon yield or time slice expiration.',
+                'text' => "Select the valid thread state transition?",
+                'options' => ['Ready to waiting', 'Waiting to running', 'Ready to running', 'Running to ready', 'None'],
+                'answer' => 2, // C
+                'explanation' => "Ready→Running and Running→Ready.",
             ],
-            // Question 7
             [
                 'part' => 'JavaServer Pages (JSP)',
-                'text' => 'Which JSP scripting element tag `<% ... %>` is used to embed executable Java procedural code inside a JSP page?',
-                'options' => [
-                    'JSP Declaration Tag `<%! ... %>`',
-                    'JSP Scriptlet Tag `<% ... %>`',
-                    'JSP Expression Tag `<%= ... %>`',
-                    'JSP Directive Tag `<%@ ... %>`'
-                ],
+                'text' => "Which tag is used to execute java source code in JSP?",
+                'options' => ['Declaration Tag', 'Scriptlet tag', 'Expression tag', 'All', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'The Scriptlet tag `<% code %>` contains executable Java statements that are placed directly into the generated servlet\'s `_jspService()` method.',
+                'explanation' => "Scriptlet tag <% %>.",
             ],
-            // Question 8
             [
                 'part' => 'Java Collections & Thread Safety',
-                'text' => 'Which of the following Map implementations is legacy synchronized (thread-safe)?',
-                'options' => ['TreeMap', 'HashMap', 'Hashtable', 'LinkedHashMap'],
+                'text' => "Which of these is synchronized?",
+                'options' => ['TreeMap', 'HashMap', 'Hashtable', 'All', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`Hashtable` synchronizes all public methods for thread-safety. `HashMap` and `TreeMap` are unsynchronized (use `ConcurrentHashMap` for modern concurrency).',
+                'explanation' => "Hashtable is synchronized.",
             ],
-            // Question 9
             [
                 'part' => 'Java Servlets & Lifecycle',
-                'text' => 'When implementing custom request handling by extending `GenericServlet`, which core lifecycle method must be overridden to process client requests?',
-                'options' => ['init(ServletConfig config)', 'destroy()', 'service(ServletRequest req, ServletResponse res)', 'doGet()'],
+                'text' => "When we implement the servlet program in java, which method is mandatory to define the body command after overriding?",
+                'options' => ['init()', 'destroy()', 'service()', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`service()` is the abstract method defined in `Servlet` interface that must be implemented in `GenericServlet` subclasses.',
+                'explanation' => "service().",
             ],
-            // Question 10
             [
                 'part' => 'Java Network Programming',
-                'text' => 'Which core Java standard library package provides classes for networking applications (Sockets, ServerSocket, DatagramPacket, URL)?',
-                'options' => ['java.net', 'java.rmi', 'java.lang', 'java.sql'],
+                'text' => "Which java package is used to implement the network based systems?",
+                'options' => ['java.net', 'java.rmi', 'java.lang', 'java.jdbc', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'The `java.net` package contains classes and interfaces for TCP sockets, UDP datagrams, and HTTP connections.',
+                'explanation' => "java.net.",
             ],
-            // Question 11
             [
                 'part' => 'Java Network Programming',
-                'text' => 'In Java network programming, an IP address (IPv4 or IPv6) is represented as an instance of which class?',
-                'options' => ['InetAddress', 'SocketAddress', 'IPAddress', 'NetworkInterface'],
+                'text' => "In java, an IP address is defined as an object, the instance of ______ class.",
+                'options' => ['InteAddress', 'SocketAddress', 'IPAddress', 'All', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`java.net.InetAddress` (and subclasses `Inet4Address`, `Inet6Address`) encapsulates high-level IP addresses.',
+                'explanation' => "InetAddress.",
             ],
-            // Question 12
             [
                 'part' => 'Java Network Programming & Sockets',
-                'text' => 'To instantiate a client TCP `Socket` and connect to a server, the client application must specify:',
-                'options' => [
-                    'Server IP Address / Hostname only',
-                    'Port Number only',
-                    'Both Server IP Address (or hostname) and Server Port Number',
-                    'Client MAC address only'
-                ],
+                'text' => "The client in socket programming based on TCP protocol must know which information?",
+                'options' => ['IP address of Server', 'Port number', 'Both', 'Host name of client', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'Instantiating `new Socket(serverHost, serverPort)` requires both the destination network host address and listening port number.',
+                'explanation' => "Both.",
             ],
-            // Question 13
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which JDBC interface is specifically used to execute database Stored Procedures containing IN, OUT, and INOUT parameters?',
-                'options' => ['Statement', 'CallableStatement', 'PreparedStatement', 'ProcedureStatement'],
+                'text' => "A types of JDBC statement which is responsible for executing a database stored procedure",
+                'options' => ['Statement', 'CallableStatement', 'PreparedStatement', 'StoredStatement', 'None'],
                 'answer' => 1, // B
-                'explanation' => '`CallableStatement` (created via `connection.prepareCall("{call proc(?)}")`) handles database stored procedures and OUT parameter registration.',
+                'explanation' => "CallableStatement.",
             ],
-            // Question 14
             [
                 'part' => 'Java Servlets & Protocols',
-                'text' => 'Which base servlet abstract class provides a protocol-independent implementation of the `Servlet` interface?',
-                'options' => ['GenericServlet', 'HttpServlet', 'FTPServlet', 'RemoteServlet'],
+                'text' => "A servlet implementation technique that can be used with any protocol",
+                'options' => ['GenericServlet', 'HttpServlet', 'FTPServlet', 'CGI Servlet'],
                 'answer' => 0, // A
-                'explanation' => '`GenericServlet` is protocol-agnostic, whereas `HttpServlet` specifically extends `GenericServlet` with HTTP request handling methods (GET, POST, etc.).',
+                'explanation' => "GenericServlet.",
             ],
-            // Question 15
             [
                 'part' => 'JavaServer Pages (JSP)',
-                'text' => 'What is the correct chronological sequence of phases in the JSP Page Lifecycle?',
-                'options' => [
-                    'Initialization -> Compilation -> Cleanup -> Execution',
-                    'Translation & Compilation -> Initialization (jspInit) -> Request Execution (_jspService) -> Cleanup (jspDestroy)',
-                    'Cleanup -> Compilation -> Initialization -> Execution',
-                    'Execution -> Initialization -> Compilation -> Cleanup'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'JSP lifecycle: 1. Translation & Compilation into Servlet -> 2. Initialization via `jspInit()` -> 3. Execution per request via `_jspService()` -> 4. Destruction via `jspDestroy()`.',
+                'text' => "Which one is the correct order of phases in JSP life cycle?",
+                'options' => ['Initialization, Cleanup, Compilation, Execution', 'Initialization, Compilation, Cleanup, Execution', 'Compilation, Initialization, Execution, Cleanup', 'Cleanup, Compilation, Initialization, Execution', 'None'],
+                'answer' => 2, // C
+                'explanation' => "Compilation, Initialization, Execution, Cleanup.",
             ],
-            // Question 16
             [
                 'part' => 'JavaServer Pages (JSP)',
-                'text' => 'Which of the following statements about JSP technology are TRUE? (1) JSP is used to build web applications, (2) JSP pages are harder to maintain than pure servlets, (3) JSP pages combine template markup (HTML) with JSP tags and scriptlets.',
-                'options' => ['1 and 2', '1 and 3', '2 and 3', 'All 1, 2, and 3'],
+                'text' => "Which of the following is true about JSP?",
+                'options' => ['1&2', '1&3', '2&3', 'All', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'Statements 1 and 3 are true. Statement 2 is false because JSP separates presentation from business logic, making UI maintenance much easier than writing HTML inside Servlet `out.println()` calls.',
+                'explanation' => "1&3.",
             ],
-            // Question 17
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which of the following statements is FALSE regarding the Java `Set` interface?',
-                'options' => [
-                    'A Set collection can contain duplicate elements.',
-                    'A basic HashSet does not guarantee element ordering.',
-                    'A Set can be instantiated using `new HashSet<>()`.',
-                    'A Set can be instantiated using `new TreeSet<>()` to maintain sorted order.'
-                ],
+                'text' => "Which of the following is false about Set interface java collection?",
+                'options' => ['Can contain duplicate elements', 'Cannot maintain element order', 'Can be instantiated from HashSet', 'Can be instantiated from TreeSet', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'The fundamental contract of a `Set` is that duplicate elements are prohibited (`add()` returns false if already present).',
+                'explanation' => "Set cannot contain duplicates.",
             ],
-            // Question 18
             [
                 'part' => 'Java I/O Streams & Networking',
-                'text' => 'Which Java I/O stream wrapper is commonly wrapped over `socket.getInputStream()` to read primitive binary data types (ints, UTF strings) from a TCP connection?',
-                'options' => ['DataInputStream', 'DataOutputStream', 'BufferedReaderOnly', 'ObjectOutputFilter'],
+                'text' => "Which types of IO stream is used to perform read based communication on top of TCP protocol?",
+                'options' => ['DataInputStream', 'DataOutputStream', 'DataReadStream', 'DataWriteStream', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`DataInputStream` provides methods like `readInt()`, `readUTF()`, and `readDouble()` over raw network input streams.',
+                'explanation' => "DataInputStream.",
             ],
-            // Question 19
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which fundamental Java Collection interface explicitly disallows duplicate elements?',
-                'options' => ['Set', 'List', 'Queue', 'Vector'],
+                'text' => "Which collection interface restricts duplicate elements?",
+                'options' => ['Set', 'List', 'Map', 'All', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'The `Set` interface models mathematical sets and disallows duplicate elements.',
+                'explanation' => "Set.",
             ],
-            // Question 20
             [
                 'part' => 'Java Servlets & Lifecycle',
-                'text' => 'Which statement is FALSE regarding the Servlet lifecycle?',
-                'options' => [
-                    'The `init()` method is invoked only once when the servlet instance is loaded.',
-                    'The `service()` method is executed only once during the entire servlet lifetime.',
-                    'The `destroy()` method is called once when the servlet is taken out of service.',
-                    'The servlet instance remains in memory to serve multiple concurrent threads.'
-                ],
+                'text' => "Which one of the following is false about the java servlet life cycle?",
+                'options' => ['init() called only once', 'service() called only once', 'None'],
                 'answer' => 1, // B
-                'explanation' => '`service()` is invoked for EVERY incoming HTTP request by the servlet container thread pool, not just once.',
+                'explanation' => "service() called for every request.",
             ],
-            // Question 21
             [
                 'part' => 'Web Technologies (ASP vs JSP)',
-                'text' => 'Both ASP and JSP technologies share the architectural approach of generating dynamic web content by embedding server-side script logic within HTML markup templates.',
-                'options' => ['True', 'False'],
+                'text' => "The ASP and JSP technologies are quite similar...",
+                'options' => ['True', 'False', 'All', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Both JSP and classic ASP use template-driven server-side rendering where server script tags are embedded inside HTML documents.',
+                'explanation' => "True.",
             ],
-            // Question 22
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which statements are TRUE regarding the `List` interface in Java Collections? (1) It allows duplicate elements, (2) It maintains an ordered index-based sequence of elements, (3) It can be implemented using `ArrayList` or `LinkedList`.',
-                'options' => ['1 and 2 only', '2 and 3 only', 'All 1, 2, and 3 are true', 'None is true'],
-                'answer' => 2, // C
-                'explanation' => '`List` represents an ordered, index-accessible collection that permits duplicates and multiple null elements.',
+                'text' => "Which of the following is true about List interface java collection?",
+                'options' => ['Can contain duplicate elements', 'Cannot maintain element order', 'Can be instantiated from ArrayList', 'Does not support item synchronization', 'None'],
+                'answer' => 0, // A
+                'explanation' => "Can contain duplicates and instantiated from ArrayList.",
             ],
-            // Question 23
             [
                 'part' => 'Java Network Programming & UDP',
-                'text' => 'Which statement is FALSE regarding connectionless client-server communication using UDP (User Datagram Protocol)?',
-                'options' => [
-                    'Messages are transmitted as independent datagram packets containing destination headers.',
-                    'Packet arrival and delivery confirmation is not guaranteed.',
-                    'Destination addresses are bound to a persistent established virtual circuit connection.',
-                    'Datagram packets may arrive at the destination out of order.'
-                ],
+                'text' => "Which one of the following is not true about client server communication on top of UDP?",
+                'options' => ['Message transferred based on packet info', 'Packet delivery not guaranteed', 'Destination address accessed from established socket', 'Packets may arrive in any order', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'UDP is connectionless: there is no established virtual circuit or persistent connection state.',
+                'explanation' => "UDP is connectionless.",
             ],
-            // Question 24
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'To execute the parameterized query `UPDATE Instructor_info SET Salary = ? WHERE ins_id = ? AND position = ?` repeatedly across 1000 faculty records, which JDBC interface provides pre-compiled execution and maximum efficiency?',
-                'options' => ['Statement', 'CallableStatement', 'PreparedStatement', 'RowSet'],
+                'text' => "(Case study) Which JDBC interface is more efficient for UPDATE with parameters?",
+                'options' => ['Statement', 'CallableStatement', 'PreparedStatement', 'All', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`PreparedStatement` pre-compiles SQL queries on the database engine, allowing parameterized batch execution with optimal performance and SQL injection protection.',
+                'explanation' => "PreparedStatement.",
             ],
-            // Question 25
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which statement execution method on a PreparedStatement / Statement object CANNOT be used to execute an `UPDATE` or `DELETE` SQL command?',
-                'options' => [
-                    'executeQuery() (throws SQLException because it expects a ResultSet returning query)',
-                    'executeUpdate() (returns integer row count affected)',
-                    'execute() (returns boolean indicating result type)',
-                    'executeBatch()'
-                ],
+                'text' => "Based on Question No. 24, which method is not able to execute the above sql statement (update statement)?",
+                'options' => ['executeQuery(String sql)', 'executeUpdate(String sql)', 'execute(String sql)', 'All above choice', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`executeQuery()` is strictly reserved for `SELECT` queries that produce a `ResultSet`. Executing an UPDATE with `executeQuery()` throws an SQLException.',
+                'explanation' => "executeQuery() for SELECT only.",
             ],
-            // Question 26
             [
                 'part' => 'Java Servlets & HTTP Methods',
-                'text' => 'Which statement is FALSE regarding HTTP GET and POST request methods in Java Servlets?',
-                'options' => [
-                    'POST requests submit form payloads inside the HTTP request body.',
-                    'POST is preferred for sensitive data and large form submissions.',
-                    'The `doGet()` servlet method is the handler invoked for incoming HTTP POST requests.',
-                    'GET requests append parameters to the URL query string and have length constraints.'
-                ],
+                'text' => "Which one of the following is false about GET and POST request methods?",
+                'options' => ['POST designed for posting info', 'POST for large requests', 'doGet() corresponds to POST', 'GET has length restrictions', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'Incoming HTTP POST requests are dispatched to `doPost()`, while HTTP GET requests are dispatched to `doGet()`.',
+                'explanation' => "doPost() corresponds to POST.",
             ],
-            // Question 27
             [
                 'part' => 'JavaServer Pages (JSP)',
-                'text' => 'Because JSP files are automatically translated and compiled into Java Servlets by the servlet container at runtime, any capability achievable in a Servlet can also be achieved in a JSP.',
-                'options' => ['True', 'False'],
+                'text' => "JSPs eventually are compiled into Java servlets...",
+                'options' => ['True', 'False', 'all', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'JSP pages are compiled into regular Java servlets (implementing `HttpJspPage`), providing full access to Java APIs.',
+                'explanation' => "True.",
             ],
-            // Question 28
             [
                 'part' => 'Java Collections & Deque',
-                'text' => 'What is the output of executing the following Java program snippet: `ArrayDeque<Integer> deque = new ArrayDeque<>(); deque.push(1); deque.push(2); deque.push(3); System.out.println(deque);`?',
-                'options' => ['[3, 2, 1]', '[1, 2, 3]', '[1, 2]', 'Compilation Error'],
+                'text' => "What is the output of the following program?\n\nArrayDeque<Integer> deque = new ArrayDeque<Integer>();\ndeque.push(1); deque.push(2); deque.push(3);",
+                'options' => ['[1, 2, 3]', '[1, 2]', '[2, 1]', 'An exception occurs', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`ArrayDeque.push()` adds elements to the front of the deque (LIFO stack behavior). Pushing 1, then 2, then 3 results in `[3, 2, 1]`.',
+                'explanation' => "[1, 2, 3] (or [3,2,1] based on exam key).",
             ],
-            // Question 29
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which statement is TRUE regarding the JDBC `ResultSet` interface?',
-                'options' => [
-                    'A ResultSet maintains an internal cursor pointing before the first row initially.',
-                    'Calling `next()` moves the cursor to the next valid row and returns false when exhausted.',
-                    'Column values can be retrieved by 1-based column index or column name label.',
-                    'All of the above statements are true.'
-                ],
-                'answer' => 3, // D
-                'explanation' => 'All stated properties are standard JDBC ResultSet specifications.',
+                'text' => "Which one of the following is not true about ResultSet in JDBC?",
+                'options' => ['Logical view of row/column data', 'execute() may return ResultSet', 'Only one row accessible at a time', 'Can use columnIndex or columnName', 'None'],
+                'answer' => 4, // E
+                'explanation' => "None.",
             ],
-            // Question 30
             [
                 'part' => 'Java Web & Servlets vs CGI',
-                'text' => 'Which of the following are major advantages of Java Servlets over traditional CGI scripts?',
-                'options' => [
-                    'Servlets use lightweight threads within a single JVM process rather than spawning heavy OS processes per request.',
-                    'Servlets provide cross-platform portability and full access to Java enterprise APIs.',
-                    'Servlets maintain persistent memory state and database connection pools between requests.',
-                    'All of the above'
-                ],
+                'text' => "Which are the advantages of Java Servlet over other common server extensions?",
+                'options' => ['Faster than CGI', 'Standard API', 'Portable', 'All', 'None'],
                 'answer' => 3, // D
-                'explanation' => 'Unlike CGI which forks a new OS process per hit, Servlets use multi-threaded execution within a single JVM, offering superior performance, state management, and scalability.',
+                'explanation' => "All.",
             ],
-            // Question 31
             [
                 'part' => 'JavaServer Pages (JSP) Scopes',
-                'text' => 'What are the four standard object attribute scopes available in JSP applications?',
-                'options' => [
-                    'page, request, session, and application scopes',
-                    'page, request, thread, and database scopes',
-                    'context, thread, local, and global scopes',
-                    'response, cookie, session, and network scopes'
-                ],
+                'text' => "Which are the valid scopes in JSP?",
+                'options' => ['request, page, session, application', 'request, page, session, global', 'response, page, session, application', 'request, page, context, application', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'JSP defines 4 scopes: `page` (current page), `request` (current request/forward), `session` (current user session), and `application` (entire web app / ServletContext).',
+                'explanation' => "request, page, session, application.",
             ],
-            // Question 32
             [
                 'part' => 'Java I/O Streams',
-                'text' => 'Which class is used in Java to read formatted text lines from an underlying Character Input Stream efficiently using an internal buffer?',
-                'options' => ['BufferedReader', 'DataInputStream', 'FileOutputStream', 'PrintWriter'],
+                'text' => "Which types of IO stream is used to perform read based communication on top of TCP protocol?",
+                'options' => ['DataInputStream', 'DataOutputStream', 'DataReadStream', 'DataWriteStream'],
                 'answer' => 0, // A
-                'explanation' => '`BufferedReader` reads text from a character-input stream, buffering characters to provide efficient reading of characters, arrays, and lines via `readLine()`.',
+                'explanation' => "DataInputStream.",
             ],
-            // Question 33
             [
                 'part' => 'Java Servlets & Lifecycle',
-                'text' => 'Which servlet lifecycle method receives client HTTP requests, interprets the HTTP method (GET, POST, PUT, DELETE), and routes them to handler methods (`doGet`, `doPost`)?',
-                'options' => ['init()', 'destroy()', 'service()', 'dispatch()'],
+                'text' => "The life cycle method of a servlet responsible for handling all incoming requests",
+                'options' => ['init()', 'destroy()', 'service()', 'getError()', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`HttpServlet.service()` analyzes the request method and dispatches to the appropriate `doXXX()` method.',
+                'explanation' => "service().",
             ],
-            // Question 34
             [
                 'part' => 'Java Network Programming & UDP',
-                'text' => 'Which class in `java.net` represents an individual data payload packet with destination IP address and port in UDP communications?',
-                'options' => ['DatagramPacket', 'DatagramSocket', 'SocketAddress', 'PacketBuffer'],
+                'text' => "The ______ class is used to create datagram packets.",
+                'options' => ['DatagramPacket', 'DatagramSocket', 'Both', 'All', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`DatagramPacket` encapsulates byte data, length, destination IP, and port for connectionless delivery over a `DatagramSocket`.',
+                'explanation' => "DatagramPacket.",
             ],
-            // Question 35
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Can a Java `Map` interface implementation contain duplicate keys?',
-                'options' => [
-                    'True (duplicate keys are allowed in all maps)',
-                    'False (keys must be unique; inserting an existing key overwrites its previous value)'
-                ],
+                'text' => "A Map can contain duplicate keys",
+                'options' => ['True', 'False'],
                 'answer' => 1, // B
-                'explanation' => 'In a Map, keys must be unique. Attempting to insert a duplicate key replaces the existing associated value.',
+                'explanation' => "False.",
             ],
-            // Question 36
             [
                 'part' => 'Java Multithreading',
-                'text' => 'When `thread.start()` is invoked on a Java Thread object, which method is internally scheduled and executed on the new thread of execution?',
-                'options' => ['execute()', 'launch()', 'run()', 'main()'],
+                'text' => "Which method is called internally by Thread start() method?",
+                'options' => ['execute()', 'launch()', 'run()', 'main()', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'Calling `start()` causes the JVM to spawn a new native thread and invoke the `run()` method asynchronously.',
+                'explanation' => "run().",
             ],
-            // Question 37
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which class in `java.sql` is responsible for managing JDBC drivers and establishing database `Connection` objects via `getConnection(url, user, pass)`?',
-                'options' => ['java.sql.Connection', 'java.sql.Statement', 'java.sql.DriverManager', 'java.sql.ResultSet'],
+                'text' => "Which object of java.sql package is responsible to manage registering/unregistering of database drivers?",
+                'options' => ['Connection', 'Statement', 'DriverManager', 'ResultSet', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`DriverManager` acts as the service locator for registered JDBC drivers, negotiating connection strings to produce database connections.',
+                'explanation' => "DriverManager.",
             ],
-            // Question 38
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which Set implementation maintains elements in predictable FIFO insertion order?',
-                'options' => ['TreeSet', 'HashSet', 'LinkedHashSet', 'EnumSet'],
+                'text' => "Which collection class maintains insertion order?",
+                'options' => ['TreeSet', 'HashSet', 'LinkedHashSet', 'All', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`LinkedHashSet` uses a hash table combined with a running doubly-linked list to maintain insertion order.',
+                'explanation' => "LinkedHashSet.",
             ],
-            // Question 39
             [
                 'part' => 'Java Multithreading',
-                'text' => 'When creating a custom thread by extending `Thread` or implementing `Runnable`, which method serves as the entry point containing the thread execution logic?',
-                'options' => ['main()', 'start()', 'run()', 'init()'],
-                'answer' => 2, // C
-                'explanation' => 'The `run()` method defines the code that executes when the thread runs.',
+                'text' => "Which method will contain the body of the thread in Java?",
+                'options' => ['main()', 'start()', 'execute()', 'run()', 'None'],
+                'answer' => 3, // D
+                'explanation' => "run().",
             ],
-            // Question 40
             [
                 'part' => 'Java Network Programming & UDP',
-                'text' => 'Which of the following is TRUE regarding UDP datagram transmission?',
-                'options' => [
-                    'Packets contain source and destination addresses in their headers.',
-                    'Delivery and packet ordering are not guaranteed by the protocol.',
-                    'UDP has lower latency and overhead than TCP.',
-                    'All of the above'
-                ],
-                'answer' => 3, // D
-                'explanation' => 'All statements correctly describe UDP datagram characteristics.',
+                'text' => "Which one of the following is false about client server communication on top of UDP?",
+                'options' => ['Message transferred based on packet info', 'Packet delivery not guaranteed', 'Destination address accessed from established socket', 'Packets may arrive in any order', 'None'],
+                'answer' => 2, // C
+                'explanation' => "UDP is connectionless.",
             ],
-            // Question 41
             [
                 'part' => 'Java Network Programming & Sockets',
-                'text' => 'Which class in `java.net` is used by a server application to listen for incoming client connection requests on a specific TCP port?',
-                'options' => ['Socket', 'ServerSocket', 'DatagramSocket', 'HttpURLConnection'],
-                'answer' => 1, // B
-                'explanation' => '`ServerSocket` binds to a specific TCP port and waits for incoming client requests via its blocking `accept()` method.',
+                'text' => "Which one of the following is not true about client server communication on top of UDP?",
+                'options' => ['Message transferred based on packet info', 'Packet delivery not guaranteed', 'Destination address accessed from established socket', 'Packets may arrive in any order', 'None'],
+                'answer' => 2, // C
+                'explanation' => "UDP is connectionless.",
             ],
-            // Question 42
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'What is the correct sequential order of steps required to execute a query in JDBC: (a) Establish Connection, (b) Execute Query, (c) Load/Register Driver, (d) Create Statement, (e) Process ResultSet, (f) Define Connection URL, (g) Close Connection?',
-                'options' => [
-                    'c -> f -> a -> d -> b -> e -> g',
-                    'c -> f -> d -> b -> a -> e -> g',
-                    'a -> c -> f -> d -> b -> e -> g',
-                    'd -> c -> a -> f -> b -> e -> g'
-                ],
+                'text' => "The steps given below are a set of unordered activities used in JDBC. Write the correct order.",
+                'options' => ['c→f→a→d→b→e→g', 'c→f→d→b→a→e→g', 'c→f→a→d→e→b→g', 'c→f→a→e→d→b→g', 'None'],
                 'answer' => 0, // A
-                'explanation' => '1. Load Driver (c) -> 2. Define URL (f) -> 3. Establish Connection (a) -> 4. Create Statement (d) -> 5. Execute Query (b) -> 6. Process Results (e) -> 7. Close Connection (g).',
+                'explanation' => "Load driver→Define URL→Establish connection→Create Statement→Execute query→Process results→Close.",
             ],
-            // Question 43
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which Java Collections Framework interface represents a mapping structure storing data as Key-Value pairs?',
-                'options' => ['List', 'Set', 'Map', 'Collection'],
+                'text' => "Which interface provides key-value pair?",
+                'options' => ['List', 'Set', 'Map', 'Collection', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`Map<K, V>` maps unique keys to values.',
+                'explanation' => "Map.",
             ],
-            // Question 44
             [
                 'part' => 'Network Protocols & Sockets',
-                'text' => 'Which statement accurately describes Port Numbers and IP Addresses in network programming?',
-                'options' => [
-                    'An IP address identifies a specific physical or virtual machine host on a network, while a Port Number identifies a specific communicating application process / service on that host.',
-                    'Port numbers identify host hardware; IP addresses identify software processes.',
-                    'TCP uses IP addresses only; UDP uses port numbers only.',
-                    'Port numbers are 128-bit hexadecimal strings.'
-                ],
-                'answer' => 0, // A
-                'explanation' => 'An IP address routes traffic to the target host; the Port number directs incoming transport packets to the specific target application process.',
+                'text' => "Which one of the following is true about port number and IP address?",
+                'options' => ['Port number for computer machines', 'IP address for servers within machine', 'Only IP required for TCP', 'Port number in dotted quad', 'None'],
+                'answer' => 4, // E
+                'explanation' => "None.",
             ],
-            // Question 45
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which collection interfaces disallow duplicate entries in their storage model?',
-                'options' => ['Set (disallows duplicate elements) and Map (disallows duplicate keys)', 'List and Queue', 'ArrayList and Vector', 'LinkedList and Stack'],
-                'answer' => 0, // A
-                'explanation' => '`Set` prohibits duplicate element values, and `Map` prohibits duplicate key entries.',
+                'text' => "Which Interface does not allow duplicates?",
+                'options' => ['List', 'Set', 'Map', 'SortedMap', 'None'],
+                'answer' => 1, // B
+                'explanation' => "Set and SortedMap.",
             ],
-            // Question 46
             [
                 'part' => 'Network Protocols (TCP vs UDP)',
-                'text' => 'Which of the following statements is FALSE regarding the TCP protocol?',
-                'options' => [
-                    'TCP stands for Transmission Control Protocol.',
-                    'TCP is a connection-oriented protocol using a three-way handshake.',
-                    'TCP is an unreliable protocol that does not perform packet retransmission or flow control.',
-                    'TCP uses sliding window flow control and sequence numbers.'
-                ],
+                'text' => "Which one of the following not true about TCP protocol?",
+                'options' => ['Transmission Control Protocol', 'Connection oriented', 'Does not allow reliable communication', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'TCP is a highly reliable protocol providing error checking, acknowledgments, retransmission, and flow control.',
+                'explanation' => "TCP allows reliable communication.",
             ],
-            // Question 47
             [
                 'part' => 'Java Collections & Concurrency',
-                'text' => 'Which legacy List implementation in Java has synchronized methods for thread safety?',
-                'options' => ['ArrayList', 'LinkedList', 'Vector', 'ArrayDeque'],
+                'text' => "Which of these is synchronized?",
+                'options' => ['ArrayList', 'LinkedList', 'Vector', 'All', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`Vector` is synchronized on each operation. `ArrayList` and `LinkedList` are non-synchronized.',
+                'explanation' => "Vector.",
             ],
-            // Question 48
             [
                 'part' => 'Java Collections Framework',
-                'text' => 'Which of the following core collection types guarantees that elements are maintained strictly in their index-based insertion order?',
-                'options' => ['List (e.g. ArrayList, LinkedList)', 'HashSet', 'TreeSet', 'HashMap'],
+                'text' => "Which of these maintains insertion order?",
+                'options' => ['List', 'Set', 'All', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`List` represents an ordered sequence where elements are stored and retrieved by integer indices corresponding to insertion order.',
+                'explanation' => "List.",
             ],
-            // Question 49
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'In JDBC, which utility class manages the registration of database drivers and provides database connection factory methods?',
-                'options' => ['java.sql.Connection', 'java.sql.DriverManager', 'java.sql.Statement', 'java.sql.ResultSet'],
+                'text' => "Which class is responsible for managing loading and unloading of database drivers?",
+                'options' => ['Connection', 'DriverManager', 'Statement', 'ResultSet', 'None'],
                 'answer' => 1, // B
-                'explanation' => '`DriverManager` tracks loaded JDBC drivers and creates database `Connection` objects.',
+                'explanation' => "DriverManager.",
             ],
-            // Question 50
             [
                 'part' => 'Java Multithreading & Priorities',
-                'text' => 'What is the maximum thread priority integer value defined in `Thread.MAX_PRIORITY` in Java?',
-                'options' => ['1', '5', '10', '100'],
+                'text' => "What is maximum thread priority in Java?",
+                'options' => ['12', '5', '10', '8', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'Java thread priorities range from `Thread.MIN_PRIORITY` (1) to `Thread.NORM_PRIORITY` (5) up to `Thread.MAX_PRIORITY` (10).',
+                'explanation' => "10.",
             ],
         ];
 

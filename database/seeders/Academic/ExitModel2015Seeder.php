@@ -97,826 +97,689 @@ class ExitModel2015Seeder extends Seeder
         $questions = [
             [
                 'part' => 'Multimedia Systems & Audio/Video',
-                'text' => 'Which one of the following cannot be static media?',
+                'text' => "Which cannot be static media?",
                 'options' => ['Alphanumeric data', 'Animation', 'Graphics', 'Still images'],
                 'answer' => 1, // B
-                'explanation' => 'Animation is dynamic (time-dependent) continuous media, whereas text, graphics, and still images are static media.',
+                'explanation' => "Animation is dynamic (time-dependent) media.",
             ],
             [
                 'part' => 'Multimedia Systems & Audio/Video',
-                'text' => 'The presentation of a (usually interactive) computer application, incorporating media elements such as text, graphics, video, animation and sound on a computer is:',
+                'text' => "The presentation of a computer application incorporating media elements is:",
                 'options' => ['Multimedia', 'Human machine interaction', 'Human computer interaction', 'Geographic information systems'],
                 'answer' => 0, // A
-                'explanation' => 'Multimedia refers to the integration of text, graphics, video, animation, and audio into computer-driven applications.',
+                'explanation' => "Multimedia integrates text, graphics, video, animation, sound.",
             ],
             [
                 'part' => 'Information Security & Cryptography',
-                'text' => 'Any event that results in a violation of any of the confidentiality, integrity, or availability (CIA) security tenets is a:',
+                'text' => "Any event that results in a violation of CIA tenets is a:",
                 'options' => ['Risk management', 'Authentication', 'Security breach', 'Access control'],
                 'answer' => 2, // C
-                'explanation' => 'A security breach is an incident that leads to unauthorized access, compromise, or violation of CIA triad security principles.',
+                'explanation' => "Security breach violates CIA.",
             ],
             [
                 'part' => 'Information Systems & E-Business',
-                'text' => 'The primary information technology infrastructure that supports the e-business applications inside of many companies is:',
-                'options' => ['Internet', 'Intranet', 'Extranet', 'Public switched network'],
+                'text' => "The primary IT infrastructure that supports e-business applications is:",
+                'options' => ['Internet', 'Intranet'],
                 'answer' => 1, // B
-                'explanation' => 'An intranet is a private internal enterprise network infrastructure supporting internal operations, communication, and e-business applications.',
+                'explanation' => "Intranet supports internal e-business.",
             ],
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'If we say the Employee table is created under a database called XY-company; how can we create this database using an SQL statement?',
+                'text' => "How can we create database XY-company using SQL?",
                 'options' => ['Create table XY-company;', 'Add database XY-company;', 'Create XY-company database;', 'Create database XY-company;'],
                 'answer' => 3, // D
-                'explanation' => 'The SQL statement to create a new database is `CREATE DATABASE database_name;`.',
+                'explanation' => "Create database XY-company;",
             ],
             [
                 'part' => 'Machine Learning & Data Mining',
-                'text' => 'If you randomly partition the dataset into two non-overlapping parts like 80% : 20%, these two parts are used for:',
-                'options' => ['Testing only', 'Testing and training respectively', 'Validation only', 'Training and testing respectively'],
+                'text' => "80%:20% partitioning is used for",
+                'options' => ['Testing only', 'Testing and training respectively', 'None', 'Training and testing respectively'],
                 'answer' => 3, // D
-                'explanation' => 'In standard machine learning holdout evaluation, the larger fraction (80%) is used for model training and the remaining 20% is used for testing/evaluation.',
+                'explanation' => "80% training, 20% testing.",
             ],
             [
                 'part' => 'Artificial Intelligence & Knowledge Representation',
-                'text' => 'The inference mechanism that is used in knowledge represented using a semantic network is:',
+                'text' => "The inference mechanism used in semantic network is:",
                 'options' => ['Syllogism', 'Association', 'Inheritance', 'Equivalence'],
                 'answer' => 2, // C
-                'explanation' => 'Semantic networks use property and relation inheritance along `is-a` and `has-a` taxonomic hierarchies as their primary inference mechanism.',
+                'explanation' => "Inheritance is used in semantic networks.",
             ],
             [
                 'part' => 'IT Project Management & Strategic Alliances',
-                'text' => 'An inter-organizational relationship that affords one or more companies in the relationship a strategic advantage is called a:',
-                'options' => ['Strategic alliance', 'Outsourcing alliance', 'In-house alliance', 'Vendor lock-in'],
+                'text' => "An inter-organizational relationship that affords strategic advantage",
+                'options' => ['Strategic alliance', 'Outsourcing alliance', 'In-house alliance', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'A strategic alliance is a formal cooperative relationship between organizations to achieve mutual strategic competitive advantages.',
+                'explanation' => "Strategic alliance.",
             ],
             [
                 'part' => 'IT Project Management & Operations',
-                'text' => 'The ratio of input facilities and resources to the outputs of new products and services in a project/enterprise is:',
+                'text' => "The ratio of input facilities and outputs of new products is:",
                 'options' => ['Efficiency', 'Productivity', 'Fertility', 'Quality'],
                 'answer' => 1, // B
-                'explanation' => 'Productivity is defined as the measure of output goods/services generated per unit of resource input.',
+                'explanation' => "Productivity = outputs/inputs.",
             ],
             [
                 'part' => 'Information Retrieval & Text Processing',
-                'text' => 'Among the following, all are true about the vector space model of an information retrieval system EXCEPT:',
-                'options' => [
-                    'Similarity measurement (e.g. Cosine similarity) is used to rank documents by closeness of vectors to the query',
-                    'It strictly uses binary 0 or 1 for absence or presence of documents',
-                    'Queries and documents are represented as term weighted vectors (e.g. TF-IDF)',
-                    'It maps documents and queries into a high-dimensional term-document vector space'
-                ],
+                'text' => "One is true about vector space model except",
+                'options' => ['Similarity measurement', 'Uses 0 or 1 for absence/presence', 'Queries and documents as weighted vectors', 'Maps into term-document vector space'],
                 'answer' => 1, // B
-                'explanation' => 'The vector space model uses continuous real-valued weights (such as TF-IDF) rather than strict binary 0/1 values (which characterizes the Boolean model).',
+                'explanation' => "VSM uses weighted vectors, not binary 0/1.",
             ],
             [
                 'part' => 'Object-Oriented Programming & Design',
-                'text' => 'A level of design visibility which can only be invoked by methods within the class in which it is defined, and is NOT accessible by subclasses, is:',
+                'text' => "A level of design visibility which can only be invoked by other methods in the class?",
                 'options' => ['Public', 'Extended', 'Private', 'Protected'],
                 'answer' => 2, // C
-                'explanation' => '`private` access modifier restricts visibility strictly to the declaring class, hiding it from subclasses and outside classes.',
+                'explanation' => "Private members accessible only within same class.",
             ],
             [
                 'part' => 'IT Project Management & Team Dynamics',
-                'text' => 'In which Tuckman team development phase do heated discussions, conflict over roles, and struggles for team leadership occur?',
+                'text' => "In which phase of project team do heated discussions and struggle for leadership occur?",
                 'options' => ['Norming', 'Performing', 'Storming', 'Forming'],
                 'answer' => 2, // C
-                'explanation' => 'In Tuckman\'s stages of group development, the Storming phase is marked by interpersonal conflict, differing opinions, and competition for leadership.',
+                'explanation' => "Storming phase = conflicts and leadership struggles.",
             ],
             [
                 'part' => 'Software Engineering & Design Reviews',
-                'text' => 'Why are software design work products required to be reviewed at each stage of design?',
-                'options' => ['Clarity', 'Correctness', 'Completeness', 'All of the above'],
+                'text' => "Why software design work products need to be reviewed?",
+                'options' => ['Clarity', 'Correctness', 'Completeness', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Design reviews verify clarity, correctness, architectural consistency, and completeness before coding begins.',
+                'explanation' => "All are reasons for review.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'Which JavaScript DOM method is used to access an HTML element by its unique identifier attribute?',
+                'text' => "Which JavaScript method accesses HTML element by id?",
                 'options' => ['document.getElementById()', 'document.getElementByID()', 'document.ElementById()', 'document.getElementById'],
                 'answer' => 0, // A
-                'explanation' => '`document.getElementById(\'id\')` is the exact, case-sensitive JavaScript DOM method.',
+                'explanation' => "document.getElementById().",
             ],
             [
                 'part' => 'Software Quality & Project Management',
-                'text' => 'Evaluating overall project performance on a regular basis to provide confidence that the project will satisfy the relevant quality standards is:',
+                'text' => "Evaluating overall project performance to ensure quality standards is:",
                 'options' => ['Quality planning', 'Quality analysis', 'Quality assurance', 'Quality control'],
                 'answer' => 2, // C
-                'explanation' => 'Quality Assurance (QA) is the systematic process of evaluating project processes and performance to ensure quality standards are met.',
+                'explanation' => "Quality assurance.",
             ],
             [
                 'part' => 'Information Retrieval & Text Processing',
-                'text' => 'In an Information Retrieval system, representing a document as an unordered collection of index terms and word frequencies is known as:',
+                'text' => "Index terms which represent a document as searchable is:",
                 'options' => ['Structures', 'Corpus', 'Vectors', 'Bag of words'],
                 'answer' => 3, // D
-                'explanation' => 'The Bag of Words (BoW) model represents text by word occurrences, disregarding grammar and word order.',
+                'explanation' => "Bag of words = collection of index terms.",
             ],
             [
                 'part' => 'Information Theory & Data Compression',
-                'text' => 'A branch of information theory and computer science that reduces the volume of data required to represent and transmit information is:',
+                'text' => "A branch of information theory which minimizes information to be transmitted is:",
                 'options' => ['Data compression', 'Data backup', 'Data recovery', 'Data restoration'],
                 'answer' => 0, // A
-                'explanation' => 'Data compression encodes data using fewer bits than original representation to minimize storage and transmission bandwidth.',
+                'explanation' => "Data compression reduces transmitted information.",
             ],
             [
                 'part' => 'Programming Fundamentals & Data Types',
-                'text' => 'If you want to store and manipulate truth-value logical expressions in a program, which data type is used?',
+                'text' => "Which data type helps store Boolean expressions?",
                 'options' => ['double', 'boolean', 'int', 'String'],
                 'answer' => 1, // B
-                'explanation' => 'The `boolean` (or `bool`) data type represents the two truth values: `true` and `false`.',
+                'explanation' => "boolean stores true/false.",
             ],
             [
                 'part' => 'Systems Analysis & Design',
-                'text' => 'Among the following, which statement is FALSE regarding systems analysis?',
-                'options' => [
-                    'It focuses on understanding the problem space rather than specifying the technical solution',
-                    'It is the process of dissecting a system into its constituent components',
-                    'It is about problem discovery and requirement gathering',
-                    'It is all about how to technically construct the system rather than what business problem to solve'
-                ],
+                'text' => "Among the following one is false regarding system analysis.",
+                'options' => ['Problem rather than solution', 'Separating system into components', 'Discovery of solution rather than invention', 'How to solve rather than what to solve'],
                 'answer' => 3, // D
-                'explanation' => 'Systems analysis focuses on "what" needs to be done (requirements), whereas systems design focuses on "how" to implement the technical solution.',
+                'explanation' => "System analysis focuses on \"what\" not \"how\".",
             ],
             [
                 'part' => 'Artificial Intelligence & Logic',
-                'text' => 'Suppose A → B where A and B are propositions. Given that A is true, inferring that B is true uses which rule of inference?',
-                'options' => ['Modus Ponens', 'Resolution', 'Syllogism', 'Modus Tollens'],
+                'text' => "If A→B, Given A, output B. What inference method?",
+                'options' => ['Modus Ponens', 'Resolution', 'Syllogism', 'Modus tollens'],
                 'answer' => 0, // A
-                'explanation' => 'Modus Ponens states: If statement A implies B (A → B) and premise A is true, then conclusion B necessarily holds.',
+                'explanation' => "Modus Ponens.",
             ],
             [
                 'part' => 'Information Systems & Enterprise Architecture',
-                'text' => 'A type of information system that processes operational business transactions, updates transactional databases, and produces routine operational documents is:',
-                'options' => ['Management Information System (MIS)', 'Process Control System (PCS)', 'Transaction Processing System (TPS)', 'Decision Support System (DSS)'],
+                'text' => "Type of IS which processes business transactions and produces business documents:",
+                'options' => ['Management information systems', 'Process control systems', 'Transaction processing systems', 'Management Support System'],
                 'answer' => 2, // C
-                'explanation' => 'Transaction Processing Systems (TPS) handle routine daily operational business transactions (e.g. sales, payroll, reservations).',
+                'explanation' => "Transaction processing systems.",
             ],
             [
                 'part' => 'Artificial Intelligence & Machine Learning',
-                'text' => 'A category of AI designed to handle specific, narrow domain problems without general human reasoning capability is termed as:',
-                'options' => ['Weak AI (Narrow AI)', 'Strong AI', 'General AI (AGI)', 'Deep Superintelligence'],
+                'text' => "A type of AI that tries to automate problems based on specific area is:",
+                'options' => ['Weak AI', 'Strong AI', 'General AI', 'Deep AI'],
                 'answer' => 0, // A
-                'explanation' => 'Weak AI (or Narrow AI) is focused on performing dedicated specific tasks (e.g., chess engine, spam filter, image classifier).',
+                'explanation' => "Weak AI (narrow AI) targets specific tasks.",
             ],
             [
                 'part' => 'Multimedia Systems & Graphic Formats',
-                'text' => 'Most continuous-tone multimedia image and streaming media formats (like JPEG, MP3, MPEG) primarily use:',
-                'options' => ['Lossy compression', 'Lossless compression', 'Uncompressed raw format', 'Run-length only compression'],
+                'text' => "Most multimedia graphic formats use:",
+                'options' => ['Lossy compression', 'Lossless compression', 'Uncompressed', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Lossy compression achieves high compression ratios by discarding perceptual redundancies that are imperceptible to human vision/hearing.',
+                'explanation' => "Most use lossy (JPEG, MP3, MP4).",
             ],
             [
                 'part' => 'Knowledge Management Systems',
-                'text' => 'According to the SECI knowledge creation model (Nonaka & Takeuchi), how does knowledge management facilitate employee learning?',
-                'options' => ['Through externalization', 'By socialization and internalization', 'Via workforce reduction', 'Through externalization, socialization, combination, and internalization (A and B)'],
+                'text' => "How knowledge management facilitates employee learning?",
+                'options' => ['Through externalization', 'By socialization and internalization', 'Via reduce employees', 'A and B'],
                 'answer' => 3, // D
-                'explanation' => 'The SECI model consists of Socialization, Externalization, Combination, and Internalization to facilitate enterprise learning.',
+                'explanation' => "Externalization + socialization/internalization.",
             ],
             [
                 'part' => 'Information Security & Remote Access',
-                'text' => 'Which of the following are common security threats and vulnerabilities in the remote access domain of an IT infrastructure?',
-                'options' => [
-                    'Brute-force password and dictionary attacks on authentication endpoints',
-                    'Strict multi-factor authentication policies',
-                    'Data leakage from unencrypted sessions or lost client mobile devices',
-                    'Both A and C are major remote access threats'
-                ],
+                'text' => "Common threats in remote access domain?",
+                'options' => ['Brute-force password attacks', 'Authorized remote access', 'Data leakage', 'A and C'],
                 'answer' => 3, // D
-                'explanation' => 'Remote access domains are vulnerable to brute-force credential attacks, eavesdropping, and data loss/leakage on remote end devices.',
+                'explanation' => "Brute-force + data leakage.",
             ],
             [
                 'part' => 'Artificial Intelligence & Expert Systems',
-                'text' => 'A classical Knowledge-Based System (KBS) architecture contains all of the following core components EXCEPT:',
-                'options' => ['User interface', 'Knowledge base', 'Inference engine', 'Unstructured arbitrary raw data table'],
+                'text' => "A knowledge based system contains one of the following except:",
+                'options' => ['User interface', 'Knowledge', 'Inference engine', 'Data'],
                 'answer' => 3, // D
-                'explanation' => 'A Knowledge-Based System fundamentally consists of a Knowledge Base, Inference Engine, and User Interface/Explanation Facility.',
+                'explanation' => "KBS has UI, knowledge base, inference engine (not just \"data\").",
             ],
             [
                 'part' => 'Programming Fundamentals & Control Structures',
-                'text' => 'What is the primary operational difference between a `while` loop and a `do...while` loop?',
-                'options' => [
-                    'A `while` loop tests its condition at the entry point (top), whereas a `do...while` loop tests at the exit point (bottom)',
-                    'A `do...while` loop guarantees execution of its body at least once, whereas a `while` loop may execute zero times',
-                    'A `while` loop cannot use boolean conditions',
-                    'Both A and B are true'
-                ],
+                'text' => "Difference between do while loop and while loop?",
+                'options' => ['While tests at top, do-while at bottom', 'Do-while executes at least once', 'Do-while tests at top', 'A and B'],
                 'answer' => 3, // D
-                'explanation' => '`while` is a pre-test loop (may execute 0 times); `do-while` is a post-test loop (always executes at least once).',
+                'explanation' => "Both A and B are correct.",
             ],
             [
                 'part' => 'Information Security & Identity Management',
-                'text' => 'The process of a user presenting identifying information (such as a username, account ID, or badge number) to a system is known as:',
-                'options' => ['Authentication', 'Identification', 'Authorization', 'Accounting'],
+                'text' => "Providing identifying information such as username is known as:",
+                'options' => ['Authentication', 'Identification'],
                 'answer' => 1, // B
-                'explanation' => 'Identification is the assertion of identity (who you claim to be); Authentication is the verification of that claim (proof via password, certificate, biometric).',
+                'explanation' => "Identification = providing identity.",
             ],
             [
                 'part' => 'Human Resource Management & Job Design',
-                'text' => 'A job design strategy that combines multiple different tasks at the same organizational level (horizontal expansion) to an employee\'s duties is:',
-                'options' => ['Job enrichment', 'Job enlargement', 'Job rotation', 'Job specification'],
+                'text' => "______ is job design technique which integrates tasks at same level horizontally.",
+                'options' => ['Job enrichment', 'Job enlargement', 'Job redesign', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'Job enlargement expands the number of tasks horizontally at the same level, whereas job enrichment adds depth and autonomy vertically.',
+                'explanation' => "Job enlargement = horizontal task integration.",
             ],
             [
                 'part' => 'Information Security & Cryptography',
-                'text' => 'Using the identical secret key to encrypt plaintext and decrypt ciphertext is referred to as:',
-                'options' => ['Symmetric key cryptography', 'Asymmetric key cryptography', 'Private/Secret key encryption', 'Both A and C are correct'],
+                'text' => "Using same key to encrypt and decrypt is:",
+                'options' => ['Symmetric key ciphers', 'Asymmetric key cipher', 'Private key encryption', 'A and C'],
                 'answer' => 3, // D
-                'explanation' => 'Symmetric-key cryptography (also called secret-key or private-key cryptography) uses the same key for both encryption and decryption.',
+                'explanation' => "Symmetric = private key encryption.",
             ],
             [
                 'part' => 'Computer Networks & Digital Media',
-                'text' => 'A type of digital convergence involving the shared utilization of physical network infrastructure (such as broadband cables, fiber optics, routers) for voice, video, and data is:',
+                'text' => "A type of digital convergence using physical network infrastructures is:",
                 'options' => ['Service convergence', 'Market convergence', 'Network convergence', 'Industry convergence'],
                 'answer' => 2, // C
-                'explanation' => 'Network convergence is the coexistence and consolidation of telephone, video, and data communication over a single shared IP network infrastructure.',
+                'explanation' => "Network convergence.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'What is the output rendered by the following JavaScript snippet: `var IP = 10; IP *= 5; document.getElementById("Exitexam").innerHTML = IP;`?',
+                'text' => "Output of JavaScript code? (var IP = 10; IP *= 5;)",
                 'options' => ['15', '50', '105', 'Undefined'],
                 'answer' => 1, // B
-                'explanation' => 'The compound multiplication assignment `IP *= 5` calculates `10 * 5 = 50`.',
+                'explanation' => "The compound assignment IP *= 5 computes 10 * 5 = 50.",
             ],
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'What is the dotted decimal subnet mask for the IPv4 prefix length 172.16.5.10/28?',
-                'options' => ['255.255.255.224', '255.255.255.240', '255.255.255.192', '255.255.255.248'],
+                'text' => "Full subnet mask for 172.16.5.10/28?",
+                'options' => ['255.255.255.224', '255.255.255.240', '255.255.255.190', '255.255.255.248'],
                 'answer' => 1, // B
-                'explanation' => '/28 has 28 contiguous 1-bits: 24 bits = 255.255.255.0, plus 4 bits in 4th octet (128+64+32+16 = 240) -> 255.255.255.240.',
+                'explanation' => "/28 = 255.255.255.240.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'Which statement is correct about embedding JavaScript into an HTML document?',
-                'options' => [
-                    'The `<script>` tag can be placed inside either the `<head>` or `<body>` element',
-                    'JavaScript can only be written inside external CSS files',
-                    'JavaScript must strictly reside in the `<title>` tag',
-                    'The `<onclick>` tag replaces the `<html>` root'
-                ],
-                'answer' => 0, // A
-                'explanation' => '`<script>` tags can be positioned within the `<head>` or at the bottom of the `<body>` of an HTML document.',
+                'text' => "Which statement is correct about adding JavaScript to HTML?",
+                'options' => ['onclick inside head or body', 'style tag', 'script tag can be in head or body', 'const keyword'],
+                'answer' => 2, // C
+                'explanation' => "<script> can be in head or body.",
             ],
             [
                 'part' => 'Database Systems & Relational Model',
-                'text' => 'In relational database integrity rules, the constraint that prohibits Primary Key columns from containing NULL values is known as:',
-                'options' => ['Entity integrity', 'Referential integrity', 'Domain integrity', 'User-defined integrity'],
+                'text' => "In database integrity if column does not accept null value, which integrity?",
+                'options' => ['Entity integrity', 'Required data', 'Domain integrity', 'Referential integrity'],
                 'answer' => 0, // A
-                'explanation' => 'Entity Integrity states that every base relation must have a primary key and no primary key attribute can be NULL.',
+                'explanation' => "Entity integrity = no NULL in primary key.",
             ],
             [
                 'part' => 'Information Security & Risk Management',
-                'text' => 'Why is it practically impossible to eliminate all security vulnerabilities permanently in modern information systems?',
-                'options' => [
-                    'Continuous innovation introduces new technologies with unforeseen vulnerabilities',
-                    'Threat actors continuously develop more sophisticated tools and exploits',
-                    'Security is often retrofitted rather than designed into systems from the start',
-                    'All of the above factors contribute'
-                ],
+                'text' => "Correct reason about problems of avoiding all security problems once for all?",
+                'options' => ['Rapid innovation generates new vulnerabilities', 'Information security second thought', 'More effective attack techniques', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Emerging technologies, evolving attacker capabilities, human factors, and complexity make total permanent security unattainable.',
+                'explanation' => "All contribute to impossible \"solve once\" goal.",
             ],
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'The network engineering practice of dividing a large IP address block into smaller, distinct sub-networks for internal routing efficiency is called:',
-                'options' => ['Supernetting', 'Network Address Translation', 'Subnetting', 'Encapsulation'],
+                'text' => "Allowing block of addresses to be split into several parts while acting like single network is called:",
+                'options' => ['Internet Protocol', 'Classless Inter-Domain Routing', 'Subnetting', 'subnet mask'],
                 'answer' => 2, // C
-                'explanation' => 'Subnetting partitions a single large network address space into multiple logical subnetworks.',
+                'explanation' => "Subnetting.",
             ],
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'Given the CIDR notation 192.16.5.110/27, how many bits are used for the Network ID and Host ID respectively?',
-                'options' => [
-                    '27 bits identify the network; 5 bits identify the host',
-                    '24 bits identify the network; 8 bits identify the host',
-                    '29 bits identify the network; 3 bits identify the host',
-                    '5 bits identify the network; 27 bits identify the host'
-                ],
+                'text' => "Address: 192.16.5.1110/27. How many bits identify network and host?",
+                'options' => ['27 network; 5 host', '29 network; 5 host', '30 network; 5 host', '5 network; 27 host'],
                 'answer' => 0, // A
-                'explanation' => 'IPv4 addresses have 32 total bits. /27 designates 27 network prefix bits and 32 - 27 = 5 host bits.',
+                'explanation' => "/27 = 27 network, 5 host bits.",
             ],
             [
                 'part' => 'C++ Programming & Data Structures',
-                'text' => 'Which of the following is the valid syntax for defining a `struct` in C++?',
-                'options' => [
-                    'struct Student { int id; char name[15]; };',
-                    'structure Student { int id; char name[15]; }',
-                    'struct Student ( int id, char name[15] );',
-                    'define struct Student { int id; char name[15]; }'
-                ],
+                'text' => "Correct syntax for defining structure in C++?",
+                'options' => ['struct struct-name { int id; char name[15]; };', 'struct struct-name id: name[15];', 'structure struct-name char id: name[15];'],
                 'answer' => 0, // A
-                'explanation' => 'In C++, structures are defined using `struct StructName { member declarations; };` ending with a semicolon.',
+                'explanation' => "Correct C++ struct syntax.",
             ],
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'Which SQL DDL statement is valid for creating an Employee table?',
-                'options' => [
-                    'Create Employee table (ID int, First_Name varchar(25), Last_Name varchar(25), Sex char(1));',
-                    'Add table Employee (ID int, First_Name varchar(25), Last_Name varchar(25), Sex char(1));',
-                    'CREATE TABLE Employee (ID int, First_Name varchar(25), Last_Name varchar(25), Sex char(1));',
-                    'Make Table Employee (ID int, First_Name varchar(25));'
-                ],
-                'answer' => 2, // C
-                'explanation' => 'The standard SQL syntax is `CREATE TABLE TableName (column1 datatype, column2 datatype, ...);`.',
+                'text' => "Which SQL statement is correct to create this table?",
+                'options' => ['Create Employee table (...)', 'Add table Employee (...)', 'Create tables Employee (...)', 'Create table Employee (...)'],
+                'answer' => 3, // D
+                'explanation' => "CREATE TABLE Employee (...).",
             ],
             [
                 'part' => 'Object-Oriented Programming & Inheritance',
-                'text' => 'Which of the following statements is TRUE regarding object-oriented inheritance in Java/C++?',
-                'options' => [
-                    'Superclass constructors are NOT inherited as class members by subclasses',
-                    'A "has-a" relationship is modeled using inheritance',
-                    'Subclasses can directly access private fields of their parent without getter/setter methods',
-                    'Constructors are inherited automatically in public inheritance'
-                ],
+                'text' => "Which is true about inheritance?",
+                'options' => ['Superclass constructors are not inherited', 'has-a relationship via inheritance', 'Subclass redefines → overload', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Constructors belong uniquely to the class that declares them and are invoked (via `super()`), not inherited as class members.',
+                'explanation' => "Constructors are NOT inherited.",
             ],
             [
                 'part' => 'Programming Fundamentals & String Manipulation',
-                'text' => 'In standard string libraries (Java, Python, JS), which method returns a new string where matching character patterns or substrings are substituted?',
-                'options' => ['toUpperCase()', 'trim()', 'replace()', 'substring()'],
+                'text' => "Which string method returns a new string that replaces first matching substring?",
+                'options' => ['toUpperCase()', 'trim()', 'replace()'],
                 'answer' => 2, // C
-                'explanation' => 'The `replace()` (or `replaceAll()`) method substitutes occurrences of target characters/substrings with a replacement string.',
+                'explanation' => "replace() substitutes substring.",
             ],
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'What is the maximum number of assignable host IP addresses on a subnet using the 255.255.255.192 (/26) subnet mask?',
-                'options' => ['62', '64', '30', '126'],
+                'text' => "Maximum number of IP addresses on subnet using 255.255.255.192?",
+                'options' => ['62', '32', '55', '60'],
                 'answer' => 0, // A
-                'explanation' => 'A /26 subnet leaves 6 host bits ($2^6 = 64$ total addresses). Subtracting 2 for Network ID and Broadcast yields 62 usable host addresses.',
+                'explanation' => "/26 = 2^6 - 2 = 62 usable hosts.",
             ],
             [
                 'part' => 'Software Engineering & OOAD',
-                'text' => 'Which of the following represent typical input analysis artifacts used when constructing an Object-Oriented Design (OOD)?',
-                'options' => ['Domain / Conceptual model', 'Use case descriptions and scenarios', 'User interface prototypes', 'All of the above'],
+                'text' => "Typical input artifacts for object-oriented design?",
+                'options' => ['Conceptual model', 'Use case', 'User interface', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'OOD uses domain models, use cases, UI requirements, and interaction specifications as core inputs.',
+                'explanation' => "All are OOD input artifacts.",
             ],
             [
                 'part' => 'Machine Learning & Ensemble Methods',
-                'text' => 'What is ensemble modeling in machine learning?',
-                'options' => [
-                    'Combining multiple learning algorithms or models to obtain better predictive performance than any individual constituent model',
-                    'Aggregating statistical models to produce a robust consensus prediction',
-                    'A technique to intentionally decrease model accuracy',
-                    'Both A and B accurately describe ensemble modeling'
-                ],
+                'text' => "What is ensemble modeling in machine learning?",
+                'options' => ['Combining multiple ML models', 'Combining statistical techniques', 'Use combination to decrease accuracy', 'A and B'],
                 'answer' => 3, // D
-                'explanation' => 'Ensemble methods (like Bagging, Boosting, Random Forests) combine diverse models to improve generalization and predictive accuracy.',
+                'explanation' => "A and B (combine models for better predictions).",
             ],
             [
                 'part' => 'Artificial Intelligence & Intelligent Agents',
-                'text' => 'In Artificial Intelligence, an entity that perceives its environment through sensors and acts upon that environment via actuators is an:',
-                'options' => ['Actor', 'Agent', 'Automaton', 'Algorithm'],
+                'text' => "Anything that perceives environment through sensors and acts through actuators is:",
+                'options' => ['Actor', 'Agent'],
                 'answer' => 1, // B
-                'explanation' => 'Russell & Norvig define an Intelligent Agent as anything that perceives its environment through sensors and acts upon it through actuators.',
+                'explanation' => "Agent.",
             ],
             [
                 'part' => 'Knowledge Management Systems',
-                'text' => 'Which of the following is a major business justification for implementing organizational knowledge sharing systems?',
-                'options' => [
-                    'To reduce corporate profitability',
-                    'To increase customer satisfaction, employee productivity, and organizational retention of expertise',
-                    'To lengthen product time-to-market',
-                    'To restrict communication between departments'
-                ],
+                'text' => "Good reason for applying knowledge sharing systems?",
+                'options' => ['Minimize profit', 'Increase customer gratification', 'Unhurried time to market', 'A and C'],
                 'answer' => 1, // B
-                'explanation' => 'Knowledge management systems retain intellectual capital, prevent knowledge loss, and accelerate innovation and customer satisfaction.',
+                'explanation' => "Increase customer satisfaction/retention.",
             ],
             [
                 'part' => 'Information Theory & Data Compression',
-                'text' => 'A lossless data compression algorithm that replaces consecutive sequences of identical data bytes with a single data value and count is:',
-                'options' => ['Run-Length Encoding (RLE)', 'Lempel-Ziv-Welch (LZW)', 'Huffman Coding', 'Arithmetic Coding'],
+                'text' => "Entropy coding algorithm which replaces sequence of same consecutive bytes with number of occurrences:",
+                'options' => ['Run-length Encoding', 'Lempel-Ziv-Welch', 'Huffman', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Run-Length Encoding (RLE) compresses consecutive repeating identical data values (runs) into value-count pairs.',
+                'explanation' => "Run-length Encoding.",
             ],
             [
                 'part' => 'Artificial Intelligence & Search Algorithms',
-                'text' => 'Search strategies in AI that utilize domain-specific heuristic knowledge beyond the problem definition to guide pathfinding are known as:',
-                'options' => ['Uninformed (Blind) Search', 'Informed (Heuristic) Search', 'Depth-First Search', 'Breadth-First Search'],
+                'text' => "In (an) ______ searching strategies, agent uses information available during problem definition.",
+                'options' => ['Depth First Search', 'Informed search', 'Uninformed search'],
                 'answer' => 1, // B
-                'explanation' => 'Informed (heuristic) search algorithms (like A* and Greedy Best-First) evaluate candidate states using heuristic evaluation functions.',
+                'explanation' => "Informed search uses domain knowledge.",
             ],
             [
                 'part' => 'Human Resource Management & Job Design',
-                'text' => 'The organizational process of restructuring tasks, workflows, and responsibilities to better adapt to evolving business environments is:',
-                'options' => ['Job rotation', 'Job redesign', 'Job enlargement', 'Job stagnation'],
+                'text' => "The process of rearranging tasks and responsibilities to better align roles with changing environment is:",
+                'options' => ['Job rotation', 'Job redesign', 'Job enlargement', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'Job redesign alters jobs to enhance productivity, job satisfaction, and alignment with new organizational requirements.',
+                'explanation' => "Job redesign.",
             ],
             [
                 'part' => 'Artificial Intelligence Fundamentals',
-                'text' => 'Artificial Intelligence is broadly defined and categorized in computer science as:',
-                'options' => [
-                    'Systems that think like humans',
-                    'Systems that act like humans (Turing test approach)',
-                    'Systems that think and act rationally (Rational Agent approach)',
-                    'All of the above dimensions of AI definitions'
-                ],
+                'text' => "What is Artificial Intelligence?",
+                'options' => ['Systems that act like humans', 'Systems that think like humans', 'Systems that think rationally', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Classic AI definitions encompass cognitive modeling (thinking humanly), behavioral simulation (acting humanly), and rational agent theory.',
+                'explanation' => "All are AI definitions.",
             ],
             [
                 'part' => 'IT Project Management & Risk Management',
-                'text' => 'Project risks that arise from novel technology, complex system integrations, or insufficient technical competence in the development team are:',
-                'options' => ['Business risks', 'Organizational risks', 'Financial risks', 'Technical risks'],
+                'text' => "Type of risks due to insufficient knowledge of development teams is:",
+                'options' => ['Project risks', 'Business risks', 'Organizational risk', 'Technical risks'],
                 'answer' => 3, // D
-                'explanation' => 'Technical risks stem from software complexity, unproven technologies, technical debt, and skills deficiencies.',
+                'explanation' => "Technical risks.",
             ],
             [
                 'part' => 'Programming Fundamentals & Loops',
-                'text' => 'Which `for` loop correctly computes the sum of all odd integers between 1 and 99 inclusive?',
-                'options' => [
-                    'sum = 0; for (count = 1; count <= 99; count += 2) sum += count;',
-                    'sum = 2; for (count = 1; count <= 99; count += 2) sum += count;',
-                    'sum = 0; for (count = 0; count <= 99; count += 2) sum += count;',
-                    'sum = 0; for (count = 1; count < 99; count++) sum += count;'
-                ],
+                'text' => "Which code correct to sum odd integers between 1 and 99 using for statement?",
+                'options' => ['sum=0; for(count=1; count<=99; count+=2) sum+=count;', 'sum=2; ...', 'sum=5; ...', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Initializing `sum = 0` and iterating `count` starting at 1 with step `+ 2` up to 99 sums $1 + 3 + 5 + ... + 99$.',
+                'explanation' => "sum=0; loop odds with count+=2.",
             ],
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'Which SQL statement deletes all rows from the Employee table quickly and resets high-water marks without deleting the table structure itself?',
-                'options' => ['DROP TABLE Employee;', 'TRUNCATE TABLE Employee;', 'DELETE DATABASE Employee;', 'REMOVE ALL FROM Employee;'],
-                'answer' => 1, // B
-                'explanation' => '`TRUNCATE TABLE Employee` removes all rows from the table while retaining the table schema and column definitions.',
+                'text' => "Which SQL statement deletes all instances without deleting table?",
+                'options' => ['TRUNCATE Employee table', 'DELETE Employee table:', 'DELETE Employee;', 'TRUNCATE table Employee'],
+                'answer' => 3, // D
+                'explanation' => "TRUNCATE table Employee.",
             ],
             [
                 'part' => 'Information Retrieval & Evaluation Metrics',
-                'text' => 'In Information Retrieval evaluation, a relevance judgment that depends directly on the user\'s immediate operational task, context, and current information need is:',
-                'options' => ['Situational relevance', 'Algorithmic relevance', 'Topical relevance', 'Systemic relevance'],
+                'text' => "A relevance judgment of query and document which relates to user's current needs is:",
+                'options' => ['Situational', 'Subjective', 'Dynamic', 'Cognitive'],
                 'answer' => 0, // A
-                'explanation' => 'Situational (or contextual) relevance assesses whether retrieved documents actually satisfy the user\'s situational task requirements.',
+                'explanation' => "Situational relevance.",
             ],
             [
                 'part' => 'Data Mining & Machine Learning',
-                'text' => 'Which resampling techniques are widely used to improve classification accuracy when dealing with heavily imbalanced class distributions in datasets?',
-                'options' => ['Over-sampling the minority class', 'Under-sampling the majority class', 'Feature elimination', 'Both Over-sampling and Under-sampling (e.g. SMOTE)'],
-                'answer' => 3, // D
-                'explanation' => 'Over-sampling (synthesizing/duplicating minority samples) and under-sampling (reducing majority samples) balance training class distributions.',
+                'text' => "Which approaches of improving classification accuracy of class-imbalanced data works by resampling?",
+                'options' => ['Ensemble techniques', 'Over sampling', 'Threshold moving', 'Under sampling'],
+                'answer' => 1, // B
+                'explanation' => "Over sampling and Under sampling.",
             ],
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'Which SQL DML query retrieves every row and every column from the Employee table?',
-                'options' => ['SELECT * FROM Employee;', 'RETRIEVE ALL Employee;', 'SEARCH * IN Employee;', 'GET ALL FROM Employee;'],
+                'text' => "Which SQL statement retrieves all records from table?",
+                'options' => ['SELECT * from Employee;', 'SEARCH * from Employee;', 'SEARCH all from Employee;', 'RETRIEVE from Employee;'],
                 'answer' => 0, // A
-                'explanation' => '`SELECT * FROM Employee;` uses the asterisk wildcard to select all columns for all records.',
-            ],
-            [
-                'part' => 'Digital Media & Technology Convergence',
-                'text' => 'Which of the following are primary driving forces behind digital technology convergence?',
-                'options' => [
-                    'Widespread deployment of high-speed broadband and IP network infrastructure',
-                    'Digitization of media content and common digital compression formats',
-                    'Proliferation of multifunctional connected mobile smart devices',
-                    'All of the above driving forces'
-                ],
-                'answer' => 3, // D
-                'explanation' => 'Broadband ubiquity, digital standards, and connected smart hardware drive digital media convergence.',
+                'explanation' => "SELECT * from Employee;",
             ],
             [
                 'part' => 'Knowledge Management & Expert Systems',
-                'text' => 'The discipline and process of acquiring, eliciting, formalizing, and structuring knowledge from human domain experts or technical documentation into a knowledge base is:',
+                'text' => "The process of building a knowledge base through extracting knowledge from domain expert is called:",
                 'options' => ['Knowledge sharing', 'Knowledge engineering', 'Knowledge application', 'Knowledge storage'],
                 'answer' => 1, // B
-                'explanation' => 'Knowledge Engineering involves knowledge elicitation from human experts and formalizing it into automated rules or ontological models.',
+                'explanation' => "Knowledge engineering.",
             ],
             [
                 'part' => 'Object-Oriented Programming & Access Modifiers',
-                'text' => 'A design access visibility level where class members are accessible within the declaring class and all its derived subclasses, but hidden from unrelated external classes, is:',
-                'options' => ['private', 'protected', 'public', 'package-private'],
+                'text' => "A level of design visibility when method provides behavior needed internally within class hierarchy:",
+                'options' => ['Private', 'Protected', 'Public', 'Extended'],
                 'answer' => 1, // B
-                'explanation' => '`protected` access permits accessibility within the class package and by all subclasses in the inheritance hierarchy.',
+                'explanation' => "Protected.",
             ],
             [
                 'part' => 'Software Engineering & Architecture Principles',
-                'text' => 'The degree of interdependence and mutual reliance between software modules, classes, or subsystems is known as:',
-                'options' => ['Cohesion', 'Coupling', 'Polymorphism', 'Encapsulation'],
-                'answer' => 1, // B
-                'explanation' => 'Coupling measures the degree of dependency between modules (low/loose coupling is desired for modular design).',
+                'text' => "A measure of how much two items are interrelated is:",
+                'options' => ['Cohesion', 'Driving', 'Linking', 'Coupling'],
+                'answer' => 3, // D
+                'explanation' => "Coupling.",
             ],
             [
                 'part' => 'Multimedia Systems & User Interaction',
-                'text' => 'A multimedia application that allows the user active control over the navigation sequence, presentation pace, and interactive elements is called:',
-                'options' => ['Linear multimedia', 'Interactive (non-linear) multimedia', 'Static media', 'Broadcast media'],
-                'answer' => 1, // B
-                'explanation' => 'Interactive multimedia enables two-way user engagement and user-directed navigation.',
+                'text' => "A type of multimedia in which user is given option of controlling elements is:",
+                'options' => ['Hyper media', 'Lower media', 'Interactive multimedia', 'Traditional multimedia'],
+                'answer' => 2, // C
+                'explanation' => "Interactive multimedia.",
             ],
             [
                 'part' => 'C++ Programming & File I/O',
-                'text' => 'In C++ standard file stream processing (`<fstream>`), which mode flag is used to open a file for output/writing operations?',
-                'options' => ['ios::in', 'ios::ate', 'ios::out', 'ios::binary'],
+                'text' => "Which file mode flags used for open a file for writing?",
+                'options' => ['ios::app', 'ios::ate', 'ios::out', 'ios::in.'],
                 'answer' => 2, // C
-                'explanation' => '`ios::out` opens a file for output (writing) in C++ stream libraries.',
+                'explanation' => "ios::out opens for writing.",
             ],
             [
                 'part' => 'Data Mining & Statistical Analysis',
-                'text' => 'The data mining process of detecting anomalous data records whose attributes deviate markedly from the general distribution or baseline pattern is:',
-                'options' => ['Data Normalization', 'Binning', 'Outlier Detection (Anomaly Detection)', 'Discretization'],
-                'answer' => 2, // C
-                'explanation' => 'Outlier detection identifies anomalous observations that deviate significantly from expected normal data patterns.',
+                'text' => "The process of finding data objects with behaviors significantly different from expectation is known as:",
+                'options' => ['Binning', 'Visualization', 'Normalization', 'Outlier detection'],
+                'answer' => 3, // D
+                'explanation' => "Outlier detection.",
             ],
             [
                 'part' => 'Programming Fundamentals & Standard Math Library',
-                'text' => 'How is the mathematical exponentiation $2.5^3$ calculated using standard Java/JavaScript/C# Math libraries?',
+                'text' => "How to calculate 2.5 raised to power of 3 using pow method?",
                 'options' => ['Math.pow(2.5, 3)', 'Math.exp(2.5, 3)', 'Math.power(2.5, 3)', '2.5 ^ 3'],
                 'answer' => 0, // A
-                'explanation' => '`Math.pow(base, exponent)` computes $base^{exponent}$, so `Math.pow(2.5, 3)` returns 15.625.',
+                'explanation' => "Math.pow(2.5, 3) = 15.625.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'What is the output of the JavaScript code: `let student = ["ISY", "Law", "SWE", "CS", "MGT"]; window.alert(student.length);`?',
-                'options' => ['4', '5', '6', 'Undefined'],
-                'answer' => 1, // B
-                'explanation' => 'The `student` array contains 5 string elements, so `student.length` returns 5.',
+                'text' => "Output of script? (student.length for 5-element array)",
+                'options' => ['2', '4', '6', '5'],
+                'answer' => 3, // D
+                'explanation' => "5.",
             ],
             [
                 'part' => 'Organizational Behavior & Management',
-                'text' => 'An employee\'s psychological and emotional attachment, identification, and involvement with their organization is defined as:',
-                'options' => ['Strategic alignment', 'Organizational commitment', 'Task autonomy', 'Job rotation'],
-                'answer' => 1, // B
-                'explanation' => 'Organizational commitment represents an employee\'s psychological attachment and loyalty to the firm.',
+                'text' => "Which refers an emotional response which employee has towards organization?",
+                'options' => ['Strategic alignment', 'Organizational change', 'Organizational commitment', 'None'],
+                'answer' => 2, // C
+                'explanation' => "Organizational commitment.",
             ],
             [
                 'part' => 'Programming Fundamentals & Type Systems',
-                'text' => 'The programming mechanism that explicitly converts a value of one data type to another data type (e.g., float to int) is known as:',
-                'options' => ['Typecasting (Type Conversion)', 'Dynamic binding', 'Polymorphism', 'Parsing'],
-                'answer' => 0, // A
-                'explanation' => 'Typecasting converts an expression from one explicit data type to another.',
+                'text' => "The process that converts value of one data type to another is referred as:",
+                'options' => ['Moving', 'Typecasting'],
+                'answer' => 1, // B
+                'explanation' => "Typecasting.",
             ],
             [
                 'part' => 'Database Systems & ACID Properties',
-                'text' => 'In database transaction processing, which ACID property guarantees that all operations within a transaction are executed completely and committed, or completely aborted with no partial updates?',
-                'options' => ['Consistency', 'Atomicity', 'Isolation', 'Durability'],
+                'text' => "In properties of database transaction, if all parts completed and committed. This refers to:",
+                'options' => ['Durability', 'Atomicity', 'Isolation', 'Consistent'],
                 'answer' => 1, // B
-                'explanation' => 'Atomicity ensures the "all-or-nothing" execution guarantee for transactional state transitions.',
+                'explanation' => "Atomicity = all-or-nothing.",
             ],
             [
                 'part' => 'C++ Programming & Pointers',
-                'text' => 'In C++ programming, which syntax correctly declares a pointer variable pointing to a given data type?',
-                'options' => ['DataType *varName;', 'DataType &varName;', 'DataType $varName;', 'pointer<DataType> varName;'],
+                'text' => "In C++ programming, general syntax to declare pointer variable?",
+                'options' => ['Data-type *var-name;', 'Data-type $var-name;', 'Data-type !var-name;', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'In C/C++, pointer variables are declared with the asterisk dereference operator: `DataType *ptr;`.',
+                'explanation' => "Data-type *var-name;",
             ],
             [
                 'part' => 'Data Mining & Data Warehousing',
-                'text' => 'Data mining is an interdisciplinary field that integrates methodologies and foundations from all of the following domains EXCEPT:',
-                'options' => ['Statistics', 'Machine learning and Pattern Recognition', 'Database and Data Warehouse systems', 'Astrology'],
-                'answer' => 3, // D
-                'explanation' => 'Data mining integrates statistics, artificial intelligence, machine learning, databases, visualization, and high-performance computing.',
+                'text' => "Among the following identify the one which is not incorporated from other domain in data mining?",
+                'options' => ['Statistics', 'Visualization', 'Data warehouse', 'None'],
+                'answer' => 2, // C
+                'explanation' => "Data warehouse (data mining concept).",
             ],
             [
                 'part' => 'Computer Networks & IPv4 Addressing',
-                'text' => 'What is the valid first-octet classful IPv4 address range reserved for Class C unicast networks?',
-                'options' => ['1.0.0.0 to 126.255.255.255', '128.0.0.0 to 191.255.255.255', '192.0.0.0 to 223.255.255.255', '224.0.0.0 to 239.255.255.255'],
+                'text' => "Correct range of host addresses for Class C?",
+                'options' => ['224.0.0.0 to 239.255.255.255', '128.0.0.0 to 191.255.255.255', '192.0.0.0 to 223.255.255.255', '1.0.0.0 to 127.255.255.255'],
                 'answer' => 2, // C
-                'explanation' => 'Class A: 1–126, Class B: 128–191, Class C: 192–223, Class D (Multicast): 224–239, Class E: 240–255.',
+                'explanation' => "192.0.0.0 to 223.255.255.255.",
             ],
             [
                 'part' => 'Knowledge Management Systems',
-                'text' => 'What is the standard sequential workflow for managing lessons-learned knowledge assets in an organization?',
-                'options' => [
-                    'Collect → Verify → Store → Disseminate',
-                    'Verify → Collect → Store → Disseminate',
-                    'Store → Collect → Disseminate → Verify',
-                    'Disseminate → Collect → Verify → Store'
-                ],
-                'answer' => 0, // A
-                'explanation' => 'The lessons-learned cycle follows: Collect experiences -> Verify/validate credibility -> Store in repository -> Disseminate to teams.',
+                'text' => "Correct process of lessons learned system?",
+                'options' => ['Verify → Collect → Disseminate → Store', 'Collect → Verify → Store → Disseminate', 'Collect → Verify → Disseminate → Store', 'Collect → Disseminate → Verify → Store'],
+                'answer' => 1, // B
+                'explanation' => "Collect → Verify → Store → Disseminate.",
             ],
             [
                 'part' => 'E-Commerce & Digital Business Models',
-                'text' => 'An e-commerce business model where an enterprise creates digital storefronts, product catalogs, and online checkout systems to sell goods directly to end consumers is:',
-                'options' => ['B2B (Business-to-Business)', 'B2C (Business-to-Consumer)', 'C2C (Consumer-to-Consumer)', 'G2C (Government-to-Citizen)'],
+                'text' => "Form of e-commerce where businesses develop electronic marketplaces to sell to consumers:",
+                'options' => ['Consumer-to-Consumer', 'Business-to-Consumer', 'Business-to-Business', 'All'],
                 'answer' => 1, // B
-                'explanation' => 'B2C (Business-to-Consumer) represents commercial online retail transactions between enterprises and individual consumers.',
+                'explanation' => "Business-to-Consumer (B2C).",
             ],
             [
                 'part' => 'Organizational Behavior & Leadership',
-                'text' => 'Which managerial practices actively foster organizational commitment, psychological safety, and high team morale?',
-                'options' => [
-                    'Collaborative teamwork and shared decision-making',
-                    'Respecting employee needs and professional development',
-                    'Promoting a positive work culture and healthy social interactions',
-                    'All of the above practices'
-                ],
+                'text' => "How employee commitment can be encouraged?",
+                'options' => ['By working together', 'By respecting employee need', 'By having fun', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Empowerment, respect, competitive rewards, and collaborative team culture build employee commitment.',
+                'explanation' => "All encourage commitment.",
             ],
             [
                 'part' => 'Software Quality & Metrics',
-                'text' => 'According to ISO quality standards, the totality of features and characteristics of a product or service that bear on its ability to satisfy stated or implied customer needs is:',
-                'options' => ['Quality', 'Efficiency', 'Throughput', 'Velocity'],
+                'text' => "The totality of characteristics of an entity that bear on its ability to satisfy needs is:",
+                'options' => ['Quality', 'Efficiency', 'Fertility', 'Productivity'],
                 'answer' => 0, // A
-                'explanation' => 'ISO 8402 defines quality as the totality of characteristics of an entity that bear on its ability to satisfy stated and implied needs.',
+                'explanation' => "Quality.",
             ],
             [
                 'part' => 'IT Project Management & Cost Management',
-                'text' => 'The project cost management process of aggregating estimated costs of individual work packages to establish an authorized Cost Baseline is:',
-                'options' => ['Cost Estimating', 'Determine Budget (Cost Budgeting)', 'Cost Control', 'Cost Benchmarking'],
+                'text' => "Aggregating estimated costs of individual activities to establish a cost baseline is:",
+                'options' => ['Cost planning', 'Cost Budgeting', 'Cost Control', 'Cost Estimating'],
                 'answer' => 1, // B
-                'explanation' => 'Cost Budgeting aggregates activity and work package cost estimates into a time-phased project cost baseline.',
+                'explanation' => "Cost Budgeting.",
             ],
             [
                 'part' => 'Data Mining & Machine Learning',
-                'text' => 'Which of the following is a major technical and organizational barrier to successfully applying data mining in enterprises?',
-                'options' => [
-                    'Lack of clean, standardized, and relevant historical datasets',
-                    'Having too many fast computing clusters',
-                    'Availability of high-quality data integration pipelines',
-                    'Standardized data schemas across all departments'
-                ],
+                'text' => "Correct about barriers to use of data mining techniques?",
+                'options' => ['Lack of dataset', 'Unlimited computing power', 'Availability of dataset', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Data quality deficiencies, missing values, silos, and lack of representative training datasets are primary barriers to data mining.',
+                'explanation' => "Lack of dataset is a barrier.",
             ],
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'How many total assignable host IPv4 addresses are supported in a network configured with the subnet mask 255.128.0.0 (/9)?',
-                'options' => ['2^23 - 2 (8,388,606 hosts)', '2^24 - 2', '2^25 - 2', '2^16 - 2'],
-                'answer' => 0, // A
-                'explanation' => '255.128.0.0 corresponds to /9 prefix. Total host bits = 32 - 9 = 23 bits. Usable hosts = $2^{23} - 2 = 8,388,606$.',
+                'text' => "Number of hosts per subnet for subnet masks 255.128.0.0?",
+                'options' => ['2^25', '2^24 - 2'],
+                'answer' => 1, // B
+                'explanation' => "2^23 - 2 (based on /9 mask).",
             ],
             [
                 'part' => 'Object-Oriented Programming & Java',
-                'text' => 'Methods in a class that define a contract and method signature but omit the method body implementation must be declared using which keyword?',
-                'options' => ['static', 'final', 'abstract', 'virtual'],
+                'text' => "Methods that are not interface methods and do not provide implementations must be declared using keyword:",
+                'options' => ['Class', 'Float', 'abstract', 'Object'],
                 'answer' => 2, // C
-                'explanation' => '`abstract` methods declare a method signature without providing an implementation body in an abstract class.',
+                'explanation' => "abstract.",
             ],
             [
                 'part' => 'Programming Fundamentals & Arrays',
-                'text' => 'In zero-based indexing programming languages (C, C++, Java, C#), which statement assigns the value `3.333` to the 6th element of the `fractions` array?',
-                'options' => ['fractions[5] = 3.333;', 'fractions[6] = 3.333;', 'fractions[1] = 3.333;', 'fractions(6) = 3.333;'],
+                'text' => "If you want to assign value 3.333 to array element 6 which is correct?",
+                'options' => ['Fractions[5] = 3.333', 'fractions[1] = 3.333', 'fractions[6] = 3.333', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'In 0-indexed arrays, the 1st element is at index 0, so the 6th element resides at index $6 - 1 = 5$.',
+                'explanation' => "0-based index 5 = element 6.",
             ],
             [
                 'part' => 'Programming Fundamentals & Identifiers',
-                'text' => 'Which of the following is an INVALID identifier in Java / C++?',
+                'text' => "Which is invalid identifier in Java?",
                 'options' => ['m_inputField1', '_value', 'Welcome1', '7button7'],
                 'answer' => 3, // D
-                'explanation' => 'In Java and C++, variable/class identifiers cannot begin with a numeric digit (`0-9`).',
+                'explanation' => "Cannot start with digit.",
             ],
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'Which SQL DDL statement correctly drops the column `Sex` from the existing `Employee` table?',
-                'options' => [
-                    'DROP COLUMN Sex FROM Employee;',
-                    'ALTER TABLE Employee DROP COLUMN Sex;',
-                    'DELETE COLUMN Sex FROM TABLE Employee;',
-                    'ALTER Employee REMOVE Sex;'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'Standard SQL syntax to delete a column is `ALTER TABLE TableName DROP COLUMN ColumnName;`.',
+                'text' => "Which SQL statement deletes attribute Sex?",
+                'options' => ['DROP column Sex ALTER table Employee;', 'Employee DROP column Sex ALTER table;', 'ALTER table Employee DROP column Sex;', 'Sex ALTER table Employee DROP column;'],
+                'answer' => 2, // C
+                'explanation' => "ALTER TABLE Employee DROP COLUMN Sex;.",
             ],
             [
                 'part' => 'IT Project Management & Schedule Management',
-                'text' => 'The project schedule management process of identifying and documenting logical precedence relationships and dependencies among activities is:',
-                'options' => ['Activity Definition', 'Sequence Activities (Activity Sequencing)', 'Schedule Development', 'Resource Leveling'],
-                'answer' => 1, // B
-                'explanation' => 'Activity Sequencing establishes logical dependency links (e.g., Finish-to-Start) between schedule activities.',
+                'text' => "Process necessary for identifying and documenting dependencies among schedule activities is:",
+                'options' => ['Schedule Development', 'Activity Definition', 'Activity Sequencing', 'Activity Resource Estimating'],
+                'answer' => 2, // C
+                'explanation' => "Activity Sequencing.",
             ],
             [
                 'part' => 'Programming Fundamentals & Expressions',
-                'text' => 'In C++ and Java, what is the exact semantic equivalent of the compound assignment expression `N *= 25`?',
-                'options' => ['N = N * 25', 'N = 25', 'N = N + 25', 'N = N % 25'],
+                'text' => "Equivalent code for N *= 25?",
+                'options' => ['N = N * 25', 'N = N % 25 * 25', 'N = N % 25', 'N = N % 25 N'],
                 'answer' => 0, // A
-                'explanation' => '`N *= 25` is shorthand notation for `N = N * 25`.',
+                'explanation' => "N = N * 25.",
             ],
             [
                 'part' => 'Knowledge Management Systems',
-                'text' => 'Which of the following inherent properties of intellectual capital present key challenges when designing knowledge management systems?',
-                'options' => [
-                    'Tacit knowledge transfer and externalization difficulties',
-                    'Economic and valuation differences between raw information and contextual knowledge',
-                    'Intellectual property protection and security of proprietary knowledge',
-                    'All of the above challenges'
-                ],
+                'text' => "From characteristics of knowledge which has consequences for design of KM system?",
+                'options' => ['Transfer of knowledge', 'Economic differences to information', 'Protection of knowledge', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Tacit-to-explicit conversion, knowledge obsolescence, valuation, and security represent core KMS challenges.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Multimedia Systems & Digital Media',
-                'text' => 'The most fundamental and ubiquitous element of multimedia that conveys discrete conceptual information using typographic characters and words is:',
+                'text' => "Most basic element of multimedia which is broad term for something containing words:",
                 'options' => ['Animation', 'Audio', 'Text', 'Video'],
                 'answer' => 2, // C
-                'explanation' => 'Text is the foundational alphanumeric media element in multimedia systems.',
+                'explanation' => "Text.",
             ],
             [
                 'part' => 'Information Retrieval & Evaluation Metrics',
-                'text' => 'Why is rigorous quantitative evaluation essential for Information Retrieval and search engine systems?',
-                'options' => [
-                    'To benchmark retrieval effectiveness and identify algorithms that maximize recall and precision',
-                    'To verify whether system indexing meets users\' real information needs',
-                    'To detect ranking latency and scalability bottlenecks',
-                    'All of the above reasons'
-                ],
+                'text' => "Why evaluating information retrieval system is required?",
+                'options' => ['Identify techniques that work', 'Check if system is right', 'Check if it is right system', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Evaluation ensures IR systems deliver relevant, complete, and timely search results to satisfy user queries.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'If an author omits the opening and closing angle brackets `< >` around an HTML tag name, how will a web browser render the text?',
-                'options' => ['As a special CSS style', 'As an active DOM element', 'As plain, unformatted visible text', 'As a fatal browser parsing error'],
-                'answer' => 2, // C
-                'explanation' => 'Without `< >`, the HTML parser interprets the tag name as literal textual content and renders it on screen.',
+                'text' => "If you don't specify angle brackets (< >) for a tag, browser treats HTML tag name as:",
+                'options' => ['Stylesheet', 'HTML element', 'HTML tag', 'Simple Text'],
+                'answer' => 3, // D
+                'explanation' => "Simple Text.",
             ],
             [
                 'part' => 'Information Security & Social Engineering',
-                'text' => 'Which countermeasure is most effective in defending an organization against social engineering and phishing attacks?',
-                'options' => [
-                    'Continuous employee security awareness training and strict identity verification procedures',
-                    'Using single-character passwords for convenience',
-                    'Allowing remote anonymous guest access',
-                    'Disabling antivirus and firewall warnings'
-                ],
-                'answer' => 0, // A
-                'explanation' => 'User security awareness, multi-factor authentication, and verification protocols are primary defenses against social engineering.',
+                'text' => "Which is true about techniques to reduce impact of social engineering?",
+                'options' => ['Be careful with remote access; use weak validation', 'Enforce strict policy', 'Ensure employees educated', 'B and C'],
+                'answer' => 3, // D
+                'explanation' => "B and C.",
             ],
             [
                 'part' => 'Artificial Intelligence & Neural Networks',
-                'text' => 'Which statement is INCORRECT regarding Artificial Neural Networks (ANNs)?',
-                'options' => [
-                    'They are computational models inspired by biological neuronal networks in the brain',
-                    'They consist of interconnected artificial nodes (neurons) organized into input, hidden, and output layers',
-                    'Deep neural networks always require negligible (instantaneous) training time on large datasets',
-                    'They can learn complex non-linear mappings via backpropagation'
-                ],
+                'text' => "Which is not correct about artificial neural network (ANN)?",
+                'options' => ['Inspired by brain', 'Large number of neurons', 'Short training times', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'Training deep neural networks on large datasets is computationally intensive and often requires extensive training time on GPUs/TPUs.',
+                'explanation' => "NNs require long training times.",
             ],
             [
                 'part' => 'Programming Fundamentals & Operators',
-                'text' => 'Which of the following is a relational/equality comparison operator rather than a boolean logical operator?',
-                'options' => ['&& (AND)', '|| (OR)', '== (Equal to)', '! (NOT)'],
+                'text' => "Which is not logical operator?",
+                'options' => ['and', 'or', '==', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`==` is a comparison (relational) operator testing equality; `&&`, `||`, and `!` are boolean logical operators.',
+                'explanation' => "== is comparison, not logical.",
             ],
             [
                 'part' => 'Web Development & Client-Side Scripting',
-                'text' => 'For which purposes is client-side JavaScript commonly embedded within HTML web applications?',
-                'options' => [
-                    'Performing client-side form input validation before server transmission',
-                    'Dynamic DOM manipulation and responsive user interface interactivity',
-                    'Handling browser events and asynchronous AJAX / fetch requests',
-                    'All of the above purposes'
-                ],
+                'text' => "Which statements are true about purpose of adding JavaScript to HTML?",
+                'options' => ['Submit HTML form', 'Perform complex math', 'Validate user input', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'JavaScript provides interactivity, dynamic styling, client validation, event handling, and asynchronous communications.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Human Resource Management & Training',
-                'text' => 'Employee training programs focused on interpersonal communication, negotiation, active listening, and conflict resolution are classified as:',
-                'options' => ['Technical skills training', 'Soft skills training', 'Safety training', 'Regulatory compliance training'],
+                'text' => "Type of training that trains someone on how to better communicate and negotiate is:",
+                'options' => ['Safety training', 'Soft skills training', 'Quality training', 'Technology training'],
                 'answer' => 1, // B
-                'explanation' => 'Soft skills training covers interpersonal communication, emotional intelligence, negotiation, and teamwork.',
+                'explanation' => "Soft skills training.",
             ],
             [
                 'part' => 'Data Management & Governance',
-                'text' => 'The overarching collection of practices, policies, standards, and metrics established by an enterprise to ensure data quality, security, and compliance is:',
-                'options' => ['Data Governance', 'Process Engineering', 'Data Warehousing', 'Transaction Processing'],
-                'answer' => 0, // A
-                'explanation' => 'Data governance defines accountability, policies, stewardship, quality, and data security standards across an enterprise.',
+                'text' => "Process and procedure organizations use to manage, utilize, and protect data is:",
+                'options' => ['Process governance', 'Quality governance', 'Data governance', 'Policy governance'],
+                'answer' => 2, // C
+                'explanation' => "Data governance.",
             ],
             [
                 'part' => 'IT Project Management & Outsourcing',
-                'text' => 'Which of the following IT operational services can be strategically outsourced to third-party specialized service providers?',
-                'options' => [
-                    'Software development and mobile app development',
-                    'Data entry, transcription, and bulk data migration',
-                    'Cloud infrastructure hosting, web design, and cybersecurity monitoring',
-                    'All of the above services'
-                ],
+                'text' => "Among the following, one can be outsourced.",
+                'options' => ['System development', 'Data entry and data conversion', 'Web site design and web hosting', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Software development, customer support, hosting, security ops, and data processing are frequently outsourced.',
+                'explanation' => "All can be outsourced.",
             ],
             [
                 'part' => 'Information Security & Risk Assessment',
-                'text' => 'In risk management terminology, which of the following represents an inherent internal system vulnerability rather than an external threat?',
-                'options' => [
-                    'A malicious external hacker group',
-                    'An unpatched software security flaw or hardware design defect',
-                    'A natural earthquake or flood',
-                    'A state-sponsored cyber espionage team'
-                ],
+                'text' => "Which is example of vulnerabilities in company?",
+                'options' => ['Terrorist', 'Flaw in software package or hardware', 'Hacker', 'Financial loss'],
                 'answer' => 1, // B
-                'explanation' => 'A vulnerability is an internal system weakness or flaw; a threat is an external agent or event that can exploit a vulnerability.',
+                'explanation' => "Flaw = vulnerability.",
             ],
             [
                 'part' => 'Information Retrieval & Evaluation Metrics',
-                'text' => "Consider an Information Retrieval evaluation where top 10 ranked documents have relevance judgments:\n1:R, 2:NR, 3:R, 4:NR, 5:NR, 6:NR, 7:R, 8:R, 9:NR, 10:R.\nWhat is the Precision at cutoff rank 3 (Doc. 45)?",
-                'options' => ['0.33', '0.50', '0.67', '1.00'],
+                'text' => "Depend on table what is precision of Doc.45?",
+                'options' => ['0.20', '0.50', '0.67', '0.10'],
                 'answer' => 2, // C
-                'explanation' => 'Precision at rank $k$ = (Relevant retrieved up to rank $k$) / $k$. At rank 3, there are 2 relevant docs (Doc 50, Doc 45) out of 3 retrieved -> $2 / 3 \\approx 0.67$.',
+                'explanation' => "2/3 = 0.67.",
             ],
             [
                 'part' => 'Information Retrieval & Evaluation Metrics',
-                'text' => "Given the ranked list where the total number of relevant documents in the collection is 9 (and top 8 docs contain: 1:R, 2:NR, 3:R, 4:NR, 5:NR, 6:NR, 7:R, 8:R):\nWhat is the Recall at cutoff rank 8 (Doc. 119 / Doc. 8)?",
-                'options' => ['0.20', '0.44', '0.50', '0.80'],
+                'text' => "Depend on table what is recall of Doc.8?",
+                'options' => ['0.20', '0.44', '0.50', '0.40'],
                 'answer' => 1, // B
-                'explanation' => 'Recall at rank $k$ = (Relevant retrieved up to rank $k$) / (Total relevant in corpus). At rank 8, 4 relevant documents have been retrieved out of 9 total -> $4 / 9 \\approx 0.44$.',
+                'explanation' => "4/9 = 0.44.",
             ],
         ];
 

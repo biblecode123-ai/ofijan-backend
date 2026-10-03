@@ -208,6 +208,7 @@ class FullDatabaseSeeder extends Seeder
             Academic\ITExitExamSeeder::class,
             Academic\ITExitExam2023Seeder::class,
             Academic\ITModelExitExam2015Seeder::class,
+            Academic\ITModelExam2016Seeder::class,
             Academic\ITExitModel2024Seeder::class,
             Academic\ITModel3rdRoundSeeder::class,
             Academic\BSITMockExamSeeder::class,

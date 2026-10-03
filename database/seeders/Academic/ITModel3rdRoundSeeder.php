@@ -97,903 +97,703 @@ class ITModel3rdRoundSeeder extends Seeder
         $questions = [
             [
                 'part' => '.NET & ADO.NET Architecture',
-                'text' => 'Which one of the following is NOT the correct namespace mapping for .NET Data Providers in ADO.NET?',
-                'options' => [
-                    'Data Provider for SQL Server → System.Data.MySqlClient',
-                    'Data Provider for Oracle → System.Data.OracleClient',
-                    'Data Provider for OLEDB → System.Data.OleDb',
-                    'Data Provider for ODBC → System.Data.Odbc'
-                ],
+                'text' => "Which one of the following is not the correct mapping of the Dot Net Data Provider?",
+                'options' => ['Data Provider for SQL Server → System.Data.MySqlClient', 'Data Provider for Oracle → System.Data.OracleClient', 'Data Provider for OLEDB → System.Data.OleDb', 'Data Provider for ODBC → System.Data.Odbc'],
                 'answer' => 0, // A
-                'explanation' => 'The .NET Data Provider for Microsoft SQL Server resides in `System.Data.SqlClient`, whereas `System.Data.MySqlClient` is for MySQL.',
+                'explanation' => "SQL Server uses System.Data.SqlClient, not MySqlClient.",
             ],
             [
                 'part' => '.NET & ADO.NET Architecture',
-                'text' => 'When do we use the `MySqlConnection` object in ADO.NET database connectivity?',
-                'options' => [
-                    'When connecting to an Oracle database server',
-                    'When connecting to a Microsoft SQL Server database',
-                    'When connecting to a Microsoft Access database',
-                    'When connecting to a MySQL server database'
-                ],
+                'text' => "When we use the MySqlConnection object to retrieve, insert, update and delete data in database connectivity in ADO.NET?",
+                'options' => ['When we want to connect to the Oracle database', 'When we want to connect to the Sql server database', 'When we want to connect to Microsoft Access database', 'When we want to connect to the MySql server database'],
                 'answer' => 3, // D
-                'explanation' => '`MySqlConnection` is the connection class in the MySQL ADO.NET Connector driver used to connect to MySQL databases.',
+                'explanation' => "MySqlConnection connects to MySQL.",
             ],
             [
                 'part' => '.NET & ADO.NET Architecture',
-                'text' => 'Which SqlCommand method is executed when an SQL statement or stored procedure returns a single scalar value (such as an aggregate count or auto-generated ID) as type `object`?',
+                'text' => "Which method is used when you want to perform an Insert, Update or Delete operation and the return type is Object?",
                 'options' => ['ExecuteScalar()', 'ExecuteReader()', 'ExecuteNonQuery()', 'ExecuteQuery()'],
                 'answer' => 0, // A
-                'explanation' => '`ExecuteScalar()` executes the query and returns the first column of the first row in the result set as an `object`.',
+                'explanation' => "ExecuteScalar() returns single value (object).",
             ],
             [
                 'part' => 'C# Programming Fundamentals',
-                'text' => 'In C# method parameter passing, which keyword is used when a method needs to return more than one output value back to the caller?',
-                'options' => ['Value parameter', 'Reference parameter (`ref`)', 'Out parameter (`out`)', 'Array parameter (`params`)'],
+                'text' => "Which one of the following use when a method wants to return more than one value?",
+                'options' => ['Value parameter', 'reference parameter', 'Out parameter', 'Array parameter'],
                 'answer' => 2, // C
-                'explanation' => 'The `out` parameter keyword enables a method to pass multiple return values back to the calling context.',
+                'explanation' => "Out parameter.",
             ],
             [
                 'part' => 'C# Programming Fundamentals',
-                'text' => "What is the output of the following C# code snippet:\n`int a = 10; Console.WriteLine(++a * ++a);`?",
+                'text' => "What is the output of the following C# program?\n\nint a = 10;\nConsole.WriteLine(++a * ++a);",
                 'options' => ['121', '144', '132', '100'],
                 'answer' => 2, // C
-                'explanation' => 'In C#, evaluation is strictly left-to-right: first `++a` increments $a$ to 11, then the second `++a` increments $a$ to 12. $11 \\times 12 = 132$.',
+                'explanation' => "a=11, then a=12, 11*12 = 132.",
             ],
             [
                 'part' => 'C# Control Structures',
-                'text' => "What is printed by the C# program:\n`int a = 5; a = a + 5; switch(a){ case 5: Console.WriteLine(\"5\"); break; case 10: Console.WriteLine(\"10\"); break; default: Console.WriteLine(\"0\"); }`?",
+                'text' => "What is the output of the following C# program?\n\nint a = 5;\na = a + 5;\nswitch(a){\n    case 5: Console.WriteLine(\"5\"); break;\n    case 10: Console.WriteLine(\"10\"); break;\n    default: Console.WriteLine(\"0\");\n}",
                 'options' => ['10', '510', '5100', '100'],
                 'answer' => 0, // A
-                'explanation' => '$a = 5 + 5 = 10$. The `switch` statement matches `case 10:`, outputting "10".',
+                'explanation' => "a=10 → prints \"10\".",
             ],
             [
                 'part' => 'C# Loops & Control Structures',
-                'text' => "How many times is 'Hello' printed by the loop:\n`for(int i = 0; i < 5; i = 5) { Console.WriteLine(\"Hello\"); }`?",
+                'text' => "How many times 'Hello' is printed?\n\nfor(int i = 0; i<5; i=5) {\n    Console.WriteLine(\"Hello\");\n}",
                 'options' => ['5', '4', '2', '1'],
                 'answer' => 3, // D
-                'explanation' => 'Initially $i = 0 < 5$ (prints "Hello"). Then the increment step sets $i = 5$. Since $5 < 5$ is false, the loop terminates after exactly 1 iteration.',
+                'explanation' => "i=0 prints once, then i=5 fails condition.",
             ],
             [
                 'part' => 'Object-Oriented Programming Principles',
-                'text' => 'Which core pillar of Object-Oriented Programming refers to hiding internal implementation complexities and exposing only essential interfaces?',
+                'text' => "Which pillars of OOP is nothing but hiding the internal detail of the methods?",
                 'options' => ['Encapsulation', 'Abstraction', 'Inheritance', 'Polymorphism'],
                 'answer' => 1, // B
-                'explanation' => 'Abstraction hides internal implementation details and shows only the relevant features of an object.',
+                'explanation' => "Abstraction hides internal details.",
             ],
             [
                 'part' => 'Java OOP & Inheritance',
-                'text' => 'Which type of class inheritance is NOT directly supported for classes in Java to prevent the Diamond Problem?',
-                'options' => ['Single inheritance', 'Multiple class inheritance (`class C extends A, B`)', 'Hierarchical inheritance', 'Multilevel inheritance'],
+                'text' => "Which type of inheritance does not supported by Java?",
+                'options' => ['Single inheritance', 'Multiple inheritances', 'Hierarchical inheritance', 'Hybrid Inheritance'],
                 'answer' => 1, // B
-                'explanation' => 'Java avoids multiple inheritance of state/classes and instead uses interfaces to achieve multiple type inheritance.',
+                'explanation' => "Java doesn't support multiple inheritance through classes.",
             ],
             [
                 'part' => 'Object-Oriented Programming Principles',
-                'text' => 'Which pillar of OOP allows a single message, interface, or method call to perform different behaviors depending on the underlying object type?',
+                'text' => "Which pillars of OOP is nothing but one task performs in different way?",
                 'options' => ['Polymorphism', 'Inheritance', 'Abstraction', 'Encapsulation'],
                 'answer' => 0, // A
-                'explanation' => 'Polymorphism (many forms) enables dynamic dispatch where different classes implement the same method in unique ways.',
+                'explanation' => "Polymorphism.",
             ],
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'In JDBC (`java.sql`), which object is returned by executing a `SELECT` query to store and iterate over tabular database rows?',
-                'options' => ['Statement', 'StatementSets', 'ResultData', 'ResultSet'],
+                'text' => "When we have Student table which one of the following java.sql class used to store the data that fetched from our database table?",
+                'options' => ['Statement', 'StatementSets', 'Result', 'ResultSet'],
                 'answer' => 3, // D
-                'explanation' => '`ResultSet` maintains a cursor pointing to rows of data returned from a SQL query execution.',
+                'explanation' => "ResultSet.",
             ],
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which category of JDBC driver is 100% Pure Java, known as a Thin Driver, and communicates directly with the database server using its proprietary native network protocol?',
-                'options' => ['Type 4 Driver (Native-protocol pure Java driver)', 'Type 1 Driver (JDBC-ODBC Bridge)', 'Type 3 Driver (Network-protocol driver)', 'Type 2 Driver (Native-API driver)'],
+                'text' => "Which JDBC driver is 100% pure Java driver that is also called a thin drive and it requests directly to the database using its native protocol?",
+                'options' => ['Type IV driver', 'Type I driver', 'Type III driver', 'Type II driver'],
                 'answer' => 0, // A
-                'explanation' => 'Type 4 drivers convert JDBC calls directly into vendor-specific database network protocols without client-side native libraries.',
+                'explanation' => "Type IV.",
             ],
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which of the following driver class name registrations is INCORRECTLY paired with its target database source?',
-                'options' => [
-                    'Class.forName("sun.jdbc.odbc.JdbcOdbcDriver") — Microsoft Access',
-                    'Class.forName("com.cloudscape.core.JDBCDriver") — Cloudscape',
-                    'Class.forName("com.mysql.jdbc.Driver") — Microsoft SQL Server',
-                    'Class.forName("oracle.jdbc.driver.OracleDriver") — Oracle'
-                ],
+                'text' => "Which one of the following is not correct about driver loading to connecting the respective data source?",
+                'options' => ['Class.forName("sun.jdbc.odbc.JdbcOdbcDriver") for Microsoft Access', 'Class.forName("com.cloudscape.core.JDBCDriver") for Cloudscape', 'Class.forName("com.mysql.jdbc.Driver") for SQL Server', 'Class.forName("oracle.jdbc.driver.OracleDriver") for Oracle'],
                 'answer' => 2, // C
-                'explanation' => '`com.mysql.jdbc.Driver` is for MySQL; Microsoft SQL Server uses `com.microsoft.sqlserver.jdbc.SQLServerDriver`.',
+                'explanation' => "MySQL driver is for MySQL, not SQL Server.",
             ],
             [
                 'part' => 'Java Database Connectivity (JDBC)',
-                'text' => 'Which JDBC interface is used to execute precompiled SQL queries with parameterized placeholders (`?`) to optimize performance and prevent SQL Injection?',
-                'options' => ['ResultSet', 'Statement', 'PreparedStatement', 'CallableStatement'],
+                'text' => "Which of the following class/interface is used to Precompiling SQL statements to avoid repeated compiling of the same SQL statement?",
+                'options' => ['ResultSet', 'Statement', 'PreparedStatement', 'Connection'],
                 'answer' => 2, // C
-                'explanation' => '`PreparedStatement` precompiles SQL statements on the database server for repeated efficient execution and secure parameter binding.',
+                'explanation' => "PreparedStatement.",
             ],
             [
                 'part' => 'Java Programming & Data Types',
-                'text' => 'Which of the following is a primitive data type in Java?',
-                'options' => ['Integer (Wrapper class)', 'Array', 'Class', 'List', 'None of the above (e.g. `int` is primitive, not `Integer`)'],
+                'text' => "Which one of the following is primitive data type?",
+                'options' => ['Integer', 'Array', 'Class', 'List', 'None'],
                 'answer' => 4, // E
-                'explanation' => 'Java primitive types include `byte`, `short`, `int`, `long`, `float`, `double`, `boolean`, `char`. `Integer`, `Array`, `Class`, and `List` are reference types.',
+                'explanation' => "None (int is primitive, Integer is wrapper).",
             ],
             [
                 'part' => 'Java Class Lifecycle & Execution Order',
-                'text' => 'What is the correct sequential order of initialization and execution when a Java class is loaded and instantiated?',
-                'options' => [
-                    'Class loaded → Default constructor → static variables → non-static variables',
-                    'Main method → Class loaded → Parameterized constructor',
-                    'Class loaded → static variables & static blocks → constructor → non-static instance variables & methods',
-                    'Class loaded → Instance Variables → constructor → static methods'
-                ],
+                'text' => "Which one of the following correct sequences of execute and interpreted in java?",
+                'options' => ['Class loaded → Default constructor → static variables → non static variables and methods', 'Main method → Class loaded → Parameterized constructor', 'Class loaded → static variables and methods → constructor → non static variables and methods', 'Class loaded → Instance Variables → constructor → non static variables and methods'],
                 'answer' => 2, // C
-                'explanation' => 'Class loading initializes static fields/blocks once, followed by instance fields, instance initializer blocks, and constructors upon object instantiation.',
+                'explanation' => "Class loaded → static → constructor → non-static.",
             ],
             [
                 'part' => 'Java Distributed Computing: RMI',
-                'text' => 'Which Java tool utility was historically used to precompile remote interfaces and generate client Stub and server Skeleton communication classes?',
-                'options' => ['javac', 'javamric', 'rmi', 'rmic (RMI Compiler)'],
+                'text' => "Which of the following compiler generates the stub and skeleton object from the remote Interface?",
+                'options' => ['javac', 'javamric', 'rmi', 'rmic'],
                 'answer' => 3, // D
-                'explanation' => '`rmic` (Java RMI Compiler) generates stub and skeleton helper classes from remote implementation classes.',
+                'explanation' => "rmic.",
             ],
             [
                 'part' => 'Java Distributed Computing: RMI',
-                'text' => 'Which statement is FALSE regarding the role of the Skeleton component in a Java Remote Method Invocation (RMI) architecture?',
-                'options' => [
-                    'It acts as the client-side proxy gateway directly invoked by client code',
-                    'It unmarshals incoming parameters received over the network from the client stub',
-                    'It invokes the actual method on the real remote server object',
-                    'It marshals return values to transmit back to the client'
-                ],
+                'text' => "Which one of the following is Not True about the functionality of Skeleton objects in RMI?",
+                'options' => ['Is an object act as getaway for the client side', 'It read the parameter for the remote method and Unmarshals it', 'It communicate directly with the stub objects', 'All the incoming requests are routed through it'],
                 'answer' => 0, // A
-                'explanation' => 'The client-side proxy gateway is the Stub; the Skeleton resides on the server side to unmarshal requests and invoke server methods.',
+                'explanation' => "Stub acts as gateway for client side, not skeleton.",
             ],
             [
                 'part' => 'Java GUI Programming (Swing/AWT)',
-                'text' => 'In Java desktop GUI programming, which container component cannot exist as an independent top-level window and must be placed inside another window (like `JFrame`) to group controls?',
-                'options' => ['Panel (`JPanel`)', 'Frame (`JFrame`)', 'Dialog (`JDialog`)', 'Window (`JWindow`)'],
+                'text' => "In desktop application, which of the following is/are the basis to contain other user interface components that is not contained another window?",
+                'options' => ['Panel', 'Frame', 'java.awt', 'javax.swing', 'all'],
                 'answer' => 0, // A
-                'explanation' => 'A `Panel` (`JPanel`) is an intermediate container used to organize UI components inside a top-level container like `JFrame`.',
+                'explanation' => "Panel.",
             ],
             [
                 'part' => 'Java GUI Programming (Swing)',
-                'text' => 'Which Java code correctly instantiates a top-level graphical application window titled "Hello GUI"?',
-                'options' => [
-                    'new JFrame("Hello GUI");',
-                    'JFrame frame = new JFrame("Hello GUI");',
-                    'frame.setText("Hello GUI");',
-                    'Both A and B are valid constructor calls'
-                ],
+                'text' => "When we need to display \"Hello GUI\" text on the content of our GUI, so which one of the following is correct?",
+                'options' => ['new JFrame("Hello GUI")', 'JFrame frame = new JFrame("Hello GUI")', 'frame.setText("Hello GUI")', 'A and B'],
                 'answer' => 1, // B
-                'explanation' => '`JFrame frame = new JFrame("Hello GUI");` instantiates a named top-level window variable ready for configuration and display.',
+                'explanation' => "JFrame frame = new JFrame(\"Hello GUI\").",
             ],
             [
                 'part' => 'Java Distributed Computing: RMI',
-                'text' => 'In classic Java RMI architecture, which server-side component acts as the receiver gateway that unmarshals incoming requests and writes return responses back across the network?',
-                'options' => ['Remote Object', 'Stub', 'Skeleton', 'rmiregistry'],
+                'text' => "Which of the following is server side gateway which writes and transmits the response to the client machine?",
+                'options' => ['remote Object', 'stub', 'skeleton', 'rmic', 'All'],
                 'answer' => 2, // C
-                'explanation' => 'The Skeleton receives serialized method invocations from the client stub and delegates execution to the remote object.',
+                'explanation' => "Skeleton.",
             ],
             [
                 'part' => 'Mobile Operating Systems',
-                'text' => 'Which mobile operating system was historically recognized for its enterprise mobile email integration with Microsoft Exchange, Lotus Domino, and Novell GroupWise via BES?',
+                'text' => "Which operating system is advantageous for corporate customers since it allows synchronization with Microsoft Exchange, Novell GroupWise email, Lotus Domino?",
                 'options' => ['BlackBerry OS', 'Symbian OS', 'Harmony OS', 'Bada OS'],
                 'answer' => 0, // A
-                'explanation' => 'BlackBerry OS was renowned for corporate push email and security synchronization via BlackBerry Enterprise Server (BES).',
+                'explanation' => "BlackBerry OS.",
             ],
             [
                 'part' => 'Android Application Development',
-                'text' => 'Which automated build automation tool and domain-specific language (DSL) is standardly used by Android Studio to compile source code, resources, and dependencies into APK/AAB packages?',
-                'options' => ['OpenGL', 'Android Runtime (ART)', 'Gradle', 'Manifest Merger'],
+                'text' => "An automated build system, with which we can define a build configuration that applies to all modules in our application?",
+                'options' => ['OpenGl', 'Android Runtime', 'Gradle', 'Manifests'],
                 'answer' => 2, // C
-                'explanation' => 'Gradle is the official build system used in Android development to manage configurations, dependencies, and packaging.',
+                'explanation' => "Gradle.",
             ],
             [
                 'part' => 'Mobile App Development Strategy',
-                'text' => 'Which of the following activities belongs to internal project staffing and human resource management rather than defining a mobile app product market strategy?',
-                'options' => [
-                    'Determining target demographics and user audience',
-                    'Conducting competitive landscape analysis',
-                    'Establishing business aims, monetization, and key performance indicators (KPIs)',
-                    'Identifying specific engineering talent and hiring developers for the initiative'
-                ],
+                'text' => "Which of the following does not involve developing a mobile app strategy?",
+                'options' => ['Determine the target audience for your app', 'Examine the competition', 'Establish the app\'s aims and objectives', 'Identifying the talents required for your app development initiative'],
                 'answer' => 3, // D
-                'explanation' => 'Talent acquisition is an internal staffing/operational task, whereas audience targeting and competitive analysis define market strategy.',
+                'explanation' => "Identifying talents is team planning, not app strategy.",
             ],
             [
                 'part' => 'Android Lifecycle Management',
-                'text' => 'In the Android Activity Lifecycle, in which callback state does the activity come to the foreground, gain user input focus, and begin actively interacting with the user?',
+                'text' => "In which state activity start interacting with the user that means user can see the functionality and designing part of an application on the single screen?",
                 'options' => ['onCreate()', 'onResume()', 'onStart()', 'onPause()'],
                 'answer' => 1, // B
-                'explanation' => '`onResume()` is invoked when the activity enters the foreground, has focus, and is ready for user interaction.',
+                'explanation' => "onResume().",
             ],
             [
                 'part' => 'Android Core Components',
-                'text' => 'Which primary Android application component is designed to perform long-running operations in the background without providing a user interface?',
+                'text' => "Which of the following Android components has the primary goal of ensuring that the application remains active in the background?",
                 'options' => ['Service', 'Activity', 'Content Provider', 'Broadcast Receiver'],
                 'answer' => 0, // A
-                'explanation' => 'A `Service` runs in the background to handle long-running background tasks (e.g. music playback, network sync).',
+                'explanation' => "Service.",
             ],
             [
                 'part' => 'Android Data Storage',
-                'text' => 'Which Android lightweight storage mechanism is used to store and retrieve private primitive key-value pairs (such as user preferences and app settings)?',
-                'options' => ['Room / SQLite Database', 'SharedPreferences', 'Internal File Storage', 'External SD Storage'],
+                'text' => "Android provides several ways to store and share data. Which of the following can be a way of storing and retrieving key-value pairs?",
+                'options' => ['SQLite', 'Preferences', 'Internal Storage', 'External Storage'],
                 'answer' => 1, // B
-                'explanation' => '`SharedPreferences` provides a framework to save and persist key-value pairs of primitive data.',
+                'explanation' => "Preferences.",
             ],
             [
                 'part' => 'Android UI Event Handling',
-                'text' => 'Which Android event listener interface handles user interactions where a user presses and holds a View for a sustained period of time?',
-                'options' => ['View.OnTouchListener (`onTouch`)', 'View.OnFocusChangeListener', 'View.OnLongClickListener (`onLongClick`)', 'View.OnClickListener (`onClick`)'],
+                'text' => "The Android framework provides a number of listeners, each of which has a set of callback methods. Which of the following manages an event in which the user maintains the touch over a view for an extended period of time?",
+                'options' => ['onTouch()', 'onFocusChange()', 'onLongClick()', 'onClick()'],
                 'answer' => 2, // C
-                'explanation' => '`OnLongClickListener.onLongClick()` is triggered when a user long-presses a UI view.',
+                'explanation' => "onLongClick().",
             ],
             [
                 'part' => 'IT Project Management & Project Selection',
-                'text' => 'Which methods are standardly utilized by organizations when selecting and prioritizing IT projects?',
-                'options' => [
-                    'Aligning with broad enterprise strategic needs',
-                    'Categorizing initiatives based on problems, opportunities, and directives',
-                    'Multi-criteria weighted scoring models and financial NPV/ROI',
-                    'All of the above methods'
-                ],
+                'text' => "Which one of the following methods used for selecting project in certain organization?",
+                'options' => ['Considering the broad need of the organization', 'By categorizing the project based opportunity, directive and problem', 'Weighing score method', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Project selection involves strategic alignment, classification, weighted scoring models, and financial valuation.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'IT Project Management Frameworks',
-                'text' => 'Which of the following is a proven benefit of adopting a structured, formal Project Management methodology?',
-                'options' => [
-                    'Poorer control over financial and human resources',
-                    'Improved customer relations, predictable delivery, and higher quality',
-                    'Longer development schedules',
-                    'Higher uncontrolled project costs'
-                ],
+                'text' => "Which one of the following is the advantage of following formal project management system in project management?",
+                'options' => ['Bad control of financial, physical, and human resources', 'Improved customer relations', 'Longer development times', 'Higher costs'],
                 'answer' => 1, // B
-                'explanation' => 'Formal project management improves communication, stakeholder satisfaction, resource utilization, and delivery reliability.',
+                'explanation' => "Improved customer relations.",
             ],
             [
                 'part' => 'IT Project Management Knowledge Areas',
-                'text' => 'In the PMBOK Guide, Project Scope, Schedule, Cost, and Quality management constitute the Core Knowledge Areas, whereas Communications, Risk, and Procurement are classified as:',
+                'text' => "In the PMBOK Guide, Project Scope, Schedule, Cost, and Quality management constitute the Core Knowledge Areas, whereas Communications, Risk, and Procurement are classified as:",
                 'options' => ['Facilitating Knowledge Areas', 'Core Triple Constraints', 'Baseline Elements', 'Strategic Drivers'],
                 'answer' => 0, // A
-                'explanation' => 'PMBOK historically classifies Scope, Time, Cost, and Quality as Core areas, and HR, Communication, Risk, and Procurement as Facilitating areas.',
+                'explanation' => "PMBOK classifies Scope/Time/Cost/Quality as Core areas, and HR/Communication/Risk/Procurement as Facilitating areas.",
             ],
             [
                 'part' => 'Software Configuration Management',
-                'text' => 'Comprehensive Software Configuration Management (SCM) encompasses which of the following activities?',
-                'options' => [
-                    'Configuration Identification (identifying products and baselines)',
-                    'Configuration Change Control (evaluating and approving change requests)',
-                    'Configuration Status Accounting and Configuration Auditing',
-                    'All of the above activities'
-                ],
+                'text' => "Configuration management in the project management that includes",
+                'options' => ['Products and their descriptions', 'Control changes, record and report changes and audit the products', 'Record and report changes, and audit the products', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'SCM spans configuration identification, change control, status accounting, and verification audits.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'IT Project Management: EVM',
-                'text' => 'Which statement is FALSE regarding Earned Value Management (EVM) in project tracking?',
-                'options' => [
-                    'It integrates scope, schedule, and cost into a unified performance measurement baseline',
-                    'It forecasts final estimate at completion (EAC) and schedule variance (SV)',
-                    'It provides cost variance (CV = EV - AC) across project milestones',
-                    'Having periodic, accurate actual cost and progress data is NOT necessary to compute EVM metrics'
-                ],
+                'text' => "Which one is false about the function of Earned Value Analysis",
+                'options' => ['Measure a project\'s progress', 'Forecast its completion date and final cost', 'Provide schedule and budget variances along the way', 'Having actual project information periodically is not mandatory to use EVM'],
                 'answer' => 3, // D
-                'explanation' => 'EVM strictly requires regular actual cost (AC) and earned value (EV) measurements to compute variances.',
+                'explanation' => "Actual project info IS mandatory for EVM.",
             ],
             [
                 'part' => 'Software Quality Management',
-                'text' => 'Modern quality management philosophies (such as Deming, Juran, Six Sigma) emphasize which primary principle?',
-                'options' => [
-                    'Customer satisfaction, prevention over inspection, and continuous improvement',
-                    'Relying strictly on end-of-line post-production inspection',
-                    'Absolving executive management of quality responsibility',
-                    'Prioritizing rapid delivery over defect reduction'
-                ],
+                'text' => "Which one can be characteristics of modern quality management?",
+                'options' => ['Requires customer satisfaction', 'Prefers to inspection to prevention', 'Unaware of management responsibility for quality', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Modern quality management prioritizes customer satisfaction, prevention over inspection, and management accountability.',
+                'explanation' => "Requires customer satisfaction.",
             ],
             [
                 'part' => 'Software Quality Management',
-                'text' => 'The project quality management process that audits quality requirements and results from quality control measurements to ensure appropriate standards are used is:',
-                'options' => ['Quality Planning', 'Quality Assurance (QA)', 'Quality Control (QC)', 'Quality Testing'],
+                'text' => "Which one of the following quality management process related with evaluating overall project performance to ensure the project will satisfy the relevant quality standards?",
+                'options' => ['Quality planning', 'Quality assurance', 'Quality control', 'All'],
                 'answer' => 1, // B
-                'explanation' => 'Quality Assurance audits quality processes and performance to ensure the project adheres to quality standards.',
+                'explanation' => "Quality assurance.",
             ],
             [
                 'part' => 'Operating Systems & Directory Services',
-                'text' => 'Which hierarchical directory service database stores network objects (users, computers, groups, policies) across a Windows domain?',
-                'options' => ['Windows Registry', 'Active Directory Domain Services (AD DS)', 'Domain Name System (DNS)', 'Local SAM Database'],
+                'text' => "Which of the following is a hierarchical database that stores information about objects on a network?",
+                'options' => ['Windows Registry', 'Windows Active Directory', 'Domain Name System (DNS)', 'Lightweight Directory Access Protocol (LDAP)'],
                 'answer' => 1, // B
-                'explanation' => 'Active Directory is a hierarchical database that authenticates and organizes network resources in Windows enterprise networks.',
+                'explanation' => "Active Directory.",
             ],
             [
                 'part' => 'Computer Networks & Network Layer',
-                'text' => 'When interconnecting and routing packet traffic across different subnets and network boundaries, which Layer 3 protocol is utilized?',
-                'options' => ['Border Gateway Protocol (BGP)', 'TCP', 'UDP', 'Internet Protocol (IP)'],
+                'text' => "Which of the following protocols is commonly used for routing between subnets?",
+                'options' => ['Border Gateway Protocol (BGP)', 'Transmission Control Protocol (TCP)', 'User Datagram Protocol (UDP)', 'Internet Protocol (IP)'],
                 'answer' => 3, // D
-                'explanation' => 'The Internet Protocol (IP) provides logical addressing and routing across disparate network subnets.',
+                'explanation' => "IP.",
             ],
             [
                 'part' => 'Network Security & Proxies',
-                'text' => 'Which network gateway appliance is standardly deployed to monitor, filter, log, and restrict outbound employee internet browsing based on corporate security policies?',
-                'options' => ['Virtual Private Network (VPN)', 'Reverse Proxy', 'Content Filtering Web Proxy (Forward Proxy)', 'Server Load Balancer'],
+                'text' => "Which of the following types of proxies or gateways is commonly used for filtering and controlling internet access?",
+                'options' => ['Virtual Private Network (VPN)', 'Reverse Proxy', 'Content Filter Proxy', 'Load Balancer'],
                 'answer' => 2, // C
-                'explanation' => 'Content filtering proxies inspect outbound web requests, block malicious URLs, and enforce browsing policies.',
+                'explanation' => "Content Filter Proxy.",
             ],
             [
                 'part' => 'System Administration & Remote Management',
-                'text' => 'Which graphical administrative tool allows a systems engineer to remotely log in to Windows server desktops across remote branch offices over port 3389?',
-                'options' => ['Remote Desktop Connection (RDP)', 'Virtual Private Network (VPN)', 'Telnet', 'FTP'],
+                'text' => "Which of the following tools will you use to remotely manage servers at different sites?",
+                'options' => ['Remote Desktop Connection', 'Virtual Private Network (VPN)', 'Telnet', 'File Transfer Protocol (FTP)'],
                 'answer' => 0, // A
-                'explanation' => 'Remote Desktop Connection uses RDP to provide graphical remote console management of Windows servers.',
+                'explanation' => "Remote Desktop Connection.",
             ],
             [
                 'part' => 'Network Security & Email Protocols',
-                'text' => 'Which cryptographic transport security protocol is standardly used to encrypt email transmission channels (STARTTLS) across SMTP, POP3, and IMAP servers?',
-                'options' => ['SMTP', 'POP3', 'IMAP', 'Transport Layer Security (TLS)'],
+                'text' => "Which of the following protocols will you use to encrypt email transmissions?",
+                'options' => ['SMTP', 'POP3', 'IMAP', 'TLS'],
                 'answer' => 3, // D
-                'explanation' => 'TLS provides point-to-point cryptographic encryption for email transport protocols (e.g. SMTPS, IMAPS).',
+                'explanation' => "TLS.",
             ],
             [
                 'part' => 'Linux System Administration & Hardening',
-                'text' => 'Which of the following practices is considered a hazardous security flaw rather than a Linux security hardening best practice?',
-                'options' => [
-                    'Regularly installing kernel updates and security patches',
-                    'Disabling unnecessary network daemons and services',
-                    'Running routine public-facing application processes with root superuser privileges',
-                    'Enforcing strong passwords and SSH key authentication'
-                ],
+                'text' => "Which of the following is NOT a security best practice for Linux systems?",
+                'options' => ['Regularly updating software and security patches', 'Disabling unnecessary network services', 'Running processes with root privileges'],
                 'answer' => 2, // C
-                'explanation' => 'Running services as `root` violates the Principle of Least Privilege and allows full compromise upon exploitation.',
+                'explanation' => "Running with root privileges is not best practice.",
             ],
             [
                 'part' => 'Linux File Systems',
-                'text' => 'Which journaling file system is the standard, mature default file system used for managing storage partitions on mainstream Linux distributions?',
-                'options' => ['FAT32', 'NTFS', 'Ext4 (Fourth Extended File System)', 'HFS+'],
+                'text' => "Which of the following file systems is commonly used for managing storage on a Linux system?",
+                'options' => ['FAT32', 'NTFS', 'Ext4', 'HFS+'],
                 'answer' => 2, // C
-                'explanation' => 'Ext4 is the standard journaling file system in modern Linux environments.',
+                'explanation' => "Ext4.",
             ],
             [
                 'part' => 'Database Systems & Table Constraints',
-                'text' => 'Which statement is FALSE regarding relational database constraints and data types?',
-                'options' => [
-                    'The `DEFAULT` constraint specifies a fallback value when no explicit value is inserted',
-                    'Constraints enforce domain, entity, and referential data integrity',
-                    'It is perfectly valid to insert non-numeric alphanumeric text strings into an `INTEGER` data type column',
-                    'The `NOT NULL` constraint prevents nulls from being stored'
-                ],
+                'text' => "Which of the following is false about constraints?",
+                'options' => ['The DEFAULT constraint defines the initial value in a column', 'Constraints are used to enforce data integrity in a relational database', 'Each column in the table has a specific data type, so it\'s possible to insert text into a column with INT type', 'None of the above'],
                 'answer' => 2, // C
-                'explanation' => 'Inserting arbitrary text into an integer column violates domain integrity and causes a data type conversion error.',
+                'explanation' => "Cannot insert text into INT column.",
             ],
             [
                 'part' => 'Database Systems & Query Languages',
-                'text' => 'Which statement is FALSE regarding relational query languages?',
-                'options' => [
-                    'Relational Algebra (procedural) and Relational Calculus (non-procedural) are mathematically equivalent in expressive power (Codd\'s Theorem)',
-                    'In non-procedural query languages, users specify what data is required without detailing the step-by-step evaluation procedure',
-                    'In procedural query languages, the user specifies the sequence of operations used to compute the result',
-                    'In non-procedural query languages, users must explicitly specify both what data to retrieve and the exact physical step-by-step algorithms'
-                ],
+                'text' => "Which of the following is false?",
+                'options' => ['Formally the relational algebra and relational calculus are equivalent', 'In non-procedural query language user instructs the system to produce the desired result without telling the step-by-step process', 'In procedural query language, user instructs the system to perform a series of operations', 'In non-procedural language users tell what data to be retrieved from database and how to retrieve it'],
                 'answer' => 3, // D
-                'explanation' => 'Declarative/non-procedural languages (like SQL) specify *what* to retrieve, leaving *how* to the query optimizer.',
+                'explanation' => "Non-procedural language tells what data to retrieve, not how.",
             ],
             [
                 'part' => 'Database Systems & Schema Mapping',
-                'text' => 'When converting an Entity-Relationship (ER) diagram to Relational Schemas in a 1:N (One-to-Many) relationship between entity A (1) and entity B (N):',
-                'options' => [
-                    'A new bridge table must always be created',
-                    'The Primary Key from the "One" side (entity A) is posted as a Foreign Key attribute into the relation on the "Many" side (entity B)',
-                    'All attributes are merged into a single unnormalized relation',
-                    'The primary key of the "Many" side is posted into the "One" side'
-                ],
+                'text' => "To convert ER Diagram to Relational Tables in case of one-to-many cardinality.",
+                'options' => ['Create a new table', 'Post the primary key or candidate key from the "one" side as a foreign key attribute to the "many" side', 'All the attributes are merged into a single table'],
                 'answer' => 1, // B
-                'explanation' => 'In a 1:N mapping, the primary key of the parent ("One" side) is placed as a foreign key in the child ("Many" side).',
+                'explanation' => "Post PK from \"one\" side as FK to \"many\" side.",
             ],
             [
                 'part' => 'Distributed Database Systems',
-                'text' => 'If a banking transaction transfers 100 Birr from account A at Site 1 to account B located at Site 2, what type of distributed transaction is this?',
-                'options' => ['Global Transaction', 'Parallel Transaction', 'Local Transaction', 'Nested Batch'],
+                'text' => "If a transaction transfers 100 birr from account A to account B, which is located at another site. What type of transaction is this?",
+                'options' => ['Global transaction', 'Parallel transaction', 'Local transaction', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'A global transaction accesses and updates data items located across multiple autonomous database sites.',
+                'explanation' => "Global transaction.",
             ],
             [
                 'part' => 'Distributed Database Architecture',
-                'text' => 'A database cluster architecture where all independent CPU/memory processing nodes share access to a common central storage disk array is:',
-                'options' => ['Shared Nothing Architecture', 'Massively Parallel Processing', 'Shared Disk Architecture', 'Multi-tenant Virtual Store'],
+                'text' => "It is a loosely-coupled architecture optimized for applications that are inherently centralized and require high availability and performance.",
+                'options' => ['Shared nothing', 'Parallel DBMS', 'Shared disk', 'Multi-database system'],
                 'answer' => 2, // C
-                'explanation' => 'In Shared Disk architectures (e.g. Oracle RAC), independent compute nodes access a shared storage subsystem.',
+                'explanation' => "Shared disk.",
             ],
             [
                 'part' => 'Multilevel Secure Databases',
-                'text' => 'In Multilevel Secure (MLS) relational databases, the mechanism where multiple tuples can exist with the same apparent primary key but different attribute values for users at different security clearance levels is:',
-                'options' => ['Filtering', 'Polyinstantiation', 'Fragmentation', 'Concurrency Control'],
+                'text' => "Where several tuples can have the same apparent key value but have different attribute values for users at different classification levels.",
+                'options' => ['Filtering', 'Poly-instantiation', 'Fragmentation', 'Concurrency control'],
                 'answer' => 1, // B
-                'explanation' => 'Polyinstantiation allows multiple versions of a record to coexist to prevent covert channel leaks across classification levels.',
+                'explanation' => "Poly-instantiation.",
             ],
             [
                 'part' => 'Database Recovery Techniques',
-                'text' => 'In database transaction logging and buffer cache management, the standard WAL (Write-Ahead Logging) recovery approach that permits uncommitted dirty buffer writes to disk before commit and does not require committed buffers to be immediately flushed is:',
-                'options' => ['Steal / No-Force (requires both UNDO and REDO)', 'No-Steal / Force (requires neither UNDO nor REDO)', 'Force / Steal (requires only REDO)', 'No-Steal / No-Force (requires only UNDO)'],
+                'text' => "Which of the following is the correct ways for handling recovery?",
+                'options' => ['Steal/No-Force (Redo/Undo)', 'No-Steal/Force (Undo/No-redo)', 'Force/Steal (No-undo/Redo)', 'No-Steal/Force (No-undo/No-redo)'],
                 'answer' => 0, // A
-                'explanation' => 'Steal allows flushing uncommitted pages (needing UNDO on abort); No-Force avoids synchronous flushing on commit (needing REDO on crash).',
+                'explanation' => "Steal/No-Force requires Redo and Undo.",
             ],
             [
                 'part' => 'Distributed Database Fragmentation',
-                'text' => 'Which statement is TRUE regarding relational fragmentation in distributed database design?',
-                'options' => [
-                    'Vertical fragments are created by applying boolean predicates to restrict rows',
-                    'Horizontal fragmentation projects columns across different sites',
-                    'In vertical fragmentation, all fragment schemas must share a common candidate key (or primary key) to guarantee the Lossless Join reconstruction property',
-                    'Disjointness is never required'
-                ],
+                'text' => "Which of the following true about relation fragmentation?",
+                'options' => ['A vertical fragment is produced by specifying a predicate that performs a restriction on the tuples', 'A horizontal fragment is defined using the Projection operation', 'In vertical fragmentation all schemas must contain a common candidate key (or superkey) to ensure lossless join property'],
                 'answer' => 2, // C
-                'explanation' => 'Vertical fragmentation splits columns and requires the primary key in each fragment so the original table can be losslessly reconstructed via JOIN.',
+                'explanation' => "Vertical fragmentation needs common key.",
             ],
             [
                 'part' => 'Database Concurrency Control',
-                'text' => 'Two operations $O_1$ and $O_2$ in a concurrent database schedule are in Conflict if and only if:',
-                'options' => [
-                    'They belong to different transactions',
-                    'They access the exact same data item $X$',
-                    'At least one of the operations is a write operation (`write_item(X)`)',
-                    'All of the above conditions are satisfied'
-                ],
+                'text' => "Two operations in a schedule are said to be conflict.",
+                'options' => ['If the operation belongs to different transaction', 'If the operation accesses the same data item X', 'If at least one of the operation is a write_Item(X)', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Conflict occurs between different transactions accessing the same item when at least one operation is a write.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Information Security & Access Control',
-                'text' => 'Which statement is FALSE regarding Mandatory Access Control (MAC)?',
-                'options' => [
-                    'MAC enforces security clearances and object classification labels',
-                    'It is the strictest and most rigid access control model (used in military systems)',
-                    'Security policies are enforced centrally by the operating system security kernel',
-                    'Individual end users can freely alter and grant permissions on data objects without administrator intervention'
-                ],
+                'text' => "Which of the following is false about Mandatory Access Control(MAC)",
+                'options' => ['MAC implements zero-trust principles with its control mechanisms', 'It considered the strictest of all levels of access control systems', 'Manual configuration of security levels and clearances requires constant attention from administrators', 'Users can configure data access parameters without administrators'],
                 'answer' => 3, // D
-                'explanation' => 'In MAC, end users cannot modify permissions (unlike DAC); access is strictly governed by central security labels.',
+                'explanation' => "In MAC, users cannot configure access parameters.",
             ],
             [
                 'part' => 'Web Development & HTML Formatting',
-                'text' => 'Which of the following HTML statements is structurally correct for rendering an unordered list?',
-                'options' => [
-                    'An unordered list begins with `<ol>` and ends with `</ol>`',
-                    'An unordered list begins with `<ul>` and closes with `</ul>`, containing `<li>` items',
-                    'Tables cannot contain table headers (`<th>`)',
-                    'The `<TW>` tag is used for superscripts'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'Unordered bulleted lists in HTML are declared using `<ul>...</ul>` wrapping `<li>` list elements.',
+                'text' => "HTML tables allow web developers to arrange data into rows and columns. Then which one of the following is true about html table?",
+                'options' => ['In tables, header cells are centred by default and the data cells are right-aligned', 'In the case of character formatting the tag <TW> is used for typewriter-like text', 'Unordered list starts with <UL> and ends with </UL>', '<SUPR> tag is used for superscripts text'],
+                'answer' => 2, // C
+                'explanation' => "Unordered list starts with <UL> and ends with </UL>.",
             ],
             [
                 'part' => 'Computer Networks & Transport Protocols',
-                'text' => 'All of the following statements about Transmission Control Protocol (TCP) are true EXCEPT:',
-                'options' => [
-                    'TCP establishes a reliable, connection-oriented, full-duplex stream between client and server',
-                    'It guarantees end-to-end data integrity and ordered delivery via sequence numbers and acknowledgments',
-                    'TCP inherently guarantees lower transmission latency and less overhead than UDP for real-time streaming',
-                    'TCP incorporates congestion control and flow control mechanisms'
-                ],
+                'text' => "The followings are then true about transmission control protocol except",
+                'options' => ['TCP organizes data so that it can be transmitted between a server and a client', 'It guarantees the integrity of the data being transmitted over the network', 'Compared to user datagram protocol, transmission control protocol establishes a low latency between applications', 'TCP can be an expensive network tool as it includes absent or corrupted packets'],
                 'answer' => 2, // C
-                'explanation' => 'TCP has higher latency and overhead than UDP due to the 3-way handshake, acknowledgments, and retransmission timers.',
+                'explanation' => "TCP has higher latency than UDP.",
             ],
             [
                 'part' => 'Web Security & Cross-Site Scripting',
-                'text' => 'Which of the following is NOT a recognized standard defense mechanism against Cross-Site Scripting (XSS) and code injection vulnerabilities?',
-                'options' => [
-                    'Attempting to encrypt raw HTML markup before rendering on the browser',
-                    'Using digital TLS/SSL certificates to validate server domain authenticity',
-                    'Context-aware output encoding and sanitizing user inputs before rendering',
-                    'Setting `HttpOnly` and `Secure` flags on session cookies'
-                ],
+                'text' => "The followings are the mechanisms to be considered except",
+                'options' => ['HTML encryption to ensure web content cannot be accessed by unauthorized users', 'The use of digital certificates to validate a domain', 'Encryption of content as it travels from the server to the client and back again', 'Using a cookies both at client and server to encrypt all further communication'],
                 'answer' => 0, // A
-                'explanation' => 'Encrypting HTML on the client is invalid; XSS defense relies on input sanitization, output encoding, CSP, and `HttpOnly` cookies.',
+                'explanation' => "HTML encryption is not a standard security mechanism.",
             ],
             [
                 'part' => 'Web Development & JavaScript Types',
-                'text' => 'In JavaScript, which values represent primitive data types (immutable values with no object methods)?',
-                'options' => ['`undefined` and `null`', '`boolean` and `number`', '`string` and `symbol`', 'All of the above are primitive types'],
+                'text' => "In JavaScript, a primitive value or data type is data that is not an object and has no methods or properties. Which one of the following is true about primitive data type?",
+                'options' => ['Variable used in the code doesn\'t exist', 'Variable is not assigned to any value', 'Property does not exist', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'JavaScript primitives include Number, String, Boolean, Undefined, Null, BigInt, and Symbol.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Web Development & Sessions/Cookies',
-                'text' => 'Which statement is INCORRECT regarding sessions and cookies in web architecture?',
-                'options' => [
-                    'A session file is stored and embedded directly on the client user\'s computer hard drive',
-                    'It is best practice to verify whether a cookie is set before accessing its key value',
-                    '`session_destroy()` frees all data registered to the active session on the server',
-                    'Cookies are transmitted in HTTP request headers'
-                ],
+                'text' => "Which one of the following is wrong about session and cookies?",
+                'options' => ['Session is a small file that the server is embedding on the user\'s computer', 'It is recommended to check if cookie is set or not before trying to access its values', 'Session_destroy() function is the function used to destroy a session without using any arguments', 'None of the above'],
                 'answer' => 0, // A
-                'explanation' => 'Session state data is stored securely on the web server; cookies are stored on the client machine.',
+                'explanation' => "Sessions are stored on server, not embedded on user's computer.",
             ],
             [
                 'part' => 'Web Development & HTML Elements',
-                'text' => 'Which HTML fragment correctly formats the mathematical equation $a^2 = a \\cdot b^2 + c^2$ using standard HTML superscript tags?',
-                'options' => [
-                    '<p>a = a*b<sup>2</sup> + c<sup>2</sup></p>',
-                    '<p>a<sup>2</sup> = a*b<sup>2</sup> + c<sup>2</sup></p>',
-                    '<p>a<sub>2</sub> = a*b<sub>2</sub> + c<sub>2</sub></p>',
-                    '<p>a<sup>2</sup> = a*<sup>b2</sup> + <sup>c2</sup></p>'
-                ],
+                'text' => "Which one of the following fragment of HTML code is the correct method to display the formula of a² = a*b² + c²?",
+                'options' => ['<p>a = a*b<sup>2</sup> + c<sup>2</sup></p>', '<p>a<sup>2</sup> = a*b<sup>2</sup> + c<sup>2</sup></p>', '<p>a<sub>2</sub> = a*b<sub>2</sub> + c<sub>2</sub></p>', '<p>a<sup>2</sup> = a*<sup>b2</sup> + <sup>c2</sup></p>'],
                 'answer' => 1, // B
-                'explanation' => '`<sup>2</sup>` correctly formats the exponent 2 as a superscript.',
+                'explanation' => "Correct use of <sup> for superscripts.",
             ],
             [
                 'part' => 'Web Development & PHP Superglobals',
-                'text' => 'In PHP web development, what is the nature and role of the `$_POST` superglobal?',
-                'options' => [
-                    'It is an associative array containing form parameters sent via HTTP POST',
-                    'It is an auto-global PHP variable accessible in all scopes without `global`',
-                    'It receives form variables sent inside the HTTP request body payload',
-                    'All of the above statements are true'
-                ],
+                'text' => "The data sent by POST method goes through HTTP header so security depends on HTTP protocol. By using Secure HTTP you can make sure that your information is secure. What is \$_POST?",
+                'options' => ['An associative array', 'A PHP variable', 'A data structure containing all the form variables', 'All of the above'],
                 'answer' => 3, // D
-                'explanation' => '`$_POST` is a built-in superglobal associative array holding form parameters submitted via HTTP POST.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Web Development & State Management',
-                'text' => 'Which web state management mechanism stores sensitive user session data securely on the web server rather than on the client\'s browser?',
-                'options' => ['Session', 'Cookies', 'URL Query String', 'Hidden Form Fields'],
+                'text' => "The web server does not know who you are or what you do when you work with an application. But there is a way to store information to be used across multiple pages without storing on users computer. So, which of the following way holds information?",
+                'options' => ['Session', 'cookies', 'Request', 'Post', 'All'],
                 'answer' => 0, // A
-                'explanation' => 'Sessions maintain state data on the web server, associating it with the client via a unique session ID cookie.',
+                'explanation' => "Session.",
             ],
             [
                 'part' => 'Web Protocols & Cookie Mechanics',
-                'text' => 'Why does a web browser automatically transmit relevant domain cookies back to the web server with every subsequent HTTP request?',
-                'options' => [
-                    'Because HTTP is fundamentally stateless, and cookies allow the server to identify returning clients across requests',
-                    'Because the client initiates all HTTP communication and the server cannot proactively poll client state',
-                    'To enable session persistence, authentication state, and cart tracking',
-                    'All of the above reasons'
-                ],
+                'text' => "A web browser will automatically send the cookies set by a server back to the server for all http requests to the server. Why?",
+                'options' => ['Otherwise, the server could never see if it set a cookie on the browser', 'Otherwise, the server would have to send a separate request when it needed to check a cookie value', 'The browser initiates all contact with the server, the server cannot send a request to the browser', 'All of the above are true'],
                 'answer' => 3, // D
-                'explanation' => 'Stateless HTTP relies on browsers sending cookies in the `Cookie` request header to maintain state.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'PHP Database Extensions',
-                'text' => 'Which of the following were NOT valid procedural functions in the legacy PHP MySQL extension (`ext/mysql`)?',
-                'options' => ['`mysql_select_db` and `mysql_query`', '`mysql_connect` and `mysql_fetch_assoc`', '`mysql_post` and `mysql_fetch_data`', '`mysql_close`'],
-                'answer' => 2, // C
-                'explanation' => '`mysql_post` and `mysql_fetch_data` never existed in PHP; valid functions included `mysql_query` and `mysql_fetch_array`.',
+                'text' => "Which of the following is not a PHP function used to interface with MySQL?",
+                'options' => ['mysql_post', 'mysql_select_db', 'mysql_connect', 'mysql_query', 'mysql_fatch_data'],
+                'answer' => 0, // A
+                'explanation' => "mysql_post and mysql_fatch_data are not valid functions.",
             ],
             [
                 'part' => 'Web Development & Server-Side Languages',
-                'text' => 'Which open-source, server-side interpreted scripting language is widely embedded in HTML to build dynamic web applications?',
+                'text' => "What is an interpreted language which is used to manage the dynamic content of the website?",
                 'options' => ['PHP', 'XML', 'HTML', 'JSON'],
                 'answer' => 0, // A
-                'explanation' => 'PHP (Hypertext Preprocessor) is an interpreted server-side language designed for dynamic web development.',
+                'explanation' => "PHP is an interpreted server-side language.",
             ],
             [
                 'part' => 'PHP Syntax & Language Elements',
-                'text' => 'In PHP programming syntax, symbols (such as `+`, `-`, `*`, `==`, `&&`) used to perform mathematical or logical operations on values are:',
-                'options' => ['Functions', 'Variables', 'Keywords', 'Operators'],
+                'text' => "Which of the following is a symbol in PHP scripting Language, which used to perform operations on variables or values?",
+                'options' => ['function', 'variable', 'Operation', 'operators'],
                 'answer' => 3, // D
-                'explanation' => 'Operators perform operations on operand variables and literals.',
+                'explanation' => "operators.",
             ],
             [
                 'part' => 'PHP File I/O Functions',
-                'text' => 'Which built-in PHP function opens a file or URL and binds it to a file stream resource handle?',
+                'text' => "Which of the following method used to open a file using PHP scripting language?",
                 'options' => ['openfile()', 'fileOpen()', 'openf()', 'fopen()'],
                 'answer' => 3, // D
-                'explanation' => '`fopen($filename, $mode)` binds a named resource to an active file stream.',
+                'explanation' => "fopen().",
             ],
             [
                 'part' => 'Information Security & System Monitoring',
-                'text' => 'A security administrator needs to continuously detect when core operating system system files or configuration binaries have been modified. What tool is required?',
-                'options' => ['Event Logging daemon', 'Network Port Scanner', 'File System Integrity Monitoring (FIM) tool (e.g. AIDE, Tripwire)', 'Simple Log viewer'],
+                'text' => "A security manager needs to be able to regularly determine when operating system files change what kind of tool is needed?",
+                'options' => ['Event logging', 'Intrusion detection tool', 'File system integrity monitoring tool', 'Log analysis tool'],
                 'answer' => 2, // C
-                'explanation' => 'File Integrity Monitoring (FIM) verifies file hashes against known baselines to detect unauthorized tampering.',
+                'explanation' => "File system integrity monitoring tool.",
             ],
             [
                 'part' => 'Network Security & TLS',
-                'text' => 'When Transport Layer Security (TLS/HTTPS) secures web communications between client and server, what cryptographic algorithms are employed?',
-                'options' => [
-                    'Asymmetric public-key cryptography for key exchange/authentication, and symmetric ciphers with HMAC/SHA for confidentiality and integrity',
-                    'Plaintext hashing with no keys',
-                    'Monoalphabetic Caesar substitution',
-                    'Only symmetric DES'
-                ],
+                'text' => "If Transport Layer Security is used to secure data between a client and server, TLS uses:",
+                'options' => ['Public key algorithms for data confidentiality and MD5 or SHA1 for data integrity', 'Plaintext hashing with no keys', 'Monoalphabetic Caesar substitution', 'Only symmetric DES'],
                 'answer' => 0, // A
-                'explanation' => 'TLS uses asymmetric cryptography for authentication/key exchange and high-speed symmetric ciphers with HMACs for bulk data encryption.',
+                'explanation' => "Public key algorithms + hash for integrity.",
             ],
             [
                 'part' => 'Cryptography & Authentication',
-                'text' => 'Using shared symmetric key encryption to provide origin authentication assumes which fundamental condition?',
-                'options' => [
-                    'The key is made publicly available to everyone',
-                    'The message could have only been created by an entity possessing the confidential shared secret key',
-                    'Only asymmetric RSA keys are used',
-                    'No encryption is performed'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'If only the sender and recipient know the secret key, successfully decrypting valid ciphertext proves it was created by the key holder.',
+                'text' => "Using symmetric key encryption to successfully provide authentication relies upon:",
+                'options' => ['The sender encrypting with a private key', 'The sender encrypting with a public key', 'The sender sending an encrypted copy of the shared secret key', 'The recipient being able to identify messages encrypted with the wrong key'],
+                'answer' => 3, // D
+                'explanation' => "Recipient identifies wrong-key messages.",
             ],
             [
                 'part' => 'Cybersecurity Terminology',
-                'text' => 'A piece of software, script, or sequence of commands that takes active advantage of a security bug or vulnerability to cause unintended system behavior is an:',
-                'options' => ['Threat', 'Attack Surface', 'Exploit', 'Vulnerability'],
+                'text' => "What is the best statement for taking advantage of a weakness in the security of an IT system?",
+                'options' => ['Threat', 'Attack', 'Exploit', 'Vulnerability'],
                 'answer' => 2, // C
-                'explanation' => 'An exploit is code or a technique that leverages a vulnerability to compromise a target.',
+                'explanation' => "Exploit.",
             ],
             [
                 'part' => 'Social Engineering & Cyber Attacks',
-                'text' => 'An attacker sending fraudulent, deceptive emails pretending to be a legitimate provider to deceive a victim into providing account passwords is an example of:',
-                'options' => ['Spamming', 'Port Scanning', 'Spoofing', 'Phishing'],
+                'text' => "If your friend want to hack contacts of your phone or E-mails and attempts to acquire your password is classified as:",
+                'options' => ['Spamming', 'Bugging', 'Spoofing', 'Phishing'],
                 'answer' => 3, // D
-                'explanation' => 'Phishing uses deceptive lures to harvest credentials and sensitive personal information.',
+                'explanation' => "Phishing.",
             ],
             [
                 'part' => 'Access Control Models',
-                'text' => 'A formal security model that specifies access permissions for every subject on every protected object in a two-dimensional tabular grid is an:',
-                'options' => ['Access Control Matrix (ACM)', 'Firewall Rulebook', 'Bell-LaPadula Model', 'Biba Model'],
+                'text' => "A security manager is setting up resource permission in application. The security manager has discovered that he can establish object that contains accesses control model that most closely resembles is:",
+                'options' => ['Access matrix', 'Firewall Rulebook', 'Bell-LaPadula Model', 'Biba Model'],
                 'answer' => 0, // A
-                'explanation' => 'An Access Control Matrix defines rows for subjects and columns for objects, specifying exact access rights in each cell.',
+                'explanation' => "Access matrix.",
             ],
             [
                 'part' => 'Security Governance & Certification',
-                'text' => 'In cybersecurity governance, Security Certification refers to:',
-                'options' => [
-                    'Buying an antivirus license online',
-                    'The comprehensive formal evaluation of the technical and non-technical security features of an information system against security standards',
-                    'Formatting all workstations quarterly',
-                    'Writing code in Java only'
-                ],
+                'text' => "A security officer has declared that information system must be certified before it can be used. This is belongs for:",
+                'options' => ['The system must be evaluated according to established evaluation criteria', 'A formal management decision is required before the system can be used', 'Penetration tests must be performed against the system', 'A code review must be performed against the system'],
                 'answer' => 1, // B
-                'explanation' => 'Certification is the technical evaluation of security controls; Accreditation is the formal management authorization to operate.',
+                'explanation' => "Formal management decision required.",
             ],
             [
                 'part' => 'Computer Hardware: Memory',
-                'text' => 'Which high-speed volatile semiconductor memory technology uses flip-flops, does not require periodic capacitive refreshing, and is used for CPU L1/L2/L3 Cache?',
-                'options' => ['Dynamic RAM (DRAM)', 'Static RAM (SRAM)', 'Flash ROM', 'EEPROM'],
+                'text' => "Which memory is known by the name cache memory?",
+                'options' => ['Dynamic random access memory (DRAM)', 'Static random Access memory (SRAM)', 'Programmable read only memory (PROM)', 'Electric erasable read only memory (EEROM)'],
                 'answer' => 1, // B
-                'explanation' => 'Static RAM (SRAM) is faster and does not require periodic refresh cycles, making it the standard technology for CPU cache.',
+                'explanation' => "SRAM is used for cache memory.",
             ],
             [
                 'part' => 'Computer Hardware: Peripherals',
-                'text' => 'A hardware expansion device that provides multiple desktop ports (monitors, keyboard, mouse, network) for a laptop through a single dock connection is a:',
-                'options' => ['Printer', 'Docking Station', 'Power Inverter', 'Bridge'],
+                'text' => "An instrument that allows a laptop computer to be more like a desktop system.",
+                'options' => ['Printer', 'Docking station', 'Ultra power saver', 'Router'],
                 'answer' => 1, // B
-                'explanation' => 'A docking station connects a laptop to full desktop peripherals and power through a single interface.',
+                'explanation' => "Docking station.",
             ],
             [
                 'part' => 'Hardware Maintenance & Safety',
-                'text' => 'Which of the following is an INCORRECT and dangerous practice when performing computer hardware maintenance?',
-                'options' => [
-                    'Cleaning rubber rollers with isopropyl/denatured alcohol',
-                    'Using foam swabs to clean between keyboard keys',
-                    'Directly spraying or pouring liquid cleaning solutions onto active computer circuit boards',
-                    'Powering off and disconnecting power cords before disassembling components'
-                ],
+                'text' => "One of the following is incorrect about performing computer components cleaning.",
+                'options' => ['Using denatured alcohol for cleaning rubber rollers', 'Using Urethane swabs to clean between the keys on a keyboard', 'Spraying or pour liquid on computer components', 'Power off and unplug the computer power before performing preventive maintenance'],
                 'answer' => 2, // C
-                'explanation' => 'Never spray or pour liquids directly onto electronics; use damp lint-free cloths or specialized electronic cleaners.',
+                'explanation' => "Never spray/pour liquid on components.",
             ],
             [
                 'part' => 'Operating Systems & Memory Management',
-                'text' => 'An operating system memory management technique that uses secondary storage (e.g. swap space/pagefile on disk) to extend physical RAM capacity is:',
-                'options' => ['Direct Memory Access', 'Virtual Memory (Paging)', 'ROM Shadowing', 'DMA Channeling'],
+                'text' => "______ is a method of using hard disk space as if it were RAM.",
+                'options' => ['Random access memory', 'Virtual memory', 'Cache memory'],
                 'answer' => 1, // B
-                'explanation' => 'Virtual memory maps virtual addresses to physical RAM and swaps inactive pages to disk.',
+                'explanation' => "Virtual memory.",
             ],
             [
                 'part' => 'Computer Hardware: Power Supply',
-                'text' => 'Which of the following is NOT a function of a computer Power Supply Unit (PSU)?',
-                'options' => [
-                    'Converting high-voltage AC mains power to low-voltage DC power',
-                    'Distributing $+12\\text{V}$, $+5\\text{V}$, and $+3.3\\text{V}$ DC power to motherboard and components',
-                    'Providing internal case airflow and cooling via an exhaust fan',
-                    'Absorbing static electricity from the user\'s hands to prevent ESD'
-                ],
+                'text' => "Which one of the following is not the function of power supply?",
+                'options' => ['Converting AC to DC', 'Distributes lower voltage DC power to components', 'Provides cooling through the use of a fan', 'Preventing electrostatic discharging by absorbing the static electricity'],
                 'answer' => 3, // D
-                'explanation' => 'PSUs convert AC to DC and cool internals; ESD prevention requires antistatic wrist straps and mats.',
+                'explanation' => "Power supply does not prevent ESD.",
             ],
             [
                 'part' => 'Computer Hardware: Storage Interfaces',
-                'text' => 'How is electrical signal termination implemented on a parallel SCSI storage bus?',
-                'options' => ['By setting an onboard drive jumper', 'By attaching an active physical terminator plug', 'By enabling software / host adapter termination', 'All of the above methods'],
+                'text' => "How could SCSI termination be performed?",
+                'options' => ['By installing a jumper', 'By installing a terminator plug', 'By using software', 'All are the answers'],
                 'answer' => 3, // D
-                'explanation' => 'SCSI bus termination can be accomplished via internal jumpers, hardware terminator plugs, or auto-terminating controllers.',
+                'explanation' => "All.",
             ],
             [
                 'part' => 'Windows Operating System Architecture',
-                'text' => 'The centralized hierarchical database in Windows that stores all hardware, software, user profile, driver, and application configuration settings is the:',
-                'options' => ['Windows Registry', 'Windows Help Center', 'Control Panel Applet', 'System Recovery Log'],
+                'text' => "A place every software and hardware configuration is stored in a database...",
+                'options' => ['Windows registry', 'Windows help center', 'My document', 'Windows recovery folder'],
                 'answer' => 0, // A
-                'explanation' => 'The Windows Registry contains low-level configuration settings for the OS kernel, drivers, services, and applications.',
+                'explanation' => "Windows Registry.",
             ],
             [
                 'part' => 'Hardware Maintenance & Best Practices',
-                'text' => 'Which of the following is a dangerous practice that can corrupt magnetic storage and permanently damage a mechanical Hard Disk Drive (HDD)?',
-                'options' => [
-                    'Wearing an antistatic wrist strap connected to earth ground',
-                    'Using strongly magnetized screwdrivers near magnetic hard drive platters',
-                    'Keeping documentation and taking notes during disassembly',
-                    'Placing removed cards onto antistatic bags'
-                ],
+                'text' => "Which one of the following is a bad habit when performing computer hardware maintenance?",
+                'options' => ['Using Antistatic devices', 'Using magnetized screw drivers while disassembling a HDD', 'Keeping paper and pen nearby for note taking', 'When removing adapters, do not stack the adapters on top of one another'],
                 'answer' => 1, // B
-                'explanation' => 'Strong magnetic fields from magnetized tools can alter the magnetic domains on HDD platters and destroy data.',
+                'explanation' => "Magnetized screwdrivers can damage HDD.",
             ],
             [
                 'part' => 'Operating Systems & Printing Subsystem',
-                'text' => 'A system software component that intercepts application print jobs, temporarily buffers them on secondary storage (spooling), and feeds them to the printer at device speed is a:',
-                'options' => ['Primary Corona', 'Fuser Roller', 'Print Spooler', 'Print Writer'],
+                'text' => "A ______ is a software program that intercepts the printer's request to print...",
+                'options' => ['A primary corona', 'A fuser cleaning pad', 'A Print spooler', 'A print writer'],
                 'answer' => 2, // C
-                'explanation' => 'The Print Spooler buffers print jobs on disk, freeing up applications while the physical printer processes pages.',
+                'explanation' => "Print spooler.",
             ],
             [
                 'part' => 'Hardware Diagnostics & BIOS POST',
-                'text' => 'In a system equipped with a Phoenix BIOS, what component is suspected when the POST diagnostic generates the beep code sequence 1-3-4-3?',
-                'options' => ['Keyboard controller', 'BIOS ROM failure', 'System Memory (RAM)', 'Video Display Adapter'],
+                'text' => "If a computer beeps once then three times, then four times, then three more times during POST and the computer has a Phoenix BIOS, what is a possible suspect component?",
+                'options' => ['Keyboard', 'BIOS', 'Memory (RAM)', 'Video'],
                 'answer' => 2, // C
-                'explanation' => 'Phoenix BIOS 1-3-4-3 beep codes indicate a memory test or RAM row verification failure.',
+                'explanation' => "Memory (RAM).",
             ],
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'Which pairing between an OSI layer/sublayer and its core functional responsibility is INCORRECT?',
-                'options' => [
-                    'Network Layer → Logical Addressing and Routing',
-                    'Data Link Layer → Bit synchronization and electrical signaling (Belongs to Physical Layer)',
-                    'Transport Layer → End-to-end process communication and reliability',
-                    'Medium Access Control (MAC) Sublayer → Channel sharing and frame delimiting'
-                ],
+                'text' => "In the following pairs of OSI protocol layer/sub-layer and its functionality the INCORRECT pair is:",
+                'options' => ['Network layer and Routing', 'Data Link Layer and Bit synchronization', 'Transport layer and End-to-end process communication', 'Medium Access Control sub-layer and Channel sharing'],
                 'answer' => 1, // B
-                'explanation' => 'Bit synchronization, clocking, and physical bit transmission are responsibilities of the Physical Layer (Layer 1).',
+                'explanation' => "Bit synchronization is Physical layer, not Data Link.",
             ],
             [
                 'part' => 'Computer Networks & Routing Tables',
-                'text' => 'Given a router with routing entry for 180.70.65.128/25 out interface m0, which interface will handle a packet destined for IP address 180.70.65.130?',
-                'options' => ['Interface m0', 'Interface m1', 'Interface m2', 'Interface m3'],
+                'text' => "Then the network address, 180.70.65.130 goes through which of the following interface?",
+                'options' => ['m0', 'm1', 'm2', 'm3'],
                 'answer' => 0, // A
-                'explanation' => '180.70.65.128/25 spans IP addresses 180.70.65.128 through 180.70.65.255, matching 180.70.65.130 out interface m0.',
+                'explanation' => "m0 (180.70.65.128/25).",
             ],
             [
                 'part' => 'Computer Networks & Transport Protocols',
-                'text' => 'What are the respective standard Transport Layer protocols (TCP/UDP) used by Real-Time Streaming Audio, FTP File Transfer, DNS Queries, and SMTP Email?',
-                'options' => [
-                    'TCP, UDP, UDP, TCP',
-                    'UDP, TCP, TCP, UDP',
-                    'UDP (Real-time), TCP (FTP), UDP (DNS), TCP (SMTP)',
-                    'TCP, UDP, TCP, UDP'
-                ],
+                'text' => "The transport layer protocols used for real time multimedia, file transfer, DNS and email respectively are",
+                'options' => ['TCP,UDP,UDP and TCP', 'UDP,TCP,TCP and UDP', 'UDP,TCP,UDP and TCP', 'TCP,UDP,TCP and UDP'],
                 'answer' => 2, // C
-                'explanation' => 'Real-time media uses UDP; FTP uses TCP; standard DNS lookup uses UDP; email (SMTP) uses TCP.',
+                'explanation' => "UDP, TCP, UDP, TCP.",
             ],
             [
                 'part' => 'Computer Networks & Application Protocols',
-                'text' => 'Which pair of standard application protocols can open multiple parallel TCP connections between the same client and server during a single session?',
-                'options' => ['HTTP and TELNET', 'FTP and SMTP', 'HTTP and FTP', 'HTTP and SMTP'],
+                'text' => "In one of the pairs of protocols given below, both the protocols can use multiple TCP connections between the same client and the server. Which one is that?",
+                'options' => ['HTTP,TELNET', 'FTP,SMTP', 'HTTP,FTP', 'HTTP,SMTP'],
                 'answer' => 2, // C
-                'explanation' => 'HTTP opens parallel connections for page assets; FTP uses dual TCP connections (Control on port 21, Data on port 20).',
+                'explanation' => "HTTP, FTP.",
             ],
             [
                 'part' => 'Computer Networks & IP Subnetting',
-                'text' => 'Given an IP address of 192.168.20.39 with subnet mask 255.255.255.240 (/28), what is the directed Broadcast Address for this subnet?',
+                'text' => "Given an IP address and subnet mask of 192.168.20.39 and 255.255.255.240 then what is the broadcast address?",
                 'options' => ['192.168.20.63', '192.168.20.47', '192.168.20.41', '192.168.20.64'],
                 'answer' => 1, // B
-                'explanation' => 'A /28 mask has block size $256 - 240 = 16$. The subnet containing .39 is 192.168.20.32/28 (Network: .32, Usable: .33-.46, Broadcast: .47).',
+                'explanation' => "/28 block 32-47, broadcast = 47.",
             ],
             [
                 'part' => 'Computer Networks & IP Subnetting',
-                'text' => 'A company has Class C network 209.50.1.0/24 and requires subnets supporting at least 7 usable hosts each. Using the /28 mask (14 hosts/subnet), what is the Network Address of the second subnet?',
-                'options' => ['209.50.1.16', '209.50.1.8', '209.50.1.32', '209.50.1.64'],
+                'text' => "A service provider has given you the class C network range 209.50.1.0. Which statement is true?",
+                'options' => ['The network address of the second subnet is 209.50.1.8', 'The broadcast address of the first subnet is 209.50.1.7', 'The network address of the third subnet is 209.50.1.47'],
                 'answer' => 0, // A
-                'explanation' => 'With /28 (block size 16), the 1st subnet is 209.50.1.0/28, and the 2nd subnet is 209.50.1.16/28.',
+                'explanation' => "Second subnet = 209.50.1.8.",
             ],
             [
                 'part' => 'Computer Networks & IP Subnetting',
-                'text' => 'Computers A (10.105.1.113) and B (10.105.1.91) need to reside on the SAME subnet. Which subnet mask CANNOT be used because it places them into different subnets?',
-                'options' => ['255.255.255.0 (/24)', '255.255.255.128 (/25)', '255.255.255.192 (/26)', '255.255.255.224 (/27)'],
+                'text' => "Suppose computers A and B have IP addresses 10.105.1.113 and 10.105.1.91. Which value of N should not be used?",
+                'options' => ['255.255.255.0', '255.255.255.128', '255.255.255.192', '255.255.255.224'],
                 'answer' => 3, // D
-                'explanation' => 'A /27 mask has block size 32. Subnet 64–95 contains .91, while subnet 96–127 contains .113, placing them in different networks.',
+                'explanation' => "/27 puts .113 and .91 in different subnets.",
             ],
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'Which OSI reference model layer is responsible for data format translation, character encoding conversions, compression, and cryptographic encryption/decryption?',
-                'options' => ['Session Layer', 'Presentation Layer (Layer 6)', 'Transport Layer', 'Data Link Layer'],
+                'text' => "Which OSI layer is responsible for encryption, compression and translation of packets?",
+                'options' => ['Session layer', 'Presentation layer', 'Transport layer', 'Datalink layer'],
                 'answer' => 1, // B
-                'explanation' => 'The Presentation Layer (Layer 6) handles syntax, formatting, data compression, and encryption.',
+                'explanation' => "Presentation layer.",
             ],
             [
                 'part' => 'Computer Networks & Packet Forwarding',
-                'text' => 'As an IP packet travels hop-by-hop across multiple routers towards its destination, which address fields in the frame header are continually rewritten at each hop?',
-                'options' => [
-                    'Source and Destination Data Link Layer (MAC / Layer 2) addresses',
-                    'Source Network Layer (IP / Layer 3) address',
-                    'Destination Network Layer (IP / Layer 3) address',
-                    'Destination Transport Layer port number'
-                ],
+                'text' => "When a packet travels from router to router to its destination, what address continually changes from hop to hop?",
+                'options' => ['Source and destination Layer 2 address', 'Source Layer 3 address', 'Destination Layer 3 address', 'Destination port'],
                 'answer' => 0, // A
-                'explanation' => 'Layer 2 MAC addresses change hop-by-hop as frames cross links, while Layer 3 IP addresses remain constant end-to-end.',
+                'explanation' => "Layer 2 (MAC) addresses change each hop.",
             ],
             [
                 'part' => 'Computer Networks & Dynamic Routing',
-                'text' => 'In dynamic routing protocol terminology, Network Convergence is defined as:',
-                'options' => [
-                    'The time required for routers to reboot',
-                    'The time required for all routers across the internetwork to update their routing tables and reach a consistent, shared topology state after a change',
-                    'The physical merging of copper and fiber cables',
-                    'The time required to resolve DNS lookups'
-                ],
+                'text' => "Which statement best describes convergence on a network?",
+                'options' => ['The amount of time required for routers to share administrative configuration changes', 'The time required for the routers in the network to update their routing tables after a topology change', 'The time required for the routers in one autonomous system to learn routes to destinations in another autonomous system', 'The time required for routers running disparate routing protocols to update their routing tables'],
                 'answer' => 1, // B
-                'explanation' => 'Convergence is the state where all routers agree on network topology and reachability after a topology modification.',
+                'explanation' => "Update routing tables after topology change.",
             ],
             [
                 'part' => 'Computer Networks & Routing Protocols',
-                'text' => "Consider statements about Link-State (e.g. OSPF) and Distance-Vector (e.g. RIP) routing protocols on large networks:\n[S1] Link-State protocols require higher computational/memory overhead.\n[S2] Distance-Vector avoids persistent loops, but Link-State does not.\n[S3] After topology changes, Link-State protocols converge significantly faster.\nWhich statements are TRUE?",
-                'options' => ['S1, S2, and S3 are all true', 'S1, S2, and S3 are all false', 'S1 and S2 are true, but S3 is false', 'S1 and S3 are true, but S2 is false'],
+                'text' => "Consider the following three statements about link state and distance vector routing protocols: [S1] The computational overhead in link state protocols is higher than in distance vector protocols. [S2] A distance vector protocol (with split horizon) avoids persistent routing loops, but not a link state protocol. [S3] After a topology change, a link state protocol will converge faster than a distance vector protocol.",
+                'options' => ['S1, S2 and S3 are all true', 'S1, S2 and S3 are all false', 'S1 and S2 are true, but S3 is false', 'S1 and S3 are true, but S2 is false'],
                 'answer' => 3, // D
-                'explanation' => 'Link-state requires more CPU/RAM (S1) and converges faster (S3). S2 is false because Dijkstra\'s algorithm avoids persistent loops by having full topology graphs.',
+                'explanation' => "S1 and S3 true; S2 false.",
             ],
             [
                 'part' => 'Computer Networks & Routing Protocols',
-                'text' => "Regarding RIP and OSPF in IPv4 networks:\nI: RIP uses distance-vector routing based on Bellman-Ford.\nII: RIP advertisement packets are sent over UDP (port 520).\nIII: OSPF packets are encapsulated inside TCP.\nIV: OSPF operation is based on link-state Dijkstra SPF algorithm.\nWhich statements are CORRECT?",
-                'options' => ['I and IV only', 'I, II, and III only', 'I, II, and IV only', 'II, III, and IV only'],
+                'text' => "Consider the following statements about the routing protocols RIP and OSPF. Which statements are CORRECT? I: RIP uses distance vector routing II: RIP packets are sent using UDP III: OSPF packets are sent using TCP IV: OSPF operation is based on link-state routing",
+                'options' => ['I and IV only', 'I, II and III only', 'I, II and IV only', 'II, III and IV only'],
                 'answer' => 2, // C
-                'explanation' => 'Statements I, II, and IV are correct. Statement III is false because OSPF packets run directly over IP (protocol number 89), not TCP.',
+                'explanation' => "I, II, and IV.",
             ],
             [
                 'part' => 'Algorithms & Graph Theory',
-                'text' => 'In network shortest-path calculation, which graph algorithm computes the single-source shortest path tree on non-negative weighted graphs (used by OSPF)?',
-                'options' => ['Dijkstra\'s Shortest Path Algorithm', 'Bellman-Ford Algorithm', 'Floyd-Warshall Algorithm', 'Kruskal\'s Minimum Spanning Tree'],
+                'text' => "In the given network diagram below what is the best route from node A to node J using Dijkstra algorithm?",
+                'options' => ['ABEGHJ', 'ADGJ', 'ACFGJ', 'ACDFGI'],
                 'answer' => 0, // A
-                'explanation' => 'Dijkstra\'s algorithm computes the shortest path tree from a single source node on weighted network graphs.',
+                'explanation' => "ABEGHJ.",
             ],
             [
                 'part' => 'Computer Networks & Infrastructure Sizing',
-                'text' => 'A company has two IP subnets of 255.255.255.0 (/24), seven 48-port Layer 2 switches (336 ports total), and two router interfaces. Which network deployment scenario is supported?',
-                'options' => [
-                    '600 workstations in two broadcast domains',
-                    'Up to 300 workstations, divided with approximately 150 workstations in each of the two broadcast domains',
-                    '300 workstations in a single shared collision domain',
-                    '1000 workstations with hub connections'
-                ],
+                'text' => "With the following equipment list which of the following network scenario could be supported? Two IP subnets of 255.255.255.0 Seven 48 port switches Two router interfaces",
+                'options' => ['600 workstations, with 300 workstations in two broadcast domains and each workstation in its own collision domain', '300 workstations, with 150 workstations in two broadcast domains and each workstation in its own collision domain', '300 workstations, with 150 workstations in two broadcast domains and all workstations in the same collision domain', '300 workstations, in a single broadcast domains and each workstation in its own collision domain'],
                 'answer' => 1, // B
-                'explanation' => 'Two /24 subnets accommodate up to 254 hosts each. 336 switch ports easily support ~300 workstations across two broadcast domains.',
+                'explanation' => "300 workstations, 150 in two broadcast domains.",
             ],
             [
                 'part' => 'Network Security & Cisco ACLs',
-                'text' => 'Which Cisco extended Access Control List (ACL 100–199) command permits Telnet (TCP port 23) traffic from host 192.168.144.25 to the destination network 172.16.0.0/16?',
-                'options' => [
-                    'access-list 15 permit tcp 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23',
-                    'access-list 150 permit udp 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23',
-                    'access-list 150 permit tcp 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 21',
-                    'access-list 150 permit tcp 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23'
-                ],
+                'text' => "Which command will allow host 192.168.144.25 to have telnet access to network 172.16.0.0?",
+                'options' => ['Access-list 15 permit TCP 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23', 'Access-list 150 permit UDP 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23', 'Access-list 150 permit TCP 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 21', 'Access-list 150 permit TCP 192.168.144.25 0.0.0.0 172.16.0.0 0.0.255.255 eq 23'],
                 'answer' => 3, // D
-                'explanation' => 'Extended IP ACLs use numbers 100–199, matching TCP protocol, host source, destination wildcard `0.0.255.255`, and port `eq 23`.',
+                'explanation' => "Telnet uses TCP port 23.",
             ],
             [
                 'part' => 'Computer Networks & Interior Gateway Routing',
-                'text' => 'Which statement accurately classifies the Interior Gateway Protocols (IGP) RIP and OSPF by their underlying routing algorithm type?',
-                'options' => [
-                    'RIP uses Distance Vector routing, and OSPF uses Link-State routing',
-                    'OSPF uses Distance Vector routing, and RIP uses Link-State routing',
-                    'Both RIP and OSPF use Link-State routing',
-                    'Both RIP and OSPF use Distance Vector routing'
-                ],
+                'text' => "Which one of the following is TRUE about the interior gateway routing protocols- RIP and OSPF?",
+                'options' => ['RIP uses distance vector routing and OSPF uses link state routing', 'OSPF uses distance vector routing and RIP uses link state routing', 'Both RIP and OSPF use link state routing', 'Both RIP and OSPF use distance vector routing'],
                 'answer' => 0, // A
-                'explanation' => 'RIP is a Distance Vector protocol (hop count metric); OSPF is a Link-State protocol (cost metric based on bandwidth).',
+                'explanation' => "RIP = distance vector; OSPF = link state.",
             ],
             [
                 'part' => 'Computer Networks & Routing Algorithms',
-                'text' => 'Which routing algorithm class continuously exchanges link-state advertisements (LSAs) and maintains a complete synchronized topological map of the entire network to calculate loop-free shortest paths?',
-                'options' => ['Dijkstra-based Link-State Routing', 'Flooding', 'Distance Vector Routing', 'Static Path Selection'],
-                'answer' => 0, // A
-                'explanation' => 'Link-State routing algorithms flood LSAs and run Dijkstra\'s SPF algorithm against the complete synchronized topology database.',
+                'text' => "Which of the below routing method always ensures the shortest path even though routers crash during course of routing?",
+                'options' => ['Dijkstra Routing', 'Flooding', 'Distance Vector Routing', 'Link State Routing'],
+                'answer' => 3, // D
+                'explanation' => "Link State Routing.",
             ],
             [
                 'part' => 'Network Security & Cisco ACLs',
-                'text' => 'To block all incoming ICMP ping echo requests originating from outside the corporate boundary router to internal subnet 200.15.24.0/24, which Cisco IOS ACL rule should be configured?',
-                'options' => [
-                    'Router(config)# access-list 100 deny tcp any 200.15.24.0 0.0.0.255 eq echo',
-                    'Router(config)# access-list 100 deny icmp any 200.15.24.0 0.0.0.255 echo',
-                    'Router(config)# access-list 1 deny icmp any 200.15.24.0 0.0.0.255',
-                    'Router(config)# access-list 100 deny udp any 200.15.24.0 0.0.0.255'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'Extended ACL (e.g. 100) filtering protocol `icmp`, source `any`, destination subnet with inverse mask `0.0.0.255`, and message type `echo` blocks ICMP pings.',
+                'text' => "You want to restrict all ping attempts from outside your company from reaching internal hosts. Your internal network is using the IP network of 200.15.24.0/24. Which command?",
+                'options' => ['Router (config)#access-list 100 deny TCP any 200.15.24.0/24 eq echo', 'Router (config)#access-list 1 deny ICMP any 200.15.24.0 0.0.0.255 eq ping', 'Router (config)#access-list 100 deny TCP any 200.15.24.0 0.0.0.255 eq echo', 'Router (config)#access-list 1 deny ICMP any 200.15.24.0 0.0.0.255 eq ping'],
+                'answer' => 3, // D
+                'explanation' => "ICMP ping blocked with standard ACL.",
             ],
         ];
 

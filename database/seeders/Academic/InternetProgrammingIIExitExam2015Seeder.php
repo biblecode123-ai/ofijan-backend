@@ -97,408 +97,357 @@ class InternetProgrammingIIExitExam2015Seeder extends Seeder
         $questions = [
             [
                 'part' => 'PHP Date & Time Functions',
-                'text' => 'Which built-in PHP function is standardly used to format a timestamp into a human-readable time and/or date string?',
-                'options' => ['date()', 'timestamp()', 'day()', 'time_format()'],
+                'text' => "The PHP function is used to format a time and/or date.",
+                'options' => ['date()', 'timestamp()', 'day()', 'None'],
                 'answer' => 0, // A
-                'explanation' => '`date("format", timestamp)` formats timestamps according to specified format characters (e.g. Y-m-d H:i:s).',
+                'explanation' => "date().",
             ],
             [
                 'part' => 'PHP Array Sorting Functions',
-                'text' => 'Which PHP array function sorts an associative array in descending order according to its values while preserving key association?',
+                'text' => "Which element sorts an array in sort associative array in descending order, according to the value?",
                 'options' => ['rsort()', 'sort()', 'arsort()', 'ksort()'],
                 'answer' => 2, // C
-                'explanation' => '`arsort()` sorts an associative array in reverse (descending) order by value, keeping key-value associations intact.',
+                'explanation' => "arsort() sorts associative array descending by value.",
             ],
             [
                 'part' => 'PHP Superglobals & HTTP Methods',
-                'text' => 'When submitting form data using the HTTP `POST` method via `$_POST`, the submitted parameters are:',
-                'options' => [
-                    'Visible in plain text in the browser URL query string',
-                    'Transmitted invisibly in the HTTP request body payload rather than the visible URL',
-                    'Automatically deleted from the server immediately',
-                    'Encrypted using RSA automatically'
-                ],
-                'answer' => 1, // B
-                'explanation' => '`$_POST` parameters are sent inside the HTTP request body payload and are not appended to the visible browser address URL.',
+                'text' => "When you use the \$_POST variable to collect data, the data is visible to:",
+                'options' => ['only you', 'everyone', 'none', 'all are answers'],
+                'answer' => 2, // C
+                'explanation' => "\$_POST data is not visible in URL.",
             ],
             [
                 'part' => 'Web State Management: Cookies vs Sessions',
-                'text' => 'The fundamental architectural difference between Cookies and Sessions is that Cookies store state data on the client\'s web browser, whereas Sessions store state data on the server.',
+                'text' => "The key difference between cookies and sessions is that cookies store data in the user's Web browsers and sessions store data on the server itself.",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => 'Cookies persist on the client filesystem/browser, whereas session data dictionaries reside securely on the web server.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP File Handling & Streams',
-                'text' => 'The `fgetc()` function is similar to `fgets()` except that `fgetc()` reads and returns a single character from the open file pointer on each invocation.',
+                'text' => "The fgetc() function is similar to fgets() except that it returns only a single character from a file every time it is called.",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => '`fgetc()` reads one character at a time; `fgets()` reads an entire line up to the newline character.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP Session Handling',
-                'text' => 'Which PHP code statement correctly assigns the string value "Abebe" to the session variable named `username`?',
-                'options' => [
-                    '$_SESSION[\'username\'] = "Abebe";',
-                    'session_set("username", "Abebe");',
-                    'session_start("Abebe");',
-                    '$_SESSION_START["username"] = "Abebe";'
-                ],
+                'text' => "Which one of the following statements should we use to set the session username to \"Abebe\"?",
+                'options' => ['$_SESSION[\'username\']="Abebe";', '$SESSION[\'username\']="Abebe";', 'session_start("Abebe");', '$SESSIONSTART["username"]="Abebe";'],
                 'answer' => 0, // A
-                'explanation' => '`$_SESSION[\'username\'] = "Abebe";` sets the session variable in the `$_SESSION` superglobal array.',
+                'explanation' => "\$_SESSION['username']=\"Abebe\";",
             ],
             [
                 'part' => 'Database Integration & SQL DDL',
-                'text' => 'Which statement represents the correct SQL syntax for creating a new table in a database?',
-                'options' => [
-                    'CREATE table_name (column_type column_name);',
-                    'CREATE table_name (column_name column_type);',
-                    'CREATE TABLE table_name (column_name column_type);',
-                    'MAKE TABLE table_name (column_name column_type);'
-                ],
+                'text' => "Which one of the following statements is used to create a table in PHP?",
+                'options' => ['CREATE table_name (column_type column_name);', 'CREATE table_name (column_name column_type);', 'CREATE TABLE table_name (column_name column_type);', 'CREATE TABLE table_name (column_type column_name);'],
                 'answer' => 2, // C
-                'explanation' => 'The standard SQL syntax is `CREATE TABLE table_name (column_name data_type, ...);`.',
+                'explanation' => "CREATE TABLE table_name (column_name column_type);",
             ],
             [
                 'part' => 'PHP Control Structures',
-                'text' => 'Conditional statements (such as `if`, `else`, `switch`) are control structures that execute specific blocks of code only upon evaluating particular boolean conditions.',
+                'text' => "Conditional statements are statements that can only be executed based on the fulfillment of particular condition(s).",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => 'Conditional statements branch program execution dynamically based on true/false condition evaluations.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP Security & Input Handling',
-                'text' => 'Which superglobal array combines `$_GET`, `$_POST`, and `$_COOKIE` data and should NOT be used when handling sensitive passwords due to ambiguity and CSRF/URL tampering risks?',
-                'options' => ['$_SERVER', '$_POST', '$_REQUEST', '$_ENV'],
+                'text' => "Which one of the following should not be used while sending passwords or other sensitive information?",
+                'options' => ['next', 'post', 'request', 'None'],
                 'answer' => 2, // C
-                'explanation' => '`$_REQUEST` merges GET, POST, and COOKIE data, making parameters susceptible to query string injection and CSRF exploits.',
+                'explanation' => "\$_REQUEST includes GET, POST, and COOKIE data.",
             ],
             [
                 'part' => 'PHP Data Structures: Arrays',
-                'text' => 'In PHP, all arrays are internally implemented as ordered maps structured as a collection of key-value pairs.',
+                'text' => "Arrays are structured as a series of key-value pairs, where one pair is an item or element of that array.",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => 'PHP arrays are associative hash tables mapping integer or string keys to values.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP Data Validation & Sanitization',
-                'text' => 'Which filter flag constant must be passed to `filter_var()` in PHP to validate whether a string is a well-formed email address?',
+                'text' => "Which flag is to be passed to the function filter_var() to validate an e-mail address?",
                 'options' => ['VALIDATE_EMAIL', 'VALIDATE_MAIL', 'FILTER_VALIDATE_MAIL', 'FILTER_VALIDATE_EMAIL'],
                 'answer' => 3, // D
-                'explanation' => '`filter_var($email, FILTER_VALIDATE_EMAIL)` evaluates whether the email address complies with RFC specifications.',
+                'explanation' => "FILTER_VALIDATE_EMAIL.",
             ],
             [
                 'part' => 'HTTP Methods & Web Navigation',
-                'text' => 'A primary architectural benefit of idempotent HTTP `GET` requests is that the complete resulting URL (including query string parameters) can be bookmarked and shared.',
+                'text' => "The benefit of using the GET method is that the resulting page can be bookmarked in the user's Web browser (since it's a complete URL).",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => '`GET` queries embed state parameters into the URL string, enabling bookmarks, caching, and hyperlink sharing.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP File Inclusion',
-                'text' => 'Which PHP statement takes the path of an external PHP file and includes and evaluates its code inside the current script, producing a Warning if the file is missing?',
-                'options' => ['include', 'ofstream', 'import_all', 'require_strict'],
+                'text' => "Which statement enables you to incorporate other files into your PHP documents?",
+                'options' => ['include', 'ofstream', 'fstream', 'Close'],
                 'answer' => 0, // A
-                'explanation' => '`include \'file.php\';` includes and evaluates the specified file, emitting an `E_WARNING` (script continues) if missing.',
+                'explanation' => "include.",
             ],
             [
                 'part' => 'PHP File Inclusion',
-                'text' => 'Which statement includes an external file only once during script execution, preventing duplicate function definitions and fatal redeclaration errors?',
-                'options' => ['include_once', 'include_all', 'file_exists()', 'require_all'],
+                'text' => "The statement requires the path to an include file and otherwise behaves the same way as the include statement the first time it is called.",
+                'options' => ['include_once', 'include_all', 'file_exists()', 'All'],
                 'answer' => 0, // A
-                'explanation' => '`include_once` ensures that the specified file is evaluated exactly once, ignoring subsequent inclusion calls.',
+                'explanation' => "include_once.",
             ],
             [
                 'part' => 'PHP Directory Management',
-                'text' => 'Which PHP function creates a new directory specified by a directory pathname and an optional octal integer permissions mode (e.g. `0777`)?',
+                'text' => "Which one of the following functions requires a string that represents the path to the directory you want to create and an octal number integer (leading by 0) that represents the mode you want to set for the directory?",
                 'options' => ['mkdir()', 'rmdir()', 'fwrite()', 'fopen()'],
                 'answer' => 0, // A
-                'explanation' => '`mkdir($path, $mode, $recursive)` creates a directory with specified file permission bits.',
+                'explanation' => "mkdir().",
             ],
             [
                 'part' => 'PHP File I/O Operations',
-                'text' => 'Which PHP function accepts an open file resource handle and the specific integer number of bytes to read from the file pointer?',
+                'text' => "The function accepts a file resource as an argument, as well as the number of bytes you want to read.",
                 'options' => ['fread()', 'fwrite()', 'fopen()', 'fclose()'],
                 'answer' => 0, // A
-                'explanation' => '`fread($handle, $length)` reads up to `$length` bytes from the open file stream.',
+                'explanation' => "fread().",
             ],
             [
                 'part' => 'Database Optimization & Indexing',
-                'text' => 'A database ______ is a specialized auxiliary data structure (e.g. B-Tree) created on table columns to accelerate query search and lookup performance.',
+                'text' => "______ in a database is a way of requesting that the database keep an eye on the values of a specific column or combination of columns.",
                 'options' => ['Index', 'Trigger', 'Stored Procedure', 'Schema View'],
                 'answer' => 0, // A
-                'explanation' => 'A database index speeds up data retrieval on indexed columns by avoiding full table scans.',
+                'explanation' => "An index monitors column values to speed lookups.",
             ],
             [
                 'part' => 'PHP Naming Conventions & Identifiers',
-                'text' => 'Which of the following statements is TRUE regarding valid variable and function identifiers in PHP?',
-                'options' => [
-                    'Identifiers can contain letters, numbers, and underscores, but cannot start with a digit',
-                    'Variable names are case-sensitive ($var is distinct from $Var)',
-                    'Function names in PHP are case-insensitive',
-                    'All of the above statements are true'
-                ],
-                'answer' => 3, // D
-                'explanation' => 'PHP variable names are case-sensitive and start with letter/underscore; built-in/user function names are case-insensitive.',
+                'text' => "Which alternative is not true about identifiers?",
+                'options' => ['Should only contain letters, numbers, and the underscore', 'Should not be the same as an existing keyword', 'Should be treated as case-sensitive', 'Must be unique within its realm', 'Cannot be longer than 64 characters', 'None of the above'],
+                'answer' => 5, // F
+                'explanation' => "None (all are true).",
             ],
             [
                 'part' => 'Database Systems & Primary Keys',
-                'text' => 'Which fundamental rules must every relational table Primary Key strictly satisfy?',
-                'options' => [
-                    'It must always have a non-null value (Entity Integrity)',
-                    'Its value must be immutable and remain constant over time',
-                    'Its value must be uniquely distinct for every tuple in the relation',
-                    'All of the above rules must be satisfied'
-                ],
+                'text' => "A table's primary key is an artificial way to refer to a record and has to abide by three rules. Which one is true about those rules?",
+                'options' => ['It must always have value', 'That value must never change', 'That value must be unique for each record in the table', 'All are answers'],
                 'answer' => 3, // D
-                'explanation' => 'Primary keys must be unique, non-null, and stable across the lifecycle of relational records.',
+                'explanation' => "All are true.",
             ],
             [
                 'part' => 'PHP Control Structures',
-                'text' => 'In PHP programming, an `if-elseif-else` block executes only the first branch whose evaluated expression yields `true`.',
+                'text' => "Conditional statements are statements that can only be executed based on the fulfillment of a particular condition(s).",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => 'PHP evaluates conditional branches sequentially and executes the first truthy branch.',
+                'explanation' => "True.",
             ],
             [
                 'part' => 'PHP File I/O: fopen Modes',
-                'text' => 'Which file access modes are supported by the `fopen()` function in PHP when opening file handles?',
-                'options' => ['Read-only (`"r"`)', 'Write-only (`"w"`)', 'Append mode (`"a"`)', 'All of the above modes (`"r"`, `"w"`, `"a"`, `"r+"`, `"w+"`, `"a+"`)'],
-                'answer' => 3, // D
-                'explanation' => '`fopen()` supports read, write, append, and combined read/write binary/text modes.',
+                'text' => "Which one of the following PHP modes provides fopen() function for doing so and requires a string that contains the file path?",
+                'options' => ['read (r)', 'write (w)', 'append (a)', 'A and B', 'All are answers'],
+                'answer' => 4, // E
+                'explanation' => "All modes require file path.",
             ],
             [
                 'part' => 'PHP File I/O Functions',
-                'text' => 'Which high-level PHP function reads the entire contents of a file directly into a string variable in a single memory-optimized operation?',
-                'options' => ['file_get_contents()', 'file_contents()', 'readfile_chunk()', 'file_read_all()'],
+                'text' => "Which one of the following functions is capable of reading a file into a string variable in PHP?",
+                'options' => ['file_get_contents()', 'file_contents()', 'file_content()', 'file_get_content()'],
                 'answer' => 0, // A
-                'explanation' => '`file_get_contents($filename)` reads an entire file into a string using memory-mapping techniques.',
+                'explanation' => "file_get_contents().",
             ],
             [
                 'part' => 'PHP File Metadata & Operations',
-                'text' => 'Why is determining file size (via `filesize()`) necessary when programming file download or email attachment scripts in PHP?',
-                'options' => [
-                    'To set the correct `Content-Length` HTTP response header for streaming downloads',
-                    'To validate file upload size against configured PHP `upload_max_filesize` limits',
-                    'To prevent buffer overflows and memory exhaustion when reading large files',
-                    'All of the above reasons'
-                ],
+                'text' => "Why we don't need to know the size of a file in PHP?",
+                'options' => ['When someone wants to attach a file to an email or stream a file to the user', 'To properly create the headers', 'To download some monstrous application or high-resolution photograph', 'All are answers'],
                 'answer' => 3, // D
-                'explanation' => 'Knowing file size is essential for HTTP headers, buffer allocation, and upload validation.',
+                'explanation' => "All are reasons.",
             ],
             [
                 'part' => 'PHP Form Handling: GET Method',
-                'text' => 'How do you extract parameters submitted from an HTML form via the HTTP GET method in PHP?',
-                'options' => ['$_POST["paramName"]', '$_GET["paramName"]', '$_SERVER["GET"]', '$_COOKIE["GET"]'],
+                'text' => "How do you get information from a PHP form that has been submitted using the GET method?",
+                'options' => ['$_POST[]', '$_GET[]'],
                 'answer' => 1, // B
-                'explanation' => 'The `$_GET` associative array contains query string parameters sent via HTTP GET.',
+                'explanation' => "\$_GET[].",
             ],
             [
                 'part' => 'PHP Variable Scope',
-                'text' => 'Which variable scopes are natively supported and managed by the PHP runtime engine?',
-                'options' => ['Local variable scope inside functions', 'Global variable scope outside functions', 'Function parameter scope and static scope', 'All of the above scopes are supported'],
+                'text' => "From the following alternatives, which variable scope is not supported by PHP?",
+                'options' => ['Global variables', 'Local variables', 'Function parameters', 'None of the above'],
                 'answer' => 3, // D
-                'explanation' => 'PHP supports local, global, static, and parameter variable scopes.',
+                'explanation' => "Global, local, and function-parameter scopes are all supported.",
             ],
             [
                 'part' => 'Internet Protocols & File Upload',
-                'text' => 'Which standard application-layer internet protocol is explicitly designed for transferring and uploading files between a local computer and a remote web hosting server?',
-                'options' => ['HTTP', 'SMTP', 'FTP (File Transfer Protocol) / SFTP', 'SIP'],
+                'text' => "To upload an HTML file to a web server, we will not use the following alternatives except:",
+                'options' => ['HTTP', 'SMTP', 'FTP', 'SIP'],
                 'answer' => 2, // C
-                'explanation' => 'FTP and SFTP are dedicated client-server network protocols for uploading and transferring files.',
+                'explanation' => "FTP.",
             ],
             [
                 'part' => 'PHP Syntax & Variable Declaration',
-                'text' => 'In PHP, all variable names MUST start with which character symbol?',
+                'text' => "In PHP variables name should have to start with:",
                 'options' => ['$', '*', '&', '?'],
                 'answer' => 0, // A
-                'explanation' => 'In PHP, variable identifiers always begin with a dollar sign `$`.',
+                'explanation' => "PHP variable names must start with \$.",
             ],
             [
                 'part' => 'Web Architecture & Server-Side Execution',
-                'text' => 'On which computer in a client-server web architecture are PHP scripts parsed, interpreted, and executed?',
-                'options' => ['Web Server computer', 'Client browser computer', 'ISP gateway router', 'DNS nameserver'],
+                'text' => "The PHP scripts are executed on one of the following alternatives.",
+                'options' => ['Server Computer', 'Client Computer', 'ISP Computer', 'A and B are the answers'],
                 'answer' => 0, // A
-                'explanation' => 'PHP is a server-side scripting language executed by the web server; only the rendered HTML/CSS/JS output is sent to the client.',
+                'explanation' => "Server Computer.",
             ],
             [
                 'part' => 'PHP Operators & Arithmetic',
-                'text' => 'What is the correct syntax in PHP to increment the numeric value of variable `$counter` by 1?',
-                'options' => [
-                    '$counter++',
-                    '++$counter',
-                    '$counter = $counter + 1',
-                    '$counter += 1',
-                    'All of the above expressions correctly increment $counter by 1'
-                ],
+                'text' => "What is the correct way to add 1 to the counter variable?",
+                'options' => ['counter++', 'counter--', 'counter+1', 'counter=counter + 1', 'A and D are the answers'],
                 'answer' => 4, // E
-                'explanation' => '`$counter++`, `++$counter`, `$counter += 1`, and `$counter = $counter + 1` all increment the variable by 1.',
+                'explanation' => "Both A and D.",
             ],
             [
                 'part' => 'PHP Data Types',
-                'text' => 'Which of the following is a composite data type in PHP capable of holding multiple values under indexed or associative keys?',
-                'options' => ['string', 'integer', 'array', 'boolean'],
-                'answer' => 2, // C
-                'explanation' => '`array` is a composite data type in PHP; `string`, `int`, and `bool` are scalar primitive types.',
+                'text' => "Which data type is treated as an array in PHP?",
+                'options' => ['string', 'integer', 'float', 'echo', 'None of the above'],
+                'answer' => 4, // E
+                'explanation' => "array is the PHP data type treated as an array.",
             ],
             [
                 'part' => 'PHP Output Language Constructs',
-                'text' => 'Which language construct is most commonly used in PHP to output text or HTML strings to the HTTP response stream?',
+                'text' => "Which alternative is used to print statements in PHP?",
                 'options' => ['out', 'write', 'display', 'echo'],
                 'answer' => 3, // D
-                'explanation' => '`echo` (and `print`) outputs strings directly to the output buffer.',
+                'explanation' => "echo.",
             ],
             [
                 'part' => 'PHP Syntax & Variable Naming',
-                'text' => 'Which of the following is an ILLEGAL variable identifier in PHP?',
-                'options' => ['$my123', '$123my_Name', '$_my_name', '$MyName'],
+                'text' => "Which one of the following alternatives contains a variable with an illegal name?",
+                'options' => ['$my123', '$123my_Name', 'myname', 'MyName'],
                 'answer' => 1, // B
-                'explanation' => 'Variable names in PHP cannot start with a numeric digit immediately following the `$`.',
+                'explanation' => "Cannot start with digit.",
             ],
             [
                 'part' => 'PHP Configuration & Session Directives',
-                'text' => 'In `php.ini`, if the configuration directive `session.cookie_lifetime` is set to `7200`, the session cookie will persist in the client browser for:',
-                'options' => ['7200 seconds (2 hours)', '7200 minutes', '7200 hours', '7200 milliseconds'],
+                'text' => "In our PHP programs, if the directive session.cookie_lifetime is set to 7200, the cookie will live until:",
+                'options' => ['7200 seconds', '7200 minutes', '7200 hours', 'All are answers'],
                 'answer' => 0, // A
-                'explanation' => '`session.cookie_lifetime` is measured in seconds (7200 seconds = 2 hours).',
+                'explanation' => "7200 seconds.",
             ],
             [
                 'part' => 'PHP Session Handling: Custom Handlers',
-                'text' => 'What is the return type of the built-in PHP function `session_set_save_handler()` when registering custom user-level session storage functions?',
-                'options' => ['double', 'float', 'integer', 'bool (boolean)'],
+                'text' => "What is the return type of session_set_save_handler() function?",
+                'options' => ['double', 'float', 'integer', 'boolean', 'string'],
                 'answer' => 3, // D
-                'explanation' => '`session_set_save_handler()` returns `bool` (`true` on success, `false` on failure).',
+                'explanation' => "boolean.",
             ],
             [
                 'part' => 'PHP Session Functions',
-                'text' => 'Which PHP function is specifically used to free and erase all registered session variables currently in memory without destroying the session ID itself?',
+                'text' => "Which PHP function is used to erase all session variables stored in the current session?",
                 'options' => ['session_unset()', 'session_destroy()', 'session_abort()', 'session_reset()'],
                 'answer' => 0, // A
-                'explanation' => '`session_unset()` clears all session keys in `$_SESSION`; `session_destroy()` destroys the session file on the server.',
+                'explanation' => "session_unset() clears all session variables.",
             ],
             [
                 'part' => 'PHP Session Lifecycle',
-                'text' => 'Which PHP function initializes a new session or resumes the existing session based on a session identifier passed via a cookie or GET parameter?',
+                'text' => "Which one of the following functions is used to start a session in PHP?",
                 'options' => ['session_start()', 'start_session()', 'session_begin()', 'begin_session()'],
                 'answer' => 0, // A
-                'explanation' => '`session_start()` must be called before sending output to create or resume a session.',
+                'explanation' => "session_start().",
             ],
             [
                 'part' => 'PHP Array Sorting Functions',
-                'text' => 'Which PHP function sorts an indexed array in standard ascending order (lowest to highest value)?',
+                'text' => "Which element sorts an array in ascending order?",
                 'options' => ['rsort()', 'sort()', 'asort()', 'ksort()'],
                 'answer' => 1, // B
-                'explanation' => '`sort()` re-indexes and sorts an array in ascending order.',
+                'explanation' => "sort().",
             ],
             [
                 'part' => 'HTML Form Attributes & PHP',
-                'text' => 'What is the primary role of the `action` attribute in an HTML `<form action="process.php" method="POST">` tag?',
-                'options' => [
-                    'It specifies the target URL / script where form data is sent when the user submits the form',
-                    'It defines the database password',
-                    'It compiles the PHP code into machine binary',
-                    'It forces the browser to close'
-                ],
-                'answer' => 0, // A
-                'explanation' => 'The `action` attribute designates the destination URL endpoint that processes the submitted form payload.',
+                'text' => "Which one of the following is not the role of the action attribute when creating forms in PHP?",
+                'options' => ['It tells the web browser where to send the form data', 'It allows the programmer to connect to an external HTML script', 'It connects the HTML script to the PHP engine', 'All except A'],
+                'answer' => 3, // D
+                'explanation' => "All except A.",
             ],
             [
                 'part' => 'PHP Array Sorting Functions',
-                'text' => 'Which PHP function sorts an indexed array in descending order (highest to lowest value)?',
+                'text' => "Which element sorts an array in descending order?",
                 'options' => ['rsort()', 'asort()', 'sort()', 'ksort()'],
                 'answer' => 0, // A
-                'explanation' => '`rsort()` sorts an indexed array in reverse (descending) numerical/alphabetical order.',
+                'explanation' => "rsort().",
             ],
             [
                 'part' => 'PHP File Handling Functions',
-                'text' => 'In PHP file stream handling, which function tests for "End-Of-File" on an open file pointer handle?',
-                'options' => ['fclose()', 'feof()', 'fopen()', 'file_end()'],
+                'text' => "In PHP the function checks if the \"end-of-file\" (EOF) has been reached.",
+                'options' => ['fclose()', 'feof()', 'fopen()', 'foef()'],
                 'answer' => 1, // B
-                'explanation' => '`feof($handle)` returns `true` when the file pointer has reached EOF.',
+                'explanation' => "feof().",
             ],
             [
                 'part' => 'PHP File Handling Functions',
-                'text' => 'Which PHP function reads a single character from an active file resource pointer?',
-                'options' => ['fgetc()', 'fwrite()', 'fgets()', 'fopen()'],
+                'text' => "Which PHP function is used to read a single character from a file?",
+                'options' => ['fgetc()', 'fwrite()', 'feof()', 'fopen()'],
                 'answer' => 0, // A
-                'explanation' => '`fgetc($handle)` reads and returns a single character from the file stream.',
+                'explanation' => "fgetc().",
             ],
             [
                 'part' => 'PHP Superglobals & Sessions',
-                'text' => 'Which superglobal array is used to store and access persistent session state data across multiple HTTP page requests for a specific client?',
-                'options' => ['$_SESSION', '$_ENV', '$_COOKIE', '$_FILES'],
+                'text' => "If the user has cookies set, we can use the ______ array to store data from one request to the next with a particular browser.",
+                'options' => ['SESSION', 'session_start()', 'session_destroy()', 'A and B are the answers'],
                 'answer' => 0, // A
-                'explanation' => '`$_SESSION` provides access to persistent server-side session variables.',
+                'explanation' => "\$_SESSION.",
             ],
             [
                 'part' => 'PHP Session Configuration',
-                'text' => 'If the `session.cookie_lifetime` directive is configured to `5600`, the session cookie will expire after how many seconds?',
-                'options' => ['5600 seconds', '5600 microseconds', '5600 minutes', '5600 hours'],
+                'text' => "What will be the output of the directive session.cookie lifetime is set to 5600?",
+                'options' => ['The cookie will live until 5600 seconds', 'The cookie will live until 5600 microseconds', 'The cookie will live until 5600 minutes', 'The cookie will live until 5600 hours'],
                 'answer' => 0, // A
-                'explanation' => '`session.cookie_lifetime` is specified in seconds (5600 seconds).',
+                'explanation' => "5600 seconds.",
             ],
             [
                 'part' => 'PHP Cookie Functions',
-                'text' => 'Which PHP function defines and sends a cookie to be stored by the client\'s web browser alongside the HTTP response headers?',
-                'options' => ['set_cookie()', 'setcookie()', 'send_cookie()', 'cookie_create()'],
+                'text' => "The function is used to send a cookie to the browser.",
+                'options' => ['set(cookie)', 'setcookie()', 'setscookie()', 'setcookies()'],
                 'answer' => 1, // B
-                'explanation' => '`setcookie($name, $value, $expires, $path, $domain)` sends a `Set-Cookie` HTTP header to the client.',
+                'explanation' => "setcookie().",
             ],
             [
                 'part' => 'Web State Management: Cookies',
-                'text' => 'What happens to a browser cookie created via `setcookie("user", "val")` when no explicit expiration timestamp is specified?',
-                'options' => [
-                    'It remains saved permanently on the user\'s hard drive',
-                    'It is treated as a transient Session Cookie and deleted when the user closes their browser',
-                    'It is rejected by the browser immediately',
-                    'It expires after 1 second'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'Cookies without an explicit expiration timestamp are session cookies and are cleared when the browser session terminates.',
+                'text' => "What will happen to a cookie when no expiration time is explicitly set?",
+                'options' => ['It never expires', 'It is not set', 'It expires right away'],
+                'answer' => 2, // C
+                'explanation' => "Expires when browser closes (session cookie).",
             ],
             [
                 'part' => 'PHP Variable Scope & Static Keyword',
-                'text' => 'Which keyword is used inside a PHP function to declare a variable that retains its value across multiple successive function calls?',
-                'options' => ['persistent', 'static', 'global', 'define'],
+                'text' => "Which of the following is used to maintain the value of a variable over different PHP pages?",
+                'options' => ['session_register', 'static', 'global', 'define'],
                 'answer' => 1, // B
-                'explanation' => '`static $var = 0;` maintains its value across multiple invocations of the enclosing function.',
+                'explanation' => "static.",
             ],
             [
                 'part' => 'PHP Database Extensions & History',
-                'text' => 'Which relational database management system was natively and most prominently integrated with PHP from its earliest versions?',
-                'options' => ['MySQLi', 'Oracle Database', 'Microsoft SQL Server', 'MySQL (classic ext/mysql)'],
+                'text' => "Which one of the following databases is PHP supported in the beginning?",
+                'options' => ['MySQLi', 'Oracle Database', 'SQL', 'MySQL'],
                 'answer' => 3, // D
-                'explanation' => 'PHP was historically paired with MySQL, forming the foundation of the classic LAMP stack.',
+                'explanation' => "MySQL.",
             ],
             [
                 'part' => 'PHP Directory Functions',
-                'text' => 'Which PHP function lists all files and directories inside a specified directory path, returning them as an Array?',
-                'options' => ['scandir()', 'readdir()', 'dir_array()', 'list_files()'],
+                'text' => "Which one of the following functions reads a directory into an Array in PHP?",
+                'options' => ['scandir()', 'readdir()', 'scandirectory()', 'readdirectory()'],
                 'answer' => 0, // A
-                'explanation' => '`scandir($directory)` scans a directory and returns an array of filenames.',
+                'explanation' => "scandir().",
             ],
             [
                 'part' => 'PHP Database Integration: PDO / MySQLi',
-                'text' => 'In PHP database extensions (PDO and MySQLi), which method is officially responsible for executing an SQL query against the database connection?',
-                'options' => ['execute() / query()', 'send_query()', 'query_send()', 'fetch_query()'],
-                'answer' => 0, // A
-                'explanation' => '`$db->query()` or `$stmt->execute()` are the standard methods to execute SQL queries in PHP.',
+                'text' => "Which one of the following methods is not responsible for sending the query to the database?",
+                'options' => ['query()', 'send_query()', 'query_send()', 'All except A'],
+                'answer' => 3, // D
+                'explanation' => "All except A.",
             ],
             [
                 'part' => 'PHP Session Handling',
-                'text' => 'Which statement correctly unsets and removes a specific key `lastname` from the active `$_SESSION` array?',
-                'options' => [
-                    'unset(%_SESSION["lastname"]);',
-                    'unset($_SESSION["lastname"]);',
-                    'delete($_SESSION["lastname"]);',
-                    'remove($_SESSION["lastname"]);'
-                ],
+                'text' => "Which of the following lines of code allow one to remove certain session data in PHP?",
+                'options' => ['unset(%_SESSION["lastname"])', 'unset($_SESSION["lastname"])', 'unsetts($_SESSION["lastname"])', 'unset($SESSION["lastname"])'],
                 'answer' => 1, // B
-                'explanation' => '`unset($_SESSION["lastname"]);` removes the specified key and its associated value from the session.',
+                'explanation' => "unset(\$_SESSION[\"lastname\"]).",
             ],
         ];
 
-        $labels = ['a', 'b', 'c', 'd', 'e'];
+        $labels = ['a', 'b', 'c', 'd', 'e', 'f'];
         $order = 1;
 
         DB::beginTransaction();

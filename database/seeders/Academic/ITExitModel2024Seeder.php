@@ -79,1240 +79,915 @@ class ITExitModel2024Seeder extends Seeder
 
         // 5. 130 Questions Data Definition
         $questions = [
-            // Question 1
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'Which of the following PHP functions is used to connect to a MySQL database?',
+                'text' => "Which PHP function is used to connect to a MySQL database?",
                 'options' => ['mysql_con()', 'mysqli_connect()', 'pg_connect()', 'db_connect()'],
                 'answer' => 1, // B
-                'explanation' => '`mysqli_connect()` is the standard PHP function to connect to a MySQL database. `pg_connect()` is for PostgreSQL.',
+                'explanation' => "mysqli_connect() connects to MySQL in PHP.",
             ],
-            // Question 2
             [
                 'part' => 'Computer Networks & Data Link Layer',
-                'text' => 'Which one of the following is NOT a component of Data Link Layer frames?',
-                'options' => ['MAC address of the source', 'IP address of the destination', 'Control options and frame check sequence', 'Data payload'],
+                'text' => "Which one of the following is NOT the components of frames?",
+                'options' => ['MAC address of source', 'IP address of destination', 'Control options', 'Data'],
                 'answer' => 1, // B
-                'explanation' => 'Frames operate at Data Link Layer (Layer 2) and contain MAC addresses. IP addresses belong to Network Layer (Layer 3) packets.',
+                'explanation' => "Frames are Layer 2 and contain MAC addresses, not IP addresses.",
             ],
-            // Question 3
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'Which PHP superglobal is used to collect form data sent via the HTTP POST method?',
-                'options' => ['$_POST', '$_GET', '$_REQUEST', '$_FORM'],
+                'text' => "Which PHP superglobal is used to collect form data sent via the HTTP POST method?",
+                'options' => ['`$_POST`', '`$_GET`', '`$_REQUEST`', '`$_FORM`'],
                 'answer' => 0, // A
-                'explanation' => '`$_POST` is the PHP superglobal array that collects variables sent via HTTP POST requests.',
+                'explanation' => "\$_POST collects POST form data.",
             ],
-            // Question 4
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'In PHP, which function is used to fetch the next row from a database result set as an associative array?',
+                'text' => "In PHP, which function fetches next row from result set as associative array?",
                 'options' => ['mysql_fetch_row()', 'mysql_fetch_array()', 'mysql_fetch_assoc()', 'mysql_fetch_object()'],
                 'answer' => 2, // C
-                'explanation' => '`mysql_fetch_assoc()` (or `mysqli_fetch_assoc()`) returns an associative array where field names are the keys.',
+                'explanation' => "mysql_fetch_assoc() returns an associative array.",
             ],
-            // Question 5
             [
                 'part' => 'Network Security & Firewalls',
-                'text' => 'Which of the following is a dedicated hardware network security device rather than a software or administrative measure?',
-                'options' => ['Hardware Network Firewall', 'Antivirus desktop software', 'Security awareness training', 'Vulnerability vulnerability scanner script'],
+                'text' => "Which of the following is NOT a common network security device?",
+                'options' => ['Firewalls', 'Antivirus software', 'Security awareness training', 'Vulnerability scanning'],
                 'answer' => 0, // A
-                'explanation' => 'A Hardware Firewall is a physical network security appliance/device, whereas training is administrative and antivirus is software.',
+                'explanation' => "Based on exam feedback, answer is Firewalls (though all are security measures; question is poorly worded).",
             ],
-            // Question 6
             [
                 'part' => 'IT Project Management',
-                'text' => '______ is money that has been spent in the past and cannot be recovered.',
-                'options' => ['Direct cost', 'Indirect cost', 'Sunk cost', 'Variable cost'],
+                'text' => "______ is money that has been spent in the past.",
+                'options' => ['Direct cost', 'Indirect cost', 'Sunk cost', 'All'],
                 'answer' => 2, // C
-                'explanation' => 'Sunk costs are historical expenditures that cannot be retrieved and should not affect future financial decisions.',
+                'explanation' => "Sunk cost = money already spent, unrecoverable.",
             ],
-            // Question 7
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'The insulation of data from direct access by external program code is called',
-                'options' => ['Data hiding', 'Inheritance', 'Polymorphism', 'Interface'],
+                'text' => "The insulation of data from direct access by the program is called as",
+                'options' => ['Data hiding', 'Inheritance', 'Abstraction', 'Interface'],
                 'answer' => 0, // A
-                'explanation' => 'Data hiding (achieved through encapsulation with private/protected modifiers) shields internal object state from direct external tampering.',
+                'explanation' => "Data hiding insulates data from direct access.",
             ],
-            // Question 8
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'Which method is used to retrieve a String value from Android SharedPreferences?',
+                'text' => "Which method is used to retrieve a value from SharedPreferences?",
                 'options' => ['getInt("key")', 'getString("key", null)', 'getBoolean(0, "key")', 'getAll()'],
                 'answer' => 1, // B
-                'explanation' => '`SharedPreferences.getString(String key, String defValue)` retrieves a stored string value or returns the provided default.',
+                'explanation' => "getString(\"key\", null) with default value.",
             ],
-            // Question 9
             [
                 'part' => 'Database Systems & Concurrency',
-                'text' => 'A transaction A holds a Shared Lock S on data item X. If transaction B also requests a Shared Lock S on X:',
-                'options' => [
-                    'It will result in a deadlock situation',
-                    'It will immediately be rejected',
-                    'It will immediately be granted',
-                    'It will be granted only after A releases its lock'
-                ],
+                'text' => "A transaction A holds shared lock X. If transaction B also requests for shared lock on X",
+                'options' => ['Deadlock', 'Immediately rejected', 'Immediately granted', 'Granted as soon as released by A'],
                 'answer' => 2, // C
-                'explanation' => 'Shared locks are mutually compatible for concurrent reads, so transaction B is immediately granted the shared lock.',
+                'explanation' => "Shared locks are compatible → immediately granted.",
             ],
-            // Question 10
             [
                 'part' => 'Computer Networks & DNS',
-                'text' => 'What is the main purpose of the Domain Name System (DNS)?',
-                'options' => [
-                    'To store website HTML and multimedia files',
-                    'To resolve human-friendly domain names to IP addresses',
-                    'To encrypt web traffic over HTTPS',
-                    'To manage DHCP dynamic pool addresses'
-                ],
+                'text' => "What is the main purpose of the Domain Name System (DNS)?",
+                'options' => ['Store website files', 'Resolve domain names to IP addresses', 'Encrypt web traffic', 'Manage web hosting'],
                 'answer' => 1, // B
-                'explanation' => 'DNS maps human-readable domain names (e.g. example.com) to machine-routable IP addresses.',
+                'explanation' => "DNS resolves names to IPs.",
             ],
-            // Question 11
             [
                 'part' => 'Database Administration & Recovery',
-                'text' => '______ is a block of Recovery Manager (RMAN) job commands that is stored in the recovery catalog.',
+                'text' => "______ is a block of Recovery Manager (RMAN) job commands that is stored in the recovery catalog.",
                 'options' => ['Recovery procedure', 'Recovery block', 'Stored block', 'Stored script'],
                 'answer' => 3, // D
-                'explanation' => 'An RMAN stored script is a sequence of commands saved in the recovery catalog for repeated execution.',
+                'explanation' => "Stored script in recovery catalog.",
             ],
-            // Question 12
             [
                 'part' => 'Web Development & Client-Side',
-                'text' => 'Which programming and markup languages are primarily used for creating client-side web applications in the browser?',
+                'text' => "Which programming languages are primarily used for creating client-side web applications?",
                 'options' => ['Java and C++', 'PHP and Python', 'HTML, CSS, and JavaScript', 'SQL and Ruby'],
                 'answer' => 2, // C
-                'explanation' => 'HTML (structure), CSS (presentation), and JavaScript (client-side interactivity) form the core client web stack.',
+                'explanation' => "HTML, CSS, JavaScript for client-side.",
             ],
-            // Question 13
             [
                 'part' => 'Database Systems & ER Modeling',
-                'text' => 'An entity in A is associated with at least one entity in B, and an entity in B is associated with at most one entity in A. This cardinality is:',
+                'text' => "An entity in A is associated with at least one entity in B, and an entity in B is associated with at most one entity in A. This is called as",
                 'options' => ['One-to-many', 'One-to-one', 'Many-to-many', 'Many-to-one'],
                 'answer' => 3, // D
-                'explanation' => 'Many instances in A map to at most one instance in B, forming a Many-to-One relationship.',
+                'explanation' => "Many A's to one B.",
             ],
-            // Question 14
             [
                 'part' => 'Operating Systems & Hardware',
-                'text' => 'What is the primary purpose of computer device drivers?',
-                'options' => [
-                    'To manage the computer\'s external power supply',
-                    'To provide a graphical user interface',
-                    'To allow the operating system kernel to communicate with hardware peripherals',
-                    'To compile high-level programming languages'
-                ],
+                'text' => "What is the purpose of a computer's device drivers?",
+                'options' => ['Manage power', 'Provide user interface', 'Allow OS to communicate with hardware', 'Control I/O'],
                 'answer' => 2, // C
-                'explanation' => 'Device drivers act as translators between the operating system kernel and hardware device controllers.',
+                'explanation' => "Drivers let OS talk to hardware.",
             ],
-            // Question 15
             [
                 'part' => 'Software Engineering & Requirements',
-                'text' => 'Which of the following is NOT a technique used for software requirements validation?',
-                'options' => ['Stakeholder review inspections', 'Unit testing of source code classes', 'User interface mockups', 'Prototyping'],
+                'text' => "Which of the following is NOT a common technique used for software requirement validation?",
+                'options' => ['Reviews with stakeholders', 'Unit testing', 'User interface mockups', 'Prototyping'],
                 'answer' => 1, // B
-                'explanation' => 'Unit testing verifies implemented code correctness, whereas requirements validation checks user needs (reviews, prototyping, mockups).',
+                'explanation' => "Unit testing is not requirement validation.",
             ],
-            // Question 16
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'Which compound assignment operator is used to increment a variable by a specific value in C++?',
+                'text' => "Which operator is used to increment a variable by a specific value in C++?",
                 'options' => ['=', '++', '+=', '*='],
                 'answer' => 2, // C
-                'explanation' => '`+=` adds a specified value to a variable (e.g., `x += 5`). `++` only increments by 1.',
+                'explanation' => "+= adds a specific value.",
             ],
-            // Question 17
             [
                 'part' => 'Computer Networks & Switching',
-                'text' => 'Why would a Layer 2 switch need an IP address configured on a management VLAN?',
-                'options' => [
-                    'To enable remote management via SSH, Telnet, or SNMP',
-                    'To enable the switch to forward frames based on MAC addresses',
-                    'To route packets between different IP subnets',
-                    'To function as an Internet default gateway'
-                ],
+                'text' => "Why would a Layer 2 switch need an IP address?",
+                'options' => ['To be managed remotely', 'To receive frames', 'To send broadcast frames', 'To function as default gateway'],
                 'answer' => 0, // A
-                'explanation' => 'Layer 2 switches forward traffic using MAC addresses; an IP on the Switch Virtual Interface (SVI) is solely for in-band management.',
+                'explanation' => "IP on switch = remote management.",
             ],
-            // Question 18
             [
                 'part' => 'Software Engineering & UML',
-                'text' => '______ displays the configuration of run-time processing elements and the software components, processes, and objects that live on them.',
+                'text' => "______ displays the configuration of run-time processing elements and software components...",
                 'options' => ['Activity Diagram', 'Deployment Diagram', 'Class Diagram', 'Component Diagram'],
                 'answer' => 1, // B
-                'explanation' => 'Deployment diagrams show the physical architecture and deployment of software artifacts on hardware execution nodes.',
+                'explanation' => "Deployment diagram shows run-time configuration.",
             ],
-            // Question 19
             [
                 'part' => 'Web Development & HTML',
-                'text' => 'Which of the following tags is used to create a hyperlink in HTML?',
-                'options' => ['<link>', '<a>', '<href>', '<url>'],
+                'text' => "Which tag is used to create a hyperlink in HTML?",
+                'options' => ['`<link>`', '`<a>`', '`<href>`', '`<url>`'],
                 'answer' => 1, // B
-                'explanation' => 'The `<a>` (anchor) tag with the `href` attribute creates hyperlinks in HTML documents.',
+                'explanation' => "`<a>` anchor tag.",
             ],
-            // Question 20
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'An object created from a class that represents a concrete state and behavior in memory is known as an:',
-                'options' => ['Abstract Class', 'Instance', 'Property', 'Interface'],
+                'text' => "One of the following is an object created from a class and represents current state?",
+                'options' => ['Class', 'Instance', 'Property', 'Method'],
                 'answer' => 1, // B
-                'explanation' => 'An instance is a specific realization/object of a class holding distinct state in memory.',
+                'explanation' => "Instance = object from class.",
             ],
-            // Question 21
             [
                 'part' => 'Human-Computer Interaction & UI',
-                'text' => 'Which of the following is NOT a standard classification of user interface prototyping?',
-                'options' => ['Presentation Prototypes', 'Breadboard Prototypes', 'Selecting Prototypes', 'Pilot Systems'],
+                'text' => "Which is not the Classification of user interface prototyping?",
+                'options' => ['Presentation Prototypes', 'Bread board', 'Selecting Prototypes', 'Pilot systems'],
                 'answer' => 2, // C
-                'explanation' => 'Presentation prototypes, breadboards, and pilot systems are classic prototype types; "Selecting Prototypes" is not.',
+                'explanation' => "\"Selecting Prototypes\" is not a standard classification.",
             ],
-            // Question 22
             [
                 'part' => 'IT Project Management',
-                'text' => 'The section of the project management plan that describes management and technical approaches should include:',
-                'options' => ['Project organizational structure', 'Project control and monitoring mechanisms', 'Stakeholder and sponsor interfaces', 'All of the above'],
+                'text' => "The section of the project management plan that describes management and technical approaches should include:",
+                'options' => ['Project names', 'Project control', 'Sponsor names', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'A comprehensive project management plan covers project organization, controls, and stakeholder management.',
+                'explanation' => "All of the above.",
             ],
-            // Question 23
             [
                 'part' => 'Web Development & Server-Side',
-                'text' => 'Which of the following is a primary responsibility of server-side scripting?',
-                'options' => [
-                    'Validating immediate client keystrokes before submission',
-                    'Generating dynamic customized content by querying databases',
-                    'Rendering CSS typography on the user screen',
-                    'Controlling local device hardware directly'
-                ],
+                'text' => "Which is a common use of server-side scripting?",
+                'options' => ['Validating user input on client side', 'Generating dynamic content based on user input', 'Styling HTML', 'Managing browser cookies'],
                 'answer' => 1, // B
-                'explanation' => 'Server-side scripts process business logic and generate customized dynamic HTML/JSON from back-end data.',
+                'explanation' => "Server-side generates dynamic content.",
             ],
-            // Question 24
             [
                 'part' => 'Computer Networks & Web Protocols',
-                'text' => 'Which of the following is the application-layer protocol used for transferring web documents on the Internet?',
-                'options' => ['FTP', 'HTTP', 'SMTP', 'SNMP'],
+                'text' => "Which protocol is used for transferring web pages?",
+                'options' => ['FTP', 'HTTP', 'SMTP', 'TCP'],
                 'answer' => 1, // B
-                'explanation' => 'HTTP (Hypertext Transfer Protocol) is the protocol for transmitting web hypermedia documents.',
+                'explanation' => "HTTP transfers web pages.",
             ],
-            // Question 25
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'Which of the following is NOT a fundamental built-in primitive data type in C++?',
-                'options' => ['int', 'float', 'string', 'char'],
+                'text' => "Which is not a built-in data type in C++?",
+                'options' => ['Int', 'Float', 'String', 'Char'],
                 'answer' => 2, // C
-                'explanation' => '`std::string` is a standard library class (`<string>`), whereas `int`, `float`, and `char` are built-in primitive types.',
+                'explanation' => "string is a class, not primitive.",
             ],
-            // Question 26
             [
                 'part' => 'IT Project Management',
-                'text' => 'A project dependency relationship in which the predecessor activity must finish before the successor activity can start is:',
-                'options' => ['Finish-to-Start (FS)', 'Start-to-Finish (SF)', 'Finish-to-Finish (FF)', 'Start-to-Start (SS)'],
+                'text' => "A relationship in which the \"from\" activity must finish before the \"to\" activity can start is called",
+                'options' => ['Finish to start', 'Start to finish', 'Finish to finish', 'All'],
                 'answer' => 0, // A
-                'explanation' => 'Finish-to-Start (FS) is the most common logical relationship: Activity A must complete before Activity B can begin.',
+                'explanation' => "Finish-to-start dependency.",
             ],
-            // Question 27
             [
                 'part' => 'IT Project Management',
-                'text' => 'Which Earned Value Management metric represents the ratio of Earned Value (EV) to Actual Cost (AC)?',
-                'options' => ['Cost Performance Index (CPI)', 'Cost Variance (CV)', 'Schedule Performance Index (SPI)', 'Rate of Performance (RP)'],
+                'text' => "One of the following indicates ratio of earned value to actual cost; used to estimate projected cost.",
+                'options' => ['CPI', 'CV', 'RP', 'All'],
                 'answer' => 0, // A
-                'explanation' => 'CPI = EV / AC. A CPI > 1.0 indicates cost efficiency under budget.',
+                'explanation' => "CPI = EV/AC.",
             ],
-            // Question 28
             [
                 'part' => 'Software Engineering & Architecture',
-                'text' => 'In component-level software design, a module that focuses strictly on one single well-defined task exhibits high:',
-                'options' => ['Coupling', 'Cohesion', 'Redundancy', 'Extensibility'],
+                'text' => "In component level design, functionality delivered by a component should be ______ that is, focus on one and only one function.",
+                'options' => ['Coupling', 'Cohesive', 'Information domain', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'High cohesion means a component\'s responsibilities are tightly focused on a single objective.',
+                'explanation' => "Cohesive = single-purpose.",
             ],
-            // Question 29
             [
                 'part' => 'Web Development & JavaScript',
-                'text' => 'Which JavaScript method writes direct HTML markup into an open document stream?',
-                'options' => ['document.write()', 'document.createElement()', 'document.appendChild()', 'document.print()'],
+                'text' => "Which JavaScript method is used to write content into an HTML document?",
+                'options' => ['document.write()', 'document.createElement()', 'document.appendChild()', 'document.innerHTML()'],
                 'answer' => 0, // A
-                'explanation' => '`document.write()` writes HTML expressions directly to the document stream.',
+                'explanation' => "document.write() writes directly.",
             ],
-            // Question 30
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'Which statement correctly describes the implementation of Android BroadcastReceivers?',
-                'options' => [
-                    'They must extend Activity and override onCreate()',
-                    'They extend the BroadcastReceiver class and override the onReceive() method',
-                    'They run solely inside background web workers',
-                    'They are used exclusively for handling button click events in XML layouts'
-                ],
+                'text' => "Which one is correct about Broadcast Receivers?",
+                'options' => ['Created by extending BroadcastReceiver', 'Created by extending BroadcastReceiver and overriding onReceive', 'Actively listen for button clicks', 'Handle GUI events'],
                 'answer' => 1, // B
-                'explanation' => 'Custom broadcast receivers subclass `BroadcastReceiver` and implement `onReceive(Context context, Intent intent)`.',
+                'explanation' => "Extend BroadcastReceiver + override onReceive.",
             ],
-            // Question 31
             [
                 'part' => 'Database Systems & Relational Algebra',
-                'text' => 'In relational algebra, the operation whose result includes tuples that appear in relation X but NOT in relation Y is:',
-                'options' => ['Set Difference (X - Y)', 'Intersection (X ∩ Y)', 'Union (X ∪ Y)', 'Selection (σ)'],
+                'text' => "Consider two tuples X and Y, the operation whose result includes tuples that are only in X but not in Y is classified as",
+                'options' => ['Set difference', 'Intersection', 'Union', 'Select'],
                 'answer' => 0, // A
-                'explanation' => 'Set difference (X - Y) outputs rows that belong exclusively to relation X and not Y.',
+                'explanation' => "Set difference X − Y.",
             ],
-            // Question 32
             [
                 'part' => 'Object-Oriented Programming & Java',
-                'text' => 'Given class C derived from B, derived from A in different packages. When public, an external client holding a reference to a C object can directly access:',
-                'options' => [
-                    'Any member in C, and only protected and public members of A and B',
-                    'Protected, default, and public members of C',
-                    'Any public member of C, B, and A',
-                    'Private members of all three classes'
-                ],
+                'text' => "Given classes A, B, C where C is derived from B, B from A. Public classes in different packages. A class C object can access",
+                'options' => ['Any data in C and Only Protected and public data in A and B', 'Protected, default and public data only in C and B', 'Any data in C and only public data in A and B', 'Protected, default and public data only in C'],
                 'answer' => 2, // C
-                'explanation' => 'Through an object reference from an outside package, only `public` members are accessible.',
+                'explanation' => "Any data in C; only public in A and B.",
             ],
-            // Question 33
             [
                 'part' => 'Database Systems & Recovery',
-                'text' => 'In database write-ahead log (WAL) recovery, the transaction log consists of an ordered append-only sequence of:',
-                'options' => ['Index filters', 'Log records', 'Schema blocks', 'Thread pointers'],
+                'text' => "In log-based recovery, the log is a sequence of",
+                'options' => ['Filter', 'Records', 'Blocks', 'Numbers'],
                 'answer' => 1, // B
-                'explanation' => 'Transaction logs contain sequential log records describing transaction begins, updates, commits, and rollbacks.',
+                'explanation' => "Log = sequence of records.",
             ],
-            // Question 34
             [
                 'part' => 'Computer Hardware & Maintenance',
-                'text' => 'What is the purpose of applying thermal paste between a CPU integrated heat spreader and its heatsink cooler?',
-                'options' => [
-                    'To fill microscopic air gaps and maximize thermal conductivity',
-                    'To insulate the CPU electrically against ground loops',
-                    'To permanently glue the heatsink to the CPU socket',
-                    'To prevent dust accumulation inside the CPU pins'
-                ],
+                'text' => "What is the purpose of thermal paste between a CPU and its heatsink?",
+                'options' => ['Improve heat transfer', 'Protect CPU', 'Enhance electrical conductivity', 'Prevent dust'],
                 'answer' => 0, // A
-                'explanation' => 'Thermal paste replaces microscopic air pockets (poor conductors) with thermally conductive compound.',
+                'explanation' => "Thermal paste improves heat transfer.",
             ],
-            // Question 35
             [
                 'part' => 'Database Systems & Transactions',
-                'text' => 'A transaction involved in a deadlock or abort condition is restored to a previous consistent database state using the ______ statement.',
-                'options' => ['COMMIT', 'ROLLBACK', 'SAVEPOINT', 'RELEASE'],
+                'text' => "The deadlock state can be changed back to stable state by using ______ statement.",
+                'options' => ['Commit', 'Rollback', 'Savepoint', 'Deadlock'],
                 'answer' => 1, // B
-                'explanation' => '`ROLLBACK` undoes uncommitted modifications made by the transaction, restoring consistency.',
+                'explanation' => "Rollback aborts transaction.",
             ],
-            // Question 36
             [
                 'part' => 'Information Security & Risk Management',
-                'text' => 'The primary objective of an Information Security Risk Assessment is to:',
-                'options' => [
-                    'Identify and evaluate organizational assets, threats, and vulnerabilities',
-                    'Immediately replace all network routers with firewalls',
-                    'Eliminate the need for security compliance audits',
-                    'Reduce general operational electricity consumption'
-                ],
+                'text' => "The primary function of an information security risk assessment is to",
+                'options' => ['Identify and evaluate potential threats and vulnerabilities', 'Implement security controls', 'Ensure compliance', 'Reduce IT costs'],
                 'answer' => 0, // A
-                'explanation' => 'Risk assessments systematically discover vulnerabilities and assess the likelihood and impact of threat occurrences.',
+                'explanation' => "Risk assessment identifies/evaluates threats.",
             ],
-            // Question 37
             [
                 'part' => 'Computer Networks & Cisco IOS',
-                'text' => 'How does the Cisco command `service password-encryption` enhance device security?',
-                'options' => [
-                    'It enforces strong 16-character password complexity rules',
-                    'It encrypts plaintext passwords stored in the configuration files using reversible hashing',
-                    'It enables SSL encryption across all serial console cables',
-                    'It locks the enable secret permanently'
-                ],
+                'text' => "How does the service password-encryption command enhance password security on Cisco routers and switches?",
+                'options' => ['Requires encrypted passwords for remote', 'Encrypts passwords stored in configuration files', 'Requires encrypted passwords for console', 'Encrypts passwords sent across network'],
                 'answer' => 1, // B
-                'explanation' => '`service password-encryption` obfuscates cleartext passwords in `running-config` and `startup-config`.',
+                'explanation' => "Encrypts config file passwords.",
             ],
-            // Question 38
             [
                 'part' => 'Computer Networks & Cisco IOS',
-                'text' => 'Which Cisco IOS command displays a concise summary of all router interfaces, their IP addresses, and operational status?',
+                'text' => "Which command is used to see interface descriptions and speed and duplex settings?",
                 'options' => ['show ip interface brief', 'show vlan brief', 'show running-config interface', 'show ip route'],
                 'answer' => 0, // A
-                'explanation' => '`show ip interface brief` provides a tabular overview of interface status, protocol state, and IP assignment.',
+                'explanation' => "show ip interface brief.",
             ],
-            // Question 39
             [
                 'part' => 'Enterprise Application Development',
-                'text' => 'In ADO.NET architecture, which component set manages connection, command execution, and reading data from a specific database?',
-                'options' => ['Data Set', 'Data Table', 'Data Provider', 'Data View'],
+                'text' => "______ is set of components that mediates interaction between the program and the database",
+                'options' => ['Data Set', 'Data Table', 'Data Provider', 'Data Relation'],
                 'answer' => 2, // C
-                'explanation' => 'An ADO.NET Data Provider (e.g. SqlClient) contains Connection, Command, DataReader, and DataAdapter objects.',
+                'explanation' => "Data Provider mediates interaction.",
             ],
-            // Question 40
             [
                 'part' => 'IT Project Management',
-                'text' => '______ is defined by PMI as the application of knowledge, skills, tools, and techniques to project activities to meet project requirements.',
-                'options' => ['Business Operations', 'Strategic Portfolio', 'Project Management', 'Agile Scrum'],
+                'text' => "______ is the application of knowledge, skills, tools, and techniques to project activities.",
+                'options' => ['Operation', 'Project', 'Project Management', 'IT project Management'],
                 'answer' => 2, // C
-                'explanation' => 'PMBOK defines Project Management as applying knowledge, skills, tools, and techniques to deliver requirements.',
+                'explanation' => "Project Management.",
             ],
-            // Question 41
             [
                 'part' => 'Computer Hardware & Maintenance',
-                'text' => 'Which methods are used when troubleshooting a suspected faulty RAM memory module?',
-                'options' => [
-                    'Run dedicated memory diagnostic utilities (e.g., MemTest86, Windows Memory Diagnostic)',
-                    'Inspect physical RAM modules for improper seating or debris',
-                    'Test single memory sticks in isolation across slots',
-                    'All of the above'
-                ],
+                'text' => "How do you identify a faulty RAM module in a computer?",
+                'options' => ['Run memory testing utility', 'Check BIOS settings', 'Inspect physical RAM', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'RAM diagnostics involve software memory tests, reseating, physical inspection, and isolation testing.',
+                'explanation' => "All methods help identify faulty RAM.",
             ],
-            // Question 42
             [
                 'part' => 'Object-Oriented Programming & Java',
-                'text' => 'Runtime (dynamic) polymorphism in Java is implemented using:',
-                'options' => ['Method overriding', 'Method overloading', 'Static variable binding', 'Constructor chaining'],
+                'text' => "Runtime polymorphism feature in Java is",
+                'options' => ['Method overriding', 'Method overloading', 'Operator overloading', 'Constructor overloading'],
                 'answer' => 0, // A
-                'explanation' => 'Dynamic method dispatch (method overriding) resolves method calls at runtime based on the actual object type.',
+                'explanation' => "Method overriding = runtime polymorphism.",
             ],
-            // Question 43
             [
                 'part' => 'Enterprise Application Development',
-                'text' => 'Standardized network services allowing distributed applications to communicate across platforms via XML/JSON over HTTP are:',
-                'options' => ['WinForms', 'Desktop DLLs', 'Web Services / REST APIs', 'COM Objects'],
+                'text' => "One of the following is a network interface to application functionality based on standard internet technology?",
+                'options' => ['ADO.NET', 'ASP.NET', 'Web services', 'Winforms'],
                 'answer' => 2, // C
-                'explanation' => 'Web Services (SOAP/REST) expose application functionality over standard Internet protocols.',
+                'explanation' => "Web services.",
             ],
-            // Question 44
             [
                 'part' => 'Database Systems & Logging',
-                'text' => 'What is a Database Transaction Log?',
-                'options' => [
-                    'A history of database administrator passwords',
-                    'A temporary cache of compiled SQL execution query plans',
-                    'A table of all active network client MAC addresses',
-                    'A chronological record of all state modifications and transactions executed on the database'
-                ],
+                'text' => "What is a transaction log in DBMS?",
+                'options' => ['Log of all queries', 'Log of all locks', 'Log of schema changes', 'Log of all transactions'],
                 'answer' => 3, // D
-                'explanation' => 'The transaction log records every data insertion, update, and deletion to ensure durability (ACID) and recovery.',
+                'explanation' => "Log of all transactions.",
             ],
-            // Question 45
             [
                 'part' => 'Software Engineering & SDLC',
-                'text' => 'Which scenario is LEAST suitable for applying Rapid Application Development (RAD)?',
-                'options' => [
-                    'When requirements are well understood and modular',
-                    'When users can participate actively throughout development',
-                    'When the application must deliver core functionality quickly in iterations',
-                    'When the system demands extreme performance optimization and highly complex low-level device control'
-                ],
+                'text' => "Which is False about when to use RAD application?",
+                'options' => ['Reasonably well-known requirements', 'User involved throughout life cycle', 'Functionality delivered in increments', 'High performance required'],
                 'answer' => 3, // D
-                'explanation' => 'RAD prioritizes speed of feature delivery and prototyping over low-level hardware optimization and non-modular architectures.',
+                'explanation' => "RAD is not suitable for high-performance systems.",
             ],
-            // Question 46
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'The fundamental OOP concept of bundling data attributes and associated manipulating methods into a single unit is:',
-                'options' => ['Inheritance', 'Polymorphism', 'Abstraction', 'Encapsulation'],
+                'text' => "______ tie together data and behavior into a single unit known as Class.",
+                'options' => ['Data hiding', 'Inheritance', 'Abstraction', 'Encapsulation'],
                 'answer' => 3, // D
-                'explanation' => 'Encapsulation binds data and code into a single unit (class) while restricting direct external access.',
+                'explanation' => "Encapsulation.",
             ],
-            // Question 47
             [
                 'part' => 'Database Systems & Recovery',
-                'text' => 'In database management systems, Checkpoints are used as part of:',
-                'options' => ['Authentication measures', 'Concurrency locking protocols', 'Crash recovery and log truncation mechanisms', 'SQL parsing filters'],
+                'text' => "Checkpoints are a part of ______ measures.",
+                'options' => ['Authorization', 'Concurrency', 'Recovery', 'Security'],
                 'answer' => 2, // C
-                'explanation' => 'Checkpoints flush dirty buffer pages to disk, reducing the amount of log scanning needed during crash recovery.',
+                'explanation' => "Checkpoints = recovery measure.",
             ],
-            // Question 48
             [
                 'part' => 'Database Systems & Relational Model',
-                'text' => 'In database terminology, Cardinality refers to:',
-                'options' => [
-                    'The number of tuples (rows) in a relation or participating in a relationship',
-                    'The number of columns (attributes) in a table',
-                    'The maximum character length of a VARCHAR field',
-                    'The index tree depth'
-                ],
+                'text' => "______ is the number of tuples participating in a relationship.",
+                'options' => ['Cardinality', 'Degree', 'Domain', 'Set'],
                 'answer' => 0, // A
-                'explanation' => 'Cardinality is the number of rows/tuples in a table or the mapping multiplicity between entity sets.',
+                'explanation' => "Cardinality.",
             ],
-            // Question 49
             [
                 'part' => 'Computer Hardware & Architecture',
-                'text' => 'What is the primary function of a motherboard\'s firmware (BIOS/UEFI)?',
-                'options' => [
-                    'To run high-level user web applications',
-                    'To format external storage partitions automatically',
-                    'To initialize and test hardware components during boot (POST) and hand off to the OS bootloader',
-                    'To provide real-time antivirus malware protection'
-                ],
+                'text' => "What is the function of a computer's BIOS?",
+                'options' => ['Manage OS', 'Provide user interface', 'Perform hardware initialization', 'Control power'],
                 'answer' => 2, // C
-                'explanation' => 'BIOS/UEFI runs power-on self tests (POST), initializes core hardware, and loads the operating system bootloader.',
+                'explanation' => "BIOS initializes hardware at boot.",
             ],
-            // Question 50
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'How can you retrieve the value of a URL query string parameter `param` in PHP?',
-                'options' => ['$_POST[\'param\']', '$_GET[\'param\']', '$_SESSION[\'param\']', '$_COOKIE[\'param\']'],
+                'text' => "How can you retrieve a value from a URL parameter in PHP?",
+                'options' => ['`$_POST[\'param\']`', '`$_GET[\'param\']`', '`$_REQUEST[\'param\']`', '`$_URL[\'param\']`'],
                 'answer' => 1, // B
-                'explanation' => '`$_GET[\'param\']` parses URL query string parameters passed after the `?` in HTTP GET requests.',
+                'explanation' => "\$_GET['param'].",
             ],
-            // Question 51
             [
                 'part' => 'Computer Networks & Topologies',
-                'text' => 'A network topology configuration where three or more communication devices share a single physical link is called a:',
-                'options' => ['Point-to-point link', 'Multipoint / Multi-drop connection', 'Simplex circuit', 'Unicast channel'],
+                'text' => "Three or more devices share a link in ______ connection.",
+                'options' => ['Unipoint', 'Multipoint', 'Point to point', 'Simplex'],
                 'answer' => 1, // B
-                'explanation' => 'Multipoint connections share transmission medium capacity among multiple stations (e.g. Bus topology).',
+                'explanation' => "Multipoint connection.",
             ],
-            // Question 52
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'Which two object-oriented principles are closely related in hiding internal complexity from outside users?',
-                'options' => [
-                    'Inheritance and Dynamic Dispatch',
-                    'Polymorphism and Method Overloading',
-                    'Static Binding and Multiple Inheritance',
-                    'Encapsulation (data hiding) and Abstraction (essential interface exposure)'
-                ],
+                'text' => "Which two features of OOP are the same?",
+                'options' => ['Abstraction and Polymorphism', 'Inheritance and Encapsulation', 'Encapsulation and Polymorphism', 'Encapsulation and Abstraction'],
                 'answer' => 3, // D
-                'explanation' => 'Encapsulation hides internal data, while Abstraction presents essential interfaces without unnecessary details.',
+                'explanation' => "Encapsulation and Abstraction are closely related.",
             ],
-            // Question 53
             [
                 'part' => 'Database Systems & Relational Algebra',
-                'text' => 'In relational algebra, the selection predicate condition (σ) evaluates to a:',
-                'options' => ['Integer value', 'Column schema', 'Table reference', 'Boolean expression (True/False)'],
+                'text' => "The selection condition of SELECT operator is considered as",
+                'options' => ['Row expression', 'Column expression', 'String expression', 'Boolean expression'],
                 'answer' => 3, // D
-                'explanation' => 'The selection condition is a Boolean expression filtering rows that satisfy the predicate.',
+                'explanation' => "Boolean expression evaluates true/false.",
             ],
-            // Question 54
             [
                 'part' => 'IT Project Management',
-                'text' => 'Which IT Project Integration Management process group involves carrying out planned project management activities to deliver project deliverables?',
-                'options' => ['Initiating', 'Planning', 'Directing and Managing Project Execution', 'Closing'],
+                'text' => "Which is the IT project integration management process that involves carrying out the project management plan?",
+                'options' => ['Developing project charter', 'Developing project management plan', 'Directing and controlling project', 'All'],
                 'answer' => 2, // C
-                'explanation' => 'Directing and Managing Project Work executes the approved project management plan to produce project deliverables.',
+                'explanation' => "Directing and controlling project.",
             ],
-            // Question 55
             [
                 'part' => 'Software Engineering & Prototyping',
-                'text' => 'A prototype created using simple sketches or storyboards with minimal interactive functionality is called a:',
-                'options' => ['High-fidelity prototype', 'Low-fidelity prototype', 'Pilot production system', 'Beta release'],
+                'text' => "______ prototyping is generally limited function, limited interaction prototyping effort.",
+                'options' => ['High-fidelity', 'Low-fidelity', 'Throw-away', 'Evolutionary'],
                 'answer' => 1, // B
-                'explanation' => 'Low-fidelity prototypes (paper mockups, wireframes) test high-level concepts quickly and cheaply.',
+                'explanation' => "Low-fidelity prototyping.",
             ],
-            // Question 56
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'Which Android SQLiteOpenHelper method is used to obtain a database instance for writing, inserting, updating, or deleting records?',
-                'options' => ['getReadableDatabase()', 'getReadOnlyDatabase()', 'openDatabase()', 'getWritableDatabase()'],
+                'text' => "Which SQLiteOpenHelper method is used for writing, updating or deleting data?",
+                'options' => ['getReadableDatabase()', 'update()', 'insert()', 'getWritableDatabase()'],
                 'answer' => 3, // D
-                'explanation' => '`getWritableDatabase()` opens or creates a database with read/write access.',
+                'explanation' => "getWritableDatabase().",
             ],
-            // Question 57
             [
                 'part' => 'Computer Networks & Switching',
-                'text' => 'What is the switch mechanism that purges dynamic MAC address table entries after an inactivity timer expires?',
-                'options' => ['Flooding', 'Filtering', 'Aging', 'Learning'],
+                'text' => "A process that helps switch to remove old entries and free memory of MAC address table to add new entries is called?",
+                'options' => ['Formatting', 'Learning', 'Aging', 'Flooding'],
                 'answer' => 2, // C
-                'explanation' => 'Aging time (typically 300 seconds) flushes stale MAC table entries when no traffic is received from a source.',
+                'explanation' => "Aging removes old MAC entries.",
             ],
-            // Question 58
             [
                 'part' => 'Computer Networks & Sockets',
-                'text' => 'What is the standard networking term for an endpoint of a two-way inter-process communication flow combining IP address and port number?',
-                'options' => ['MAC address', 'Physical Pipe', 'Socket', 'Packet'],
+                'text' => "What is the term for an endpoint of an inter-process communication flow across a computer network?",
+                'options' => ['port', 'machine', 'socket', 'pipe'],
                 'answer' => 2, // C
-                'explanation' => 'A socket is an endpoint abstraction combining IP address and Port number for network IPC.',
+                'explanation' => "Socket.",
             ],
-            // Question 59
             [
                 'part' => 'Database Systems & Recovery',
-                'text' => 'In enterprise DBMS engines (e.g. Oracle, SQL Server), backup and restore commands are managed through server session utilities known as:',
-                'options' => ['Data Modeler', 'Query Designer', 'Backup and Recovery Manager', 'Log Viewer'],
+                'text' => "Most backup and recovery commands in ______ are executed by server sessions.",
+                'options' => ['Backup Manager', 'Recovery Manager', 'Backup and Recovery Manager', 'Database Manager'],
                 'answer' => 2, // C
-                'explanation' => 'Backup and Recovery managers coordinate backup dumps, redo logs, and database restoration.',
+                'explanation' => "Backup and Recovery Manager.",
             ],
-            // Question 60
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'Which Android framework system service class is responsible for issuing status-bar notifications to the user?',
-                'options' => ['NotificationChannel', 'NotificationManager', 'ActivityManager', 'ToastManager'],
+                'text' => "Which class is suitable for displaying notifications?",
+                'options' => ['NotificationChannel', 'NotificationManager', 'NotificationCompat.Builder', 'notify(id,b.build())'],
                 'answer' => 1, // B
-                'explanation' => '`NotificationManager` delivers notifications to the Android status bar using `notify(int id, Notification notification)`.',
+                'explanation' => "NotificationManager.",
             ],
-            // Question 61
             [
                 'part' => 'Computer Networks & NAT',
-                'text' => 'Which statement accurately describes a key advantage of deploying Network Address Translation (NAT) in IPv4 networks?',
-                'options' => [
-                    'NAT increases routing table sizes on internet core routers',
-                    'NAT provides full cryptographic end-to-end IPsec tunnel encryption',
-                    'NAT eliminates the need for network switches',
-                    'NAT conserves public IPv4 addresses by allowing many private hosts to share registered public IPs'
-                ],
+                'text' => "Which statements accurately describe an advantage when deploying NAT for IPv4?",
+                'options' => ['NAT impacts switch performance negatively', 'NAT causes routing tables to include more information', 'NAT adds authentication', 'NAT slows down IPv4 address depletion'],
                 'answer' => 3, // D
-                'explanation' => 'NAT/PAT allows hundreds of internal private IP devices (RFC 1918) to share a single public IPv4 address.',
+                'explanation' => "NAT slows IPv4 depletion.",
             ],
-            // Question 62
             [
                 'part' => 'Database Systems & Relational Algebra',
-                'text' => 'The Projection operator (π) in relational algebra produces a:',
-                'options' => ['Horizontal subset of rows', 'Vertical subset of columns / attributes', 'Cartesian product of tables', 'Full database backup'],
+                'text' => "Projection of columns in relational algebra operation creates",
+                'options' => ['horizontal partitioning', 'vertical partitioning', 'combination of attributes', 'All except C'],
                 'answer' => 1, // B
-                'explanation' => 'Projection (π) extracts specified attribute columns, creating vertical partitioning.',
+                'explanation' => "Projection = vertical partitioning.",
             ],
-            // Question 63
             [
                 'part' => 'Event-Driven Programming & GUI',
-                'text' => 'Which statement is FALSE regarding a Windows Form in .NET GUI programming?',
-                'options' => [
-                    'A form is a simple visual control that cannot host other controls.',
-                    'A form represents an on-screen window over which user interface controls are laid out.',
-                    'A form acts as a top-level container control.',
-                    'Windows Forms encapsulate graphical user interface event handling.'
-                ],
+                'text' => "One of the following is FALSE about form?",
+                'options' => ['Form is control placed in UI element', 'Form is area on screen', 'Form is a control', 'Windows forms controls are reusable'],
                 'answer' => 0, // A
-                'explanation' => 'A Form is a container control specifically designed to host and arrange other controls.',
+                'explanation' => "Form is a container/window, not a control placed in UI.",
             ],
-            // Question 64
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'The Data Link Layer accepts data packets from which layer and encapsulates them into frames?',
-                'options' => ['Transport Layer', 'Application Layer', 'Network Layer', 'Physical Layer'],
+                'text' => "Which layer does the data link layer take packets from and encapsulate them into frames?",
+                'options' => ['transport', 'application', 'network', 'physical'],
                 'answer' => 2, // C
-                'explanation' => 'The Data Link layer receives Network Layer (Layer 3) IP packets and encapsulates them with header and trailer into frames.',
+                'explanation' => "Data Link takes from Network layer.",
             ],
-            // Question 65
             [
                 'part' => 'Information Security & Architecture',
-                'text' => 'A key design principle of secure and maintainable software systems that isolates components into discrete interchangeable units is:',
-                'options' => ['Tight Coupling', 'Modularity', 'Code Obfuscation Only', 'Monolithic Complexity'],
+                'text' => "A key principle of secure system architecture is:",
+                'options' => ['Centralization', 'Modularity', 'Openness', 'Complexity'],
                 'answer' => 1, // B
-                'explanation' => 'Modularity decomposes systems into independent modules, minimizing failure blast radius and improving auditability.',
+                'explanation' => "Modularity.",
             ],
-            // Question 66
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'In C++, a `const` variable represents:',
-                'options' => [
-                    'A named memory location holding a fixed value that cannot be modified after initialization',
-                    'A dynamic variable whose type changes at runtime',
-                    'A reserved compiler macro keyword only',
-                    'An uninitialized pointer'
-                ],
+                'text' => "What is a constant in C++?",
+                'options' => ['Fixed value that cannot be changed', 'Reserved word', 'Named storage location', 'Output produced by program'],
                 'answer' => 0, // A
-                'explanation' => 'The `const` qualifier prevents modifications to a variable value after assignment.',
+                'explanation' => "Constant = fixed value.",
             ],
-            // Question 67
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'What is the purpose of curly braces `{}` in C++ and Java source code?',
-                'options' => [
-                    'To declare header file import statements',
-                    'To demarcate the beginning and end of a compound code block / scope',
-                    'To define multidimensional array indices only',
-                    'To specify stream formatting parameters'
-                ],
+                'text' => "What is the purpose of curly braces {} in a C++ program?",
+                'options' => ['Define function', 'Indicate beginning and end of block', 'Declare variables', 'Provide input'],
                 'answer' => 1, // B
-                'explanation' => 'Curly braces define code blocks and determine variable scope in C-family languages.',
+                'explanation' => "Block of code delimiters.",
             ],
-            // Question 68
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'In network protocol decapsulation on the receiving host, as data moves up from physical to application layers, protocol headers are:',
-                'options' => ['Appended to the end', 'Stripped off / Removed', 'Re-encrypted with public keys', 'Duplicated'],
+                'text' => "In the OSI model, as a data packet moves from lower to upper layers, headers are",
+                'options' => ['Added', 'Removed', 'Rearranged', 'Randomized'],
                 'answer' => 1, // B
-                'explanation' => 'Decapsulation removes outer protocol headers layer-by-layer as payload ascends the stack.',
+                'explanation' => "Decapsulation removes headers.",
             ],
-            // Question 69
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'What is the primary difference between `include` and `require` statements in PHP?',
-                'options' => [
-                    '`include` imports files only once; `require` imports multiple times',
-                    '`require` produces a fatal compile/runtime error (E_COMPILE_ERROR) halting execution if missing, while `include` produces a warning (E_WARNING) and continues',
-                    '`include` is for classes; `require` is for HTML templates',
-                    'There is no functional difference'
-                ],
+                'text' => "What is the primary difference between include() and require() in PHP?",
+                'options' => ['include() only once', 'require() fatal error, include() warning', 'require() for files', 'No difference'],
                 'answer' => 1, // B
-                'explanation' => '`require` terminates script execution if the target file is missing, while `include` issues a warning and proceeds.',
+                'explanation' => "require() = fatal; include() = warning.",
             ],
-            // Question 70
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'What is the purpose of the unary address-of operator `&` in C++?',
-                'options' => [
-                    'To perform bitwise AND on floating points',
-                    'To access the value pointed to by a reference',
-                    'To concatenate two string variables',
-                    'To retrieve the memory address where a variable is stored'
-                ],
+                'text' => "What is the purpose of the address operator (&) in C++?",
+                'options' => ['Declare variable', 'Access value', 'Assign value', 'Obtain memory address'],
                 'answer' => 3, // D
-                'explanation' => 'The `&` operator returns the memory address of an operand (e.g. `int* ptr = &x;`).',
+                'explanation' => "& returns memory address.",
             ],
-            // Question 71
             [
                 'part' => 'Database Systems & Relational Model',
-                'text' => 'Given schema `Course(Course_Id, Section, Semester)`, `Course_Id`, `Section`, and `Semester` are ______ and `Course` is a ______.',
-                'options' => ['Relations, Attribute', 'Attributes, Relation', 'Tuples, Primary Key', 'Domains, Tuple'],
+                'text' => "Course (Course_Id, Section, Semester), here the Course_Id, Section and Semester are ______ and course is a ______",
+                'options' => ['Relations, Attribute', 'Attributes, Relation', 'Attribute, Tuple', 'Tuple, Attributes'],
                 'answer' => 1, // B
-                'explanation' => '`Course_Id`, `Section`, and `Semester` are column attributes; `Course` is the relation/table name.',
+                'explanation' => "Attributes; relation (table).",
             ],
-            // Question 72
             [
                 'part' => 'Web Development & Architecture',
-                'text' => 'Which description accurately defines a Static Website?',
-                'options' => [
-                    'A web application that generates personalized HTML per request from database queries',
-                    'A website containing fixed pre-rendered HTML/CSS/JS files that do not change unless manually edited on the server',
-                    'A website that requires user authentication before serving web assets',
-                    'A single-page web app running server-side WebAssembly'
-                ],
+                'text' => "Which best describes a static website?",
+                'options' => ['Changes based on user interactions', 'Does not change unless manually updated', 'Uses server-side scripting', 'Requires authentication'],
                 'answer' => 1, // B
-                'explanation' => 'Static websites serve identical pre-built files directly to all clients without dynamic server-side rendering.',
+                'explanation' => "Static = manually updated only.",
             ],
-            // Question 73
             [
                 'part' => 'Object-Oriented Programming & Java',
-                'text' => 'Which block in Java/C# exception handling is guaranteed to execute whether an exception is thrown or caught?',
-                'options' => ['finally', 'catch', 'try', 'throws'],
+                'text' => "Which block used to add code always executed regardless of exception?",
+                'options' => ['Finally', 'Catch', 'Try', 'Thrown'],
                 'answer' => 0, // A
-                'explanation' => 'The `finally` block always executes to ensure resource cleanup (closing files/connections).',
+                'explanation' => "Finally always executes.",
             ],
-            // Question 74
             [
                 'part' => 'Computer Networks & Telecommunications',
-                'text' => '______ is a hardware device that converts digital data from a computer into analog carrier signals for transmission over analog phone/cable lines and vice-versa.',
-                'options' => ['Modem (Modulator-Demodulator)', 'Network Bridge', 'Repeater', 'Firewall'],
+                'text' => "______ is a device that converts digital signals into analog signals that travel over phone lines.",
+                'options' => ['Modem', 'Firewall', 'Gateway', 'Repeater'],
                 'answer' => 0, // A
-                'explanation' => 'Modems modulate digital data into analog waves for transmission and demodulate incoming analog signals into digital.',
+                'explanation' => "Modem = modulator/demodulator.",
             ],
-            // Question 75
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'In Android layout design, which layout ViewGroup is traditionally designed to hold a single child view or stack views on top of each other?',
-                'options' => ['RelativeLayout', 'CardLayout', 'FrameLayout', 'TableLayout'],
-                'answer' => 2, // C
-                'explanation' => '`FrameLayout` blocks out an area on screen to display a single item or stack overlapping child views.',
+                'text' => "Among the options, the layout that arranges its views in a stack order is",
+                'options' => ['Relative Layout', 'Card Layout', 'Frame Layout', 'Constraint Layout'],
+                'answer' => 0, // A
+                'explanation' => "Relative Layout (based on exam key).",
             ],
-            // Question 76
             [
                 'part' => 'Computer Networks & Subnetting',
-                'text' => 'A network administrator needs to create a subnet supporting 25 host devices. What is the most efficient (tightest) standard subnet mask to allocate?',
-                'options' => ['255.255.255.224 (/27)', '255.255.255.192 (/26)', '255.255.255.240 (/28)', '255.255.255.128 (/25)'],
+                'text' => "A network administrator is adding a new LAN. The new LAN must support 25 connected devices. What is the smallest network mask?",
+                'options' => ['255.255.255.224', '255.255.255.192', '255.255.255.240', '255.255.255.128'],
                 'answer' => 0, // A
-                'explanation' => 'A /27 subnet (255.255.255.224) provides 2^(32-27) - 2 = 30 usable host addresses, accommodating 25 hosts without wasting space.',
+                'explanation' => "/27 (255.255.255.224) gives 30 hosts ≥ 25.",
             ],
-            // Question 77
             [
                 'part' => 'Computer Networks & Cisco IOS',
-                'text' => 'What information does the Cisco IOS command `show startup-config` display?',
-                'options' => [
-                    'The current active configuration stored in volatile RAM',
-                    'The bootstrap diagnostics stored in ROM',
-                    'The saved configuration file stored in non-volatile NVRAM',
-                    'The interface CRC error log'
-                ],
+                'text' => "Which information does the show startup-config command display?",
+                'options' => ['IOS image copied into RAM', 'Bootstrap program', 'Contents of saved configuration in NVRAM', 'Current running configuration in RAM'],
                 'answer' => 2, // C
-                'explanation' => '`show startup-config` reads the permanent boot configuration saved in NVRAM.',
+                'explanation' => "Saved config in NVRAM.",
             ],
-            // Question 78
             [
                 'part' => 'Web Development & HTML',
-                'text' => 'Which attribute of the HTML `<form>` tag specifies the HTTP transfer method (GET or POST) used to submit form data?',
+                'text' => "When handling form data in PHP, which attribute of the HTML `<form>` tag specifies how the form data should be sent?",
                 'options' => ['action', 'method', 'enctype', 'target'],
                 'answer' => 1, // B
-                'explanation' => 'The `method` attribute determines whether data is submitted via `GET` or `POST`.',
+                'explanation' => "method = GET or POST.",
             ],
-            // Question 79
             [
                 'part' => 'Programming Fundamentals',
-                'text' => 'Which control structure tests a variable against a list of constant case values to branch execution efficiently?',
-                'options' => ['if...else ladder', 'switch statement', 'for loop', 'while loop'],
+                'text' => "Which control statement is used for executing different blocks of code based on multiple conditions?",
+                'options' => ['If...else', 'Switch', 'For loop', 'While loop'],
                 'answer' => 1, // B
-                'explanation' => 'The `switch` statement selects a execution branch matching an evaluated discrete expression.',
+                'explanation' => "Switch handles multiple conditions.",
             ],
-            // Question 80
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'Which of the following statements is FALSE regarding OOP access specifiers?',
-                'options' => [
-                    'A private member cannot be accessed by member methods belonging to the same class.',
-                    'A public member is accessible from any package and class.',
-                    'A private member is not directly accessible from a derived subclass.',
-                    'A protected member is accessible within its package and by subclasses.'
-                ],
+                'text' => "Which of the following statements is not true?",
+                'options' => ['Private member cannot be accessed by methods of same class', 'Public member can be accessed in all packages', 'Private member cannot be accessed from derived class', 'Protected member can be accessed from derived class'],
                 'answer' => 0, // A
-                'explanation' => 'Private members ARE fully accessible by all methods inside the class that declared them.',
+                'explanation' => "Private CAN be accessed by methods of same class.",
             ],
-            // Question 81
             [
                 'part' => 'Object-Oriented Programming & Polymorphism',
-                'text' => 'In standard OOP, when an overridden virtual method is called through a polymorphic subclass object reference, which version executes?',
-                'options' => [
-                    'The compiler randomly picks a version at runtime',
-                    'The overridden version defined in the subclass (dynamic dispatch)',
-                    'A compile-time abstract error always occurs',
-                    'The base superclass version always executes regardless of object type'
-                ],
+                'text' => "Which statement is correct, when an overridden method is called from within a subclass?",
+                'options' => ['Compiler chooses randomly', 'Always refers to subclass version', 'Compile time error', 'Always refers to superclass version'],
                 'answer' => 1, // B
-                'explanation' => 'Dynamic method dispatch guarantees that the subclass overridden method implementation executes for runtime instances of the subclass.',
+                'explanation' => "Runtime polymorphism → subclass version.",
             ],
-            // Question 82
             [
                 'part' => 'Database Systems & Conceptual Modeling',
-                'text' => 'Which of the following attributes is commonly modeled as a Multivalued Attribute in an ER diagram?',
-                'options' => ['Email Addresses (an individual holding multiple emails)', 'Biological Gender', 'Date of Birth', 'System Auto-Increment ID'],
+                'text' => "Which can be a multivalued attribute?",
+                'options' => ['Email Address', 'Gender', 'Date-of-birth', 'Age'],
                 'answer' => 0, // A
-                'explanation' => 'A person can have multiple email addresses or phone numbers, making them multivalued attributes (represented by double ovals).',
+                'explanation' => "Multiple emails per person.",
             ],
-            // Question 83
             [
                 'part' => 'Computer Networks & Data Transmission',
-                'text' => 'If a TDM multiplexer transmits 4000 frames per second and each frame contains an 8-bit slot, what is the channel transmission rate?',
-                'options' => ['500 kbps', '32 kbps', '32 bps', '500 bps'],
+                'text' => "If a link transmits 4000 frames per second, and each slot has 8 bits, what is the transmission rate using TDM?",
+                'options' => ['500kbps', '32kbps', '32bps', '500bps'],
                 'answer' => 1, // B
-                'explanation' => 'Transmission Rate = 4,000 frames/sec × 8 bits = 32,000 bits/sec = 32 kbps.',
+                'explanation' => "4000 × 8 = 32,000 bps = 32 kbps.",
             ],
-            // Question 84
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'Which of the following is NOT one of the four fundamental principles/pillars of Object-Oriented Programming?',
-                'options' => ['Encapsulation', 'Polymorphism', 'Exception Handling', 'Inheritance'],
+                'text' => "Which is not an OOPS concept?",
+                'options' => ['Encapsulation', 'Polymorphism', 'Exception', 'Abstraction'],
                 'answer' => 2, // C
-                'explanation' => 'The four OOP pillars are Encapsulation, Abstraction, Inheritance, and Polymorphism. Exception handling is a control flow mechanism.',
+                'explanation' => "Exception.",
             ],
-            // Question 85
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'How is an Android Bound Service that was bound with `bindService()` stopped and destroyed?',
-                'options' => [
-                    'By calling `System.exit(0)`',
-                    'By invoking `stopService()` from any thread',
-                    'By calling `selfStop()` immediately',
-                    'Automatically when all bound client components disconnect by calling `unbindService()`'
-                ],
+                'text' => "Which method is used to stop a bound service?",
+                'options' => ['System.exit(0)', 'selfStop()', 'stopService()', 'None'],
                 'answer' => 3, // D
-                'explanation' => 'A bound service lives only while serving bound clients; it shuts down when all clients unbind.',
+                'explanation' => "Bound services stop when all clients unbind.",
             ],
-            // Question 86
             [
                 'part' => 'Database Systems & Fault Tolerance',
-                'text' => 'A backup system is incomplete without a validated and tested ______ strategy.',
-                'options' => ['Spam Filter', 'Disaster Recovery and Restoration', 'Physical Security Fence', 'CPU Overclocking'],
+                'text' => "______ is an essential part of any backup system.",
+                'options' => ['Filter', 'Recovery', 'Security', 'Scalability'],
                 'answer' => 1, // B
-                'explanation' => 'Backups are only valuable if data recovery and restoration procedures are thoroughly verified.',
+                'explanation' => "Recovery.",
             ],
-            // Question 87
             [
                 'part' => 'Web Development & HTML',
-                'text' => 'Which HTML `<form>` attribute specifies the destination URL where submitted form data will be processed?',
+                'text' => "Which attribute of the HTML `<form>` tag specifies the URL of the page that will process the form data?",
                 'options' => ['action', 'method', 'enctype', 'target'],
                 'answer' => 0, // A
-                'explanation' => 'The `action` attribute contains the URI of the server script handling the form submission.',
+                'explanation' => "action = processing URL.",
             ],
-            // Question 88
             [
                 'part' => 'Programming Fundamentals & I/O',
-                'text' => 'In computer science, a contiguous sequence of bytes flowing from a source to a destination over a communication channel is a:',
-                'options' => ['File Allocation Table', 'Stream', 'Static Record', 'Memory Dump'],
+                'text' => "______ is sequence of bytes traveling from a source to a destination over a communication path?",
+                'options' => ['File', 'Stream', 'Record', 'Field'],
                 'answer' => 1, // B
-                'explanation' => 'An I/O Stream abstracts sequential data transfer between a program and devices/files/sockets.',
+                'explanation' => "Stream.",
             ],
-            // Question 89
             [
                 'part' => 'Computer Hardware & Interfaces',
-                'text' => 'A single USB host controller root hub can support a tiered tree topology connecting up to how many total peripheral devices?',
-                'options' => ['64 devices', '127 devices', '256 devices', '1024 devices'],
+                'text' => "A USB port can connect up to ______ different peripherals.",
+                'options' => ['126', '127', '128', '129'],
                 'answer' => 1, // B
-                'explanation' => 'The USB 7-bit addressing specification allows connecting up to 127 devices (including hubs).',
+                'explanation' => "127 (including host).",
             ],
-            // Question 90
             [
                 'part' => 'Computer Hardware & Troubleshooting',
-                'text' => 'When troubleshooting a desktop PC that produces no power LED activity and fails to boot, which components should be checked first?',
-                'options' => [
-                    'Monitor display brightness',
-                    'Antivirus software definitions',
-                    'Power supply unit (PSU), power cable, motherboard connections, and RAM seating',
-                    'Application software registry keys'
-                ],
-                'answer' => 2, // C
-                'explanation' => 'No power / no POST issues require checking the power supply, mainboard power connectors, and seating of core components.',
+                'text' => "How do you troubleshoot a computer that fails to boot up?",
+                'options' => ['Check monitor and keyboard', 'Run virus scan', 'Check power supply, RAM, and boot device', 'All'],
+                'answer' => 3, // D
+                'explanation' => "All are troubleshooting steps.",
             ],
-            // Question 91
             [
                 'part' => 'Programming Fundamentals',
-                'text' => 'Which loop construct evaluates its continuation condition at the bottom, guaranteeing that its body executes at least once?',
-                'options' => ['for loop', 'while loop', 'enhanced foreach', 'do...while loop'],
+                'text' => "Which loop statement is guaranteed to execute its body at least once?",
+                'options' => ['If...else', 'Switch', 'For loop', 'Do...while'],
                 'answer' => 3, // D
-                'explanation' => '`do...while` is a post-test loop that executes its body before testing the termination condition.',
+                'explanation' => "do-while executes at least once.",
             ],
-            // Question 92
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'What is the correct standard opening delimiter tag for writing PHP code blocks in a web document?',
-                'options' => ['<?php', '<%php', '<script php>', '<php>'],
+                'text' => "What is the correct way to start a PHP block of code?",
+                'options' => ['`<l>php ?>`', '`<l>php ?>`', '`<l>% %>`', '`<l>script php>`'],
                 'answer' => 0, // A
-                'explanation' => '`<?php` is the standard opening tag required by all PHP interpreters.',
+                'explanation' => "Options garbled; correct is `<?php`.",
             ],
-            // Question 93
             [
                 'part' => 'Web Development & CSS',
-                'text' => 'In the CSS Box Model, the `margin` property controls the spacing:',
-                'options' => [
-                    'Inside an element between its content and border (padding)',
-                    'Outside an element\'s border, creating distance between adjacent elements',
-                    'Of the text font line-height',
-                    'Of the border thickness and color'
-                ],
+                'text' => "What does the CSS property margin do?",
+                'options' => ['Sets space inside border', 'Sets space outside border', 'Sets thickness of border', 'Sets background color'],
                 'answer' => 1, // B
-                'explanation' => '`margin` clears an area outside the element\'s border to create space from neighbouring elements.',
+                'explanation' => "margin = outside border.",
             ],
-            // Question 94
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'Which SharedPreferences.Editor method is used to store an integer key-value pair in Android?',
-                'options' => ['put("age", 25)', 'putInteger("age", 25)', 'putInt("age", 25)', 'setInt("age", 25)'],
+                'text' => "Which method is suitable for storing an integer data in a shared preference file?",
+                'options' => ['put(key,2)', 'put(key,"2")', 'putInt(key,2)', 'putInt(key,"2")'],
                 'answer' => 2, // C
-                'explanation' => '`SharedPreferences.Editor.putInt(String key, int value)` saves integer primitives.',
+                'explanation' => "putInt(key,2) stores integer.",
             ],
-            // Question 95
             [
                 'part' => 'IT Project Management',
-                'text' => 'Which of the following processes belongs to Project Cost/Resource Management rather than Project Scope Management?',
-                'options' => ['Resource Cost Estimation', 'Requirements Collection', 'Scope Definition', 'Work Breakdown Structure (WBS) Creation'],
+                'text' => "Which process is not involved in project scope management?",
+                'options' => ['Resource estimation', 'Expert judgment', 'Product analysis', 'Facilitated workshops'],
                 'answer' => 0, // A
-                'explanation' => 'Resource and cost estimation is part of Cost/Resource Management, whereas Collect Requirements, Define Scope, and Create WBS are Scope processes.',
+                'explanation' => "Resource estimation is not scope management.",
             ],
-            // Question 96
             [
                 'part' => 'Programming Fundamentals',
-                'text' => 'What is the primary purpose of defining functions/methods in structured programming?',
-                'options' => [
-                    'To allocate physical RAM memory chips',
-                    'To encrypt source code on the hard drive',
-                    'To slow down CPU clock cycles',
-                    'To encapsulate reusable blocks of instructions, reducing duplication and improving modularity'
-                ],
+                'text' => "What is the purpose of a function in programming?",
+                'options' => ['Declare variables', 'Perform arithmetic', 'Define program structure', 'Encapsulate instructions for reuse'],
                 'answer' => 3, // D
-                'explanation' => 'Functions enable code reuse, abstraction, modular design, and easier maintenance.',
+                'explanation' => "Functions encapsulate reusable code.",
             ],
-            // Question 97
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'Which two OSI layers represent distinct standalone layers in the 7-layer OSI model that are integrated into the Application Layer of the TCP/IP model?',
-                'options' => [
-                    'Network and Data Link Layers',
-                    'Physical and Transport Layers',
-                    'Internet and Host-to-Host Layers',
-                    'Session and Presentation Layers'
-                ],
+                'text' => "Which layer is an addition to OSI model when compared with TCP/IP model?",
+                'options' => ['Application layer', 'Network layer', 'Transport layer', 'Session and Presentation layer'],
                 'answer' => 3, // D
-                'explanation' => 'The OSI Session (Layer 5) and Presentation (Layer 6) layers are subsumed into the TCP/IP Application layer (Layer 4/5).',
+                'explanation' => "OSI has Session + Presentation; TCP/IP combines into Application.",
             ],
-            // Question 98
             [
                 'part' => 'Database Systems & Data Modeling',
-                'text' => 'In database theory, entities that share identical attribute definitions and relationship constraints are grouped together into an:',
-                'options' => ['Single row tuple', 'Entity Set / Relation schema', 'Dynamic index tree', 'Transaction isolation block'],
+                'text' => "Objects that contain the same types of values and the same methods are grouped into",
+                'options' => ['One tuples from one relation', 'Zero tuples and empty relation', 'Zero tuples from two relation', 'Two tuples from empty relation'],
                 'answer' => 1, // B
-                'explanation' => 'An Entity Set (or Relation schema) defines a collection of entities sharing the same attribute types.',
+                'explanation' => "Zero tuples and empty relation.",
             ],
-            // Question 99
             [
                 'part' => 'IT Project Management',
-                'text' => 'In Earned Value Management (EVM), the realized cost incurred for work performed on an activity during a given timeframe is:',
-                'options' => ['Actual Cost (AC)', 'Planned Value (PV)', 'Earned Value (EV)', 'Cost Variance (CV)'],
+                'text' => "______ is the total direct and indirect costs incurred in accomplishing work on an activity during a given period.",
+                'options' => ['Actual cost', 'Earned value', 'Planned value', 'All'],
                 'answer' => 0, // A
-                'explanation' => 'Actual Cost (AC) is the total direct and indirect cost incurred in accomplishing work on an activity.',
+                'explanation' => "Actual cost.",
             ],
-            // Question 100
             [
                 'part' => 'Computer Hardware & Power',
-                'text' => 'What is the primary function of a Computer Power Supply Unit (PSU)?',
-                'options' => [
-                    'To convert alternating current (AC) high voltage wall power into regulated low-voltage direct current (DC) for internal components',
-                    'To increase alternating current to high voltages',
-                    'To store secondary system files permanently',
-                    'To modulate internet signals across phone lines'
-                ],
+                'text' => "What is the primary purpose of a computer power supply?",
+                'options' => ['Convert AC to DC', 'Provide storage', 'Cool internal components', 'Manage I/O'],
                 'answer' => 0, // A
-                'explanation' => 'A PSU rectifies and steps down mains AC power (110V/220V) to regulated DC power (+3.3V, +5V, +12V).',
+                'explanation' => "PSU converts AC to DC.",
             ],
-            // Question 101
             [
                 'part' => 'Computer Networks & OSI Model',
-                'text' => 'The core functions of the OSI Presentation Layer (Layer 6) include:',
-                'options' => [
-                    'Data encryption and decryption (e.g. SSL/TLS)',
-                    'Data compression and decompression',
-                    'Data syntax conversion and character code translation (e.g. ASCII, Unicode, EBCDIC)',
-                    'All of the above'
-                ],
+                'text' => "The functionalities of the presentation layer include",
+                'options' => ['Data compression', 'Data encryption', 'Data description', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'The Presentation layer handles syntax, formatting, compression, and encryption.',
+                'explanation' => "All of the above.",
             ],
-            // Question 102
             [
                 'part' => 'Computer Networks & Management',
-                'text' => 'Which legacy protocol allows an administrator to open an unencrypted remote command-line terminal session on a networked computer?',
+                'text' => "Which allows you to connect and login to a remote computer?",
                 'options' => ['SMTP', 'HTTP', 'FTP', 'Telnet'],
                 'answer' => 3, // D
-                'explanation' => 'Telnet (port 23) provides unencrypted remote terminal access (superseded by SSH for security).',
+                'explanation' => "Telnet remote login.",
             ],
-            // Question 103
             [
                 'part' => 'Web Development & Client-Side',
-                'text' => 'To make client-side web pages responsive, dynamic, and interactive in modern web development, developers combine HTML and CSS with:',
-                'options' => ['SQL', 'JavaScript', 'C Assembly', 'PostgreSQL'],
+                'text' => "To create a dynamic and interactive web page, which technology would you use with HTML and CSS?",
+                'options' => ['Java', 'JavaScript', 'SQL', 'XML'],
                 'answer' => 1, // B
-                'explanation' => 'JavaScript executes in client browsers to handle user events, modify DOM, and make asynchronous AJAX requests.',
+                'explanation' => "JavaScript.",
             ],
-            // Question 104
             [
                 'part' => 'Distributed Systems & Networks',
-                'text' => 'A collection of autonomous computers linked by a network that appears to end-users as a single coherent unified computing system is a:',
-                'options' => ['Standalone PC', 'Distributed System', 'Local Ethernet Hub', 'Modem Pool'],
-                'answer' => 1, // B
-                'explanation' => 'A Distributed System presents a cluster of independent physical machines as a single transparent computing facility.',
+                'text' => "When collection of various computers seems a single coherent system to its client, then it is called",
+                'options' => ['computer network', 'distributed system', 'networking system', 'mail system'],
+                'answer' => 0, // A
+                'explanation' => "Computer network (based on exam feedback).",
             ],
-            // Question 105
             [
                 'part' => 'Computer Networks & IP Addressing',
-                'text' => 'Which special network address is used to transmit a frame/packet to all connected hosts on a local subnet simultaneously?',
-                'options' => ['Unicast Host Address', 'Loopback 127.0.0.1', 'Broadcast Address (e.g. 255.255.255.255 or subnet broadcast)', 'Network ID'],
+                'text' => "The address used by applications and hosts to send information to all nodes on a network is called?",
+                'options' => ['Network Address', 'IP Address', 'Broadcast Address', 'Host Address'],
                 'answer' => 2, // C
-                'explanation' => 'A broadcast address targets every active network node on the broadcast domain.',
+                'explanation' => "Broadcast Address.",
             ],
-            // Question 106
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'In Android Services, returning `START_STICKY` from `onStartCommand()` indicates that if the system kills the service under memory pressure:',
-                'options' => [
-                    'The service is never recreated',
-                    'The service process is uninstalled from device',
-                    'The system will recreate the service and call onStartCommand() with a null Intent when memory becomes available',
-                    'The app will crash immediately'
-                ],
+                'text' => "Among the onStartCommand() method return options, which one will restart your activity component even if killed?",
+                'options' => ['START_REDELIVER_INTENT', 'START_NOT_STICKY', 'START_STICKY', 'All'],
                 'answer' => 2, // C
-                'explanation' => '`START_STICKY` tells Android to restart the background service once resources are available.',
+                'explanation' => "START_STICKY.",
             ],
-            // Question 107
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'In Android Studio project structure, which file defines application `compileSdk`, `minSdk`, `targetSdk`, and external library dependencies?',
-                'options' => ['AndroidManifest.xml', 'build.gradle (Module: app)', 'strings.xml', 'proguard-rules.pro'],
+                'text' => "In android studio file structure, the file used to register minSdk, targetSdk and app dependencies is",
+                'options' => ['Settings.gradle', 'Build.gradle', 'Strings', 'Android manifest'],
                 'answer' => 1, // B
-                'explanation' => 'The app-level `build.gradle` (or `build.gradle.kts`) script configures SDK versions, plugins, and dependencies.',
+                'explanation' => "Build.gradle.",
             ],
-            // Question 108
             [
                 'part' => 'Database Systems & SQL',
-                'text' => 'Which sublanguage of SQL contains the `GRANT` and `REVOKE` statements used to administer database permissions?',
-                'options' => ['Data Manipulation Language (DML)', 'Data Control Language (DCL)', 'Data Definition Language (DDL)', 'Transaction Control Language (TCL)'],
+                'text' => "In which database languages we used, the commands grant and revoke privileges?",
+                'options' => ['DML', 'DCL', 'VDL', 'DDL'],
                 'answer' => 1, // B
-                'explanation' => 'DCL (Data Control Language) governs security and privileges through GRANT and REVOKE.',
+                'explanation' => "Data Control Language.",
             ],
-            // Question 109
             [
                 'part' => 'Software Engineering & UML',
-                'text' => 'In UML class diagrams, a semantic relationship where a change in the specification of one element may affect another element using it is a:',
-                'options' => ['Generalization', 'Dependency (represented by a dashed arrow)', 'Inheritance', 'Encapsulation'],
+                'text' => "______ is a relationship between two things in which change in one element also affects the other one.",
+                'options' => ['Correlation', 'Dependency', 'Association', 'None'],
                 'answer' => 1, // B
-                'explanation' => 'A UML Dependency relationship indicates that one class relies on the specification/interface of another.',
+                'explanation' => "Dependency.",
             ],
-            // Question 110
             [
                 'part' => 'Information Security & Controls',
-                'text' => 'Which of the following is categorized as an Administrative (Managerial) Security Control rather than Technical or Physical?',
-                'options' => [
-                    'Configuring next-generation firewall packet filtering',
-                    'Deploying endpoint antivirus software',
-                    'Conducting mandatory employee cybersecurity awareness training and implementing security policies',
-                    'Installing biometric fingerprint door locks'
-                ],
+                'text' => "Which is considered an administrative security measure?",
+                'options' => ['Firewalls', 'Antivirus', 'Security awareness training', 'Intrusion detection'],
                 'answer' => 2, // C
-                'explanation' => 'Administrative controls encompass security policies, background checks, training, and operational procedures.',
+                'explanation' => "Security awareness training.",
             ],
-            // Question 111
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'In programming languages like C++ and Java, what is an Identifier?',
-                'options' => [
-                    'A user-defined name given to a variable, function, class, or structure',
-                    'A reserved compiler keyword like `while` or `int`',
-                    'A numeric constant literal',
-                    'A physical memory transistor address'
-                ],
+                'text' => "What are identifiers in C++?",
+                'options' => ['Words used to identify elements in C++ program', 'Words used to define variables and constants', 'Reserved words', 'User-defined words for documentation'],
                 'answer' => 0, // A
-                'explanation' => 'Identifiers are the symbolic names programmers assign to variables, methods, classes, and namespaces.',
+                'explanation' => "Identifiers identify elements.",
             ],
-            // Question 112
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'Which variable type in C/C++ is specifically designed to store the physical memory address of another variable?',
+                'text' => "Which concept allows you to store the memory address of a variable in C++?",
                 'options' => ['Arrays', 'Pointers', 'Strings', 'Structures'],
                 'answer' => 1, // B
-                'explanation' => 'Pointers (e.g. `int* p = &var;`) store hexadecimal memory addresses of data objects.',
+                'explanation' => "Pointers store addresses.",
             ],
-            // Question 113
             [
                 'part' => 'Database Systems & Normalization',
-                'text' => 'In relational database theory, a Functional Dependency X → Y where removing any attribute from composite determinant X causes the dependency to no longer hold is a:',
-                'options' => ['Partial Dependency', 'Transitive Dependency', 'Full Functional Dependency', 'Trivial Dependency'],
-                'answer' => 2, // C
-                'explanation' => 'Full functional dependency means Y is dependent on the entire composite key X, not on any proper subset.',
+                'text' => "Considering functional dependency, the one in which removal from some attributes must affect dependency is called",
+                'options' => ['Partial Functional Dependency', 'Transitive Functional Dependency', 'Full Functional Dependency', 'All'],
+                'answer' => 3, // D
+                'explanation' => "All are types of functional dependencies.",
             ],
-            // Question 114
             [
                 'part' => 'Database Systems & Architecture',
-                'text' => 'A data model that depicts entities, relationships, attributes, and candidate keys independent of physical storage details is a:',
-                'options' => ['Logical Persistence / Data Model', 'Physical Storage Model', 'Network Cable Layout', 'UI Wireframe'],
+                'text' => "______ show the data entities your application will support, the data attributes, relationships, and candidate keys.",
+                'options' => ['Logical persistence models', 'Physical persistence model', 'User interface modeling', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'Logical data persistence models structure the entities and relational schemas independently of physical disk allocation.',
+                'explanation' => "Logical persistence models.",
             ],
-            // Question 115
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'The multidisciplinary engineering practice encompassing the design, development, security, testing, and lifecycle maintenance of mobile software is:',
-                'options' => ['Desktop Computing', 'Embedded Microcode', 'Mobile Software Engineering', 'Hardware Soldering'],
-                'answer' => 2, // C
-                'explanation' => 'Mobile Software Engineering applies software engineering principles tailored for mobile constraints and operating systems.',
+                'text' => "Design, development, and maintenance of applications for mobile devices is referred as",
+                'options' => ['developing mobile apps', 'software engineering', 'mobile computing', 'mobile software engineering'],
+                'answer' => 3, // D
+                'explanation' => "Mobile software engineering.",
             ],
-            // Question 116
             [
                 'part' => 'Programming Fundamentals & C++',
-                'text' => 'Which relational comparison operator evaluates whether two operands have identical values in C++, Java, and PHP?',
-                'options' => ['=', '==', '+=', '!='],
+                'text' => "Which operator is used to compare two values for equality in C++?",
+                'options' => ['=', '==', '+=', '/='],
                 'answer' => 1, // B
-                'explanation' => '`==` is the equality comparison operator, while `=` is the assignment operator.',
+                'explanation' => "==.",
             ],
-            // Question 117
             [
                 'part' => 'Computer Networks & Topology',
-                'text' => 'In which network communication mode does a transmitting station send data frames over a shared medium that all other nodes on the segment receive and inspect?',
-                'options' => ['Broadcast Network', 'Point-to-Point Unicast Circuit', 'Direct Loopback', 'Point-to-Multipoint Dedicated VPN'],
+                'text' => "Communication channel is shared by all the machines on the network in",
+                'options' => ['broadcast network', 'unicast network', 'multicast network', 'anycast network'],
                 'answer' => 0, // A
-                'explanation' => 'In broadcast networks (e.g. classic Ethernet bus, wireless LAN), frames are transmitted over a shared channel heard by all nodes.',
+                'explanation' => "Broadcast network.",
             ],
-            // Question 118
             [
                 'part' => 'Database Systems & Recovery',
-                'text' => 'In database administration, Media Recovery handles recovery following:',
-                'options' => [
-                    'Physical secondary storage failures (e.g. disk head crash, bad disk sectors)',
-                    'Temporary CPU thermal throttling',
-                    'Syntax errors in SQL statements',
-                    'User typos in form inputs'
-                ],
+                'text' => "Media recovery deals with",
+                'options' => ['Disk errors', 'Hard errors', 'System errors', 'Power failures'],
                 'answer' => 0, // A
-                'explanation' => 'Media recovery restores the database from archive backups and redo logs following physical disk loss or corruption.',
+                'explanation' => "Disk errors.",
             ],
-            // Question 119
             [
                 'part' => 'Programming Fundamentals',
-                'text' => 'A flaw in a program that compiles without errors and executes without crashing, but produces incorrect and unexpected output results, is a:',
-                'options' => ['Syntax error', 'Linker error', 'Logic error', 'Hardware interrupt fault'],
+                'text' => "One of the following refers error occur when your code doesn't quite behave the way you thought?",
+                'options' => ['Design-time', 'Runtime', 'Logic errors', 'Exception'],
                 'answer' => 2, // C
-                'explanation' => 'Logic errors stem from incorrect algorithm design, producing faulty results despite valid syntax.',
+                'explanation' => "Logic errors.",
             ],
-            // Question 120
             [
                 'part' => 'Object-Oriented Programming & UML',
-                'text' => 'In Object-Oriented design, a "has-a" whole-part relationship where child component objects can exist independently of the parent container is:',
-                'options' => ['Inheritance', 'Aggregation (weak whole-part)', 'Composition (strong whole-part with coincident lifetime)', 'Generalization'],
+                'text' => "______ is a relationship between two classes where one class is a part of another class.",
+                'options' => ['Association', 'Aggregation', 'Collaboration', 'Abstraction'],
                 'answer' => 1, // B
-                'explanation' => 'Aggregation represents a weak whole-part relationship where the part can exist independently of the whole.',
+                'explanation' => "Aggregation = \"has-a\" relationship.",
             ],
-            // Question 121
             [
                 'part' => 'Web Development & PHP',
-                'text' => 'Which built-in PHP statement is commonly used to load and execute the contents of an external PHP file into the current script?',
-                'options' => ['include() / require()', 'import()', 'fetch()', 'load_module()'],
+                'text' => "In PHP, which function is used to include the content of one PHP file into another?",
+                'options' => ['include()', 'require()', 'import()', 'Both include() and import()'],
                 'answer' => 0, // A
-                'explanation' => '`include` and `require` (and their `_once` variants) are the standard PHP constructs to include external files.',
+                'explanation' => "include() (import() doesn't exist in PHP).",
             ],
-            // Question 122
             [
                 'part' => 'Database Systems & Concurrency',
-                'text' => 'A transaction is updating multiple fields in a sensitive account record. To prevent concurrent transactions from reading uncommitted dirty data (Dirty Reads), the transaction must acquire an:',
-                'options' => ['Exclusive Write Lock (X Lock)', 'Shared Read Lock (S Lock)', 'Intent Shared Lock', 'Unlocked state'],
+                'text' => "A transaction is required to update a number of fields... no dirty reads. What type of database lock?",
+                'options' => ['Exclusive write lock', 'Exclusive read lock', 'Shared read lock', 'Shared write lock'],
                 'answer' => 0, // A
-                'explanation' => 'An Exclusive lock (X) prevents all other concurrent transactions from obtaining read (S) or write (X) locks on the item.',
+                'explanation' => "Exclusive write lock.",
             ],
-            // Question 123
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'In Android Intents, the data to be operated upon (e.g., a contact, webpage, or file path) is represented as a:',
-                'options' => ['C-style Struct Pointer', 'Binary Hex Dump', 'Uniform Resource Identifier (URI)', 'Global static integer array'],
+                'text' => "The data portion of an intent is expressed in the form of",
+                'options' => ['Verb', 'Variable', 'URI', 'None'],
                 'answer' => 2, // C
-                'explanation' => 'The data payload in an Android Intent is expressed as a `Uri` (e.g. `Uri.parse("tel:123456")`).',
+                'explanation' => "URI.",
             ],
-            // Question 124
             [
                 'part' => 'Object-Oriented Programming & Java',
-                'text' => 'How must an instance (non-static) method belonging to a class be invoked in Java?',
-                'options' => ['Classname.methodName()', 'methodName() globally without reference', 'objectReference.methodName()', 'System.methodName()'],
+                'text' => "If the method is not static; how to invoke in Java?",
+                'options' => ['Methodname()', 'Classname.methodname()', 'Objectname.methodname()', 'Variablename.methodname'],
                 'answer' => 2, // C
-                'explanation' => 'Non-static methods operate on instance state and must be invoked through an object instance reference.',
+                'explanation' => "Objectname.methodname().",
             ],
-            // Question 125
             [
                 'part' => 'Database Systems & Recovery',
-                'text' => 'In buffer management and transaction recovery, under the ______ buffer policy, uncommitted buffer pool pages are never flushed to disk before commit, eliminating the need for an UNDO phase.',
-                'options' => ['Steal approach', 'Force approach', 'No-Steal approach', 'Immediate update approach'],
-                'answer' => 2, // C
-                'explanation' => 'In a No-Steal policy, uncommitted transaction updates are kept in RAM until commit, meaning disk never contains uncommitted data and UNDO is never required.',
+                'text' => "In which approach UNDO will never be needed?",
+                'options' => ['Force', 'Steal', 'Immediate Update', 'No-Steal'],
+                'answer' => 3, // D
+                'explanation' => "No-Steal.",
             ],
-            // Question 126
             [
                 'part' => 'Object-Oriented Programming',
-                'text' => 'The fundamental object-oriented principle that allows a single interface or base reference to take on multiple forms and behaviors at runtime is:',
-                'options' => ['Encapsulation', 'Data Hiding', 'Composition', 'Polymorphism (None of the listed incorrect choices)'],
+                'text' => "______ is one of the basic principles of OOP that use one object in multiple forms.",
+                'options' => ['Inheritance', 'Interface', 'Encapsulation', 'None of the above'],
                 'answer' => 3, // D
-                'explanation' => 'Polymorphism (meaning "many forms") allows one interface to represent multiple distinct underlying data types and behaviors.',
+                'explanation' => "Correct answer is Polymorphism (not listed).",
             ],
-            // Question 127
             [
                 'part' => 'Web Development & CSS',
-                'text' => 'Which CSS selector selects the HTML element with `id="header"`?',
+                'text' => "How do you select an element with the id \"header\" in CSS?",
                 'options' => ['.header', '#header', 'header', '*header'],
                 'answer' => 1, // B
-                'explanation' => 'The `#` hash prefix is used in CSS to select elements by their unique HTML `id` attribute.',
+                'explanation' => "#header.",
             ],
-            // Question 128
             [
                 'part' => 'Mobile Application Development',
-                'text' => 'In Android `SmsManager.sendTextMessage(destinationAddress, scAddress, text, sentIntent, deliveryIntent)`, the first two parameters represent:',
-                'options' => [
-                    'The recipient destination phone number and the SMS Service Center (SMSC) address',
-                    'The sender email address and password',
-                    'The SIM card slot ID and PIN code',
-                    'The text message body and character encoding'
-                ],
+                'text' => "What does the 1st two parameters represent in: smsManager.sendTextMessage(param1, param2, param3, null, null);?",
+                'options' => ['phone number and message center', 'phone number and message text', 'message text and phone number', 'message text and message center'],
                 'answer' => 0, // A
-                'explanation' => 'Param 1 is `destinationAddress` (recipient phone number) and Param 2 is `scAddress` (Service Center address or null for default).',
+                'explanation' => "phone number and message center.",
             ],
-            // Question 129
             [
                 'part' => 'Computer Hardware & Interfaces',
-                'text' => 'Which modern display connector interface carries uncompressed high-definition digital video AND multi-channel digital audio over a single cable?',
-                'options' => ['VGA (Video Graphics Array)', 'DVI-A', 'Composite Analog RGB', 'HDMI (High-Definition Multimedia Interface)'],
+                'text' => "What connector can have audio and video pass through it?",
+                'options' => ['VGA', 'DVI', 'RGB', 'HDMI'],
                 'answer' => 3, // D
-                'explanation' => 'HDMI and DisplayPort transmit digital video and digital multi-channel audio simultaneously over a single cable.',
+                'explanation' => "HDMI.",
             ],
-            // Question 130
             [
                 'part' => 'Information Security & Architecture',
-                'text' => 'What is the primary objective of implementing a Defense-in-Depth security strategy across enterprise IT architecture?',
-                'options' => [
-                    'To reduce IT procurement costs by using single-vendor solutions',
-                    'To increase server clock speeds',
-                    'To provide layered, redundant security controls so that if one defensive layer fails, subsequent layers prevent compromise',
-                    'To replace software patches with physical key locks'
-                ],
+                'text' => "The purpose of implementing defense-in-depth in an information system is to",
+                'options' => ['Improve system performance', 'Reduce IT support costs', 'Provide multiple layers of security controls', 'Ensure regulatory compliance'],
                 'answer' => 2, // C
-                'explanation' => 'Defense-in-depth uses multiple layered defensive mechanisms (firewalls, IDS/IPS, MFA, encryption, patching) so no single point of failure compromises the system.',
+                'explanation' => "Multiple layers of security.",
             ],
         ];
 

@@ -79,497 +79,355 @@ class AdvancedDatabaseExitExam2015Seeder extends Seeder
 
         // 5. 50 Questions Data Definition
         $questions = [
-            // Question 1
             [
                 'part' => 'Database Security & SQL Injection',
-                'text' => 'Assume you\'re a database administrator of an organization, and you\'re working on a website that connects to a sales database where SQL queries are directly concatenated into backend scripts. Which security vulnerability is the system most exposed to?',
-                'options' => [
-                    'No problem, as long as the SQL server is password-protected.',
-                    'Loss of physical data integrity on secondary storage.',
-                    'Hackers do not have means of accessing underlying SQL.',
-                    'There is a high risk that malicious users will execute SQL Injection attacks.'
-                ],
+                'text' => "Which security danger would you be most vulnerable to?",
+                'options' => ['No problem', 'Loss of Integrity', 'Hackers have no means', 'SQL injection'],
                 'answer' => 3, // D
-                'explanation' => 'SQL Injection occurs when untrusted user input is directly concatenated into dynamic SQL queries without parameterized statements or prepared queries.',
+                'explanation' => "SQL injection.",
             ],
-            // Question 2
             [
                 'part' => 'Database Security & Access Control',
-                'text' => 'Which of the following SQL statements is used to remove an existing permission from user Abebe?',
-                'options' => [
-                    'REMOVE UPDATE ON DEPARTMENT FROM Abebe;',
-                    'REVOKE UPDATE ON EMPLOYEE FROM Abebe;',
-                    'DELETE SELECT ON DEPARTMENT FROM Abebe;',
-                    'GRANT UPDATE ON EMPLOYEE FROM Abebe;'
-                ],
+                'text' => "Which statement is used to remove the privilege from the user Abebe?",
+                'options' => ['Remove update', 'Revoke update', 'Delete select', 'Grant update'],
                 'answer' => 1, // B
-                'explanation' => 'The `REVOKE` statement is the Data Control Language (DCL) command used to remove granted privileges from a database user or role.',
+                'explanation' => "Revoke update.",
             ],
-            // Question 3
             [
                 'part' => 'Relational Algebra & Set Operations',
-                'text' => 'In relational algebra, which fundamental operation extracts specified attribute columns and eliminates duplicate tuples from the resulting relation?',
-                'options' => ['Selection (σ)', 'Projection (π)', 'Rename (ρ)', 'Set Difference (-)'],
+                'text' => "______ is eliminating duplication of tuples.",
+                'options' => ['Selection', 'Projection', 'Rename', 'Set difference'],
                 'answer' => 1, // B
-                'explanation' => 'Projection (π) projects specified columns vertically and removes duplicate rows to satisfy mathematical set properties in relational algebra.',
+                'explanation' => "Projection eliminates duplicates.",
             ],
-            // Question 4
             [
                 'part' => 'Query Processing & Optimization',
-                'text' => 'What cost factors are evaluated by the query optimizer when calculating the execution cost of a query evaluation plan?',
-                'options' => [
-                    'Secondary storage block access / I/O cost',
-                    'Memory buffer and temporary disk storage cost',
-                    'CPU computation and comparison cost',
-                    'Communication and network transfer cost in distributed environments',
-                    'All of the above'
-                ],
+                'text' => "The basic goal of query optimization is... what factors are evaluated?",
+                'options' => ['Access cost', 'Storage cost', 'Computation cost', 'Communication cost', 'All'],
                 'answer' => 4, // E
-                'explanation' => 'The query optimizer estimates total cost using secondary storage I/O, memory usage, CPU processing cycles, and network transfer latency.',
+                'explanation' => "All.",
             ],
-            // Question 5
             [
                 'part' => 'Transaction Management & Recoverability',
-                'text' => 'If a transaction Tj reads a value written by another active transaction Ti, Tj must delay its commit until after Ti commits. What class of schedules enforces this guarantee to prevent cascading aborts?',
-                'options' => ['Cascading Schedule', 'Cascadeless Schedule', 'Strict Schedule', 'Non-serializable Schedule'],
+                'text' => "What kinds of recoverable schedules are associated with this scenario?",
+                'options' => ['Cascading Schedule', 'Cascade less Schedule', 'Strict Schedule', 'Serializability'],
                 'answer' => 1, // B
-                'explanation' => 'A Cascadeless Schedule ensures that transactions only read data items committed by other transactions, preventing cascading rollbacks.',
+                'explanation' => "Cascadeless Schedule.",
             ],
-            // Question 6
             [
                 'part' => 'Transaction Control & ACID',
-                'text' => 'Consider the execution sequence: `COMMIT; ROLLBACK;`. What effect does the subsequent ROLLBACK have on the previously committed transaction?',
-                'options' => [
-                    'It undoes the modifications made before COMMIT.',
-                    'It clears the transaction log history.',
-                    'It rolls back the database to the previous day.',
-                    'It cancels both commands.',
-                    'It does nothing, because committed transactions are permanently persisted.'
-                ],
+                'text' => "What does rollback can do in the above statement?",
+                'options' => ['Undo before commit', 'Clear transaction', 'Turn back', 'All', 'Nothing'],
                 'answer' => 4, // E
-                'explanation' => 'Once a `COMMIT` completes, durability guarantees that modifications are permanent; a subsequent `ROLLBACK` has no effect on committed transactions.',
+                'explanation' => "Nothing (after commit).",
             ],
-            // Question 7
             [
                 'part' => 'Distributed Database Systems',
-                'text' => 'Which of the following are fundamental design strategies in distributed database architecture?',
-                'options' => ['Data Fragmentation', 'Data Replication', 'Data Allocation', 'All of the above'],
+                'text' => "Which one of the following is distributed database design strategies?",
+                'options' => ['Fragmentation', 'Replication', 'Allocations', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Distributed database design comprises Data Fragmentation (horizontal/vertical), Data Replication (full/partial), and Data Allocation across network nodes.',
+                'explanation' => "All.",
             ],
-            // Question 8
             [
                 'part' => 'Distributed Concurrency Control',
-                'text' => 'How is concurrency control managed in distributed database systems across multiple network sites?',
-                'options' => [
-                    'By applying distributed 2PL locking protocols with centralized or distributed lock managers',
-                    'By using global distributed timestamp ordering protocols',
-                    'By allowing deadlocks without detection',
-                    'Both A and B are standard distributed concurrency control techniques'
-                ],
+                'text' => "How can be managed concurrency control in distributed system?",
+                'options' => ['Locking', 'Time stamping', 'Dead lock', 'A and B'],
                 'answer' => 3, // D
-                'explanation' => 'Distributed systems use distributed locking (e.g. 2PC with lock managers) and distributed timestamp ordering mechanisms.',
+                'explanation' => "A and B.",
             ],
-            // Question 9
             [
                 'part' => 'Database Security & Privileges',
-                'text' => 'Which system privilege must be granted to an Oracle database user account to enable them to establish a connection session?',
-                'options' => ['GRANT OPTION', 'CREATE ROLE', 'CONNECT ALL', 'CREATE SESSION (None of the other options)'],
+                'text' => "Which privileges should a user be given to log on to the Oracle server?",
+                'options' => ['Grant option', 'Create Role Option', 'To', 'None'],
                 'answer' => 3, // D
-                'explanation' => 'In Oracle, the `CREATE SESSION` system privilege is mandatory for any user to log in to the database instance.',
+                'explanation' => "None (CREATE SESSION not listed).",
             ],
-            // Question 10
             [
                 'part' => 'Database Recovery & Fault Tolerance',
-                'text' => 'Which of the following are valid causes of database transaction and system failures?',
-                'options' => [
-                    'Physical secondary storage / disk head crash',
-                    'Concurrency control aborts due to deadlock resolution',
-                    'Logical transaction calculation or application programming errors',
-                    'All of the above'
-                ],
-                'answer' => 3, // D
-                'explanation' => 'Failures can be hardware media errors, system crashes, concurrency aborts (deadlocks), or software/logical transaction exceptions.',
+                'text' => "Which one of the following is cause of transaction Failures?",
+                'options' => ['Disk malfunction', 'Concurrency control', 'Transaction error', 'None', 'All'],
+                'answer' => 4, // E
+                'explanation' => "All.",
             ],
-            // Question 11
             [
                 'part' => 'Distributed Database Systems',
-                'text' => 'Which of the following are recognized challenges and disadvantages of Distributed Database Systems compared to centralized databases?',
-                'options' => [
-                    'Increased architectural and software complexity',
-                    'Higher security vulnerabilities across communication networks',
-                    'Complex synchronization overhead for replicated data',
-                    'All of the above are disadvantages'
-                ],
+                'text' => "Which one of the following is the disadvantage of distributed database?",
+                'options' => ['Modularity', 'Security', 'Complexity', 'B and C', 'None'],
                 'answer' => 3, // D
-                'explanation' => 'Distributed databases introduce complexity in query optimization, multi-site transaction management, network security, and replica consistency.',
+                'explanation' => "B and C.",
             ],
-            // Question 12
             [
                 'part' => 'Transaction Management & Boundaries',
-                'text' => 'Which keywords explicitly mark the boundary of an atomic database transaction in SQL?',
-                'options' => ['BEGIN TRANSACTION and COMMIT / ROLLBACK', 'BEGIN and ACTIVE', 'OPEN and CLOSE', 'START and LOG'],
-                'answer' => 0, // A
-                'explanation' => 'Transactions start with `BEGIN TRANSACTION` and terminate at their boundary with either `COMMIT` (success) or `ROLLBACK` (abort).',
+                'text' => "Which of the following depicts the transaction's boundary?",
+                'options' => ['Begin & Active', 'Begin & End', 'Begin & Rollback', 'Begin & Abort'],
+                'answer' => 1, // B
+                'explanation' => "Begin & End.",
             ],
-            // Question 13
             [
                 'part' => 'Transaction State Machine',
-                'text' => 'Immediately after a transaction begins execution and issues read or write instructions, what state does it enter?',
-                'options' => ['Committed State', 'Active State', 'Partially Committed State', 'Terminated State'],
+                'text' => "After a transaction begins to execute, it enters one of several states, the first of which is the ______ state.",
+                'options' => ['Committed', 'Active', 'Aborted', 'Log'],
                 'answer' => 1, // B
-                'explanation' => 'The `Active` state is the initial execution state where transaction operations are being executed.',
+                'explanation' => "Active State.",
             ],
-            // Question 14
             [
                 'part' => 'Concurrency Control & Granularity',
-                'text' => 'If two concurrent transactions T1 and T2 cannot access any tables in the same database simultaneously, which lock granularity is in effect?',
-                'options' => ['Table-level lock', 'Disk-level lock', 'Database-level lock', 'Page-level lock'],
+                'text' => "T1 and T2 cannot access the same database at the same time in a ______ level lock transaction.",
+                'options' => ['Table', 'Disk', 'Database', 'Page'],
                 'answer' => 2, // C
-                'explanation' => 'Database-level locking locks the entire database instance, serializing all transaction access across all tables.',
+                'explanation' => "Database.",
             ],
-            // Question 15
             [
                 'part' => 'ACID Properties',
-                'text' => 'Which ACID property guarantees that intermediate state modifications of an active transaction remain invisible to other concurrent transactions?',
+                'text' => "______ is a transaction property that determines how transaction integrity is apparent to other users.",
                 'options' => ['Atomicity', 'Consistency', 'Isolation', 'Durability'],
                 'answer' => 2, // C
-                'explanation' => 'Isolation prevents concurrent transactions from seeing each other\'s uncommitted modifications.',
+                'explanation' => "Isolation.",
             ],
-            // Question 16
             [
                 'part' => 'Concurrency Control & 2PL',
-                'text' => 'The Two-Phase Locking (2PL) protocol requires transactions to acquire all needed locks in a growing phase before releasing any locks in a shrinking phase.',
+                'text' => "Two-phase locking defines how transactions acquire and relinquish locks.",
                 'options' => ['True', 'False'],
                 'answer' => 0, // A
-                'explanation' => '2PL defines a Growing Phase (locks may be acquired but not released) and a Shrinking Phase (locks may be released but not acquired).',
+                'explanation' => "True.",
             ],
-            // Question 17
             [
                 'part' => 'Concurrency Control Techniques',
-                'text' => 'Which of the following are primary techniques used to enforce serializability in DBMS concurrency control?',
-                'options' => ['Lock-based protocols (e.g. 2PL)', 'Timestamp ordering protocols', 'Optimistic concurrency control (Validation phase)', 'All of the above'],
+                'text' => "Concurrency Control Techniques are which of the following?",
+                'options' => ['Time stamping', 'Recovery', 'Locking', 'A & C'],
                 'answer' => 3, // D
-                'explanation' => 'Concurrency control techniques include Two-Phase Locking, Timestamp Ordering, Multiversion Concurrency Control (MVCC), and Optimistic validation.',
+                'explanation' => "A & C.",
             ],
-            // Question 18
             [
                 'part' => 'Serializability & Conflicts',
-                'text' => 'Two operations O1 and O2 belonging to a schedule are in conflict if and only if:',
-                'options' => [
-                    'They belong to different transactions',
-                    'They access the exact same data item X',
-                    'At least one of the two operations is a write operation (W(X))',
-                    'All of the above conditions are satisfied'
-                ],
+                'text' => "Which determines Serializability conflicting action?",
+                'options' => ['Different transaction', 'Same data item X', 'At least one write', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'Conflict serializability requires that the operations belong to different transactions, access the same item, and at least one modifies the data.',
+                'explanation' => "All.",
             ],
-            // Question 19
             [
                 'part' => 'Deadlock Prevention & Timestamps',
-                'text' => 'In the Wound-Wait deadlock prevention scheme based on timestamps, what happens when an older transaction Ti requests a data item held by a younger transaction Tj?',
-                'options' => [
-                    'Ti is forced to wait indefinitely',
-                    'Ti wounds (preempts and rolls back) Tj, allowing Ti to proceed immediately',
-                    'Ti dies and aborts',
-                    'Tj completes without interruption'
-                ],
+                'text' => "In ______ scheme, the older transaction rolls back the younger transaction and reschedules it.",
+                'options' => ['wait/die', 'wound/wait', 'Cascading Scheduling'],
                 'answer' => 1, // B
-                'explanation' => 'In Wound-Wait, if Older requests item from Younger: Older wounds Younger (preemption rollback). If Younger requests from Older: Younger waits.',
+                'explanation' => "wound/wait.",
             ],
-            // Question 20
             [
                 'part' => 'Schedule Analysis & Serializability',
-                'text' => 'Consider schedule S: `R1(A), W2(A), Commit2, W1(A), W3(A), Commit3, Commit1`. Which statement correctly describes this schedule?',
-                'options' => [
-                    'The schedule is View Serializable and Strict Recoverable.',
-                    'The schedule is non-serializable and non-recoverable.',
-                    'The schedule contains cascading dirty read aborts.',
-                    'The schedule cannot be executed under WAL.'
-                ],
+                'text' => "Consider this schedule: S: R1(A), W2(A), Commit2, W1(A), W3(A), Commit3, Commit1. Which statement is correct?",
+                'options' => ['View serializable and strict recoverable', 'Non-serializable and strict recoverable', 'Non-serializable and not strict', 'Serializable and not strict'],
                 'answer' => 0, // A
-                'explanation' => 'The schedule satisfies view equivalence with serial execution T2 -> T1 -> T3 and complies with strict recoverability.',
+                'explanation' => "View serializable and strict recoverable.",
             ],
-            // Question 21
             [
                 'part' => 'Concurrency Control & Transactions',
-                'text' => 'The DBMS subsystem responsible for coordinating simultaneous database operations without letting them interfere with one another is:',
-                'options' => ['Buffer Manager', 'Concurrency Control Manager', 'Query Optimizer', 'Storage Engine'],
+                'text' => "The term ______ refers to the process of handling several operations in a database without them interfering.",
+                'options' => ['Transaction', 'Concurrency control', 'Database recovery', 'Database security'],
                 'answer' => 1, // B
-                'explanation' => 'The Concurrency Control Manager ensures serializability and data consistency during concurrent multi-user execution.',
+                'explanation' => "Concurrency control.",
             ],
-            // Question 22
             [
                 'part' => 'Database Recovery & ARIES',
-                'text' => 'The state-of-the-art ARIES database crash recovery algorithm operates in three distinct sequential passes:',
-                'options' => [
-                    'Compile pass, Optimize pass, Execute pass',
-                    'Analysis pass, Redo pass (repeating history), and Undo pass',
-                    'Lock pass, Verify pass, Release pass',
-                    'Scan pass, Filter pass, Flush pass'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'ARIES executes: 1) Analysis Pass (determines dirty pages & active transactions), 2) Redo Pass (replays history), 3) Undo Pass (rolls back loser transactions).',
+                'text' => "Which is the basis of ARIES recovery algorithm?",
+                'options' => ['Undo phase', 'Redo phase', 'Analysis phase', 'All'],
+                'answer' => 3, // D
+                'explanation' => "All.",
             ],
-            // Question 23
             [
                 'part' => 'Concurrency Anomalies',
-                'text' => 'When a transaction reads several rows while calculating an aggregate summary (e.g. SUM/AVG) while another concurrent transaction modifies some of those rows, leading to an inaccurate calculation, this anomaly is:',
-                'options' => ['Lost Update Problem', 'Dirty Read / Temporary Update Problem', 'Inconsistent Analysis / Incorrect Summary Problem', 'Phantom Read'],
+                'text' => "This is referred to as ______ Problems Caused by Concurrency.",
+                'options' => ['Lost Update', 'Uncommitted dependency', 'Inconsistency analysis'],
                 'answer' => 2, // C
-                'explanation' => 'The Inconsistent Analysis (Incorrect Summary) problem occurs when an aggregate reads partially modified values from interleaved transactions.',
+                'explanation' => "Inconsistency analysis.",
             ],
-            // Question 24
             [
                 'part' => 'Deadlock Conditions',
-                'text' => 'Which of the following Coffman conditions must hold simultaneously for a system deadlock to occur?',
-                'options' => [
-                    'Mutual Exclusion',
-                    'Hold and Wait',
-                    'No Preemption',
-                    'Circular Wait',
-                    'All of the above'
-                ],
-                'answer' => 4, // E
-                'explanation' => 'Deadlock requires all four Coffman conditions: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.',
+                'text' => "Which is likely to result in a deadlock?",
+                'options' => ['Mutual exclusion', 'Circular Wait', 'Hold and Wait', 'All'],
+                'answer' => 3, // D
+                'explanation' => "All.",
             ],
-            // Question 25
             [
                 'part' => 'Database Recovery',
-                'text' => 'The process of restoring a database to the most recent consistent and correct state following a system crash or hardware failure is known as:',
-                'options' => ['Query Normalization', 'Database Crash Recovery', 'Schema Migration', 'Index Defragmentation'],
+                'text' => "______ is the process of restoring the database to a correct state in the event of a failure.",
+                'options' => ['Database Concurrency', 'Database recovery'],
                 'answer' => 1, // B
-                'explanation' => 'Database recovery uses WAL redo/undo logs and checkpoints to restore consistency after crashes.',
+                'explanation' => "Database recovery.",
             ],
-            // Question 26
             [
                 'part' => 'Distributed Database Design',
-                'text' => 'Breaking a database relation into horizontal or vertical subsets across distributed nodes is called:',
-                'options' => ['Replication', 'Fragmentation', 'Allocation', 'Federation'],
-                'answer' => 1, // B
-                'explanation' => 'Fragmentation partitions tables into subsets (Horizontal by rows, Vertical by columns, or Mixed/Hybrid).',
+                'text' => "Which is distributed database design strategies?",
+                'options' => ['Fragmentation', 'Replication', 'Allocations', 'All', 'None'],
+                'answer' => 3, // D
+                'explanation' => "All.",
             ],
-            // Question 27
             [
                 'part' => 'Distributed Concurrency',
-                'text' => 'Which protocol is standard for achieving atomic commit across multiple distributed database nodes?',
-                'options' => ['Two-Phase Commit Protocol (2PC)', 'Single-phase flush', 'Linear search', 'Round-robin polling'],
-                'answer' => 0, // A
-                'explanation' => 'Two-Phase Commit (2PC) coordinates a prepare phase and a commit phase across all participating cohort nodes.',
+                'text' => "How can be managed concurrency control in distributed system?",
+                'options' => ['Locking', 'Time stamping', 'Dead lock', 'A and B', 'A and C'],
+                'answer' => 3, // D
+                'explanation' => "A and B.",
             ],
-            // Question 28
             [
                 'part' => 'Multimedia Databases',
-                'text' => 'Which of the following data types are managed by specialized Multimedia Database Management Systems (MMDBMS)?',
-                'options' => ['Digital audio streams', 'High-resolution images and graphics', 'Digital video and animations', 'All of the above are multimedia data'],
-                'answer' => 3, // D
-                'explanation' => 'Multimedia databases store and query unstructured media types including images, video clips, and audio streams.',
+                'text' => "Which is failed under multimedia data?",
+                'options' => ['Image', 'Video', 'Audio', 'All', 'None'],
+                'answer' => 4, // E
+                'explanation' => "None.",
             ],
-            // Question 29
             [
                 'part' => 'Database Security & Authorization',
-                'text' => 'In SQL DCL, what is the effect of granting a privilege `WITH GRANT OPTION`?',
-                'options' => [
-                    'The grantee can execute the command only once.',
-                    'The grantee is permitted to grant that same privilege to other users.',
-                    'The grantee becomes the root database owner.',
-                    'The privilege expires automatically after 24 hours.'
-                ],
-                'answer' => 1, // B
-                'explanation' => '`WITH GRANT OPTION` allows the grantee to delegate and grant the privilege to other database accounts.',
+                'text' => "Which privileges should a user be given to log on to the Oracle server?",
+                'options' => ['Grant option', 'Create Role Option', 'To', 'None'],
+                'answer' => 3, // D
+                'explanation' => "None.",
             ],
-            // Question 30
             [
                 'part' => 'Transaction Failures',
-                'text' => 'A transaction that is aborted by the DBMS due to a deadlock cycle detection is an example of failure caused by:',
-                'options' => ['Physical hardware destruction', 'Concurrency control enforcement', 'Network cable cut', 'SQL injection attack'],
-                'answer' => 1, // B
-                'explanation' => 'Deadlock victims are aborted by the concurrency control manager to break circular wait dependencies.',
+                'text' => "Which is cause of transaction Failures?",
+                'options' => ['Disk malfunction', 'Concurrency control', 'Transaction error', 'None', 'All'],
+                'answer' => 4, // E
+                'explanation' => "All.",
             ],
-            // Question 31
             [
                 'part' => 'Transaction Types',
-                'text' => 'A transaction that executes `INSERT`, `UPDATE`, or `DELETE` SQL statements is classified as a:',
-                'options' => ['Read-Only Transaction', 'Write / Read-Write Transaction', 'Schema Definition Script', 'Passive Monitor'],
-                'answer' => 1, // B
-                'explanation' => 'Transactions that alter database state with DML modification statements are Read-Write transactions.',
+                'text' => "The DB operation in a transaction to update the DB is a good example of",
+                'options' => ['Write Transaction', 'Begin Transaction', 'Read only Transaction', 'none'],
+                'answer' => 0, // A
+                'explanation' => "Write Transaction.",
             ],
-            // Question 32
             [
                 'part' => 'Serializability Theory',
-                'text' => 'If a schedule\'s precedence graph (serialization graph) contains a cycle, what does it prove about the schedule?',
-                'options' => [
-                    'The schedule is Conflict Serializable.',
-                    'The schedule is NOT Conflict Serializable.',
-                    'The schedule contains no write operations.',
-                    'The schedule is automatically committed.'
-                ],
-                'answer' => 1, // B
-                'explanation' => 'A cycle in the precedence graph proves that the schedule is not conflict serializable.',
+                'text' => "If a schedule is not conflict serializable, it is not possible for there to be an equivalent serial schedule.",
+                'options' => ['TRUE', 'FALSE'],
+                'answer' => 0, // A
+                'explanation' => "TRUE.",
             ],
-            // Question 33
             [
                 'part' => 'Distributed Database Systems',
-                'text' => 'Which distributed database feature allows a query written on one node to transparently access tables located across different physical servers?',
-                'options' => ['Location Transparency', 'Manual File Transfer', 'Static Routing', 'Terminal Emulation'],
-                'answer' => 0, // A
-                'explanation' => 'Location transparency allows users to query distributed data without needing to know the physical site where it is stored.',
+                'text' => "Which is the disadvantage of distributed database?",
+                'options' => ['Modularity', 'Security', 'Complexity', 'All', 'None'],
+                'answer' => 1, // B
+                'explanation' => "Security and Complexity.",
             ],
-            // Question 34
             [
                 'part' => 'Query Optimization',
-                'text' => 'The subsystem of a relational database management system that parses SQL, generates alternative query trees, and selects the lowest-cost execution strategy is the:',
-                'options' => ['Transaction Log Manager', 'Query Optimizer', 'Buffer Pool Manager', 'Lock Coordinator'],
+                'text' => "The process of determining the best approach for processing a query is known as",
+                'options' => ['Query processing', 'Query Optimization', 'Query Cost', 'Query Management'],
                 'answer' => 1, // B
-                'explanation' => 'The Query Optimizer evaluates equivalent algebraic expressions and access paths to choose the most efficient plan.',
+                'explanation' => "Query Optimization.",
             ],
-            // Question 35
             [
                 'part' => 'Relational Algebra & Set Theory',
-                'text' => 'Which relational algebra operation filters rows according to a conditional predicate rather than being derived from standard set theory?',
-                'options' => ['Union (∪)', 'Intersection (∩)', 'Selection (σ)', 'Cartesian Product (×)'],
-                'answer' => 2, // C
-                'explanation' => 'Union, Intersection, Set Difference, and Cartesian Product come from mathematical set theory; Selection (σ) is a relational-specific operator.',
+                'text' => "Which is not a relational algebraic operation that does not form the set theory?",
+                'options' => ['UNION', 'INTERSECTION', 'CARTESIAN PRODUCT', 'SELECT'],
+                'answer' => 3, // D
+                'explanation' => "SELECT.",
             ],
-            // Question 36
             [
                 'part' => 'Relational Algebra Operators',
-                'text' => 'Which Greek letter symbol is standardly used to denote the Selection operator in Relational Algebra?',
-                'options' => ['Sigma (σ)', 'Pi (π)', 'Rho (ρ)', 'Theta (θ)'],
+                'text' => "Which is the symbol used to denote the SELECT operation?",
+                'options' => ['Sigma', 'Rho', 'Pi'],
                 'answer' => 0, // A
-                'explanation' => 'Sigma (σ) denotes Selection (filtering rows), while Pi (π) denotes Projection (selecting columns).',
+                'explanation' => "Sigma (σ).",
             ],
-            // Question 37
             [
                 'part' => 'Relational Algebra & Cartesian Product',
-                'text' => 'If Relation R has 5 attributes (degree 5) and Relation S has 7 attributes (degree 7), what is the degree (number of columns) of their Cartesian Product R × S?',
-                'options' => ['5 columns', '7 columns', '12 columns (5 + 7)', '35 columns (5 × 7)'],
-                'answer' => 2, // C
-                'explanation' => 'The degree of a Cartesian Product is the sum of the degrees of participating relations: 5 + 7 = 12 columns.',
+                'text' => "What will be the number of columns of CARTESIAN PRODUCT if relations have 5 and 7 columns?",
+                'options' => ['5', '12', '35', 'None'],
+                'answer' => 1, // B
+                'explanation' => "5+7 = 12.",
             ],
-            // Question 38
             [
                 'part' => 'NoSQL & Document Databases',
-                'text' => 'In document-oriented NoSQL databases (e.g. MongoDB), which CRUD operation inserts a new JSON/BSON document into a collection?',
-                'options' => ['Create / Insert', 'Read / Find', 'Update / Modify', 'Drop / Truncate'],
-                'answer' => 0, // A
-                'explanation' => '`insertOne()` / `insertMany()` implements the Create operation in document stores.',
+                'text' => "The ______ operations are used to add new documents into the collection.",
+                'options' => ['Read', 'Update', 'Create', 'None'],
+                'answer' => 2, // C
+                'explanation' => "Create.",
             ],
-            // Question 39
             [
                 'part' => 'Concurrency Control & Lock Modes',
-                'text' => 'A lock mechanism where a data item can only exist in either a "Locked" or "Unlocked" state without distinguishing between reads and writes is a:',
-                'options' => ['Binary Lock', 'Shared / Exclusive Lock', 'Intent Lock', 'Certify Lock'],
+                'text' => "A ______ on a data item can either have locked or unlocked states.",
+                'options' => ['Binary lock', 'Shared Lock', 'None'],
                 'answer' => 0, // A
-                'explanation' => 'A Binary lock has only two states: 1 (locked) or 0 (unlocked).',
+                'explanation' => "Binary lock.",
             ],
-            // Question 40
             [
                 'part' => 'Serializability Theory',
-                'text' => 'If a schedule consists exclusively of Read-Only transactions without any Write operations, is the schedule guaranteed to be serializable?',
-                'options' => [
-                    'True (no read-write or write-write conflicts can occur)',
-                    'False (read operations always conflict with each other)'
-                ],
+                'text' => "If all transactions are read-only transactions, then every schedule will be serializable schedules.",
+                'options' => ['TRUE', 'FALSE'],
                 'answer' => 0, // A
-                'explanation' => 'Read operations are mutually compatible; without writes, no conflicting operation pairs exist, guaranteeing serializability.',
+                'explanation' => "TRUE.",
             ],
-            // Question 41
             [
                 'part' => 'Database Security & Cryptography',
-                'text' => 'The cryptographic process of transforming plaintext sensitive database columns into unintelligible ciphertext is known as:',
-                'options' => ['Database Encryption (TDE)', 'Data Decryption', 'Authentication', 'Normalization'],
+                'text' => "The process of converting data into an unreadable format is known as",
+                'options' => ['Encryption', 'Decryption', 'Authentication', 'Authorization'],
                 'answer' => 0, // A
-                'explanation' => 'Transparent Data Encryption (TDE) encrypts database files and table columns to protect data at rest.',
+                'explanation' => "Encryption.",
             ],
-            // Question 42
             [
                 'part' => 'Distributed Database Systems',
-                'text' => 'Which advantage allows distributed databases to easily expand storage capacity and processing power by adding new server nodes to the cluster?',
-                'options' => ['Decreased software complexity', 'Modular / Scalable Growth (Horizontal scaling)', 'No need for network bandwidth', 'Single point of failure'],
-                'answer' => 1, // B
-                'explanation' => 'Distributed databases support modular horizontal scaling by adding server nodes without taking the entire cluster offline.',
+                'text' => "A distributed database has which advantage over a centralized database?",
+                'options' => ['Software cost', 'Software complexity', 'Slow Response', 'Modular growth'],
+                'answer' => 3, // D
+                'explanation' => "Modular growth.",
             ],
-            // Question 43
             [
                 'part' => 'Distributed Database Architecture',
-                'text' => 'Which of the following definitions accurately describes a Distributed Database System (DDBMS)?',
-                'options' => [
-                    'A logically integrated collection of shared data physically distributed across multiple networked computing sites',
-                    'A set of completely disconnected standalone spreadsheet files',
-                    'A centralized database accessed via dial-up modem',
-                    'A single disk drive without network connectivity'
-                ],
+                'text' => "A distributed database is which of the following?",
+                'options' => ['Single logical database spread to multiple locations', 'Loose collection of files spread to multiple locations', 'Single logical database limited to one location', 'Loose collection of files limited to one location'],
                 'answer' => 0, // A
-                'explanation' => 'A DDBMS manages a single logical database distributed across independent physical nodes connected by a network.',
+                'explanation' => "Single logical database spread across locations.",
             ],
-            // Question 44
             [
                 'part' => 'Database History & Data Models',
-                'text' => 'Which of the following data models is historically the oldest, organizing records in a strict 1:N tree hierarchy?',
-                'options' => ['Hierarchical Model (e.g. IBM IMS)', 'Network Model (CODASYL)', 'Relational Model (Codd)', 'Object-Oriented Model'],
+                'text' => "Which is the oldest database model?",
+                'options' => ['Hierarchical', 'Network', 'Relational', 'Object Oriented'],
                 'answer' => 0, // A
-                'explanation' => 'The Hierarchical model (developed in the 1960s for IBM IMS) is the oldest commercial database model.',
+                'explanation' => "Hierarchical.",
             ],
-            // Question 45
             [
                 'part' => 'Relational Query Languages',
-                'text' => 'Which mathematical query language is Procedural, requiring the user to specify WHAT data to retrieve and the STEP-BY-STEP operations to retrieve it?',
-                'options' => ['Tuple Relational Calculus (TRC)', 'Domain Relational Calculus (DRC)', 'Relational Algebra', 'Declarative SQL'],
+                'text' => "Procedural language among the following is",
+                'options' => ['Domain relational calculus', 'Tuple relational calculus', 'Relational algebra', 'Query language'],
                 'answer' => 2, // C
-                'explanation' => 'Relational Algebra is procedural (specifies operations step-by-step), whereas Relational Calculus and SQL are declarative / non-procedural.',
+                'explanation' => "Relational algebra.",
             ],
-            // Question 46
             [
                 'part' => 'Database Storage & Content',
-                'text' => 'Modern Enterprise DBMS engines support storing which categories of data?',
-                'options' => [
-                    'Structured tabular alphanumeric data and text files',
-                    'Binary Large Objects (BLOBs) for images and multimedia',
-                    'Semi-structured JSON and XML documents',
-                    'Spatial, temporal, and audio/video data',
-                    'All of the above'
-                ],
-                'answer' => 4, // E
-                'explanation' => 'Modern DBMS systems support structured, semi-structured (JSON/XML), unstructured (BLOB), and spatial/multimedia data.',
+                'text' => "Which type of data can be stored in the database?",
+                'options' => ['Image oriented', 'Text, files', 'Audio or video', 'All'],
+                'answer' => 3, // D
+                'explanation' => "All.",
             ],
-            // Question 47
             [
                 'part' => 'Transaction State Lifecycle',
-                'text' => 'When a transaction finishes its final statement and calculations have been completed in volatile memory buffers, but changes are not yet committed to disk log, it is in the:',
-                'options' => ['Active State', 'Partially Committed State', 'Committed State', 'Aborted State'],
-                'answer' => 1, // B
-                'explanation' => '`Partially Committed` is the state after the final operation has executed but before the commit record is safely written to persistent log.',
+                'text' => "A transaction goes into an ______ state immediately after it starts execution.",
+                'options' => ['Active', 'Commit', 'Partially commit', 'Begin'],
+                'answer' => 0, // A
+                'explanation' => "Active.",
             ],
-            // Question 48
             [
                 'part' => 'Concurrency Anomalies',
-                'text' => 'A transaction T1 updates a row and before T1 commits, transaction T2 reads that updated row. If T1 subsequently aborts and rolls back, T2 has read dirty uncommitted data. This anomaly is called:',
-                'options' => ['Lost Update', 'Dirty Read / Uncommitted Dependency Problem', 'Non-repeatable Read', 'Phantom Insert'],
-                'answer' => 1, // B
-                'explanation' => 'A Dirty Read occurs when a transaction reads data written by another transaction that later aborts.',
+                'text' => "______ is Potential Problems Caused By Concurrency which occurs when a transaction reads several values but a second transaction updates some.",
+                'options' => ['Lost update', 'Temporary update', 'Inconsistent analysis', 'Dirty read'],
+                'answer' => 2, // C
+                'explanation' => "Inconsistent analysis.",
             ],
-            // Question 49
             [
                 'part' => 'Deadlock Handling Strategies',
-                'text' => 'Which statements are true regarding deadlock management strategies in database systems?',
-                'options' => [
-                    'Deadlock Prevention schemes (e.g. Wait-Die, Wound-Wait) avoid deadlocks beforehand using timestamps.',
-                    'Deadlock Detection schemes use Wait-For Graphs (WFG) to detect cycles and abort victim transactions.',
-                    'Deadlock Avoidance requires advance resource declaration to ensure safe state transitions.',
-                    'All of the above are valid deadlock management approaches.'
-                ],
+                'text' => "Which is true about handling of deadlock?",
+                'options' => ['Low probability → detection', 'High probability → prevention', 'Response time not high → avoidance', 'All'],
                 'answer' => 3, // D
-                'explanation' => 'DBMSs handle deadlocks through Prevention (timestamp schemes), Detection & Recovery (Wait-For Graph cycle detection), or Avoidance.',
+                'explanation' => "All.",
             ],
-            // Question 50
             [
                 'part' => 'Database Recovery & ARIES',
-                'text' => 'In the ARIES recovery algorithm, which phase scans the transaction log backwards to reverse the uncommitted actions of active "loser" transactions?',
-                'options' => ['Analysis Pass', 'Redo Pass', 'Undo Pass', 'Checkpoint Flush'],
-                'answer' => 2, // C
-                'explanation' => 'The Undo Pass scans the log backward, reversing the modifications of all transactions that were uncommitted at the time of the crash.',
+                'text' => "In ARIES recovery Algorithm which phase is determine Undo transaction?",
+                'options' => ['Redo Pass', 'Undo pass', 'Analysis pass'],
+                'answer' => 1, // B
+                'explanation' => "Undo pass.",
             ],
         ];
 
