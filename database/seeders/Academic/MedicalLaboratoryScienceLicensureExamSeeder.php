@@ -646,3 +646,4 @@ class MedicalLaboratoryScienceLicensureExamSeeder extends Seeder
         $this->command->info('Medical Laboratory Science Licensure Exam (2021) created with ' . count($questions) . ' questions.');
     }
 }
+

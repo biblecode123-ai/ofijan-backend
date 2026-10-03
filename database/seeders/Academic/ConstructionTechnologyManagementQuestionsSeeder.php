@@ -1253,3 +1253,5 @@ class ConstructionTechnologyManagementQuestionsSeeder extends Seeder
         $this->command->info('Construction Technology and Management Questions 5-100 seeded successfully with ' . ($order - 1) . ' questions.');
     }
 }
+
+

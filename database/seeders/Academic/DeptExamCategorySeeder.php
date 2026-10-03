@@ -189,3 +189,4 @@ class DeptExamCategorySeeder extends Seeder
         $this->command->info("Assigned remaining {$updated} department(s) to exam_category_id=$categoryId (Exit Exam).");
     }
 }
+

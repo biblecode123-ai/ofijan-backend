@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Activity;
 
+use Database\Seeders\Support\ExistingUsers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -9,12 +10,10 @@ class ExamAttemptSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::beginTransaction();
-        try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-            DB::table('exam_attempts')->delete();
-
-            DB::table('exam_attempts')->insert([
+        // The bulk user dump was removed — attach the demo attempts to the
+        // accounts that actually exist (admin, encoder, promoter).
+        $attempts = ExistingUsers::remap(
+            [
                 [
                     'id' => 1,
                     'user_id' => 1,
@@ -42,7 +41,23 @@ class ExamAttemptSeeder extends Seeder
                     'start_time' => '2026-07-03 16:00:00',
                     'end_time' => '2026-07-03 16:20:00',
                 ],
-            ]);
+            ],
+            'user_id',
+            null,
+            ['user_id', 'exam_id']
+        );
+
+        if ($attempts === []) {
+            $this->command->warn('No users found. Skipping ExamAttemptSeeder.');
+            return;
+        }
+
+        DB::beginTransaction();
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('exam_attempts')->delete();
+
+            DB::table('exam_attempts')->insert($attempts);
 
             DB::commit();
         } catch (\Exception $e) {

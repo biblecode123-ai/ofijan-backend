@@ -2256,3 +2256,5 @@ class FinancialAccountingExitExamSeeder extends Seeder
         $this->command->info('Financial Accounting Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

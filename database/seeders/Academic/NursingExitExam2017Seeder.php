@@ -803,3 +803,5 @@ class NursingExitExam2017Seeder extends Seeder
         $this->command->info('Nursing Exit Exam 2017 seeded successfully with ' . count($questions) . ' questions.');
     }
 }
+
+

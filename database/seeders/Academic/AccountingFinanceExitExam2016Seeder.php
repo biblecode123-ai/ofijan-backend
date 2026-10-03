@@ -1283,3 +1283,5 @@ class AccountingFinanceExitExam2016Seeder extends Seeder
         $this->command->info('Accounting and Finance Exit Exam 2016 seeded successfully with ' . count($questions) . ' questions.');
     }
 }
+
+

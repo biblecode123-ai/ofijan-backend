@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Activity;
 
+use Database\Seeders\Support\ExistingUsers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -3663,6 +3664,16 @@ class StudentExamPreferenceSeeder extends Seeder
             ['id' => '3651', 'student_id' => '4364', 'category_id' => '3', 'department_id' => null, 'preferred_difficulty' => null, 'notification_settings' => null, 'created_at' => '2026-04-11 01:50:52', 'updated_at' => '2026-04-03 01:50:52'],
             ['id' => '3652', 'student_id' => '4364', 'category_id' => '4', 'department_id' => null, 'preferred_difficulty' => null, 'notification_settings' => null, 'created_at' => '2026-04-20 01:50:52', 'updated_at' => '2026-04-12 01:50:52'],
         ];
+
+        // The bulk user dump was removed — attach the demo preferences to the
+        // accounts that exist now and drop the rows that collapse onto the
+        // same (student, category) pair.
+        $data = ExistingUsers::remap($data, 'student_id', null, ['student_id', 'category_id', 'department_id']);
+
+        if ($data === []) {
+            $this->command->warn('No users found. Skipping StudentExamPreferenceSeeder.');
+            return;
+        }
 
         foreach (array_chunk($data, 200) as $chunk) {
             DB::table('student_exam_preferences')->insertOrIgnore($chunk);

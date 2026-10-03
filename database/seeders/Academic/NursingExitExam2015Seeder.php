@@ -1291,3 +1291,5 @@ class NursingExitExam2015Seeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Nursing Exit Exam 2015.");
     }
 }
+
+

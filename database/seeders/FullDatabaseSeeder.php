@@ -12,7 +12,7 @@ class FullDatabaseSeeder extends Seeder
      * FULL catalog seeder — every seeded exam, course, blueprint and demo row.
      *
      * DEV/FRESH-DB ONLY: several seeders here truncate or delete tables
-     * (UniversitySeeder, UsersSeeder, ExamsSeeder, …). Never run this against
+     * (UniversitySeeder, ExamsSeeder, …). Never run this against
      * a production database with real data.
      *
      * The production-safe default lives in DatabaseSeeder.
@@ -68,10 +68,8 @@ class FullDatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Academic\PromoterUserSeeder::class,
-            Refactored\UsersSeeder::class, // Based on add_studs
+            Auth\ProductionUsersSeeder::class, // one admin + one student (CoreUsersSeeder/PromoterUserSeeder were removed)
             Auth\UserRoleSeeder::class,
-            Refactored\PersonalAccessTokensSeeder::class,
         ]);
     }
 
@@ -191,6 +189,13 @@ class FullDatabaseSeeder extends Seeder
             Academic\MarketingExitExamSeeder::class,
             Academic\ComputerScienceExitExamSeeder::class,
             Academic\ComputerScienceModelExitExamSeeder::class,
+            Academic\ComputerScienceModelExitExam2015Seeder::class,
+            Academic\AdvancedDatabaseExitExam2015Seeder::class,
+            Academic\AdvancedProgrammingExitExam2015Seeder::class,
+            Academic\ComputerMaintenanceExitExam2015Seeder::class,
+            Academic\InformationAssuranceExitExam2015Seeder::class,
+            Academic\InternetProgrammingIIExitExam2015Seeder::class,
+            Academic\ComputerScienceExitExam2017Seeder::class,
             Academic\ComputerScienceExitExam2018Seeder::class,
             Academic\ComputerScienceModelExitExamSet2Seeder::class,
             Academic\ComputerScienceDesignAnalysisSeeder::class,
@@ -200,7 +205,18 @@ class FullDatabaseSeeder extends Seeder
             Academic\AfaanOromoExitExamSeeder::class,
             Academic\AfaanOromoBedExitExamSeeder::class,
             Academic\ITExitExamSeeder::class,
+            Academic\ITExitExam2023Seeder::class,
+            Academic\ITModelExitExam2015Seeder::class,
+            Academic\ITModelExam2016Seeder::class,
+            Academic\ITExitModel2024Seeder::class,
+            Academic\ITModel3rdRoundSeeder::class,
+            Academic\BSITMockExamSeeder::class,
+            Academic\ExitModel2015Seeder::class,
+            Academic\GondarUniversityMockExamSeeder::class,
             Academic\InformationSystemExitExamSeeder::class,
+            Academic\InformationSystemsModelExitExamSeeder::class,
+            Academic\ITProjectManagementExitExam2015Seeder::class,
+            Academic\CSModelExamOSSECompilerAOCSeeder::class,
             Academic\MathEuee2017Seeder::class,
             Academic\EnglishEuee2013Seeder::class,
             Academic\HistoryEuee2015Seeder::class,
@@ -427,6 +443,16 @@ class FullDatabaseSeeder extends Seeder
             Academic\FinancialManagementExitExamSeeder::class,
             Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,
             Academic\AuditingPrinciplesAndPracticesExitExamSeeder::class,
+            Academic\AdvancedFinancialAccountingITutorialSeeder::class,
+            Academic\AuditingPrinciplesAndPracticeIModelExamSeeder::class,
+            Academic\CostAndManagerialAccountingIModelExitExamSeeder::class,
+            Academic\CostAndManagerialAccountingIIModelExitExamSeeder::class,
+            Academic\FinancialAccountingIIExitMockExamSeeder::class,
+            Academic\CapitalStructureAndFinancingExamSeeder::class,
+            Academic\FinancialMarketsAndInstitutionsModelExamSeeder::class,
+            Academic\FundamentalsOfAccountingIExamSeeder::class,
+            Academic\FinancialSystemAndFinancialInstitutionsSeeder::class,
+            Academic\FinancialManagementIExamSeeder::class,
             Academic\LawExitExamSeeder::class,
             Academic\NursingExitExamSeeder::class,
             Academic\PublicHealthOfficerExitExamSeeder::class,

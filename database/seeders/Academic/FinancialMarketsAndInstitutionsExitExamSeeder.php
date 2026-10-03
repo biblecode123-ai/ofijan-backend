@@ -1310,3 +1310,5 @@ class FinancialMarketsAndInstitutionsExitExamSeeder extends Seeder
         $this->command->info('Financial Markets and Institutions Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

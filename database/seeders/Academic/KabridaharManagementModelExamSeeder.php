@@ -1373,3 +1373,5 @@ class KabridaharManagementModelExamSeeder extends Seeder
         $this->command->info('Kabridahar Management Model Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+
