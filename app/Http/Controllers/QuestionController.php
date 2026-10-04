@@ -188,7 +188,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank,image',
             'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
@@ -334,6 +334,11 @@ class QuestionController extends Controller
                     }
                 }
 
+                // Handle image-specific logic (e.g. associating images if provided directly)
+                if ($request->question_type === 'image' && $request->hasFile('images')) {
+                    // Logic already handled in #4 (lines 349+)
+                }
+
                 // Handle standard options (MCQ, True/False)
                 if ($request->has('options')) {
                     foreach ($request->options as $option) {
@@ -354,10 +359,19 @@ class QuestionController extends Controller
                             QuestionImage::create([
                                 'question_id' => $question->id,
                                 'image_url' => $path,
-                                'sort_order' => $index,
+                                // Assuming we want the order to be consistent with input, 
+                                // using the index is fine if frontend provides them in order.
+                                'sort_order' => $index, 
                             ]);
                         }
                     }
+                } elseif ($request->question_type === 'image' && $request->has('image_url')) {
+                    // Handle case where image_url might be provided directly for 'image' type
+                    QuestionImage::create([
+                        'question_id' => $question->id,
+                        'image_url' => $request->image_url,
+                        'sort_order' => 0,
+                    ]);
                 }
 
                 // Load relationships for response
@@ -398,7 +412,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
+            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank,image',
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
@@ -495,6 +509,11 @@ class QuestionController extends Controller
                             'right_item' => $pair['right_item'],
                         ]);
                     }
+                }
+
+                // Handle image-specific logic (e.g. associating images)
+                if ($request->question_type === 'image' && $request->hasFile('images')) {
+                    // Logic already handled below
                 }
 
                 // Sync options
@@ -1324,7 +1343,7 @@ class QuestionController extends Controller
             'questions.*.question_text' => 'required|string',
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
-            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank,image',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
             'questions.*.domain' => 'nullable|in:cognitive,affective,psychomotor',

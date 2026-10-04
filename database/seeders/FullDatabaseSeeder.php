@@ -25,13 +25,19 @@ class FullDatabaseSeeder extends Seeder
         $this->command->info('  Ofijan — Central Database Seeder');
         $this->command->info('═══════════════════════════════════════');
 
+        // Refuse to start when a referenced seeder class cannot be autoloaded
+        // (incomplete deploy / stale composer classmap). Failing here — before
+        // the first DELETE/TRUNCATE — is the difference between "nothing
+        // happened" and a half-seeded database.
+        $this->assertAllSeedersAreAutoloadable();
+
         // Disable foreign key checks for seeding
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         try {
             $this->seedAuth();
             $this->seedAcademic();
-            $this->seedFinance();
+            // $this->seedFinance();
             $this->seedSystem();
             $this->seedStudyFeatures();
             $this->seedActivity();
@@ -68,8 +74,7 @@ class FullDatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Auth\ProductionUsersSeeder::class, // one admin + one student (CoreUsersSeeder/PromoterUserSeeder were removed)
-            Auth\UserRoleSeeder::class,
+            Auth\NewUsersSeeder::class,
         ]);
     }
 
@@ -468,7 +473,7 @@ class FullDatabaseSeeder extends Seeder
             Academic\MedicineLicensureExamSeeder::class,
             Academic\MedicalLaboratoryScienceLicensureExamSeeder::class,
             Academic\MidwiferyLicensureExamSeeder::class,
-            Academic\ManagementShortNotesSeeder::class,
+            // Academic\ManagementShortNotesSeeder::class,
             Academic\DVMExitExamSeeder::class,
             Academic\DVMExitExamQuestionsSeeder::class,
             CivilEngineeringModelExitExamSeeder::class,
@@ -588,5 +593,112 @@ class FullDatabaseSeeder extends Seeder
             UniversityReviewSeeder::class,  // User reviews of universities
             UniversityProfileSeeder::class, // Complete + incomplete profile content model
         ]);
+    }
+
+    /**
+     * Preflight — refuse to seed when a seeder class referenced in this file
+     * cannot be autoloaded.
+     *
+     * Without this, a stale checkout or an out-of-date composer classmap throws
+     * a cryptic "Target class [...] does not exist" BindingResolutionException
+     * halfway through seeding — after exams/questions have already been
+     * truncated — leaving a half-seeded database. Scanning every Foo::class
+     * reference costs milliseconds and fails before the first DELETE runs.
+     */
+    private function assertAllSeedersAreAutoloadable(): void
+    {
+        $missing = [];
+
+        foreach ($this->referencedSeederClasses() as $class) {
+            if (!class_exists($class)) {
+                $missing[] = $class;
+            }
+        }
+
+        if ($missing === []) {
+            return;
+        }
+
+        $this->command->error('Refusing to seed: ' . count($missing) . ' seeder class(es) cannot be autoloaded:');
+        $this->command->error('');
+
+        foreach ($missing as $class) {
+            $relative = str_replace(['Database\\Seeders\\', '\\'], ['', '/'], $class);
+            $this->command->error("  {$class}");
+            $this->command->error("      expected file: database/seeders/{$relative}.php");
+        }
+
+        $this->command->error('');
+        $this->command->error('The deploy is incomplete or the autoloader is stale. Fix, then run again:');
+        $this->command->error('  git pull                    # sync the full tree');
+        $this->command->error('  composer dump-autoload -o   # rebuild the classmap');
+
+        throw new \RuntimeException('Missing seeder classes: ' . implode(', ', $missing));
+    }
+
+    /**
+     * Every class referenced as Foo::class in this file (comments excluded),
+     * resolved to a fully-qualified name exactly as PHP would resolve it
+     * relative to this file's namespace.
+     *
+     * @return string[]
+     */
+    private function referencedSeederClasses(): array
+    {
+        $source = file_get_contents(__FILE__);
+        if ($source === false) {
+            return [];
+        }
+
+        // PHP 8 lexes qualified names as single tokens; keep PHP 7 compat.
+        $nameTokens = [T_STRING];
+        foreach (['T_NAME_QUALIFIED', 'T_NAME_FULLY_QUALIFIED'] as $constant) {
+            if (defined($constant)) {
+                $nameTokens[] = constant($constant);
+            }
+        }
+
+        $isTrivia = static function ($token): bool {
+            return is_array($token)
+                && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true);
+        };
+
+        $tokens = token_get_all($source);
+        $last = count($tokens) - 1;
+        $classes = [];
+
+        for ($i = 0; $i <= $last; $i++) {
+            // Name token must be followed by :: then the class keyword.
+            if (!is_array($tokens[$i]) || !in_array($tokens[$i][0], $nameTokens, true)) {
+                continue;
+            }
+
+            $j = $i + 1;
+            while ($j <= $last && $isTrivia($tokens[$j])) {
+                $j++;
+            }
+            if ($j > $last || !is_array($tokens[$j]) || $tokens[$j][0] !== T_DOUBLE_COLON) {
+                continue;
+            }
+
+            $k = $j + 1;
+            while ($k <= $last && $isTrivia($tokens[$k])) {
+                $k++;
+            }
+            if ($k > $last || !is_array($tokens[$k]) || $tokens[$k][0] !== T_CLASS) {
+                continue;
+            }
+
+            $name = $tokens[$i][1];
+            if (in_array(strtolower(ltrim($name, '\\')), ['self', 'static', 'parent'], true)) {
+                continue;
+            }
+
+            $classes[] = str_starts_with($name, '\\')
+                ? ltrim($name, '\\')
+                : 'Database\\Seeders\\' . $name;
+        }
+
+        return array_values(array_unique($classes));
     }
 }

@@ -26,9 +26,9 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience', 'department'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::middleware('audience')->get('/exams/{id}', [ExamController::class, 'show']);
+Route::middleware(['audience', 'department'])->get('/exams/{id}', [ExamController::class, 'show']);
 
 // Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
 Route::middleware('auth:sanctum')->group(function () {
@@ -36,7 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience', 'department'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -45,7 +45,7 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-Route::middleware(['auth:sanctum', 'audience'])->group(function () {
+Route::middleware(['auth:sanctum', 'audience', 'department'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
@@ -106,7 +106,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
-        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
+        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department');
         Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
             ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
@@ -141,12 +141,12 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
         ->middleware('throttle:password');
     Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
-        ->middleware('throttle:password');
+        ->middleware(['throttle:password', 'department']);
 
     Route::prefix('/real-exam-attempts/{attempt}')->group(function () {
         Route::get('/', [RealExamAttemptController::class, 'show']);
         Route::get('/questions', [RealExamAttemptController::class, 'questions'])
-            ->middleware('throttle:exam-content');
+            ->middleware(['throttle:exam-content', 'department']);
         Route::post('/answers', [RealExamAttemptController::class, 'saveAnswer'])
             ->middleware('throttle:60,1');
         Route::post('/heartbeat', [RealExamAttemptController::class, 'heartbeat'])

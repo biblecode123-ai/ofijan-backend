@@ -115,6 +115,17 @@ class PaymentController extends BaseController
 
             $user = $request->user();
 
+            // Access rule: a student must select a department BEFORE upgrading
+            // to Premium (frontend shows the profile-completion popup for the
+            // same reason; this keeps the rule enforced server-side too).
+            if ($user && ! $user->department_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Select your department before upgrading to Premium.',
+                    'error_code' => 'DEPARTMENT_REQUIRED',
+                ], 422);
+            }
+
             $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
             return $this->createdResponse([
@@ -164,6 +175,17 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
+
+        // Same rule as initiate(): department must be selected before any
+        // Premium upgrade payment is accepted.
+        if ($user && ! $user->department_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Select your department before upgrading to Premium.',
+                'error_code' => 'DEPARTMENT_REQUIRED',
+            ], 422);
+        }
+
         $plan = Plan::where('is_active', true)->find($request->plan_id);
 
         if (!$plan) {
