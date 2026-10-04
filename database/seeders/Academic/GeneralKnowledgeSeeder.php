@@ -12,7 +12,7 @@ class GeneralKnowledgeSeeder extends Seeder
     public function run(): void
     {
         $category = ExamCategory::firstOrCreate(['slug' => 'quiz'], ['name' => 'Quiz', 'is_real_exam' => false]);
-        $exam = Exam::firstOrCreate(['title' => 'General Knowledge Quiz', 'category_id' => $category->id]);
+        $exam = Exam::firstOrCreate(['exam_title' => 'General Knowledge Quiz', 'category_id' => $category->id]);
 
         $questions = [
             [
