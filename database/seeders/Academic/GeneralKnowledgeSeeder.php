@@ -4,6 +4,7 @@ namespace Database\Seeders\Academic;
 
 use App\Models\Exam;
 use App\Models\ExamCategory;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -11,14 +12,25 @@ class GeneralKnowledgeSeeder extends Seeder
 {
     public function run(): void
     {
+        $user = User::first() ?? User::factory()->create();
         $category = ExamCategory::firstOrCreate(['slug' => 'quiz'], ['name' => 'Quiz', 'is_real_exam' => false]);
-        $exam = Exam::firstOrCreate(['exam_title' => 'General Knowledge Quiz', 'category_id' => $category->id]);
+        
+        // Ensure created_by is provided for the exam
+        $exam = Exam::firstOrCreate(
+            ['exam_title' => 'General Knowledge Quiz', 'category_id' => $category->id],
+            [
+                'created_by' => $user->id,
+                'is_active' => true,
+                'is_premium' => true,
+                'total_time' => 1440
+            ]
+        );
 
         $questions = [
             [
                 'question_text' => 'What is the capital of France?',
                 'question_type' => 'multiple_choice',
-                'created_by' => 1,
+                'created_by' => $user->id,
                 'points' => 1,
                 'options' => [
                     ['text' => 'London', 'is_correct' => false],
@@ -30,7 +42,7 @@ class GeneralKnowledgeSeeder extends Seeder
             [
                 'question_text' => 'Which planet is known as the Red Planet?',
                 'question_type' => 'multiple_choice',
-                'created_by' => 1,
+                'created_by' => $user->id,
                 'points' => 1,
                 'options' => [
                     ['text' => 'Earth', 'is_correct' => false],
@@ -47,12 +59,14 @@ class GeneralKnowledgeSeeder extends Seeder
                 $options = $qData['options'];
                 unset($qData['options']);
                 
+                // Question creation
                 $questionId = DB::table('questions')->insertGetId([
                     ...$qData,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
+                // Exam_questions pivot
                 DB::table('exam_questions')->insert([
                     'exam_id' => $exam->id,
                     'question_id' => $questionId,
@@ -62,6 +76,7 @@ class GeneralKnowledgeSeeder extends Seeder
                     'updated_at' => now(),
                 ]);
 
+                // Question options
                 foreach ($options as $opt) {
                     DB::table('question_options')->insert([
                         'question_id' => $questionId,
