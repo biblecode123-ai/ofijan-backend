@@ -92,6 +92,11 @@ class WochamoCOTMExitExamSeeder extends Seeder
                     $correctMap = ['a' => 0, 'b' => 1, 'c' => 2, 'd' => 3, 'e' => 4];
                     $ansKey = strtolower($q['answer']);
                     $correctIdx = $correctMap[$ansKey] ?? 0;
+                    
+                    // Safety check for index
+                    if (!isset($q['options'][$correctIdx])) {
+                        $correctIdx = 0;
+                    }
                     $correctText = $q['options'][$correctIdx]['text'];
 
                     $questionId = DB::table('questions')->insertGetId([
