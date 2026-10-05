@@ -53,6 +53,10 @@ class SignalsSystemsSeeder extends Seeder
                 $correctMap = ['a' => 0, 'b' => 1, 'c' => 2, 'd' => 3, 'e' => 4, 'f' => 5];
                 $ansKey = strtolower($q['answer']);
                 $correctIdx = $correctMap[$ansKey] ?? 0;
+                if (!isset($q['options'][$correctIdx])) {
+                    $this->command->warn("Option index $correctIdx not found for question: " . substr($q['text'], 0, 20) . "...");
+                    $correctIdx = 0;
+                }
                 $correctText = $q['options'][$correctIdx]['text'];
 
                 $questionId = DB::table('questions')->insertGetId([
