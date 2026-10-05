@@ -49,6 +49,14 @@ class EntitlementService
                 return false;
             }
 
+            // Department Premium eligibility: premium entitlements are also
+            // refused while the student's department has not reached the
+            // available-question threshold (Premium cannot be sold there).
+            // Tutorial students and staff are unaffected.
+            if (! static::premiumAvailable($user)) {
+                return false;
+            }
+
             return $user->isPremium() || $user->isTutorial();
         }
 
@@ -63,7 +71,14 @@ class EntitlementService
 
         switch ($audience) {
             case 'premium':
-                // Tutorial students inherit ALL premium entitlements.
+                // Tutorial students inherit ALL premium entitlements, but a
+                // department below the Premium question threshold (and not on
+                // the Tutorial package) must not use premium content — the
+                // same rule that blocks its subscriptions.
+                if (! static::premiumAvailable($user)) {
+                    return false;
+                }
+
                 return $user->isPremium() || $user->isTutorial();
 
             case 'tutorial':
@@ -130,5 +145,17 @@ class EntitlementService
     public static function isStaff(?User $user): bool
     {
         return $user && $user->hasAnyRole(static::STAFF_ROLES);
+    }
+
+    /**
+     * Department Premium availability (see PremiumEligibilityService):
+     * premium entitlements may only be used when the student's department
+     * has reached the available-question threshold. Users without a
+     * department keep the pre-existing behaviour — the DEPARTMENT_REQUIRED
+     * rule covers them separately.
+     */
+    protected static function premiumAvailable(User $user): bool
+    {
+        return \App\Services\PremiumEligibilityService::premiumEntitlementAvailable($user);
     }
 }

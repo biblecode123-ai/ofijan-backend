@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Plan;
 use App\Models\SubscriptionPayment;
+use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -60,6 +61,14 @@ class PaymentController extends Controller
         $plan = Plan::findOrFail($request->plan_id);
         $user = $request->user();
 
+        // Department Premium eligibility (same rule as the V1 endpoint):
+        // Premium cannot be bought where the department has not reached the
+        // available-question threshold yet.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
+
         $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
         return response()->json([
@@ -109,6 +118,14 @@ class PaymentController extends Controller
             }
 
             $user = $request->user();
+
+            // Same Department Premium eligibility rule as initiate() — checked
+            // BEFORE the screenshot touches disk so an ineligible department
+            // never leaves an orphaned upload.
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 422);
+            }
 
             $path = $request->file('screenshot')->store('payments/proofs', 'public');
 

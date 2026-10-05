@@ -6,6 +6,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\StudyMaterial;
 use App\Services\EntitlementService;
+use App\Services\PremiumEligibilityService;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -35,6 +36,21 @@ class CheckAudienceEntitlement
 
         $audience = $model->audience ?? 'public';
 
+        // Department Premium availability: premium-gated content in a
+        // department that has not reached the question threshold is refused
+        // with the SAME message the upgrade flow shows (before the generic
+        // entitlement answer, so the student learns Premium cannot even be
+        // bought here yet). Staff and Tutorial students are unaffected.
+        if ($user
+            && ! EntitlementService::isStaff($user)
+            && ! $user->isTutorial()
+            && $this->requiresPremium($audience, $model)) {
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 403);
+            }
+        }
+
         if (! EntitlementService::canAccess($user, $audience, $model)) {
             return response()->json([
                 'success' => false,
@@ -44,6 +60,19 @@ class CheckAudienceEntitlement
         }
 
         return $next($request);
+    }
+
+    /**
+     * Whether the resolved content is premium-gated (audience=premium, or a
+     * public row explicitly flagged is_premium).
+     */
+    private function requiresPremium(string $audience, $model): bool
+    {
+        if ($audience === 'premium') {
+            return true;
+        }
+
+        return $audience === 'public' && (bool) ($model->is_premium ?? false);
     }
 
     /**

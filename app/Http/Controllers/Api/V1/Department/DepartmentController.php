@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Department;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Department;
+use App\Services\PremiumEligibilityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -56,6 +57,28 @@ class DepartmentController extends BaseController
     {
         return '(select count(distinct `exam_questions`.`question_id`) from `exam_questions` inner join `exams` on `exams`.`id` = `exam_questions`.`exam_id`'
             . ' where `exams`.`department_id` = `departments`.`id` and `exams`.`deleted_at` is null)';
+    }
+
+    /**
+     * GET /api/v1/departments/{id}/premium-eligibility
+     *
+     * Dynamic Premium availability for one department: how many AVAILABLE
+     * (published, usable, assigned) questions it has, the configured
+     * threshold, and the exact student-facing message when it is not there
+     * yet. Nothing is hardcoded — both numbers come from config + database.
+     */
+    public function premiumEligibility($id): JsonResponse
+    {
+        $department = Department::find($id);
+
+        if (! $department) {
+            return $this->notFoundResponse('Department not found');
+        }
+
+        return $this->successResponse(
+            PremiumEligibilityService::payload($department->id),
+            'Premium eligibility retrieved successfully'
+        );
     }
 
     /**
@@ -115,6 +138,16 @@ class DepartmentController extends BaseController
                 ->with(['college', 'examCategory', 'exams'])
                 ->withCount('exams')
                 ->findOrFail($id);
+
+            // Premium eligibility (dynamic): distinct available questions,
+            // configured threshold, and the eligibility flag + message the
+            // frontend uses to hide/disable the upgrade option.
+            $premium = PremiumEligibilityService::payload($department->id);
+            $department->premium_eligible = $premium['eligible'];
+            $department->premium_available_questions = $premium['available_questions'];
+            $department->premium_min_questions = $premium['min_questions'];
+            $department->premium_message = $premium['message'];
+
             return $this->successResponse($department, 'Department retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Department not found');

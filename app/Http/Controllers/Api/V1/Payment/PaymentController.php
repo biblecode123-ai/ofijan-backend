@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\PaymentAccount;
 use App\Models\Plan;
 use App\Models\SubscriptionPayment;
+use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -126,6 +127,14 @@ class PaymentController extends BaseController
                 ], 422);
             }
 
+            // Department Premium eligibility: Premium cannot be sold where
+            // the department has not reached the available-question
+            // threshold yet (dynamically computed — never hardcoded).
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 422);
+            }
+
             $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
             return $this->createdResponse([
@@ -184,6 +193,14 @@ class PaymentController extends BaseController
                 'message' => 'Select your department before upgrading to Premium.',
                 'error_code' => 'DEPARTMENT_REQUIRED',
             ], 422);
+        }
+
+        // Same rule as initiate(): the department must actually HAVE Premium
+        // available (question threshold reached) before payment proof is
+        // accepted.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
         }
 
         $plan = Plan::where('is_active', true)->find($request->plan_id);

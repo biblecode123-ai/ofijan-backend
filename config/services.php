@@ -70,4 +70,13 @@ return [
     'short_notes' => [
         'rate_limit_per_minute' => env('SHORT_NOTE_RATE_LIMIT_PER_MINUTE', 30),
     ],
+
+    'premium' => [
+        // Department Premium eligibility threshold: a department must have
+        // at least this many AVAILABLE (published, usable, assigned)
+        // questions before Premium can be sold or used there. The per-
+        // department count is always computed from the database — never
+        // hardcoded. See PremiumEligibilityService.
+        'min_questions' => env('PREMIUM_MIN_QUESTIONS', 400),
+    ],
 ];
