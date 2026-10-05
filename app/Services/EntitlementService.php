@@ -30,9 +30,26 @@ class EntitlementService
      */
     public static function canAccess(?User $user, string $audience, $model = null): bool
     {
-        // Public is accessible by everyone, including guests.
+        // Public is accessible by everyone, including guests — UNLESS the
+        // content is flagged premium. Premium exams/notes keep audience=public
+        // so they stay discoverable in every list, but opening one (exam
+        // questions, note stream) still requires an active plan. Staff bypass.
         if ($audience === 'public') {
-            return true;
+            $flaggedPremium = $model !== null && (bool) ($model->is_premium ?? false);
+
+            if (! $flaggedPremium) {
+                return true;
+            }
+
+            if ($user && static::isStaff($user)) {
+                return true;
+            }
+
+            if (! $user) {
+                return false;
+            }
+
+            return $user->isPremium() || $user->isTutorial();
         }
 
         // Staff (admin/encoder/teacher) manage content — always allowed.

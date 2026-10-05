@@ -1,0 +1,62 @@
+{
+  "papers": [
+    {
+      "exam_title": "Mechanical Engineering Exit Exam - Mattu University",
+      "description": "Mechanical Engineering Department Exit Exam",
+      "key": "mechanical-exit-exam",
+      "questions": [
+        {
+          "text": "Which of the following functional division/sphere of activities of materials handling covers the handling of formed materials in the initial, intermediate and final stages of manufacture in manufacturing Operations?",
+          "answer": "d",
+          "options": [
+            {"text": "Carrier Handling"},
+            {"text": "Packaging"},
+            {"text": "Bulk handling"},
+            {"text": "Unit handling"}
+          ]
+        },
+        {
+          "text": "Which one of the following principles of materials handling is used to Integrate those handling and storage activities which are economically viable into a coordinated system of operation including receiving, inspection, storage, production, assembly, packaging, warehousing, shipping and transportation?",
+          "answer": "c",
+          "options": [
+            {"text": "Ergonomic Principle"},
+            {"text": "Flexibility Principle"},
+            {"text": "Systems Principle"},
+            {"text": "Obsolescence Principle"}
+          ]
+        },
+        {
+          "text": "Which one of the following principal technical factors is not use for the proper choice of types of Materials Handling Equipment?",
+          "answer": "d",
+          "options": [
+            {"text": "Kinds and properties of load to be handled"},
+            {"text": "Methods of stacking loads at the initial, intermediate and final points"},
+            {"text": "Characteristics of production process involved in moving loads"},
+            {"text": "Consideration of specific local conditions"}
+          ]
+        },
+        {
+          "text": "Which of the followings is not the benefit of good materials handling system?",
+          "answer": "c",
+          "options": [
+            {"text": "Reduce waste by Eliminating damage to materials during the handling process."},
+            {"text": "Reduce cost by increasing productivity"},
+            {"text": "Improve working conditions by increasing workers' fatigue"},
+            {"text": "Improve the efficiency of the plant by Providing a better organization of storage facilities"}
+          ]
+        },
+        {
+          "text": "Which of the followings is not the essential requirements of a good materials handling system?",
+          "answer": "e",
+          "options": [
+            {"text": "Efficient and safe movement of materials to the desired place"},
+            {"text": "Supply of materials at the desired rate"},
+            {"text": "Storing of materials utilizing maximum space"},
+            {"text": "Lowest cost solution to the materials handling activities"},
+            {"text": "all"}
+          ]
+        }
+      ]
+    }
+  ]
+}

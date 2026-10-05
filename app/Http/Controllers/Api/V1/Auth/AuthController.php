@@ -220,24 +220,83 @@ class AuthController extends BaseController
             'telegram_username' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
-            'department_id' => 'nullable|integer|exists:departments,id',
-            'university_id' => 'nullable|integer|exists:universities,id',
+            // Ids are resolved (not hard-validated) below: a stale id from an
+            // older list must not fail the whole save — see resolve*Id().
+            'department_id' => 'nullable|integer',
+            'university_id' => 'nullable|integer',
+            'department_name' => 'nullable|string|max:255',
+            'university_name' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $user->update($request->only([
-            'name', 'email', 'telegram_username',
-            'phone_number', 'gender', 'department_id', 'university_id',
-        ]));
+        $user->update(array_merge(
+            $request->only([
+                'name', 'email', 'telegram_username',
+                'phone_number', 'gender',
+            ]),
+            [
+                'department_id' => $this->resolveDepartmentId($request),
+                'university_id' => $this->resolveUniversityId($request),
+            ]
+        ));
 
         $user->load('university', 'department', 'role');
 
         return $this->successResponse([
             'user' => new UserResource($user),
         ], 'Profile updated successfully');
+    }
+
+    /**
+     * Resolve the department id to persist.
+     *
+     * The profile form sends BOTH the id and the name. An id that no longer
+     * exists (deleted/renamed row, or a bundled fallback list whose ids never
+     * matched the database) used to 422 the entire save — including fields
+     * unrelated to the department, so a student updating their Telegram
+     * username got a bare "Validation failed". Fall back to a name match, and
+     * clear the id when neither resolves.
+     */
+    private function resolveDepartmentId(Request $request)
+    {
+        $id = $request->input('department_id');
+
+        if ($id !== null && \App\Models\Department::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('department_name') ?? $request->input('department') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\Department::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
+    }
+
+    /** Same contract as resolveDepartmentId() for the university column. */
+    private function resolveUniversityId(Request $request)
+    {
+        $id = $request->input('university_id');
+
+        if ($id !== null && \App\Models\University::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('university_name') ?? $request->input('university') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\University::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
     }
 
     /**
