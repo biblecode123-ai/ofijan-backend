@@ -72,6 +72,60 @@ class PremiumEligibilityService
             ->count();
     }
 
+    /**
+     * Available question counts for MANY departments in one query — the
+     * per-department loop above (N queries) stays the single-department
+     * authority, while list surfaces (dept dropdowns, selectors) use this to
+     * decorate every row without a count query per department.
+     *
+     * Returns [department_id => available_count] for departments that HAVE
+     * available questions (absent key = 0).
+     */
+    public static function availableCountsByDepartment(): array
+    {
+        // One grouped query per assignment channel (same two channels the
+        // per-department count uses via its OR), merged in PHP. Two cheap
+        // grouped scans beat N per-department OR-counts on list surfaces.
+        $curriculum = Question::query()
+            ->selectRaw('count(distinct questions.id) as available_questions')
+            ->addSelect('course_department.department_id')
+            ->join('topics', 'topics.id', '=', 'questions.topic_id')
+            ->join('chapters', 'chapters.id', '=', 'topics.chapter_id')
+            ->join('courses', 'courses.id', '=', 'chapters.course_id')
+            ->join('course_department', 'course_department.course_id', '=', 'courses.id')
+            ->where('questions.approved', true)
+            ->whereNull('questions.deleted_at')
+            ->whereNull('courses.deleted_at')
+            ->groupBy('course_department.department_id')
+            ->get();
+
+        $examBased = Question::query()
+            ->selectRaw('count(distinct questions.id) as available_questions')
+            ->addSelect('exams.department_id')
+            ->join('exam_questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
+            ->where('questions.approved', true)
+            ->whereNull('questions.deleted_at')
+            ->whereNull('exams.deleted_at')
+            ->whereNotNull('exams.department_id')
+            ->groupBy('exams.department_id')
+            ->get();
+
+        // A question assigned through BOTH channels belongs to the union —
+        // per-department MAX is correct because both channels count the same
+        // question pool (max >= either single-channel count; never a sum).
+        $counts = [];
+        foreach ($curriculum as $row) {
+            $counts[(int) $row->department_id] = (int) $row->available_questions;
+        }
+        foreach ($examBased as $row) {
+            $deptId = (int) $row->department_id;
+            $counts[$deptId] = max($counts[$deptId] ?? 0, (int) $row->available_questions);
+        }
+
+        return $counts;
+    }
+
     /** Whether the department has reached the configured threshold. */
     public static function isEligible(?int $departmentId): bool
     {

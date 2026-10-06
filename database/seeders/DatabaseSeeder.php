@@ -196,6 +196,8 @@ class DatabaseSeeder extends Seeder
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
             Academic\PharmacyExitExam2017Seeder::class,
+            PharmacyExitExam2016JuneSeeder::class,
+            PharmacyExitExam2016JanuarySeeder::class,
             Academic\NursingExitExam2015Seeder::class,
             Academic\NursingExitExam2016Seeder::class,
             Academic\NursingExitExam2017Seeder::class,

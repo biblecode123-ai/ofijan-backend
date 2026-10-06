@@ -108,13 +108,30 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v3',
         3600,
-        fn () => \App\Models\Department::orderBy('name')
-            ->with(['college', 'exams.category'])
-            ->withCount('exams as exams_count')
-            ->withCount('studyMaterials as materials_count')
-            ->get()
+        function () {
+            $departments = \App\Models\Department::orderBy('name')
+                ->with(['college', 'exams.category'])
+                ->withCount('exams as exams_count')
+                ->withCount('studyMaterials as materials_count')
+                ->get();
+
+            // Premium-ready decoration: one grouped query for ALL departments
+            // (no per-department count round-trips). Each row carries the
+            // available-question count so selectors can badge the departments
+            // whose pool reached the Premium threshold.
+            $min = \App\Services\PremiumEligibilityService::minQuestions();
+            $counts = \App\Services\PremiumEligibilityService::availableCountsByDepartment();
+            foreach ($departments as $dept) {
+                $available = $counts[$dept->id] ?? 0;
+                $dept->premium_available_questions = $available;
+                $dept->premium_min_questions = $min;
+                $dept->premium_eligible = $available >= $min;
+            }
+
+            return $departments;
+        }
     );
 
     return response()->json($departments)
