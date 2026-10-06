@@ -978,7 +978,7 @@ class QuestionController extends BaseController
             // it cannot be used as a live answer-key lookup mid-exam.
             $hasActiveSecureAttempt = ExamAttempt::query()
                 ->where('user_id', $request->user()->id)
-                ->whereIn('mode', ['test', 'real_exam'])
+                ->whereIn('mode', ['test', 'real_exam', 'real_state'])
                 ->whereIn('status', ['started', 'in_progress'])
                 ->where(function ($q) {
                     $q->whereNull('end_time')->orWhere('end_time', '>', now());

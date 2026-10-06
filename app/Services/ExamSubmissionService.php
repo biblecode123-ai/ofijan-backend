@@ -305,6 +305,10 @@ class ExamSubmissionService
             'pass_mark' => $passMark,
             'passed' => $passed,
             'end_time' => now(),
+            // Trends / attempts-by-month / month-streak queries read
+            // completed_at — without it every submitted attempt looked
+            // "unfinished" to them even though status was completed.
+            'completed_at' => $attempt->completed_at ?? now(),
             'status' => 'completed',
         ]);
     }

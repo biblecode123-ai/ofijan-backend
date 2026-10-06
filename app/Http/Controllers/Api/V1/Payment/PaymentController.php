@@ -291,6 +291,14 @@ class PaymentController extends BaseController
 
         $user = $request->user();
 
+        // Same Department Premium eligibility rule: a proof re-upload is part
+        // of the purchase flow, so an ineligible department cannot use it to
+        // finish a payment either.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
+
         // IDOR guard: a student may only re-upload their OWN payment request.
         // Check ownership BEFORE storing the screenshot so a cross-student
         // attempt returns 404 (not a 500 from the service's uncaught exception,

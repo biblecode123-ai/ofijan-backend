@@ -272,7 +272,7 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $student = $this->student();
 
         $this->actingAs($student, 'sanctum')
-            ->getJson("/api/v1/exams/public/{$exam->id}")
+            ->getJson("/api/v1/exams/public/{$exam}")
             ->assertStatus(403)
             ->assertJsonPath('error_code', 'PREMIUM_NOT_AVAILABLE')
             ->assertJsonPath('message', self::EXACT_MESSAGE);
@@ -284,7 +284,7 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $premium = $this->premiumStudent();
 
         $this->actingAs($premium, 'sanctum')
-            ->getJson("/api/v1/exams/public/{$exam->id}")
+            ->getJson("/api/v1/exams/public/{$exam}")
             ->assertStatus(403)
             ->assertJsonPath('error_code', 'PREMIUM_NOT_AVAILABLE')
             ->assertJsonPath('message', self::EXACT_MESSAGE);
@@ -297,7 +297,7 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $premium = $this->premiumStudent();
 
         $this->actingAs($premium, 'sanctum')
-            ->getJson("/api/v1/exams/public/{$exam->id}")
+            ->getJson("/api/v1/exams/public/{$exam}")
             ->assertOk();
     }
 
@@ -309,7 +309,7 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $free = User::factory()->create(['department_id' => null]);
 
         $this->actingAs($free, 'sanctum')
-            ->getJson("/api/v1/exams/public/{$exam->id}")
+            ->getJson("/api/v1/exams/public/{$exam}")
             ->assertStatus(403)
             ->assertJsonPath('error_code', 'INSUFFICIENT_ENTITLEMENT');
     }
@@ -323,7 +323,7 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $student = $this->student(); // department far below the threshold
 
         $this->actingAs($student, 'sanctum')
-            ->getJson("/api/v1/exams/{$exam->id}/questions")
+            ->getJson("/api/v1/exams/{$exam}/questions")
             ->assertOk();
     }
 

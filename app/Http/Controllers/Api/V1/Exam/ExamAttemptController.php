@@ -348,6 +348,11 @@ class ExamAttemptController extends BaseController
             'user_id' => $userId,
             'exam_id' => $request->exam_id,
             'exam_mode_id' => $examMode->id,
+            // exam_attempts.mode is enum('study','test','gaming','real_exam')
+            // and defaults to 'test' — keep it in sync with exam_mode_id or
+            // every non-test attempt (study/gaming/real) is recorded as 'test',
+            // breaking mode-based analytics and the answer-key security gates.
+            'mode' => $modeName === 'real_state' ? 'real_exam' : $modeName,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'expires_at' => $exam->getExpiresAtFor(),
