@@ -100,26 +100,9 @@ class PharmacyExitExam2016JanuarySeeder extends Seeder
             DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
 
             $order = 1;
-            $bloomLevelMap = [
-                'Knowledge' => 'Remembering',
-                'Comprehension' => 'Understanding',
-                'Application' => 'Applying',
-                'Analysis' => 'Analyzing',
-                'Synthesis' => 'Evaluating',
-                'Evaluation' => 'Evaluating',
-                'Remembering' => 'Remembering',
-                'Understanding' => 'Understanding',
-                'Applying' => 'Applying',
-                'Analyzing' => 'Analyzing',
-                'Evaluating' => 'Evaluating',
-                'Creating' => 'Creating',
-            ];
 
             foreach ($jsonData as $q) {
                 $topicId = $getTopicId($q['topic'] ?? 'General');
-
-                // Normalize Bloom's level
-                $bloomsLevel = $bloomLevelMap[$q['blooms_level']] ?? $q['blooms_level'] ?? 'Applying';
 
                 $qId = DB::table('questions')->insertGetId([
                     'topic_id' => $topicId,
@@ -127,7 +110,6 @@ class PharmacyExitExam2016JanuarySeeder extends Seeder
                     'question_type' => 'multiple_choice',
                     'points' => 1,
                     'explanation' => $q['explanation'] ?? null,
-                    'blooms_level' => $bloomsLevel,
                     'created_by' => $userId,
                     'created_at' => now(),
                     'updated_at' => now(),
