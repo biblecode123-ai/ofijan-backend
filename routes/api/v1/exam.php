@@ -30,7 +30,7 @@ Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::
 // `department` must therefore run BEFORE `audience` (entitlement), so a
 // wrong-department student is told "another department's exam" rather than
 // being quoted a premium upgrade for an exam they could never open anyway.
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'department', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::middleware(['auth:sanctum', 'guest.access', 'throttle:exam-content', 'department', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::middleware(['department', 'audience'])->get('/exams/{id}', [ExamController::class, 'show']);
 
@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'department', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::middleware(['auth:sanctum', 'guest.access', 'throttle:exam-content', 'department', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
