@@ -56,6 +56,8 @@ class DatabaseSeeder extends Seeder
                 Academic\DeptExamCategorySeeder::class, // update-only
                 Academic\ExamShuffleSettingsSeeder::class,   // insertOrIgnore
                 Academic\QuestionShuffleRuleSeeder::class,   // insertOrIgnore
+                Academic\AccountingFinanceExitExam2016Seeder::class, // Accounting Finance Exit Exam 2016
+                Academic\ManagementExitExam2018Seeder::class, // Management Exit Exam 2018 Session 2
             ]);
 
             // ── Finance configuration (plans & payment settings) ─────

@@ -12,11 +12,13 @@ class ManagementExitExam2018Seeder extends Seeder
     public function run(): void
     {
         $examId = 10038;
-        $deptId = DB::table('departments')->where('name', 'Management')->value('id');
+        $deptId = DB::table('departments')
+            ->whereIn('name', ['Management', 'Business Administration', 'Business Management'])
+            ->value('id');
         $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
 
         if (!$deptId) {
-            $this->command->error('Management department not found.');
+            $this->command->error('Management department not found (tried: Management, Business Administration, Business Management).');
             return;
         }
 
