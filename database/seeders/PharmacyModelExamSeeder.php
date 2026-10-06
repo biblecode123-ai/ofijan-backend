@@ -10,65 +10,128 @@ class PharmacyModelExamSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->command->info('Seeding Pharmacy Model Exam...');
+
+        // 1. Resolve or create Exit Exam Category
+        $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id');
+        if (!$categoryId) {
+            $categoryId = DB::table('exam_categories')->insertGetId([
+                'name' => 'Exit Exam',
+                'slug' => 'exit-exam',
+                'description' => 'University exit examinations',
+                'status' => 'active',
+                'is_active' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // 2. Resolve or create Pharmacy Department
+        $departmentId = DB::table('departments')
+            ->where('name', 'Pharmacy')
+            ->whereNull('deleted_at')
+            ->value('id');
+
+        if (!$departmentId) {
+            $departmentId = DB::table('departments')->insertGetId([
+                'name' => 'Pharmacy',
+                'abbreviation' => 'PH',
+                'college_id' => 1,
+                'exam_category_id' => $categoryId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $userId = DB::table('users')->value('id') ?? 1;
+
+        // 3. Create or update the Exam record
         $exam = Exam::updateOrCreate(
             ['exam_title' => 'Pharmacy Model Exam'],
             [
-                'category_id' => 1, // Assumed category ID
+                'description' => 'Pharmacy Model Exam – Questions with Answers & Explanations',
+                'academic_year' => '2015',
+                'category_id' => $categoryId,
+                'department_id' => $departmentId,
                 'total_time' => 180,
-                'is_active' => true,
-                'created_by' => 1,
+                'is_active' => 1,
+                'created_by' => $userId,
             ]
         );
 
-        $questions = [
-            [
-                'text' => 'Which of the following is the most common pathogen in acute otitis media?',
-                'options' => ['Viruses', 'S. pneumoniae', 'H. influenza', 'Moraxella catarrhalis'],
-                'answer' => 1
-            ],
-            [
-                'text' => 'A 16-day-old full-term neonate presents to the emergency department with seizures. Sepsis and meningitis are suspected, and cultures are obtained. Which antibiotic regimen is most appropriate for this neonate?',
-                'options' => ['Ceftriaxone and ampicillin', 'Ceftoxime and ampicillin', 'Clindamycin and gentamycin', 'Ceftriaxone and gentamycin'],
-                'answer' => 1
-            ]
-        ];
+        // 4. Load questions from JSON file
+        $jsonPath = database_path('seeders/data/pharmacy_model_exam_combined.json');
 
-        $topicId = DB::table('topics')->min('id');
-        if (!$topicId) {
-            $this->command->error('No topics found - questions.topic_id is a required foreign key.');
+        if (!file_exists($jsonPath)) {
+            $this->command->error("JSON file not found at: $jsonPath");
             return;
         }
 
+        $jsonData = json_decode(file_get_contents($jsonPath), true);
+
+        if (!$jsonData || !is_array($jsonData)) {
+            $this->command->error("Invalid JSON data in file: $jsonPath");
+            return;
+        }
+
+        // 5. Topic resolution helper
+        $topicCache = [];
+        $getTopicId = function (string $topicName) use (&$topicCache) {
+            if (isset($topicCache[$topicName])) {
+                return $topicCache[$topicName];
+            }
+            $tId = DB::table('topics')->where('topic_name', $topicName)->value('id');
+            if (!$tId) {
+                $tId = DB::table('topics')->insertGetId([
+                    'topic_name' => $topicName,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            $topicCache[$topicName] = $tId;
+            return $tId;
+        };
+
         DB::beginTransaction();
         try {
+            // Idempotent: clear previous seed of this exam before re-inserting
             $oldQuestionIds = DB::table('exam_questions')->where('exam_id', $exam->id)->pluck('question_id');
             DB::table('exam_questions')->where('exam_id', $exam->id)->delete();
             DB::table('questions')->whereIn('id', $oldQuestionIds)->delete();
 
             $order = 1;
             $labels = ['a', 'b', 'c', 'd'];
-            foreach ($questions as $q) {
+
+            foreach ($jsonData as $q) {
+                $topicId = $getTopicId($q['topic'] ?? 'Pharmacy');
+
                 $qId = DB::table('questions')->insertGetId([
                     'topic_id' => $topicId,
-                    'question_text' => $q['text'],
+                    'question_text' => $q['question'],
                     'question_type' => 'multiple_choice',
                     'points' => 1,
-                    'created_by' => 1,
+                    'explanation' => $q['explanation'] ?? null,
+                    'created_by' => $userId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
+                // Convert options from array to labeled format
                 foreach ($q['options'] as $i => $optText) {
+                    $correctAnswer = strtolower($q['correctAnswer'] ?? '');
+                    $isCorrect = ($correctAnswer === $labels[$i]) ? 1 : 0;
+
                     DB::table('question_options')->insert([
                         'question_id' => $qId,
                         'option_label' => $labels[$i] ?? null,
                         'option_text' => $optText,
-                        'is_correct' => ($i === $q['answer']) ? 1 : 0,
+                        'is_correct' => $isCorrect,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
                 }
 
+                // Link question to exam
                 DB::table('exam_questions')->insert([
                     'exam_id' => $exam->id,
                     'question_id' => $qId,
@@ -77,9 +140,10 @@ class PharmacyModelExamSeeder extends Seeder
             }
 
             DB::commit();
-            $this->command->info('Seeded ' . count($questions) . ' questions for exam #' . $exam->id . '.');
+            $this->command->info('Seeded ' . count($jsonData) . ' questions for exam #' . $exam->id . '.');
         } catch (\Throwable $e) {
             DB::rollBack();
+            $this->command->error('Error seeding data: ' . $e->getMessage());
             throw $e;
         }
     }
