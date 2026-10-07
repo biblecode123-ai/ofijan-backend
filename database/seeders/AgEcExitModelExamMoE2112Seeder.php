@@ -13,7 +13,7 @@ class AgEcExitModelExamMoE2112Seeder extends Seeder
         $exam = Exam::updateOrCreate(
             ['exam_title' => 'AgEc Exit Model Exam (MoE 2112)'],
             [
-                'category_id' => 1, // Assumed category ID
+                'category_id' => 1,
                 'total_time' => 120,
                 'is_active' => true,
                 'created_by' => 1,
