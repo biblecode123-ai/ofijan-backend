@@ -266,28 +266,29 @@ class PremiumDepartmentEligibilityTest extends TestCase
 
     /* ── 4. Backend premium-ACCESS gate ───────────────────────── */
 
-    public function test_free_student_in_ineligible_department_cannot_open_premium_exam(): void
+    public function test_free_student_in_ineligible_department_can_open_premium_exam(): void
     {
+        // Spec §4 (department below the question threshold): NO Premium
+        // requirement, no forced subscription, no misleading Premium block —
+        // the exam must open normally for a free student.
         $exam = $this->makeExam('premium');
         $student = $this->student();
 
         $this->actingAs($student, 'sanctum')
             ->getJson("/api/v1/exams/public/{$exam}")
-            ->assertStatus(403)
-            ->assertJsonPath('error_code', 'PREMIUM_NOT_AVAILABLE')
-            ->assertJsonPath('message', self::EXACT_MESSAGE);
+            ->assertOk();
     }
 
-    public function test_premium_student_in_ineligible_department_cannot_use_premium_content(): void
+    public function test_premium_student_in_ineligible_department_can_open_premium_exam(): void
     {
+        // Spec §4 — a subscriber is never worse off than a free classmate:
+        // below the threshold the Premium exam simply opens for them too.
         $exam = $this->makeExam('premium');
         $premium = $this->premiumStudent();
 
         $this->actingAs($premium, 'sanctum')
             ->getJson("/api/v1/exams/public/{$exam}")
-            ->assertStatus(403)
-            ->assertJsonPath('error_code', 'PREMIUM_NOT_AVAILABLE')
-            ->assertJsonPath('message', self::EXACT_MESSAGE);
+            ->assertOk();
     }
 
     public function test_premium_student_in_eligible_department_can_open_premium_exam(): void
