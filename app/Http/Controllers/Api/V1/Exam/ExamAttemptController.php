@@ -233,12 +233,17 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        // Audience entitlement: students must have the plan required by the exam
-        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+        // ── ACCESS: department ownership + Premium preview decided by the one
+        // authority (ExamAccessService). A non-Premium student in a Premium-
+        // eligible department MAY start: the attempt is capped to the first N
+        // questions they are allowed to see (questions 11+ stay locked).
+        $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
+
+        if (! $access->allowed) {
             return response()->json([
                 'success' => false,
-                'message' => 'This exam is not included in your current subscription plan.',
-                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+                'message' => $access->message,
+                'error_code' => $access->code,
             ], 403);
         }
 
@@ -339,7 +344,8 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        $questionCount = $exam->questions()->count();
+        $accessQuestionIds = \App\Services\Exam\ExamAccessService::attemptQuestionIds($request->user(), $exam);
+        $questionCount = $accessQuestionIds ? count($accessQuestionIds) : $exam->questions()->count();
 
         // Get effective time limit for this exam
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
@@ -359,6 +365,7 @@ class ExamAttemptController extends BaseController
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
+            'access_question_ids' => $accessQuestionIds,
             'time_taken' => 0,
         ]);
 
@@ -421,12 +428,14 @@ class ExamAttemptController extends BaseController
 
         $exam = Exam::findOrFail($attempt->exam_id);
 
-        // Audience entitlement: the user must still hold the plan for this exam
-        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+        // ── ACCESS: the attempt must still be allowed under the CURRENT rules
+        // (the same decision that capped it at start).
+        $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
+        if (! $access->allowed) {
             return response()->json([
                 'success' => false,
-                'message' => 'Your current subscription plan does not include access to this exam.',
-                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+                'message' => $access->message,
+                'error_code' => $access->code,
             ], 403);
         }
 

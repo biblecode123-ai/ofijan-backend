@@ -79,4 +79,16 @@ return [
         // hardcoded. See PremiumEligibilityService.
         'min_questions' => env('PREMIUM_MIN_QUESTIONS', 400),
     ],
+
+    'exam_access' => [
+        // TOTAL number of distinct questions a guest may open across every
+        // exam (not per exam). Enforced server-side by ExamAccessService /
+        // the `exam.access` middleware — see the Ofijan access rules.
+        'guest_question_limit' => env('GUEST_QUESTION_LIMIT', 10),
+
+        // Questions a non-Premium student may open on a Premium exam when
+        // their department HAS reached the Premium threshold (questions 1..N
+        // free, N+1 onward locked behind the upgrade).
+        'premium_preview_limit' => env('PREMIUM_PREVIEW_LIMIT', 10),
+    ],
 ];

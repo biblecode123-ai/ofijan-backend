@@ -41,7 +41,13 @@ class CheckAudienceEntitlement
         // with the SAME message the upgrade flow shows (before the generic
         // entitlement answer, so the student learns Premium cannot even be
         // bought here yet). Staff and Tutorial students are unaffected.
+        //
+        // EXAMS are exempt: a department below the threshold simply has no
+        // Premium wall, so its exams stay fully open (no upgrade is ever
+        // demanded for content the backend serves in full). The rule still
+        // applies to every other premium surface (notes, materials).
         if ($user
+            && ! ($model instanceof Exam)
             && ! EntitlementService::isStaff($user)
             && ! $user->isTutorial()
             && $this->requiresPremium($audience, $model)) {

@@ -69,7 +69,11 @@ class Kernel extends HttpKernel
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-        'guest.access' => \App\Http\Middleware\CheckGuestAccess::class,
+        // `guest.access` was the old per-request guest counter; it is kept as
+        // an alias of the unified exam gate so no route can silently fall back
+        // to the superseded rule.
+        'guest.access' => \App\Http\Middleware\CheckExamAccess::class,
+        'exam.access' => \App\Http\Middleware\CheckExamAccess::class,
         'password.confirm' => \Illuminate\Auth\Middleware\RequirePassword::class,
         'signed' => \Illuminate\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,

@@ -257,11 +257,18 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
+// Question delivery — GATED (guest budget + department + premium preview).
+// These unversioned mirrors are exactly what the SPA falls back to, so they
+// must enforce the same rules as /api/v1 or the 10-question guest budget and
+// the department wall could be bypassed by calling them directly.
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
-    ->middleware('throttle:exam-content');
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-Route::get('/exams/{id}/full', [ExamController::class, 'full']);
-Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
+    ->middleware(['department', 'exam.access', 'throttle:exam-content']);
+Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/{id}/full', [ExamController::class, 'full'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam'])
+    ->middleware(['department', 'exam.access']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);

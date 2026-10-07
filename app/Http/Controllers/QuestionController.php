@@ -36,7 +36,7 @@ class QuestionController extends Controller
     /**
      * Get questions by exam ID.
      */
-    public function indexByExam($id): \Illuminate\Http\JsonResponse
+    public function indexByExam(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::find($id);
@@ -45,7 +45,28 @@ class QuestionController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            $questions = $exam->questions()->with(['options', 'topic'])->get();
+            // ── ACCESS: this endpoint carries full solution data (answer,
+            // explanation, is_correct), so it obeys the same gate as every
+            // other question payload: other departments are refused and only
+            // the questions this requester may open are returned — locked
+            // ones can never leak their keys.
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict(
+                $decision,
+                \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam)
+            );
+            $position = array_flip($allowedIds);
+
+            $questions = $exam->questions()->with(['options', 'topic'])
+                ->whereIn('questions.id', $allowedIds)
+                ->get()
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
+                ->values();
 
             return response()->json(
                 $questions->map(function ($question) use ($exam) {
