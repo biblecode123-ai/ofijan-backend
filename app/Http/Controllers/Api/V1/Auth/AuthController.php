@@ -226,6 +226,14 @@ class AuthController extends BaseController
             'university_id' => 'nullable|integer',
             'department_name' => 'nullable|string|max:255',
             'university_name' => 'nullable|string|max:255',
+            // Exam-category selections from the profile form: a list of
+            // category NAMES (strings) or ids. Previously this key was sent
+            // but never validated nor persisted — the save reported success
+            // while the categories were silently dropped, which then locked
+            // the department select ("Select an exam category first") on
+            // every reload.
+            'preferences' => 'sometimes|array',
+            'exam_category_id' => 'nullable|integer',
         ]);
 
         if ($validator->fails()) {
@@ -243,7 +251,9 @@ class AuthController extends BaseController
             ]
         ));
 
-        $user->load('university', 'department', 'role');
+        $this->syncExamPreferences($request, $user);
+
+        $user->load('university', 'department', 'role', 'studentExamPreferences.category');
 
         return $this->successResponse([
             'user' => new UserResource($user),
@@ -297,6 +307,68 @@ class AuthController extends BaseController
         }
 
         return null;
+    }
+
+    /**
+     * Persist the profile form's exam-category selections.
+     *
+     * The form sends `preferences` (selected category names, in order) plus
+     * `exam_category_id` (the first selection). The table holds one row per
+     * category (student_id, category_id), so the whole set is REPLACED on
+     * every save: deselected categories are removed, new ones inserted —
+     * clearing the list persists as an empty selection too.
+     *
+     * Only runs when the key is present, so other clients of PUT /profile
+     * that don't manage categories are unaffected.
+     */
+    private function syncExamPreferences(Request $request, \App\Models\User $user): void
+    {
+        if (! $request->has('preferences')) {
+            return;
+        }
+
+        $entries = $request->input('preferences');
+        $entries = is_array($entries) ? $entries : [];
+
+        $categoryIds = [];
+        foreach ($entries as $entry) {
+            $id = is_numeric($entry)
+                ? (int) $entry
+                : (int) (\App\Models\ExamCategory::where('name', trim((string) $entry))->value('id'));
+
+            if ($id > 0) {
+                $categoryIds[$id] = $id; // keyed → de-duplicated, order kept
+            }
+        }
+
+        // Legacy single-selection field: keep it as the first category when
+        // the caller sent it but no preferences list (or an empty one).
+        $first = $request->input('exam_category_id');
+        if ($first !== null && is_numeric($first) && $categoryIds === []) {
+            $id = (int) $first;
+            if (\App\Models\ExamCategory::whereKey($id)->exists()) {
+                $categoryIds[$id] = $id;
+            }
+        }
+
+        $keep = array_values($categoryIds);
+        $existing = \App\Models\StudentExamPreference::where('student_id', $user->id)->get();
+
+        foreach ($existing as $row) {
+            if (! in_array((int) $row->category_id, $keep, true)) {
+                $row->delete();
+            }
+        }
+
+        $held = $existing->pluck('category_id')->map(fn ($id) => (int) $id)->all();
+        foreach ($keep as $categoryId) {
+            if (! in_array($categoryId, $held, true)) {
+                \App\Models\StudentExamPreference::create([
+                    'student_id' => $user->id,
+                    'category_id' => $categoryId,
+                ]);
+            }
+        }
     }
 
     /**

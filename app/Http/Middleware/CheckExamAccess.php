@@ -44,9 +44,15 @@ class CheckExamAccess
         $response = $next($request);
 
         // Persist the guest identity so its 10-question budget survives
-        // refreshes, exam switches and new sessions.
+        // refreshes, exam switches and new sessions. The value is HMAC-signed
+        // (uuid.sig, see ExamAccessService::signGuestId) so a fabricated
+        // cookie is never accepted as a trusted budget identity.
         if ($decision->guest && $decision->guestId) {
-            $response->cookie(ExamAccessService::GUEST_COOKIE, $decision->guestId, 60 * 24 * 30);
+            $response->cookie(
+                ExamAccessService::GUEST_COOKIE,
+                ExamAccessService::signGuestId($decision->guestId),
+                60 * 24 * 30
+            );
         }
 
         return $response;

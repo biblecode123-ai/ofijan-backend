@@ -60,6 +60,124 @@ class ExamAccessService
         return max(0, (int) config('services.exam_access.guest_question_limit', 10));
     }
 
+    /* ── guest identity: signed cookies + device continuity ─────────── */
+
+    /**
+     * Sign a server-issued guest id so the cookie can never be forged.
+     * Format: `{uuid}.{hmac_sha256(uuid, APP_KEY)}`.
+     */
+    public static function signGuestId(string $guestId): string
+    {
+        return $guestId . '.' . hash_hmac('sha256', $guestId, (string) config('app.key'));
+    }
+
+    /**
+     * Resolve a client-supplied cookie to a TRUSTED guest id, or null.
+     *
+     *  - `uuid.hmac` with a valid signature → server-issued id (trusted).
+     *  - Bare legacy value → honoured only when the server itself created
+     *    that row (an unverifiable string never keys a budget otherwise).
+     *  - Anything else (fabricated / tampered) → null: the requester falls
+     *    through to device-continuity resolution below and can never mint
+     *    a fresh budget by inventing ids.
+     */
+    public static function verifyGuestCookie(?string $raw): ?string
+    {
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        if (! str_contains($raw, '.')) {
+            // Legacy bare guest id: honour only rows WE issued.
+            return GuestUsage::where('guest_id', $raw)->exists() ? $raw : null;
+        }
+
+        [$id, $signature] = explode('.', $raw, 2);
+        if ($id === '' || $signature === '') {
+            return null;
+        }
+
+        $expected = hash_hmac('sha256', $id, (string) config('app.key'));
+
+        return hash_equals($expected, $signature) ? $id : null;
+    }
+
+    /**
+     * Device fingerprint used to CONTINUE a budget when the cookie is absent
+     * or fabricated: IP + User-Agent. Users behind a campus NAT share an IP
+     * but present their own device's User-Agent (and, once issued, hold their
+     * own signed cookie), so they keep independent budgets — only the same
+     * device dropping/rotating its cookie chains back to its own budget.
+     */
+    protected static function deviceFingerprint(): ?string
+    {
+        $request = function_exists('request') ? request() : null;
+        $ip = $request?->ip();
+        $userAgent = $request?->userAgent();
+
+        if ($ip === null && $userAgent === null) {
+            return null; // no HTTP context (console/queue) — no continuity
+        }
+
+        return hash('sha256', ($ip ?? '') . '|' . ($userAgent ?? ''));
+    }
+
+    /**
+     * Resolve the guest_usage row a request may use — never keyed by a raw
+     * client-supplied string:
+     *
+     *  1. Trusted (verified) cookie id → its own budget row.
+     *  2. No/forged cookie → the most recent budget from the SAME DEVICE
+     *     (fingerprint) inside `guest_fingerprint_window_minutes`, so a
+     *     cookie-rotating client continues the budget it already spent
+     *     instead of minting a new one.
+     *  3. Genuinely new device → mint a fresh uuid, bounded by the per-IP
+     *     hourly quota on NEW budgets (backstop against User-Agent rotation;
+     *     0 disables). Signed-cookie holders never consume the quota, so a
+     *     busy campus NAT is unaffected.
+     *
+     * Returns null only when the mint quota is exhausted (caller denies).
+     *
+     * @throws \Throwable when guest_usage is unavailable (caller fail-safes).
+     */
+    protected static function resolveGuestUsage(?string $verifiedId): ?GuestUsage
+    {
+        $ip = function_exists('request') ? request()?->ip() : null;
+
+        // 1. Server-issued id: its budget (created only when the server signed it).
+        if ($verifiedId !== null) {
+            return self::guestUsage($verifiedId, self::deviceFingerprint(), $ip);
+        }
+
+        // 2. Same device, recent budget → continue it (anti-rotation).
+        $fingerprint = self::deviceFingerprint();
+        $window = max(0, (int) config('services.exam_access.guest_fingerprint_window_minutes', 60));
+        if ($fingerprint !== null && $window > 0) {
+            $recent = GuestUsage::where('fingerprint', $fingerprint)
+                ->where('updated_at', '>=', now()->subMinutes($window))
+                ->orderByDesc('updated_at')
+                ->first();
+
+            if ($recent !== null) {
+                return $recent;
+            }
+        }
+
+        // 3. Brand-new device budget — per-IP mint quota backstop.
+        $quota = max(0, (int) config('services.exam_access.guest_budgets_per_ip_per_hour', 30));
+        if ($quota > 0 && $ip !== null) {
+            $minted = GuestUsage::where('ip_address', $ip)
+                ->where('created_at', '>=', now()->subHour())
+                ->count();
+
+            if ($minted >= $quota) {
+                return null;
+            }
+        }
+
+        return self::guestUsage((string) Str::uuid(), $fingerprint, $ip);
+    }
+
     /** Questions a non-Premium student may open on a Premium exam (eligible department). */
     public static function premiumPreviewLimit(): int
     {
@@ -107,7 +225,10 @@ class ExamAccessService
         if ($user) {
             $decision = self::decideFor($user, $exam);
         } else {
-            $decision = self::decideForGuest($request->cookie(self::GUEST_COOKIE), $exam);
+            // Cookie values are attacker-controlled: never let a non-string
+            // (e.g. `ofijan_guest_id[]=x`) reach the identity resolver.
+            $raw = $request->cookie(self::GUEST_COOKIE);
+            $decision = self::decideForGuest(is_string($raw) ? $raw : null, $exam);
         }
 
         $decision = $decision->forExam($exam->id);
@@ -224,10 +345,25 @@ class ExamAccessService
     public static function decideForGuest(?string $guestId, ?Exam $exam = null): ExamAccessDecision
     {
         $limit = self::guestQuestionLimit();
-        $guestId = $guestId ?: (string) Str::uuid();
 
         try {
-            $usage = self::guestUsage($guestId);
+            // The budget is NEVER keyed by the raw client string: only a
+            // verified (server-signed) cookie id — or device-continuity
+            // resolution when the cookie is absent/fabricated — decides which
+            // budget this request belongs to. See resolveGuestUsage().
+            $usage = self::resolveGuestUsage(self::verifyGuestCookie($guestId));
+
+            if ($usage === null) {
+                // Per-IP mint quota exhausted (cookie/UA-rotation backstop).
+                return ExamAccessDecision::deny(
+                    'GUEST_LIMIT_REACHED',
+                    'You have reached the free 10-question limit. Please register or log in to continue.',
+                    requiresAuth: true,
+                    guest: true,
+                );
+            }
+
+            $guestId = (string) $usage->guest_id;
             $seen = self::seenQuestionIds($usage);
             $remaining = max(0, $limit - count($seen));
         } catch (Throwable $e) {
@@ -235,11 +371,13 @@ class ExamAccessService
             // per-request cap instead of serving an unbounded list.
             Log::warning('Exam guest usage tracking unavailable: '.$e->getMessage());
 
+            // Mint a fresh id here: echoing an unverified client string into a
+            // signed cookie would manufacture a trusted id from attacker input.
             return ExamAccessDecision::allow(
                 questionLimit: $limit,
                 guestLimited: true,
                 guest: true,
-                guestId: $guestId,
+                guestId: (string) Str::uuid(),
                 guestRemaining: $limit,
             );
         }
@@ -438,11 +576,16 @@ class ExamAccessService
 
     /* ── guest storage ─────────────────────────────────────────────────── */
 
-    protected static function guestUsage(string $guestId): GuestUsage
+    protected static function guestUsage(string $guestId, ?string $fingerprint = null, ?string $ipAddress = null): GuestUsage
     {
         return GuestUsage::firstOrCreate(
             ['guest_id' => $guestId],
-            ['questions_used' => 0, 'seen_question_ids' => '[]']
+            [
+                'questions_used' => 0,
+                'seen_question_ids' => '[]',
+                'fingerprint' => $fingerprint,
+                'ip_address' => $ipAddress,
+            ]
         );
     }
 

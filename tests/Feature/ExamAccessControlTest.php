@@ -264,13 +264,86 @@ class ExamAccessControlTest extends TestCase
             }
         }
 
-        // A different guest identity is a different budget (unavoidable for
-        // anonymous access) — but never more than 10 for that identity.
+        // A freshly FABRICATED identity from the same device no longer mints
+        // a new budget: it chains back to the budget this device already
+        // spent (signed cookies + IP/User-Agent device continuity).
         $other = $this->withCookie('ofijan_guest_id', 'guest-c')
             ->getJson("/api/exams/public/{$second}/questions");
 
-        $other->assertOk();
-        $this->assertCount(8, $this->questionIds($other));
+        $other->assertStatus(403)
+            ->assertJsonPath('code', 'GUEST_LIMIT_REACHED')
+            ->assertJsonPath('requires_auth', true);
+    }
+
+    public function test_cookie_rotating_client_cannot_exceed_the_guest_limit(): void
+    {
+        $exam = $this->makeExam($this->ownDeptId, 'public', false, 15);
+        $other = $this->makeExam($this->ownDeptId, 'public', false, 12);
+
+        // Rotate through fabricated identities on every request: bare fake
+        // ids, a tampered `uuid.signature` pair and a fresh unknown id.
+        // None is server-issued, so none may reset the budget.
+        $rotations = [
+            'guest-rot-1',
+            'guest-rot-2',
+            'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.forged-signature',
+            'guest-rot-4',
+            '11111111-2222-3333-4444-555555555555.bad-hmac',
+        ];
+
+        $served = [];
+        foreach ($rotations as $fakeId) {
+            $response = $this->withCookie('ofijan_guest_id', $fakeId)
+                ->getJson("/api/exams/public/{$exam}/questions");
+
+            $response->assertOk();
+            $this->assertSame(
+                'guest',
+                $this->limitInfo($response)['lock'],
+                'the rotated identity is still the same guest budget'
+            );
+
+            $served = array_merge($served, $this->questionIds($response));
+        }
+
+        $this->assertCount(
+            10,
+            array_unique($served),
+            'a cookie-rotating client must never see more than 10 distinct questions in total'
+        );
+
+        // One more rotation onto a NEW exam: the spent budget must follow the
+        // device, so question 11+ is refused with Login/Register required.
+        $this->withCookie('ofijan_guest_id', 'guest-rot-6')
+            ->getJson("/api/exams/public/{$other}/questions")
+            ->assertStatus(403)
+            ->assertJsonPath('code', 'GUEST_LIMIT_REACHED')
+            ->assertJsonPath('error_code', 'GUEST_LIMIT_REACHED')
+            ->assertJsonPath('requires_auth', true);
+    }
+
+    public function test_devices_behind_the_same_nat_keep_independent_budgets(): void
+    {
+        $first = $this->makeExam($this->ownDeptId, 'public', false, 15);
+        $second = $this->makeExam($this->ownDeptId, 'public', false, 8);
+
+        // Device A (same IP the NAT peers will share) spends its full budget.
+        $this->withHeader('User-Agent', 'DeviceA/1.0')
+            ->getJson("/api/exams/public/{$first}/questions")
+            ->assertOk();
+
+        $this->withHeader('User-Agent', 'DeviceA/1.0')
+            ->getJson("/api/exams/public/{$second}/questions")
+            ->assertStatus(403)
+            ->assertJsonPath('code', 'GUEST_LIMIT_REACHED');
+
+        // Device B — same NAT IP, different device — must NOT inherit A's
+        // spent budget: it gets its own fresh 10-question budget.
+        $b = $this->withHeader('User-Agent', 'DeviceB/1.0')
+            ->getJson("/api/exams/public/{$second}/questions");
+
+        $b->assertOk();
+        $this->assertCount(8, $this->questionIds($b), 'a campus-NAT peer keeps its own independent budget');
     }
 
     public function test_guest_budget_counts_distinct_questions_across_exams(): void
