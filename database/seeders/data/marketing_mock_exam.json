@@ -1,0 +1,189 @@
+[
+  {
+    "topic": "Marketing",
+    "question_text": "A company must be able to effectively reach and serve a chosen market segment. This relates to which condition of effective segmentation?",
+    "explanation": "Accessibility means the segment must be reachable and serveable through available distribution channels and marketing efforts.",
+    "options": [
+      {"label": "a", "text": "Substantiality", "is_correct": 0},
+      {"label": "b", "text": "Accessibility", "is_correct": 1},
+      {"label": "c", "text": "Differentiability", "is_correct": 0},
+      {"label": "d", "text": "Actionability", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "Customers' expectation could be aroused from all except",
+    "explanation": "Customer expectations are formed through conscious experiences and external influences. The unconscious mind is not a recognized source.",
+    "options": [
+      {"label": "a", "text": "From his/her unconscious part of the brain", "is_correct": 1},
+      {"label": "b", "text": "From what the customers know in previous purchase of services", "is_correct": 0},
+      {"label": "c", "text": "From what he/she have heard from friends", "is_correct": 0},
+      {"label": "d", "text": "From the customers personal need", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "Dissonance-reducing buying behavior occurs when:",
+    "explanation": "It occurs when consumers are highly involved in the purchase but perceive little difference among brands.",
+    "options": [
+      {"label": "a", "text": "There are many options but little difference", "is_correct": 1},
+      {"label": "b", "text": "The buyer is not involved in the decision", "is_correct": 0},
+      {"label": "c", "text": "There's a clear brand preference", "is_correct": 0},
+      {"label": "d", "text": "The consumer buys habitually", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Electronic Commerce",
+    "question_text": "Electronic cash is based on cryptographic system is",
+    "explanation": "Digital signatures verify the authenticity and integrity of electronic messages and transactions.",
+    "options": [
+      {"label": "a", "text": "Digital signatures", "is_correct": 1},
+      {"label": "b", "text": "Digital currency", "is_correct": 0},
+      {"label": "c", "text": "Public keys", "is_correct": 0},
+      {"label": "d", "text": "Encrypted key", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "International Marketing",
+    "question_text": "How do the vast majority of services enter a foreign market?",
+    "explanation": "Services use licensing, franchising, or direct investment as they are intangible.",
+    "options": [
+      {"label": "a", "text": "Licensing, franchising, or direct investment", "is_correct": 1},
+      {"label": "b", "text": "Importing", "is_correct": 0},
+      {"label": "c", "text": "Brokers", "is_correct": 0},
+      {"label": "d", "text": "Exporting", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Research Methodology",
+    "question_text": "Identify the wrong statement about qualitative research.",
+    "explanation": "Qualitative research involves non-quantitative data and subjective interpretation. Statement (d) describes quantitative research.",
+    "options": [
+      {"label": "a", "text": "It is a function of researcher's insight and impressions", "is_correct": 0},
+      {"label": "b", "text": "It involves study of non-quantitative data", "is_correct": 0},
+      {"label": "c", "text": "It involves use of techniques such as unstructured interview and group interview", "is_correct": 0},
+      {"label": "d", "text": "It involves study of data which can be quantitatively expressed in a formal and rigid fashion and its analysis and interpretation", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Research Methodology",
+    "question_text": "Identify the wrong statement about ratio scale.",
+    "explanation": "Ratio scales have a true zero point, unlike interval scales which have an arbitrary zero point.",
+    "options": [
+      {"label": "a", "text": "Multiplication and division can only be used with the ratio scale", "is_correct": 0},
+      {"label": "b", "text": "Have an arbitrary zero point with numbers placed at equally appearing intervals", "is_correct": 1},
+      {"label": "c", "text": "It represents the actual amounts variables", "is_correct": 0},
+      {"label": "d", "text": "It measures of physical dimensions", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Innovation Management",
+    "question_text": "Innovations tend to take place in",
+    "explanation": "Advanced economies have the resources, infrastructure, and demand to support significant innovation.",
+    "options": [
+      {"label": "a", "text": "LDCs (Less Developed Countries)", "is_correct": 0},
+      {"label": "b", "text": "Hot/developed countries", "is_correct": 0},
+      {"label": "c", "text": "Cold countries", "is_correct": 0},
+      {"label": "d", "text": "Advanced/moderate countries", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Experiential Marketing",
+    "question_text": "Is creating experience that is being a part of sub-culture or being part of brand community.",
+    "explanation": "Relate marketing is about connecting individuals to a broader brand community or social group.",
+    "options": [
+      {"label": "a", "text": "Act marketing", "is_correct": 0},
+      {"label": "b", "text": "Relate marketing", "is_correct": 1},
+      {"label": "c", "text": "Sense marketing", "is_correct": 0},
+      {"label": "d", "text": "Feel marketing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Integrated Marketing Communication",
+    "question_text": "Is the extent to which the various communication options share the same meaning.",
+    "explanation": "Commonality ensures consistency across all communication channels.",
+    "options": [
+      {"label": "a", "text": "Complementarity", "is_correct": 0},
+      {"label": "b", "text": "Conformability", "is_correct": 0},
+      {"label": "c", "text": "Commonality", "is_correct": 1},
+      {"label": "d", "text": "Contribution", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Learning in consumer behavior is primarily:",
+    "explanation": "Learning is primarily a result of behavioral conditioning or cognitive processes.",
+    "options": [
+      {"label": "a", "text": "Spontaneous", "is_correct": 0},
+      {"label": "b", "text": "Government-influenced", "is_correct": 0},
+      {"label": "c", "text": "Genetic", "is_correct": 0},
+      {"label": "d", "text": "Behavioral or cognitive", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Marketing Strategy",
+    "question_text": "McDonald's, a global leader in the fast-food industry, exemplifies successful franchising. The company has established strict operational guidelines for its franchisees, covering aspects like menu offerings, cooking methods, and restaurant design. This is",
+    "explanation": "Franchising allows a business to expand by granting others the right to use its business model and brand.",
+    "options": [
+      {"label": "a", "text": "Strategic alliance", "is_correct": 0},
+      {"label": "b", "text": "Franchising", "is_correct": 1},
+      {"label": "c", "text": "Licensing", "is_correct": 0},
+      {"label": "d", "text": "Wholly owned subsidiary", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Motivation can be described as:",
+    "explanation": "Motivation is the internal drive that compels individuals to act toward a goal.",
+    "options": [
+      {"label": "a", "text": "Price sensitivity", "is_correct": 0},
+      {"label": "b", "text": "Peer influence", "is_correct": 0},
+      {"label": "c", "text": "Brand positioning", "is_correct": 0},
+      {"label": "d", "text": "A driving force behind behavior", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Marketing Strategy",
+    "question_text": "Mr. Gemechu has his own company and he segmented his customers based on their interest and positioning them about all over company products. But still, consumers have blurred ideas about his company's product, and they need more information from him. So what types of positioning errors did he face?",
+    "explanation": "Under positioning occurs when consumers have an unclear or blurred idea about the brand's unique value.",
+    "options": [
+      {"label": "a", "text": "Over positioning", "is_correct": 0},
+      {"label": "b", "text": "Confused positioning", "is_correct": 0},
+      {"label": "c", "text": "Double positioning", "is_correct": 0},
+      {"label": "d", "text": "Under positioning", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Perception is defined as:",
+    "explanation": "Perception is the process of selecting, organizing, and interpreting information to form a meaningful picture.",
+    "options": [
+      {"label": "a", "text": "Emotional attachment", "is_correct": 0},
+      {"label": "b", "text": "Learning through repetition", "is_correct": 0},
+      {"label": "c", "text": "Buying behavior", "is_correct": 0},
+      {"label": "d", "text": "Mental interpretation of information", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Segmentation",
+    "question_text": "Segmenting consumers based on their lifestyle, values, and personality is known as:",
+    "explanation": "Psychographic segmentation focuses on psychological factors like lifestyle, personality, and values.",
+    "options": [
+      {"label": "a", "text": "Demographic segmentation", "is_correct": 0},
+      {"label": "b", "text": "Psychographic segmentation", "is_correct": 1},
+      {"label": "c", "text": "Behavioral segmentation", "is_correct": 0},
+      {"label": "d", "text": "Geographic segmentation", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Service Marketing",
+    "question_text": "Services are produced and consumed simultaneously; they cannot be stored either prior to or after the service encounter. This is referred to as;",
+    "explanation": "Perishability means services cannot be stored or inventoried.",
+    "options": [
+      {"label": "a", "text": "Inseparability", "is_correct": 0},
+      {"label": "b", "text": "Perishability", "is_correct": 1},
+      {"label": "c", "text": "Lack of ownership", "is_correct": 0},
+      {"label": "d", "text": "Intangibility", "is_correct": 0}
+    ]
+  }
+]
