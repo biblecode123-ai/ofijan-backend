@@ -13,7 +13,7 @@
   {
     "topic": "Marketing",
     "question_text": "Customers' expectation could be aroused from all except",
-    "explanation": "Customer expectations are formed through conscious experiences and external influences. The unconscious mind is not a recognized source.",
+    "explanation": "Customer expectations are formed through conscious experiences and external influences.",
     "options": [
       {"label": "a", "text": "From his/her unconscious part of the brain", "is_correct": 1},
       {"label": "b", "text": "From what the customers know in previous purchase of services", "is_correct": 0},
@@ -46,7 +46,7 @@
   {
     "topic": "International Marketing",
     "question_text": "How do the vast majority of services enter a foreign market?",
-    "explanation": "Services use licensing, franchising, or direct investment as they are intangible.",
+    "explanation": "Services use licensing, franchising, or direct investment.",
     "options": [
       {"label": "a", "text": "Licensing, franchising, or direct investment", "is_correct": 1},
       {"label": "b", "text": "Importing", "is_correct": 0},
@@ -122,7 +122,7 @@
   },
   {
     "topic": "Marketing Strategy",
-    "question_text": "McDonald's, a global leader in the fast-food industry, exemplifies successful franchising. The company has established strict operational guidelines for its franchisees, covering aspects like menu offerings, cooking methods, and restaurant design. This is",
+    "question_text": "McDonald's, a global leader in the fast-food industry, exemplifies successful franchising.",
     "explanation": "Franchising allows a business to expand by granting others the right to use its business model and brand.",
     "options": [
       {"label": "a", "text": "Strategic alliance", "is_correct": 0},
@@ -184,6 +184,116 @@
       {"label": "b", "text": "Perishability", "is_correct": 1},
       {"label": "c", "text": "Lack of ownership", "is_correct": 0},
       {"label": "d", "text": "Intangibility", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Distribution Strategy",
+    "question_text": "Some firms use only one wholesaler, retailer, or distributor because of the technical complexity nature of the product. Which type of distribution system is it?",
+    "explanation": "Exclusive distribution is a strategy where only one or a very limited number of intermediaries are granted the right to distribute a product.",
+    "options": [
+      {"label": "a", "text": "Mixed approach", "is_correct": 0},
+      {"label": "b", "text": "Selective distribution", "is_correct": 0},
+      {"label": "c", "text": "Exclusive distribution", "is_correct": 1},
+      {"label": "d", "text": "Intensive distribution", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Service Marketing",
+    "question_text": "Tax advice and counseling are examples of:",
+    "explanation": "Tax advice and counseling are pure services—they are intangible.",
+    "options": [
+      {"label": "a", "text": "Tangible Product with some services", "is_correct": 0},
+      {"label": "b", "text": "Combination", "is_correct": 0},
+      {"label": "c", "text": "Pure services", "is_correct": 1},
+      {"label": "d", "text": "Pure tangible product", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "The easiest method of payment is the exchange of unencrypted credit card over a public network. This form of credit card is:",
+    "explanation": "Payment using plain credit card details involves transmitting unencrypted information, making it insecure but easy.",
+    "options": [
+      {"label": "a", "text": "Payment using third party verification", "is_correct": 0},
+      {"label": "b", "text": "Payment using plain credit card details", "is_correct": 1},
+      {"label": "c", "text": "Payment using electronic cash", "is_correct": 0},
+      {"label": "d", "text": "Payment using locked credit card details", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Buying Decision",
+    "question_text": "The first stage in the consumer buying decision process is:",
+    "explanation": "Need recognition is the first stage where the consumer recognizes a problem or need.",
+    "options": [
+      {"label": "a", "text": "Information search", "is_correct": 0},
+      {"label": "b", "text": "Purchase decision", "is_correct": 0},
+      {"label": "c", "text": "Need recognition", "is_correct": 1},
+      {"label": "d", "text": "Evaluation of alternatives", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Innovation Management",
+    "question_text": "Which entrepreneurship process involves the transition of a creative idea into a useful application?",
+    "explanation": "Innovation is the process of translating a creative idea into a practical, useful application.",
+    "options": [
+      {"label": "a", "text": "Incubation", "is_correct": 0},
+      {"label": "b", "text": "Creativity", "is_correct": 0},
+      {"label": "c", "text": "Immersion", "is_correct": 0},
+      {"label": "d", "text": "Innovation", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "International Marketing",
+    "question_text": "A local Ethiopian beverage company recognizes that while the product can remain the same, the advertising message should change to resonate with cultural preferences in different regions. This approach exemplifies:",
+    "explanation": "Communications adaptation means keeping the product unchanged but adapting the promotional message.",
+    "options": [
+      {"label": "a", "text": "Advertising standardization", "is_correct": 0},
+      {"label": "b", "text": "Communications adaptation", "is_correct": 1},
+      {"label": "c", "text": "Product adaptation", "is_correct": 0},
+      {"label": "d", "text": "Dual adaptation", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "International Business",
+    "question_text": "An Ethiopian textile manufacturer is considering using a payment method that ensures they receive payment before the goods are shipped, which minimizes their risk. This payment method is known as:",
+    "explanation": "Cash-in-advance requires the buyer to pay before goods are shipped.",
+    "options": [
+      {"label": "a", "text": "Documentary collections", "is_correct": 0},
+      {"label": "b", "text": "Letter of credit", "is_correct": 0},
+      {"label": "c", "text": "Cash-in-advance", "is_correct": 1},
+      {"label": "d", "text": "Open account", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Management",
+    "question_text": "If a manager believes that all employees are inherently motivated and trustworthy, which perceptual distortion might they be exhibiting?",
+    "explanation": "Projection is attributing one's own characteristics, attitudes, or feelings to others.",
+    "options": [
+      {"label": "a", "text": "Halo effect", "is_correct": 0},
+      {"label": "b", "text": "Projection", "is_correct": 1},
+      {"label": "c", "text": "Stereotyping", "is_correct": 0},
+      {"label": "d", "text": "Selective perception", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Management",
+    "question_text": "If you were leading a team in a matrix structure, what essential skill would you need to develop among team members?",
+    "explanation": "In a matrix structure, employees report to both functional and project managers.",
+    "options": [
+      {"label": "a", "text": "Avoidance of conflict with other departments", "is_correct": 0},
+      {"label": "b", "text": "Strict adherence to a single chain of command", "is_correct": 0},
+      {"label": "c", "text": "Focus on individual tasks rather than team goals", "is_correct": 0},
+      {"label": "d", "text": "Ability to manage multiple reporting relationships", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Leadership",
+    "question_text": "In a training session on Behavioral Leadership Theories, what activity would best demonstrate the concept of 'initiating structure'?",
+    "explanation": "Initiating structure is a leadership behavior focused on defining roles, tasks, and work processes.",
+    "options": [
+      {"label": "a", "text": "Creating a detailed task assignment chart for team members.", "is_correct": 1},
+      {"label": "b", "text": "Encouraging team brainstorming sessions.", "is_correct": 0},
+      {"label": "c", "text": "Facilitating a group discussion about team dynamics.", "is_correct": 0},
+      {"label": "d", "text": "Allowing employees to set their own goals.", "is_correct": 0}
     ]
   }
 ]
