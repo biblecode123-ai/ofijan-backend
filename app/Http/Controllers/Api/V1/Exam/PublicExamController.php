@@ -248,11 +248,20 @@ class PublicExamController extends BaseController
             }
 
             $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
-            // SECURITY: Answer keys are NEVER exposed through this endpoint.
-            // Study mode answers should only be available after submission via
-            // the results endpoint, not before. This prevents students from
-            // seeing correct answers by adding ?mode=study to the URL.
+            // SECURITY: Answer keys are only exposed while the authenticated
+            // user has an ACTIVE study-mode attempt for this exam (created via
+            // start?mode=study). Simply adding ?mode=study to the URL without
+            // a live study attempt still returns questions without the key.
             $revealAnswerKey = false;
+            if ($request->get('mode') === 'study' && $user !== null) {
+                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
+                $revealAnswerKey = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                    ->where('user_id', $user->id)
+                    ->whereIn('status', ['started', 'in_progress'])
+                    ->when($studyModeId, fn ($q) => $q->where('exam_mode_id', $studyModeId))
+                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                    ->exists();
+            }
 
             if ($exam->isGaming() || $isQuiz) {
                 if (! $user) {
@@ -594,6 +603,10 @@ class PublicExamController extends BaseController
             'answers.*.question_id' => 'required|integer|exists:questions,id',
             'answers.*.selected_option_id' => 'nullable|integer|exists:question_options,id',
             'answers.*.answer_text' => 'nullable|string',
+            // Per-question time + confidence (student_answers columns already
+            // support both; clients that omit them keep the old behaviour).
+            'answers.*.time_taken_seconds' => 'nullable|integer|min:0',
+            'answers.*.confidence_level' => 'nullable|integer|min:1|max:5',
             'time_taken' => 'nullable|integer|min:0',
         ]);
 
